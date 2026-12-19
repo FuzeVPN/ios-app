@@ -1,0 +1,3 @@
+0001-test-Add-key-usage-certificate-fixtures.patch
+0002-ssl-Apply-the-OpenVPN-2.x-key-usage-rules.patch
+0003-ssl-Stop-load-discarding-remote-cert-tls.patch

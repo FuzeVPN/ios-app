@@ -1,0 +1,1101 @@
+{
+  "locale": "sr",
+  "arb": {
+    "vpnDisclosure_title": "Заштитите своју везу",
+    "vpnDisclosure_body": "FuzeVPN користи VPN услугу система Android (VpnService) да успостави шифровани тунел између овог уређаја и FuzeVPN сервера.",
+    "vpnDisclosure_dataBody": "Док је VPN активан, интернет саобраћај ваших апликација, одредишне адресе и DNS захтеви пролазе кроз овај тунел ради усмеравања ваше везе, чак и када је FuzeVPN у позадини.",
+    "vpnDisclosure_statusBody": "Апликација користи стање везе, њено трајање и количину пренетих података да прикаже вашу VPN везу. Можете је зауставити у било ком тренутку.",
+    "vpnDisclosure_privacy": "Приватност",
+    "vpnDisclosure_accept": "Прихвати и настави",
+    "vpnDisclosure_decline": "Не сада",
+    "accountRestoration_title": "Налог је привремено недоступан",
+    "accountRestoration_message": "Ваша сесија је сачувана. Покушајте поново да вратите налог. И даље можете овде да управљате VPN везом.",
+    "action_retry": "Покушај поново",
+    "session_endingTitle": "Завршавање сесије",
+    "session_ending": "Завршавање сесије: заустављање VPN-а и чишћење…",
+    "session_stopFailed": "Заустављање VPN-а није потврђено. Покушајте поново пре поновне пријаве.",
+    "session_cleanupFailed": "VPN је заустављен, али уклањање сесије није потврђено. Поновите чишћење.",
+    "session_retryStop": "Понови заустављање",
+    "session_retryCleanup": "Понови чишћење",
+    "@@locale": "sr",
+    "appTitle": "FuzeVPN",
+    "startup": "FuzeVPN се безбедно припрема…",
+    "nav_connection": "Веза",
+    "nav_locations": "Локације",
+    "nav_account": "Налог",
+    "nav_devices": "Уређаји",
+    "nav_settings": "Подешавања",
+    "action_refresh": "Освежи",
+    "auth_tab_login": "Пријави се",
+    "auth_tab_register": "Региструј се",
+    "auth_stepAccount": "Налог",
+    "auth_stepIdentity": "Идентитет",
+    "auth_stepAddress": "Адреса и сагласности",
+    "auth_stepProgress": "Корак {current} од {total}",
+    "@auth_stepProgress": {
+      "placeholders": {
+        "current": {
+          "type": "Object"
+        },
+        "total": {
+          "type": "Object"
+        }
+      }
+    },
+    "auth_tagline": "Ваш VPN, једноставно.",
+    "auth_keysLocal": "Ваши приватни VPN кључеви остају на овом уређају.",
+    "form_email": "Имејл адреса",
+    "form_password": "Лозинка",
+    "form_showPassword": "Прикажи лозинку",
+    "form_hidePassword": "Сакриј лозинку",
+    "form_passwordMin": "8–72 UTF-8 бајта. Неки знакови заузимају више од једног бајта.",
+    "form_firstName": "Име",
+    "form_lastName": "Презиме",
+    "form_phone": "Телефон (+33612345678)",
+    "form_address": "Адреса",
+    "form_address2": "Адреса, ред 2 (необавезно)",
+    "form_postalCode": "Поштански број",
+    "form_city": "Град",
+    "form_country": "Код државе (нпр. FR)",
+    "action_login": "Пријави се",
+    "action_createAccount": "Креирај налог",
+    "action_createMyAccount": "Креирај мој налог",
+    "action_next": "Настави",
+    "action_previous": "Назад",
+    "action_forgotPassword": "Заборавили сте лозинку?",
+    "auth_noAccount": "Још немате налог?",
+    "auth_requiredInformation": "Креирајте налог у три корака.",
+    "auth_termsPrefix": "Прихватам ",
+    "auth_termsLink": "услове коришћења",
+    "auth_privacyPrefix": "Прихватам ",
+    "auth_privacyLink": "политику приватности",
+    "auth_consentRequired": "Ваша сагласност је потребна за креирање налога.",
+    "validation_required": "Ово поље је обавезно.",
+    "validation_email": "Унесите важећу имејл адресу.",
+    "validation_password": "Лозинка је прекратка: најмање 8 UTF-8 бајтова.",
+    "validation_passwordTooLong": "Лозинка је предуга: највише 72 UTF-8 бајта.",
+    "validation_phone": "Користите међународни формат, на пример +33612345678.",
+    "validation_country": "Користите двословни код државе, на пример FR.",
+    "passwordReset_title": "Ресетовање лозинке",
+    "passwordReset_description": "Унесите имејл адресу налога да бисте затражили линк за ресетовање лозинке.",
+    "passwordReset_send": "Пошаљи линк",
+    "connection_title": "Ваша веза",
+    "connection_subtitle": "Изаберите локацију, па укључите VPN.",
+    "connection_prepare": "Спремни за повезивање?",
+    "connection_advancedOptions": "Напредне опције",
+    "splitTunnel_title": "Апликације ван VPN-а",
+    "splitTunnel_allInVpn": "Све апликације користе VPN.",
+    "splitTunnel_intro": "Означене апликације не користе VPN: повезују се преко ваше уобичајене мреже, са вашом стварном IP адресом. FuzeVPN увек остаје у VPN-у.",
+    "splitTunnel_search": "Претражите апликацију",
+    "splitTunnel_loading": "Учитавање апликација…",
+    "splitTunnel_loadFailed": "Листу апликација није могуће учитати. Покушајте поново.",
+    "splitTunnel_saveFailed": "Овај избор није могуће сачувати. Покушајте поново.",
+    "splitTunnel_noApps": "Није пронађена ниједна апликација.",
+    "splitTunnel_reconnectMessage": "Тренутна веза задржава листу са којом је започела. Нова листа се примењује од следећег повезивања или одмах ако се поново повежете.",
+    "splitTunnel_reconnect": "Поново се повежи",
+    "splitTunnel_lockdownActive": "Опција „Блокирај везе без VPN-а“ је укључена у систему Android: означене апликације немају никакав приступ интернету.",
+    "splitTunnel_lockdownNote": "Ако је у систему Android укључена опција „Блокирај везе без VPN-а“, означене апликације немају никакав приступ интернету.",
+    "connection_location": "Локација",
+    "connection_chooseLocation": "Изаберите локацију",
+    "connection_protocol": "Протокол",
+    "connection_protocolAutomatic": "Аутоматски",
+    "connection_protocolAutomaticHint": "Препоручено. FuzeVPN користи најбржу везу и мења протокол само ако је ваша мрежа блокира. Не морате ништа да подешавате.",
+    "connection_protocolWireGuardHint": "Најбржи. Скоро тренутно повезивање и велике брзине, уз савремено шифровање: прави избор за свакодневну употребу, стриминг и игре.",
+    "connection_protocolOpenVpnHint": "Сигуран избор. Протокол проверен током више од двадесет година, више пута ревидиран и познат по својој поузданости.",
+    "connection_protocolStealth": "Stealth",
+    "connection_protocolStealthHint": "Као последње решење, за мреже које блокирају све VPN-ове. Спорији од других протокола: користите га само ако се ниједан други не повеже.",
+    "connection_protocolAmneziaWgHint": "За мреже које блокирају WireGuard. Изаберите га само ако повезивање иначе не успева.",
+    "connection_renewAmneziaTitle": "Обновити AmneziaWG идентитет?",
+    "connection_renewAmneziaBody": "Приступ протоколу AmneziaWG је опозван. Да бисте могли поново да се повежете, FuzeVPN ће на овом уређају направити нови пар кључева.",
+    "connection_amneziaActivating": "У току је активација AmneziaWG профила. Покушајте поново за неколико тренутака.",
+    "connection_amneziaConflict": "Са овим уређајем је повезан други AmneziaWG профил. Пре него што направите нови профил, уклоните стари.",
+    "connection_amneziaTimeout": "Повезивање преко протокола AmneziaWG није успело. Пробајте други протокол или другу мрежу.",
+    "connection_amneziaRemoved": "AmneziaWG профил је уклоњен, а његов кључ је избрисан са овог уређаја.",
+    "connection_connect": "Повежи се",
+    "connection_connecting": "Повезивање…",
+    "connection_disconnect": "Прекини везу",
+    "connection_disconnecting": "Прекидање везе",
+    "connection_locationChange": "Промена локације…",
+    "connection_unavailable": "{protocol} није доступан",
+    "connection_activeLocation": "Активна локација",
+    "connection_duration": "Трајање",
+    "connection_received": "Примљено",
+    "connection_sent": "Послато",
+    "connection_lastHandshake": "Последња безбедна размена",
+    "connection_handshakeAgo": "Пре {duration}",
+    "verification_title": "Потврдите имејл адресу",
+    "verification_message": "Потврдите имејл адресу да бисте користили VPN на овом телефону.",
+    "verification_resend": "Пошаљи имејл поново",
+    "migration_title": "Промена локације",
+    "migration_draining": "Припрема промене локације…",
+    "migration_activating": "Активирање новог сервера…",
+    "migration_ready": "Локација је ажурирана.",
+    "migration_blocked": "Промена локације захтева интервенцију на серверу. Покушајте поново касније или контактирајте подршку.",
+    "migration_progress": "Напредак промене локације",
+    "migration_retryDelay": "Размак између провера: {seconds} с.",
+    "migration_resume": "Настави промену локације",
+    "status_authorizing": "Потребна је дозвола",
+    "status_authorizingDetail": "Прихватите Android захтев да бисте омогућили VPN.",
+    "status_preparing": "Припрема се",
+    "status_preparingDetail": "Припрема се ваша безбедна веза.",
+    "status_reconnecting": "Поновно повезивање…",
+    "status_reconnectingDetail": "Веза је прекинута. Саобраћај остаје блокиран док се VPN поново не повеже.",
+    "status_connecting": "Повезивање",
+    "status_connectingDetail": "Повезивање са VPN сервером…",
+    "status_connected": "Повезано",
+    "status_connectedDetail": "Ваша VPN веза је активна.",
+    "status_disconnecting": "Прекидање везе",
+    "status_disconnectingDetail": "Ваша VPN веза се зауставља.",
+    "status_error": "Веза није доступна",
+    "status_errorDetail": "VPN веза није потврђена. Покушајте поново.",
+    "status_vpnRevokedDetail": "Место је преузео други VPN или је VPN заустављен у подешавањима Android-а. Додирните „Повежи се“ да бисте наставили.",
+    "status_otherVpnDetail": "Активан је други VPN. Ако је подешен као „Стално укључен VPN“, искључите то у VPN подешавањима Android-а.",
+    "status_unprotectedDetail": "VPN није повезан: ваш саобраћај није заштићен.",
+    "status_idle": "Није повезано",
+    "status_idleDetail": "Повежите VPN да бисте заштитили везу.",
+    "trust_note": "Затварање апликације не зауставља VPN. Да га зауставите, користите опцију Прекини везу.",
+    "locations_none": "Тренутно нема доступних локација.",
+    "locations_available": "Изаберите следећу локацију.",
+    "locations_selected": "Изабрана локација",
+    "locations_select": "Изабери ову локацију",
+    "locations_lockedTunnel": "Прекините VPN везу да бисте променили локацију.",
+    "locations_lockedMigration": "Сачекајте да се промена локације заврши.",
+    "devices_title": "Ваши уређаји",
+    "devices_used": "{count} / {limit} уређаја",
+    "devices_refresh": "Освежи уређаје",
+    "devices_empty": "Још нема регистрованих VPN уређаја.",
+    "devices_firstConnection": "Ваш телефон ће бити додат при првом повезивању.",
+    "devices_thisDevice": "Овај уређај",
+    "devices_added": "Додат {date}",
+    "devices_unnamed": "Уређај без имена",
+    "action_remove": "Уклони",
+    "settings_title": "Подешавања",
+    "settings_subtitle": "Ваша подешавања и налог на једном месту.",
+    "settings_appearance": "Изглед",
+    "settings_language": "Језик",
+    "settings_languageDescription": "Изабрани језик се примењује и на обавештења VPN-а.",
+    "settings_account": "Налог",
+    "settings_signOut": "Одјави се",
+    "settings_privacy": "Политика приватности",
+    "settings_terms": "Услови коришћења",
+    "settings_security": "Безбедност и транспарентност",
+    "settings_licenses": "Лиценце компонената",
+    "settings_licensesDetail": "Софтвер који се користи у апликацији",
+    "settings_licensesLegalese": "Изворни код апликације и њених MPL-2.0 компонената: {url}",
+    "@settings_licensesLegalese": {
+      "placeholders": {
+        "url": {
+          "type": "String"
+        }
+      }
+    },
+    "settings_background": "VPN остаје укључен када напустите апликацију. Да га зауставите, користите опцију Прекини везу на картици Веза.",
+    "theme_system": "Системска",
+    "theme_light": "Светла",
+    "theme_dark": "Тамна",
+    "language_system": "Језик телефона",
+    "language_fr": "Français",
+    "language_en": "English",
+    "language_es": "Español",
+    "language_de": "Deutsch",
+    "dialog_removeDevice": "Уклонити овај уређај?",
+    "dialog_removeCurrent": "Овај телефон ће прекинути везу са VPN-ом и изгубити приступ. Подаци о његовој VPN вези биће уклоњени када сервер потврди.",
+    "dialog_removeOther": "VPN приступ за „{name}“ биће укинут. Ова радња се не може поништити.",
+    "dialog_signOut": "Одјавити се?",
+    "dialog_signOutMessage": "VPN ће се зауставити и мораћете поново да се пријавите. Ваши шифровани VPN кључеви остаће на овом телефону за следеће повезивање.",
+    "action_cancel": "Откажи",
+    "action_close": "Затвори",
+    "action_copy": "Копирај",
+    "action_update": "Ажурирај",
+    "action_signOut": "Одјави се",
+    "notice_close": "Затвори поруку",
+    "notice_sessionExpired_title": "Сесија је истекла",
+    "notice_sessionExpired_message": "Ваша сесија је истекла. Пријавите се поново.",
+    "notice_connectionFailed_title": "Веза није успостављена",
+    "notice_invalidCredentials_message": "Имејл адреса или лозинка нису тачне.",
+    "notice_emailVerification_title": "Потребна је потврда имејл адресе",
+    "notice_emailVerification_message": "Потврдите имејл адресу пре додавања VPN уређаја.",
+    "notice_rateLimited_title": "Превише покушаја",
+    "notice_deviceLimit_title": "Достигнуто је ограничење уређаја",
+    "notice_deviceLimit_message": "Уклоните постојећи уређај пре додавања новог.",
+    "notice_identityRenewal_title": "VPN идентитет треба обновити",
+    "notice_identityRenewal_message": "Овај идентитет је уклоњен. Креирајте нови локални идентитет.",
+    "notice_migrationPending_title": "Промена локације је у току",
+    "notice_migrationPending_message": "Промена локације је већ у току.",
+    "notice_migrationBlocked_title": "Промена локације је блокирана",
+    "notice_migrationBlocked_message": "Промена локације захтева интервенцију на серверу. Покушајте поново касније или контактирајте подршку.",
+    "notice_targetUnavailable_title": "Сервер је привремено недоступан",
+    "notice_targetUnavailable_message": "Овај сервер је привремено недоступан.",
+    "notice_networkUnavailable_title": "Интернет веза није доступна",
+    "notice_networkUnavailable_message": "Проверите везу и покушајте поново.",
+    "notice_permissionDenied_title": "VPN дозвола је одбијена",
+    "notice_permissionDenied_message": "Поново покрените везу и прихватите Android захтев за дозволу.",
+    "notice_wireguardTimeout_title": "Сервер не одговара",
+    "notice_wireguardTimeout_message": "WireGuard веза се предуго успостављала. Покушајте поново или изаберите другу локацију.",
+    "notice_tlsFailed_title": "Безбедна веза је одбијена",
+    "notice_tlsFailed_message": "Сервер није прихватио OpenVPN везу. Покушајте поново. Ако проблем и даље постоји, покрените дијагностику.",
+    "notice_tunRejected_title": "Android је одбио VPN интерфејс",
+    "notice_tunRejected_message": "Android је одбио мрежну конфигурацију коју је затражио OpenVPN.",
+    "notice_openvpnStart_title": "OpenVPN није могао да се покрене",
+    "notice_openvpnStart_message": "OpenVPN мотор није могао да заврши покретање. Покушајте поново. Ако проблем и даље постоји, контактирајте подршку.",
+    "notice_diagnosticCode": "Дијагностички код: {code}",
+    "notice_generic_title": "VPN веза није успостављена",
+    "notice_generic_message": "Дошло је до грешке. Покушајте поново касније.",
+    "notice_controller_title": "{code, select, account_created_email_unavailable{Налог је креиран} password_reset_sent{Захтев за ресетовање лозинке је примљен} verification_email_sent{Имејл за потврду је послат} location_migration_pending{Промена локације је у току} vpn_sign_in_required{Потребна је пријава} protocol_unavailable_at_location{Протокол није доступан} vpn_permission_denied{VPN дозвола је одбијена} vpn_permission_other_vpn{Активан је други VPN} revoked_identity_device_limit{Достигнуто је ограничење уређаја} tunnel_start_unexpected{VPN није могао да се покрене} flutter_disconnect_timeout{Прекид везе није потврђен} flutter_disconnect_unexpected{Није могуће прекинути везу} device_revoked{Уређај је уклоњен} revoke_unexpected{Није могуће уклонити уређај} identity_renewal_unexpected{Није могуће обновити идентитет} openvpn_renewal_unexpected{Није могуће обновити OpenVPN} location_migration_blocked{Промена локације је блокирана} location_migration_slow{Промена локације је и даље у току} location_migration_conflict{Промена локације захтева освежавање} location_migration_verification_failed{Промена локације није потврђена} location_migration_device_changed{Уређај је промењен током промене локације} tunnel_stop_failed{Промена локације није доступна} device_clock_ahead{Сат уређаја је испред} stealth_preference_unavailable{Stealth није доступан} stealth_update_required{За Stealth је потребно ажурирање} other{Операција није успела}}",
+    "@notice_controller_title": {
+      "placeholders": {
+        "code": {
+          "type": "String"
+        }
+      }
+    },
+    "notice_controller_message": "{code, select, account_created_email_unavailable{Налог је креиран, али имејл за потврду није могао да се пошаље. Користите опцију за поновно слање у апликацији.} password_reset_sent{Ваш захтев је примљен. Ако налог одговара овој адреси, можда ћете добити имејл. Проверите и фасциклу за нежељену пошту.} verification_email_sent{Управо је послат нови имејл за потврду.} location_migration_pending{Премештање на нову локацију ({target}) се још припрема. Можете га наставити без поновног креирања уређаја.} vpn_sign_in_required{Пријавите се на свој налог пре покретања VPN-а.} protocol_unavailable_at_location{Изабрани протокол није доступан на овој локацији. Освежите локације или изаберите други протокол.} vpn_permission_denied{Android је одбио VPN дозволу. Поново покрените везу и прихватите системски захтев.} vpn_permission_other_vpn{Android није дао FuzeVPN-у дозволу за VPN јер је активна друга VPN апликација. Ако је подешена као „Стално укључен VPN“, искључите то у VPN подешавањима Android-а, па покушајте поново.} revoked_identity_device_limit{VPN приступ овом уређају је уклоњен и достигнуто је ограничење уређаја. Уклоните уређај у одељку Налог → Управљај мојим уређајима.} tunnel_start_unexpected{Неочекивана грешка је прекинула припрему тунела. Проверите дијагностички код и покушајте поново.} flutter_disconnect_timeout{Android није благовремено потврдио да је VPN заустављен. Покушајте поново да га зауставите.} flutter_disconnect_unexpected{Неочекивана грешка је спречила потврду да је тунел заустављен.} device_revoked{VPN приступ уређаја је укинут, а његови локални поверљиви подаци су уклоњени.} revoke_unexpected{Уређај није могуће уклонити. Освежите листу и покушајте поново.} identity_renewal_unexpected{Нови VPN идентитет није могуће креирати. Освежите уређаје и покушајте поново.} openvpn_renewal_unexpected{OpenVPN профил није могуће обновити. Покушајте поново или проверите дијагностички код.} location_migration_blocked{Сервер тренутно не може да заврши ову промену. Уређај и његов локални идентитет су задржани.} location_migration_slow{Сервер још припрема премештање на нову локацију ({target}). За неколико тренутака користите опцију Настави.} location_migration_conflict{Стање уређаја је промењено на серверу. Освежите уређаје, па наставите промену.} location_migration_verification_failed{Сервер није потврдио нову локацију. Претходни локални идентитет је задржан.} location_migration_device_changed{Уређај који је вратио сервер више не одговара уређају који се мења. Освежите уређаје пре новог покушаја.} tunnel_stop_failed{Претходни тунел мора да буде потпуно заустављен пре нове везе.} device_clock_ahead{Чини се да је сат овог уређаја испред стварног времена. Укључите аутоматски датум и време да бисте остали пријављени.} stealth_preference_unavailable{Stealth тренутно није доступан. Покушајте поново или изаберите други протокол.} stealth_update_required{Stealth захтева новију верзију FuzeVPN-а. Ажурирајте апликацију преко Google Play-а.} other{Операција није могла да се заврши. Покушајте поново или пошаљите дијагностички код подршци.}}",
+    "@notice_controller_message": {
+      "placeholders": {
+        "code": {
+          "type": "String"
+        },
+        "target": {
+          "type": "String"
+        }
+      }
+    },
+    "notice_api_title": "{code, select, unauthorized{Сесија је истекла} invalid_credentials{Пријава није успела} email_verification_required{Потребна је потврда имејл адресе} verification_email_cooldown{Имејл је већ послат} rate_limited{Превише покушаја} invalid_registration{Податке треба исправити} email_exists{Налог већ постоји} invalid_profile{Неважећи профил} invalid_device{Неважећи уређај} invalid_location{Локација није доступна} device_limit{Достигнуто је ограничење уређаја} device_exists{VPN идентитет је већ у употреби} device_identity_revoked{VPN идентитет треба обновити} device_location_locked{Промену локације треба освежити} location_migration_pending{Промена локације је у току} location_migration_blocked{Промена локације је блокирана} target_ca_mismatch{OpenVPN сервер није компатибилан} location_migration_conflict{Промену локације треба освежити} server_full{Сервер је попуњен} capacity_unavailable{Локација је привремено недоступна} target_unavailable{Сервер је привремено недоступан} not_found{Ставка није пронађена} invalid_openvpn_csr{Неважећи OpenVPN идентитет} openvpn_profile_exists{OpenVPN профил већ постоји} openvpn_profile_revoked{OpenVPN профил је опозван} openvpn_operation_pending{OpenVPN операција је у току} openvpn_operation_terminal{OpenVPN операција је прекинута} openvpn_address_unavailable{OpenVPN адреса није доступна} openvpn_profile_conflict{Сукоб у OpenVPN профилу} openvpn_signer_unavailable{OpenVPN није доступан} email_delivery_unavailable{Слање имејла није доступно} invalid_token{Неважећи линк} network_unavailable{Интернет веза није доступна} invalid_json{Неважећи захтев} invalid_api_response{Неважећи одговор сервера} ipv6_unavailable{IPv6 није доступан} invalid_ip_families{Мрежна конфигурација је одбијена} openvpn_renewal_expired{OpenVPN сертификат је истекао} network_offline{Нема интернет везе} network_captive_portal{Потребна је пријава на мрежу} network_unvalidated{Мрежа без интернета} api_unreachable{FuzeVPN не одговара} other{Услуга није доступна}}",
+    "@notice_api_title": {
+      "placeholders": {
+        "code": {
+          "type": "String"
+        }
+      }
+    },
+    "notice_api_message": "{code, select, unauthorized{Ваша сесија је истекла. Пријавите се поново.} invalid_credentials{Имејл адреса или лозинка нису тачне.} email_verification_required{Потврдите имејл адресу пре додавања VPN уређаја.} invalid_registration{Проверите тражене податке и сагласности.} email_exists{Налог већ користи ову имејл адресу.} invalid_profile{Проверите податке о профилу.} invalid_device{Назив или локални идентитет овог уређаја није важећи.} invalid_location{Освежите листу локација и покушајте поново.} device_limit{Уклоните постојећи уређај пре додавања новог.} device_exists{Овај VPN идентитет је већ повезан са другим налогом.} device_identity_revoked{Овај идентитет је уклоњен. Треба креирати нови локални идентитет.} device_location_locked{Локација овог уређаја је управо промењена. Апликација ће наставити промену која је у току.} location_migration_pending{Промена локације је већ у току.} location_migration_blocked{Промена локације захтева интервенцију на серверу. Покушајте поново касније или контактирајте подршку.} target_ca_mismatch{Овај сервер још није компатибилан са тренутним OpenVPN профилом.} location_migration_conflict{Освежите уређаје, па покушајте промену локације поново.} server_full{Ова локација је достигла ограничење веза. Изаберите другу локацију или покушајте поново касније.} capacity_unavailable{Не можемо да потврдимо да је ова локација тренутно доступна. Изаберите другу локацију или покушајте поново касније.} target_unavailable{Овај сервер је привремено недоступан.} not_found{Ова ставка више није доступна на вашем налогу.} invalid_openvpn_csr{Креирајте нови OpenVPN идентитет и покушајте поново.} openvpn_profile_exists{OpenVPN профил за овај уређај већ постоји.} openvpn_profile_revoked{Обновите OpenVPN профил да бисте наставили.} openvpn_operation_pending{Промена се још увек примењује. Покушајте поново касније.} openvpn_operation_terminal{Креирајте нови OpenVPN идентитет и покушајте поново.} openvpn_address_unavailable{Тренутно није доступна ниједна OpenVPN адреса.} openvpn_profile_conflict{Профил је промењен. Освежите уређаје и покушајте поново.} openvpn_signer_unavailable{OpenVPN услуга је привремено недоступна.} email_delivery_unavailable{Имејл није могао да се пошаље. Покушајте поново касније.} invalid_token{Овај линк је неважећи или је истекао. Затражите нови.} network_unavailable{Проверите интернет везу и покушајте поново.} invalid_json{Проверите унете податке и покушајте поново.} invalid_api_response{Сервер је вратио неочекиван одговор. Покушајте поново касније.} ipv6_unavailable{Сервер тренутно не може да активира IPv6. Покушајте поново касније.} invalid_ip_families{Конфигурација тунела је непотпуна или не одговара овлашћеним адресама. Покушајте поново из апликације.} openvpn_renewal_expired{OpenVPN сертификат је истекао. Покрените нову везу у апликацији да бисте га обновили.} network_offline{Проверите Wi-Fi или мобилне податке и покушајте поново.} network_captive_portal{Ова мрежа тражи пријаву на својој веб-страници. Пријавите се и покушајте поново.} network_unvalidated{Изгледа да ова мрежа не даје приступ интернету. Пробајте другу мрежу.} api_unreachable{FuzeVPN не одговара са ове мреже. Покушајте касније или користите другу мрежу.} other{Дошло је до грешке на серверу. Покушајте поново касније.}}",
+    "notice_apiUnreachable_stealth": "FuzeVPN не одговара са ове мреже. Изаберите протокол Аутоматски или Stealth да бисте се ипак повезали.",
+    "@notice_api_message": {
+      "placeholders": {
+        "code": {
+          "type": "String"
+        }
+      }
+    },
+    "notice_retryLater": "Покушајте поново за неколико тренутака.",
+    "notice_retryAfter": "{seconds, plural, one{Покушајте поново за {seconds} секунду.} few{Покушајте поново за {seconds} секунде.} other{Покушајте поново за {seconds} секунди.}}",
+    "@notice_retryAfter": {
+      "placeholders": {
+        "seconds": {
+          "type": "int"
+        }
+      }
+    },
+    "notice_retryAfterMinutes": "{minutes, plural, one{Покушајте поново за {minutes} минут.} few{Покушајте поново за {minutes} минута.} other{Покушајте поново за {minutes} минута.}}",
+    "@notice_retryAfterMinutes": {
+      "placeholders": {
+        "minutes": {
+          "type": "int"
+        }
+      }
+    },
+    "notice_retryAfterHours": "{hours, plural, one{Покушајте поново за {hours} сат.} few{Покушајте поново за {hours} сата.} other{Покушајте поново за {hours} сати.}}",
+    "@notice_retryAfterHours": {
+      "placeholders": {
+        "hours": {
+          "type": "int"
+        }
+      }
+    },
+    "notice_native_title": "{code, select, system_vpn_resume_unavailable{Системски наставак VPN-а није доступан} system_vpn_resume_corrupt{Неважећи системски наставак VPN-а} system_vpn_resume_session_invalid{Неважећа сесија за наставак VPN-а} system_vpn_resume_identity_changed{Идентитет VPN-а је промењен} system_vpn_resume_identity_invalid{Неважећи идентитет за наставак VPN-а} system_vpn_resume_storage_failed{Складиште за наставак VPN-а није доступно} system_vpn_resume_network_timeout{Нема мреже за наставак VPN-а} system_vpn_resume_blocked{Наставак VPN-а је блокиран} system_vpn_resume_failed{Наставак VPN-а није успео} system_vpn_resume_error_invalid{Неважећа грешка при наставку VPN-а} wireguard_identity_store_failed{WireGuard идентитет није сачуван} wireguard_identity_unavailable{WireGuard идентитет није доступан} vpn_host_destroyed{Android VPN компонента је заустављена} vpn_host_unavailable{Android VPN компонента није доступна} vpn_permission_required{Потребна је дозвола за VPN} vpn_permission_denied{VPN дозвола је одбијена} vpn_permission_other_vpn{Активан је други VPN} vpn_permission_request_failed{Није могуће затражити дозволу} wireguard_foreground_service_unavailable{WireGuard услуга није доступна} wireguard_identity_invalid{Неважећи локални WireGuard кључ} wireguard_identity_in_use{WireGuard идентитет је већ у употреби} wireguard_configuration_invalid{Неважећа WireGuard конфигурација} wireguard_operation_pending{WireGuard операција је и даље активна} wireguard_start_failed{Покретање WireGuard-а је одбијено} wireguard_stop_timeout{Заустављање WireGuard-а није потврђено} wireguard_handshake_timeout{WireGuard није одговорио} openvpn_connection_timeout{OpenVPN није одговорио} openvpn_core_unavailable{OpenVPN мотор није доступан} openvpn_operation_pending{OpenVPN сесија је и даље активна} openvpn_stop_timeout{Заустављање OpenVPN-а није потврђено} openvpn_profile_unavailable{Локални OpenVPN профил недостаје} openvpn_native_failed{Нативни OpenVPN позив је прекинут} openvpn_key_generation_failed{Није могуће креирати OpenVPN P-256 кључ} openvpn_csr_generation_failed{Није могуће креирати OpenVPN CSR} openvpn_identity_store_failed{OpenVPN идентитет није сачуван} openvpn_identity_clear_failed{Непотпуно уклањање OpenVPN-а} openvpn_identity_in_use{OpenVPN идентитет се и даље користи} openvpn_tls_verification_required{OpenVPN TLS верификација недостаје} openvpn_cipher_invalid{Неважећи OpenVPN алгоритам шифровања} openvpn_profile_rejected{OpenVPN профил је одбијен} openvpn_identity_inconsistent{Несагласан OpenVPN идентитет} tls_handshake_failed{OpenVPN преговарање је одбијено} tls_alert_unknown_ca{OpenVPN клијентски сертификат није препознат} tls_alert_bad_certificate{OpenVPN клијентски сертификат је одбијен} tls_alert_unsupported_certificate{Неподржан OpenVPN сертификат} tls_client_certificate_required{Потребан је OpenVPN клијентски сертификат} tls_alert_misc{OpenVPN TLS упозорење} tls_signature_algorithm_rejected{Неподржан OpenVPN потпис} tls_handshake_rejected{OpenVPN TLS преговарање је одбијено} tls_version_rejected{Некомпатибилна OpenVPN TLS верзија} tls_certificate_expired{TLS сертификат је истекао} tls_certificate_revoked{TLS сертификат је опозван} transport_failed{OpenVPN сервер није доступан} tun_configuration_rejected{Није могуће креирати OpenVPN интерфејс} tun_setup_failed{Подешавање OpenVPN TUN-а није успело} tun_interface_create_failed{Креирање OpenVPN интерфејса није успело} tun_interface_disabled{OpenVPN интерфејс је онемогућен} tun_halted{OpenVPN интерфејс је прекинут} tun_already_established{OpenVPN интерфејс је већ отворен} tun_addresses_missing{Недостаје OpenVPN адреса} tun_routes_missing{Недостају OpenVPN руте} tun_dns_missing{Недостаје OpenVPN DNS} tun_permission_revoked{Дозвола за VPN је опозвана} tun_establish_returned_null{Android је одбио VPN интерфејс} openvpn_service_start_failed{OpenVPN услуга није доступна} openvpn_operation_timeout{OpenVPN позив је истекао} openvpn_start_failed{Покретање OpenVPN-а је одбијено} openvpn_connection_failed{OpenVPN веза је прекинута} openvpn_core_status_error{OpenVPN Core се завршио грешком} openvpn_stopped_before_connected{OpenVPN се зауставио пре повезивања} openvpn_auth_failed{OpenVPN аутентификација је одбијена} openvpn_client_setup_failed{Подешавање OpenVPN клијента није успело} openvpn_client_halted{OpenVPN клијент је прекинут} openvpn_client_restart{Затражено је поновно покретање OpenVPN-а} openvpn_inactive_timeout{OpenVPN је предуго неактиван} openvpn_session_expired{OpenVPN сесија је истекла} openvpn_credentials_required{Неподржана OpenVPN аутентификација} openvpn_proxy_failed{OpenVPN посредни транспорт није успео} openvpn_compression_failed{OpenVPN компресија је одбијена} openvpn_ntlm_crypto_unavailable{OpenVPN NTLM шифровање није доступно} openvpn_feature_unsupported{Неподржана OpenVPN функција} network_unavailable{Интернет веза није доступна} network_lost{Мрежа није доступна} certificate_validation_failed{Сертификат сервера је одбијен} openvpn_certificate_expired{OpenVPN сертификат је истекао} tunnel_active_for_another_account{Тунел другог налога је и даље активан} tunnel_already_active{Нативни тунел је већ активан} tunnel_stop_timeout{{protocol}: заустављање није потврђено} tunnel_disconnected{{protocol} је прекинут} native_bridge_unavailable{Android мост није доступан} native_operation_failed{Android операција је прекинута} invalid_arguments{Непотпуни VPN параметри} invalid_account_id{Неважећи VPN налог} invalid_device_id{Неважећи идентификатор уређаја} storage_key_not_allowed{Кључ складишта је одбијен} secure_storage_read_failed{Безбедно читање није успело} secure_storage_write_failed{Безбедно писање није успело} key_generation_failed{Није могуће генерисати WireGuard кључ} csr_generation_failed{Није могуће генерисати OpenVPN CSR} openvpn_recovery_exhausted{Опоравак OpenVPN-а је већ искоришћен} openvpn_recovery_failed{Опоравак OpenVPN-а није успео} openvpn_renewal_required{Потребно је обнављање OpenVPN сертификата} openvpn_renewal_rate_limited{Превише покушаја} stealth_entries_unavailable{Stealth није спреман} stealth_engine_unavailable{Stealth није доступан} stealth_handshake_timeout{Stealth није одговорио} cached_profile_unavailable{Нема сачуване везе} other{Неразврстана нативна VPN грешка}}",
+    "@notice_native_title": {
+      "placeholders": {
+        "code": {
+          "type": "String"
+        },
+        "protocol": {
+          "type": "String"
+        }
+      }
+    },
+    "notice_native_message": "{code, select, system_vpn_resume_unavailable{Android не може да пронађе сесију VPN-а која се може наставити. Покрените нову везу у апликацији.} system_vpn_resume_corrupt{Сачувани подаци за наставак VPN-а нису важећи и неће се користити. Покрените нову везу.} system_vpn_resume_session_invalid{Сачувана сесија више не може да настави VPN. Пријавите се поново у апликацији.} system_vpn_resume_identity_changed{Локални VPN идентитет је промењен. Наставак је заустављен; покрените нову везу.} system_vpn_resume_identity_invalid{Идентитет за наставак није важећи. Покрените нову везу.} system_vpn_resume_storage_failed{Android није могао да прочита или ажурира шифроване податке за наставак. Покрените нову везу.} system_vpn_resume_network_timeout{Android није на време пронашао мрежу за наставак VPN-а. Покушајте поново када мрежа буде доступна.} system_vpn_resume_blocked{Наставак VPN-а је блокиран. Проверите Android подешавања, па покрените нову везу.} system_vpn_resume_failed{Наставак Android VPN-а није успео. Покрените нову везу у апликацији.} system_vpn_resume_error_invalid{Android је вратио грешку при наставку која се не може користити. Покрените нову везу.} wireguard_identity_store_failed{Android није могао да сачува шифровани WireGuard идентитет овог налога.} wireguard_identity_unavailable{За ову везу није доступан употребљив WireGuard идентитет.} vpn_host_destroyed{Android компонента у којој ради VPN је заустављена. Покрените нову везу.} vpn_host_unavailable{Android не може да креира компоненту у којој ради VPN. Проверите подешавања VPN-а и покушајте поново.} openvpn_renewal_required{Аутоматско обнављање OpenVPN сертификата није успело. Покрените нову везу у апликацији.} openvpn_recovery_failed{Аутоматски опоравак није успео. Покрените нову везу у апликацији.} openvpn_recovery_exhausted{Аутоматски опоравак је већ искоришћен. Покрените нову везу у апликацији.} vpn_permission_required{Android захтева нову VPN дозволу пре покретања тунела.} vpn_permission_denied{Дозволите FuzeVPN у Android захтеву да бисте наставили.} vpn_permission_other_vpn{Android није дао FuzeVPN-у дозволу за VPN јер је активна друга VPN апликација. Ако је подешена као „Стално укључен VPN“, искључите то у VPN подешавањима Android-а, па покушајте поново.} vpn_permission_request_failed{Android није могао да отвори екран за VPN дозволу.} wireguard_foreground_service_unavailable{Android није могао да задржи WireGuard услугу у првом плану.} wireguard_identity_invalid{Шифровани WireGuard кључ овог налога није читљив или је неважећи.} wireguard_identity_in_use{Друга операција и даље користи WireGuard кључ овог налога.} wireguard_configuration_invalid{Примљена WireGuard конфигурација (адреса, DNS, кључ сервера или руте) није исправна.} wireguard_operation_pending{Претходна WireGuard операција још није ослободила своју нативну услугу.} wireguard_start_failed{WireGuard мотор је одбио активирање конфигурације.} wireguard_stop_timeout{WireGuard услуга није потврдила ослобађање VPN интерфејса у предвиђеном року.} wireguard_handshake_timeout{Тунел на време није потврдио руковање са сервером.} openvpn_connection_timeout{OpenVPN на време није потврдио везу са сервером.} openvpn_core_unavailable{Ова верзија апликације не садржи употребљив OpenVPN мотор.} openvpn_operation_pending{Нативни мотор и даље држи претходну OpenVPN сесију и одбија да креира другу.} openvpn_stop_timeout{OpenVPN Core није потврдио да је његова нативна сесија заустављена и уништена у предвиђеном року.} openvpn_profile_unavailable{За ову везу не може да се прочита проверен OpenVPN профил.} openvpn_native_failed{Грешка у апликацији је прекинула OpenVPN. Покушајте поново да се повежете. Ако проблем и даље постоји, покрените дијагностику.} openvpn_key_generation_failed{Android Keystore није могао да креира или прочита приватни P-256 кључ који није могуће извозити.} openvpn_csr_generation_failed{Кључ Android Keystore-а није могао да потпише захтев за OpenVPN сертификат.} openvpn_identity_store_failed{OpenVPN сертификат или профил није могао да се сачува у шифрованом складишту.} openvpn_identity_clear_failed{Android није могао да уклони цео локални OpenVPN идентитет овог налога.} openvpn_identity_in_use{Нативна OpenVPN сесија и даље користи кључ или сертификат овог уређаја.} openvpn_tls_verification_required{Профил изричито не захтева верификацију сертификата сервера.} openvpn_cipher_invalid{Сервер је послао алгоритам шифровања који није на дозвољеној листи.} openvpn_profile_rejected{Профил примљен са сервера није компатибилан. Поново креирајте овај уређај, па покушајте још једном.} openvpn_identity_inconsistent{Сертификат се не подудара са безбедним идентитетом овог телефона. Ниједан локални профил није замењен.} tls_handshake_failed{Сервер је одбио TLS преговарање. Ако проблем и даље постоји, поново креирајте профил.} tls_alert_unknown_ca{Сервер не препознаје издавача сертификата овог уређаја. Потребно је проверити OpenVPN сервер.} tls_alert_bad_certificate{Сервер је одбио сертификат овог уређаја. Поново креирајте уређај пре новог покушаја.} tls_alert_unsupported_certificate{Сервер не подржава безбедни тип сертификата који користи Android.} tls_client_certificate_required{Сервер захтева клијентски сертификат, али OpenVPN Core није могао да га достави.} tls_alert_misc{Сервер је вратио TLS упозорење које не припада категоријама сертификата и верзије.} tls_signature_algorithm_rejected{Сервер је одбио ECDSA P-256 алгоритам Android Keystore кључа.} tls_handshake_rejected{Сервер је прекинуо TLS преговарање пре повезивања.} tls_version_rejected{Клијент и сервер нису пронашли заједничку TLS верзију.} tls_certificate_expired{Сертификат достављен током повезивања је истекао.} tls_certificate_revoked{Сертификат достављен током повезивања је опозван.} transport_failed{OpenVPN сервер не одговара на тренутној мрежи. Покушајте поново за неколико тренутака.} tun_configuration_rejected{Android је одбио мрежну конфигурацију коју је затражио OpenVPN.} tun_setup_failed{OpenVPN Core је одбио мрежни план пре креирања Android интерфејса.} tun_interface_create_failed{OpenVPN Core није могао да добије TUN интерфејс од Android VpnService-а.} tun_interface_disabled{Android или OpenVPN Core су онемогућили TUN интерфејс током повезивања.} tun_halted{OpenVPN Core је добио захтев за заустављање TUN интерфејса.} tun_already_established{OpenVPN је затражио други интерфејс у истој вези. Тунел је заустављен ради безбедности.} tun_addresses_missing{Сервер није дао употребљиву адресу тунела.} tun_routes_missing{Сервер није дао употребљиве руте за тунел.} tun_dns_missing{Сервер није дао употребљив DNS сервер.} tun_permission_revoked{Android је опозвао VPN дозволу током повезивања.} tun_establish_returned_null{Android није креирао интерфејс, обично зато што је други VPN и даље активан.} openvpn_service_start_failed{Android није могао да покрене OpenVPN услугу у првом плану.} openvpn_operation_timeout{JNI позив ка OpenVPN Core-у је премашио максимално трајање.} openvpn_start_failed{Android услуга је спремна, али OpenVPN Core није прихватио покретање профила.} openvpn_connection_failed{OpenVPN Core се зауставио пре слања CONNECTED догађаја.} openvpn_core_status_error{Нативна OpenVPN петља се завршила грешком без прецизнијег завршног догађаја.} openvpn_stopped_before_connected{Нативна OpenVPN петља се зауставила пре CONNECTED догађаја, без експлицитне Core грешке.} openvpn_auth_failed{OpenVPN сервер је одбио аутентификацију профила.} openvpn_client_setup_failed{OpenVPN Core није могао да иницијализује клијент пре мрежне везе.} openvpn_client_halted{OpenVPN Core је примио коначно заустављање клијента.} openvpn_client_restart{OpenVPN Core је затражио поновно покретање своје транспортне сесије.} openvpn_inactive_timeout{OpenVPN Core је затворио сесију након истека времена неактивности.} openvpn_session_expired{Сервер је известио да је OpenVPN сесија истекла.} openvpn_credentials_required{Сервер или прокси тражи интерактивне податке за пријаву који нису део овог профила сертификата.} openvpn_proxy_failed{OpenVPN Core је пријавио грешку подешеног прокси сервера или релеја.} openvpn_compression_failed{OpenVPN Core је одбио режим компресије који је најавио профил или сервер.} openvpn_ntlm_crypto_unavailable{Профил захтева NTLM шифровање које није доступно у овој верзији.} openvpn_feature_unsupported{Профил или сервер захтевају функцију која недостаје у овом Android клијенту.} network_unavailable{Није доступна ниједна употребљива физичка мрежа.} network_lost{Тунел је заустављен након губитка мреже.} certificate_validation_failed{Идентитет OpenVPN сервера није могао да се верификује.} openvpn_certificate_expired{OpenVPN сертификат је истекао. Покрените нову везу у апликацији да бисте га обновили.} tunnel_active_for_another_account{Тунел који припада другом налогу мора да се заустави пре ове везе.} tunnel_already_active{Android пријављује да претходна VPN сесија и даље користи интерфејс.} tunnel_stop_timeout{{protocol} мотор није потврдио ослобађање VPN интерфејса у предвиђеном року.} tunnel_disconnected{Нативни мотор је пријавио да се тунел неочекивано завршио након покретања.} native_bridge_unavailable{Апликација не може да приступи Android VPN услузи. Затворите и поново отворите апликацију, па покушајте поново.} native_operation_failed{Грешка у апликацији је прекинула VPN операцију. Покушајте поново. Ако проблем и даље постоји, покрените дијагностику.} invalid_arguments{Подаци потребни за ову VPN операцију нису потпуни. Покушајте поново. Ако проблем и даље постоји, покрените дијагностику.} invalid_account_id{Нативна операција није повезана са исправним идентификатором налога.} invalid_device_id{Идентификатор уређаја послат нативном мотору недостаје или није исправан.} storage_key_not_allowed{Android мост је блокирао кључ који није на дозвољеној листи складишта.} secure_storage_read_failed{Android Keystore није могао да дешифрује локалне податке овог налога.} secure_storage_write_failed{Android Keystore није могао да шифрује или сачува локалне податке.} key_generation_failed{Android није могао да креира или прочита WireGuard кључ у безбедном складишту.} csr_generation_failed{Android Keystore није могао да креира или потпише OpenVPN P-256 CSR.} openvpn_renewal_rate_limited{Сачекајте пре него што покушате поново.} stealth_entries_unavailable{За Stealth је потребан активан WireGuard профил. Покушајте поново када FuzeVPN буде доступан или изаберите други протокол.} stealth_engine_unavailable{Stealth не може да се покрене на овом уређају. Изаберите Аутоматски или WireGuard.} stealth_handshake_timeout{Тунел није одговорио преко Stealth-а. Покушајте касније или изаберите другу локацију.} cached_profile_unavailable{FuzeVPN није доступан и ниједна сачувана веза не одговара овој локацији. Покушајте касније.} other{Недокументована нативна грана није успела. Пошаљите дијагностички код приказан испод подршци.}}",
+    "@notice_native_message": {
+      "placeholders": {
+        "code": {
+          "type": "String"
+        },
+        "protocol": {
+          "type": "String"
+        }
+      }
+    },
+    "notice_permissionRequestInProgress_title": "Захтев за дозволу је већ отворен",
+    "notice_permissionRequestInProgress_message": "Android захтев за VPN дозволу је већ приказан. Завршите га пре новог покушаја.",
+    "notice_permissionRequestInterrupted_title": "Захтев за VPN дозволу је прекинут",
+    "notice_permissionRequestInterrupted_message": "Екран за VPN дозволу је затворен пре него што је апликација добила одговор.",
+    "notice_openvpnProofMissing_title": "OpenVPN веза није потврђена",
+    "notice_openvpnProofMissing_message": "OpenVPN везу није могуће потврдити. Заустављена је ради безбедности. Покушајте поново.",
+    "openvpnCleanup_title": "OpenVPN профил је опозван",
+    "openvpnCleanup_working": "Заустављање и уклањање опозваног OpenVPN профила…",
+    "openvpnCleanup_stopFailed": "Заустављање OpenVPN-а није потврђено. Покушајте поново пре креирања новог профила.",
+    "openvpnCleanup_cleanupFailed": "Опозвани OpenVPN профил није могуће у потпуности уклонити. Поновите чишћење.",
+    "openvpnCleanup_complete": "Опозвани OpenVPN профил је уклоњен. Додирните „Повежи се“ да бисте креирали нови.",
+    "network_title": "Мрежна конфигурација",
+    "network_ipv4Fallback": "IPv6 је привремено недоступан. Припрема се наставља са IPv4.",
+    "network_rejectedTitle": "Мрежна конфигурација је одбијена",
+    "network_rejectedMessage": "Конфигурација тунела је непотпуна или не одговара овлашћеним адресама. Покушајте поново из апликације.",
+    "network_unreadableTitle": "Локална конфигурација није читљива",
+    "network_unreadableMessage": "Сачувана OpenVPN мрежна конфигурација не може да се користи. Поново се повежите из апликације да бисте је ажурирали.",
+    "network_ipv4": "IPv4",
+    "network_dualStack": "IPv4 + IPv6",
+    "protection_title": "Заштита мреже",
+    "protection_subtitle": "Блокирајте директан приступ интернету ако се VPN прекине.",
+    "protection_active": "Системска заштита је активна",
+    "protection_alwaysOnOnly": "Увек укључен VPN је омогућен. Укључите „Блокирај везе без VPN-а“.",
+    "protection_inactive": "Системска заштита није активна",
+    "protection_unknown": "Проверите системску заштиту",
+    "protection_openSettings": "Отвори Android подешавања",
+    "protection_dialogTitle": "Подесите заштиту мреже",
+    "protection_dialogMessage": "Android управља функцијама „Увек укључен VPN“ и „Блокирај везе без VPN-а“. Проверите да је FuzeVPN изабран и омогућите блокирање у системским подешавањима.",
+    "protection_dialogOpen": "Отвори подешавања",
+    "session_systemProtectionNote": "Ако Android и даље блокира саобраћај ван VPN-а, отворите системска подешавања да бисте проверили или променили ову заштиту.",
+    "diagnostics_title": "Дијагностика",
+    "diagnostics_settingsTitle": "Дијагностика апликације",
+    "diagnostics_automaticTitle": "Слање важних грешака",
+    "diagnostics_automaticDescription": "Делите кратак технички извештај када се догоди важна грешка.",
+    "diagnostics_privacy": "Послати извештаји су повезани са пријављеним налогом и чувају се 30 дана. Не садрже историју прегледања, лозинке ни VPN кључеве.",
+    "diagnostics_manualOpen": "Покрени дијагностику",
+    "diagnostics_localDescription": "Креирајте извештај о стању апликације и VPN-а. Ваша веза остаје непромењена.",
+    "diagnostics_sendReport": "Пошаљи извештај",
+    "diagnostics_sendHint": "Ако ово поље не означите, извештај ће остати на овом уређају.",
+    "diagnostics_signedOut": "Пријавите се на свој налог да бисте послали извештај.",
+    "diagnostics_localLifetime": "Сачувајте овај извештај на телефону да бисте га задржали након затварања апликације.",
+    "diagnostics_run": "Покрени дијагностику",
+    "diagnostics_rerun": "Покрени дијагностику поново",
+    "diagnostics_running": "Провера…",
+    "diagnostics_sending": "Слање извештаја…",
+    "diagnostics_prepared": "Извештај је спреман на овом уређају",
+    "diagnostics_queued": "Извештај чека на слање",
+    "diagnostics_sent": "Извештај је примљен",
+    "diagnostics_failed": "Слање није успело. Ваш локални извештај је и даље доступан.",
+    "diagnostics_preparationFailed": "Дијагностички извештај није могуће припремити. Покушајте поново.",
+    "diagnostics_authenticationRequired": "Пријавите се поново да бисте послали извештај.",
+    "diagnostics_retry": "Пошаљи поново",
+    "diagnostics_export": "Сачувај извештај",
+    "diagnostics_exportFailed": "Извоз није успео. Покушајте поново из локалног извештаја.",
+    "diagnostics_preferenceFailed": "Ово подешавање није могуће сачувати. Покушајте поново.",
+    "diagnostics_receipt": "Референца: {id}",
+    "@diagnostics_receipt": {
+      "placeholders": {
+        "id": {
+          "type": "Object"
+        }
+      }
+    },
+    "diagnostics_received": "Примљено {date}",
+    "@diagnostics_received": {
+      "placeholders": {
+        "date": {
+          "type": "Object"
+        }
+      }
+    },
+    "diagnostics_expires": "Чува се до {date}",
+    "@diagnostics_expires": {
+      "placeholders": {
+        "date": {
+          "type": "Object"
+        }
+      }
+    },
+    "diagnostics_duplicate": "Овај извештај је већ био примљен.",
+    "diagnostics_preview": "Преглед извештаја",
+    "diagnostics_eventCount": "{count, plural, =0{Нема приложених техничких догађаја} one{Приложен је {count} технички догађај} few{Приложена су {count} техничка догађаја} other{Приложено је {count} техничких догађаја}}",
+    "@diagnostics_eventCount": {
+      "placeholders": {
+        "count": {
+          "type": "int"
+        }
+      }
+    },
+    "diagnostics_technical": "Технички детаљи",
+    "diagnostics_empty": "Још није припремљен ниједан дијагностички извештај.",
+    "diagnostics_checkName": "{id, select, tunnel_connection{Стање тунела} handshake{Потврда везе} certificate{VPN сертификат} kill_switch{Android заштита} connectivity{Доступна мрежа} api_reachability{Приступ услузи} secure_storage{Безбедно складиште} other{Локална провера}}",
+    "@diagnostics_checkName": {
+      "placeholders": {
+        "id": {
+          "type": "String"
+        }
+      }
+    },
+    "diagnostics_checkResult": "{result, select, passed{Проверено} failed{Потребна пажња} skipped{Није тестирано — нема активне провере} unknown{Информација није доступна} other{Информација није доступна}}",
+    "@diagnostics_checkResult": {
+      "placeholders": {
+        "result": {
+          "type": "String"
+        }
+      }
+    },
+    "auth_welcome": "Добродошли у FuzeVPN",
+    "connection_changeLocation": "Промени локацију",
+    "connection_details": "Детаљи везе",
+    "locations_searchLabel": "Претражите град или државу",
+    "locations_clearSearch": "Обриши претрагу",
+    "locations_filterAll": "Све",
+    "locations_filterFavorites": "Омиљене",
+    "locations_filterP2p": "P2P",
+    "locations_p2pBadge": "P2P дозвољен",
+    "locations_noP2p": "Још нема P2P локација",
+    "locations_noP2pHint": "P2P тренутно није дозвољен ни на једном серверу.",
+    "locations_results": "{count, plural, one{{count} локација} few{{count} локације} other{{count} локација}}",
+    "locations_noResults": "Нису пронађене локације",
+    "locations_noResultsHint": "Покушајте са другим градом или државом.",
+    "locations_noFavorites": "Ваше омиљене локације, при руци",
+    "locations_noFavoritesHint": "Додирните звездицу поред локације да бисте је сачували овде.",
+    "locations_showAll": "Прикажи све локације",
+    "locations_addFavorite": "Додај {name} у омиљене",
+    "locations_removeFavorite": "Уклони {name} из омиљених",
+    "locations_favoriteSaveFailed": "Омиљена локација није могла да се сачува. Покушајте поново.",
+    "locations_emptyTitle": "Нема доступних локација",
+    "locations_emptyHint": "Освежите листу да бисте покушали поново.",
+    "devices_manage": "Управљај мојим уређајима",
+    "settings_personalization": "По вашем укусу",
+    "settings_safety": "Заштита",
+    "settings_help": "Треба вам помоћ?",
+    "settings_about": "О апликацији FuzeVPN",
+    "diagnostics_heading": "Разумевање проблема са везом",
+    "@locations_results": {
+      "placeholders": {
+        "count": {
+          "type": "int"
+        }
+      }
+    },
+    "@locations_addFavorite": {
+      "placeholders": {
+        "name": {
+          "type": "String"
+        }
+      }
+    },
+    "@locations_removeFavorite": {
+      "placeholders": {
+        "name": {
+          "type": "String"
+        }
+      }
+    },
+    "devices_profileStatus": "{status, select, active{Доступан} pending{Припрема се} revoked{Уклоњен} expired{Истекао} other{Статус није доступан}}",
+    "@devices_profileStatus": {
+      "placeholders": {
+        "status": {
+          "type": "String"
+        }
+      }
+    },
+    "notice_preferenceSave_title": "Подешавање није сачувано",
+    "notice_preferenceSave_message": "Ваш избор је за сада примењен, али није могао да се сачува. Покушајте поново да бисте га задржали након затварања апликације.",
+    "connection_androidDisconnectHint": "Ако Android и даље држи VPN активним, искључите „Стално укључен VPN“ у подешавањима која се отварају.",
+    "protection_learnMore": "Сазнајте више о Android заштити",
+    "protection_guideWhy": "Ова заштита спречава да апликације директно користе интернет ако се VPN веза прекине. Подешава се у систему Android.",
+    "protection_guideAlwaysOnTitle": "Стално укључен VPN",
+    "protection_guideAlwaysOn": "Android држи VPN услугу активном и може поново да је покрене након што се телефон рестартује.",
+    "protection_guideBlockTitle": "Блокирај везе без VPN-а",
+    "protection_guideBlock": "Ово подешавање спречава да саобраћај заобилази VPN, укључујући и време када је веза прекинута.",
+    "protection_guideWarning": "Када је ово блокирање укључено, приступ интернету остаје искључен док се VPN не повеже.",
+    "protection_guideStepsTitle": "Укључите заштиту",
+    "protection_guideStep1": "Отворите Android VPN подешавања помоћу дугмета испод.",
+    "protection_guideStep2": "Отворите опције помоћу иконе зупчаника поред FuzeVPN-а.",
+    "protection_guideStep3": "Укључите „Стално укључен VPN“, па „Блокирај везе без VPN-а“, ако су ове опције доступне.",
+    "protection_guideManufacturers": "Називи се разликују у зависности од телефона. По потреби потражите VPN у подешавањима, обично у одељку Мрежа и интернет.",
+    "protection_guideDisableTitle": "Искључите ову заштиту",
+    "protection_guideDisable": "У истим подешавањима искључите опцију „Блокирај везе без VPN-а“ да бисте дозволили приступ интернету без VPN-а. Искључите и опцију „Стално укључен VPN“ ако више не желите да га Android поново покреће.",
+    "protection_guideManual": "Ова подешавања бирате у систему Android. FuzeVPN их не мења уместо вас.",
+    "adBlocker_title": "Блокатор огласа",
+    "adBlocker_description": "Блокира познате огласе и алате за праћење у вашим VPN везама.",
+    "adBlocker_unavailable": "Привремено недоступно. Ваш избор је задржан.",
+    "adBlocker_loadFailed": "Ово подешавање није могуће учитати. Покушајте поново.",
+    "adBlocker_saveFailed": "Овај избор није могуће сачувати. Покушајте поново.",
+    "smartDns_title": "SmartDNS",
+    "smartDns_description": "Гледајте своје стриминг услуге са кућне мреже на телевизору или конзоли који не могу да користе VPN.",
+    "smartDns_authorized": "Одобрена адреса",
+    "smartDns_noIp": "Још није одобрена ниједна адреса.",
+    "smartDns_current": "Адреса ове мреже",
+    "smartDns_matches": "Ова мрежа је одобрена.",
+    "smartDns_allow": "Одобри ову адресу",
+    "smartDns_replace": "Замени овом адресом",
+    "smartDns_homeHint": "Урадите ово на кућном Wi-Fi-ју. Преко мобилних података адреса би била адреса вашег оператера, а не вашег дома.",
+    "smartDns_removeConfirm": "Уклонити одобрену адресу? SmartDNS ће престати да ради на уређајима у вашем дому.",
+    "smartDns_vpnOn": "Прекините VPN везу да бисте видели и одобрили адресу своје мреже.",
+    "smartDns_ipv4Required": "SmartDNS-у је потребна IPv4 адреса, а ова мрежа је не обезбеђује.",
+    "smartDns_notPublic": "Ова мрежа нема сопствену јавну адресу, па не може да се одобри.",
+    "smartDns_taken": "Ову адресу је већ одобрио други налог.",
+    "smartDns_changeLimited": "Достигли сте ограничење промена адресе. Покушајте поново касније.",
+    "smartDns_setup": "Када ваша адреса буде одобрена, унесите ове DNS адресе у мрежна подешавања телевизора, конзоле или рутера.",
+    "smartDns_fallback": "Изабрани сервер је недоступан. За сада одговара други.",
+    "smartDns_nodeUnavailable": "Овај сервер више не нуди SmartDNS. Изаберите други.",
+    "smartDns_services": "Подржане услуге",
+    "locations_changeTitle": "Променити локацију?",
+    "locations_changeActive": "VPN веза ће се прекинути, а затим покушати да се повеже са локацијом {name}.",
+    "locations_changeIdle": "VPN ће покушати да се повеже са локацијом {name}.",
+    "locations_confirmChange": "Промени и повежи се",
+    "locations_changeBusy": "Промена је у току. Сачекајте пре него што изаберете другу локацију.",
+    "@locations_changeActive": {
+      "placeholders": {
+        "name": {
+          "type": "String"
+        }
+      }
+    },
+    "@locations_changeIdle": {
+      "placeholders": {
+        "name": {
+          "type": "String"
+        }
+      }
+    },
+    "locations_automaticSelection": "Аутоматски избор",
+    "locations_cities": "Градови",
+    "locations_servers": "Сервери",
+    "locations_viewCities": "Прикажи градове у држави {name}",
+    "@locations_viewCities": {
+      "placeholders": {
+        "name": {
+          "type": "String"
+        }
+      }
+    },
+    "locations_viewServers": "Прикажи сервере у локацији {name}",
+    "@locations_viewServers": {
+      "placeholders": {
+        "name": {
+          "type": "String"
+        }
+      }
+    },
+    "locations_countryCount": "{count, plural, one{{count} држава} few{{count} државе} other{{count} држава}}",
+    "@locations_countryCount": {
+      "placeholders": {
+        "count": {
+          "type": "int"
+        }
+      }
+    },
+    "locations_cityCount": "{count, plural, one{{count} град} few{{count} града} other{{count} градова}}",
+    "@locations_cityCount": {
+      "placeholders": {
+        "count": {
+          "type": "int"
+        }
+      }
+    },
+    "locations_serverCount": "{count, plural, one{{count} сервер} few{{count} сервера} other{{count} сервера}}",
+    "@locations_serverCount": {
+      "placeholders": {
+        "count": {
+          "type": "int"
+        }
+      }
+    },
+    "locations_allCountries": "Све државе",
+    "locations_backToCountries": "Назад на државе",
+    "locations_backToCities": "Назад на градове у држави {name}",
+    "@locations_backToCities": {
+      "placeholders": {
+        "name": {
+          "type": "String"
+        }
+      }
+    },
+    "locations_chooseCountry": "Изабери {name}",
+    "@locations_chooseCountry": {
+      "placeholders": {
+        "name": {
+          "type": "String"
+        }
+      }
+    },
+    "locations_chooseCity": "Изабери {name}",
+    "@locations_chooseCity": {
+      "placeholders": {
+        "name": {
+          "type": "String"
+        }
+      }
+    },
+    "locations_noCompatibleServer": "Нема доступног компатибилног сервера.",
+    "externalLink_failed": "Није могуће отворити овај линк. Можете га копирати и отворити у прегледачу.",
+    "externalLink_elsewhere": "Отворите овај линк на телефону или рачунару.",
+    "externalLink_copy": "Копирај линк",
+    "externalLink_copied": "Линк је копиран",
+    "externalLink_copyFailed": "Није могуће копирати линк. Изаберите адресу испод.",
+    "externalLink_scan": "Или скенирајте овај код телефоном да бисте отворили линк.",
+    "settings_deleteAccount": "Избриши мој налог",
+    "settings_deleteAccountDetail": "Погледајте поступак за захтев за брисање налога",
+    "billing_title": "Fuze Premium",
+    "billing_subtitle": "Изаберите VPN претплату.",
+    "billing_subscribe": "Претплати се",
+    "billing_choosePlan": "Изаберите план да бисте наставили.",
+    "billing_monthly": "Месечно",
+    "billing_yearly": "Годишње",
+    "billing_continue": "Настави преко Google Play-а",
+    "billing_restore": "Врати куповине",
+    "billing_manage": "Управљај претплатом",
+    "billing_deleteAccountWarning": "Ако имате претплату у Google Play-у, брисање FuzeVPN налога не отказује њено обнављање. Управљајте обнављањем или га откажите одвојено у Google Play-у.",
+    "billing_deleteAccountContinue": "Настави на захтев за брисање налога",
+    "billing_refresh": "Освежи приступ",
+    "billing_loadingPlans": "Учитавање планова…",
+    "billing_unavailable": "Тренутно нема доступних планова. Покушајте поново касније.",
+    "billing_comingSoon": "Претплате ће ускоро бити доступне.",
+    "billing_priceDisclosure": "Цену обезбеђује Google Play. Коначан износ и важећи порези потврђују се пре него што потврдите куповину.",
+    "billing_renewalMonthly": "Обнавља се аутоматски сваког месеца, осим ако се не откаже. Можете да је откажете у било ком тренутку у Google Play претплатама.",
+    "billing_renewalYearly": "Обнавља се аутоматски сваке године, осим ако се не откаже. Можете да је откажете у било ком тренутку у Google Play претплатама.",
+    "billing_active": "Ваш Premium приступ је активан",
+    "billing_accessUntil": "Приступ до {date}.",
+    "billing_webManaged": "Вашом претплатом се управља на веб-сајту FuzeVPN-а.",
+    "billing_playManaged": "Вашом претплатом управља Google Play.",
+    "billing_playOnHold": "Ваша Google Play претплата је обустављена или чека на плаћање. Отворите „Управљај претплатом“ да бисте то решили у Google Play-у.",
+    "billing_playReceiptUnlinked": "Овај Google Play налог већ има Fuze Premium претплату која није активна за овај FuzeVPN налог. Отворите „Управљај претплатом“ да бисте је прегледали у Google Play-у.",
+    "billing_inactive": "Нема активне претплате.",
+    "billing_checkingAccess": "Провера вашег приступа…",
+    "billing_restoring": "Враћање куповина…",
+    "billing_pending": "Плаћање је на чекању. Ваш приступ ће се активирати након потврде.",
+    "billing_cancelled": "Куповина је отказана. Нова претплата није активирана.",
+    "billing_verifying": "Провера куповине…",
+    "billing_success": "Претплата је активирана. Ваш Premium приступ је спреман.",
+    "billing_restored": "Ваше куповине су враћене.",
+    "billing_restoreEmpty": "Нема куповина које би могле да се врате за овај Google Play налог.",
+    "billing_catalogError": "Није могуће учитати планове. Покушајте поново.",
+    "billing_purchaseError": "Није могуће покренути куповину. Покушајте поново.",
+    "billing_verificationError": "Провера куповине је привремено недоступна. Вратите куповине да бисте покушали поново.",
+    "billing_restoreError": "Није могуће вратити куповине. Покушајте поново.",
+    "billing_managementError": "Није могуће отворити управљање претплатама. Покушајте поново.",
+    "billing_storeUnavailable": "Google Play није доступан на овом уређају.",
+    "billing_otherStore": "На овом уређају није могуће купити претплату. Претплатите се у апликацији FuzeVPN на Android телефону, а затим се овде пријавите истим налогом.",
+    "@billing_accessUntil": {
+      "placeholders": {
+        "date": {
+          "type": "String"
+        }
+      }
+    },
+    "welcome_title": "Ваш VPN, једноставно.",
+    "welcome_description": "Заштитите своју везу. Задржите контролу над својом приватношћу.",
+    "welcome_start": "Започни",
+    "welcome_alreadyPurchased": "Већ сте купили?",
+    "welcome_noAccountRequired": "За почетак није потребан налог.",
+    "guest_accountTitle": "Налог није повезан",
+    "guest_accountDescription": "Вратите куповине помоћу истог Google Play налога да бисте претплату користили на другом уређају.",
+    "guest_existingSubscriberSignIn": "Већ сте претплаћени? Пријавите се",
+    "guest_claimTitle": "Понесите FuzeVPN са собом",
+    "guest_claimDescription": "Креирајте налог да бисте приступили својој претплати на другим уређајима. Овај корак није обавезан.",
+    "guest_skip": "Можда касније",
+    "guest_activationTitle": "Fuze Premium је активиран",
+    "guest_activationDescription": "Ваша претплата је спремна. Користите VPN и креирајте налог кад год желите.",
+    "guest_useVpn": "Користи мој VPN",
+    "guest_loginRequired": "Ова куповина је већ повезана са FuzeVPN налогом. Пријавите се на тај налог да бисте приступили својој претплати.",
+    "guest_signOutWarning": "Претплату можете повратити враћањем куповина помоћу истог Google Play налога.",
+    "guest_profileUnavailable": "Ваш налог је већ повезан. Пријавите се да бисте прегледали и управљали својим подацима.",
+    "billing_acceptance": "Настављањем прихватате Услове коришћења и Политику приватности.",
+    "guest_verifyEmailReminder": "Потврдите своју имејл адресу да бисте заштитили налог. Можете и даље да користите VPN.",
+    "guest_serviceUnavailable": "Услуга је привремено недоступна. Покушајте поново за који тренутак.",
+    "guest_networkOffline": "Нема интернет везе. Проверите Wi-Fi или мобилне податке и покушајте поново.",
+    "guest_apiUnreachable": "FuzeVPN не одговара са ове мреже. Покушајте касније или користите другу мрежу.",
+    "guest_restoreError": "Није могуће вратити ваше куповине. Покушајте поново са Google Play налогом који сте користили за куповину.",
+    "guest_claimSuccess": "Ваш налог је креиран. Ваша претплата и приступ VPN-у су сачувани.",
+    "guest_emailExists": "Ова имејл адреса се већ користи. Изаберите другу адресу или се пријавите на постојећи налог. Ваша куповина и даље је доступна преко Google Play-а.",
+    "guest_claimError": "Налог није могуће креирати. Можете и даље да користите VPN и да покушате поново касније.",
+    "guest_secureStorageError": "Сесију није могуће заштитити на овом уређају. Покушајте поново.",
+    "guest_premiumRequired": "Изаберите претплату да бисте активирали VPN.",
+    "welcome_viewPlans": "Прикажи планове",
+    "google_continue": "Настави помоћу Google-а",
+    "google_or": "или",
+    "google_title": "Ваш FuzeVPN налог",
+    "google_settingUp": "Довршите креирање налога",
+    "google_country": "Држава пребивалишта",
+    "google_profileDescription": "Изаберите државу и прегледајте два документа да бисте креирали FuzeVPN налог.",
+    "google_claimDescription": "Повежите налог госта са Google-ом. Ваша претплата и уређај остају повезани са овим налогом.",
+    "google_linkTitle": "Повежите Google са FuzeVPN-ом",
+    "google_linkDescription": "Потврдите приступ постојећем FuzeVPN налогу. Овај корак не тражи вашу Google лозинку.",
+    "google_password": "Лозинка за FuzeVPN",
+    "google_linkAccount": "Потврди повезивање",
+    "google_requestEmail": "Пошаљи ми имејл за потврду",
+    "google_emailInstructions": "Отворите имејл од FuzeVPN-а и унесите код за потврду.",
+    "google_emailCode": "Код за потврду из имејла",
+    "google_confirmEmail": "Потврди код",
+    "google_restart": "Изабери други Google налог",
+    "google_resume": "Провери овај покушај",
+    "google_unavailable": "Пријава помоћу Google-а није доступна. Можете да користите имејл и лозинку.",
+    "google_expired": "Овај покушај је истекао. Откажите га и почните поново.",
+    "google_conflict": "Овај Google налог је већ повезан на другом месту. Ваш тренутни налог и претплата су задржани.",
+    "google_error": "Пријава помоћу Google-а није успела. Покушајте поново; ваш тренутни приступ је задржан.",
+    "google_uncertain": "Резултат није могуће потврдити. Проверите овај покушај или га откажите пре него што почнете изнова.",
+    "google_cancelFailed": "Отказивање није могуће потврдити. Покушајте поново да откажете пре него што напустите овај екран.",
+    "google_cancelled": "Пријава помоћу Google-а је отказана.",
+    "google_selecting": "Изаберите свој Google налог…",
+    "google_verifying": "Провера вашег налога…",
+    "google_emailUnavailable": "Имејл за потврду није могуће послати. Покушајте поново касније.",
+    "google_emailSent": "Имејл за потврду је послат. Проверите пријемно сандуче.",
+    "google_rateLimited": "Сачекајте пре него што покушате поново.",
+    "google_busy": "Google није доступан док је у току друга операција (VPN веза, налог или гост). Покушајте поново када се заврши; ваш тренутни приступ је задржан.",
+    "google_invalidPassword": "Лозинка за FuzeVPN није исправна. Ваш тренутни налог је задржан.",
+    "google_invalidCode": "Код за потврду није важећи или је истекао.",
+    "google_accountChanged": "Ваша сесија се променила. Откажите овај покушај пре него што почнете изнова.",
+    "google_invalidResponse": "Одговор није могуће потврдити. Ваш тренутни приступ је задржан.",
+    "google_invalidRegistration": "Проверите државу и обе сагласности.",
+    "google_consentRequired": "Изаберите државу и прихватите оба документа да бисте наставили.",
+    "google_challengeRequired": "Потребна је додатна безбедносна провера. Ваш тренутни приступ је задржан.",
+    "google_challengeUnavailable": "Безбедносна провера није доступна. Покушајте поново касније.",
+    "google_intentMismatch": "Претходни покушај пријаве помоћу Google-а је још на чекању. Откажите га пре него што покренете ову операцију.",
+    "google_challengeBlocked": "Потребна безбедносна провера није доступна у овој апликацији. Ова операција се тренутно не може завршити.",
+    "google_solveChallenge": "Заврши безбедносну проверу",
+    "google_challengeTitle": "Безбедносна провера",
+    "google_challengeReady": "Провера је завршена. Сада можете да потврдите креирање налога.",
+    "google_challengeExpired": "Провера је истекла. Довршите је поново пре потврђивања.",
+    "google_challengeCancelled": "Провера је отказана. Можете је покушати поново.",
+    "google_challengeFailed": "Безбедносна провера није успела. Покушајте поново.",
+    "billing_trialTitle": "Испробајте Fuze Premium бесплатно",
+    "billing_trialSubtitle": "Заштитите своју везу већ данас.",
+    "billing_trialWeeks": "2-недељна бесплатна проба",
+    "billing_trialDays": "{days}-дневна бесплатна проба",
+    "@billing_trialDays": {
+      "description": "Free trial duration returned by Google Play, in days.",
+      "placeholders": {
+        "days": {
+          "type": "String"
+        }
+      }
+    },
+    "billing_trialStart": "Започни бесплатну пробу",
+    "billing_trialFirstCharge": "Ако почнете данас, прво наплаћивање предвиђено је за {date}.",
+    "@billing_trialFirstCharge": {
+      "description": "Estimated first charge date when starting today; Google Play confirms before purchase.",
+      "placeholders": {
+        "date": {
+          "type": "String"
+        }
+      }
+    },
+    "billing_trialTerms": "Аутоматски се обнавља по наведеној цени. Да бисте избегли наплату, откажите у Google Play-у пре истека пробе.",
+    "billing_trialThenMonthly": "Затим {price} месечно",
+    "@billing_trialThenMonthly": {
+      "description": "Exact localized recurring monthly price returned by Google Play.",
+      "placeholders": {
+        "price": {
+          "type": "String"
+        }
+      }
+    },
+    "billing_trialThenYearly": "Затим {price} годишње",
+    "@billing_trialThenYearly": {
+      "description": "Exact localized recurring annual price returned by Google Play.",
+      "placeholders": {
+        "price": {
+          "type": "String"
+        }
+      }
+    },
+    "billing_choosePeriod": "Изаберите план",
+    "billing_selectionHint": "Изаберите план да бисте наставили.",
+    "billing_benefitConnection": "Шифрована веза",
+    "billing_benefitPrivacy": "Приватност на интернету",
+    "billing_benefitNoAccount": "Без обавезне регистрације",
+    "billing_cancellation": "Отказивање у Google Play-у",
+    "billing_premiumTitle": "Боље заштићена веза.",
+    "billing_premiumSubtitle": "Заштитите своју везу у свом ритму.",
+    "billing_priceMonthly": "месечно",
+    "billing_priceYearly": "годишње",
+    "billing_trialToday": "Данас ништа не плаћате",
+    "billing_trialConfirmation": "Google Play потврђује датуме, коначан износ и важеће порезе пре него што потврдите куповину.",
+    "billing_offerChanged": "Услови ове понуде су се променили. Освежите планове и изаберите поново.",
+    "status_waitingNetwork": "Чека се мрежа",
+    "status_waitingNetworkDetail": "Мрежа није доступна. VPN ће проверити везу када се мрежа поново успостави.",
+    "locations_favoriteLoadFailed": "Омиљене није могуће учитати. Покушајте поново.",
+    "locations_favoritesLoading": "Учитавање омиљених…"
+  },
+  "android": {
+    "vpn_notification_channel": "VPN веза",
+    "vpn_notification_channel_description": "Приказује када је FuzeVPN веза активна.",
+    "vpn_notification_title": "FuzeVPN",
+    "vpn_notification_connected": "%1$s веза је активна",
+    "vpn_notification_connecting": "%1$s веза се успоставља",
+    "vpn_notification_disconnecting": "Прекидање везе: %1$s",
+    "vpn_notification_interrupted": "%1$s веза је прекинута",
+    "vpn_tile_label": "FuzeVPN",
+    "vpn_tile_ready": "Спремно · %1$s · %2$s",
+    "vpn_tile_connected": "Повезано · %1$s · %2$s",
+    "vpn_tile_connecting": "Повезивање: %1$s…",
+    "vpn_tile_disconnecting": "Прекидање везе…",
+    "vpn_tile_interrupted": "%1$s: веза је прекинута",
+    "vpn_tile_setup_required": "Прво отворите апликацију",
+    "vpn_tile_working": "VPN операција је у току…",
+    "vpn_notification_reconnecting": "Поновно повезивање… · %1$s · саобраћај блокиран",
+    "vpn_system_action_required": "Потребна је радња у Android подешавањима",
+    "vpn_notification_unprotected": "%1$s није повезан · саобраћај није заштићен",
+    "vpn_tile_reconnecting": "Поновно повезивање… · %1$s",
+    "vpn_notification_waiting_network": "Чека се мрежа · %1$s",
+    "vpn_tile_waiting_network": "Чека се мрежа · %1$s",
+    "vpn_protocol_stealth": "Stealth"
+  },
+  "countries": {
+    "AC": "Острво Асенсион",
+    "AD": "Андора",
+    "AE": "Уједињени Арапски Емирати",
+    "AF": "Авганистан",
+    "AG": "Антигва и Барбуда",
+    "AI": "Ангвила",
+    "AL": "Албанија",
+    "AM": "Јерменија",
+    "AO": "Ангола",
+    "AQ": "Антарктик",
+    "AR": "Аргентина",
+    "AS": "Америчка Самоа",
+    "AT": "Аустрија",
+    "AU": "Аустралија",
+    "AW": "Аруба",
+    "AX": "Оландска Острва",
+    "AZ": "Азербејџан",
+    "BA": "Босна и Херцеговина",
+    "BB": "Барбадос",
+    "BD": "Бангладеш",
+    "BE": "Белгија",
+    "BF": "Буркина Фасо",
+    "BG": "Бугарска",
+    "BH": "Бахреин",
+    "BI": "Бурунди",
+    "BJ": "Бенин",
+    "BL": "Свети Бартоломеј",
+    "BM": "Бермуди",
+    "BN": "Брунеј",
+    "BO": "Боливија",
+    "BQ": "Карипска Холандија",
+    "BR": "Бразил",
+    "BS": "Бахами",
+    "BT": "Бутан",
+    "BV": "Острво Буве",
+    "BW": "Боцвана",
+    "BY": "Белорусија",
+    "BZ": "Белизе",
+    "CA": "Канада",
+    "CC": "Кокосова (Килингова) Острва",
+    "CD": "Конго - Киншаса",
+    "CF": "Централноафричка Република",
+    "CG": "Конго - Бразавил",
+    "CH": "Швајцарска",
+    "CI": "Обала Слоноваче (Кот д’Ивоар)",
+    "CK": "Кукова Острва",
+    "CL": "Чиле",
+    "CM": "Камерун",
+    "CN": "Кина",
+    "CO": "Колумбија",
+    "CP": "Острво Клипертон",
+    "CQ": "Сарк",
+    "CR": "Костарика",
+    "CU": "Куба",
+    "CV": "Зеленортска Острва",
+    "CW": "Курасао",
+    "CX": "Божићно Острво",
+    "CY": "Кипар",
+    "CZ": "Чешка",
+    "DE": "Немачка",
+    "DG": "Дијего Гарсија",
+    "DJ": "Џибути",
+    "DK": "Данска",
+    "DM": "Доминика",
+    "DO": "Доминиканска Република",
+    "DZ": "Алжир",
+    "EA": "Сеута и Мелиља",
+    "EC": "Еквадор",
+    "EE": "Естонија",
+    "EG": "Египат",
+    "EH": "Западна Сахара",
+    "ER": "Еритреја",
+    "ES": "Шпанија",
+    "ET": "Етиопија",
+    "EU": "Европска унија",
+    "EZ": "Еврозона",
+    "FI": "Финска",
+    "FJ": "Фиџи",
+    "FK": "Фокландска Острва",
+    "FM": "Микронезија",
+    "FO": "Фарска Острва",
+    "FR": "Француска",
+    "GA": "Габон",
+    "GB": "Уједињено Краљевство",
+    "GD": "Гренада",
+    "GE": "Грузија",
+    "GF": "Француска Гвајана",
+    "GG": "Гернзи",
+    "GH": "Гана",
+    "GI": "Гибралтар",
+    "GL": "Гренланд",
+    "GM": "Гамбија",
+    "GN": "Гвинеја",
+    "GP": "Гваделуп",
+    "GQ": "Екваторијална Гвинеја",
+    "GR": "Грчка",
+    "GS": "Јужна Џорџија и Јужна Сендвичка Острва",
+    "GT": "Гватемала",
+    "GU": "Гуам",
+    "GW": "Гвинеја-Бисао",
+    "GY": "Гвајана",
+    "HK": "САР Хонгконг (Кина)",
+    "HM": "Острво Херд и Мекдоналдова острва",
+    "HN": "Хондурас",
+    "HR": "Хрватска",
+    "HT": "Хаити",
+    "HU": "Мађарска",
+    "IC": "Канарска Острва",
+    "ID": "Индонезија",
+    "IE": "Ирска",
+    "IL": "Израел",
+    "IM": "Острво Ман",
+    "IN": "Индија",
+    "IO": "Британска територија Индијског океана",
+    "IQ": "Ирак",
+    "IR": "Иран",
+    "IS": "Исланд",
+    "IT": "Италија",
+    "JE": "Џерзи",
+    "JM": "Јамајка",
+    "JO": "Јордан",
+    "JP": "Јапан",
+    "KE": "Кенија",
+    "KG": "Киргистан",
+    "KH": "Камбоџа",
+    "KI": "Кирибати",
+    "KM": "Коморска Острва",
+    "KN": "Сент Китс и Невис",
+    "KP": "Северна Кореја",
+    "KR": "Јужна Кореја",
+    "KW": "Кувајт",
+    "KY": "Кајманска Острва",
+    "KZ": "Казахстан",
+    "LA": "Лаос",
+    "LB": "Либан",
+    "LC": "Света Луција",
+    "LI": "Лихтенштајн",
+    "LK": "Шри Ланка",
+    "LR": "Либерија",
+    "LS": "Лесото",
+    "LT": "Литванија",
+    "LU": "Луксембург",
+    "LV": "Летонија",
+    "LY": "Либија",
+    "MA": "Мароко",
+    "MC": "Монако",
+    "MD": "Молдавија",
+    "ME": "Црна Гора",
+    "MF": "Свети Мартин (Француска)",
+    "MG": "Мадагаскар",
+    "MH": "Маршалска Острва",
+    "MK": "Северна Македонија",
+    "ML": "Мали",
+    "MM": "Мијанмар (Бурма)",
+    "MN": "Монголија",
+    "MO": "САР Макао (Кина)",
+    "MP": "Северна Маријанска Острва",
+    "MQ": "Мартиник",
+    "MR": "Мауританија",
+    "MS": "Монсерат",
+    "MT": "Малта",
+    "MU": "Маурицијус",
+    "MV": "Малдиви",
+    "MW": "Малави",
+    "MX": "Мексико",
+    "MY": "Малезија",
+    "MZ": "Мозамбик",
+    "NA": "Намибија",
+    "NC": "Нова Каледонија",
+    "NE": "Нигер",
+    "NF": "Острво Норфок",
+    "NG": "Нигерија",
+    "NI": "Никарагва",
+    "NL": "Холандија",
+    "NO": "Норвешка",
+    "NP": "Непал",
+    "NR": "Науру",
+    "NU": "Ниуе",
+    "NZ": "Нови Зеланд",
+    "OM": "Оман",
+    "PA": "Панама",
+    "PE": "Перу",
+    "PF": "Француска Полинезија",
+    "PG": "Папуа Нова Гвинеја",
+    "PH": "Филипини",
+    "PK": "Пакистан",
+    "PL": "Пољска",
+    "PM": "Сен Пјер и Микелон",
+    "PN": "Питкерн",
+    "PR": "Порторико",
+    "PS": "Палестинске територије",
+    "PT": "Португалија",
+    "PW": "Палау",
+    "PY": "Парагвај",
+    "QA": "Катар",
+    "QO": "удаљена острва Океаније",
+    "RE": "Реинион",
+    "RO": "Румунија",
+    "RS": "Србија",
+    "RU": "Русија",
+    "RW": "Руанда",
+    "SA": "Саудијска Арабија",
+    "SB": "Соломонска Острва",
+    "SC": "Сејшели",
+    "SD": "Судан",
+    "SE": "Шведска",
+    "SG": "Сингапур",
+    "SH": "Света Јелена",
+    "SI": "Словенија",
+    "SJ": "Свалбард и Јан Мајен",
+    "SK": "Словачка",
+    "SL": "Сијера Леоне",
+    "SM": "Сан Марино",
+    "SN": "Сенегал",
+    "SO": "Сомалија",
+    "SR": "Суринам",
+    "SS": "Јужни Судан",
+    "ST": "Сао Томе и Принципе",
+    "SV": "Салвадор",
+    "SX": "Свети Мартин (Холандија)",
+    "SY": "Сирија",
+    "SZ": "Есватини",
+    "TA": "Тристан да Куња",
+    "TC": "Острва Туркс и Каикос",
+    "TD": "Чад",
+    "TF": "Француске Јужне Територије",
+    "TG": "Того",
+    "TH": "Тајланд",
+    "TJ": "Таџикистан",
+    "TK": "Токелау",
+    "TL": "Тимор-Лесте (Источни Тимор)",
+    "TM": "Туркменистан",
+    "TN": "Тунис",
+    "TO": "Тонга",
+    "TR": "Турска",
+    "TT": "Тринидад и Тобаго",
+    "TV": "Тувалу",
+    "TW": "Тајван",
+    "TZ": "Танзанија",
+    "UA": "Украјина",
+    "UG": "Уганда",
+    "UM": "Удаљена острва САД",
+    "UN": "Уједињене нације",
+    "US": "Сједињене Државе",
+    "UY": "Уругвај",
+    "UZ": "Узбекистан",
+    "VA": "Ватикан",
+    "VC": "Сент Винсент и Гренадини",
+    "VE": "Венецуела",
+    "VG": "Британска Девичанска Острва",
+    "VI": "Америчка Девичанска Острва",
+    "VN": "Вијетнам",
+    "VU": "Вануату",
+    "WF": "Валис и Футуна",
+    "WS": "Самоа",
+    "XA": "симулиране дијакритике",
+    "XB": "Псеудобиди",
+    "XK": "Косово",
+    "YE": "Јемен",
+    "YT": "Мајот",
+    "ZA": "Јужноафричка Република",
+    "ZM": "Замбија",
+    "ZW": "Зимбабве",
+    "ZZ": "непознат регион"
+  }
+}

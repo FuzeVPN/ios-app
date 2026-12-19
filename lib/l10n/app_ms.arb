@@ -1,0 +1,808 @@
+{
+  "vpnDisclosure_title": "Lindungi sambungan anda",
+  "vpnDisclosure_body": "FuzeVPN menggunakan perkhidmatan VPN Android (VpnService) untuk mewujudkan terowong disulitkan antara peranti ini dengan pelayan FuzeVPN.",
+  "vpnDisclosure_dataBody": "Semasa VPN aktif, trafik Internet aplikasi anda, alamat destinasi dan permintaan DNS melalui terowong ini untuk menghalakan sambungan anda, walaupun FuzeVPN berjalan di latar belakang.",
+  "vpnDisclosure_statusBody": "Aplikasi menggunakan status sambungan, tempohnya dan jumlah data yang dipindahkan untuk memaparkan sambungan VPN anda. Anda boleh menghentikannya pada bila-bila masa.",
+  "vpnDisclosure_privacy": "Privasi",
+  "vpnDisclosure_accept": "Terima dan teruskan",
+  "vpnDisclosure_decline": "Bukan sekarang",
+  "accountRestoration_title": "Akaun tidak tersedia buat sementara",
+  "accountRestoration_message": "Sesi anda telah disimpan. Cuba lagi untuk memulihkan akaun; anda masih boleh mengurus sambungan VPN di sini.",
+  "action_retry": "Cuba lagi",
+  "session_endingTitle": "Menamatkan sesi",
+  "session_ending": "Menamatkan sesi: menghentikan VPN dan mengosongkan data sesi…",
+  "session_stopFailed": "Penutupan VPN belum disahkan. Cuba lagi sebelum log masuk semula.",
+  "session_cleanupFailed": "VPN telah dihentikan, tetapi penghapusan sesi belum disahkan. Cuba bersihkan lagi.",
+  "session_retryStop": "Cuba tutup lagi",
+  "session_retryCleanup": "Cuba bersihkan lagi",
+  "@@locale": "ms",
+  "appTitle": "FuzeVPN",
+  "startup": "Menyediakan FuzeVPN dengan selamat…",
+  "nav_connection": "Sambungan",
+  "nav_locations": "Lokasi",
+  "nav_account": "Akaun",
+  "nav_devices": "Peranti",
+  "nav_settings": "Tetapan",
+  "action_refresh": "Muat semula",
+  "auth_tab_login": "Log masuk",
+  "auth_tab_register": "Daftar",
+  "auth_stepAccount": "Akaun",
+  "auth_stepIdentity": "Identiti",
+  "auth_stepAddress": "Alamat dan perjanjian",
+  "auth_stepProgress": "Langkah {current} daripada {total}",
+  "@auth_stepProgress": {
+    "placeholders": {
+      "current": {
+        "type": "Object"
+      },
+      "total": {
+        "type": "Object"
+      }
+    }
+  },
+  "auth_tagline": "VPN anda, dipermudahkan.",
+  "auth_keysLocal": "Kunci VPN peribadi anda kekal pada peranti ini.",
+  "form_email": "Alamat e-mel",
+  "form_password": "Kata laluan",
+  "form_showPassword": "Tunjukkan kata laluan",
+  "form_hidePassword": "Sembunyikan kata laluan",
+  "form_passwordMin": "8–72 bait UTF-8. Sesetengah aksara menggunakan lebih daripada satu bait.",
+  "form_firstName": "Nama pertama",
+  "form_lastName": "Nama keluarga",
+  "form_phone": "Telefon (+33612345678)",
+  "form_address": "Alamat",
+  "form_address2": "Baris alamat 2 (pilihan)",
+  "form_postalCode": "Poskod",
+  "form_city": "Bandar",
+  "form_country": "Kod negara (contohnya FR)",
+  "action_login": "Log masuk",
+  "action_createAccount": "Cipta akaun",
+  "action_createMyAccount": "Cipta akaun saya",
+  "action_next": "Teruskan",
+  "action_previous": "Kembali",
+  "action_forgotPassword": "Lupa kata laluan?",
+  "auth_noAccount": "Belum mempunyai akaun?",
+  "auth_requiredInformation": "Cipta akaun anda dalam tiga langkah.",
+  "auth_termsPrefix": "Saya menerima ",
+  "auth_termsLink": "syarat penggunaan",
+  "auth_privacyPrefix": "Saya menerima ",
+  "auth_privacyLink": "dasar privasi",
+  "auth_consentRequired": "Persetujuan anda diperlukan untuk mencipta akaun.",
+  "validation_required": "Medan ini wajib diisi.",
+  "validation_email": "Masukkan alamat e-mel yang sah.",
+  "validation_password": "Kata laluan terlalu pendek: sekurang-kurangnya 8 bait UTF-8.",
+  "validation_passwordTooLong": "Kata laluan terlalu panjang: maksimum 72 bait UTF-8.",
+  "validation_phone": "Gunakan format antarabangsa, contohnya +33612345678.",
+  "validation_country": "Gunakan kod negara dua huruf, contohnya FR.",
+  "passwordReset_title": "Tetapkan semula kata laluan",
+  "passwordReset_description": "Masukkan alamat e-mel akaun anda untuk meminta pautan tetapan semula kata laluan.",
+  "passwordReset_send": "Hantar pautan",
+  "connection_title": "Sambungan anda",
+  "connection_subtitle": "Pilih lokasi, kemudian hidupkan VPN anda.",
+  "connection_prepare": "Bersedia untuk bersambung?",
+  "connection_advancedOptions": "Pilihan lanjutan",
+  "splitTunnel_title": "Aplikasi di luar VPN",
+  "splitTunnel_allInVpn": "Semua aplikasi menggunakan VPN.",
+  "splitTunnel_intro": "Aplikasi yang ditanda tidak menggunakan VPN: aplikasi ini bersambung melalui rangkaian biasa anda, dengan alamat IP sebenar anda. FuzeVPN sentiasa kekal dalam VPN.",
+  "splitTunnel_search": "Cari aplikasi",
+  "splitTunnel_loading": "Memuatkan aplikasi…",
+  "splitTunnel_loadFailed": "Senarai aplikasi tidak dapat dimuatkan. Cuba lagi.",
+  "splitTunnel_saveFailed": "Pilihan ini tidak dapat disimpan. Cuba lagi.",
+  "splitTunnel_noApps": "Tiada aplikasi ditemui.",
+  "splitTunnel_reconnectMessage": "Sambungan semasa mengekalkan senarai yang digunakan semasa ia dimulakan. Senarai baharu digunakan mulai sambungan seterusnya, atau serta-merta jika anda menyambung semula.",
+  "splitTunnel_reconnect": "Sambung semula",
+  "splitTunnel_lockdownActive": "“Sekat sambungan tanpa VPN” dihidupkan dalam Android: aplikasi yang ditanda tidak mempunyai sebarang akses Internet.",
+  "splitTunnel_lockdownNote": "Jika “Sekat sambungan tanpa VPN” dihidupkan dalam Android, aplikasi yang ditanda tidak mempunyai sebarang akses Internet.",
+  "connection_location": "Lokasi",
+  "connection_chooseLocation": "Pilih lokasi",
+  "connection_protocol": "Protokol",
+  "connection_protocolAutomatic": "Automatik",
+  "connection_protocolAutomaticHint": "Disyorkan. FuzeVPN menggunakan sambungan terpantas dan hanya menukar protokol jika rangkaian anda menyekatnya. Anda tidak perlu menetapkan apa-apa.",
+  "connection_protocolWireGuardHint": "Paling pantas. Sambungan hampir serta-merta dan kelajuan tinggi, dengan penyulitan moden: pilihan tepat untuk kegunaan harian, penstriman dan permainan.",
+  "connection_protocolOpenVpnHint": "Pilihan yang selamat. Protokol yang telah terbukti selama lebih daripada dua puluh tahun, diaudit beberapa kali dan terkenal kerana kebolehpercayaannya.",
+  "connection_protocolStealth": "Stealth",
+  "connection_protocolStealthHint": "Sebagai pilihan terakhir, untuk rangkaian yang menyekat semua VPN. Lebih perlahan daripada protokol lain: gunakan hanya jika tiada protokol lain yang berjaya bersambung.",
+  "connection_protocolAmneziaWgHint": "Untuk rangkaian yang menyekat WireGuard. Pilih protokol ini hanya jika sambungan gagal dengan pilihan lain.",
+  "connection_renewAmneziaTitle": "Perbaharui identiti AmneziaWG?",
+  "connection_renewAmneziaBody": "Akses kepada AmneziaWG telah dibatalkan. Untuk menyambung semula, FuzeVPN akan mencipta sepasang kunci baharu pada peranti ini.",
+  "connection_amneziaActivating": "Profil AmneziaWG anda sedang diaktifkan. Cuba lagi sebentar nanti.",
+  "connection_amneziaConflict": "Profil AmneziaWG lain telah dipautkan kepada peranti ini. Alih keluar profil lama sebelum mencipta profil baharu.",
+  "connection_amneziaTimeout": "AmneziaWG gagal disambungkan. Cuba protokol atau rangkaian lain.",
+  "connection_amneziaRemoved": "Profil AmneziaWG telah dialih keluar dan kuncinya telah dipadamkan daripada peranti ini.",
+  "connection_connect": "Sambung",
+  "connection_connecting": "Sedang menyambung…",
+  "connection_disconnect": "Putuskan sambungan",
+  "connection_disconnecting": "Sedang memutuskan sambungan",
+  "connection_locationChange": "Menukar lokasi…",
+  "connection_unavailable": "{protocol} tidak tersedia",
+  "connection_activeLocation": "Lokasi aktif",
+  "connection_duration": "Tempoh",
+  "connection_received": "Diterima",
+  "connection_sent": "Dihantar",
+  "connection_lastHandshake": "Pertukaran selamat terakhir",
+  "connection_handshakeAgo": "{duration} yang lalu",
+  "verification_title": "Sahkan alamat e-mel anda",
+  "verification_message": "Sahkan alamat e-mel anda untuk menggunakan VPN pada telefon ini.",
+  "verification_resend": "Hantar semula e-mel",
+  "migration_title": "Perubahan lokasi",
+  "migration_draining": "Menyediakan perubahan lokasi…",
+  "migration_activating": "Mengaktifkan pelayan baharu…",
+  "migration_ready": "Lokasi dikemas kini.",
+  "migration_blocked": "Perubahan lokasi memerlukan campur tangan pelayan. Cuba lagi kemudian atau hubungi sokongan.",
+  "migration_progress": "Kemajuan perubahan lokasi",
+  "migration_retryDelay": "Tempoh antara pemeriksaan: {seconds}s.",
+  "migration_resume": "Sambung semula perubahan lokasi",
+  "status_authorizing": "Kebenaran diperlukan",
+  "status_authorizingDetail": "Terima permintaan Android untuk membenarkan VPN.",
+  "status_preparing": "Menyediakan",
+  "status_preparingDetail": "Menyediakan sambungan selamat anda.",
+  "status_reconnecting": "Menyambung semula…",
+  "status_reconnectingDetail": "Sambungan terganggu. Trafik kekal disekat sehingga VPN bersambung semula.",
+  "status_connecting": "Menyambung",
+  "status_connectingDetail": "Menyambung ke pelayan VPN…",
+  "status_connected": "Disambungkan",
+  "status_connectedDetail": "Sambungan VPN anda aktif.",
+  "status_disconnecting": "Memutuskan sambungan",
+  "status_disconnectingDetail": "Sambungan VPN anda sedang dihentikan.",
+  "status_error": "Sambungan tidak tersedia",
+  "status_errorDetail": "Sambungan VPN belum disahkan. Cuba lagi.",
+  "status_vpnRevokedDetail": "VPN lain telah mengambil alih, atau VPN dihentikan dalam tetapan Android. Ketik Sambung untuk meneruskan.",
+  "status_otherVpnDetail": "VPN lain sedang aktif. Jika ia ditetapkan sebagai VPN sentiasa hidup, matikan tetapan itu dalam tetapan VPN Android.",
+  "status_unprotectedDetail": "VPN tidak bersambung: trafik anda tidak dilindungi.",
+  "status_idle": "Diputuskan",
+  "status_idleDetail": "Sambungkan VPN untuk melindungi sambungan anda.",
+  "trust_note": "Menutup aplikasi tidak menghentikan VPN. Untuk menghentikannya, gunakan Putuskan sambungan.",
+  "locations_none": "Tiada lokasi yang tersedia pada masa ini.",
+  "locations_available": "Pilih lokasi anda yang seterusnya.",
+  "locations_selected": "Lokasi dipilih",
+  "locations_select": "Pilih lokasi ini",
+  "locations_lockedTunnel": "Putuskan VPN untuk menukar lokasi.",
+  "locations_lockedMigration": "Tunggu sehingga perubahan lokasi selesai.",
+  "devices_title": "Peranti anda",
+  "devices_used": "{count} / {limit} peranti",
+  "devices_refresh": "Muat semula peranti",
+  "devices_empty": "Tiada peranti VPN didaftarkan lagi.",
+  "devices_firstConnection": "Telefon anda akan ditambah pada sambungan pertama.",
+  "devices_thisDevice": "Peranti ini",
+  "devices_added": "Ditambah pada {date}",
+  "devices_unnamed": "Peranti tanpa nama",
+  "action_remove": "Alih keluar",
+  "settings_title": "Tetapan",
+  "settings_subtitle": "Keutamaan dan akaun anda, semuanya di satu tempat.",
+  "settings_appearance": "Penampilan",
+  "settings_language": "Bahasa",
+  "settings_languageDescription": "Bahasa yang anda pilih juga digunakan untuk pemberitahuan VPN.",
+  "settings_account": "Akaun",
+  "settings_signOut": "Log keluar",
+  "settings_privacy": "Dasar privasi",
+  "settings_terms": "Syarat penggunaan",
+  "settings_security": "Keselamatan dan ketelusan",
+  "settings_licenses": "Lesen komponen",
+  "settings_licensesDetail": "Perisian yang digunakan dalam aplikasi",
+  "settings_licensesLegalese": "Kod sumber aplikasi dan komponennya yang berlesen MPL-2.0: {url}",
+  "@settings_licensesLegalese": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "settings_background": "VPN kekal hidup apabila anda meninggalkan aplikasi. Untuk menghentikannya, gunakan Putuskan sambungan pada tab Sambungan.",
+  "theme_system": "Sistem",
+  "theme_light": "Cerah",
+  "theme_dark": "Gelap",
+  "language_system": "Bahasa telefon",
+  "language_fr": "Bahasa Perancis",
+  "language_en": "Bahasa Inggeris",
+  "language_es": "Bahasa Sepanyol",
+  "language_de": "Bahasa Jerman",
+  "dialog_removeDevice": "Alih keluar peranti ini?",
+  "dialog_removeCurrent": "Telefon ini akan diputuskan daripada VPN dan kehilangan akses. Data sambungan VPNnya akan dialih keluar selepas pelayan mengesahkannya.",
+  "dialog_removeOther": "Akses VPN untuk “{name}” akan dibatalkan. Tindakan ini tidak boleh dibuat asal.",
+  "dialog_signOut": "Log keluar?",
+  "dialog_signOutMessage": "VPN akan dihentikan dan anda perlu log masuk semula. Kunci VPN anda yang disulitkan akan kekal pada telefon ini untuk sambungan anda yang seterusnya.",
+  "action_cancel": "Batal",
+  "action_close": "Tutup",
+  "action_copy": "Salin",
+  "action_update": "Kemas kini",
+  "action_signOut": "Log keluar",
+  "notice_close": "Tutup mesej",
+  "notice_sessionExpired_title": "Sesi tamat tempoh",
+  "notice_sessionExpired_message": "Sesi anda telah tamat tempoh. Log masuk semula.",
+  "notice_connectionFailed_title": "Sambungan gagal",
+  "notice_invalidCredentials_message": "Alamat e-mel atau kata laluan tidak betul.",
+  "notice_emailVerification_title": "Pengesahan e-mel diperlukan",
+  "notice_emailVerification_message": "Sahkan alamat e-mel anda sebelum menambah peranti VPN.",
+  "notice_rateLimited_title": "Terlalu banyak percubaan",
+  "notice_deviceLimit_title": "Had peranti dicapai",
+  "notice_deviceLimit_message": "Alih keluar peranti sedia ada sebelum menambah peranti lain.",
+  "notice_identityRenewal_title": "Identiti VPN mesti diperbaharui",
+  "notice_identityRenewal_message": "Identiti ini telah dialih keluar. Cipta identiti setempat baharu.",
+  "notice_migrationPending_title": "Perubahan lokasi sedang dijalankan",
+  "notice_migrationPending_message": "Perubahan lokasi sedang dijalankan.",
+  "notice_migrationBlocked_title": "Perubahan lokasi disekat",
+  "notice_migrationBlocked_message": "Perubahan lokasi memerlukan campur tangan pelayan. Cuba lagi kemudian atau hubungi sokongan.",
+  "notice_targetUnavailable_title": "Pelayan tidak tersedia buat sementara",
+  "notice_targetUnavailable_message": "Pelayan ini tidak tersedia buat sementara.",
+  "notice_networkUnavailable_title": "Sambungan Internet tidak tersedia",
+  "notice_networkUnavailable_message": "Semak sambungan anda dan cuba lagi.",
+  "notice_permissionDenied_title": "Kebenaran VPN ditolak",
+  "notice_permissionDenied_message": "Mulakan semula sambungan dan terima permintaan kebenaran Android.",
+  "notice_wireguardTimeout_title": "Pelayan tidak memberi respons",
+  "notice_wireguardTimeout_message": "Sambungan WireGuard mengambil masa terlalu lama. Cuba lagi atau pilih lokasi lain.",
+  "notice_tlsFailed_title": "Sambungan selamat ditolak",
+  "notice_tlsFailed_message": "Pelayan tidak menerima sambungan OpenVPN. Cuba lagi. Jika masalah berterusan, jalankan diagnostik.",
+  "notice_tunRejected_title": "Android menolak antara muka VPN",
+  "notice_tunRejected_message": "Android menolak konfigurasi rangkaian yang diminta oleh OpenVPN.",
+  "notice_openvpnStart_title": "OpenVPN tidak dapat dimulakan",
+  "notice_openvpnStart_message": "Enjin OpenVPN tidak dapat selesai dimulakan. Cuba lagi. Jika masalah berterusan, hubungi sokongan.",
+  "notice_diagnosticCode": "Kod diagnostik: {code}",
+  "notice_generic_title": "Sambungan VPN gagal",
+  "notice_generic_message": "Ralat berlaku. Cuba lagi kemudian.",
+  "notice_controller_title": "{code, select, account_created_email_unavailable{Akaun dicipta} password_reset_sent{Permintaan tetapan semula kata laluan diterima} verification_email_sent{E-mel pengesahan dihantar} location_migration_pending{Perubahan lokasi sedang dijalankan} vpn_sign_in_required{Log masuk diperlukan} protocol_unavailable_at_location{Protokol tidak tersedia} vpn_permission_denied{Kebenaran VPN ditolak} vpn_permission_other_vpn{VPN lain sedang aktif} revoked_identity_device_limit{Had peranti dicapai} tunnel_start_unexpected{VPN tidak dapat dimulakan} flutter_disconnect_timeout{Pemutusan sambungan belum disahkan} flutter_disconnect_unexpected{Tidak dapat memutuskan sambungan} device_revoked{Peranti dialih keluar} revoke_unexpected{Tidak dapat mengalih keluar peranti} identity_renewal_unexpected{Tidak dapat memperbaharui identiti} openvpn_renewal_unexpected{Tidak dapat memperbaharui OpenVPN} location_migration_blocked{Perubahan lokasi disekat} location_migration_slow{Perubahan lokasi masih dijalankan} location_migration_conflict{Perubahan lokasi memerlukan penyegaran} location_migration_verification_failed{Perubahan lokasi belum disahkan} location_migration_device_changed{Peranti berubah semasa perubahan lokasi} tunnel_stop_failed{Perubahan lokasi tidak tersedia} device_clock_ahead{Jam peranti terlalu cepat} stealth_preference_unavailable{Stealth tidak tersedia} stealth_update_required{Kemas kini diperlukan untuk Stealth} other{Operasi gagal}}",
+  "@notice_controller_title": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "notice_controller_message": "{code, select, account_created_email_unavailable{Akaun telah dicipta, tetapi e-mel pengesahan tidak dapat dihantar. Gunakan hantar semula dalam aplikasi.} password_reset_sent{Permintaan anda telah diterima. Jika ada akaun yang sepadan dengan alamat ini, anda mungkin menerima e-mel. Sila semak folder spam anda juga.} verification_email_sent{E-mel pengesahan baharu baru sahaja dihantar.} location_migration_pending{Perpindahan ke {target} masih sedang disediakan. Anda boleh menyambungnya semula tanpa mencipta semula peranti.} vpn_sign_in_required{Log masuk ke akaun anda sebelum memulakan VPN.} protocol_unavailable_at_location{Protokol yang dipilih tidak ditawarkan oleh lokasi ini. Muat semula lokasi atau pilih protokol lain.} vpn_permission_denied{Android menolak kebenaran VPN. Mulakan semula sambungan dan terima permintaan sistem.} vpn_permission_other_vpn{Android tidak memberikan kebenaran VPN kepada FuzeVPN kerana apl VPN lain sedang aktif. Jika ia ditetapkan sebagai VPN sentiasa hidup, matikan tetapan itu dalam tetapan VPN Android, kemudian cuba lagi.} revoked_identity_device_limit{Akses VPN peranti ini telah dialih keluar dan had peranti telah dicapai. Alih keluar peranti di bawah Akaun → Urus peranti saya.} tunnel_start_unexpected{Ralat tidak dijangka mengganggu persediaan terowong. Semak kod diagnostik dan cuba lagi.} flutter_disconnect_timeout{Android tidak mengesahkan bahawa VPN berhenti tepat pada masanya. Cuba hentikannya lagi.} flutter_disconnect_unexpected{Ralat tidak dijangka menghalang pengesahan bahawa terowong telah berhenti.} device_revoked{Akses VPN peranti telah dibatalkan dan rahsia setempatnya telah dialih keluar.} revoke_unexpected{Peranti tidak dapat dialih keluar. Muat semula senarai dan cuba lagi.} identity_renewal_unexpected{Identiti VPN baharu tidak dapat dicipta. Muat semula peranti dan cuba lagi.} openvpn_renewal_unexpected{Profil OpenVPN tidak dapat diperbaharui. Cuba lagi atau semak kod diagnostik.} location_migration_blocked{Pelayan tidak dapat melengkapkan perubahan ini sekarang. Peranti dan identiti setempatnya telah disimpan.} location_migration_slow{Pelayan masih menyediakan perpindahan ke {target}. Gunakan Sambung semula selepas beberapa ketika.} location_migration_conflict{Keadaan peranti berubah pada pelayan. Muat semula peranti, kemudian sambung semula perubahan.} location_migration_verification_failed{Pelayan tidak mengesahkan lokasi baharu. Identiti setempat sebelumnya telah disimpan.} location_migration_device_changed{Peranti yang dikembalikan oleh pelayan tidak lagi sepadan dengan peranti yang sedang diubah. Muat semula peranti sebelum cuba lagi.} tunnel_stop_failed{Terowong sebelumnya mesti dihentikan sepenuhnya sebelum sambungan baharu dibuat.} device_clock_ahead{Jam pada peranti ini nampaknya terlalu cepat. Hidupkan tarikh dan masa automatik untuk kekal log masuk.} stealth_preference_unavailable{Stealth tidak tersedia buat masa ini. Cuba lagi atau pilih protokol lain.} stealth_update_required{Stealth memerlukan versi FuzeVPN yang lebih baharu. Kemas kini apl daripada Google Play.} other{Operasi tidak dapat diselesaikan. Cuba lagi atau hantar kod diagnostik kepada sokongan.}}",
+  "@notice_controller_message": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "notice_api_title": "{code, select, unauthorized{Sesi tamat tempoh} invalid_credentials{Log masuk gagal} email_verification_required{Pengesahan e-mel diperlukan} verification_email_cooldown{E-mel telah dihantar} rate_limited{Terlalu banyak percubaan} invalid_registration{Maklumat mesti dibetulkan} email_exists{Akaun sudah wujud} invalid_profile{Profil tidak sah} invalid_device{Peranti tidak sah} invalid_location{Lokasi tidak tersedia} device_limit{Had peranti dicapai} device_exists{Identiti VPN sudah digunakan} device_identity_revoked{Identiti VPN mesti diperbaharui} device_location_locked{Perubahan lokasi memerlukan penyegaran} location_migration_pending{Perubahan lokasi sedang dijalankan} location_migration_blocked{Perubahan lokasi disekat} target_ca_mismatch{Pelayan OpenVPN tidak serasi} location_migration_conflict{Perubahan lokasi memerlukan penyegaran} server_full{Pelayan penuh} capacity_unavailable{Lokasi tidak tersedia buat sementara} target_unavailable{Pelayan tidak tersedia buat sementara} not_found{Item tidak ditemui} invalid_openvpn_csr{Identiti OpenVPN tidak sah} openvpn_profile_exists{Profil OpenVPN sudah wujud} openvpn_profile_revoked{Profil OpenVPN dibatalkan} openvpn_operation_pending{Operasi OpenVPN sedang dijalankan} openvpn_operation_terminal{Operasi OpenVPN terganggu} openvpn_address_unavailable{Alamat OpenVPN tidak tersedia} openvpn_profile_conflict{Konflik OpenVPN} openvpn_signer_unavailable{OpenVPN tidak tersedia} email_delivery_unavailable{E-mel tidak tersedia} invalid_token{Pautan tidak sah} network_unavailable{Sambungan Internet tidak tersedia} invalid_json{Permintaan tidak sah} invalid_api_response{Respons pelayan tidak sah} ipv6_unavailable{IPv6 tidak tersedia} invalid_ip_families{Konfigurasi rangkaian ditolak} openvpn_renewal_expired{Sijil OpenVPN tamat tempoh} network_offline{Tiada sambungan Internet} network_captive_portal{Log masuk ke rangkaian diperlukan} network_unvalidated{Rangkaian tanpa Internet} api_unreachable{FuzeVPN tidak bertindak balas} other{Perkhidmatan tidak tersedia}}",
+  "@notice_api_title": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "notice_api_message": "{code, select, unauthorized{Sesi anda telah tamat tempoh. Log masuk semula.} invalid_credentials{Alamat e-mel atau kata laluan tidak betul.} email_verification_required{Sahkan alamat e-mel anda sebelum menambah peranti VPN.} invalid_registration{Semak maklumat dan persetujuan yang diminta.} email_exists{Sebuah akaun sudah menggunakan alamat e-mel ini.} invalid_profile{Semak maklumat profil anda.} invalid_device{Nama peranti atau identiti setempat ini tidak sah.} invalid_location{Muat semula senarai lokasi dan cuba lagi.} device_limit{Alih keluar peranti sedia ada sebelum menambah peranti lain.} device_exists{Identiti VPN ini sudah dipautkan kepada akaun lain.} device_identity_revoked{Identiti ini telah dialih keluar. Identiti setempat baharu mesti dicipta.} device_location_locked{Lokasi peranti ini baru sahaja berubah. Aplikasi akan menyambung semula perubahan yang sedang dijalankan.} location_migration_pending{Perubahan lokasi sedang dijalankan.} location_migration_blocked{Perubahan lokasi memerlukan campur tangan pelayan. Cuba lagi kemudian atau hubungi sokongan.} target_ca_mismatch{Pelayan ini belum serasi dengan profil OpenVPN semasa.} location_migration_conflict{Muat semula peranti, kemudian cuba perubahan lokasi lagi.} server_full{Lokasi ini telah mencapai had sambungannya. Pilih lokasi lain atau cuba lagi kemudian.} capacity_unavailable{Kami tidak dapat mengesahkan sama ada lokasi ini tersedia sekarang. Pilih lokasi lain atau cuba lagi kemudian.} target_unavailable{Pelayan ini tidak tersedia buat sementara.} not_found{Item ini tidak lagi tersedia pada akaun anda.} invalid_openvpn_csr{Cipta identiti OpenVPN baharu dan cuba lagi.} openvpn_profile_exists{Profil OpenVPN sudah wujud untuk peranti ini.} openvpn_profile_revoked{Perbaharui profil OpenVPN untuk meneruskan.} openvpn_operation_pending{Perubahan masih sedang disebarkan. Cuba lagi kemudian.} openvpn_operation_terminal{Cipta identiti OpenVPN baharu dan cuba lagi.} openvpn_address_unavailable{Tiada alamat OpenVPN tersedia pada masa ini.} openvpn_profile_conflict{Profil telah berubah. Muat semula peranti dan cuba lagi.} openvpn_signer_unavailable{Perkhidmatan OpenVPN tidak tersedia buat sementara.} email_delivery_unavailable{E-mel tidak dapat dihantar. Cuba lagi kemudian.} invalid_token{Pautan ini tidak sah atau telah tamat tempoh. Minta pautan baharu.} network_unavailable{Semak sambungan Internet anda dan cuba lagi.} invalid_json{Semak maklumat yang dimasukkan dan cuba lagi.} invalid_api_response{Pelayan mengembalikan respons yang tidak dijangka. Cuba lagi kemudian.} ipv6_unavailable{Pelayan tidak dapat mengaktifkan IPv6 buat masa ini. Cuba lagi kemudian.} invalid_ip_families{Konfigurasi terowong tidak lengkap atau tidak sepadan dengan alamat yang dibenarkan. Cuba lagi dari aplikasi.} openvpn_renewal_expired{Sijil OpenVPN telah tamat tempoh. Mulakan sambungan baharu dalam aplikasi untuk memperbaharuinya.} network_offline{Semak Wi-Fi atau data mudah alih, kemudian cuba lagi.} network_captive_portal{Rangkaian ini meminta anda log masuk di halaman webnya. Log masuk, kemudian cuba lagi.} network_unvalidated{Rangkaian ini nampaknya tidak memberi akses Internet. Cuba rangkaian lain.} api_unreachable{FuzeVPN tidak bertindak balas dari rangkaian ini. Cuba lagi nanti atau gunakan rangkaian lain.} other{Ralat pelayan berlaku. Cuba lagi kemudian.}}",
+  "notice_apiUnreachable_stealth": "FuzeVPN tidak bertindak balas dari rangkaian ini. Pilih protokol Automatik atau Stealth untuk menyambung juga.",
+  "@notice_api_message": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "notice_retryLater": "Cuba lagi dalam beberapa ketika.",
+  "notice_retryAfter": "{seconds, plural, one{Cuba lagi dalam {seconds} saat.} other{Cuba lagi dalam {seconds} saat.}}",
+  "@notice_retryAfter": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "notice_retryAfterMinutes": "{minutes, plural, one{Cuba lagi dalam {minutes} minit.} other{Cuba lagi dalam {minutes} minit.}}",
+  "@notice_retryAfterMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "notice_retryAfterHours": "{hours, plural, one{Cuba lagi dalam {hours} jam.} other{Cuba lagi dalam {hours} jam.}}",
+  "@notice_retryAfterHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "notice_native_title": "{code, select, system_vpn_resume_unavailable{Penyambungan semula VPN sistem tidak tersedia} system_vpn_resume_corrupt{Penyambungan semula VPN sistem tidak sah} system_vpn_resume_session_invalid{Sesi penyambungan semula VPN tidak sah} system_vpn_resume_identity_changed{Identiti VPN berubah} system_vpn_resume_identity_invalid{Identiti penyambungan semula VPN tidak sah} system_vpn_resume_storage_failed{Storan penyambungan semula VPN tidak tersedia} system_vpn_resume_network_timeout{Penyambungan semula VPN tiada rangkaian} system_vpn_resume_blocked{Penyambungan semula VPN disekat} system_vpn_resume_failed{Penyambungan semula VPN gagal} system_vpn_resume_error_invalid{Ralat penyambungan semula VPN tidak sah} wireguard_identity_store_failed{Identiti WireGuard tidak disimpan} wireguard_identity_unavailable{Identiti WireGuard tidak tersedia} vpn_host_destroyed{Hos VPN Android dihentikan} vpn_host_unavailable{Hos VPN Android tidak tersedia} vpn_permission_required{Kebenaran VPN diperlukan} vpn_permission_denied{Kebenaran VPN ditolak} vpn_permission_other_vpn{VPN lain sedang aktif} vpn_permission_request_failed{Tidak dapat meminta kebenaran} wireguard_foreground_service_unavailable{Perkhidmatan WireGuard tidak tersedia} wireguard_identity_invalid{Kunci WireGuard setempat tidak sah} wireguard_identity_in_use{Identiti WireGuard sudah digunakan} wireguard_configuration_invalid{Konfigurasi WireGuard tidak sah} wireguard_operation_pending{Operasi WireGuard masih aktif} wireguard_start_failed{Permulaan WireGuard ditolak} wireguard_stop_timeout{Pemberhentian WireGuard belum disahkan} wireguard_handshake_timeout{WireGuard tidak memberi respons} openvpn_connection_timeout{OpenVPN tidak memberi respons} openvpn_core_unavailable{Enjin OpenVPN tidak tersedia} openvpn_operation_pending{Sesi OpenVPN masih aktif} openvpn_stop_timeout{Pemberhentian OpenVPN belum disahkan} openvpn_profile_unavailable{Profil OpenVPN setempat tiada} openvpn_native_failed{Panggilan OpenVPN asli terganggu} openvpn_key_generation_failed{Tidak dapat mencipta kunci OpenVPN P-256} openvpn_csr_generation_failed{Tidak dapat mencipta CSR OpenVPN} openvpn_identity_store_failed{Identiti OpenVPN tidak disimpan} openvpn_identity_clear_failed{Penghapusan OpenVPN tidak lengkap} openvpn_identity_in_use{Identiti OpenVPN masih digunakan} openvpn_tls_verification_required{Pengesahan TLS OpenVPN tiada} openvpn_cipher_invalid{Sifir OpenVPN tidak sah} openvpn_profile_rejected{Profil OpenVPN ditolak} openvpn_identity_inconsistent{Identiti OpenVPN tidak konsisten} tls_handshake_failed{Rundingan OpenVPN ditolak} tls_alert_unknown_ca{Sijil klien OpenVPN tidak dikenali} tls_alert_bad_certificate{Sijil klien OpenVPN ditolak} tls_alert_unsupported_certificate{Sijil OpenVPN tidak disokong} tls_client_certificate_required{Sijil klien OpenVPN diperlukan} tls_alert_misc{Amaran TLS OpenVPN} tls_signature_algorithm_rejected{Tandatangan OpenVPN tidak disokong} tls_handshake_rejected{Rundingan TLS OpenVPN ditolak} tls_version_rejected{Versi TLS OpenVPN tidak serasi} tls_certificate_expired{Sijil TLS telah tamat tempoh} tls_certificate_revoked{Sijil TLS dibatalkan} transport_failed{Pelayan OpenVPN tidak dapat dicapai} tun_configuration_rejected{Tidak dapat mencipta antara muka OpenVPN} tun_setup_failed{Persediaan TUN OpenVPN gagal} tun_interface_create_failed{Penciptaan antara muka OpenVPN gagal} tun_interface_disabled{Antara muka OpenVPN dilumpuhkan} tun_halted{Antara muka OpenVPN terganggu} tun_already_established{Antara muka OpenVPN sudah dibuka} tun_addresses_missing{Alamat OpenVPN tiada} tun_routes_missing{Laluan OpenVPN tiada} tun_dns_missing{DNS OpenVPN tiada} tun_permission_revoked{Kebenaran VPN dibatalkan} tun_establish_returned_null{Android menolak antara muka VPN} openvpn_service_start_failed{Perkhidmatan OpenVPN tidak tersedia} openvpn_operation_timeout{Panggilan OpenVPN tamat masa} openvpn_start_failed{Permulaan OpenVPN ditolak} openvpn_connection_failed{Sambungan OpenVPN terganggu} openvpn_core_status_error{OpenVPN Core berakhir dengan ralat} openvpn_stopped_before_connected{OpenVPN berhenti sebelum bersambung} openvpn_auth_failed{Pengesahan OpenVPN ditolak} openvpn_client_setup_failed{Persediaan klien OpenVPN gagal} openvpn_client_halted{Klien OpenVPN terganggu} openvpn_client_restart{Permulaan semula OpenVPN diminta} openvpn_inactive_timeout{OpenVPN tidak aktif terlalu lama} openvpn_session_expired{Sesi OpenVPN tamat tempoh} openvpn_credentials_required{Pengesahan OpenVPN tidak disokong} openvpn_proxy_failed{Pengangkutan perantara OpenVPN gagal} openvpn_compression_failed{Pemampatan OpenVPN ditolak} openvpn_ntlm_crypto_unavailable{Penyulitan NTLM OpenVPN tidak tersedia} openvpn_feature_unsupported{Ciri OpenVPN tidak disokong} network_unavailable{Sambungan Internet tidak tersedia} network_lost{Rangkaian tidak tersedia} certificate_validation_failed{Sijil pelayan ditolak} openvpn_certificate_expired{Sijil OpenVPN tamat tempoh} tunnel_active_for_another_account{Terowong akaun lain masih aktif} tunnel_already_active{Terowong asli sudah aktif} tunnel_stop_timeout{Pemberhentian {protocol} belum disahkan} tunnel_disconnected{{protocol} terganggu} native_bridge_unavailable{Jambatan Android tidak tersedia} native_operation_failed{Operasi Android terganggu} invalid_arguments{Parameter VPN tidak lengkap} invalid_account_id{Akaun VPN tidak sah} invalid_device_id{Pengecam peranti tidak sah} storage_key_not_allowed{Kunci storan ditolak} secure_storage_read_failed{Pembacaan selamat gagal} secure_storage_write_failed{Penulisan selamat gagal} key_generation_failed{Tidak dapat menjana kunci WireGuard} csr_generation_failed{Tidak dapat menjana CSR OpenVPN} openvpn_recovery_exhausted{Pemulihan OpenVPN telah digunakan} openvpn_recovery_failed{Pemulihan OpenVPN gagal} openvpn_renewal_required{Sijil OpenVPN perlu diperbaharui} openvpn_renewal_rate_limited{Terlalu banyak percubaan} stealth_entries_unavailable{Stealth belum sedia} stealth_engine_unavailable{Stealth tidak tersedia} stealth_handshake_timeout{Stealth tidak bertindak balas} cached_profile_unavailable{Tiada sambungan disimpan} other{Ralat VPN asli tidak diklasifikasikan}}",
+  "@notice_native_title": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "protocol": {
+        "type": "String"
+      }
+    }
+  },
+  "notice_native_message": "{code, select, system_vpn_resume_unavailable{Android tidak menemui sesi VPN yang boleh disambung semula. Mulakan sambungan baharu dalam aplikasi.} system_vpn_resume_corrupt{Data penyambungan semula VPN yang disimpan tidak sah dan tidak akan digunakan. Mulakan sambungan baharu.} system_vpn_resume_session_invalid{Sesi yang disimpan tidak lagi boleh menyambung semula VPN. Log masuk semula dalam aplikasi.} system_vpn_resume_identity_changed{Identiti VPN setempat berubah. Penyambungan semula dihentikan; mulakan sambungan baharu.} system_vpn_resume_identity_invalid{Identiti untuk penyambungan semula tidak sah. Mulakan sambungan baharu.} system_vpn_resume_storage_failed{Android tidak dapat membaca atau mengemas kini data penyambungan semula yang disulitkan. Mulakan sambungan baharu.} system_vpn_resume_network_timeout{Android tidak menemui rangkaian tepat pada masanya untuk menyambung semula VPN. Cuba lagi apabila rangkaian tersedia.} system_vpn_resume_blocked{Penyambungan semula VPN disekat. Semak tetapan Android, kemudian mulakan sambungan baharu.} system_vpn_resume_failed{Penyambungan semula VPN Android gagal. Mulakan sambungan baharu dalam aplikasi.} system_vpn_resume_error_invalid{Android mengembalikan ralat penyambungan semula yang tidak boleh digunakan. Mulakan sambungan baharu.} wireguard_identity_store_failed{Android tidak dapat menyimpan identiti WireGuard akaun ini yang disulitkan.} wireguard_identity_unavailable{Tiada identiti WireGuard yang boleh digunakan untuk sambungan ini.} vpn_host_destroyed{Komponen Android yang menjadi hos VPN telah dihentikan. Mulakan sambungan baharu.} vpn_host_unavailable{Android tidak dapat mencipta komponen yang menjadi hos VPN. Cuba lagi selepas menyemak tetapan VPN.} openvpn_renewal_required{Sijil OpenVPN tidak dapat diperbaharui secara automatik. Mulakan sambungan baharu dalam aplikasi.} openvpn_recovery_failed{Pemulihan automatik gagal. Mulakan sambungan baharu dalam aplikasi.} openvpn_recovery_exhausted{Pemulihan automatik telah digunakan. Mulakan sambungan baharu dalam aplikasi.} vpn_permission_required{Android memerlukan kebenaran VPN baharu sebelum memulakan terowong.} vpn_permission_denied{Benarkan FuzeVPN dalam permintaan Android untuk meneruskan.} vpn_permission_other_vpn{Android tidak memberikan kebenaran VPN kepada FuzeVPN kerana apl VPN lain sedang aktif. Jika ia ditetapkan sebagai VPN sentiasa hidup, matikan tetapan itu dalam tetapan VPN Android, kemudian cuba lagi.} vpn_permission_request_failed{Android tidak dapat membuka skrin kebenaran VPN.} wireguard_foreground_service_unavailable{Android tidak dapat mengekalkan perkhidmatan WireGuard di latar hadapan.} wireguard_identity_invalid{Kunci WireGuard akaun ini yang disulitkan tidak boleh dibaca atau tidak sah.} wireguard_identity_in_use{Operasi lain masih menggunakan kunci WireGuard akaun ini.} wireguard_configuration_invalid{Alamat WireGuard, DNS, kunci pelayan atau laluan yang diterima tidak sah.} wireguard_operation_pending{Operasi WireGuard sebelumnya masih belum melepaskan perkhidmatan aslinya.} wireguard_start_failed{Enjin WireGuard menolak pengaktifan konfigurasi.} wireguard_stop_timeout{Perkhidmatan WireGuard tidak mengesahkan pelepasan antara muka VPN dalam had masa.} wireguard_handshake_timeout{Terowong tidak mengesahkan jabat tangan dengan pelayan tepat pada masanya.} openvpn_connection_timeout{OpenVPN tidak mengesahkan sambungan ke pelayan tepat pada masanya.} openvpn_core_unavailable{Versi aplikasi ini tidak mengandungi enjin OpenVPN yang boleh digunakan.} openvpn_operation_pending{Enjin asli masih memegang sesi OpenVPN sebelumnya dan enggan mencipta sesi kedua.} openvpn_stop_timeout{OpenVPN Core tidak mengesahkan bahawa sesi aslinya berhenti dan dimusnahkan dalam had masa.} openvpn_profile_unavailable{Tiada profil OpenVPN yang disahkan boleh dibaca untuk sambungan ini.} openvpn_native_failed{Ralat aplikasi mengganggu OpenVPN. Cuba sambung lagi. Jika masalah berterusan, jalankan diagnostik.} openvpn_key_generation_failed{Android Keystore tidak dapat mencipta atau membaca kunci peribadi P-256 yang tidak boleh dieksport.} openvpn_csr_generation_failed{Kunci Android Keystore tidak dapat menandatangani permintaan sijil OpenVPN.} openvpn_identity_store_failed{Sijil atau profil OpenVPN tidak dapat disimpan dalam storan yang disulitkan.} openvpn_identity_clear_failed{Android tidak dapat mengalih keluar keseluruhan identiti OpenVPN setempat untuk akaun ini.} openvpn_identity_in_use{Sesi OpenVPN asli masih menggunakan kunci atau sijil peranti ini.} openvpn_tls_verification_required{Profil tidak secara jelas memerlukan pengesahan sijil pelayan.} openvpn_cipher_invalid{Pelayan membekalkan algoritma penyulitan yang tiada dalam senarai yang dibenarkan.} openvpn_profile_rejected{Profil yang diterima daripada pelayan tidak serasi. Cipta semula peranti ini dan cuba lagi.} openvpn_identity_inconsistent{Sijil tidak sepadan dengan identiti selamat telefon ini. Tiada profil setempat diganti.} tls_handshake_failed{Pelayan menolak rundingan TLS. Cipta semula profil jika masalah berterusan.} tls_alert_unknown_ca{Pelayan tidak mengenali pihak berkuasa sijil peranti ini. Pelayan OpenVPN mesti diperiksa.} tls_alert_bad_certificate{Pelayan menolak sijil peranti ini. Cipta semula peranti sebelum cuba lagi.} tls_alert_unsupported_certificate{Pelayan tidak menyokong jenis sijil selamat yang digunakan oleh Android.} tls_client_certificate_required{Pelayan memerlukan sijil klien, tetapi OpenVPN Core tidak dapat mengemukakannya.} tls_alert_misc{Pelayan mengembalikan amaran TLS di luar kategori sijil dan versi.} tls_signature_algorithm_rejected{Pelayan menolak algoritma ECDSA P-256 kunci Android Keystore.} tls_handshake_rejected{Pelayan mengganggu rundingan TLS sebelum sambungan dibuat.} tls_version_rejected{Klien dan pelayan tidak menemui versi TLS yang sama.} tls_certificate_expired{Sijil yang dikemukakan semasa sambungan telah tamat tempoh.} tls_certificate_revoked{Sijil yang dikemukakan semasa sambungan telah dibatalkan.} transport_failed{Pelayan OpenVPN tidak memberi respons pada rangkaian semasa. Cuba lagi sebentar lagi.} tun_configuration_rejected{Android menolak konfigurasi rangkaian yang diminta oleh OpenVPN.} tun_setup_failed{OpenVPN Core menolak pelan rangkaian sebelum mencipta antara muka Android.} tun_interface_create_failed{OpenVPN Core tidak dapat memperoleh antara muka TUN daripada Android VpnService.} tun_interface_disabled{Android atau OpenVPN Core melumpuhkan antara muka TUN semasa sambungan.} tun_halted{OpenVPN Core menerima permintaan untuk menghentikan antara muka TUN.} tun_already_established{OpenVPN meminta antara muka kedua dalam sambungan yang sama. Terowong dihentikan demi keselamatan.} tun_addresses_missing{Pelayan tidak memberikan alamat terowong yang boleh digunakan.} tun_routes_missing{Pelayan tidak memberikan laluan terowong yang boleh digunakan.} tun_dns_missing{Pelayan tidak memberikan pelayan DNS yang boleh digunakan.} tun_permission_revoked{Android membatalkan kebenaran VPN semasa sambungan.} tun_establish_returned_null{Android tidak mencipta antara muka, biasanya kerana VPN lain masih aktif.} openvpn_service_start_failed{Android tidak dapat memulakan perkhidmatan latar hadapan OpenVPN.} openvpn_operation_timeout{Panggilan JNI ke OpenVPN Core melebihi tempoh maksimumnya.} openvpn_start_failed{Perkhidmatan Android sedia, tetapi OpenVPN Core tidak menerima permulaan profil.} openvpn_connection_failed{OpenVPN Core berhenti sebelum mengeluarkan peristiwa CONNECTED.} openvpn_core_status_error{Gelung OpenVPN asli berakhir dengan ralat dan tiada peristiwa terminal yang lebih khusus.} openvpn_stopped_before_connected{Gelung OpenVPN asli berhenti sebelum CONNECTED, tanpa ralat Core yang jelas.} openvpn_auth_failed{Pelayan OpenVPN menolak pengesahan profil.} openvpn_client_setup_failed{OpenVPN Core tidak dapat memulakan klien sebelum sambungan rangkaian.} openvpn_client_halted{OpenVPN Core menerima arahan berhenti klien yang muktamad.} openvpn_client_restart{OpenVPN Core meminta permulaan semula sesi pengangkutannya.} openvpn_inactive_timeout{OpenVPN Core menutup sesi selepas tempoh tidak aktif tamat.} openvpn_session_expired{Pelayan melaporkan bahawa sesi OpenVPN telah tamat tempoh.} openvpn_credentials_required{Pelayan atau proksi meminta kelayakan interaktif yang bukan sebahagian daripada profil sijil ini.} openvpn_proxy_failed{OpenVPN Core melaporkan kegagalan proksi atau geganti yang dikonfigurasikan.} openvpn_compression_failed{OpenVPN Core menolak mod pemampatan yang diumumkan oleh profil atau pelayan.} openvpn_ntlm_crypto_unavailable{Profil meminta penyulitan NTLM yang tidak tersedia dalam versi ini.} openvpn_feature_unsupported{Profil atau pelayan memerlukan ciri yang tiada dalam klien Android ini.} network_unavailable{Tiada rangkaian fizikal yang boleh digunakan tersedia.} network_lost{Terowong dihentikan selepas rangkaian terputus.} certificate_validation_failed{Identiti pelayan OpenVPN tidak dapat disahkan.} openvpn_certificate_expired{Sijil OpenVPN telah tamat tempoh. Mulakan sambungan baharu dalam aplikasi untuk memperbaharuinya.} tunnel_active_for_another_account{Terowong milik akaun lain mesti dihentikan sebelum sambungan ini.} tunnel_already_active{Android melaporkan bahawa sesi VPN sebelumnya masih menggunakan antara muka.} tunnel_stop_timeout{Enjin {protocol} tidak mengesahkan pelepasan antara muka VPN dalam had masa.} tunnel_disconnected{Enjin asli melaporkan bahawa terowong berakhir tanpa dijangka selepas dimulakan.} native_bridge_unavailable{Aplikasi tidak dapat mengakses perkhidmatan VPN Android. Tutup dan buka semula aplikasi, kemudian cuba lagi.} native_operation_failed{Ralat aplikasi mengganggu operasi VPN. Cuba lagi. Jika masalah berterusan, jalankan diagnostik.} invalid_arguments{Maklumat yang diperlukan untuk operasi VPN ini tidak lengkap. Cuba lagi. Jika masalah berterusan, jalankan diagnostik.} invalid_account_id{Operasi asli tidak dikaitkan dengan pengecam akaun yang sah.} invalid_device_id{Pengecam peranti yang dihantar kepada enjin asli tiada atau tidak sah.} storage_key_not_allowed{Jambatan Android menyekat kunci di luar senarai storan yang dibenarkan.} secure_storage_read_failed{Android Keystore tidak dapat menyahsulit data setempat akaun ini.} secure_storage_write_failed{Android Keystore tidak dapat menyulitkan atau menyimpan data setempat.} key_generation_failed{Android tidak dapat mencipta atau membaca kunci WireGuard dalam storan selamat.} csr_generation_failed{Android Keystore tidak dapat mencipta atau menandatangani CSR OpenVPN P-256.} openvpn_renewal_rate_limited{Sila tunggu sebelum mencuba lagi.} stealth_entries_unavailable{Stealth memerlukan profil WireGuard yang aktif. Cuba lagi apabila FuzeVPN boleh dicapai atau pilih protokol lain.} stealth_engine_unavailable{Stealth tidak dapat bermula pada peranti ini. Pilih Automatik atau WireGuard.} stealth_handshake_timeout{Terowong tidak bertindak balas melalui Stealth. Cuba lagi nanti atau pilih lokasi lain.} cached_profile_unavailable{FuzeVPN tidak dapat dicapai dan tiada sambungan disimpan yang sepadan dengan lokasi ini. Cuba lagi nanti.} other{Cabang asli yang tidak didokumenkan gagal. Hantar kod diagnostik yang dipaparkan di bawah kepada sokongan.}}",
+  "@notice_native_message": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "protocol": {
+        "type": "String"
+      }
+    }
+  },
+  "notice_permissionRequestInProgress_title": "Permintaan kebenaran sudah dibuka",
+  "notice_permissionRequestInProgress_message": "Permintaan kebenaran VPN Android sudah dipaparkan. Lengkapkannya sebelum cuba lagi.",
+  "notice_permissionRequestInterrupted_title": "Permintaan kebenaran VPN terganggu",
+  "notice_permissionRequestInterrupted_message": "Skrin kebenaran VPN ditutup sebelum aplikasi menerima respons.",
+  "notice_openvpnProofMissing_title": "Sambungan OpenVPN belum disahkan",
+  "notice_openvpnProofMissing_message": "Sambungan OpenVPN tidak dapat disahkan. Sambungan itu dihentikan demi keselamatan. Cuba lagi.",
+  "openvpnCleanup_title": "Profil OpenVPN dibatalkan",
+  "openvpnCleanup_working": "Menghentikan dan mengalih keluar profil OpenVPN yang dibatalkan…",
+  "openvpnCleanup_stopFailed": "Penutupan OpenVPN belum disahkan. Cuba lagi sebelum mencipta profil baharu.",
+  "openvpnCleanup_cleanupFailed": "Profil OpenVPN yang dibatalkan tidak dapat dialih keluar sepenuhnya. Cuba bersihkan lagi.",
+  "openvpnCleanup_complete": "Profil OpenVPN yang dibatalkan telah dialih keluar. Tekan Sambung untuk mencipta profil baharu.",
+  "network_title": "Konfigurasi rangkaian",
+  "network_ipv4Fallback": "IPv6 tidak tersedia buat sementara. Persediaan diteruskan dengan IPv4.",
+  "network_rejectedTitle": "Konfigurasi rangkaian ditolak",
+  "network_rejectedMessage": "Konfigurasi terowong tidak lengkap atau tidak sepadan dengan alamat yang dibenarkan. Cuba lagi dari aplikasi.",
+  "network_unreadableTitle": "Konfigurasi setempat tidak dapat dibaca",
+  "network_unreadableMessage": "Konfigurasi rangkaian OpenVPN yang disimpan tidak boleh digunakan. Sambung semula dari aplikasi untuk mengemas kininya.",
+  "network_ipv4": "IPv4",
+  "network_dualStack": "IPv4 + IPv6",
+  "protection_title": "Perlindungan rangkaian",
+  "protection_subtitle": "Sekat akses Internet terus jika VPN terputus.",
+  "protection_active": "Perlindungan sistem aktif",
+  "protection_alwaysOnOnly": "VPN sentiasa hidup didayakan; hidupkan penyekatan di luar VPN",
+  "protection_inactive": "Perlindungan sistem tidak aktif",
+  "protection_unknown": "Semak perlindungan sistem",
+  "protection_openSettings": "Buka tetapan Android",
+  "protection_dialogTitle": "Sediakan perlindungan rangkaian",
+  "protection_dialogMessage": "Android mengurus VPN sentiasa hidup dan penyekatan sambungan di luar VPN. Pastikan FuzeVPN dipilih dan hidupkan penyekatan dalam tetapan sistem.",
+  "protection_dialogOpen": "Buka tetapan",
+  "session_systemProtectionNote": "Jika Android masih menyekat trafik di luar VPN, buka tetapan sistem untuk menyemak atau menukar perlindungan ini.",
+  "diagnostics_title": "Diagnostik",
+  "diagnostics_settingsTitle": "Diagnostik aplikasi",
+  "diagnostics_automaticTitle": "Hantar ralat penting",
+  "diagnostics_automaticDescription": "Kongsi laporan teknikal ringkas apabila ralat penting berlaku.",
+  "diagnostics_privacy": "Laporan yang dihantar dipautkan kepada akaun yang dilog masuk dan disimpan selama 30 hari. Laporan tidak mengandungi sejarah pelayaran, kata laluan atau kunci VPN.",
+  "diagnostics_manualOpen": "Jalankan diagnostik",
+  "diagnostics_localDescription": "Cipta laporan tentang status aplikasi dan VPN. Sambungan anda kekal tidak berubah.",
+  "diagnostics_sendReport": "Hantar laporan",
+  "diagnostics_sendHint": "Biarkan kotak ini tidak ditanda untuk menyimpan laporan pada peranti ini.",
+  "diagnostics_signedOut": "Log masuk ke akaun anda untuk menghantar laporan.",
+  "diagnostics_localLifetime": "Simpan laporan ini pada telefon anda supaya kekal selepas aplikasi ditutup.",
+  "diagnostics_run": "Jalankan diagnostik",
+  "diagnostics_rerun": "Jalankan diagnostik lagi",
+  "diagnostics_running": "Menyemak…",
+  "diagnostics_sending": "Menghantar laporan…",
+  "diagnostics_prepared": "Laporan sedia pada peranti ini",
+  "diagnostics_queued": "Laporan menunggu untuk dihantar",
+  "diagnostics_sent": "Laporan diterima",
+  "diagnostics_failed": "Penghantaran gagal. Laporan setempat anda masih tersedia.",
+  "diagnostics_preparationFailed": "Laporan diagnostik tidak dapat disediakan. Cuba lagi.",
+  "diagnostics_authenticationRequired": "Log masuk semula untuk menghantar laporan.",
+  "diagnostics_retry": "Cuba hantar lagi",
+  "diagnostics_export": "Simpan laporan",
+  "diagnostics_exportFailed": "Eksport gagal. Cuba lagi dari laporan setempat.",
+  "diagnostics_preferenceFailed": "Tetapan ini tidak dapat disimpan. Cuba lagi.",
+  "diagnostics_receipt": "Rujukan: {id}",
+  "@diagnostics_receipt": {
+    "placeholders": {
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
+  "diagnostics_received": "Diterima pada {date}",
+  "@diagnostics_received": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "diagnostics_expires": "Disimpan sehingga {date}",
+  "@diagnostics_expires": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "diagnostics_duplicate": "Laporan ini telah diterima sebelum ini.",
+  "diagnostics_preview": "Pratonton laporan",
+  "diagnostics_eventCount": "{count, plural, =0{Tiada peristiwa teknikal dilampirkan} =1{1 peristiwa teknikal dilampirkan} other{{count} peristiwa teknikal dilampirkan}}",
+  "@diagnostics_eventCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diagnostics_technical": "Butiran teknikal",
+  "diagnostics_empty": "Tiada laporan diagnostik disediakan lagi.",
+  "diagnostics_checkName": "{id, select, tunnel_connection{Keadaan terowong} handshake{Pengesahan sambungan} certificate{Sijil VPN} kill_switch{Perlindungan Android} connectivity{Rangkaian tersedia} api_reachability{Akses perkhidmatan} secure_storage{Storan selamat} other{Pemeriksaan setempat}}",
+  "@diagnostics_checkName": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "diagnostics_checkResult": "{result, select, passed{Disemak} failed{Memerlukan perhatian} skipped{Tidak diuji — tiada pemeriksaan aktif} unknown{Maklumat tidak tersedia} other{Maklumat tidak tersedia}}",
+  "@diagnostics_checkResult": {
+    "placeholders": {
+      "result": {
+        "type": "String"
+      }
+    }
+  },
+  "auth_welcome": "Selamat datang ke FuzeVPN",
+  "connection_changeLocation": "Tukar lokasi",
+  "connection_details": "Butiran sambungan",
+  "locations_searchLabel": "Cari bandar atau negara",
+  "locations_clearSearch": "Kosongkan carian",
+  "locations_filterAll": "Semua",
+  "locations_filterFavorites": "Kegemaran",
+  "locations_filterP2p": "P2P",
+  "locations_p2pBadge": "P2P dibenarkan",
+  "locations_noP2p": "Belum ada lokasi P2P",
+  "locations_noP2pHint": "P2P tidak dibenarkan pada mana-mana pelayan buat masa ini.",
+  "locations_results": "{count, plural, one{{count} lokasi} other{{count} lokasi}}",
+  "locations_noResults": "Tiada lokasi ditemui",
+  "locations_noResultsHint": "Cuba bandar atau negara lain.",
+  "locations_noFavorites": "Kegemaran anda, sentiasa dekat",
+  "locations_noFavoritesHint": "Tekan bintang di sebelah lokasi untuk menyimpannya di sini.",
+  "locations_showAll": "Lihat semua lokasi",
+  "locations_addFavorite": "Tambah {name} kepada kegemaran",
+  "locations_removeFavorite": "Alih keluar {name} daripada kegemaran",
+  "locations_favoriteSaveFailed": "Kegemaran tidak dapat disimpan. Cuba lagi.",
+  "locations_emptyTitle": "Tiada lokasi tersedia",
+  "locations_emptyHint": "Muat semula senarai untuk cuba lagi.",
+  "devices_manage": "Urus peranti saya",
+  "settings_personalization": "Jadikan ia milik anda",
+  "settings_safety": "Perlindungan",
+  "settings_help": "Perlukan bantuan?",
+  "settings_about": "Tentang FuzeVPN",
+  "diagnostics_heading": "Fahami masalah sambungan",
+  "@locations_results": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@locations_addFavorite": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@locations_removeFavorite": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "devices_profileStatus": "{status, select, active{Tersedia} pending{Menyediakan} revoked{Dialih keluar} expired{Tamat tempoh} other{Status tidak tersedia}}",
+  "@devices_profileStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "notice_preferenceSave_title": "Keutamaan tidak disimpan",
+  "notice_preferenceSave_message": "Pilihan anda digunakan buat masa ini tetapi tidak dapat disimpan. Cuba lagi supaya pilihan itu kekal selepas aplikasi ditutup.",
+  "connection_androidDisconnectHint": "Jika Android mengekalkan VPN aktif, matikan VPN sentiasa hidup dalam tetapan yang dibuka.",
+  "protection_learnMore": "Ketahui tentang perlindungan Android",
+  "protection_guideWhy": "Perlindungan ini menghalang aplikasi daripada menggunakan Internet secara terus jika VPN terputus. Perlindungan ini dikonfigurasikan dalam Android.",
+  "protection_guideAlwaysOnTitle": "VPN sentiasa hidup",
+  "protection_guideAlwaysOn": "Android mengekalkan perkhidmatan VPN berjalan dan boleh memulakannya semula selepas telefon dihidupkan semula.",
+  "protection_guideBlockTitle": "Sekat sambungan tanpa VPN",
+  "protection_guideBlock": "Tetapan ini menghalang trafik daripada memintas VPN, termasuk ketika sambungan terganggu.",
+  "protection_guideWarning": "Apabila penyekatan ini didayakan, akses Internet kekal dimatikan sehingga VPN disambungkan.",
+  "protection_guideStepsTitle": "Hidupkan perlindungan",
+  "protection_guideStep1": "Buka tetapan VPN Android menggunakan butang di bawah.",
+  "protection_guideStep2": "Buka pilihan menggunakan ikon gear di sebelah FuzeVPN.",
+  "protection_guideStep3": "Dayakan VPN sentiasa hidup, kemudian Sekat sambungan tanpa VPN, jika pilihan ini tersedia.",
+  "protection_guideManufacturers": "Nama berbeza mengikut telefon. Jika perlu, cari VPN dalam Tetapan, biasanya di bawah Rangkaian & Internet.",
+  "protection_guideDisableTitle": "Matikan perlindungan ini",
+  "protection_guideDisable": "Dalam tetapan yang sama, matikan “Sekat sambungan tanpa VPN” untuk membenarkan akses Internet tanpa VPN. Matikan juga “VPN sentiasa hidup” jika anda tidak lagi mahu Android memulakannya semula.",
+  "protection_guideManual": "Anda memilih tetapan ini dalam Android. FuzeVPN tidak mengubahnya untuk anda.",
+  "adBlocker_title": "Penyekat iklan",
+  "adBlocker_description": "Menyekat iklan dan penjejak yang diketahui pada sambungan VPN anda.",
+  "adBlocker_unavailable": "Tidak tersedia buat sementara. Pilihan anda dikekalkan.",
+  "adBlocker_loadFailed": "Tetapan ini tidak dapat dimuatkan. Cuba lagi.",
+  "adBlocker_saveFailed": "Pilihan ini tidak dapat disimpan. Cuba lagi.",
+  "smartDns_title": "SmartDNS",
+  "smartDns_description": "Tonton perkhidmatan penstriman anda dari rangkaian rumah anda, pada TV atau konsol yang tidak boleh menjalankan VPN.",
+  "smartDns_authorized": "Alamat yang dibenarkan",
+  "smartDns_noIp": "Belum ada alamat yang dibenarkan.",
+  "smartDns_current": "Alamat rangkaian ini",
+  "smartDns_matches": "Rangkaian ini dibenarkan.",
+  "smartDns_allow": "Benarkan alamat ini",
+  "smartDns_replace": "Ganti dengan alamat ini",
+  "smartDns_homeHint": "Lakukan ini pada Wi-Fi rumah anda. Jika menggunakan data mudah alih, alamat itu milik pembekal perkhidmatan mudah alih anda, bukan rumah anda.",
+  "smartDns_removeConfirm": "Alih keluar alamat yang dibenarkan? SmartDNS akan berhenti berfungsi pada peranti di rumah anda.",
+  "smartDns_vpnOn": "Putuskan VPN untuk melihat dan membenarkan alamat rangkaian anda.",
+  "smartDns_ipv4Required": "SmartDNS memerlukan alamat IPv4, dan rangkaian ini tidak menyediakannya.",
+  "smartDns_notPublic": "Rangkaian ini tidak mempunyai alamat awam sendiri, jadi rangkaian ini tidak boleh dibenarkan.",
+  "smartDns_taken": "Alamat ini sudah dibenarkan oleh akaun lain.",
+  "smartDns_changeLimited": "Anda telah mencapai had pertukaran alamat. Cuba lagi kemudian.",
+  "smartDns_setup": "Setelah alamat anda dibenarkan, masukkan alamat DNS ini dalam tetapan rangkaian TV, konsol atau penghala anda.",
+  "smartDns_fallback": "Pelayan yang dipilih tidak tersedia. Pelayan lain memberi respons buat masa ini.",
+  "smartDns_nodeUnavailable": "Pelayan ini tidak lagi menawarkan SmartDNS. Pilih pelayan lain.",
+  "smartDns_services": "Perkhidmatan yang disokong",
+  "locations_changeTitle": "Tukar lokasi?",
+  "locations_changeActive": "VPN akan terputus, kemudian cuba bersambung ke {name}.",
+  "locations_changeIdle": "VPN akan cuba bersambung ke {name}.",
+  "locations_confirmChange": "Tukar dan sambung",
+  "locations_changeBusy": "Perubahan sedang dijalankan. Tunggu sebelum memilih lokasi lain.",
+  "@locations_changeActive": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@locations_changeIdle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "locations_automaticSelection": "Pemilihan automatik",
+  "locations_cities": "Bandar",
+  "locations_servers": "Pelayan",
+  "locations_viewCities": "Lihat bandar di {name}",
+  "@locations_viewCities": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "locations_viewServers": "Lihat pelayan di {name}",
+  "@locations_viewServers": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "locations_countryCount": "{count, plural, one{{count} negara} other{{count} negara}}",
+  "@locations_countryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "locations_cityCount": "{count, plural, one{{count} bandar} other{{count} bandar}}",
+  "@locations_cityCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "locations_serverCount": "{count, plural, one{{count} pelayan} other{{count} pelayan}}",
+  "@locations_serverCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "locations_allCountries": "Semua negara",
+  "locations_backToCountries": "Kembali ke negara",
+  "locations_backToCities": "Kembali ke bandar di {name}",
+  "@locations_backToCities": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "locations_chooseCountry": "Pilih {name}",
+  "@locations_chooseCountry": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "locations_chooseCity": "Pilih {name}",
+  "@locations_chooseCity": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "locations_noCompatibleServer": "Tiada pelayan serasi tersedia.",
+  "externalLink_failed": "Pautan ini tidak dapat dibuka. Anda boleh menyalinnya dan membukanya dalam pelayar.",
+  "externalLink_elsewhere": "Buka pautan ini pada telefon atau komputer anda.",
+  "externalLink_copy": "Salin pautan",
+  "externalLink_copied": "Pautan disalin",
+  "externalLink_copyFailed": "Pautan tidak dapat disalin. Pilih alamat di bawah.",
+  "externalLink_scan": "Atau imbas kod ini dengan telefon anda untuk membuka pautan.",
+  "settings_deleteAccount": "Padam akaun saya",
+  "settings_deleteAccountDetail": "Lihat cara memohon pemadaman akaun",
+  "billing_title": "Fuze Premium",
+  "billing_subtitle": "Pilih langganan VPN anda.",
+  "billing_subscribe": "Langgan",
+  "billing_choosePlan": "Pilih pelan untuk meneruskan.",
+  "billing_monthly": "Bulanan",
+  "billing_yearly": "Tahunan",
+  "billing_continue": "Teruskan dengan Google Play",
+  "billing_restore": "Pulihkan pembelian",
+  "billing_manage": "Urus langganan",
+  "billing_deleteAccountWarning": "Jika anda mempunyai langganan Google Play, memadam akaun FuzeVPN anda tidak membatalkan pembaharuannya. Urus atau batalkan pembaharuan langganan secara berasingan dalam Google Play.",
+  "billing_deleteAccountContinue": "Teruskan ke permohonan pemadaman akaun",
+  "billing_refresh": "Segarkan akses",
+  "billing_loadingPlans": "Memuatkan pelan…",
+  "billing_unavailable": "Tiada pelan tersedia sekarang. Cuba lagi kemudian.",
+  "billing_comingSoon": "Langganan akan tersedia tidak lama lagi.",
+  "billing_priceDisclosure": "Harga disediakan oleh Google Play. Jumlah akhir dan cukai yang dikenakan disahkan sebelum pengesahan anda.",
+  "billing_renewalMonthly": "Diperbaharui secara automatik setiap bulan kecuali dibatalkan. Anda boleh membatalkan pada bila-bila masa dalam langganan Google Play.",
+  "billing_renewalYearly": "Diperbaharui secara automatik setiap tahun kecuali dibatalkan. Anda boleh membatalkan pada bila-bila masa dalam langganan Google Play.",
+  "billing_active": "Akses Premium anda aktif",
+  "billing_accessUntil": "Akses sehingga {date}.",
+  "billing_webManaged": "Langganan anda diurus di laman web FuzeVPN.",
+  "billing_playManaged": "Langganan anda diurus melalui Google Play.",
+  "billing_playOnHold": "Langganan Google Play anda ditangguhkan atau menunggu pembayaran. Buka “Urus langganan” untuk menyelesaikannya dalam Google Play.",
+  "billing_playReceiptUnlinked": "Akaun Google Play ini sudah mempunyai langganan Fuze Premium yang tidak aktif untuk akaun FuzeVPN ini. Buka “Urus langganan” untuk menyemaknya dalam Google Play.",
+  "billing_inactive": "Tiada langganan aktif.",
+  "billing_checkingAccess": "Menyemak akses anda…",
+  "billing_restoring": "Memulihkan pembelian…",
+  "billing_pending": "Pembayaran belum selesai. Akses akan diaktifkan selepas pengesahan.",
+  "billing_cancelled": "Pembelian dibatalkan. Tiada langganan baharu diaktifkan.",
+  "billing_verifying": "Mengesahkan pembelian…",
+  "billing_success": "Langganan diaktifkan. Akses Premium anda sedia.",
+  "billing_restored": "Pembelian anda telah dipulihkan.",
+  "billing_restoreEmpty": "Tiada pembelian untuk dipulihkan bagi akaun Google Play ini.",
+  "billing_catalogError": "Tidak dapat memuatkan pelan. Cuba lagi.",
+  "billing_purchaseError": "Tidak dapat memulakan pembelian. Cuba lagi.",
+  "billing_verificationError": "Pengesahan pembelian tidak tersedia buat sementara waktu. Pulihkan pembelian untuk mencuba lagi.",
+  "billing_restoreError": "Tidak dapat memulihkan pembelian. Cuba lagi.",
+  "billing_managementError": "Tidak dapat membuka pengurusan langganan. Cuba lagi.",
+  "billing_storeUnavailable": "Google Play tidak tersedia pada peranti ini.",
+  "billing_otherStore": "Langganan tidak boleh dibeli pada peranti ini. Langgan dalam apl FuzeVPN pada telefon Android, kemudian log masuk di sini dengan akaun yang sama.",
+  "@billing_accessUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "welcome_title": "VPN anda, lebih mudah.",
+  "welcome_description": "Lindungi sambungan anda. Kekalkan kawalan terhadap privasi anda.",
+  "welcome_start": "Mula",
+  "welcome_alreadyPurchased": "Sudah membeli?",
+  "welcome_noAccountRequired": "Tidak perlu mencipta akaun untuk bermula.",
+  "guest_accountTitle": "Akaun belum dipautkan",
+  "guest_accountDescription": "Pulihkan pembelian dengan akaun Google Play yang sama untuk menggunakan langganan pada peranti lain.",
+  "guest_existingSubscriberSignIn": "Sudah melanggan? Log masuk",
+  "guest_claimTitle": "Gunakan FuzeVPN di mana-mana",
+  "guest_claimDescription": "Cipta akaun untuk mengakses langganan pada peranti anda yang lain. Langkah ini pilihan.",
+  "guest_skip": "Kemudian",
+  "guest_activationTitle": "Fuze Premium aktif",
+  "guest_activationDescription": "Langganan anda sudah sedia. Gunakan VPN dan cipta akaun bila-bila masa anda mahu.",
+  "guest_useVpn": "Gunakan VPN saya",
+  "guest_loginRequired": "Pembelian ini sudah dipautkan kepada akaun FuzeVPN. Log masuk ke akaun tersebut untuk mengakses langganan anda.",
+  "guest_signOutWarning": "Anda boleh mendapatkan semula langganan dengan memulihkan pembelian menggunakan akaun Google Play yang sama.",
+  "guest_profileUnavailable": "Akaun anda sudah dipautkan. Log masuk untuk melihat dan mengurus maklumat anda.",
+  "billing_acceptance": "Dengan meneruskan, anda menerima Syarat Penggunaan dan Dasar Privasi.",
+  "guest_verifyEmailReminder": "Sahkan alamat e-mel untuk melindungi akaun anda. Anda boleh terus menggunakan VPN.",
+  "guest_serviceUnavailable": "Perkhidmatan tidak tersedia buat sementara waktu. Cuba lagi sebentar.",
+  "guest_networkOffline": "Tiada sambungan Internet. Semak Wi-Fi atau data mudah alih, kemudian cuba lagi.",
+  "guest_apiUnreachable": "FuzeVPN tidak bertindak balas dari rangkaian ini. Cuba lagi nanti atau gunakan rangkaian lain.",
+  "guest_restoreError": "Pembelian anda tidak dapat dipulihkan. Cuba lagi dengan akaun Google Play yang digunakan untuk pembelian.",
+  "guest_claimSuccess": "Akaun anda telah dicipta. Langganan dan akses VPN anda dikekalkan.",
+  "guest_emailExists": "E-mel ini sudah digunakan. Pilih alamat lain atau log masuk ke akaun sedia ada. Pembelian anda masih tersedia melalui Google Play.",
+  "guest_claimError": "Akaun anda tidak dapat dicipta. Anda boleh terus menggunakan VPN dan cuba lagi kemudian.",
+  "guest_secureStorageError": "Sesi anda tidak dapat disimpan dengan selamat pada peranti ini. Cuba lagi.",
+  "guest_premiumRequired": "Pilih langganan untuk mengaktifkan VPN anda.",
+  "welcome_viewPlans": "Lihat pelan",
+  "google_continue": "Teruskan dengan Google",
+  "google_or": "atau",
+  "google_title": "Akaun FuzeVPN anda",
+  "google_settingUp": "Lengkapkan akaun anda",
+  "google_country": "Negara kediaman",
+  "google_profileDescription": "Pilih negara anda dan baca kedua-dua dokumen untuk mencipta akaun FuzeVPN.",
+  "google_claimDescription": "Pautkan akaun tetamu kepada Google. Langganan dan peranti kekal dikaitkan dengan akaun ini.",
+  "google_linkTitle": "Pautkan Google kepada FuzeVPN",
+  "google_linkDescription": "Sahkan akses ke akaun FuzeVPN sedia ada. Kata laluan Google tidak diminta.",
+  "google_password": "Kata laluan FuzeVPN",
+  "google_linkAccount": "Sahkan pautan",
+  "google_requestEmail": "Terima e-mel pengesahan",
+  "google_emailInstructions": "Buka e-mel FuzeVPN dan masukkan kod pengesahan.",
+  "google_emailCode": "Kod pengesahan e-mel",
+  "google_confirmEmail": "Sahkan kod",
+  "google_restart": "Pilih akaun Google lain",
+  "google_resume": "Semak percubaan ini",
+  "google_unavailable": "Log masuk Google tidak tersedia. Anda boleh menggunakan e-mel dan kata laluan.",
+  "google_expired": "Percubaan ini tamat tempoh. Batalkan kemudian mulakan semula.",
+  "google_conflict": "Akaun Google ini sudah dipautkan kepada akaun lain. Akaun dan langganan semasa dikekalkan.",
+  "google_error": "Log masuk Google gagal. Cuba lagi; akses semasa dikekalkan.",
+  "google_uncertain": "Hasil tidak dapat disahkan. Semak percubaan ini atau batalkan sebelum bermula semula.",
+  "google_cancelFailed": "Pembatalan tidak dapat disahkan. Cuba batalkan lagi sebelum meninggalkan skrin ini.",
+  "google_cancelled": "Log masuk Google dibatalkan.",
+  "google_selecting": "Pilih akaun Google anda…",
+  "google_verifying": "Menyemak akaun anda…",
+  "google_emailUnavailable": "E-mel pengesahan tidak dapat dihantar. Cuba lagi kemudian.",
+  "google_emailSent": "E-mel pengesahan dihantar. Semak peti masuk anda.",
+  "google_rateLimited": "Sila tunggu sebelum mencuba lagi.",
+  "google_busy": "Google tidak tersedia semasa operasi lain sedang berjalan (sambungan VPN, akaun atau tetamu). Cuba lagi selepas ia selesai; akses semasa anda dikekalkan.",
+  "google_invalidPassword": "Kata laluan FuzeVPN tidak betul. Akaun semasa dikekalkan.",
+  "google_invalidCode": "Kod pengesahan tidak sah atau tamat tempoh.",
+  "google_accountChanged": "Sesi telah berubah. Batalkan percubaan ini sebelum bermula semula.",
+  "google_invalidResponse": "Respons tidak dapat disahkan. Akses semasa dikekalkan.",
+  "google_invalidRegistration": "Semak negara dan kedua-dua persetujuan.",
+  "google_consentRequired": "Pilih negara dan terima kedua-dua dokumen untuk meneruskan.",
+  "google_challengeRequired": "Semakan keselamatan tambahan diperlukan. Akses semasa dikekalkan.",
+  "google_challengeUnavailable": "Semakan keselamatan tidak tersedia. Cuba lagi kemudian.",
+  "google_intentMismatch": "Percubaan log masuk Google sebelum ini masih belum selesai. Batalkannya sebelum memulakan operasi ini.",
+  "google_challengeBlocked": "Pengesahan keselamatan yang diperlukan tidak tersedia dalam aplikasi ini. Operasi ini tidak dapat diselesaikan buat masa ini.",
+  "google_solveChallenge": "Lakukan pengesahan keselamatan",
+  "google_challengeTitle": "Pengesahan keselamatan",
+  "google_challengeReady": "Pengesahan selesai. Anda kini boleh mengesahkan penciptaan akaun anda.",
+  "google_challengeExpired": "Pengesahan telah tamat tempoh. Lakukan sekali lagi sebelum mengesahkan.",
+  "google_challengeCancelled": "Pengesahan dibatalkan. Anda boleh melakukannya semula.",
+  "google_challengeFailed": "Pengesahan keselamatan gagal. Cuba lagi.",
+  "billing_trialTitle": "Cuba Fuze Premium secara percuma",
+  "billing_trialSubtitle": "Lindungi sambungan anda mulai hari ini.",
+  "billing_trialWeeks": "Percubaan percuma 2 minggu",
+  "billing_trialDays": "Percubaan percuma {days} hari",
+  "@billing_trialDays": {
+    "description": "Free trial duration returned by Google Play, in days.",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "billing_trialStart": "Mulakan percubaan percuma saya",
+  "billing_trialFirstCharge": "Jika bermula hari ini, caj pertama dijangka pada {date}.",
+  "@billing_trialFirstCharge": {
+    "description": "Estimated first charge date when starting today; Google Play confirms before purchase.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "billing_trialTerms": "Diperbaharui secara automatik pada harga yang dinyatakan. Untuk mengelakkan caj, batalkan di Google Play sebelum percubaan tamat.",
+  "billing_trialThenMonthly": "Kemudian {price} sebulan",
+  "@billing_trialThenMonthly": {
+    "description": "Exact localized recurring monthly price returned by Google Play.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "billing_trialThenYearly": "Kemudian {price} setahun",
+  "@billing_trialThenYearly": {
+    "description": "Exact localized recurring annual price returned by Google Play.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "billing_choosePeriod": "Pilih pelan anda",
+  "billing_selectionHint": "Pilih pelan untuk meneruskan.",
+  "billing_benefitConnection": "Sambungan disulitkan",
+  "billing_benefitPrivacy": "Privasi dalam talian",
+  "billing_benefitNoAccount": "Pendaftaran tidak diwajibkan",
+  "billing_cancellation": "Pembatalan di Google Play",
+  "billing_premiumTitle": "Sambungan anda lebih terlindung.",
+  "billing_premiumSubtitle": "Lindungi sambungan mengikut keperluan anda.",
+  "billing_priceMonthly": "sebulan",
+  "billing_priceYearly": "setahun",
+  "billing_trialToday": "Tiada bayaran hari ini",
+  "billing_trialConfirmation": "Google Play mengesahkan tarikh, jumlah akhir dan cukai yang dikenakan sebelum pengesahan anda.",
+  "billing_offerChanged": "Syarat tawaran ini telah berubah. Muat semula pelan dan pilih semula.",
+  "status_waitingNetwork": "Menunggu rangkaian",
+  "status_waitingNetworkDetail": "Tiada rangkaian tersedia. VPN akan menyemak sambungan apabila rangkaian kembali.",
+  "locations_favoriteLoadFailed": "Kegemaran tidak dapat dimuatkan. Cuba lagi.",
+  "locations_favoritesLoading": "Memuatkan kegemaran…"
+}

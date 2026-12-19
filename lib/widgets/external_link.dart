@@ -1,0 +1,239 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:qr/qr.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../app_theme.dart';
+import '../core/device_profile.dart';
+import '../l10n/app_copy.dart';
+import 'fuze_design.dart';
+import 'whole_words.dart';
+
+/// Offers a usable address when Android cannot open the public page: to copy,
+/// or to scan with a phone, the only way out on a TV without a browser.
+///
+/// A TV goes straight to the address and its QR code. Android TV answers
+/// links with a stub that shows nothing, so a launch there seems to succeed
+/// while no page opens; and a page is not read from a sofa anyway.
+Future<void> openExternalLink(BuildContext context, Uri url) async {
+  final bool television = DeviceProfile.of(context).television;
+  bool opened = false;
+  if (!television) {
+    try {
+      opened = await launchUrl(url, mode: LaunchMode.externalApplication);
+    } on Exception {
+      // A missing browser and a platform launch refusal use the same fallback.
+    }
+  }
+  if (opened || !context.mounted) return;
+  await showDialog<void>(
+    context: context,
+    builder: (_) => _ExternalLinkFailureDialog(
+      url: url,
+      titleKey: television ? 'externalLink.elsewhere' : 'externalLink.failed',
+    ),
+  );
+}
+
+class _ExternalLinkFailureDialog extends StatefulWidget {
+  const _ExternalLinkFailureDialog({required this.url, required this.titleKey});
+  final Uri url;
+  final String titleKey;
+
+  @override
+  State<_ExternalLinkFailureDialog> createState() =>
+      _ExternalLinkFailureDialogState();
+}
+
+/// The outcome of a copy. It stays displayed while the next copy runs.
+enum _CopyResult {
+  copied('externalLink.copied'),
+  failed('externalLink.copyFailed');
+
+  const _CopyResult(this.messageKey);
+
+  final String messageKey;
+}
+
+class _ExternalLinkFailureDialogState
+    extends State<_ExternalLinkFailureDialog> {
+  bool _copying = false;
+  _CopyResult? _copyResult;
+
+  Future<void> _copy() async {
+    setState(() => _copying = true);
+    _CopyResult result;
+    try {
+      await Clipboard.setData(ClipboardData(text: widget.url.toString()));
+      result = _CopyResult.copied;
+    } on Exception {
+      result = _CopyResult.failed;
+    }
+    if (!mounted) return;
+    setState(() {
+      _copying = false;
+      _copyResult = result;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    scrollable: true,
+    // A remote cannot scroll text: on a TV the room goes to the code and its
+    // explanation, not to the icon.
+    icon: DeviceProfile.of(context).television
+        ? null
+        : Center(
+            child: Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.secondaryContainer,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(
+                Icons.open_in_new,
+                color: Theme.of(context).colorScheme.onSecondaryContainer,
+              ),
+            ),
+          ),
+    title: WholeWords(
+      child: Text(
+        context.copy(widget.titleKey),
+        style: Theme.of(context).textTheme.titleMedium,
+      ),
+    ),
+    content: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        FuzePanel(
+          tone: FuzePanelTone.wash,
+          padding: const EdgeInsets.all(14),
+          child: SelectableText(
+            widget.url.toString(),
+            textDirection: TextDirection.ltr,
+            style: FuzeVpnTheme.mono(
+              fontSize: 12,
+              fontWeight: FontWeight.w400,
+              color: Theme.of(context).colorScheme.onSurface,
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        Center(
+          child: LinkQrCode(
+            url: widget.url,
+            size: DeviceProfile.of(context).television ? 144 : 168,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          context.copy('externalLink.scan'),
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+        if (_copyResult != null) ...<Widget>[
+          const SizedBox(height: 12),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              context.copy(_copyResult!.messageKey),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: _copyResult == _CopyResult.failed
+                    ? Theme.of(context).colorScheme.error
+                    : Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ],
+      ],
+    ),
+    actions: <Widget>[
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(),
+        child: WholeWords(child: Text(context.copy('action.close'))),
+      ),
+      FilledButton.icon(
+        key: const ValueKey('copy-external-link'),
+        onPressed: _copying ? null : _copy,
+        icon: const Icon(Icons.copy_outlined),
+        label: WholeWords(child: Text(context.copy('externalLink.copy'))),
+      ),
+    ],
+  );
+}
+
+/// [url] as a QR code, dark on white whatever the theme, with the quiet zone
+/// scanners need. Nothing at all when the address does not fit in one.
+class LinkQrCode extends StatelessWidget {
+  const LinkQrCode({super.key, required this.url, this.size = 168});
+
+  final Uri url;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final QrImage image;
+    try {
+      image = QrImage(
+        QrCode(
+          payload: QrPayload.fromString(url.toString()),
+          errorCorrectLevel: QrErrorCorrectLevel.medium,
+        ),
+      );
+    } on InputTooLongException {
+      return const SizedBox.shrink();
+    }
+    return ExcludeSemantics(
+      child: CustomPaint(
+        key: const ValueKey('external-link-qr'),
+        size: Size.square(size),
+        painter: _QrPainter(image),
+      ),
+    );
+  }
+}
+
+class _QrPainter extends CustomPainter {
+  const _QrPainter(this.image);
+
+  final QrImage image;
+
+  /// The margin of light modules around the code that scanners require.
+  static const int quietZone = 4;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final int modules = image.moduleCount + 2 * quietZone;
+    // Whole pixels per module keep every edge sharp.
+    final double module = (size.shortestSide / modules).floorToDouble();
+    if (module < 1) return;
+    final double side = module * modules;
+    final Offset origin = Offset(
+      (size.width - side) / 2,
+      (size.height - side) / 2,
+    );
+    canvas.drawRect(origin & Size.square(side), Paint()..color = Colors.white);
+    final Path dark = Path();
+    for (int row = 0; row < image.moduleCount; row++) {
+      for (int column = 0; column < image.moduleCount; column++) {
+        if (!image.isDark(row, column)) continue;
+        dark.addRect(
+          Rect.fromLTWH(
+            origin.dx + (column + quietZone) * module,
+            origin.dy + (row + quietZone) * module,
+            module,
+            module,
+          ),
+        );
+      }
+    }
+    canvas.drawPath(dark, Paint()..color = Colors.black);
+  }
+
+  @override
+  bool shouldRepaint(_QrPainter oldDelegate) => oldDelegate.image != image;
+}

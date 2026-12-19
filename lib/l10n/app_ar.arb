@@ -1,0 +1,808 @@
+{
+  "vpnDisclosure_title": "احمِ اتصالك",
+  "vpnDisclosure_body": "يستخدم FuzeVPN خدمة VPN في Android ‏(VpnService) لإنشاء نفق مشفّر بين هذا الجهاز وخوادم FuzeVPN.",
+  "vpnDisclosure_dataBody": "عندما يكون VPN نشطًا، تمر حركة الإنترنت لتطبيقاتك وعناوين الوجهة وطلبات DNS عبر هذا النفق لتوجيه اتصالك، حتى عندما يعمل FuzeVPN في الخلفية.",
+  "vpnDisclosure_statusBody": "يستخدم التطبيق حالة الاتصال ومدته وحجم البيانات المنقولة لعرض اتصال VPN الخاص بك. يمكنك إيقافه في أي وقت.",
+  "vpnDisclosure_privacy": "الخصوصية",
+  "vpnDisclosure_accept": "الموافقة والمتابعة",
+  "vpnDisclosure_decline": "ليس الآن",
+  "accountRestoration_title": "الحساب غير متاح مؤقتًا",
+  "accountRestoration_message": "لقد حُفظت جلستك. أعد المحاولة لاستعادة حسابك؛ ولا يزال بإمكانك إدارة اتصال VPN من هنا.",
+  "action_retry": "إعادة المحاولة",
+  "session_endingTitle": "إنهاء الجلسة",
+  "session_ending": "جارٍ إنهاء الجلسة: إيقاف VPN ومسح بيانات الجلسة…",
+  "session_stopFailed": "لم يُؤكَّد إيقاف VPN. أعد المحاولة قبل تسجيل الدخول مرة أخرى.",
+  "session_cleanupFailed": "تم إيقاف VPN، لكن لم يُؤكَّد حذف الجلسة. أعد محاولة التنظيف.",
+  "session_retryStop": "إعادة محاولة الإيقاف",
+  "session_retryCleanup": "إعادة محاولة التنظيف",
+  "@@locale": "ar",
+  "appTitle": "FuzeVPN",
+  "startup": "جارٍ إعداد FuzeVPN بأمان…",
+  "nav_connection": "الاتصال",
+  "nav_locations": "المواقع",
+  "nav_account": "الحساب",
+  "nav_devices": "الأجهزة",
+  "nav_settings": "الإعدادات",
+  "action_refresh": "تحديث",
+  "auth_tab_login": "تسجيل الدخول",
+  "auth_tab_register": "إنشاء حساب",
+  "auth_stepAccount": "الحساب",
+  "auth_stepIdentity": "الهوية",
+  "auth_stepAddress": "العنوان والموافقات",
+  "auth_stepProgress": "الخطوة {current} من {total}",
+  "@auth_stepProgress": {
+    "placeholders": {
+      "current": {
+        "type": "Object"
+      },
+      "total": {
+        "type": "Object"
+      }
+    }
+  },
+  "auth_tagline": "VPN الخاص بك، أصبح بسيطًا.",
+  "auth_keysLocal": "تبقى مفاتيح VPN الخاصة بك على هذا الجهاز.",
+  "form_email": "عنوان البريد الإلكتروني",
+  "form_password": "كلمة المرور",
+  "form_showPassword": "إظهار كلمة المرور",
+  "form_hidePassword": "إخفاء كلمة المرور",
+  "form_passwordMin": "من 8 إلى 72 بايتًا بترميز UTF-8. تستخدم بعض الأحرف أكثر من بايت واحد.",
+  "form_firstName": "الاسم الأول",
+  "form_lastName": "اسم العائلة",
+  "form_phone": "الهاتف (+33612345678)",
+  "form_address": "العنوان",
+  "form_address2": "سطر العنوان 2 (اختياري)",
+  "form_postalCode": "الرمز البريدي",
+  "form_city": "المدينة",
+  "form_country": "رمز الدولة (مثل FR)",
+  "action_login": "تسجيل الدخول",
+  "action_createAccount": "إنشاء حساب",
+  "action_createMyAccount": "إنشاء حسابي",
+  "action_next": "متابعة",
+  "action_previous": "رجوع",
+  "action_forgotPassword": "هل نسيت كلمة المرور؟",
+  "auth_noAccount": "أليس لديك حساب بعد؟",
+  "auth_requiredInformation": "أنشئ حسابك في ثلاث خطوات.",
+  "auth_termsPrefix": "أوافق على ",
+  "auth_termsLink": "شروط الاستخدام",
+  "auth_privacyPrefix": "أوافق على ",
+  "auth_privacyLink": "سياسة الخصوصية",
+  "auth_consentRequired": "موافقتك مطلوبة لإنشاء حساب.",
+  "validation_required": "هذا الحقل مطلوب.",
+  "validation_email": "أدخل عنوان بريد إلكتروني صالحًا.",
+  "validation_password": "كلمة المرور قصيرة جدًا: يجب ألا تقل عن 8 بايتات بترميز UTF-8.",
+  "validation_passwordTooLong": "كلمة المرور طويلة جدًا: يجب ألا تزيد على 72 بايتًا بترميز UTF-8.",
+  "validation_phone": "استخدم الصيغة الدولية، مثل ‎+33612345678.",
+  "validation_country": "استخدم رمز دولة من حرفين، مثل FR.",
+  "passwordReset_title": "إعادة تعيين كلمة المرور",
+  "passwordReset_description": "أدخل عنوان البريد الإلكتروني لحسابك لطلب رابط إعادة تعيين كلمة المرور.",
+  "passwordReset_send": "إرسال الرابط",
+  "connection_title": "اتصالك",
+  "connection_subtitle": "اختر موقعًا، ثم شغّل VPN.",
+  "connection_prepare": "هل أنت مستعد للاتصال؟",
+  "connection_advancedOptions": "خيارات متقدمة",
+  "splitTunnel_title": "تطبيقات خارج VPN",
+  "splitTunnel_allInVpn": "تستخدم جميع التطبيقات VPN.",
+  "splitTunnel_intro": "لا تستخدم التطبيقات المحددة VPN: فهي تتصل عبر شبكتك المعتادة، بعنوان IP الحقيقي الخاص بك. يبقى FuzeVPN دائمًا داخل VPN.",
+  "splitTunnel_search": "ابحث عن تطبيق",
+  "splitTunnel_loading": "جارٍ تحميل التطبيقات…",
+  "splitTunnel_loadFailed": "تعذر تحميل قائمة التطبيقات. حاول مرة أخرى.",
+  "splitTunnel_saveFailed": "تعذر حفظ هذا الاختيار. حاول مرة أخرى.",
+  "splitTunnel_noApps": "لم يُعثر على تطبيقات.",
+  "splitTunnel_reconnectMessage": "يحتفظ الاتصال الحالي بالقائمة التي بدأ بها. تُطبَّق القائمة الجديدة بدءًا من الاتصال التالي، أو فورًا إذا أعدت الاتصال.",
+  "splitTunnel_reconnect": "إعادة الاتصال",
+  "splitTunnel_lockdownActive": "«‏حظر أي اتصالات بدون شبكة VPN» مفعّل في Android: لا تملك التطبيقات المحددة أي وصول إلى الإنترنت.",
+  "splitTunnel_lockdownNote": "إذا كان «‏حظر أي اتصالات بدون شبكة VPN» مفعّلًا في Android، فلن يكون للتطبيقات المحددة أي وصول إلى الإنترنت.",
+  "connection_location": "الموقع",
+  "connection_chooseLocation": "اختر موقعًا",
+  "connection_protocol": "البروتوكول",
+  "connection_protocolAutomatic": "تلقائي",
+  "connection_protocolAutomaticHint": "موصى به. يستخدم FuzeVPN الاتصال الأسرع، ولا يغيّر البروتوكول إلا إذا حظرته شبكتك. لا تحتاج إلى ضبط أي شيء.",
+  "connection_protocolWireGuardHint": "الأسرع. اتصال شبه فوري وسرعات عالية مع تشفير حديث: الخيار المناسب للاستخدام اليومي والبث والألعاب.",
+  "connection_protocolOpenVpnHint": "الخيار الموثوق. بروتوكول مُجرَّب منذ أكثر من عشرين عامًا، خضع للتدقيق عدة مرات ويُعرف بموثوقيته.",
+  "connection_protocolStealth": "Stealth",
+  "connection_protocolStealthHint": "كحلّ أخير، للشبكات التي تحظر جميع شبكات VPN. أبطأ من البروتوكولات الأخرى: لا تستخدمه إلا إذا تعذّر الاتصال بأي بروتوكول آخر.",
+  "connection_protocolAmneziaWgHint": "للشبكات التي تحظر WireGuard. لا تختره إلا إذا تعذّر الاتصال بطريقة أخرى.",
+  "connection_renewAmneziaTitle": "هل تريد تجديد هوية AmneziaWG؟",
+  "connection_renewAmneziaBody": "أُلغي إذن الوصول إلى AmneziaWG. سينشئ FuzeVPN زوجًا جديدًا من المفاتيح على هذا الجهاز لتتمكن من الاتصال مجددًا.",
+  "connection_amneziaActivating": "جارٍ تفعيل ملف AmneziaWG. حاول مرة أخرى بعد قليل.",
+  "connection_amneziaConflict": "يرتبط بهذا الجهاز ملف AmneziaWG آخر. أزل الملف القديم قبل إنشاء ملف جديد.",
+  "connection_amneziaTimeout": "تعذّر الاتصال عبر AmneziaWG. جرّب بروتوكولًا آخر أو شبكة أخرى.",
+  "connection_amneziaRemoved": "أُزيل ملف AmneziaWG ومُحي مفتاحه من هذا الجهاز.",
+  "connection_connect": "اتصال",
+  "connection_connecting": "جارٍ الاتصال…",
+  "connection_disconnect": "قطع الاتصال",
+  "connection_disconnecting": "جارٍ قطع الاتصال",
+  "connection_locationChange": "جارٍ تغيير الموقع…",
+  "connection_unavailable": "{protocol} غير متاح",
+  "connection_activeLocation": "الموقع النشط",
+  "connection_duration": "المدة",
+  "connection_received": "المستلم",
+  "connection_sent": "المرسل",
+  "connection_lastHandshake": "آخر تبادل آمن",
+  "connection_handshakeAgo": "منذ {duration}",
+  "verification_title": "أكّد عنوان بريدك الإلكتروني",
+  "verification_message": "أكّد عنوان بريدك الإلكتروني لاستخدام VPN على هذا الهاتف.",
+  "verification_resend": "إعادة إرسال البريد الإلكتروني",
+  "migration_title": "تغيير الموقع",
+  "migration_draining": "جارٍ التحضير لتغيير الموقع…",
+  "migration_activating": "جارٍ تفعيل الخادم الجديد…",
+  "migration_ready": "تم تحديث الموقع.",
+  "migration_blocked": "يتطلب تغيير الموقع تدخلًا من الخادم. حاول مرة أخرى لاحقًا أو تواصل مع الدعم.",
+  "migration_progress": "تقدم تغيير الموقع",
+  "migration_retryDelay": "الفاصل بين عمليات التحقق: {seconds} ثوانٍ.",
+  "migration_resume": "استئناف تغيير الموقع",
+  "status_authorizing": "الإذن مطلوب",
+  "status_authorizingDetail": "وافق على طلب Android للسماح باستخدام VPN.",
+  "status_preparing": "جارٍ التحضير",
+  "status_preparingDetail": "جارٍ إعداد اتصالك الآمن.",
+  "status_reconnecting": "جارٍ إعادة الاتصال…",
+  "status_reconnectingDetail": "انقطع الاتصال. تظل حركة المرور محظورة حتى يُعاد اتصال VPN.",
+  "status_connecting": "جارٍ الاتصال",
+  "status_connectingDetail": "جارٍ الاتصال بخادم VPN…",
+  "status_connected": "متصل",
+  "status_connectedDetail": "اتصال VPN نشط.",
+  "status_disconnecting": "جارٍ قطع الاتصال",
+  "status_disconnectingDetail": "جارٍ إيقاف اتصال VPN.",
+  "status_error": "الاتصال غير متاح",
+  "status_errorDetail": "لم يُؤكَّد اتصال VPN. حاول مرة أخرى.",
+  "status_vpnRevokedDetail": "تولّى VPN آخر الاتصال، أو أُوقف VPN من إعدادات Android. اضغط على «اتصال» للمتابعة.",
+  "status_otherVpnDetail": "يوجد VPN آخر نشط. إذا كان مضبوطًا كـ «‏شبكة VPN قيد التشغيل دائمًا»، فأوقف هذا الإعداد في إعدادات VPN في Android.",
+  "status_unprotectedDetail": "VPN غير متصل: حركة المرور لديك غير محمية.",
+  "status_idle": "غير متصل",
+  "status_idleDetail": "اتصل بـ VPN لحماية اتصالك.",
+  "trust_note": "لا يؤدي إغلاق التطبيق إلى إيقاف VPN. لإيقافه، استخدم «قطع الاتصال».",
+  "locations_none": "لا تتوفر أي مواقع حاليًا.",
+  "locations_available": "اختر موقعك التالي.",
+  "locations_selected": "الموقع المحدد",
+  "locations_select": "اختيار هذا الموقع",
+  "locations_lockedTunnel": "اقطع اتصال VPN لتغيير الموقع.",
+  "locations_lockedMigration": "انتظر حتى يكتمل تغيير الموقع.",
+  "devices_title": "أجهزتك",
+  "devices_used": "{count} / {limit} أجهزة",
+  "devices_refresh": "تحديث الأجهزة",
+  "devices_empty": "لم يُسجَّل أي جهاز VPN بعد.",
+  "devices_firstConnection": "ستتم إضافة هاتفك عند أول اتصال.",
+  "devices_thisDevice": "هذا الجهاز",
+  "devices_added": "أُضيف في {date}",
+  "devices_unnamed": "جهاز بدون اسم",
+  "action_remove": "إزالة",
+  "settings_title": "الإعدادات",
+  "settings_subtitle": "تفضيلاتك وحسابك، كلها في مكان واحد.",
+  "settings_appearance": "المظهر",
+  "settings_language": "اللغة",
+  "settings_languageDescription": "تنطبق اللغة التي اخترتها أيضًا على إشعارات VPN.",
+  "settings_account": "الحساب",
+  "settings_signOut": "تسجيل الخروج",
+  "settings_privacy": "سياسة الخصوصية",
+  "settings_terms": "شروط الاستخدام",
+  "settings_security": "الأمان والشفافية",
+  "settings_licenses": "تراخيص المكونات",
+  "settings_licensesDetail": "البرامج المستخدمة في التطبيق",
+  "settings_licensesLegalese": "الشفرة المصدرية للتطبيق ولمكوناته المرخّصة بموجب MPL-2.0: {url}",
+  "@settings_licensesLegalese": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "settings_background": "يبقى VPN قيد التشغيل عند مغادرة التطبيق. لإيقافه، استخدم «قطع الاتصال» في علامة تبويب الاتصال.",
+  "theme_system": "النظام",
+  "theme_light": "فاتح",
+  "theme_dark": "داكن",
+  "language_system": "لغة الهاتف",
+  "language_fr": "الفرنسية",
+  "language_en": "الإنجليزية",
+  "language_es": "الإسبانية",
+  "language_de": "الألمانية",
+  "dialog_removeDevice": "إزالة هذا الجهاز؟",
+  "dialog_removeCurrent": "سينقطع هذا الهاتف عن VPN وسيفقد إمكانية الوصول. ستتم إزالة بيانات اتصال VPN الخاصة به بعد تأكيد الخادم.",
+  "dialog_removeOther": "سيُلغى وصول VPN لـ «{name}». لا يمكن التراجع عن ذلك.",
+  "dialog_signOut": "تسجيل الخروج؟",
+  "dialog_signOutMessage": "سيتوقف VPN، وستحتاج إلى تسجيل الدخول مرة أخرى. ستبقى مفاتيح VPN المشفرة على هذا الهاتف لاتصالك التالي.",
+  "action_cancel": "إلغاء",
+  "action_close": "الإغلاق",
+  "action_copy": "نسخ",
+  "action_update": "تحديث",
+  "action_signOut": "تسجيل الخروج",
+  "notice_close": "تجاهل الرسالة",
+  "notice_sessionExpired_title": "انتهت الجلسة",
+  "notice_sessionExpired_message": "انتهت جلستك. سجّل الدخول مرة أخرى.",
+  "notice_connectionFailed_title": "فشل الاتصال",
+  "notice_invalidCredentials_message": "عنوان البريد الإلكتروني أو كلمة المرور غير صحيح.",
+  "notice_emailVerification_title": "تأكيد البريد الإلكتروني مطلوب",
+  "notice_emailVerification_message": "أكّد عنوان بريدك الإلكتروني قبل إضافة جهاز VPN.",
+  "notice_rateLimited_title": "محاولات كثيرة جدًا",
+  "notice_deviceLimit_title": "تم بلوغ حد الأجهزة",
+  "notice_deviceLimit_message": "أزل جهازًا موجودًا قبل إضافة جهاز آخر.",
+  "notice_identityRenewal_title": "يجب تجديد هوية VPN",
+  "notice_identityRenewal_message": "أُزيلت هذه الهوية. أنشئ هوية محلية جديدة.",
+  "notice_migrationPending_title": "تغيير الموقع قيد التنفيذ",
+  "notice_migrationPending_message": "هناك تغيير موقع قيد التنفيذ بالفعل.",
+  "notice_migrationBlocked_title": "تغيير الموقع محظور",
+  "notice_migrationBlocked_message": "يتطلب تغيير الموقع تدخلًا من الخادم. حاول مرة أخرى لاحقًا أو تواصل مع الدعم.",
+  "notice_targetUnavailable_title": "الخادم غير متاح مؤقتًا",
+  "notice_targetUnavailable_message": "هذا الخادم غير متاح مؤقتًا.",
+  "notice_networkUnavailable_title": "اتصال الإنترنت غير متاح",
+  "notice_networkUnavailable_message": "تحقق من اتصالك وحاول مرة أخرى.",
+  "notice_permissionDenied_title": "رُفض إذن VPN",
+  "notice_permissionDenied_message": "ابدأ الاتصال مرة أخرى ووافق على طلب إذن Android.",
+  "notice_wireguardTimeout_title": "الخادم لا يستجيب",
+  "notice_wireguardTimeout_message": "استغرق اتصال WireGuard وقتًا طويلًا جدًا. حاول مرة أخرى أو اختر موقعًا آخر.",
+  "notice_tlsFailed_title": "رُفض الاتصال الآمن",
+  "notice_tlsFailed_message": "لم يقبل الخادم اتصال OpenVPN. حاول مرة أخرى. إذا استمرت المشكلة، شغّل تشخيصًا.",
+  "notice_tunRejected_title": "رفض Android واجهة VPN",
+  "notice_tunRejected_message": "رفض Android إعداد الشبكة الذي طلبه OpenVPN.",
+  "notice_openvpnStart_title": "تعذر تشغيل OpenVPN",
+  "notice_openvpnStart_message": "تعذر على محرك OpenVPN إكمال التشغيل. حاول مرة أخرى. إذا استمرت المشكلة، تواصل مع الدعم.",
+  "notice_diagnosticCode": "رمز التشخيص: {code}",
+  "notice_generic_title": "فشل اتصال VPN",
+  "notice_generic_message": "حدث خطأ. حاول مرة أخرى لاحقًا.",
+  "notice_controller_title": "{code, select, account_created_email_unavailable{تم إنشاء الحساب} password_reset_sent{تم استلام طلب إعادة تعيين كلمة المرور} verification_email_sent{تم إرسال رسالة التحقق} location_migration_pending{تغيير الموقع قيد التنفيذ} vpn_sign_in_required{تسجيل الدخول مطلوب} protocol_unavailable_at_location{البروتوكول غير متاح} vpn_permission_denied{رُفض إذن VPN} vpn_permission_other_vpn{يوجد VPN آخر نشط} revoked_identity_device_limit{تم بلوغ حد الأجهزة} tunnel_start_unexpected{تعذر تشغيل VPN} flutter_disconnect_timeout{لم يُؤكَّد قطع الاتصال} flutter_disconnect_unexpected{تعذر قطع الاتصال} device_revoked{أُزيل الجهاز} revoke_unexpected{تعذرت إزالة الجهاز} identity_renewal_unexpected{تعذر تجديد الهوية} openvpn_renewal_unexpected{تعذر تجديد OpenVPN} location_migration_blocked{تغيير الموقع محظور} location_migration_slow{لا يزال تغيير الموقع قيد التنفيذ} location_migration_conflict{يحتاج تغيير الموقع إلى تحديث} location_migration_verification_failed{لم يُؤكَّد تغيير الموقع} location_migration_device_changed{تغيّر الجهاز أثناء تغيير الموقع} tunnel_stop_failed{تغيير الموقع غير متاح} device_clock_ahead{ساعة الجهاز متقدّمة} stealth_preference_unavailable{Stealth غير متاح} stealth_update_required{يلزم تحديث لاستخدام Stealth} other{فشلت العملية}}",
+  "@notice_controller_title": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "notice_controller_message": "{code, select, account_created_email_unavailable{تم إنشاء الحساب، لكن تعذر إرسال رسالة التحقق. استخدم خيار إعادة الإرسال في التطبيق.} password_reset_sent{تم استلام طلبك. إذا كان هناك حساب مرتبط بهذا العنوان، فقد تصلك رسالة إلكترونية. يُرجى التحقق أيضًا من مجلد البريد العشوائي.} verification_email_sent{أُرسلت للتو رسالة تحقق جديدة.} location_migration_pending{لا يزال الانتقال إلى {target} قيد التحضير. يمكنك استئنافه دون إعادة إنشاء الجهاز.} vpn_sign_in_required{سجّل الدخول إلى حسابك قبل تشغيل VPN.} protocol_unavailable_at_location{البروتوكول المحدد غير مقدم في هذا الموقع. حدّث المواقع أو اختر بروتوكولًا آخر.} vpn_permission_denied{رفض Android إذن VPN. ابدأ الاتصال مرة أخرى ووافق على طلب النظام.} vpn_permission_other_vpn{لم يمنح Android إذن VPN لتطبيق FuzeVPN لأن تطبيق VPN آخر نشط. إذا كان مضبوطًا كـ «‏شبكة VPN قيد التشغيل دائمًا»، فأوقف هذا الإعداد في إعدادات VPN في Android، ثم حاول مرة أخرى.} revoked_identity_device_limit{أُزيل وصول VPN لهذا الجهاز وتم بلوغ حد الأجهزة. أزل جهازًا من «الحساب ← إدارة أجهزتي».} tunnel_start_unexpected{أوقف خطأ غير متوقع إعداد النفق. تحقق من رمز التشخيص وحاول مرة أخرى.} flutter_disconnect_timeout{لم يؤكد Android إيقاف VPN في الوقت المحدد. حاول إيقافه مرة أخرى.} flutter_disconnect_unexpected{منع خطأ غير متوقع تأكيد توقف النفق.} device_revoked{أُلغي وصول VPN للجهاز وأُزيلت أسراره المحلية.} revoke_unexpected{تعذرت إزالة الجهاز. حدّث القائمة وحاول مرة أخرى.} identity_renewal_unexpected{تعذر إنشاء هوية VPN الجديدة. حدّث الأجهزة وحاول مرة أخرى.} openvpn_renewal_unexpected{تعذر تجديد ملف OpenVPN. حاول مرة أخرى أو تحقق من رمز التشخيص.} location_migration_blocked{لا يستطيع الخادم إكمال هذا التغيير الآن. تم الاحتفاظ بالجهاز وهويته المحلية.} location_migration_slow{لا يزال الخادم يجهز الانتقال إلى {target}. استخدم «استئناف» بعد لحظات.} location_migration_conflict{تغيرت حالة الجهاز على الخادم. حدّث الأجهزة، ثم استأنف التغيير.} location_migration_verification_failed{لم يؤكد الخادم الموقع الجديد. تم الاحتفاظ بالهوية المحلية السابقة.} location_migration_device_changed{لم يعد الجهاز الذي أعاده الخادم مطابقًا للجهاز الجاري تغييره. حدّث الأجهزة قبل المحاولة مرة أخرى.} tunnel_stop_failed{يجب إيقاف النفق السابق بالكامل قبل الاتصال الجديد.} device_clock_ahead{يبدو أن ساعة هذا الجهاز متقدّمة. فعّل ضبط التاريخ والوقت تلقائيًا للبقاء مسجّلًا الدخول.} stealth_preference_unavailable{Stealth غير متاح حاليًا. حاول مرة أخرى أو اختر بروتوكولًا آخر.} stealth_update_required{يحتاج Stealth إلى إصدار أحدث من FuzeVPN. حدّث التطبيق من Google Play.} other{تعذر إكمال العملية. حاول مرة أخرى أو أرسل رمز التشخيص إلى الدعم.}}",
+  "@notice_controller_message": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "notice_api_title": "{code, select, unauthorized{انتهت الجلسة} invalid_credentials{فشل تسجيل الدخول} email_verification_required{تأكيد البريد الإلكتروني مطلوب} verification_email_cooldown{تم إرسال البريد الإلكتروني بالفعل} rate_limited{محاولات كثيرة جدًا} invalid_registration{يجب تصحيح المعلومات} email_exists{الحساب موجود بالفعل} invalid_profile{الملف الشخصي غير صالح} invalid_device{الجهاز غير صالح} invalid_location{الموقع غير متاح} device_limit{تم بلوغ حد الأجهزة} device_exists{هوية VPN مستخدمة بالفعل} device_identity_revoked{يجب تجديد هوية VPN} device_location_locked{يحتاج تغيير الموقع إلى تحديث} location_migration_pending{تغيير الموقع قيد التنفيذ} location_migration_blocked{تغيير الموقع محظور} target_ca_mismatch{خادم OpenVPN غير متوافق} location_migration_conflict{يحتاج تغيير الموقع إلى تحديث} server_full{الخادم ممتلئ} capacity_unavailable{الموقع غير متاح مؤقتًا} target_unavailable{الخادم غير متاح مؤقتًا} not_found{العنصر غير موجود} invalid_openvpn_csr{هوية OpenVPN غير صالحة} openvpn_profile_exists{ملف OpenVPN موجود بالفعل} openvpn_profile_revoked{أُلغي ملف OpenVPN} openvpn_operation_pending{عملية OpenVPN قيد التنفيذ} openvpn_operation_terminal{انقطعت عملية OpenVPN} openvpn_address_unavailable{عنوان OpenVPN غير متاح} openvpn_profile_conflict{تعارض في OpenVPN} openvpn_signer_unavailable{OpenVPN غير متاح} email_delivery_unavailable{البريد الإلكتروني غير متاح} invalid_token{الرابط غير صالح} network_unavailable{اتصال الإنترنت غير متاح} invalid_json{الطلب غير صالح} invalid_api_response{استجابة الخادم غير صالحة} ipv6_unavailable{IPv6 غير متاح} invalid_ip_families{رُفض إعداد الشبكة} openvpn_renewal_expired{انتهت صلاحية شهادة OpenVPN} network_offline{لا يوجد اتصال بالإنترنت} network_captive_portal{يلزم تسجيل الدخول إلى الشبكة} network_unvalidated{شبكة بلا إنترنت} api_unreachable{FuzeVPN لا يستجيب} other{الخدمة غير متاحة}}",
+  "@notice_api_title": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "notice_api_message": "{code, select, unauthorized{انتهت جلستك. سجّل الدخول مرة أخرى.} invalid_credentials{عنوان البريد الإلكتروني أو كلمة المرور غير صحيح.} email_verification_required{أكّد عنوان بريدك الإلكتروني قبل إضافة جهاز VPN.} invalid_registration{تحقق من المعلومات والموافقات المطلوبة.} email_exists{هناك حساب يستخدم عنوان البريد الإلكتروني هذا بالفعل.} invalid_profile{تحقق من معلومات ملفك الشخصي.} invalid_device{اسم هذا الجهاز أو هويته المحلية غير صالح.} invalid_location{حدّث قائمة المواقع وحاول مرة أخرى.} device_limit{أزل جهازًا موجودًا قبل إضافة جهاز آخر.} device_exists{هوية VPN هذه مرتبطة بالفعل بحساب آخر.} device_identity_revoked{أُزيلت هذه الهوية. يجب إنشاء هوية محلية جديدة.} device_location_locked{تغير موقع هذا الجهاز للتو. سيستأنف التطبيق التغيير الجاري.} location_migration_pending{هناك تغيير موقع قيد التنفيذ بالفعل.} location_migration_blocked{يتطلب تغيير الموقع تدخلًا من الخادم. حاول مرة أخرى لاحقًا أو تواصل مع الدعم.} target_ca_mismatch{هذا الخادم غير متوافق بعد مع ملف OpenVPN الحالي.} location_migration_conflict{حدّث الأجهزة، ثم حاول تغيير الموقع مرة أخرى.} server_full{بلغ هذا الموقع حد اتصالاته. اختر موقعًا آخر أو حاول مرة أخرى لاحقًا.} capacity_unavailable{لا يمكننا تأكيد توفر هذا الموقع الآن. اختر موقعًا آخر أو حاول مرة أخرى لاحقًا.} target_unavailable{هذا الخادم غير متاح مؤقتًا.} not_found{لم يعد هذا العنصر متاحًا في حسابك.} invalid_openvpn_csr{أنشئ هوية OpenVPN جديدة وحاول مرة أخرى.} openvpn_profile_exists{يوجد ملف OpenVPN لهذا الجهاز بالفعل.} openvpn_profile_revoked{جدّد ملف OpenVPN للمتابعة.} openvpn_operation_pending{لا يزال التغيير قيد الانتشار. حاول مرة أخرى لاحقًا.} openvpn_operation_terminal{أنشئ هوية OpenVPN جديدة وحاول مرة أخرى.} openvpn_address_unavailable{لا يتوفر عنوان OpenVPN حاليًا.} openvpn_profile_conflict{تغير الملف. حدّث الأجهزة وحاول مرة أخرى.} openvpn_signer_unavailable{خدمة OpenVPN غير متاحة مؤقتًا.} email_delivery_unavailable{تعذر إرسال البريد الإلكتروني. حاول مرة أخرى لاحقًا.} invalid_token{هذا الرابط غير صالح أو انتهت صلاحيته. اطلب رابطًا جديدًا.} network_unavailable{تحقق من اتصال الإنترنت وحاول مرة أخرى.} invalid_json{تحقق من المعلومات المدخلة وحاول مرة أخرى.} invalid_api_response{أعاد الخادم استجابة غير متوقعة. حاول مرة أخرى لاحقًا.} ipv6_unavailable{لا يستطيع الخادم تفعيل IPv6 في الوقت الحالي. حاول مرة أخرى لاحقًا.} invalid_ip_families{إعداد النفق غير مكتمل أو لا يطابق العناوين المصرح بها. حاول مرة أخرى من التطبيق.} openvpn_renewal_expired{انتهت صلاحية شهادة OpenVPN. ابدأ اتصالًا جديدًا في التطبيق لتجديدها.} network_offline{تحقق من شبكة Wi-Fi أو بيانات الجوال ثم حاول مرة أخرى.} network_captive_portal{تطلب هذه الشبكة تسجيل الدخول عبر صفحتها على الويب. سجّل الدخول ثم حاول مرة أخرى.} network_unvalidated{يبدو أن هذه الشبكة لا توفر الوصول إلى الإنترنت. جرّب شبكة أخرى.} api_unreachable{لا يستجيب FuzeVPN من هذه الشبكة. حاول لاحقًا أو استخدم شبكة أخرى.} other{حدث خطأ في الخادم. حاول مرة أخرى لاحقًا.}}",
+  "notice_apiUnreachable_stealth": "لا يستجيب FuzeVPN من هذه الشبكة. اختر بروتوكول تلقائي أو Stealth للاتصال رغم ذلك.",
+  "@notice_api_message": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "notice_retryLater": "حاول مرة أخرى بعد لحظات.",
+  "notice_retryAfter": "{seconds, plural, zero{حاول مرة أخرى بعد {seconds} ثانية.} one{حاول مرة أخرى بعد {seconds} ثانية.} two{حاول مرة أخرى بعد {seconds} ثانيتين.} few{حاول مرة أخرى بعد {seconds} ثوانٍ.} many{حاول مرة أخرى بعد {seconds} ثانية.} other{حاول مرة أخرى بعد {seconds} ثانية.}}",
+  "@notice_retryAfter": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "notice_retryAfterMinutes": "{minutes, plural, zero{حاول مرة أخرى بعد {minutes} دقيقة.} one{حاول مرة أخرى بعد {minutes} دقيقة.} two{حاول مرة أخرى بعد {minutes} دقيقتين.} few{حاول مرة أخرى بعد {minutes} دقائق.} many{حاول مرة أخرى بعد {minutes} دقيقة.} other{حاول مرة أخرى بعد {minutes} دقيقة.}}",
+  "@notice_retryAfterMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "notice_retryAfterHours": "{hours, plural, zero{حاول مرة أخرى بعد {hours} ساعة.} one{حاول مرة أخرى بعد {hours} ساعة.} two{حاول مرة أخرى بعد {hours} ساعتين.} few{حاول مرة أخرى بعد {hours} ساعات.} many{حاول مرة أخرى بعد {hours} ساعة.} other{حاول مرة أخرى بعد {hours} ساعة.}}",
+  "@notice_retryAfterHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "notice_native_title": "{code, select, system_vpn_resume_unavailable{استئناف VPN النظام غير متاح} system_vpn_resume_corrupt{استئناف VPN النظام غير صالح} system_vpn_resume_session_invalid{جلسة استئناف VPN غير صالحة} system_vpn_resume_identity_changed{تغيرت هوية VPN} system_vpn_resume_identity_invalid{هوية استئناف VPN غير صالحة} system_vpn_resume_storage_failed{تخزين استئناف VPN غير متاح} system_vpn_resume_network_timeout{لا توجد شبكة لاستئناف VPN} system_vpn_resume_blocked{استئناف VPN محظور} system_vpn_resume_failed{فشل استئناف VPN} system_vpn_resume_error_invalid{خطأ استئناف VPN غير صالح} wireguard_identity_store_failed{لم تُحفظ هوية WireGuard} wireguard_identity_unavailable{هوية WireGuard غير متاحة} vpn_host_destroyed{أوقف Android مضيف VPN} vpn_host_unavailable{مضيف VPN في Android غير متاح} vpn_permission_required{إذن VPN مطلوب} vpn_permission_denied{رُفض إذن VPN} vpn_permission_other_vpn{يوجد VPN آخر نشط} vpn_permission_request_failed{تعذر طلب الإذن} wireguard_foreground_service_unavailable{خدمة WireGuard غير متاحة} wireguard_identity_invalid{مفتاح WireGuard المحلي غير صالح} wireguard_identity_in_use{هوية WireGuard مستخدمة بالفعل} wireguard_configuration_invalid{إعداد WireGuard غير صالح} wireguard_operation_pending{لا تزال عملية WireGuard نشطة} wireguard_start_failed{رُفض تشغيل WireGuard} wireguard_stop_timeout{لم يُؤكَّد إيقاف WireGuard} wireguard_handshake_timeout{لم يستجب WireGuard} openvpn_connection_timeout{لم يستجب OpenVPN} openvpn_core_unavailable{محرك OpenVPN غير متاح} openvpn_operation_pending{لا تزال جلسة OpenVPN نشطة} openvpn_stop_timeout{لم يُؤكَّد إيقاف OpenVPN} openvpn_profile_unavailable{ملف OpenVPN المحلي مفقود} openvpn_native_failed{انقطع استدعاء OpenVPN الأصلي} openvpn_key_generation_failed{تعذر إنشاء مفتاح OpenVPN ‏P-256} openvpn_csr_generation_failed{تعذر إنشاء CSR لـ OpenVPN} openvpn_identity_store_failed{لم تُحفظ هوية OpenVPN} openvpn_identity_clear_failed{إزالة OpenVPN غير مكتملة} openvpn_identity_in_use{لا تزال هوية OpenVPN قيد الاستخدام} openvpn_tls_verification_required{التحقق من OpenVPN TLS مفقود} openvpn_cipher_invalid{شفرة OpenVPN غير صالحة} openvpn_profile_rejected{رُفض ملف OpenVPN} openvpn_identity_inconsistent{هوية OpenVPN غير متسقة} tls_handshake_failed{رُفض تفاوض OpenVPN} tls_alert_unknown_ca{لم يتم التعرف على شهادة عميل OpenVPN} tls_alert_bad_certificate{رُفضت شهادة عميل OpenVPN} tls_alert_unsupported_certificate{شهادة OpenVPN غير مدعومة} tls_client_certificate_required{شهادة عميل OpenVPN مطلوبة} tls_alert_misc{تنبيه OpenVPN TLS} tls_signature_algorithm_rejected{توقيع OpenVPN غير مدعوم} tls_handshake_rejected{رُفض تفاوض OpenVPN TLS} tls_version_rejected{إصدار OpenVPN TLS غير متوافق} tls_certificate_expired{انتهت صلاحية شهادة TLS} tls_certificate_revoked{أُلغيت شهادة TLS} transport_failed{لا يمكن الوصول إلى خادم OpenVPN} tun_configuration_rejected{تعذر إنشاء واجهة OpenVPN} tun_setup_failed{فشل إعداد TUN لـ OpenVPN} tun_interface_create_failed{فشل إنشاء واجهة OpenVPN} tun_interface_disabled{عُطّلت واجهة OpenVPN} tun_halted{انقطعت واجهة OpenVPN} tun_already_established{واجهة OpenVPN مفتوحة بالفعل} tun_addresses_missing{عنوان OpenVPN مفقود} tun_routes_missing{مسارات OpenVPN مفقودة} tun_dns_missing{DNS الخاص بـ OpenVPN مفقود} tun_permission_revoked{أُلغي إذن VPN} tun_establish_returned_null{رفض Android واجهة VPN} openvpn_service_start_failed{خدمة OpenVPN غير متاحة} openvpn_operation_timeout{انتهت مهلة استدعاء OpenVPN} openvpn_start_failed{رُفض تشغيل OpenVPN} openvpn_connection_failed{انقطع اتصال OpenVPN} openvpn_core_status_error{انتهى OpenVPN Core بخطأ} openvpn_stopped_before_connected{توقف OpenVPN قبل الاتصال} openvpn_auth_failed{رُفضت مصادقة OpenVPN} openvpn_client_setup_failed{فشل إعداد عميل OpenVPN} openvpn_client_halted{انقطع عميل OpenVPN} openvpn_client_restart{طُلب إعادة تشغيل OpenVPN} openvpn_inactive_timeout{ظل OpenVPN غير نشط مدة طويلة جدًا} openvpn_session_expired{انتهت جلسة OpenVPN} openvpn_credentials_required{مصادقة OpenVPN غير مدعومة} openvpn_proxy_failed{فشل النقل الوسيط لـ OpenVPN} openvpn_compression_failed{رُفض ضغط OpenVPN} openvpn_ntlm_crypto_unavailable{تشفير OpenVPN ‏NTLM غير متاح} openvpn_feature_unsupported{ميزة OpenVPN غير مدعومة} network_unavailable{اتصال الإنترنت غير متاح} network_lost{الشبكة غير متاحة} certificate_validation_failed{رُفضت شهادة الخادم} openvpn_certificate_expired{انتهت صلاحية شهادة OpenVPN} tunnel_active_for_another_account{لا يزال نفق حساب آخر نشطًا} tunnel_already_active{النفق الأصلي نشط بالفعل} tunnel_stop_timeout{لم يُؤكَّد إيقاف {protocol}} tunnel_disconnected{انقطع {protocol}} native_bridge_unavailable{جسر Android غير متاح} native_operation_failed{انقطعت عملية Android} invalid_arguments{معلمات VPN غير مكتملة} invalid_account_id{حساب VPN غير صالح} invalid_device_id{معرّف الجهاز غير صالح} storage_key_not_allowed{رُفض مفتاح التخزين} secure_storage_read_failed{فشلت القراءة الآمنة} secure_storage_write_failed{فشلت الكتابة الآمنة} key_generation_failed{تعذر إنشاء مفتاح WireGuard} csr_generation_failed{تعذر إنشاء CSR لـ OpenVPN} openvpn_recovery_exhausted{استعادة OpenVPN مستخدمة بالفعل} openvpn_recovery_failed{فشلت استعادة OpenVPN} openvpn_renewal_required{يلزم تجديد شهادة OpenVPN} openvpn_renewal_rate_limited{محاولات كثيرة جدًا} stealth_entries_unavailable{Stealth غير جاهز} stealth_engine_unavailable{Stealth غير متاح} stealth_handshake_timeout{لم يستجب Stealth} cached_profile_unavailable{لا يوجد اتصال محفوظ} other{خطأ غير مصنف في VPN الأصلي}}",
+  "@notice_native_title": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "protocol": {
+        "type": "String"
+      }
+    }
+  },
+  "notice_native_message": "{code, select, system_vpn_resume_unavailable{لا يستطيع Android العثور على جلسة VPN قابلة للاستئناف. ابدأ اتصالًا جديدًا في التطبيق.} system_vpn_resume_corrupt{بيانات استئناف VPN المحفوظة غير صالحة ولن تُستخدم. ابدأ اتصالًا جديدًا.} system_vpn_resume_session_invalid{لم يعد بإمكان الجلسة المحفوظة استئناف VPN. سجّل الدخول مرة أخرى في التطبيق.} system_vpn_resume_identity_changed{تغيرت هوية VPN المحلية. أُوقف الاستئناف؛ ابدأ اتصالًا جديدًا.} system_vpn_resume_identity_invalid{الهوية اللازمة للاستئناف غير صالحة. ابدأ اتصالًا جديدًا.} system_vpn_resume_storage_failed{تعذر على Android قراءة بيانات الاستئناف المشفرة أو تحديثها. ابدأ اتصالًا جديدًا.} system_vpn_resume_network_timeout{لم يعثر Android على شبكة في الوقت المناسب لاستئناف VPN. حاول مرة أخرى عند توفر شبكة.} system_vpn_resume_blocked{استئناف VPN محظور. تحقق من إعدادات Android، ثم ابدأ اتصالًا جديدًا.} system_vpn_resume_failed{فشل استئناف VPN في Android. ابدأ اتصالًا جديدًا في التطبيق.} system_vpn_resume_error_invalid{أعاد Android خطأ استئناف غير قابل للاستخدام. ابدأ اتصالًا جديدًا.} wireguard_identity_store_failed{تعذر على Android حفظ هوية WireGuard المشفرة لهذا الحساب.} wireguard_identity_unavailable{لا تتوفر هوية WireGuard قابلة للاستخدام لهذا الاتصال.} vpn_host_destroyed{أُوقف مكوّن Android الذي يستضيف VPN. ابدأ اتصالًا جديدًا.} vpn_host_unavailable{لا يستطيع Android إنشاء المكوّن الذي يستضيف VPN. حاول مرة أخرى بعد التحقق من إعدادات VPN.} openvpn_renewal_required{تعذّر تجديد شهادة OpenVPN تلقائيًا. ابدأ اتصالًا جديدًا في التطبيق.} openvpn_recovery_failed{فشلت الاستعادة التلقائية. ابدأ اتصالًا جديدًا في التطبيق.} openvpn_recovery_exhausted{اُستخدمت الاستعادة التلقائية بالفعل. ابدأ اتصالًا جديدًا في التطبيق.} vpn_permission_required{يتطلب Android تفويضًا جديدًا لـ VPN قبل بدء النفق.} vpn_permission_denied{اسمح لـ FuzeVPN في طلب Android للمتابعة.} vpn_permission_other_vpn{لم يمنح Android إذن VPN لتطبيق FuzeVPN لأن تطبيق VPN آخر نشط. إذا كان مضبوطًا كـ «‏شبكة VPN قيد التشغيل دائمًا»، فأوقف هذا الإعداد في إعدادات VPN في Android، ثم حاول مرة أخرى.} vpn_permission_request_failed{تعذر على Android فتح شاشة إذن VPN.} wireguard_foreground_service_unavailable{تعذر على Android إبقاء خدمة WireGuard في الواجهة الأمامية.} wireguard_identity_invalid{مفتاح WireGuard المشفر لهذا الحساب غير قابل للقراءة أو غير صالح.} wireguard_identity_in_use{لا تزال عملية أخرى تستخدم مفتاح WireGuard لهذا الحساب.} wireguard_configuration_invalid{عنوان WireGuard أو DNS أو مفتاح الخادم أو المسارات المستلمة غير صالحة.} wireguard_operation_pending{لم تُفرغ عملية WireGuard السابقة خدمتها الأصلية بعد.} wireguard_start_failed{رفض محرك WireGuard تفعيل الإعداد.} wireguard_stop_timeout{لم تؤكد خدمة WireGuard تحرير واجهة VPN ضمن المهلة المحددة.} wireguard_handshake_timeout{لم يؤكد النفق إجراء مصافحة مع الخادم في الوقت المحدد.} openvpn_connection_timeout{لم يؤكد OpenVPN الاتصال بالخادم في الوقت المحدد.} openvpn_core_unavailable{لا يحتوي إصدار التطبيق هذا على محرك OpenVPN قابل للاستخدام.} openvpn_operation_pending{لا يزال المحرك الأصلي يحتفظ بجلسة OpenVPN السابقة ويرفض إنشاء جلسة ثانية.} openvpn_stop_timeout{لم يؤكد OpenVPN Core توقف جلسته الأصلية وتدميرها ضمن المهلة المحددة.} openvpn_profile_unavailable{لا يمكن قراءة أي ملف OpenVPN موثّق لهذا الاتصال.} openvpn_native_failed{أوقف خطأ في التطبيق OpenVPN. حاول الاتصال مرة أخرى. إذا استمرت المشكلة، شغّل تشخيصًا.} openvpn_key_generation_failed{تعذر على Android Keystore إنشاء مفتاح P-256 الخاص غير القابل للتصدير أو قراءته.} openvpn_csr_generation_failed{تعذر على مفتاح Android Keystore توقيع طلب شهادة OpenVPN.} openvpn_identity_store_failed{تعذر حفظ شهادة OpenVPN أو ملفه في التخزين المشفر.} openvpn_identity_clear_failed{تعذر على Android إزالة هوية OpenVPN المحلية بالكامل لهذا الحساب.} openvpn_identity_in_use{لا تزال جلسة OpenVPN أصلية تستخدم مفتاح هذا الجهاز أو شهادته.} openvpn_tls_verification_required{لا يتطلب الملف صراحةً التحقق من شهادة الخادم.} openvpn_cipher_invalid{قدم الخادم خوارزمية تشفير غير موجودة في القائمة المسموح بها.} openvpn_profile_rejected{الملف المستلم من الخادم غير متوافق. أعد إنشاء هذا الجهاز وحاول مرة أخرى.} openvpn_identity_inconsistent{لا تطابق الشهادة الهوية الآمنة لهذا الهاتف. لم يُستبدل أي ملف محلي.} tls_handshake_failed{رفض الخادم تفاوض TLS. أعد إنشاء الملف إذا استمرت المشكلة.} tls_alert_unknown_ca{لا يتعرف الخادم على سلطة شهادة هذا الجهاز. يجب التحقق من خادم OpenVPN.} tls_alert_bad_certificate{رفض الخادم شهادة هذا الجهاز. أعد إنشاء الجهاز قبل المحاولة مرة أخرى.} tls_alert_unsupported_certificate{لا يدعم الخادم نوع الشهادة الآمنة الذي يستخدمه Android.} tls_client_certificate_required{يتطلب الخادم شهادة عميل، لكن تعذر على OpenVPN Core تقديمها.} tls_alert_misc{أعاد الخادم تنبيه TLS خارج فئتي الشهادة والإصدار.} tls_signature_algorithm_rejected{رفض الخادم خوارزمية ECDSA P-256 لمفتاح Android Keystore.} tls_handshake_rejected{قاطع الخادم تفاوض TLS قبل الاتصال.} tls_version_rejected{لم يعثر العميل والخادم على إصدار TLS مشترك.} tls_certificate_expired{انتهت صلاحية الشهادة المقدمة أثناء الاتصال.} tls_certificate_revoked{أُلغيت الشهادة المقدمة أثناء الاتصال.} transport_failed{لا يستجيب خادم OpenVPN على الشبكة الحالية. حاول مرة أخرى بعد قليل.} tun_configuration_rejected{رفض Android إعداد الشبكة الذي طلبه OpenVPN.} tun_setup_failed{رفض OpenVPN Core خطة الشبكة قبل إنشاء واجهة Android.} tun_interface_create_failed{تعذر على OpenVPN Core الحصول على واجهة TUN من Android VpnService.} tun_interface_disabled{عطّل Android أو OpenVPN Core واجهة TUN أثناء الاتصال.} tun_halted{تلقى OpenVPN Core طلبًا لإيقاف واجهة TUN.} tun_already_established{طلب OpenVPN واجهة ثانية في الاتصال نفسه. أُوقف النفق لدواعي الأمان.} tun_addresses_missing{لم يوفر الخادم عنوان نفق قابلًا للاستخدام.} tun_routes_missing{لم يوفر الخادم مسارات نفق قابلة للاستخدام.} tun_dns_missing{لم يوفر الخادم خادم DNS قابلًا للاستخدام.} tun_permission_revoked{ألغى Android إذن VPN أثناء الاتصال.} tun_establish_returned_null{لم ينشئ Android الواجهة، عادةً لأن VPN آخر لا يزال نشطًا.} openvpn_service_start_failed{تعذر على Android تشغيل خدمة OpenVPN في الواجهة الأمامية.} openvpn_operation_timeout{تجاوز استدعاء JNI إلى OpenVPN Core أقصى مدة له.} openvpn_start_failed{خدمة Android جاهزة، لكن OpenVPN Core لم يقبل تشغيل الملف.} openvpn_connection_failed{توقف OpenVPN Core قبل إصدار حدث CONNECTED.} openvpn_core_status_error{انتهت حلقة OpenVPN الأصلية بخطأ ومن دون حدث نهائي أكثر تحديدًا.} openvpn_stopped_before_connected{توقفت حلقة OpenVPN الأصلية قبل CONNECTED، من دون خطأ صريح من Core.} openvpn_auth_failed{رفض خادم OpenVPN مصادقة الملف.} openvpn_client_setup_failed{تعذر على OpenVPN Core تهيئة العميل قبل اتصال الشبكة.} openvpn_client_halted{تلقى OpenVPN Core أمرًا نهائيًا لإيقاف العميل.} openvpn_client_restart{طلب OpenVPN Core إعادة تشغيل جلسة النقل الخاصة به.} openvpn_inactive_timeout{أغلق OpenVPN Core الجلسة بعد انتهاء مهلة عدم النشاط.} openvpn_session_expired{أفاد الخادم بانتهاء جلسة OpenVPN.} openvpn_credentials_required{يطلب الخادم أو وكيل وسيط بيانات اعتماد تفاعلية ليست جزءًا من ملف الشهادة هذا.} openvpn_proxy_failed{أبلغ OpenVPN Core عن فشل الوكيل أو المرحّل المُعد.} openvpn_compression_failed{رفض OpenVPN Core وضع الضغط الذي أعلنه الملف أو الخادم.} openvpn_ntlm_crypto_unavailable{يطلب الملف تشفير NTLM غير المتاح في هذا الإصدار.} openvpn_feature_unsupported{يتطلب الملف أو الخادم ميزة مفقودة من عميل Android هذا.} network_unavailable{لا تتوفر شبكة فعلية قابلة للاستخدام.} network_lost{أُوقف النفق بعد فقدان الشبكة.} certificate_validation_failed{تعذر التحقق من هوية خادم OpenVPN.} openvpn_certificate_expired{انتهت صلاحية شهادة OpenVPN. ابدأ اتصالًا جديدًا في التطبيق لتجديدها.} tunnel_active_for_another_account{يجب إيقاف نفق تابع لحساب آخر قبل هذا الاتصال.} tunnel_already_active{يفيد Android بأن جلسة VPN سابقة لا تزال تستخدم الواجهة.} tunnel_stop_timeout{لم يؤكد محرك {protocol} تحرير واجهة VPN ضمن المهلة المحددة.} tunnel_disconnected{أفاد المحرك الأصلي بأن النفق انتهى بشكل غير متوقع بعد تشغيله.} native_bridge_unavailable{لا يستطيع التطبيق الوصول إلى خدمة VPN في Android. أغلق التطبيق وافتحه مرة أخرى، ثم حاول مجددًا.} native_operation_failed{أوقف خطأ في التطبيق عملية VPN. حاول مرة أخرى. إذا استمرت المشكلة، شغّل تشخيصًا.} invalid_arguments{المعلومات اللازمة لعملية VPN هذه غير مكتملة. حاول مرة أخرى. إذا استمرت المشكلة، شغّل تشخيصًا.} invalid_account_id{العملية الأصلية غير مرتبطة بمعرّف حساب صالح.} invalid_device_id{معرّف الجهاز المرسل إلى المحرك الأصلي مفقود أو غير صالح.} storage_key_not_allowed{حظر جسر Android مفتاحًا خارج قائمة التخزين المسموح بها.} secure_storage_read_failed{تعذر على Android Keystore فك تشفير البيانات المحلية لهذا الحساب.} secure_storage_write_failed{تعذر على Android Keystore تشفير البيانات المحلية أو حفظها.} key_generation_failed{تعذر على Android إنشاء مفتاح WireGuard في التخزين الآمن أو قراءته.} csr_generation_failed{تعذر على Android Keystore إنشاء CSR لـ OpenVPN أو توقيعه.} openvpn_renewal_rate_limited{يرجى الانتظار قبل المحاولة مجددًا.} stealth_entries_unavailable{يتطلب Stealth ملف تعريف WireGuard نشطًا. حاول مرة أخرى عند إمكانية الوصول إلى FuzeVPN أو اختر بروتوكولًا آخر.} stealth_engine_unavailable{تعذّر تشغيل Stealth على هذا الجهاز. اختر تلقائي أو WireGuard.} stealth_handshake_timeout{لم يستجب النفق عبر Stealth. حاول لاحقًا أو اختر موقعًا آخر.} cached_profile_unavailable{تعذّر الوصول إلى FuzeVPN ولا يطابق أي اتصال محفوظ هذا الموقع. حاول لاحقًا.} other{فشل فرع أصلي غير موثق. أرسل رمز التشخيص الظاهر أدناه إلى الدعم.}}",
+  "@notice_native_message": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "protocol": {
+        "type": "String"
+      }
+    }
+  },
+  "notice_permissionRequestInProgress_title": "طلب الإذن مفتوح بالفعل",
+  "notice_permissionRequestInProgress_message": "طلب إذن VPN من Android معروض بالفعل. أكمله قبل المحاولة مرة أخرى.",
+  "notice_permissionRequestInterrupted_title": "انقطع طلب إذن VPN",
+  "notice_permissionRequestInterrupted_message": "أُغلقت شاشة إذن VPN قبل أن يتلقى التطبيق ردًا.",
+  "notice_openvpnProofMissing_title": "لم يُؤكَّد اتصال OpenVPN",
+  "notice_openvpnProofMissing_message": "تعذر تأكيد اتصال OpenVPN. أُوقف لدواعي الأمان. حاول مرة أخرى.",
+  "openvpnCleanup_title": "أُلغي ملف OpenVPN",
+  "openvpnCleanup_working": "جارٍ إيقاف ملف OpenVPN الملغى وإزالته…",
+  "openvpnCleanup_stopFailed": "لم يُؤكَّد إيقاف OpenVPN. أعد المحاولة قبل إنشاء ملف جديد.",
+  "openvpnCleanup_cleanupFailed": "تعذرت إزالة ملف OpenVPN الملغى بالكامل. أعد محاولة التنظيف.",
+  "openvpnCleanup_complete": "أُزيل ملف OpenVPN الملغى. اضغط على «اتصال» لإنشاء ملف جديد.",
+  "network_title": "إعداد الشبكة",
+  "network_ipv4Fallback": "IPv6 غير متاح مؤقتًا. يستمر التحضير باستخدام IPv4.",
+  "network_rejectedTitle": "رُفض إعداد الشبكة",
+  "network_rejectedMessage": "إعداد النفق غير مكتمل أو لا يطابق العناوين المصرح بها. حاول مرة أخرى من التطبيق.",
+  "network_unreadableTitle": "تعذرت قراءة الإعداد المحلي",
+  "network_unreadableMessage": "لا يمكن استخدام إعداد شبكة OpenVPN المحفوظ. أعد الاتصال من التطبيق لتحديثه.",
+  "network_ipv4": "IPv4",
+  "network_dualStack": "IPv4 + IPv6",
+  "protection_title": "حماية الشبكة",
+  "protection_subtitle": "احظر الوصول المباشر إلى الإنترنت إذا انقطع اتصال VPN.",
+  "protection_active": "حماية النظام نشطة",
+  "protection_alwaysOnOnly": "تم تفعيل VPN الدائم؛ شغّل الحظر خارج VPN",
+  "protection_inactive": "حماية النظام غير نشطة",
+  "protection_unknown": "تحقق من حماية النظام",
+  "protection_openSettings": "فتح إعدادات Android",
+  "protection_dialogTitle": "إعداد حماية الشبكة",
+  "protection_dialogMessage": "يدير Android VPN الدائم وحظر الاتصالات خارج VPN. تحقق من تحديد FuzeVPN وفعّل الحظر في إعدادات النظام.",
+  "protection_dialogOpen": "فتح الإعدادات",
+  "session_systemProtectionNote": "إذا ظل Android يحظر حركة المرور خارج VPN، فافتح إعدادات النظام للتحقق من هذه الحماية أو تغييرها.",
+  "diagnostics_title": "التشخيص",
+  "diagnostics_settingsTitle": "تشخيص التطبيق",
+  "diagnostics_automaticTitle": "إرسال الأخطاء المهمة",
+  "diagnostics_automaticDescription": "شارك تقريرًا تقنيًا موجزًا عند حدوث خطأ مهم.",
+  "diagnostics_privacy": "ترتبط التقارير المرسلة بالحساب الذي سُجّل الدخول إليه وتُحفظ لمدة 30 يومًا. ولا تتضمن سجل التصفح أو كلمات المرور أو مفاتيح VPN.",
+  "diagnostics_manualOpen": "تشغيل التشخيص",
+  "diagnostics_localDescription": "أنشئ تقريرًا عن حالة التطبيق وVPN. يظل اتصالك دون تغيير.",
+  "diagnostics_sendReport": "إرسال التقرير",
+  "diagnostics_sendHint": "اترك هذا المربع دون تحديد للاحتفاظ بالتقرير على هذا الجهاز.",
+  "diagnostics_signedOut": "سجّل الدخول إلى حسابك لإرسال تقرير.",
+  "diagnostics_localLifetime": "احفظ هذا التقرير على هاتفك للاحتفاظ به بعد إغلاق التطبيق.",
+  "diagnostics_run": "تشغيل التشخيص",
+  "diagnostics_rerun": "تشغيل التشخيص مرة أخرى",
+  "diagnostics_running": "جارٍ التحقق…",
+  "diagnostics_sending": "جارٍ إرسال التقرير…",
+  "diagnostics_prepared": "التقرير جاهز على هذا الجهاز",
+  "diagnostics_queued": "التقرير في انتظار الإرسال",
+  "diagnostics_sent": "تم استلام التقرير",
+  "diagnostics_failed": "فشل الإرسال. لا يزال تقريرك المحلي متاحًا.",
+  "diagnostics_preparationFailed": "تعذر إعداد تقرير التشخيص. حاول مرة أخرى.",
+  "diagnostics_authenticationRequired": "سجّل الدخول مرة أخرى لإرسال التقرير.",
+  "diagnostics_retry": "إعادة محاولة الإرسال",
+  "diagnostics_export": "حفظ التقرير",
+  "diagnostics_exportFailed": "فشل التصدير. حاول مرة أخرى من التقرير المحلي.",
+  "diagnostics_preferenceFailed": "تعذر حفظ هذا الإعداد. حاول مرة أخرى.",
+  "diagnostics_receipt": "المرجع: {id}",
+  "@diagnostics_receipt": {
+    "placeholders": {
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
+  "diagnostics_received": "تم الاستلام في {date}",
+  "@diagnostics_received": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "diagnostics_expires": "يُحفظ حتى {date}",
+  "@diagnostics_expires": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "diagnostics_duplicate": "سبق استلام هذا التقرير.",
+  "diagnostics_preview": "معاينة التقرير",
+  "diagnostics_eventCount": "{count, plural, zero{{count} أحداث تقنية مرفقة} one{{count} حدث تقني مرفق} two{{count} حدثان تقنيان مرفقان} few{{count} أحداث تقنية مرفقة} many{{count} حدثًا تقنيًا مرفقًا} other{{count} حدث تقني مرفق}}",
+  "@diagnostics_eventCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diagnostics_technical": "التفاصيل التقنية",
+  "diagnostics_empty": "لم يُعد أي تقرير تشخيص بعد.",
+  "diagnostics_checkName": "{id, select, tunnel_connection{حالة النفق} handshake{تأكيد الاتصال} certificate{شهادة VPN} kill_switch{حماية Android} connectivity{الشبكة المتاحة} api_reachability{الوصول إلى الخدمة} secure_storage{التخزين الآمن} other{فحص محلي}}",
+  "@diagnostics_checkName": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "diagnostics_checkResult": "{result, select, passed{تم التحقق} failed{يتطلب الانتباه} skipped{لم يُختبر — لا يوجد فحص نشط} unknown{المعلومات غير متاحة} other{المعلومات غير متاحة}}",
+  "@diagnostics_checkResult": {
+    "placeholders": {
+      "result": {
+        "type": "String"
+      }
+    }
+  },
+  "auth_welcome": "مرحبًا بك في FuzeVPN",
+  "connection_changeLocation": "تغيير الموقع",
+  "connection_details": "تفاصيل الاتصال",
+  "locations_searchLabel": "ابحث عن مدينة أو دولة",
+  "locations_clearSearch": "مسح البحث",
+  "locations_filterAll": "الكل",
+  "locations_filterFavorites": "المفضلة",
+  "locations_filterP2p": "P2P",
+  "locations_p2pBadge": "P2P مسموح",
+  "locations_noP2p": "لا توجد مواقع P2P حاليًا",
+  "locations_noP2pHint": "لا يُسمح بـ P2P على أي خادم في الوقت الحالي.",
+  "locations_results": "{count, plural, zero{{count} موقع} one{{count} موقع} two{{count} موقعان} few{{count} مواقع} many{{count} موقعًا} other{{count} موقع}}",
+  "locations_noResults": "لم يُعثر على مواقع",
+  "locations_noResultsHint": "جرّب مدينة أو دولة أخرى.",
+  "locations_noFavorites": "مفضلاتك في متناول يدك",
+  "locations_noFavoritesHint": "اضغط على النجمة بجوار موقع لحفظه هنا.",
+  "locations_showAll": "عرض جميع المواقع",
+  "locations_addFavorite": "إضافة {name} إلى المفضلة",
+  "locations_removeFavorite": "إزالة {name} من المفضلة",
+  "locations_favoriteSaveFailed": "تعذر حفظ الموقع المفضل. حاول مرة أخرى.",
+  "locations_emptyTitle": "لا تتوفر مواقع",
+  "locations_emptyHint": "حدّث القائمة وحاول مرة أخرى.",
+  "devices_manage": "إدارة أجهزتي",
+  "settings_personalization": "اجعله على ذوقك",
+  "settings_safety": "الحماية",
+  "settings_help": "هل تحتاج إلى مساعدة؟",
+  "settings_about": "حول FuzeVPN",
+  "diagnostics_heading": "افهم مشكلة في الاتصال",
+  "@locations_results": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@locations_addFavorite": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@locations_removeFavorite": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "devices_profileStatus": "{status, select, active{متاح} pending{جارٍ التحضير} revoked{أُزيل} expired{منتهي الصلاحية} other{الحالة غير متاحة}}",
+  "@devices_profileStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "notice_preferenceSave_title": "لم تُحفظ التفضيلات",
+  "notice_preferenceSave_message": "طُبّق اختيارك حاليًا، لكن تعذر حفظه. حاول مرة أخرى للاحتفاظ به بعد إغلاق التطبيق.",
+  "connection_androidDisconnectHint": "إذا أبقى Android VPN نشطًا، فأوقف «‏شبكة VPN قيد التشغيل دائمًا» في الإعدادات التي ستُفتح.",
+  "protection_learnMore": "تعرّف على حماية Android",
+  "protection_guideWhy": "تمنع هذه الحماية التطبيقات من استخدام الإنترنت مباشرة إذا انقطع VPN. ويُضبط ذلك في Android.",
+  "protection_guideAlwaysOnTitle": "‏شبكة VPN قيد التشغيل دائمًا",
+  "protection_guideAlwaysOn": "يبقي Android خدمة VPN قيد التشغيل ويمكنه إعادة تشغيلها بعد إعادة تشغيل الهاتف.",
+  "protection_guideBlockTitle": "‏حظر أي اتصالات بدون شبكة VPN",
+  "protection_guideBlock": "يمنع هذا الإعداد حركة المرور من تجاوز VPN، بما في ذلك أثناء انقطاع الاتصال.",
+  "protection_guideWarning": "عند تفعيل هذا الحظر، يظل الوصول إلى الإنترنت متوقفًا حتى يتم الاتصال بـ VPN.",
+  "protection_guideStepsTitle": "تفعيل الحماية",
+  "protection_guideStep1": "افتح إعدادات VPN في Android باستخدام الزر أدناه.",
+  "protection_guideStep2": "افتح الخيارات باستخدام رمز الترس بجوار FuzeVPN.",
+  "protection_guideStep3": "فعّل «‏شبكة VPN قيد التشغيل دائمًا»، ثم «‏حظر أي اتصالات بدون شبكة VPN» إذا كانت هذه الخيارات متاحة.",
+  "protection_guideManufacturers": "تختلف الأسماء حسب الهاتف. عند الحاجة، ابحث عن VPN في الإعدادات، غالبًا ضمن الشبكة والإنترنت.",
+  "protection_guideDisableTitle": "إيقاف هذه الحماية",
+  "protection_guideDisable": "في الإعدادات نفسها، أوقف «‏حظر أي اتصالات بدون شبكة VPN» للسماح بالوصول إلى الإنترنت من دون VPN. وأوقف «‏شبكة VPN قيد التشغيل دائمًا» أيضًا إذا لم تعد تريد من Android إعادة تشغيله.",
+  "protection_guideManual": "تختار هذه الإعدادات في Android. لا يغيرها FuzeVPN نيابةً عنك.",
+  "adBlocker_title": "مانع الإعلانات",
+  "adBlocker_description": "يحظر الإعلانات وأدوات التتبع المعروفة على اتصالات VPN.",
+  "adBlocker_unavailable": "غير متاح مؤقتًا. اختيارك محفوظ.",
+  "adBlocker_loadFailed": "تعذر تحميل هذا الإعداد. حاول مرة أخرى.",
+  "adBlocker_saveFailed": "تعذر حفظ هذا الاختيار. حاول مرة أخرى.",
+  "smartDns_title": "SmartDNS",
+  "smartDns_description": "شاهد خدمات البث الخاصة بك على تلفاز أو جهاز ألعاب لا يمكنه تشغيل VPN، من شبكتك المنزلية.",
+  "smartDns_authorized": "العنوان المصرح به",
+  "smartDns_noIp": "لا يوجد عنوان مصرح به بعد.",
+  "smartDns_current": "عنوان هذه الشبكة",
+  "smartDns_matches": "هذه الشبكة مصرح بها.",
+  "smartDns_allow": "التصريح بهذا العنوان",
+  "smartDns_replace": "الاستبدال بهذا العنوان",
+  "smartDns_homeHint": "نفّذ ذلك عبر شبكة Wi-Fi في منزلك. عند استخدام بيانات الجوال، سيكون العنوان عنوان شركة الاتصالات وليس عنوان منزلك.",
+  "smartDns_removeConfirm": "إزالة العنوان المصرح به؟ سيتوقف SmartDNS عن العمل على أجهزتك المنزلية.",
+  "smartDns_vpnOn": "اقطع اتصال VPN لعرض عنوان شبكتك والتصريح به.",
+  "smartDns_ipv4Required": "يحتاج SmartDNS إلى عنوان IPv4، وهذه الشبكة لا توفر عنوانًا كهذا.",
+  "smartDns_notPublic": "ليس لهذه الشبكة عنوان عام خاص بها، لذا لا يمكن التصريح بها.",
+  "smartDns_taken": "هذا العنوان مصرح به بالفعل من حساب آخر.",
+  "smartDns_changeLimited": "لقد بلغت الحد الأقصى لتغييرات العنوان. حاول مرة أخرى لاحقًا.",
+  "smartDns_setup": "بعد التصريح بعنوانك، أدخل عناوين DNS هذه في إعدادات الشبكة على التلفاز أو جهاز الألعاب أو الراوتر.",
+  "smartDns_fallback": "الخادم المختار غير متاح. يستجيب خادم آخر حاليًا.",
+  "smartDns_nodeUnavailable": "لم يعد هذا الخادم يوفر SmartDNS. اختر خادمًا آخر.",
+  "smartDns_services": "الخدمات المدعومة",
+  "locations_changeTitle": "هل تريد تغيير الموقع؟",
+  "locations_changeActive": "سينقطع VPN، ثم سيحاول الاتصال بـ {name}.",
+  "locations_changeIdle": "سيحاول VPN الاتصال بـ {name}.",
+  "locations_confirmChange": "تغيير والاتصال",
+  "locations_changeBusy": "يوجد تغيير قيد التنفيذ. انتظر قبل اختيار موقع آخر.",
+  "@locations_changeActive": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@locations_changeIdle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "locations_automaticSelection": "اختيار تلقائي",
+  "locations_cities": "المدن",
+  "locations_servers": "الخوادم",
+  "locations_viewCities": "عرض المدن في {name}",
+  "@locations_viewCities": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "locations_viewServers": "عرض الخوادم في {name}",
+  "@locations_viewServers": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "locations_countryCount": "{count, plural, zero{{count} دولة} one{{count} دولة} two{{count} دولتان} few{{count} دول} many{{count} دولة} other{{count} دولة}}",
+  "@locations_countryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "locations_cityCount": "{count, plural, zero{{count} مدينة} one{{count} مدينة} two{{count} مدينتان} few{{count} مدن} many{{count} مدينة} other{{count} مدينة}}",
+  "@locations_cityCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "locations_serverCount": "{count, plural, zero{{count} خادم} one{{count} خادم} two{{count} خادمان} few{{count} خوادم} many{{count} خادمًا} other{{count} خادم}}",
+  "@locations_serverCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "locations_allCountries": "جميع الدول",
+  "locations_backToCountries": "العودة إلى الدول",
+  "locations_backToCities": "العودة إلى مدن {name}",
+  "@locations_backToCities": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "locations_chooseCountry": "اختيار {name}",
+  "@locations_chooseCountry": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "locations_chooseCity": "اختيار {name}",
+  "@locations_chooseCity": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "locations_noCompatibleServer": "لا يتوفر خادم متوافق.",
+  "externalLink_failed": "تعذر فتح هذا الرابط. يمكنك نسخه وفتحه في متصفحك.",
+  "externalLink_elsewhere": "افتح هذا الرابط على هاتفك أو حاسوبك.",
+  "externalLink_copy": "نسخ الرابط",
+  "externalLink_copied": "تم نسخ الرابط",
+  "externalLink_copyFailed": "تعذر نسخ الرابط. حدد العنوان أدناه.",
+  "externalLink_scan": "أو امسح هذا الرمز بهاتفك لفتح الرابط.",
+  "settings_deleteAccount": "حذف حسابي",
+  "settings_deleteAccountDetail": "عرض خطوات طلب حذف الحساب",
+  "billing_title": "Fuze Premium",
+  "billing_subtitle": "اختر اشتراك VPN الخاص بك.",
+  "billing_subscribe": "اشترك",
+  "billing_choosePlan": "اختر خطة للمتابعة.",
+  "billing_monthly": "شهري",
+  "billing_yearly": "سنوي",
+  "billing_continue": "المتابعة مع Google Play",
+  "billing_restore": "استعادة المشتريات",
+  "billing_manage": "إدارة الاشتراك",
+  "billing_deleteAccountWarning": "إذا كان لديك اشتراك عبر Google Play، فإن حذف حسابك في FuzeVPN لا يلغي تجديد الاشتراك. أدِر تجديد الاشتراك أو ألغِه بشكل منفصل في Google Play.",
+  "billing_deleteAccountContinue": "المتابعة إلى طلب حذف الحساب",
+  "billing_refresh": "تحديث الوصول",
+  "billing_loadingPlans": "جارٍ تحميل الخطط…",
+  "billing_unavailable": "لا توجد خطط متاحة الآن. حاول لاحقًا.",
+  "billing_comingSoon": "الاشتراكات متاحة قريبًا.",
+  "billing_priceDisclosure": "السعر مقدّم من Google Play. يتم تأكيد المبلغ النهائي والضرائب المطبقة قبل تأكيدك.",
+  "billing_renewalMonthly": "يتجدد تلقائيًا كل شهر ما لم يتم إلغاؤه. يمكنك الإلغاء في أي وقت من اشتراكات Google Play.",
+  "billing_renewalYearly": "يتجدد تلقائيًا كل سنة ما لم يتم إلغاؤه. يمكنك الإلغاء في أي وقت من اشتراكات Google Play.",
+  "billing_active": "وصولك إلى Premium نشط",
+  "billing_accessUntil": "الوصول حتى {date}.",
+  "billing_webManaged": "تتم إدارة اشتراكك على موقع FuzeVPN.",
+  "billing_playManaged": "تتم إدارة اشتراكك عبر Google Play.",
+  "billing_playOnHold": "اشتراكك في Google Play معلّق أو بانتظار الدفع. افتح «إدارة الاشتراك» لتسويته في Google Play.",
+  "billing_playReceiptUnlinked": "يملك حساب Google Play هذا اشتراكًا في Fuze Premium غير نشط لحساب FuzeVPN هذا. افتح «إدارة الاشتراك» لمراجعته في Google Play.",
+  "billing_inactive": "لا يوجد اشتراك نشط.",
+  "billing_checkingAccess": "جارٍ التحقق من وصولك…",
+  "billing_restoring": "جارٍ استعادة المشتريات…",
+  "billing_pending": "الدفع قيد الانتظار. سيتم تفعيل وصولك بعد التأكيد.",
+  "billing_cancelled": "تم إلغاء الشراء. لم يتم تفعيل اشتراك جديد.",
+  "billing_verifying": "جارٍ التحقق من الشراء…",
+  "billing_success": "تم تفعيل الاشتراك. وصولك إلى Premium جاهز.",
+  "billing_restored": "تمت استعادة مشترياتك.",
+  "billing_restoreEmpty": "لا توجد مشتريات لاستعادتها لحساب Google Play هذا.",
+  "billing_catalogError": "تعذّر تحميل الخطط. حاول مرة أخرى.",
+  "billing_purchaseError": "تعذّر بدء الشراء. حاول مرة أخرى.",
+  "billing_verificationError": "التحقق من الشراء غير متاح مؤقتًا. استعد المشتريات للمحاولة مرة أخرى.",
+  "billing_restoreError": "تعذّرت استعادة المشتريات. حاول مرة أخرى.",
+  "billing_managementError": "تعذّر فتح إدارة الاشتراكات. حاول مرة أخرى.",
+  "billing_storeUnavailable": "Google Play غير متاح على هذا الجهاز.",
+  "billing_otherStore": "لا يمكن شراء الاشتراكات على هذا الجهاز. اشترك من تطبيق FuzeVPN على هاتف Android، ثم سجّل الدخول هنا بالحساب نفسه.",
+  "@billing_accessUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "welcome_title": "شبكتك الخاصة، بكل بساطة.",
+  "welcome_description": "احمِ اتصالك. تحكّم في خصوصيتك.",
+  "welcome_start": "ابدأ",
+  "welcome_alreadyPurchased": "اشتريت بالفعل؟",
+  "welcome_noAccountRequired": "لا تحتاج إلى إنشاء حساب للبدء.",
+  "guest_accountTitle": "الحساب غير مرتبط",
+  "guest_accountDescription": "استعِد مشترياتك باستخدام حساب Google Play نفسه لاستخدام اشتراكك على جهاز آخر.",
+  "guest_existingSubscriberSignIn": "هل لديك اشتراك بالفعل؟ تسجيل الدخول",
+  "guest_claimTitle": "خذ FuzeVPN معك",
+  "guest_claimDescription": "أنشئ حسابًا للوصول إلى اشتراكك على أجهزتك الأخرى. هذه الخطوة اختيارية.",
+  "guest_skip": "لاحقًا",
+  "guest_activationTitle": "Fuze Premium نشط",
+  "guest_activationDescription": "اشتراكك جاهز. استخدم VPN وأنشئ حسابًا متى شئت.",
+  "guest_useVpn": "استخدام VPN",
+  "guest_loginRequired": "هذا الشراء مرتبط بالفعل بحساب FuzeVPN. سجّل الدخول إلى ذلك الحساب للوصول إلى اشتراكك.",
+  "guest_signOutWarning": "يمكنك استعادة اشتراكك باستعادة المشتريات باستخدام حساب Google Play نفسه.",
+  "guest_profileUnavailable": "حسابك مرتبط بالفعل. سجّل الدخول لعرض معلوماتك وإدارتها.",
+  "billing_acceptance": "بالمتابعة، فإنك توافق على شروط الاستخدام وسياسة الخصوصية.",
+  "guest_verifyEmailReminder": "أكّد عنوان بريدك الإلكتروني لتأمين حسابك. يمكنك الاستمرار في استخدام VPN.",
+  "guest_serviceUnavailable": "الخدمة غير متاحة مؤقتًا. أعد المحاولة بعد قليل.",
+  "guest_networkOffline": "لا يوجد اتصال بالإنترنت. تحقق من شبكة Wi-Fi أو بيانات الجوال ثم حاول مرة أخرى.",
+  "guest_apiUnreachable": "لا يستجيب FuzeVPN من هذه الشبكة. حاول لاحقًا أو استخدم شبكة أخرى.",
+  "guest_restoreError": "تعذّرت استعادة مشترياتك. أعد المحاولة باستخدام حساب Google Play الذي استخدمته للشراء.",
+  "guest_claimSuccess": "تم إنشاء حسابك. اشتراكك وإمكانية استخدام VPN محفوظان.",
+  "guest_emailExists": "عنوان البريد الإلكتروني هذا مستخدم بالفعل. اختر عنوانًا آخر أو سجّل الدخول إلى حسابك الحالي. يظل شراؤك متاحًا عبر Google Play.",
+  "guest_claimError": "تعذّر إنشاء حسابك. يمكنك الاستمرار في استخدام VPN والمحاولة لاحقًا.",
+  "guest_secureStorageError": "تعذّر تأمين جلستك على هذا الجهاز. أعد المحاولة.",
+  "guest_premiumRequired": "اختر اشتراكًا لتفعيل VPN.",
+  "welcome_viewPlans": "عرض الخطط",
+  "google_continue": "المتابعة باستخدام Google",
+  "google_or": "أو",
+  "google_title": "حسابك في FuzeVPN",
+  "google_settingUp": "أكمل إنشاء حسابك",
+  "google_country": "بلد الإقامة",
+  "google_profileDescription": "اختر بلدك وراجع المستندين لإنشاء حساب FuzeVPN.",
+  "google_claimDescription": "اربط حساب الضيف بحساب Google. يبقى اشتراكك وجهازك مرتبطين بهذا الحساب.",
+  "google_linkTitle": "ربط Google بحساب FuzeVPN",
+  "google_linkDescription": "أكد الوصول إلى حساب FuzeVPN الحالي. لا تُطلب كلمة مرور Google.",
+  "google_password": "كلمة مرور FuzeVPN",
+  "google_linkAccount": "تأكيد الربط",
+  "google_requestEmail": "إرسال رسالة تأكيد بالبريد",
+  "google_emailInstructions": "افتح رسالة FuzeVPN وأدخل رمز التأكيد.",
+  "google_emailCode": "رمز التأكيد عبر البريد",
+  "google_confirmEmail": "تأكيد الرمز",
+  "google_restart": "اختيار حساب Google آخر",
+  "google_resume": "التحقق من هذه المحاولة",
+  "google_unavailable": "تسجيل الدخول باستخدام Google غير متاح. يمكنك استخدام البريد وكلمة المرور.",
+  "google_expired": "انتهت صلاحية هذه المحاولة. ألغها ثم ابدأ من جديد.",
+  "google_conflict": "حساب Google هذا مرتبط بحساب آخر. يبقى حسابك واشتراكك الحاليان محفوظين.",
+  "google_error": "تعذر تسجيل الدخول باستخدام Google. أعد المحاولة؛ وصولك الحالي محفوظ.",
+  "google_uncertain": "تعذر تأكيد النتيجة. تحقق من هذه المحاولة أو ألغها قبل البدء من جديد.",
+  "google_cancelFailed": "تعذر تأكيد الإلغاء. حاول الإلغاء مجددًا قبل مغادرة هذه الشاشة.",
+  "google_cancelled": "تم إلغاء تسجيل الدخول باستخدام Google.",
+  "google_selecting": "اختر حسابك في Google…",
+  "google_verifying": "جارٍ التحقق من حسابك…",
+  "google_emailUnavailable": "تعذر إرسال رسالة التأكيد. حاول لاحقًا.",
+  "google_emailSent": "أُرسلت رسالة التأكيد. تحقق من بريدك الوارد.",
+  "google_rateLimited": "يرجى الانتظار قبل المحاولة مجددًا.",
+  "google_busy": "تسجيل الدخول باستخدام Google غير متاح أثناء تنفيذ عملية أخرى (اتصال VPN أو الحساب أو الضيف). أعد المحاولة بعد انتهائها؛ سيبقى وصولك الحالي كما هو.",
+  "google_invalidPassword": "كلمة مرور FuzeVPN غير صحيحة. حسابك الحالي محفوظ.",
+  "google_invalidCode": "رمز التأكيد غير صالح أو انتهت صلاحيته.",
+  "google_accountChanged": "تغيرت الجلسة. ألغ هذه المحاولة قبل البدء من جديد.",
+  "google_invalidResponse": "تعذر التحقق من الرد. وصولك الحالي محفوظ.",
+  "google_invalidRegistration": "تحقق من البلد والموافقتين.",
+  "google_consentRequired": "اختر بلدك ووافق على المستندين للمتابعة.",
+  "google_challengeRequired": "يلزم تحقق أمني إضافي. وصولك الحالي محفوظ.",
+  "google_challengeUnavailable": "التحقق الأمني غير متاح. حاول لاحقًا.",
+  "google_intentMismatch": "لا تزال محاولة سابقة لتسجيل الدخول باستخدام Google معلّقة. ألغِها قبل بدء هذه العملية.",
+  "google_challengeBlocked": "التحقق الأمني المطلوب غير متاح في هذا التطبيق. لا يمكن إكمال هذه العملية حاليًا.",
+  "google_solveChallenge": "إجراء التحقق الأمني",
+  "google_challengeTitle": "التحقق الأمني",
+  "google_challengeReady": "اكتمل التحقق. يمكنك الآن تأكيد إنشاء حسابك.",
+  "google_challengeExpired": "انتهت صلاحية التحقق. أجرِه مرة أخرى قبل التأكيد.",
+  "google_challengeCancelled": "أُلغي التحقق. يمكنك إجراؤه مرة أخرى.",
+  "google_challengeFailed": "فشل التحقق الأمني. حاول مرة أخرى.",
+  "billing_trialTitle": "جرّب Fuze Premium مجانًا",
+  "billing_trialSubtitle": "احمِ اتصالك بدءًا من اليوم.",
+  "billing_trialWeeks": "تجربة مجانية لمدة أسبوعين",
+  "billing_trialDays": "تجربة مجانية لمدة {days} يومًا",
+  "@billing_trialDays": {
+    "description": "Free trial duration returned by Google Play, in days.",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "billing_trialStart": "بدء تجربتي المجانية",
+  "billing_trialFirstCharge": "إذا بدأت اليوم، فمن المتوقع أن تكون أول دفعة في {date}.",
+  "@billing_trialFirstCharge": {
+    "description": "Estimated first charge date when starting today; Google Play confirms before purchase.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "billing_trialTerms": "يتجدد تلقائيًا بالسعر المذكور. لتجنب أي دفعة، ألغِ الاشتراك في Google Play قبل انتهاء التجربة.",
+  "billing_trialThenMonthly": "ثم {price} شهريًا",
+  "@billing_trialThenMonthly": {
+    "description": "Exact localized recurring monthly price returned by Google Play.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "billing_trialThenYearly": "ثم {price} سنويًا",
+  "@billing_trialThenYearly": {
+    "description": "Exact localized recurring annual price returned by Google Play.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "billing_choosePeriod": "اختر خطتك",
+  "billing_selectionHint": "اختر خطة للمتابعة.",
+  "billing_benefitConnection": "اتصال مشفّر",
+  "billing_benefitPrivacy": "الخصوصية عبر الإنترنت",
+  "billing_benefitNoAccount": "لا يلزم التسجيل",
+  "billing_cancellation": "الإلغاء في Google Play",
+  "billing_premiumTitle": "اتصالك، بحماية أفضل.",
+  "billing_premiumSubtitle": "احمِ اتصالك بالوتيرة التي تناسبك.",
+  "billing_priceMonthly": "شهريًا",
+  "billing_priceYearly": "سنويًا",
+  "billing_trialToday": "لا شيء تدفعه اليوم",
+  "billing_trialConfirmation": "يؤكد Google Play التواريخ والمبلغ النهائي والضرائب المطبقة قبل تأكيدك.",
+  "billing_offerChanged": "تغيّرت شروط هذا العرض. حدّث الخطط واختر من جديد.",
+  "status_waitingNetwork": "بانتظار الشبكة",
+  "status_waitingNetworkDetail": "لا توجد شبكة متاحة. سيتحقق VPN من الاتصال عند عودة الشبكة.",
+  "locations_favoriteLoadFailed": "تعذر تحميل المفضلة. حاول مجددًا.",
+  "locations_favoritesLoading": "جارٍ تحميل المفضلة…"
+}

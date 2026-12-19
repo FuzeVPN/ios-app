@@ -1,0 +1,808 @@
+{
+  "vpnDisclosure_title": "Aizsargājiet savu savienojumu",
+  "vpnDisclosure_body": "FuzeVPN izmanto Android VPN pakalpojumu (VpnService), lai izveidotu šifrētu tuneli starp šo ierīci un FuzeVPN serveriem.",
+  "vpnDisclosure_dataBody": "Kamēr VPN ir aktīvs, jūsu lietotņu interneta datplūsma, galamērķa adreses un DNS pieprasījumi tiek virzīti caur šo tuneli savienojuma maršrutēšanai, arī tad, ja FuzeVPN darbojas fonā.",
+  "vpnDisclosure_statusBody": "Lietotne izmanto savienojuma statusu, tā ilgumu un pārsūtīto datu apjomu, lai attēlotu jūsu VPN savienojumu. Varat to apturēt jebkurā laikā.",
+  "vpnDisclosure_privacy": "Privātums",
+  "vpnDisclosure_accept": "Piekrist un turpināt",
+  "vpnDisclosure_decline": "Ne tagad",
+  "accountRestoration_title": "Konts īslaicīgi nav pieejams",
+  "accountRestoration_message": "Jūsu sesija ir saglabāta. Lai atjaunotu kontu, mēģiniet vēlreiz; VPN savienojumu joprojām varat pārvaldīt šeit.",
+  "action_retry": "Mēģināt vēlreiz",
+  "session_endingTitle": "Sesijas beigšana",
+  "session_ending": "Notiek sesijas beigšana: tiek apturēts VPN un veikta tīrīšana…",
+  "session_stopFailed": "VPN apturēšana nav apstiprināta. Pirms atkārtotas pierakstīšanās mēģiniet vēlreiz.",
+  "session_cleanupFailed": "VPN ir apturēts, taču sesijas dzēšana nav apstiprināta. Mēģiniet tīrīšanu vēlreiz.",
+  "session_retryStop": "Mēģināt apturēt vēlreiz",
+  "session_retryCleanup": "Mēģināt tīrīšanu vēlreiz",
+  "@@locale": "lv",
+  "appTitle": "FuzeVPN",
+  "startup": "Notiek droša FuzeVPN sagatavošana…",
+  "nav_connection": "Savienojums",
+  "nav_locations": "Vietas",
+  "nav_account": "Konts",
+  "nav_devices": "Ierīces",
+  "nav_settings": "Iestatījumi",
+  "action_refresh": "Atsvaidzināt",
+  "auth_tab_login": "Pierakstīties",
+  "auth_tab_register": "Reģistrēties",
+  "auth_stepAccount": "Konts",
+  "auth_stepIdentity": "Identitāte",
+  "auth_stepAddress": "Adrese un piekrišana",
+  "auth_stepProgress": "Solis {current} no {total}",
+  "@auth_stepProgress": {
+    "placeholders": {
+      "current": {
+        "type": "Object"
+      },
+      "total": {
+        "type": "Object"
+      }
+    }
+  },
+  "auth_tagline": "Jūsu VPN — vienkārši.",
+  "auth_keysLocal": "Jūsu privātās VPN atslēgas paliek šajā ierīcē.",
+  "form_email": "E-pasta adrese",
+  "form_password": "Parole",
+  "form_showPassword": "Rādīt paroli",
+  "form_hidePassword": "Paslēpt paroli",
+  "form_passwordMin": "8–72 UTF-8 baiti. Dažas rakstzīmes aizņem vairāk nekā vienu baitu.",
+  "form_firstName": "Vārds",
+  "form_lastName": "Uzvārds",
+  "form_phone": "Tālrunis (+33612345678)",
+  "form_address": "Adrese",
+  "form_address2": "Adreses 2. rindiņa (neobligāti)",
+  "form_postalCode": "Pasta indekss",
+  "form_city": "Pilsēta",
+  "form_country": "Valsts kods (piem., FR)",
+  "action_login": "Pierakstīties",
+  "action_createAccount": "Izveidot kontu",
+  "action_createMyAccount": "Izveidot manu kontu",
+  "action_next": "Turpināt",
+  "action_previous": "Atpakaļ",
+  "action_forgotPassword": "Aizmirsāt paroli?",
+  "auth_noAccount": "Vēl nav konta?",
+  "auth_requiredInformation": "Izveidojiet kontu trīs soļos.",
+  "auth_termsPrefix": "Piekrītu ",
+  "auth_termsLink": "lietošanas noteikumiem",
+  "auth_privacyPrefix": "Piekrītu ",
+  "auth_privacyLink": "privātuma politikai",
+  "auth_consentRequired": "Lai izveidotu kontu, nepieciešama jūsu piekrišana.",
+  "validation_required": "Šis lauks ir obligāts.",
+  "validation_email": "Ievadiet derīgu e-pasta adresi.",
+  "validation_password": "Parole ir pārāk īsa: vismaz 8 UTF-8 baiti.",
+  "validation_passwordTooLong": "Parole ir pārāk gara: ne vairāk kā 72 UTF-8 baiti.",
+  "validation_phone": "Izmantojiet starptautisko formātu, piemēram, +33612345678.",
+  "validation_country": "Izmantojiet divburtu valsts kodu, piemēram, FR.",
+  "passwordReset_title": "Atiestatīt paroli",
+  "passwordReset_description": "Ievadiet konta e-pasta adresi, lai pieprasītu paroles atiestatīšanas saiti.",
+  "passwordReset_send": "Nosūtīt saiti",
+  "connection_title": "Jūsu savienojums",
+  "connection_subtitle": "Izvēlieties atrašanās vietu un pēc tam ieslēdziet VPN.",
+  "connection_prepare": "Gatavi savienoties?",
+  "connection_advancedOptions": "Papildu opcijas",
+  "splitTunnel_title": "Lietotnes ārpus VPN",
+  "splitTunnel_allInVpn": "Visas lietotnes izmanto VPN.",
+  "splitTunnel_intro": "Atzīmētās lietotnes neizmanto VPN: tās savienojas caur jūsu ierasto tīklu ar jūsu īsto IP adresi. FuzeVPN vienmēr paliek VPN.",
+  "splitTunnel_search": "Meklēt lietotni",
+  "splitTunnel_loading": "Ielādē lietotnes…",
+  "splitTunnel_loadFailed": "Nevarēja ielādēt lietotņu sarakstu. Mēģiniet vēlreiz.",
+  "splitTunnel_saveFailed": "Šo izvēli nevarēja saglabāt. Mēģiniet vēlreiz.",
+  "splitTunnel_noApps": "Lietotnes nav atrastas.",
+  "splitTunnel_reconnectMessage": "Pašreizējais savienojums saglabā sarakstu, ar kuru tas tika sākts. Jaunais saraksts tiek lietots no nākamā savienojuma vai uzreiz, ja savienojaties vēlreiz.",
+  "splitTunnel_reconnect": "Savienot vēlreiz",
+  "splitTunnel_lockdownActive": "Android iestatījumos ir ieslēgts „Bloķēt savienojumus bez VPN“: atzīmētajām lietotnēm nav nekādas piekļuves internetam.",
+  "splitTunnel_lockdownNote": "Ja Android iestatījumos ir ieslēgts „Bloķēt savienojumus bez VPN“, atzīmētajām lietotnēm nav nekādas piekļuves internetam.",
+  "connection_location": "Atrašanās vieta",
+  "connection_chooseLocation": "Izvēlieties atrašanās vietu",
+  "connection_protocol": "Protokols",
+  "connection_protocolAutomatic": "Automātiski",
+  "connection_protocolAutomaticHint": "Ieteicams. FuzeVPN izmanto ātrāko savienojumu un maina protokolu tikai tad, ja jūsu tīkls šo savienojumu bloķē. Jums nekas nav jāiestata.",
+  "connection_protocolWireGuardHint": "Ātrākais. Gandrīz acumirklīgs savienojums un augsts datu pārraides ātrums ar modernu šifrēšanu: īstā izvēle ikdienai, straumēšanai un spēlēm.",
+  "connection_protocolOpenVpnHint": "Drošā izvēle. Vairāk nekā divdesmit gadu laikā pārbaudīts protokols, vairākkārt auditēts un atzīts par uzticamu.",
+  "connection_protocolStealth": "Stealth",
+  "connection_protocolStealthHint": "Pēdējā iespēja – tīkliem, kas bloķē visus VPN. Lēnāks par citiem protokoliem: izmantojiet tikai tad, ja ar citiem savienojumu izveidot neizdodas.",
+  "connection_protocolAmneziaWgHint": "Tīkliem, kas bloķē WireGuard. Izvēlieties to tikai tad, ja citādi savienojumu neizdodas izveidot.",
+  "connection_renewAmneziaTitle": "Vai atjaunot AmneziaWG identitāti?",
+  "connection_renewAmneziaBody": "Piekļuve AmneziaWG ir atsaukta. Lai atkal varētu izveidot savienojumu, FuzeVPN šajā ierīcē izveidos jaunu atslēgu pāri.",
+  "connection_amneziaActivating": "Notiek AmneziaWG profila aktivizēšana. Pēc brīža mēģiniet vēlreiz.",
+  "connection_amneziaConflict": "Šai ierīcei ir piesaistīts cits AmneziaWG profils. Pirms jauna profila izveides noņemiet veco.",
+  "connection_amneziaTimeout": "Neizdevās izveidot AmneziaWG savienojumu. Izmēģiniet citu protokolu vai tīklu.",
+  "connection_amneziaRemoved": "AmneziaWG profils ir noņemts, un tā atslēga ir izdzēsta no šīs ierīces.",
+  "connection_connect": "Savienot",
+  "connection_connecting": "Notiek savienošana…",
+  "connection_disconnect": "Atvienot",
+  "connection_disconnecting": "Notiek atvienošana",
+  "connection_locationChange": "Notiek atrašanās vietas maiņa…",
+  "connection_unavailable": "{protocol} nav pieejams",
+  "connection_activeLocation": "Aktīvā atrašanās vieta",
+  "connection_duration": "Ilgums",
+  "connection_received": "Saņemts",
+  "connection_sent": "Nosūtīts",
+  "connection_lastHandshake": "Pēdējā drošā apmaiņa",
+  "connection_handshakeAgo": "Pirms {duration}",
+  "verification_title": "Apstipriniet savu e-pasta adresi",
+  "verification_message": "Apstipriniet e-pasta adresi, lai šajā tālrunī izmantotu VPN.",
+  "verification_resend": "Nosūtīt e-pastu vēlreiz",
+  "migration_title": "Atrašanās vietas maiņa",
+  "migration_draining": "Notiek atrašanās vietas maiņas sagatavošana…",
+  "migration_activating": "Notiek jaunā servera aktivizēšana…",
+  "migration_ready": "Atrašanās vieta ir atjaunināta.",
+  "migration_blocked": "Atrašanās vietas maiņai nepieciešama darbība servera pusē. Mēģiniet vēlāk vai sazinieties ar atbalsta dienestu.",
+  "migration_progress": "Atrašanās vietas maiņas norise",
+  "migration_retryDelay": "Pārbaužu intervāls: {seconds} s.",
+  "migration_resume": "Turpināt atrašanās vietas maiņu",
+  "status_authorizing": "Nepieciešama atļauja",
+  "status_authorizingDetail": "Apstipriniet Android pieprasījumu, lai atļautu VPN.",
+  "status_preparing": "Notiek sagatavošana",
+  "status_preparingDetail": "Jūsu drošais savienojums tiek sagatavots.",
+  "status_reconnecting": "Notiek atkārtota savienošana…",
+  "status_reconnectingDetail": "Savienojums pārtraukts. Datplūsma paliek bloķēta, līdz VPN atkal savienosies.",
+  "status_connecting": "Notiek savienošana",
+  "status_connectingDetail": "Notiek savienošana ar VPN serveri…",
+  "status_connected": "Savienots",
+  "status_connectedDetail": "Jūsu VPN savienojums ir aktīvs.",
+  "status_disconnecting": "Notiek atvienošana",
+  "status_disconnectingDetail": "Jūsu VPN savienojums tiek apturēts.",
+  "status_error": "Savienojums nav pieejams",
+  "status_errorDetail": "VPN savienojums nav apstiprināts. Mēģiniet vēlreiz.",
+  "status_vpnRevokedDetail": "Vietu pārņēma cits VPN, vai VPN tika apturēts Android iestatījumos. Lai turpinātu, pieskarieties pie Savienot.",
+  "status_otherVpnDetail": "Ir aktīvs cits VPN. Ja tas ir iestatīts kā „Vienmēr ieslēgts VPN“, izslēdziet to Android VPN iestatījumos.",
+  "status_unprotectedDetail": "VPN nav savienots: jūsu datplūsma nav aizsargāta.",
+  "status_idle": "Atvienots",
+  "status_idleDetail": "Savienojiet VPN, lai aizsargātu savienojumu.",
+  "trust_note": "Lietotnes aizvēršana neaptur VPN. Lai to apturētu, izmantojiet pogu Atvienot.",
+  "locations_none": "Pašlaik nav pieejamu atrašanās vietu.",
+  "locations_available": "Izvēlieties nākamo atrašanās vietu.",
+  "locations_selected": "Izvēlētā atrašanās vieta",
+  "locations_select": "Izvēlēties šo atrašanās vietu",
+  "locations_lockedTunnel": "Lai mainītu atrašanās vietu, atvienojiet VPN.",
+  "locations_lockedMigration": "Pagaidiet, līdz atrašanās vietas maiņa ir pabeigta.",
+  "devices_title": "Jūsu ierīces",
+  "devices_used": "Ierīces: {count} / {limit}",
+  "devices_refresh": "Atsvaidzināt ierīces",
+  "devices_empty": "Vēl nav reģistrēta neviena VPN ierīce.",
+  "devices_firstConnection": "Jūsu tālrunis tiks pievienots pirmā savienojuma laikā.",
+  "devices_thisDevice": "Šī ierīce",
+  "devices_added": "Pievienota {date}",
+  "devices_unnamed": "Ierīce bez nosaukuma",
+  "action_remove": "Noņemt",
+  "settings_title": "Iestatījumi",
+  "settings_subtitle": "Jūsu preferences un konts vienuviet.",
+  "settings_appearance": "Izskats",
+  "settings_language": "Valoda",
+  "settings_languageDescription": "Izvēlētā valoda attiecas arī uz VPN paziņojumiem.",
+  "settings_account": "Konts",
+  "settings_signOut": "Izrakstīties",
+  "settings_privacy": "Privātuma politika",
+  "settings_terms": "Lietošanas noteikumi",
+  "settings_security": "Drošība un pārredzamība",
+  "settings_licenses": "Komponentu licences",
+  "settings_licensesDetail": "Lietotnē izmantotā programmatūra",
+  "settings_licensesLegalese": "Lietotnes un tās MPL-2.0 komponentu pirmkods: {url}",
+  "@settings_licensesLegalese": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "settings_background": "VPN paliek ieslēgts, kad aizverat lietotni. Lai to apturētu, izmantojiet pogu Atvienot cilnē Savienojums.",
+  "theme_system": "Sistēma",
+  "theme_light": "Gaišs",
+  "theme_dark": "Tumšs",
+  "language_system": "Tālruņa valoda",
+  "language_fr": "Français",
+  "language_en": "English",
+  "language_es": "Español",
+  "language_de": "Deutsch",
+  "dialog_removeDevice": "Noņemt šo ierīci?",
+  "dialog_removeCurrent": "Šis tālrunis tiks atvienots no VPN un zaudēs piekļuvi. Tā VPN savienojuma dati tiks noņemti pēc servera apstiprinājuma.",
+  "dialog_removeOther": "VPN piekļuve ierīcei „{name}“ tiks atsaukta. Šo darbību nevar atcelt.",
+  "dialog_signOut": "Vai izrakstīties?",
+  "dialog_signOutMessage": "VPN tiks apturēts, un jums būs jāpierakstās vēlreiz. Šifrētās VPN atslēgas paliks šajā tālrunī nākamajam savienojumam.",
+  "action_cancel": "Atcelt",
+  "action_close": "Aizvērt",
+  "action_copy": "Kopēt",
+  "action_update": "Atjaunināt",
+  "action_signOut": "Izrakstīties",
+  "notice_close": "Aizvērt ziņojumu",
+  "notice_sessionExpired_title": "Sesija beigusies",
+  "notice_sessionExpired_message": "Jūsu sesija ir beigusies. Pierakstieties vēlreiz.",
+  "notice_connectionFailed_title": "Neizdevās izveidot savienojumu",
+  "notice_invalidCredentials_message": "E-pasta adrese vai parole ir nepareiza.",
+  "notice_emailVerification_title": "Nepieciešams e-pasta apstiprinājums",
+  "notice_emailVerification_message": "Pirms VPN ierīces pievienošanas apstipriniet e-pasta adresi.",
+  "notice_rateLimited_title": "Pārāk daudz mēģinājumu",
+  "notice_deviceLimit_title": "Sasniegts ierīču limits",
+  "notice_deviceLimit_message": "Pirms citas ierīces pievienošanas noņemiet esošu ierīci.",
+  "notice_identityRenewal_title": "Jāatjauno VPN identitāte",
+  "notice_identityRenewal_message": "Šī identitāte tika noņemta. Izveidojiet jaunu vietējo identitāti.",
+  "notice_migrationPending_title": "Notiek atrašanās vietas maiņa",
+  "notice_migrationPending_message": "Atrašanās vietas maiņa jau notiek.",
+  "notice_migrationBlocked_title": "Atrašanās vietas maiņa bloķēta",
+  "notice_migrationBlocked_message": "Atrašanās vietas maiņai nepieciešama darbība servera pusē. Mēģiniet vēlāk vai sazinieties ar atbalsta dienestu.",
+  "notice_targetUnavailable_title": "Serveris īslaicīgi nav pieejams",
+  "notice_targetUnavailable_message": "Šis serveris īslaicīgi nav pieejams.",
+  "notice_networkUnavailable_title": "Interneta savienojums nav pieejams",
+  "notice_networkUnavailable_message": "Pārbaudiet savienojumu un mēģiniet vēlreiz.",
+  "notice_permissionDenied_title": "VPN atļauja noraidīta",
+  "notice_permissionDenied_message": "Sāciet savienojumu vēlreiz un apstipriniet Android atļaujas pieprasījumu.",
+  "notice_wireguardTimeout_title": "Serveris neatbild",
+  "notice_wireguardTimeout_message": "WireGuard savienojuma izveide aizņēma pārāk ilgu laiku. Mēģiniet vēlreiz vai izvēlieties citu atrašanās vietu.",
+  "notice_tlsFailed_title": "Drošais savienojums noraidīts",
+  "notice_tlsFailed_message": "Serveris nepieņēma OpenVPN savienojumu. Mēģiniet vēlreiz. Ja problēma saglabājas, palaidiet diagnostiku.",
+  "notice_tunRejected_title": "Android noraidīja VPN saskarni",
+  "notice_tunRejected_message": "Android noraidīja OpenVPN pieprasīto tīkla konfigurāciju.",
+  "notice_openvpnStart_title": "Neizdevās palaist OpenVPN",
+  "notice_openvpnStart_message": "OpenVPN dzinējs nevarēja pabeigt palaišanu. Mēģiniet vēlreiz. Ja problēma saglabājas, sazinieties ar atbalsta dienestu.",
+  "notice_diagnosticCode": "Diagnostikas kods: {code}",
+  "notice_generic_title": "Neizdevās izveidot VPN savienojumu",
+  "notice_generic_message": "Radās kļūda. Mēģiniet vēlāk.",
+  "notice_controller_title": "{code, select, account_created_email_unavailable{Konts izveidots} password_reset_sent{Paroles atiestatīšanas pieprasījums saņemts} verification_email_sent{Apstiprinājuma e-pasts nosūtīts} location_migration_pending{Notiek atrašanās vietas maiņa} vpn_sign_in_required{Nepieciešama pierakstīšanās} protocol_unavailable_at_location{Protokols nav pieejams} vpn_permission_denied{VPN atļauja noraidīta} vpn_permission_other_vpn{Ir aktīvs cits VPN} revoked_identity_device_limit{Sasniegts ierīču limits} tunnel_start_unexpected{Neizdevās palaist VPN} flutter_disconnect_timeout{Atvienošana nav apstiprināta} flutter_disconnect_unexpected{Neizdevās atvienot} device_revoked{Ierīce noņemta} revoke_unexpected{Neizdevās noņemt ierīci} identity_renewal_unexpected{Neizdevās atjaunot identitāti} openvpn_renewal_unexpected{Neizdevās atjaunot OpenVPN} location_migration_blocked{Atrašanās vietas maiņa bloķēta} location_migration_slow{Atrašanās vietas maiņa vēl notiek} location_migration_conflict{Atrašanās vietas maiņa jāatsvaidzina} location_migration_verification_failed{Atrašanās vietas maiņa nav apstiprināta} location_migration_device_changed{Ierīce mainījās atrašanās vietas maiņas laikā} tunnel_stop_failed{Atrašanās vietas maiņa nav pieejama} device_clock_ahead{Ierīces pulkstenis steidzas} stealth_preference_unavailable{Stealth nav pieejams} stealth_update_required{Stealth ir nepieciešams atjauninājums} other{Darbība neizdevās}}",
+  "@notice_controller_title": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "notice_controller_message": "{code, select, account_created_email_unavailable{Konts ir izveidots, taču apstiprinājuma e-pastu neizdevās nosūtīt. Lietotnē izmantojiet atkārtotu nosūtīšanu.} password_reset_sent{Jūsu pieprasījums ir saņemts. Ja šai adresei ir piesaistīts konts, varat saņemt e-pasta ziņojumu. Pārbaudiet arī surogātpasta mapi.} verification_email_sent{Tikko nosūtīts jauns apstiprinājuma e-pasts.} location_migration_pending{Pāreja uz {target} vēl tiek sagatavota. Varat to turpināt, neveidojot ierīci no jauna.} vpn_sign_in_required{Pirms VPN palaišanas pierakstieties savā kontā.} protocol_unavailable_at_location{Šajā atrašanās vietā nav pieejams izvēlētais protokols. Atsvaidziniet atrašanās vietas vai izvēlieties citu protokolu.} vpn_permission_denied{Android noraidīja VPN atļauju. Sāciet savienojumu vēlreiz un apstipriniet sistēmas pieprasījumu.} vpn_permission_other_vpn{Android nepiešķīra FuzeVPN VPN atļauju, jo ir aktīva cita VPN lietotne. Ja tā ir iestatīta kā „Vienmēr ieslēgts VPN“, izslēdziet to Android VPN iestatījumos un mēģiniet vēlreiz.} revoked_identity_device_limit{Šīs ierīces VPN piekļuve tika noņemta, un ierīču limits ir sasniegts. Noņemiet ierīci sadaļā Konts → Pārvaldīt manas ierīces.} tunnel_start_unexpected{Negaidīta kļūda pārtrauca tuneļa sagatavošanu. Pārbaudiet diagnostikas kodu un mēģiniet vēlreiz.} flutter_disconnect_timeout{Android noteiktajā laikā neapstiprināja VPN apturēšanu. Mēģiniet to apturēt vēlreiz.} flutter_disconnect_unexpected{Negaidīta kļūda neļāva apstiprināt, ka tunelis ir apturēts.} device_revoked{Ierīces VPN piekļuve tika atsaukta, un tās vietējie drošības dati tika noņemti.} revoke_unexpected{Ierīci neizdevās noņemt. Atsvaidziniet sarakstu un mēģiniet vēlreiz.} identity_renewal_unexpected{Jauno VPN identitāti neizdevās izveidot. Atsvaidziniet ierīces un mēģiniet vēlreiz.} openvpn_renewal_unexpected{OpenVPN profilu neizdevās atjaunot. Mēģiniet vēlreiz vai pārbaudiet diagnostikas kodu.} location_migration_blocked{Serveris pašlaik nevar pabeigt šo maiņu. Ierīce un tās vietējā identitāte tika saglabātas.} location_migration_slow{Serveris joprojām sagatavo pāreju uz {target}. Pēc dažiem brīžiem izmantojiet pogu Turpināt.} location_migration_conflict{Ierīces stāvoklis serverī ir mainījies. Atsvaidziniet ierīces un pēc tam turpiniet maiņu.} location_migration_verification_failed{Serveris neapstiprināja jauno atrašanās vietu. Iepriekšējā vietējā identitāte tika saglabāta.} location_migration_device_changed{No servera atgrieztā ierīce vairs neatbilst ierīcei, kurai tiek veikta maiņa. Pirms atkārtota mēģinājuma atsvaidziniet ierīču sarakstu.} tunnel_stop_failed{Pirms jaunā savienojuma iepriekšējais tunelis ir pilnībā jāaptur.} device_clock_ahead{Šīs ierīces pulkstenis, šķiet, steidzas. Ieslēdziet automātisko datumu un laiku, lai saglabātu aktīvu sesiju.} stealth_preference_unavailable{Stealth pašlaik nav pieejams. Mēģiniet vēlreiz vai izvēlieties citu protokolu.} stealth_update_required{Stealth nepieciešama jaunāka FuzeVPN versija. Atjauniniet lietotni pakalpojumā Google Play.} other{Darbību neizdevās pabeigt. Mēģiniet vēlreiz vai nosūtiet diagnostikas kodu atbalsta dienestam.}}",
+  "@notice_controller_message": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "notice_api_title": "{code, select, unauthorized{Sesija beigusies} invalid_credentials{Pierakstīšanās neizdevās} email_verification_required{Nepieciešams e-pasta apstiprinājums} verification_email_cooldown{E-pasts jau nosūtīts} rate_limited{Pārāk daudz mēģinājumu} invalid_registration{Informācija jāizlabo} email_exists{Konts jau pastāv} invalid_profile{Nederīgs profils} invalid_device{Nederīga ierīce} invalid_location{Atrašanās vieta nav pieejama} device_limit{Sasniegts ierīču limits} device_exists{VPN identitāte jau tiek izmantota} device_identity_revoked{Jāatjauno VPN identitāte} device_location_locked{Atrašanās vietas maiņa jāatsvaidzina} location_migration_pending{Notiek atrašanās vietas maiņa} location_migration_blocked{Atrašanās vietas maiņa bloķēta} target_ca_mismatch{Nesaderīgs OpenVPN serveris} location_migration_conflict{Atrašanās vietas maiņa jāatsvaidzina} server_full{Serveris ir pilns} capacity_unavailable{Atrašanās vieta īslaicīgi nav pieejama} target_unavailable{Serveris īslaicīgi nav pieejams} not_found{Vienums nav atrasts} invalid_openvpn_csr{Nederīga OpenVPN identitāte} openvpn_profile_exists{OpenVPN profils jau pastāv} openvpn_profile_revoked{OpenVPN profils atsaukts} openvpn_operation_pending{Notiek OpenVPN darbība} openvpn_operation_terminal{OpenVPN darbība pārtraukta} openvpn_address_unavailable{OpenVPN adrese nav pieejama} openvpn_profile_conflict{OpenVPN konflikts} openvpn_signer_unavailable{OpenVPN nav pieejams} email_delivery_unavailable{E-pasta sūtīšana nav pieejama} invalid_token{Nederīga saite} network_unavailable{Interneta savienojums nav pieejams} invalid_json{Nederīgs pieprasījums} invalid_api_response{Nederīga servera atbilde} ipv6_unavailable{IPv6 nav pieejams} invalid_ip_families{Tīkla konfigurācija noraidīta} openvpn_renewal_expired{OpenVPN sertifikāta derīgums beidzies} network_offline{Nav interneta savienojuma} network_captive_portal{Nepieciešama pieteikšanās tīklā} network_unvalidated{Tīkls bez interneta} api_unreachable{FuzeVPN neatbild} other{Pakalpojums nav pieejams}}",
+  "@notice_api_title": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "notice_api_message": "{code, select, unauthorized{Jūsu sesija ir beigusies. Pierakstieties vēlreiz.} invalid_credentials{E-pasta adrese vai parole ir nepareiza.} email_verification_required{Pirms VPN ierīces pievienošanas apstipriniet e-pasta adresi.} invalid_registration{Pārbaudiet pieprasīto informāciju un piekrišanas.} email_exists{Šo e-pasta adresi jau izmanto cits konts.} invalid_profile{Pārbaudiet profila informāciju.} invalid_device{Šīs ierīces nosaukums vai vietējā identitāte ir nederīga.} invalid_location{Atsvaidziniet atrašanās vietu sarakstu un mēģiniet vēlreiz.} device_limit{Pirms citas ierīces pievienošanas noņemiet esošu ierīci.} device_exists{Šī VPN identitāte jau ir saistīta ar citu kontu.} device_identity_revoked{Šī identitāte ir noņemta. Jāizveido jauna vietējā identitāte.} device_location_locked{Šīs ierīces atrašanās vieta tikko mainījās. Lietotne atsāks notiekošo maiņu.} location_migration_pending{Atrašanās vietas maiņa jau notiek.} location_migration_blocked{Atrašanās vietas maiņai nepieciešama darbība servera pusē. Mēģiniet vēlāk vai sazinieties ar atbalsta dienestu.} target_ca_mismatch{Šis serveris vēl nav saderīgs ar pašreizējo OpenVPN profilu.} location_migration_conflict{Atsvaidziniet ierīces un pēc tam mēģiniet atrašanās vietas maiņu vēlreiz.} server_full{Šajā atrašanās vietā ir sasniegts savienojumu limits. Izvēlieties citu atrašanās vietu vai mēģiniet vēlāk.} capacity_unavailable{Pašlaik nevaram apstiprināt, vai šī atrašanās vieta ir pieejama. Izvēlieties citu atrašanās vietu vai mēģiniet vēlāk.} target_unavailable{Šis serveris īslaicīgi nav pieejams.} not_found{Šis vienums vairs nav pieejams jūsu kontā.} invalid_openvpn_csr{Izveidojiet jaunu OpenVPN identitāti un mēģiniet vēlreiz.} openvpn_profile_exists{Šai ierīcei jau ir OpenVPN profils.} openvpn_profile_revoked{Lai turpinātu, atjaunojiet OpenVPN profilu.} openvpn_operation_pending{Izmaiņas vēl tiek izplatītas. Mēģiniet vēlāk.} openvpn_operation_terminal{Izveidojiet jaunu OpenVPN identitāti un mēģiniet vēlreiz.} openvpn_address_unavailable{Pašlaik nav pieejama neviena OpenVPN adrese.} openvpn_profile_conflict{Profils ir mainījies. Atsvaidziniet ierīces un mēģiniet vēlreiz.} openvpn_signer_unavailable{OpenVPN pakalpojums īslaicīgi nav pieejams.} email_delivery_unavailable{Neizdevās nosūtīt e-pasta ziņojumu. Mēģiniet vēlāk.} invalid_token{Šī saite nav derīga vai tās derīguma termiņš ir beidzies. Pieprasiet jaunu.} network_unavailable{Pārbaudiet interneta savienojumu un mēģiniet vēlreiz.} invalid_json{Pārbaudiet ievadīto informāciju un mēģiniet vēlreiz.} invalid_api_response{Serveris atgrieza negaidītu atbildi. Mēģiniet vēlāk.} ipv6_unavailable{Serveris pašlaik nevar aktivizēt IPv6. Mēģiniet vēlāk.} invalid_ip_families{Tuneļa konfigurācija ir nepilnīga vai neatbilst atļautajām adresēm. Mēģiniet vēlreiz no lietotnes.} openvpn_renewal_expired{OpenVPN sertifikāta derīgums ir beidzies. Lai atjaunotu sertifikātu, lietotnē sāciet jaunu savienojumu.} network_offline{Pārbaudiet Wi-Fi vai mobilos datus un mēģiniet vēlreiz.} network_captive_portal{Šis tīkls prasa pieteikties tā tīmekļa lapā. Piesakieties un mēģiniet vēlreiz.} network_unvalidated{Šķiet, ka šis tīkls nenodrošina piekļuvi internetam. Izmēģiniet citu tīklu.} api_unreachable{FuzeVPN neatbild no šī tīkla. Mēģiniet vēlāk vai izmantojiet citu tīklu.} other{Radās servera kļūda. Mēģiniet vēlāk.}}",
+  "notice_apiUnreachable_stealth": "FuzeVPN neatbild no šī tīkla. Izvēlieties protokolu Automātiski vai Stealth, lai tomēr izveidotu savienojumu.",
+  "@notice_api_message": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "notice_retryLater": "Mēģiniet vēlreiz pēc dažiem brīžiem.",
+  "notice_retryAfter": "{seconds, plural, one{Mēģiniet vēlreiz pēc {seconds} sekundes.} other{Mēģiniet vēlreiz pēc {seconds} sekundēm.}}",
+  "@notice_retryAfter": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "notice_retryAfterMinutes": "{minutes, plural, one{Mēģiniet vēlreiz pēc {minutes} minūtes.} other{Mēģiniet vēlreiz pēc {minutes} minūtēm.}}",
+  "@notice_retryAfterMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "notice_retryAfterHours": "{hours, plural, one{Mēģiniet vēlreiz pēc {hours} stundas.} other{Mēģiniet vēlreiz pēc {hours} stundām.}}",
+  "@notice_retryAfterHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "notice_native_title": "{code, select, system_vpn_resume_unavailable{Sistēmas VPN atsākšana nav pieejama} system_vpn_resume_corrupt{Nederīga sistēmas VPN atsākšana} system_vpn_resume_session_invalid{Nederīga VPN atsākšanas sesija} system_vpn_resume_identity_changed{VPN identitāte ir mainījusies} system_vpn_resume_identity_invalid{Nederīga VPN atsākšanas identitāte} system_vpn_resume_storage_failed{VPN atsākšanas krātuve nav pieejama} system_vpn_resume_network_timeout{VPN atsākšanai nav tīkla} system_vpn_resume_blocked{VPN atsākšana bloķēta} system_vpn_resume_failed{VPN atsākšana neizdevās} system_vpn_resume_error_invalid{Nederīga VPN atsākšanas kļūda} wireguard_identity_store_failed{WireGuard identitāte nav saglabāta} wireguard_identity_unavailable{WireGuard identitāte nav pieejama} vpn_host_destroyed{Android VPN komponents apturēts} vpn_host_unavailable{Android VPN komponents nav pieejams} vpn_permission_required{Nepieciešama VPN atļauja} vpn_permission_denied{VPN atļauja noraidīta} vpn_permission_other_vpn{Ir aktīvs cits VPN} vpn_permission_request_failed{Neizdevās pieprasīt atļauju} wireguard_foreground_service_unavailable{WireGuard pakalpojums nav pieejams} wireguard_identity_invalid{Nederīga vietējā WireGuard atslēga} wireguard_identity_in_use{WireGuard identitāte jau tiek izmantota} wireguard_configuration_invalid{Nederīga WireGuard konfigurācija} wireguard_operation_pending{WireGuard darbība joprojām aktīva} wireguard_start_failed{WireGuard palaišana noraidīta} wireguard_stop_timeout{WireGuard apturēšana nav apstiprināta} wireguard_handshake_timeout{WireGuard neatbild} openvpn_connection_timeout{OpenVPN neatbild} openvpn_core_unavailable{OpenVPN dzinējs nav pieejams} openvpn_operation_pending{OpenVPN sesija joprojām aktīva} openvpn_stop_timeout{OpenVPN apturēšana nav apstiprināta} openvpn_profile_unavailable{Vietējais OpenVPN profils nav atrasts} openvpn_native_failed{Natīvais OpenVPN izsaukums pārtraukts} openvpn_key_generation_failed{Neizdevās izveidot OpenVPN P-256 atslēgu} openvpn_csr_generation_failed{Neizdevās izveidot OpenVPN CSR} openvpn_identity_store_failed{OpenVPN identitāte nav saglabāta} openvpn_identity_clear_failed{OpenVPN identitātes noņemšana nav pabeigta} openvpn_identity_in_use{OpenVPN identitāte joprojām tiek izmantota} openvpn_tls_verification_required{Trūkst OpenVPN TLS pārbaudes} openvpn_cipher_invalid{Nederīgs OpenVPN šifrs} openvpn_profile_rejected{OpenVPN profils noraidīts} openvpn_identity_inconsistent{Neatbilstoša OpenVPN identitāte} tls_handshake_failed{OpenVPN saskaņošana noraidīta} tls_alert_unknown_ca{OpenVPN klienta sertifikāts nav atpazīts} tls_alert_bad_certificate{OpenVPN klienta sertifikāts noraidīts} tls_alert_unsupported_certificate{Neatbalstīts OpenVPN sertifikāts} tls_client_certificate_required{Nepieciešams OpenVPN klienta sertifikāts} tls_alert_misc{OpenVPN TLS brīdinājums} tls_signature_algorithm_rejected{Neatbalstīts OpenVPN paraksts} tls_handshake_rejected{OpenVPN TLS saskaņošana noraidīta} tls_version_rejected{Nesaderīga OpenVPN TLS versija} tls_certificate_expired{TLS sertifikāta derīgums beidzies} tls_certificate_revoked{TLS sertifikāts anulēts} transport_failed{OpenVPN serveris nav sasniedzams} tun_configuration_rejected{Neizdevās izveidot OpenVPN saskarni} tun_setup_failed{OpenVPN TUN iestatīšana neizdevās} tun_interface_create_failed{OpenVPN saskarnes izveide neizdevās} tun_interface_disabled{OpenVPN saskarne atspējota} tun_halted{OpenVPN saskarne pārtraukta} tun_already_established{OpenVPN saskarne jau ir atvērta} tun_addresses_missing{Trūkst OpenVPN adreses} tun_routes_missing{Trūkst OpenVPN maršrutu} tun_dns_missing{Trūkst OpenVPN DNS} tun_permission_revoked{VPN atļauja atsaukta} tun_establish_returned_null{Android noraidīja VPN saskarni} openvpn_service_start_failed{OpenVPN pakalpojums nav pieejams} openvpn_operation_timeout{OpenVPN izsaukuma laiks beidzies} openvpn_start_failed{OpenVPN palaišana noraidīta} openvpn_connection_failed{OpenVPN savienojums pārtraukts} openvpn_core_status_error{OpenVPN Core beidza darbību ar kļūdu} openvpn_stopped_before_connected{OpenVPN apturēts pirms savienošanas} openvpn_auth_failed{OpenVPN autentifikācija noraidīta} openvpn_client_setup_failed{OpenVPN klienta iestatīšana neizdevās} openvpn_client_halted{OpenVPN klients pārtraukts} openvpn_client_restart{Pieprasīta OpenVPN atkārtota palaišana} openvpn_inactive_timeout{OpenVPN bija neaktīvs pārāk ilgi} openvpn_session_expired{OpenVPN sesijas derīgums beidzies} openvpn_credentials_required{Neatbalstīta OpenVPN autentifikācija} openvpn_proxy_failed{OpenVPN starpnieka savienojums neizdevās} openvpn_compression_failed{OpenVPN saspiešana noraidīta} openvpn_ntlm_crypto_unavailable{OpenVPN NTLM šifrēšana nav pieejama} openvpn_feature_unsupported{Neatbalstīta OpenVPN funkcija} network_unavailable{Interneta savienojums nav pieejams} network_lost{Tīkls nav pieejams} certificate_validation_failed{Servera sertifikāts noraidīts} openvpn_certificate_expired{OpenVPN sertifikāta derīgums beidzies} tunnel_active_for_another_account{Cita konta tunelis joprojām ir aktīvs} tunnel_already_active{Natīvais tunelis jau ir aktīvs} tunnel_stop_timeout{{protocol} apturēšana nav apstiprināta} tunnel_disconnected{{protocol} pārtraukts} native_bridge_unavailable{Android tilts nav pieejams} native_operation_failed{Android darbība pārtraukta} invalid_arguments{Nepilnīgi VPN parametri} invalid_account_id{Nederīgs VPN konts} invalid_device_id{Nederīgs ierīces identifikators} storage_key_not_allowed{Krātuves atslēga noraidīta} secure_storage_read_failed{Drošās krātuves nolasīšana neizdevās} secure_storage_write_failed{Drošās krātuves ierakstīšana neizdevās} key_generation_failed{Neizdevās ģenerēt WireGuard atslēgu} csr_generation_failed{Neizdevās ģenerēt OpenVPN CSR} openvpn_recovery_exhausted{OpenVPN atkopšana jau izmantota} openvpn_recovery_failed{OpenVPN atkopšana neizdevās} openvpn_renewal_required{Nepieciešams atjaunot OpenVPN sertifikātu} openvpn_renewal_rate_limited{Pārāk daudz mēģinājumu} stealth_entries_unavailable{Stealth nav gatavs} stealth_engine_unavailable{Stealth nav pieejams} stealth_handshake_timeout{Stealth neatbildēja} cached_profile_unavailable{Nav saglabāta savienojuma} other{Neklasificēta natīvā VPN kļūda}}",
+  "@notice_native_title": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "protocol": {
+        "type": "String"
+      }
+    }
+  },
+  "notice_native_message": "{code, select, system_vpn_resume_unavailable{Android nevar atrast VPN sesiju, ko var atsākt. Lietotnē sāciet jaunu savienojumu.} system_vpn_resume_corrupt{Saglabātie VPN atsākšanas dati ir nederīgi, tāpēc tie netiks izmantoti. Sāciet jaunu savienojumu.} system_vpn_resume_session_invalid{Saglabātā sesija vairs nevar atsākt VPN. Lietotnē pierakstieties vēlreiz.} system_vpn_resume_identity_changed{Vietējā VPN identitāte ir mainījusies. Atsākšana tika apturēta; sāciet jaunu savienojumu.} system_vpn_resume_identity_invalid{Atsākšanai paredzētā identitāte ir nederīga. Sāciet jaunu savienojumu.} system_vpn_resume_storage_failed{Android nevarēja nolasīt vai atjaunināt šifrētos atsākšanas datus. Sāciet jaunu savienojumu.} system_vpn_resume_network_timeout{Android noteiktajā laikā neatrada tīklu, lai atsāktu VPN. Mēģiniet vēlreiz, kad ir pieejams tīkls.} system_vpn_resume_blocked{VPN atsākšana ir bloķēta. Pārbaudiet Android iestatījumus un pēc tam sāciet jaunu savienojumu.} system_vpn_resume_failed{Android VPN atsākšana neizdevās. Lietotnē sāciet jaunu savienojumu.} system_vpn_resume_error_invalid{Android atgrieza neizmantojamu atsākšanas kļūdu. Sāciet jaunu savienojumu.} wireguard_identity_store_failed{Android nevarēja saglabāt šī konta šifrēto WireGuard identitāti.} wireguard_identity_unavailable{Šim savienojumam nav pieejama izmantojama WireGuard identitāte.} vpn_host_destroyed{Android komponents, kas darbina VPN, tika apturēts. Sāciet jaunu savienojumu.} vpn_host_unavailable{Android nevar izveidot komponentu, kas darbina VPN. Pārbaudiet VPN iestatījumus un mēģiniet vēlreiz.} openvpn_renewal_required{OpenVPN sertifikātu neizdevās atjaunot automātiski. Lietotnē sāciet jaunu savienojumu.} openvpn_recovery_failed{Automātiskā atkopšana neizdevās. Lietotnē sāciet jaunu savienojumu.} openvpn_recovery_exhausted{Automātiskā atkopšana jau ir izmantota. Lietotnē sāciet jaunu savienojumu.} vpn_permission_required{Pirms tuneļa palaišanas Android pieprasa jaunu VPN atļauju.} vpn_permission_denied{Lai turpinātu, Android pieprasījumā atļaujiet FuzeVPN.} vpn_permission_other_vpn{Android nepiešķīra FuzeVPN VPN atļauju, jo ir aktīva cita VPN lietotne. Ja tā ir iestatīta kā „Vienmēr ieslēgts VPN“, izslēdziet to Android VPN iestatījumos un mēģiniet vēlreiz.} vpn_permission_request_failed{Android nevarēja atvērt VPN atļaujas ekrānu.} wireguard_foreground_service_unavailable{Android nevarēja uzturēt WireGuard pakalpojumu priekšplānā.} wireguard_identity_invalid{Šī konta šifrētā WireGuard atslēga nav nolasāma vai ir nederīga.} wireguard_identity_in_use{Cita darbība joprojām izmanto šī konta WireGuard atslēgu.} wireguard_configuration_invalid{Saņemtā WireGuard adrese, DNS, servera atslēga vai maršruti ir nederīgi.} wireguard_operation_pending{Iepriekšējā WireGuard darbība vēl nav atbrīvojusi savu natīvo pakalpojumu.} wireguard_start_failed{WireGuard dzinējs noraidīja konfigurācijas aktivizēšanu.} wireguard_stop_timeout{WireGuard pakalpojums noteiktajā laikā neapstiprināja VPN saskarnes atbrīvošanu.} wireguard_handshake_timeout{Tunelis noteiktajā laikā neapstiprināja rokasspiedienu ar serveri.} openvpn_connection_timeout{OpenVPN noteiktajā laikā neapstiprināja savienojumu ar serveri.} openvpn_core_unavailable{Šajā lietotnes versijā nav iekļauts izmantojams OpenVPN dzinējs.} openvpn_operation_pending{Natīvais dzinējs joprojām uztur iepriekšējo OpenVPN sesiju un neļauj izveidot otru.} openvpn_stop_timeout{OpenVPN Core noteiktajā laikā neapstiprināja, ka tā natīvā sesija ir apturēta un iznīcināta.} openvpn_profile_unavailable{Šim savienojumam nevar nolasīt pārbaudītu OpenVPN profilu.} openvpn_native_failed{Lietotnes kļūda pārtrauca OpenVPN. Mēģiniet savienoties vēlreiz. Ja problēma saglabājas, palaidiet diagnostiku.} openvpn_key_generation_failed{Android Keystore nevarēja izveidot vai nolasīt neeksportējamo P-256 privāto atslēgu.} openvpn_csr_generation_failed{Android Keystore atslēga nevarēja parakstīt OpenVPN sertifikāta pieprasījumu.} openvpn_identity_store_failed{OpenVPN sertifikātu vai profilu nevarēja saglabāt šifrētajā krātuvē.} openvpn_identity_clear_failed{Android nevarēja pilnībā noņemt šī konta vietējo OpenVPN identitāti.} openvpn_identity_in_use{Natīvā OpenVPN sesija joprojām izmanto šīs ierīces atslēgu vai sertifikātu.} openvpn_tls_verification_required{Profilā nav skaidri prasīta servera sertifikāta pārbaude.} openvpn_cipher_invalid{Serveris piedāvāja šifrēšanas algoritmu, kura nav atļauto sarakstā.} openvpn_profile_rejected{No servera saņemtais profils nav saderīgs. Atkārtoti izveidojiet šo ierīci un mēģiniet vēlreiz.} openvpn_identity_inconsistent{Sertifikāts neatbilst šī tālruņa drošajai identitātei. Neviens vietējais profils netika aizstāts.} tls_handshake_failed{Serveris noraidīja TLS saskaņošanu. Ja problēma saglabājas, atkārtoti izveidojiet profilu.} tls_alert_unknown_ca{Serveris neatpazīst šīs ierīces sertifikāta izdevēju. OpenVPN serveris ir jāpārbauda.} tls_alert_bad_certificate{Serveris noraidīja šīs ierīces sertifikātu. Pirms mēģināt vēlreiz, atkārtoti izveidojiet šo ierīci.} tls_alert_unsupported_certificate{Serveris neatbalsta drošo sertifikāta veidu, ko izmanto Android.} tls_client_certificate_required{Serveris pieprasa klienta sertifikātu, taču OpenVPN Core nevarēja to uzrādīt.} tls_alert_misc{Serveris atgrieza TLS brīdinājumu, kas neietilpst sertifikāta vai versijas kategorijās.} tls_signature_algorithm_rejected{Serveris noraidīja Android Keystore atslēgas ECDSA P-256 algoritmu.} tls_handshake_rejected{Serveris pārtrauca TLS saskaņošanu pirms savienojuma izveides.} tls_version_rejected{Klients un serveris neatrada kopīgu TLS versiju.} tls_certificate_expired{Savienojuma laikā uzrādītā sertifikāta derīgums ir beidzies.} tls_certificate_revoked{Savienojuma laikā uzrādītais sertifikāts ir anulēts.} transport_failed{OpenVPN serveris pašreizējā tīklā neatbild. Mēģiniet vēlreiz pēc brīža.} tun_configuration_rejected{Android noraidīja tīkla konfigurāciju, ko pieprasīja OpenVPN.} tun_setup_failed{OpenVPN Core noraidīja tīkla plānu pirms Android saskarnes izveides.} tun_interface_create_failed{OpenVPN Core nevarēja iegūt TUN saskarni no Android VpnService.} tun_interface_disabled{Android vai OpenVPN Core savienojuma laikā atspējoja TUN saskarni.} tun_halted{OpenVPN Core saņēma pieprasījumu apturēt TUN saskarni.} tun_already_established{OpenVPN vienā savienojumā pieprasīja otru saskarni. Drošības nolūkos tunelis tika apturēts.} tun_addresses_missing{Serveris nenodrošināja izmantojamu tuneļa adresi.} tun_routes_missing{Serveris nenodrošināja izmantojamus tuneļa maršrutus.} tun_dns_missing{Serveris nenodrošināja izmantojamu DNS serveri.} tun_permission_revoked{Android savienojuma laikā atsauca VPN atļauju.} tun_establish_returned_null{Android neizveidoja saskarni, parasti tāpēc, ka joprojām ir aktīvs cits VPN.} openvpn_service_start_failed{Android nevarēja palaist OpenVPN priekšplāna pakalpojumu.} openvpn_operation_timeout{JNI izsaukums OpenVPN Core pārsniedza maksimāli pieļaujamo ilgumu.} openvpn_start_failed{Android pakalpojums ir gatavs, taču OpenVPN Core nepieņēma profila palaišanu.} openvpn_connection_failed{OpenVPN Core apturēja darbību, pirms nosūtīja notikumu CONNECTED.} openvpn_core_status_error{Natīvais OpenVPN cikls beidzās ar kļūdu, bez konkrētāka noslēguma notikuma.} openvpn_stopped_before_connected{Natīvais OpenVPN cikls apstājās pirms CONNECTED, bez skaidras Core kļūdas.} openvpn_auth_failed{OpenVPN serveris noraidīja profila autentifikāciju.} openvpn_client_setup_failed{OpenVPN Core nevarēja inicializēt klientu pirms tīkla savienojuma izveides.} openvpn_client_halted{OpenVPN Core saņēma klienta galīgu apturēšanas pieprasījumu.} openvpn_client_restart{OpenVPN Core pieprasīja savas pārraides sesijas atkārtotu palaišanu.} openvpn_inactive_timeout{OpenVPN Core aizvēra sesiju pēc neaktivitātes laika ierobežojuma.} openvpn_session_expired{Serveris ziņoja, ka OpenVPN sesijas derīgums ir beidzies.} openvpn_credentials_required{Serveris vai starpnieks pieprasa interaktīvus pierakstīšanās datus, kas nav iekļauti šajā sertifikāta profilā.} openvpn_proxy_failed{OpenVPN Core ziņoja par konfigurētā starpnieka vai releja kļūmi.} openvpn_compression_failed{OpenVPN Core noraidīja saspiešanas režīmu, ko paziņoja profils vai serveris.} openvpn_ntlm_crypto_unavailable{Profils pieprasa NTLM šifrēšanu, kas šajā versijā nav pieejama.} openvpn_feature_unsupported{Profilam vai serverim nepieciešama funkcija, kas šajā Android klientā nav pieejama.} network_unavailable{Nav pieejams neviens izmantojams fiziskais tīkls.} network_lost{Tīkls tika zaudēts, tāpēc tunelis tika apturēts.} certificate_validation_failed{OpenVPN servera identitāti nevarēja pārbaudīt.} openvpn_certificate_expired{OpenVPN sertifikāta derīgums ir beidzies. Lai atjaunotu sertifikātu, lietotnē sāciet jaunu savienojumu.} tunnel_active_for_another_account{Pirms šī savienojuma jāaptur cita konta tunelis.} tunnel_already_active{Android ziņo, ka iepriekšējā VPN sesija joprojām izmanto saskarni.} tunnel_stop_timeout{{protocol} dzinējs noteiktajā laikā neapstiprināja VPN saskarnes atbrīvošanu.} tunnel_disconnected{Natīvais dzinējs ziņoja, ka tunelis pēc palaišanas negaidīti beidza darbību.} native_bridge_unavailable{Lietotne nevar piekļūt Android VPN pakalpojumam. Aizveriet un atkārtoti atveriet lietotni, pēc tam mēģiniet vēlreiz.} native_operation_failed{Lietotnes kļūda pārtrauca VPN darbību. Mēģiniet vēlreiz. Ja problēma saglabājas, palaidiet diagnostiku.} invalid_arguments{Šai VPN darbībai nepieciešamā informācija ir nepilnīga. Mēģiniet vēlreiz. Ja problēma saglabājas, palaidiet diagnostiku.} invalid_account_id{Natīvā darbība nav saistīta ar derīgu konta identifikatoru.} invalid_device_id{Natīvajam dzinējam nosūtītais ierīces identifikators ir tukšs vai nederīgs.} storage_key_not_allowed{Android tilts bloķēja atslēgu, kas nav atļauto krātuves atslēgu sarakstā.} secure_storage_read_failed{Android Keystore nevarēja atšifrēt šī konta vietējos datus.} secure_storage_write_failed{Android Keystore nevarēja šifrēt vai saglabāt vietējos datus.} key_generation_failed{Android nevarēja izveidot vai nolasīt WireGuard atslēgu drošajā krātuvē.} csr_generation_failed{Android Keystore nevarēja izveidot vai parakstīt OpenVPN P-256 CSR.} openvpn_renewal_rate_limited{Lūdzu, pagaidiet, pirms mēģināt vēlreiz.} stealth_entries_unavailable{Lai izmantotu Stealth, ir nepieciešams aktīvs WireGuard profils. Mēģiniet vēlreiz, kad FuzeVPN būs sasniedzams, vai izvēlieties citu protokolu.} stealth_engine_unavailable{Stealth nevar startēt šajā ierīcē. Izvēlieties Automātiski vai WireGuard.} stealth_handshake_timeout{Tunelis neatbildēja caur Stealth. Mēģiniet vēlāk vai izvēlieties citu atrašanās vietu.} cached_profile_unavailable{FuzeVPN nav sasniedzams, un neviens saglabātais savienojums neatbilst šai atrašanās vietai. Mēģiniet vēlāk.} other{Kļūda nedokumentētā natīvā koda zarā. Nosūtiet tālāk redzamo diagnostikas kodu atbalsta dienestam.}}",
+  "@notice_native_message": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "protocol": {
+        "type": "String"
+      }
+    }
+  },
+  "notice_permissionRequestInProgress_title": "Atļaujas pieprasījums jau ir atvērts",
+  "notice_permissionRequestInProgress_message": "Android VPN atļaujas pieprasījums jau ir parādīts. Pirms mēģināt vēlreiz, pabeidziet to.",
+  "notice_permissionRequestInterrupted_title": "VPN atļaujas pieprasījums ir pārtraukts",
+  "notice_permissionRequestInterrupted_message": "VPN atļaujas ekrāns tika aizvērts, pirms lietotne saņēma atbildi.",
+  "notice_openvpnProofMissing_title": "OpenVPN savienojums nav apstiprināts",
+  "notice_openvpnProofMissing_message": "OpenVPN savienojumu nevarēja apstiprināt. Drošības nolūkos tas tika apturēts. Mēģiniet vēlreiz.",
+  "openvpnCleanup_title": "OpenVPN profils atsaukts",
+  "openvpnCleanup_working": "Tiek apturēts un noņemts atsauktais OpenVPN profils…",
+  "openvpnCleanup_stopFailed": "OpenVPN apturēšana nav apstiprināta. Pirms jauna profila izveides mēģiniet vēlreiz.",
+  "openvpnCleanup_cleanupFailed": "Atsauktais OpenVPN profils nav pilnībā noņemts. Mēģiniet tīrīšanu vēlreiz.",
+  "openvpnCleanup_complete": "Atsauktais OpenVPN profils ir noņemts. Lai izveidotu jaunu, pieskarieties pogai Savienot.",
+  "network_title": "Tīkla konfigurācija",
+  "network_ipv4Fallback": "IPv6 īslaicīgi nav pieejams. Sagatavošana turpinās ar IPv4.",
+  "network_rejectedTitle": "Tīkla konfigurācija noraidīta",
+  "network_rejectedMessage": "Tuneļa konfigurācija ir nepilnīga vai neatbilst atļautajām adresēm. Mēģiniet vēlreiz no lietotnes.",
+  "network_unreadableTitle": "Vietējā konfigurācija nav nolasāma",
+  "network_unreadableMessage": "Saglabāto OpenVPN tīkla konfigurāciju nevar izmantot. Lai to atjauninātu, savienojieties vēlreiz no lietotnes.",
+  "network_ipv4": "IPv4",
+  "network_dualStack": "IPv4 + IPv6",
+  "protection_title": "Tīkla aizsardzība",
+  "protection_subtitle": "Bloķēt tiešu piekļuvi internetam, ja VPN savienojums pārtrūkst.",
+  "protection_active": "Sistēmas aizsardzība ir aktīva",
+  "protection_alwaysOnOnly": "Vienmēr ieslēgts VPN ir aktivizēts; ieslēdziet „Bloķēt savienojumus bez VPN“",
+  "protection_inactive": "Sistēmas aizsardzība nav aktīva",
+  "protection_unknown": "Pārbaudiet sistēmas aizsardzību",
+  "protection_openSettings": "Atvērt Android iestatījumus",
+  "protection_dialogTitle": "Iestatiet tīkla aizsardzību",
+  "protection_dialogMessage": "Android pārvalda vienmēr ieslēgtu VPN un savienojumu bloķēšanu ārpus VPN. Pārliecinieties, ka ir izvēlēts FuzeVPN, un sistēmas iestatījumos ieslēdziet bloķēšanu.",
+  "protection_dialogOpen": "Atvērt iestatījumus",
+  "session_systemProtectionNote": "Ja Android joprojām bloķē datplūsmu ārpus VPN, atveriet sistēmas iestatījumus, lai pārbaudītu vai mainītu šo aizsardzību.",
+  "diagnostics_title": "Diagnostika",
+  "diagnostics_settingsTitle": "Lietotnes diagnostika",
+  "diagnostics_automaticTitle": "Sūtīt svarīgas kļūdas",
+  "diagnostics_automaticDescription": "Kad rodas svarīga kļūda, tiek nosūtīts neliels tehnisks pārskats.",
+  "diagnostics_privacy": "Nosūtītie pārskati ir saistīti ar kontu, kurā esat pierakstījies, un tiek glabāti 30 dienas. Tajos nav pārlūkošanas vēstures, paroļu vai VPN atslēgu.",
+  "diagnostics_manualOpen": "Palaist diagnostiku",
+  "diagnostics_localDescription": "Izveidojiet pārskatu par lietotnes un VPN stāvokli. Jūsu savienojums paliek nemainīts.",
+  "diagnostics_sendReport": "Nosūtīt pārskatu",
+  "diagnostics_sendHint": "Atstājiet šo rūtiņu neatzīmētu, lai pārskats paliktu šajā ierīcē.",
+  "diagnostics_signedOut": "Lai nosūtītu pārskatu, pierakstieties savā kontā.",
+  "diagnostics_localLifetime": "Saglabājiet šo pārskatu tālrunī, lai tas būtu pieejams arī pēc lietotnes aizvēršanas.",
+  "diagnostics_run": "Palaist diagnostiku",
+  "diagnostics_rerun": "Palaist diagnostiku vēlreiz",
+  "diagnostics_running": "Notiek pārbaude…",
+  "diagnostics_sending": "Notiek pārskata nosūtīšana…",
+  "diagnostics_prepared": "Pārskats ir gatavs šajā ierīcē",
+  "diagnostics_queued": "Pārskats gaida nosūtīšanu",
+  "diagnostics_sent": "Pārskats saņemts",
+  "diagnostics_failed": "Nosūtīšana neizdevās. Vietējais pārskats joprojām ir pieejams.",
+  "diagnostics_preparationFailed": "Diagnostikas pārskatu nevarēja sagatavot. Mēģiniet vēlreiz.",
+  "diagnostics_authenticationRequired": "Lai nosūtītu pārskatu, pierakstieties vēlreiz.",
+  "diagnostics_retry": "Mēģināt nosūtīt vēlreiz",
+  "diagnostics_export": "Saglabāt pārskatu",
+  "diagnostics_exportFailed": "Eksportēšana neizdevās. Mēģiniet vēlreiz no vietējā pārskata.",
+  "diagnostics_preferenceFailed": "Šo iestatījumu nevarēja saglabāt. Mēģiniet vēlreiz.",
+  "diagnostics_receipt": "Atsauce: {id}",
+  "@diagnostics_receipt": {
+    "placeholders": {
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
+  "diagnostics_received": "Saņemts {date}",
+  "@diagnostics_received": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "diagnostics_expires": "Glabājas līdz {date}",
+  "@diagnostics_expires": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "diagnostics_duplicate": "Šis pārskats jau bija saņemts.",
+  "diagnostics_preview": "Pārskata priekšskatījums",
+  "diagnostics_eventCount": "{count, plural, =0{Nav pievienotu tehnisku notikumu} other{Pievienotie tehniskie notikumi: {count}}}",
+  "@diagnostics_eventCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diagnostics_technical": "Tehniskā informācija",
+  "diagnostics_empty": "Diagnostikas pārskats vēl nav sagatavots.",
+  "diagnostics_checkName": "{id, select, tunnel_connection{Tuneļa stāvoklis} handshake{Savienojuma apstiprinājums} certificate{VPN sertifikāts} kill_switch{Android aizsardzība} connectivity{Pieejamais tīkls} api_reachability{Piekļuve pakalpojumam} secure_storage{Drošā krātuve} other{Vietējā pārbaude}}",
+  "@diagnostics_checkName": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "diagnostics_checkResult": "{result, select, passed{Pārbaudīts} failed{Nepieciešama uzmanība} skipped{Netestēts — nav aktīvas pārbaudes} unknown{Informācija nav pieejama} other{Informācija nav pieejama}}",
+  "@diagnostics_checkResult": {
+    "placeholders": {
+      "result": {
+        "type": "String"
+      }
+    }
+  },
+  "auth_welcome": "Laipni lūdzam lietotnē FuzeVPN",
+  "connection_changeLocation": "Mainīt atrašanās vietu",
+  "connection_details": "Savienojuma informācija",
+  "locations_searchLabel": "Meklēt pilsētu vai valsti",
+  "locations_clearSearch": "Notīrīt meklēšanu",
+  "locations_filterAll": "Visas",
+  "locations_filterFavorites": "Izlase",
+  "locations_filterP2p": "P2P",
+  "locations_p2pBadge": "P2P atļauts",
+  "locations_noP2p": "Vēl nav P2P atrašanās vietu",
+  "locations_noP2pHint": "Pašlaik P2P nav atļauts nevienā serverī.",
+  "locations_results": "{count, plural, zero{{count} atrašanās vietu} one{{count} atrašanās vieta} other{{count} atrašanās vietas}}",
+  "locations_noResults": "Atrašanās vietas nav atrastas",
+  "locations_noResultsHint": "Mēģiniet citu pilsētu vai valsti.",
+  "locations_noFavorites": "Jūsu izlase vienmēr pa rokai",
+  "locations_noFavoritesHint": "Pieskarieties zvaigznītei blakus atrašanās vietai, lai to saglabātu šeit.",
+  "locations_showAll": "Skatīt visas atrašanās vietas",
+  "locations_addFavorite": "Pievienot {name} izlasei",
+  "locations_removeFavorite": "Noņemt {name} no izlases",
+  "locations_favoriteSaveFailed": "Atrašanās vietu nevarēja saglabāt izlasē. Mēģiniet vēlreiz.",
+  "locations_emptyTitle": "Nav pieejamu atrašanās vietu",
+  "locations_emptyHint": "Lai mēģinātu vēlreiz, atsvaidziniet sarakstu.",
+  "devices_manage": "Pārvaldīt manas ierīces",
+  "settings_personalization": "Pielāgojiet pēc savas gaumes",
+  "settings_safety": "Aizsardzība",
+  "settings_help": "Nepieciešama palīdzība?",
+  "settings_about": "Par FuzeVPN",
+  "diagnostics_heading": "Izprotiet savienojuma problēmu",
+  "@locations_results": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@locations_addFavorite": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@locations_removeFavorite": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "devices_profileStatus": "{status, select, active{Pieejams} pending{Tiek sagatavots} revoked{Noņemts} expired{Beidzies termiņš} other{Statuss nav pieejams}}",
+  "@devices_profileStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "notice_preferenceSave_title": "Iestatījums nav saglabāts",
+  "notice_preferenceSave_message": "Jūsu izvēle pašlaik ir piemērota, taču to neizdevās saglabāt. Mēģiniet vēlreiz, lai tā saglabātos arī pēc lietotnes aizvēršanas.",
+  "connection_androidDisconnectHint": "Ja Android uztur VPN aktīvu, atvērtajos iestatījumos izslēdziet „Vienmēr ieslēgts VPN“.",
+  "protection_learnMore": "Uzziniet par Android aizsardzību",
+  "protection_guideWhy": "Šī aizsardzība neļauj lietotnēm izmantot internetu tieši, ja VPN savienojums tiek pārtraukts. To konfigurē Android iestatījumos.",
+  "protection_guideAlwaysOnTitle": "Vienmēr ieslēgts VPN",
+  "protection_guideAlwaysOn": "Android uztur VPN pakalpojumu darbībā un pēc tālruņa restartēšanas var to palaist atkārtoti.",
+  "protection_guideBlockTitle": "Bloķēt savienojumus bez VPN",
+  "protection_guideBlock": "Šis iestatījums neļauj datplūsmai apiet VPN, arī savienojuma pārtraukuma laikā.",
+  "protection_guideWarning": "Ja šis bloķējums ir ieslēgts, interneta piekļuve paliek izslēgta, kamēr VPN nav savienots.",
+  "protection_guideStepsTitle": "Ieslēdziet aizsardzību",
+  "protection_guideStep1": "Atveriet Android VPN iestatījumus, izmantojot tālāk redzamo pogu.",
+  "protection_guideStep2": "Atveriet opcijas, izmantojot zobrata ikonu blakus FuzeVPN.",
+  "protection_guideStep3": "Ja šīs opcijas ir pieejamas, ieslēdziet „Vienmēr ieslēgts VPN“, pēc tam „Bloķēt savienojumus bez VPN“.",
+  "protection_guideManufacturers": "Nosaukumi dažādos tālruņos atšķiras. Ja nepieciešams, iestatījumos meklējiet „VPN“, bieži sadaļā „Tīkls un internets“.",
+  "protection_guideDisableTitle": "Izslēdziet šo aizsardzību",
+  "protection_guideDisable": "Tajos pašos iestatījumos izslēdziet „Bloķēt savienojumus bez VPN“, lai atļautu piekļuvi internetam bez VPN. Ja vairs nevēlaties, lai Android to atkārtoti palaiž, izslēdziet arī „Vienmēr ieslēgts VPN“.",
+  "protection_guideManual": "Šos iestatījumus izvēlaties paši Android sistēmā. FuzeVPN tos nemaina jūsu vietā.",
+  "adBlocker_title": "Reklāmu bloķētājs",
+  "adBlocker_description": "Bloķē zināmas reklāmas un izsekotājus jūsu VPN savienojumos.",
+  "adBlocker_unavailable": "Īslaicīgi nav pieejams. Jūsu izvēle tiek saglabāta.",
+  "adBlocker_loadFailed": "Šo iestatījumu nevarēja ielādēt. Mēģiniet vēlreiz.",
+  "adBlocker_saveFailed": "Šo izvēli nevarēja saglabāt. Mēģiniet vēlreiz.",
+  "smartDns_title": "SmartDNS",
+  "smartDns_description": "Savā mājas tīklā skatieties straumēšanas pakalpojumus televizorā vai konsolē, kurā nevar izmantot VPN.",
+  "smartDns_authorized": "Autorizētā adrese",
+  "smartDns_noIp": "Vēl nav autorizēta neviena adrese.",
+  "smartDns_current": "Šī tīkla adrese",
+  "smartDns_matches": "Šis tīkls ir autorizēts.",
+  "smartDns_allow": "Autorizēt šo adresi",
+  "smartDns_replace": "Aizstāt ar šo adresi",
+  "smartDns_homeHint": "Dariet to savā mājas Wi-Fi tīklā. Izmantojot mobilos datus, adrese būtu jūsu operatora, nevis jūsu mājas adrese.",
+  "smartDns_removeConfirm": "Noņemt autorizēto adresi? SmartDNS vairs nedarbosies jūsu mājas ierīcēs.",
+  "smartDns_vpnOn": "Atvienojiet VPN, lai redzētu un autorizētu sava tīkla adresi.",
+  "smartDns_ipv4Required": "SmartDNS ir nepieciešama IPv4 adrese, bet šis tīkls to nenodrošina.",
+  "smartDns_notPublic": "Šim tīklam nav savas publiskās adreses, tāpēc to nevar autorizēt.",
+  "smartDns_taken": "Šo adresi jau ir autorizējis cits konts.",
+  "smartDns_changeLimited": "Adreses maiņu limits ir sasniegts. Mēģiniet vēlāk.",
+  "smartDns_setup": "Kad jūsu adrese ir autorizēta, ievadiet šīs DNS adreses sava televizora, konsoles vai maršrutētāja tīkla iestatījumos.",
+  "smartDns_fallback": "Izvēlētais serveris nav pieejams. Pagaidām atbild cits serveris.",
+  "smartDns_nodeUnavailable": "Šis serveris vairs nepiedāvā SmartDNS. Izvēlieties citu.",
+  "smartDns_services": "Atbalstītie pakalpojumi",
+  "locations_changeTitle": "Mainīt atrašanās vietu?",
+  "locations_changeActive": "VPN atvienosies un pēc tam mēģinās izveidot savienojumu ar {name}.",
+  "locations_changeIdle": "VPN mēģinās izveidot savienojumu ar {name}.",
+  "locations_confirmChange": "Mainīt un savienot",
+  "locations_changeBusy": "Notiek maiņa. Pagaidiet, pirms izvēlaties citu atrašanās vietu.",
+  "@locations_changeActive": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@locations_changeIdle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "locations_automaticSelection": "Automātiska izvēle",
+  "locations_cities": "Pilsētas",
+  "locations_servers": "Serveri",
+  "locations_viewCities": "Skatīt pilsētas valstī {name}",
+  "@locations_viewCities": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "locations_viewServers": "Skatīt serverus: {name}",
+  "@locations_viewServers": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "locations_countryCount": "{count, plural, zero{{count} valstu} one{{count} valsts} other{{count} valstis}}",
+  "@locations_countryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "locations_cityCount": "{count, plural, zero{{count} pilsētu} one{{count} pilsēta} other{{count} pilsētas}}",
+  "@locations_cityCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "locations_serverCount": "{count, plural, zero{{count} serveru} one{{count} serveris} other{{count} serveri}}",
+  "@locations_serverCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "locations_allCountries": "Visas valstis",
+  "locations_backToCountries": "Atpakaļ uz valstīm",
+  "locations_backToCities": "Atpakaļ uz pilsētām valstī {name}",
+  "@locations_backToCities": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "locations_chooseCountry": "Izvēlēties {name}",
+  "@locations_chooseCountry": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "locations_chooseCity": "Izvēlēties {name}",
+  "@locations_chooseCity": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "locations_noCompatibleServer": "Nav pieejams neviens saderīgs serveris.",
+  "externalLink_failed": "Nevar atvērt šo saiti. Varat to nokopēt un atvērt pārlūkprogrammā.",
+  "externalLink_elsewhere": "Atveriet šo saiti tālrunī vai datorā.",
+  "externalLink_copy": "Kopēt saiti",
+  "externalLink_copied": "Saite nokopēta",
+  "externalLink_copyFailed": "Nevar nokopēt saiti. Atlasiet tālāk esošo adresi.",
+  "externalLink_scan": "Vai noskenējiet šo kodu ar tālruni, lai atvērtu saiti.",
+  "settings_deleteAccount": "Dzēst manu kontu",
+  "settings_deleteAccountDetail": "Skatīt konta dzēšanas pieprasījuma kārtību",
+  "billing_title": "Fuze Premium",
+  "billing_subtitle": "Izvēlieties VPN abonementu.",
+  "billing_subscribe": "Abonēt",
+  "billing_choosePlan": "Lai turpinātu, izvēlieties plānu.",
+  "billing_monthly": "Ik mēnesi",
+  "billing_yearly": "Ik gadu",
+  "billing_continue": "Turpināt ar Google Play",
+  "billing_restore": "Atjaunot pirkumus",
+  "billing_manage": "Pārvaldīt abonementu",
+  "billing_deleteAccountWarning": "Ja jums ir Google Play abonements, FuzeVPN konta dzēšana neatceļ tā automātisko atjaunošanu. Pārvaldiet vai atceliet atjaunošanu atsevišķi Google Play.",
+  "billing_deleteAccountContinue": "Pāriet uz konta dzēšanas pieprasījumu",
+  "billing_refresh": "Atsvaidzināt piekļuvi",
+  "billing_loadingPlans": "Ielādē plānus…",
+  "billing_unavailable": "Pašlaik nav pieejams neviens plāns. Mēģiniet vēlāk.",
+  "billing_comingSoon": "Abonementi drīz būs pieejami.",
+  "billing_priceDisclosure": "Cenu nodrošina Google Play. Galīgā summa un piemērojamie nodokļi tiek apstiprināti pirms pirkuma apstiprināšanas.",
+  "billing_renewalMonthly": "Automātiski atjaunojas katru mēnesi, ja vien to neatceļat. Jebkurā laikā varat atcelt Google Play sadaļā Abonementi.",
+  "billing_renewalYearly": "Automātiski atjaunojas katru gadu, ja vien to neatceļat. Jebkurā laikā varat atcelt Google Play sadaļā Abonementi.",
+  "billing_active": "Jūsu Premium piekļuve ir aktīva",
+  "billing_accessUntil": "Piekļuve līdz {date}.",
+  "billing_webManaged": "Jūsu abonements tiek pārvaldīts FuzeVPN vietnē.",
+  "billing_playManaged": "Jūsu abonements tiek pārvaldīts Google Play.",
+  "billing_playOnHold": "Jūsu Google Play abonements ir apturēts vai gaida maksājumu. Lai to nokārtotu Google Play, atveriet „Pārvaldīt abonementu“.",
+  "billing_playReceiptUnlinked": "Šajā Google Play kontā jau ir Fuze Premium abonements, kas šajā FuzeVPN kontā nav aktīvs. Lai to pārskatītu Google Play, atveriet „Pārvaldīt abonementu“.",
+  "billing_inactive": "Nav aktīva abonementa.",
+  "billing_checkingAccess": "Notiek piekļuves pārbaude…",
+  "billing_restoring": "Notiek pirkumu atjaunošana…",
+  "billing_pending": "Maksājums vēl tiek apstrādāts. Jūsu piekļuve tiks aktivizēta pēc apstiprinājuma.",
+  "billing_cancelled": "Pirkums atcelts. Neviens jauns abonements netika aktivizēts.",
+  "billing_verifying": "Notiek pirkuma pārbaude…",
+  "billing_success": "Abonements ir aktivizēts. Jūsu Premium piekļuve ir gatava.",
+  "billing_restored": "Jūsu pirkumi ir atjaunoti.",
+  "billing_restoreEmpty": "Šim Google Play kontam nav pirkumu, ko atjaunot.",
+  "billing_catalogError": "Nevar ielādēt plānus. Mēģiniet vēlreiz.",
+  "billing_purchaseError": "Nevar sākt pirkumu. Mēģiniet vēlreiz.",
+  "billing_verificationError": "Pirkuma pārbaude īslaicīgi nav pieejama. Lai mēģinātu vēlreiz, atjaunojiet pirkumus.",
+  "billing_restoreError": "Nevar atjaunot pirkumus. Mēģiniet vēlreiz.",
+  "billing_managementError": "Nevar atvērt abonementa pārvaldību. Mēģiniet vēlreiz.",
+  "billing_storeUnavailable": "Google Play šajā ierīcē nav pieejams.",
+  "billing_otherStore": "Šajā ierīcē nevar iegādāties abonementu. Abonējiet lietotnē FuzeVPN Android tālrunī un pēc tam pierakstieties šeit ar to pašu kontu.",
+  "@billing_accessUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "welcome_title": "Jūsu VPN — vienkārši.",
+  "welcome_description": "Aizsargājiet savienojumu. Saglabājiet kontroli pār savu privātumu.",
+  "welcome_start": "Sākt",
+  "welcome_alreadyPurchased": "Jau iegādājāties?",
+  "welcome_noAccountRequired": "Lai sāktu, konts nav vajadzīgs.",
+  "guest_accountTitle": "Konts nav saistīts",
+  "guest_accountDescription": "Atjaunojiet pirkumus ar to pašu Google Play kontu, lai izmantotu abonementu citā ierīcē.",
+  "guest_existingSubscriberSignIn": "Jau ir abonements? Pierakstīties",
+  "guest_claimTitle": "Izmantojiet FuzeVPN visur",
+  "guest_claimDescription": "Izveidojiet kontu, lai piekļūtu savam abonementam citās ierīcēs. Šis solis ir neobligāts.",
+  "guest_skip": "Varbūt vēlāk",
+  "guest_activationTitle": "Fuze Premium ir aktivizēts",
+  "guest_activationDescription": "Jūsu abonements ir gatavs. Varat izmantot VPN un izveidot kontu, kad vien vēlaties.",
+  "guest_useVpn": "Izmantot manu VPN",
+  "guest_loginRequired": "Šis pirkums jau ir saistīts ar FuzeVPN kontu. Lai piekļūtu abonementam, pierakstieties šajā kontā.",
+  "guest_signOutWarning": "Abonementu varēsiet atgūt, atjaunojot pirkumus ar to pašu Google Play kontu.",
+  "guest_profileUnavailable": "Jūsu konts jau ir saistīts. Pierakstieties, lai skatītu un pārvaldītu savu informāciju.",
+  "billing_acceptance": "Turpinot, jūs piekrītat lietošanas noteikumiem un privātuma politikai.",
+  "guest_verifyEmailReminder": "Apstipriniet e-pasta adresi, lai nodrošinātu sava konta drošību. Varat turpināt izmantot VPN.",
+  "guest_serviceUnavailable": "Pakalpojums īslaicīgi nav pieejams. Mēģiniet vēlreiz pēc brīža.",
+  "guest_networkOffline": "Nav interneta savienojuma. Pārbaudiet Wi-Fi vai mobilos datus un mēģiniet vēlreiz.",
+  "guest_apiUnreachable": "FuzeVPN neatbild no šī tīkla. Mēģiniet vēlāk vai izmantojiet citu tīklu.",
+  "guest_restoreError": "Jūsu pirkumus neizdevās atjaunot. Mēģiniet vēlreiz ar to Google Play kontu, ar kuru veicāt pirkumu.",
+  "guest_claimSuccess": "Jūsu konts ir izveidots. Jūsu abonements un VPN piekļuve ir saglabāti.",
+  "guest_emailExists": "Šī e-pasta adrese jau tiek izmantota. Izvēlieties citu adresi vai pierakstieties esošajā kontā. Jūsu pirkums joprojām ir pieejams pakalpojumā Google Play.",
+  "guest_claimError": "Neizdevās izveidot kontu. Varat turpināt izmantot VPN un mēģināt vēlāk.",
+  "guest_secureStorageError": "Šajā ierīcē neizdevās nodrošināt jūsu sesijas drošību. Mēģiniet vēlreiz.",
+  "guest_premiumRequired": "Izvēlieties abonementu, lai aktivizētu VPN.",
+  "welcome_viewPlans": "Skatīt plānus",
+  "google_continue": "Turpināt ar Google",
+  "google_or": "vai",
+  "google_title": "Jūsu FuzeVPN konts",
+  "google_settingUp": "Pabeidziet konta izveidi",
+  "google_country": "Dzīvesvietas valsts",
+  "google_profileDescription": "Izvēlieties savu valsti un pārskatiet abus dokumentus, lai izveidotu FuzeVPN kontu.",
+  "google_claimDescription": "Saistiet savu viesa kontu ar Google. Jūsu abonements un ierīce paliek saistīti ar šo kontu.",
+  "google_linkTitle": "Saistīt Google ar FuzeVPN",
+  "google_linkDescription": "Apstipriniet piekļuvi savam esošajam FuzeVPN kontam. Šis solis neprasa jūsu Google paroli.",
+  "google_password": "FuzeVPN parole",
+  "google_linkAccount": "Apstiprināt saistīšanu",
+  "google_requestEmail": "Nosūtīt man apstiprinājuma e-pastu",
+  "google_emailInstructions": "Atveriet FuzeVPN e-pastu un ievadiet apstiprinājuma kodu.",
+  "google_emailCode": "E-pasta apstiprinājuma kods",
+  "google_confirmEmail": "Apstiprināt kodu",
+  "google_restart": "Izvēlēties citu Google kontu",
+  "google_resume": "Pārbaudīt šo mēģinājumu",
+  "google_unavailable": "Pierakstīšanās ar Google nav pieejama. Varat izmantot e-pastu un paroli.",
+  "google_expired": "Šī mēģinājuma derīguma termiņš ir beidzies. Atceliet to un sāciet vēlreiz.",
+  "google_conflict": "Šis Google konts jau ir saistīts citur. Jūsu pašreizējais konts un abonements tiek saglabāti.",
+  "google_error": "Pierakstīšanās ar Google neizdevās. Mēģiniet vēlreiz; jūsu pašreizējā piekļuve tiek saglabāta.",
+  "google_uncertain": "Rezultātu nevarēja apstiprināt. Pārbaudiet šo mēģinājumu vai atceliet to, pirms sākat vēlreiz.",
+  "google_cancelFailed": "Atcelšanu nevarēja apstiprināt. Mēģiniet atcelt vēlreiz, pirms pametat šo ekrānu.",
+  "google_cancelled": "Pierakstīšanās ar Google ir atcelta.",
+  "google_selecting": "Izvēlieties savu Google kontu…",
+  "google_verifying": "Notiek konta pārbaude…",
+  "google_emailUnavailable": "Apstiprinājuma e-pastu neizdevās nosūtīt. Mēģiniet vēlāk.",
+  "google_emailSent": "Apstiprinājuma e-pasts nosūtīts. Pārbaudiet savu iesūtni.",
+  "google_rateLimited": "Lūdzu, pagaidiet, pirms mēģināt vēlreiz.",
+  "google_busy": "Google nav pieejams, kamēr notiek cita darbība (VPN savienojums, konts vai viesa režīms). Mēģiniet vēlreiz, kad tā būs pabeigta; jūsu pašreizējā piekļuve tiek saglabāta.",
+  "google_invalidPassword": "FuzeVPN parole ir nepareiza. Jūsu pašreizējais konts tiek saglabāts.",
+  "google_invalidCode": "Apstiprinājuma kods nav derīgs vai tā derīguma termiņš ir beidzies.",
+  "google_accountChanged": "Jūsu sesija ir mainījusies. Pirms sākat vēlreiz, atceliet šo mēģinājumu.",
+  "google_invalidResponse": "Atbildi nevarēja pārbaudīt. Jūsu pašreizējā piekļuve tiek saglabāta.",
+  "google_invalidRegistration": "Pārbaudiet valsti un abas piekrišanas.",
+  "google_consentRequired": "Lai turpinātu, izvēlieties savu valsti un piekrītiet abiem dokumentiem.",
+  "google_challengeRequired": "Nepieciešama papildu drošības pārbaude. Jūsu pašreizējā piekļuve tiek saglabāta.",
+  "google_challengeUnavailable": "Drošības pārbaude nav pieejama. Mēģiniet vēlāk.",
+  "google_intentMismatch": "Iepriekšējais Google pierakstīšanās mēģinājums vēl nav pabeigts. Atceliet to, pirms sākat šo darbību.",
+  "google_challengeBlocked": "Šajā lietotnē nav pieejama nepieciešamā drošības pārbaude. Šo darbību pašlaik nevar pabeigt.",
+  "google_solveChallenge": "Veikt drošības pārbaudi",
+  "google_challengeTitle": "Drošības pārbaude",
+  "google_challengeReady": "Pārbaude ir pabeigta. Tagad varat apstiprināt sava konta izveidi.",
+  "google_challengeExpired": "Pārbaudes derīguma termiņš ir beidzies. Pirms apstiprināšanas veiciet to vēlreiz.",
+  "google_challengeCancelled": "Pārbaude ir atcelta. Varat to mēģināt vēlreiz.",
+  "google_challengeFailed": "Drošības pārbaude neizdevās. Mēģiniet vēlreiz.",
+  "billing_trialTitle": "Izmēģiniet Fuze Premium bez maksas",
+  "billing_trialSubtitle": "Aizsargājiet savienojumu jau šodien.",
+  "billing_trialWeeks": "2 nedēļu bezmaksas izmēģinājums",
+  "billing_trialDays": "{days} dienu bezmaksas izmēģinājums",
+  "@billing_trialDays": {
+    "description": "Free trial duration returned by Google Play, in days.",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "billing_trialStart": "Sākt bezmaksas izmēģinājumu",
+  "billing_trialFirstCharge": "Ja sāksiet šodien, pirmais maksājums paredzams {date}.",
+  "@billing_trialFirstCharge": {
+    "description": "Estimated first charge date when starting today; Google Play confirms before purchase.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "billing_trialTerms": "Automātiski atjaunojas par norādīto cenu. Lai izvairītos no maksas, atceliet to pakalpojumā Google Play, pirms beidzas izmēģinājums.",
+  "billing_trialThenMonthly": "Pēc tam {price} mēnesī",
+  "@billing_trialThenMonthly": {
+    "description": "Exact localized recurring monthly price returned by Google Play.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "billing_trialThenYearly": "Pēc tam {price} gadā",
+  "@billing_trialThenYearly": {
+    "description": "Exact localized recurring annual price returned by Google Play.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "billing_choosePeriod": "Izvēlieties plānu",
+  "billing_selectionHint": "Lai turpinātu, izvēlieties plānu.",
+  "billing_benefitConnection": "Šifrēts savienojums",
+  "billing_benefitPrivacy": "Privātums tiešsaistē",
+  "billing_benefitNoAccount": "Reģistrācija nav obligāta",
+  "billing_cancellation": "Atcelšana pakalpojumā Google Play",
+  "billing_premiumTitle": "Labāk aizsargāts savienojums.",
+  "billing_premiumSubtitle": "Aizsargājiet savienojumu savā tempā.",
+  "billing_priceMonthly": "mēnesī",
+  "billing_priceYearly": "gadā",
+  "billing_trialToday": "Šodien nav jāmaksā",
+  "billing_trialConfirmation": "Pirms pirkuma apstiprināšanas Google Play apstiprina datumus, galīgo summu un piemērojamos nodokļus.",
+  "billing_offerChanged": "Šī piedāvājuma nosacījumi ir mainījušies. Atsvaidziniet plānus un izvēlieties vēlreiz.",
+  "status_waitingNetwork": "Gaida tīklu",
+  "status_waitingNetworkDetail": "Tīkls nav pieejams. VPN pārbaudīs savienojumu, kad tīkls atgriezīsies.",
+  "locations_favoriteLoadFailed": "Nevar ielādēt izlasi. Mēģiniet vēlreiz.",
+  "locations_favoritesLoading": "Ielādē izlasi…"
+}

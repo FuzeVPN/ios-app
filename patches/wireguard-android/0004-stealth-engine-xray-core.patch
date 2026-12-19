@@ -1,0 +1,2616 @@
+# Reviewed FuzeVPN stealth engine: Xray-core v26.11.9 (676eaf6) in libwg-go, its JNI glue for
+# com.fuzevpn.android.stealth.XrayNative, and GoBackend.updatePeerEndpoint.
+--- a/tunnel/src/main/java/com/wireguard/android/backend/GoBackend.java
++++ b/tunnel/src/main/java/com/wireguard/android/backend/GoBackend.java
+@@ -22,6 +22,7 @@ import com.wireguard.android.backend.BackendException.Reason;
+ import com.wireguard.android.backend.Tunnel.State;
+ import com.wireguard.android.util.SharedLibraryLoader;
+ import com.wireguard.config.Config;
++import com.wireguard.config.InetAddresses;
+ import com.wireguard.config.InetEndpoint;
+ import com.wireguard.config.InetNetwork;
+ import com.wireguard.config.Peer;
+@@ -317,6 +318,59 @@ public final class GoBackend implements Backend {
+         }
+         return getState(tunnel);
+     }
++
++    /**
++     * Points the only peer of the running tunnel at another endpoint, through UAPI
++     * (update_only), without restarting the device: the TUN, its routes and the
++     * protected sockets stay. The endpoint is a numeric address, never resolved here.
++     *
++     * @param tunnel   The running tunnel.
++     * @param endpoint The new endpoint, e.g. {@code 127.0.0.1:51001}.
++     * @throws Exception If the tunnel is not the running one, has not exactly one
++     *                   peer, or wireguard-go refuses the change.
++     */
++    public synchronized void updatePeerEndpoint(final Tunnel tunnel, final String endpoint) throws Exception {
++        updateRunningPeer(tunnel, endpoint, null);
++    }
++
++    /**
++     * Same as {@link #updatePeerEndpoint(Tunnel, String)}, and sets the persistent
++     * keepalive interval of that peer in the same UAPI operation (update_only):
++     * neither the private key nor the listen port is sent, so the protected sockets
++     * stay bound. The configuration object of the running tunnel is not changed.
++     *
++     * @param tunnel              The running tunnel.
++     * @param endpoint            The new endpoint, e.g. {@code 127.0.0.1:51001}.
++     * @param persistentKeepalive The interval in seconds, 0 to disable it (0 to 65535).
++     * @throws IllegalArgumentException If the interval is outside 0 to 65535.
++     * @throws Exception                If the tunnel is not the running one, has not
++     *                                  exactly one peer, or wireguard-go refuses the change.
++     */
++    public synchronized void updatePeerEndpoint(final Tunnel tunnel, final String endpoint,
++                                                final int persistentKeepalive) throws Exception {
++        if (persistentKeepalive < 0 || persistentKeepalive > 65535)
++            throw new IllegalArgumentException("Persistent keepalive out of range: " + persistentKeepalive);
++        updateRunningPeer(tunnel, endpoint, persistentKeepalive);
++    }
++
++    private void updateRunningPeer(final Tunnel tunnel, final String endpoint,
++                                   @Nullable final Integer persistentKeepalive) throws Exception {
++        final Config config = currentConfig;
++        if (tunnel != currentTunnel || currentTunnelHandle == -1 || config == null)
++            throw new IllegalStateException("Tunnel " + tunnel.getName() + " is not running");
++        if (config.getPeers().size() != 1)
++            throw new IllegalStateException("Updating an endpoint requires exactly one peer");
++        final InetEndpoint parsed = InetEndpoint.parse(endpoint);
++        InetAddresses.parse(parsed.getHost());
++        String settings = "public_key=" + config.getPeers().get(0).getPublicKey().toHex() + '\n' +
++                "update_only=true\n" +
++                "endpoint=" + parsed + '\n';
++        if (persistentKeepalive != null)
++            settings += "persistent_keepalive_interval=" + persistentKeepalive + '\n';
++        final int ret = wgSetConfig(currentTunnelHandle, settings);
++        if (ret < 0)
++            throw new BackendException(Reason.GO_ACTIVATION_ERROR_CODE, ret);
++    }
+ 
+     private void setStateInternal(final Tunnel tunnel, @Nullable final Config config, final State state)
+             throws Exception {
+--- a/tunnel/tools/libwg-go/Makefile
++++ b/tunnel/tools/libwg-go/Makefile
+@@ -45,8 +45,14 @@ $(BUILDDIR)/go-$(GO_VERSION)/.prepared: $(GRADLE_USER_HOME)/caches/golang/$(GO_T
+ 	patch -p1 -f -N -r- -d "$(dir $@)" < goruntime-go1.27.4-boottime.diff && \
+ 	touch "$@"'
+ 
+-$(DESTDIR)/libwg-go.so: export PATH := $(BUILDDIR)/go-$(GO_VERSION)/bin/:$(PATH)
+-$(DESTDIR)/libwg-go.so: $(BUILDDIR)/go-$(GO_VERSION)/.prepared go.mod
+-	go build -tags linux -ldflags="-X golang.zx2c4.com/wireguard/ipc.socketDirectory=/data/data/$(ANDROID_PACKAGE_NAME)/cache/wireguard -buildid=" -v -trimpath -buildvcs=false -o "$@" -buildmode c-shared
++# FuzeVPN: libwg-go.so links Xray-core with xray-udp-queue.patch, which
++# tools/build_wireguard_native.ps1 of the FuzeVPN repository applies to the
++# vendored module (go mod vendor, go build -mod=vendor -overlay). A plain
++# module build here would link the unpatched Xray-core: this target refuses,
++# before any Go download, instead of producing another library.
++$(DESTDIR)/libwg-go.so:
++	@echo 'libwg-go.so: this Makefile does not apply xray-udp-queue.patch to Xray-core.' >&2
++	@echo 'Build libwg-go.so with tools/build_wireguard_native.ps1 (FuzeVPN repository).' >&2
++	@exit 1
+ 
+ .DELETE_ON_ERROR:
+--- a/tunnel/tools/libwg-go/go.mod
++++ b/tunnel/tools/libwg-go/go.mod
+@@ -1,14 +1,37 @@
+ module golang.zx2c4.com/wireguard/android
+ 
+-go 1.23.1
++go 1.27
+ 
+ require (
+-	golang.org/x/sys v0.33.0
++	github.com/xtls/xray-core v1.260327.1-0.20261109052709-676eaf66f8f0
++	golang.org/x/sys v0.49.0
+ 	golang.zx2c4.com/wireguard v0.0.0-20261024220952-b3bc704ef0ee
+ )
+ 
+ require (
+-	golang.org/x/crypto v0.38.0 // indirect
+-	golang.org/x/net v0.40.0 // indirect
++	github.com/apernet/quic-go v0.61.1-0.20260806010916-184d081eef3e // indirect
++	github.com/google/uuid v1.6.0 // indirect
++	github.com/gorilla/websocket v1.5.3 // indirect
++	github.com/juju/ratelimit v1.0.2 // indirect
++	github.com/klauspost/compress v1.20.1 // indirect
++	github.com/klauspost/cpuid/v2 v2.4.2 // indirect
++	github.com/miekg/dns v1.1.73 // indirect
++	github.com/molecule-man/go-brrr v1.2.0 // indirect
++	github.com/pires/go-proxyproto v0.16.0 // indirect
++	github.com/quic-go/qpack v0.6.0 // indirect
++	github.com/refraction-networking/utls v1.8.3-0.20261108164504-a13c59ffe98b // indirect
++	github.com/xtls/reality v0.0.0-20261108101329-4bb46b2afd8b // indirect
++	github.com/yuin/gopher-lua v1.1.2 // indirect
++	go4.org/netipx v0.0.0-20231129151722-fdeea329fbba // indirect
++	golang.org/x/crypto v0.58.0 // indirect
++	golang.org/x/crypto/x509roots/fallback v0.0.0-20261020153306-9f2b28d4331a // indirect
++	golang.org/x/exp v0.0.0-20240506185415-9bf2ced13842 // indirect
++	golang.org/x/net v0.62.0 // indirect
++	golang.org/x/sync v0.24.0 // indirect
++	golang.org/x/text v0.43.0 // indirect
+ 	golang.zx2c4.com/wintun v0.0.0-20230126152724-0fa3db229ce2 // indirect
++	google.golang.org/grpc v1.85.0 // indirect
++	google.golang.org/protobuf v1.36.12 // indirect
++	layeh.com/gopher-luar v1.0.11 // indirect
++	lukechampine.com/blake3 v1.4.1 // indirect
+ )
+--- a/tunnel/tools/libwg-go/go.sum
++++ b/tunnel/tools/libwg-go/go.sum
+@@ -1,16 +1,61 @@
+-github.com/google/btree v1.1.2 h1:xf4v41cLI2Z6FxbKm+8Bu+m8ifhj15JuZ9sa0jZCMUU=
+-github.com/google/btree v1.1.2/go.mod h1:qOPhT0dTNdNzV6Z/lhRX0YXUafgPLFUh+gZMl761Gm4=
+-golang.org/x/crypto v0.38.0 h1:jt+WWG8IZlBnVbomuhg2Mdq0+BBQaHbtqHEFEigjUV8=
+-golang.org/x/crypto v0.38.0/go.mod h1:MvrbAqul58NNYPKnOra203SB9vpuZW0e+RRZV+Ggqjw=
+-golang.org/x/net v0.40.0 h1:79Xs7wF06Gbdcg4kdCCIQArK11Z1hr5POQ6+fIYHNuY=
+-golang.org/x/net v0.40.0/go.mod h1:y0hY0exeL2Pku80/zKK7tpntoX23cqL3Oa6njdgRtds=
+-golang.org/x/sys v0.33.0 h1:q3i8TbbEz+JRD9ywIRlyRAQbM0qF7hu24q3teo2hbuw=
+-golang.org/x/sys v0.33.0/go.mod h1:BJP2sWEmIv4KK5OTEluFJCKSidICx8ciO85XgH3Ak8k=
+-golang.org/x/time v0.7.0 h1:ntUhktv3OPE6TgYxXWv9vKvUSJyIFJlyohwbkEwPrKQ=
+-golang.org/x/time v0.7.0/go.mod h1:3BpzKBy/shNhVucY/MWOyx10tF3SFh9QdLuxbVysPQM=
++github.com/apernet/quic-go v0.61.1-0.20260806010916-184d081eef3e h1:5mgtR5gwIgBKMiGI1QdXldZZ+SNor06Nbu1wCBulQBg=
++github.com/apernet/quic-go v0.61.1-0.20260806010916-184d081eef3e/go.mod h1:x7qxEvX6MCVtDuBKHj3E+88+BtrbEMuAL5qGUKItjW8=
++github.com/chzyer/logex v1.1.10/go.mod h1:+Ywpsq7O8HXn0nuIou7OrIPyXbp3wmkHB+jjWRnGsAI=
++github.com/chzyer/readline v0.0.0-20180603132655-2972be24d48e/go.mod h1:nSuG5e5PlCu98SY8svDHJxuZscDgtXS6KTTbou5AhLI=
++github.com/chzyer/test v0.0.0-20180213035817-a1ea475d72b1/go.mod h1:Q3SI9o4m/ZMnBNeIyt5eFwwo7qiLfzFZmjNmxjkiQlU=
++github.com/google/uuid v1.6.0 h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=
++github.com/google/uuid v1.6.0/go.mod h1:TIyPZe4MgqvfeYDBFedMoGGpEw/LqOeaOT+nhxU+yHo=
++github.com/gorilla/websocket v1.5.3 h1:saDtZ6Pbx/0u+bgYQ3q96pZgCzfhKXGPqt7kZ72aNNg=
++github.com/gorilla/websocket v1.5.3/go.mod h1:YR8l580nyteQvAITg2hZ9XVh4b55+EU/adAjf1fMHhE=
++github.com/juju/ratelimit v1.0.2 h1:sRxmtRiajbvrcLQT7S+JbqU0ntsb9W2yhSdNN8tWfaI=
++github.com/juju/ratelimit v1.0.2/go.mod h1:qapgC/Gy+xNh9UxzV13HGGl/6UXNN+ct+vwSgWNm/qk=
++github.com/klauspost/compress v1.20.1 h1:T7kKElXUMXrUJ2E9QhQhxFtcK5rPyLdsGZvdbLMPdiQ=
++github.com/klauspost/compress v1.20.1/go.mod h1:LUdAzn7YLVvxLpc7y3V1m40wESHTgc1422pwwBSKYuI=
++github.com/klauspost/cpuid/v2 v2.4.2 h1:xRw7IZEsAgVCp6trS/DgWbTAqpixhmywgVgBjYGg1bQ=
++github.com/klauspost/cpuid/v2 v2.4.2/go.mod h1:19jmZ9mjzoF//ddRSUsv0zfBTJWh3QJh9FNxZTMrGxU=
++github.com/miekg/dns v1.1.73 h1:uhT8nJxmTrPJYClxVxTCX+CVn6qnzSiybRk72Z6DgrE=
++github.com/miekg/dns v1.1.73/go.mod h1:RW2Obtfd5NZHvOFe3zYG0W8koWOQtAzyHaLo8vASBuQ=
++github.com/molecule-man/go-brrr v1.2.0 h1:dOJU45BC3Gc2WXoxAW0rgCAgVuu2gruAOGncfieA0Jw=
++github.com/molecule-man/go-brrr v1.2.0/go.mod h1:7ybW6/7gA3oKY45jOfVNjSJDtrr6ea4tzbsTkjmQDC4=
++github.com/pires/go-proxyproto v0.16.0 h1:9KYT/fM3wpjT8bdMEj/7FBcoiUG1KyzEjRYnPu+vz7A=
++github.com/pires/go-proxyproto v0.16.0/go.mod h1:n7yhg8yIfNl3KgYDCwBzmeUHNpKTVnUhcWpc7rV4RW4=
++github.com/quic-go/qpack v0.6.0 h1:g7W+BMYynC1LbYLSqRt8PBg5Tgwxn214ZZR34VIOjz8=
++github.com/quic-go/qpack v0.6.0/go.mod h1:lUpLKChi8njB4ty2bFLX2x4gzDqXwUpaO1DP9qMDZII=
++github.com/refraction-networking/utls v1.8.3-0.20261108164504-a13c59ffe98b h1:Mi/DuaTxHeNIQ9g1ylZicAqa6Cb9wkHRiNtQH9uZ7Ts=
++github.com/refraction-networking/utls v1.8.3-0.20261108164504-a13c59ffe98b/go.mod h1:rc/ctWeKlh9LSk5k90KlSPcwF7P6D31mn/9GI2NAfBI=
++github.com/xtls/reality v0.0.0-20261108101329-4bb46b2afd8b h1:fAn11r21QiUY2oAGwENWb5ummjhWwMcs2WzkbjDMh+k=
++github.com/xtls/reality v0.0.0-20261108101329-4bb46b2afd8b/go.mod h1:ptlSkJ8k/7IDauNH0SA96JPOo+nYGLTv2Y3UMpwvAsY=
++github.com/xtls/xray-core v1.260327.1-0.20261109052709-676eaf66f8f0 h1:p2uoadP+ulClbJ9dn+QioF2SfBqRly6VoKJosHqwcRo=
++github.com/xtls/xray-core v1.260327.1-0.20261109052709-676eaf66f8f0/go.mod h1:qOpfp0I7DlfhmEHyiv0OV+6jbalzb41EFGegv0UfzBE=
++github.com/yuin/gopher-lua v0.0.0-20190206043414-8bfc7677f583/go.mod h1:gqRgreBUhTSL0GeU64rtZ3Uq3wtjOa/TB2YfrtkCbVQ=
++github.com/yuin/gopher-lua v1.1.2 h1:yF/FjE3hD65tBbt0VXLE13HWS9h34fdzJmrWRXwobGA=
++github.com/yuin/gopher-lua v1.1.2/go.mod h1:7aRmXIWl37SqRf0koeyylBEzJ+aPt8A+mmkQ4f1ntR8=
++go4.org/netipx v0.0.0-20231129151722-fdeea329fbba h1:0b9z3AuHCjxk0x/opv64kcgZLBseWJUpBw5I82+2U4M=
++go4.org/netipx v0.0.0-20231129151722-fdeea329fbba/go.mod h1:PLyyIXexvUFg3Owu6p/WfdlivPbZJsZdgWZlrGope/Y=
++golang.org/x/crypto v0.58.0 h1:COkYLr4k7nDI4r6QtMML2AfzeIswWHAJthLS6K/M/54=
++golang.org/x/crypto v0.58.0/go.mod h1:Xh+kl5A+M0gMiWDytH2Hhr5Z7WbNCpv/eB/EFgfSk+w=
++golang.org/x/crypto/x509roots/fallback v0.0.0-20261020153306-9f2b28d4331a h1:V5oicZXS0oqZx30gY/apgSVD7YvNBfrIOdcMnlelJY4=
++golang.org/x/crypto/x509roots/fallback v0.0.0-20261020153306-9f2b28d4331a/go.mod h1:HPze8vhfG6fO06AM+VSvxRm4E3+5Yk375mgrJ5M2z1E=
++golang.org/x/exp v0.0.0-20240506185415-9bf2ced13842 h1:vr/HnozRka3pE4EsMEg1lgkXJkTFJCVUX+S/ZT6wYzM=
++golang.org/x/exp v0.0.0-20240506185415-9bf2ced13842/go.mod h1:XtvwrStGgqGPLc4cjQfWqZHG1YFdYs6swckp8vpsjnc=
++golang.org/x/net v0.62.0 h1:18ELalfM5+XNRwzM2nYqXsZQ9ByS1uhj2O/U7+5jqRY=
++golang.org/x/net v0.62.0/go.mod h1:WgDCOTH8iwtB66T4/GfI94AHo/hhdb7Hah9NDseQfiI=
++golang.org/x/sync v0.24.0 h1:iqiDrGoDgyuvAKrhLQthUEzU/R378N78gXbBjxed7oA=
++golang.org/x/sync v0.24.0/go.mod h1:sUUOizhqBxiL6pEWpqNLUiaJn1ShEbZ6BBqskPbjZm0=
++golang.org/x/sys v0.0.0-20190204203706-41f3e6584952/go.mod h1:STP8DvDyc/dI5b8T5hshtkjS+E42TnysNCUPdjciGhY=
++golang.org/x/sys v0.49.0 h1:XbzkgYJHdqh/8m2Uu0W/dQv8nktxx4BFHp1M0gROTXA=
++golang.org/x/sys v0.49.0/go.mod h1:hNLxWAXmnKAxqDtdwIYC4bM9oQPEecfsnNMuSxOs3og=
++golang.org/x/text v0.43.0 h1:1QivrlhwAsnMOcqgOdl9my7s9OyZl8O5/UGUTJVXoWc=
++golang.org/x/text v0.43.0/go.mod h1:hbSIYA/amXcRXTFSZqh8tWHEoqRvvbKPJ2uz/KU+a+s=
+ golang.zx2c4.com/wintun v0.0.0-20230126152724-0fa3db229ce2 h1:B82qJJgjvYKsXS9jeunTOisW56dUokqW/FOteYJJ/yg=
+ golang.zx2c4.com/wintun v0.0.0-20230126152724-0fa3db229ce2/go.mod h1:deeaetjYA+DHMHg+sMSMI58GrEteJUUzzw7en6TJQcI=
+ golang.zx2c4.com/wireguard v0.0.0-20261024220952-b3bc704ef0ee h1:hByBPN/P/BVzJ591rJfvNhdoL94vmBtRbnVw77QJL20=
+ golang.zx2c4.com/wireguard v0.0.0-20261024220952-b3bc704ef0ee/go.mod h1:rpwXGsirqLqN2L0JDJQlwOboGHmptD5ZD6T2VmcqhTw=
+-gvisor.dev/gvisor v0.0.0-20250503011706-39ed1f5ac29c h1:m/r7OM+Y2Ty1sgBQ7Qb27VgIMBW8ZZhT4gLnUyDIhzI=
+-gvisor.dev/gvisor v0.0.0-20250503011706-39ed1f5ac29c/go.mod h1:3r5CMtNQMKIvBlrmM9xWUNamjKBYPOWyXOjmg5Kts3g=
++google.golang.org/grpc v1.85.0 h1:BPBCfuVRQ1qvBhKDOq9uvQllMvO59rKsYhXpp7Dd8vw=
++google.golang.org/grpc v1.85.0/go.mod h1:0rQrOD58yjal/0EaVbGBANindixsCZNQPDV3VKtaKuQ=
++google.golang.org/protobuf v1.36.12 h1:pJOKDDOyeXErUroCihFAd5LQuwXBSpVnKGrj5o/fwxc=
++google.golang.org/protobuf v1.36.12/go.mod h1:HTf+CrKn2C3g5S8VImy6tdcUvCska2kB7j23XfzDpco=
++layeh.com/gopher-luar v1.0.11 h1:8zJudpKI6HWkoh9eyyNFaTM79PY6CAPcIr6X/KTiliw=
++layeh.com/gopher-luar v1.0.11/go.mod h1:TPnIVCZ2RJBndm7ohXyaqfhzjlZ+OA2SZR/YwL8tECk=
++lukechampine.com/blake3 v1.4.1 h1:I3Smz7gso8w4/TunLKec6K2fn+kyKtDxr/xcQEN84Wg=
++lukechampine.com/blake3 v1.4.1/go.mod h1:QFosUxmjB8mnrWFSNwKmvxHpfY72bmD2tQ0kBMM3kwo=
+--- a/tunnel/tools/libwg-go/jni.c
++++ b/tunnel/tools/libwg-go/jni.c
+@@ -4,6 +4,7 @@
+  */
+ 
+ #include <jni.h>
++#include <pthread.h>
+ #include <stdlib.h>
+ #include <string.h>
+ 
+@@ -15,6 +16,13 @@ extern int wgGetSocketV4(int handle);
+ extern int wgGetSocketV6(int handle);
+ extern char *wgGetConfig(int handle);
+ extern char *wgVersion();
++extern char *xrayVersion();
++extern int xrayStart(struct go_string config);
++extern int xrayLocalPort(int handle);
++extern long long xrayDownlinkPackets(int handle);
++extern int xraySwitch(int handle, struct go_string server);
++extern void xrayStop(int handle);
++extern void xrayStopAll();
+ 
+ JNIEXPORT jint JNICALL Java_com_wireguard_android_backend_GoBackend_wgTurnOn(JNIEnv *env, jclass c, jstring ifname, jint tun_fd, jstring settings)
+ {
+@@ -82,3 +90,156 @@ JNIEXPORT jstring JNICALL Java_com_wireguard_android_backend_GoBackend_wgVersion
+ 	free(version);
+ 	return ret;
+ }
++
++/* Stealth engine: com.fuzevpn.android.stealth.XrayNative (static natives). Go
++ * calls fuzevpnXrayProtect for each socket Xray opens, on threads of its own. */
++static pthread_mutex_t xray_lock = PTHREAD_MUTEX_INITIALIZER;
++static JavaVM *xray_vm;
++static jclass xray_class;
++static jmethodID xray_protect_socket;
++
++/* Remembers, before the engine opens any socket, how to call
++ * XrayNative.protectSocket(int): the VM, the class received and the method. */
++static int xray_bind_protect(JNIEnv *env, jclass c)
++{
++	int ready;
++
++	pthread_mutex_lock(&xray_lock);
++	if (!xray_class) {
++		JavaVM *vm = NULL;
++		jmethodID method = NULL;
++		jclass global = NULL;
++
++		if ((*env)->GetJavaVM(env, &vm) == JNI_OK && vm)
++			method = (*env)->GetStaticMethodID(env, c, "protectSocket", "(I)Z");
++		if ((*env)->ExceptionCheck(env)) {
++			(*env)->ExceptionClear(env);
++			method = NULL;
++		}
++		if (method)
++			global = (*env)->NewGlobalRef(env, c);
++		if (global) {
++			xray_vm = vm;
++			xray_protect_socket = method;
++			xray_class = global;
++		}
++	}
++	ready = xray_class != NULL;
++	pthread_mutex_unlock(&xray_lock);
++	return ready;
++}
++
++/* VpnService.protect through XrayNative.protectSocket: 1 once protected, 0
++ * otherwise, including when Java throws. Attaches only an unattached thread,
++ * and detaches only the threads it attached. */
++int fuzevpnXrayProtect(int fd)
++{
++	JavaVM *vm;
++	jclass c;
++	jmethodID method;
++	JNIEnv *env = NULL;
++	jboolean protected;
++	int attached = 0;
++	jint status;
++
++	if (fd < 0)
++		return 0;
++	pthread_mutex_lock(&xray_lock);
++	vm = xray_vm;
++	c = xray_class;
++	method = xray_protect_socket;
++	pthread_mutex_unlock(&xray_lock);
++	if (!vm || !c || !method)
++		return 0;
++	status = (*vm)->GetEnv(vm, (void **)&env, JNI_VERSION_1_6);
++	if (status == JNI_EDETACHED) {
++		if ((*vm)->AttachCurrentThread(vm, &env, NULL) != JNI_OK || !env)
++			return 0;
++		attached = 1;
++	} else if (status != JNI_OK || !env) {
++		return 0;
++	}
++	protected = (*env)->CallStaticBooleanMethod(env, c, method, (jint)fd);
++	if ((*env)->ExceptionCheck(env)) {
++		(*env)->ExceptionClear(env);
++		protected = JNI_FALSE;
++	}
++	if (attached)
++		(*vm)->DetachCurrentThread(vm);
++	return protected == JNI_TRUE;
++}
++
++JNIEXPORT jstring JNICALL Java_com_fuzevpn_android_stealth_XrayNative_xrayVersion(JNIEnv *env, jclass c)
++{
++	jstring ret;
++	char *version = xrayVersion();
++	if (!version)
++		return NULL;
++	ret = (*env)->NewStringUTF(env, version);
++	free(version);
++	return ret;
++}
++
++JNIEXPORT jint JNICALL Java_com_fuzevpn_android_stealth_XrayNative_xrayStart(JNIEnv *env, jclass c, jstring config)
++{
++	const char *config_str;
++	size_t config_len;
++	int ret;
++
++	if (!xray_bind_protect(env, c))
++		return -4;
++	if (!config)
++		return -1;
++	config_str = (*env)->GetStringUTFChars(env, config, 0);
++	if (!config_str)
++		return -1;
++	config_len = (*env)->GetStringUTFLength(env, config);
++	ret = xrayStart((struct go_string){
++		.str = config_str,
++		.n = config_len
++	});
++	(*env)->ReleaseStringUTFChars(env, config, config_str);
++	return ret;
++}
++
++JNIEXPORT jint JNICALL Java_com_fuzevpn_android_stealth_XrayNative_xrayLocalPort(JNIEnv *env, jclass c, jint handle)
++{
++	return xrayLocalPort(handle);
++}
++
++/* Datagrams handed to WireGuard since xrayStart or the last xraySwitch; -6
++ * for an unknown handle. */
++JNIEXPORT jlong JNICALL Java_com_fuzevpn_android_stealth_XrayNative_xrayDownlinkPackets(JNIEnv *env, jclass c, jint handle)
++{
++	return xrayDownlinkPackets(handle);
++}
++
++JNIEXPORT jint JNICALL Java_com_fuzevpn_android_stealth_XrayNative_xraySwitch(JNIEnv *env, jclass c, jint handle, jstring server)
++{
++	const char *server_str;
++	size_t server_len;
++	int ret;
++
++	if (!server)
++		return -1;
++	server_str = (*env)->GetStringUTFChars(env, server, 0);
++	if (!server_str)
++		return -1;
++	server_len = (*env)->GetStringUTFLength(env, server);
++	ret = xraySwitch(handle, (struct go_string){
++		.str = server_str,
++		.n = server_len
++	});
++	(*env)->ReleaseStringUTFChars(env, server, server_str);
++	return ret;
++}
++
++JNIEXPORT void JNICALL Java_com_fuzevpn_android_stealth_XrayNative_xrayStop(JNIEnv *env, jclass c, jint handle)
++{
++	xrayStop(handle);
++}
++
++JNIEXPORT void JNICALL Java_com_fuzevpn_android_stealth_XrayNative_xrayStopAll(JNIEnv *env, jclass c)
++{
++	xrayStopAll();
++}
+--- /dev/null
++++ b/tunnel/tools/libwg-go/stealth/config.go
+@@ -0,0 +1,357 @@
++/* SPDX-License-Identifier: Apache-2.0
++ *
++ * Configuration of the FuzeVPN stealth envelope: Xray-core carries the
++ * datagrams of the local WireGuard device to the node's WireGuard endpoint,
++ * through a VLESS + REALITY entry. Only the endpoint passed to wireguard-go
++ * changes (127.0.0.1:<local port>); the WireGuard configuration does not.
++ */
++
++package stealth
++
++import (
++	"encoding/base64"
++	"encoding/hex"
++	"encoding/json/v2"
++	"errors"
++	"net/netip"
++	"strings"
++
++	"github.com/xtls/xray-core/app/dispatcher"
++	"github.com/xtls/xray-core/app/proxyman"
++	xnet "github.com/xtls/xray-core/common/net"
++	"github.com/xtls/xray-core/common/protocol"
++	"github.com/xtls/xray-core/common/serial"
++	"github.com/xtls/xray-core/common/uuid"
++	"github.com/xtls/xray-core/core"
++	"github.com/xtls/xray-core/proxy/dokodemo"
++	"github.com/xtls/xray-core/proxy/vless"
++	vlessoutbound "github.com/xtls/xray-core/proxy/vless/outbound"
++	"github.com/xtls/xray-core/transport/internet"
++	"github.com/xtls/xray-core/transport/internet/reality"
++	"github.com/xtls/xray-core/transport/internet/splithttp"
++)
++
++const (
++	TransportRaw   = "vless-reality-raw"
++	TransportXHTTP = "vless-reality-xhttp"
++
++	// Tags of the only inbound and of the outbound that a switch replaces.
++	inboundTag  = "wireguard-local"
++	outboundTag = "entry"
++)
++
++var errInvalid = errors.New("invalid stealth configuration")
++
++// defaultMaxConnections is both the XMUX default of infra/conf and the largest
++// max_parallel_connections that the API may hand out.
++const defaultMaxConnections = 3
++
++// Server is one candidate: an entry and one of its transports.
++type Server struct {
++	Address    netip.Addr
++	Port       uint16
++	Transport  string
++	UUID       string
++	ServerName string
++	PublicKey  []byte
++	ShortID    string
++	Path       string
++	// MaxConnections caps the XMUX connections of an XHTTP transport (1 to 3).
++	MaxConnections int32
++}
++
++// AddrPort is the only address the dialer controller lets Xray reach for this candidate.
++func (s *Server) AddrPort() netip.AddrPort {
++	return netip.AddrPortFrom(s.Address, s.Port)
++}
++
++// StartConfig is the argument of xrayStart.
++type StartConfig struct {
++	WireGuardPort uint16
++	Destination   netip.AddrPort
++	Server        *Server
++}
++
++type serverJSON struct {
++	Address     string  `json:"address"`
++	Port        int     `json:"port"`
++	Transport   string  `json:"transport"`
++	UUID        string  `json:"uuid"`
++	ServerName  string  `json:"server_name"`
++	PublicKey   string  `json:"public_key"`
++	ShortID     *string `json:"short_id"`
++	Fingerprint string  `json:"fingerprint"`
++	Path        *string `json:"path"`
++	Mode        *string `json:"mode"`
++	// Optional policy of the entry (1 to 3, 3 when absent); XHTTP only uses it.
++	MaxParallelConnections *int `json:"max_parallel_connections"`
++}
++
++type startJSON struct {
++	WireGuardPort int         `json:"wireguard_port"`
++	Destination   string      `json:"destination"`
++	Server        *serverJSON `json:"server"`
++}
++
++// strictly decodes one JSON object: unknown, duplicate or differently cased
++// members, invalid UTF-8 and trailing data are refused.
++func decodeStrict(data []byte, value any) error {
++	return json.Unmarshal(data, value, json.RejectUnknownMembers(true))
++}
++
++// DecodeStart decodes and validates the argument of xrayStart.
++func DecodeStart(data []byte) (*StartConfig, error) {
++	var raw startJSON
++	if err := decodeStrict(data, &raw); err != nil || raw.Server == nil {
++		return nil, errInvalid
++	}
++	if raw.WireGuardPort < 1 || raw.WireGuardPort > 65535 {
++		return nil, errInvalid
++	}
++	destination, err := netip.ParseAddrPort(raw.Destination)
++	if err != nil || !destination.Addr().Is4() || destination.Port() == 0 || destination.String() != raw.Destination {
++		return nil, errInvalid
++	}
++	server, err := validateServer(raw.Server)
++	if err != nil {
++		return nil, err
++	}
++	return &StartConfig{WireGuardPort: uint16(raw.WireGuardPort), Destination: destination, Server: server}, nil
++}
++
++// DecodeServer decodes and validates the argument of xraySwitch.
++func DecodeServer(data []byte) (*Server, error) {
++	var raw serverJSON
++	if err := decodeStrict(data, &raw); err != nil {
++		return nil, errInvalid
++	}
++	return validateServer(&raw)
++}
++
++func validateServer(raw *serverJSON) (*Server, error) {
++	// A literal address only: Xray must never resolve a name outside the tunnel.
++	address, err := netip.ParseAddr(raw.Address)
++	if err != nil || address.Zone() != "" || address.Is4In6() || address.String() != raw.Address ||
++		address.IsUnspecified() || address.IsMulticast() || address.IsLinkLocalUnicast() {
++		return nil, errInvalid
++	}
++	if raw.Port < 1 || raw.Port > 65535 {
++		return nil, errInvalid
++	}
++	if raw.Fingerprint != "chrome" || !isHostName(raw.ServerName) || !isCanonicalUUID(raw.UUID) {
++		return nil, errInvalid
++	}
++	publicKey, err := base64.RawURLEncoding.Strict().DecodeString(raw.PublicKey)
++	if err != nil || len(raw.PublicKey) != 43 || len(publicKey) != 32 {
++		return nil, errInvalid
++	}
++	shortID := ""
++	if raw.ShortID != nil {
++		shortID = *raw.ShortID
++	}
++	if len(shortID) > 16 || len(shortID)%2 != 0 || !isHex(shortID) {
++		return nil, errInvalid
++	}
++	maxConnections := defaultMaxConnections
++	if raw.MaxParallelConnections != nil {
++		if *raw.MaxParallelConnections < 1 || *raw.MaxParallelConnections > defaultMaxConnections {
++			return nil, errInvalid
++		}
++		maxConnections = *raw.MaxParallelConnections
++	}
++	server := &Server{
++		Address:        address,
++		Port:           uint16(raw.Port),
++		Transport:      raw.Transport,
++		UUID:           raw.UUID,
++		ServerName:     raw.ServerName,
++		PublicKey:      publicKey,
++		ShortID:        shortID,
++		MaxConnections: int32(maxConnections),
++	}
++	switch raw.Transport {
++	case TransportRaw:
++		if raw.Path != nil || raw.Mode != nil {
++			return nil, errInvalid
++		}
++	case TransportXHTTP:
++		if raw.Path == nil || !isPath(*raw.Path) || (raw.Mode != nil && *raw.Mode != "auto") {
++			return nil, errInvalid
++		}
++		server.Path = *raw.Path
++	default:
++		return nil, errInvalid
++	}
++	return server, nil
++}
++
++func isHex(value string) bool {
++	for _, c := range value {
++		if !('0' <= c && c <= '9' || 'a' <= c && c <= 'f' || 'A' <= c && c <= 'F') {
++			return false
++		}
++	}
++	return true
++}
++
++func isCanonicalUUID(value string) bool {
++	if len(value) != 36 || value == "00000000-0000-0000-0000-000000000000" {
++		return false
++	}
++	for i, c := range value {
++		switch i {
++		case 8, 13, 18, 23:
++			if c != '-' {
++				return false
++			}
++		default:
++			if !('0' <= c && c <= '9' || 'a' <= c && c <= 'f') {
++				return false
++			}
++		}
++	}
++	return true
++}
++
++func isHostName(value string) bool {
++	if len(value) == 0 || len(value) > 253 {
++		return false
++	}
++	if _, err := netip.ParseAddr(value); err == nil {
++		return false
++	}
++	for _, label := range strings.Split(value, ".") {
++		if len(label) == 0 || len(label) > 63 || label[0] == '-' || label[len(label)-1] == '-' {
++			return false
++		}
++		for _, c := range label {
++			if !('0' <= c && c <= '9' || 'a' <= c && c <= 'z' || 'A' <= c && c <= 'Z' || c == '-') {
++				return false
++			}
++		}
++	}
++	return true
++}
++
++func isPath(value string) bool {
++	if len(value) == 0 || len(value) > 256 || value[0] != '/' {
++		return false
++	}
++	for _, c := range value {
++		if c <= ' ' || c >= 0x7f || c == '?' || c == '#' || c == '%' || c == '\\' {
++			return false
++		}
++	}
++	return true
++}
++
++// realityConfig is what infra/conf builds for a REALITY client: without
++// SpiderY, a refused authentication makes the client index an empty slice.
++func realityConfig(server *Server) *reality.Config {
++	shortID := make([]byte, 8)
++	hex.Decode(shortID, []byte(server.ShortID))
++	return &reality.Config{
++		Fingerprint: "chrome",
++		ServerName:  server.ServerName,
++		PublicKey:   server.PublicKey,
++		ShortId:     shortID,
++		SpiderX:     "/",
++		SpiderY:     make([]int64, 10),
++	}
++}
++
++// splitHTTPConfig is what infra/conf builds for {"path", "mode": "auto"},
++// including its default XMUX (connections rotated), except that the number of
++// connections is the entry's max_parallel_connections (infra/conf's 3 by default).
++func splitHTTPConfig(server *Server) *splithttp.Config {
++	return &splithttp.Config{
++		Path:                 server.Path,
++		Mode:                 "auto",
++		XPaddingBytes:        &splithttp.RangeConfig{},
++		XPaddingKey:          "x_padding",
++		XPaddingHeader:       "X-Padding",
++		XPaddingPlacement:    "queryInHeader",
++		XPaddingMethod:       "repeat-x",
++		UplinkHTTPMethod:     "POST",
++		SessionIDPlacement:   "path",
++		SeqPlacement:         "path",
++		UplinkDataPlacement:  splithttp.PlacementAuto,
++		UplinkDataKey:        "X-Data",
++		UplinkChunkSize:      &splithttp.RangeConfig{},
++		ScMaxEachPostBytes:   &splithttp.RangeConfig{},
++		ScMinPostsIntervalMs: &splithttp.RangeConfig{},
++		ScStreamUpServerSecs: &splithttp.RangeConfig{},
++		SessionIDLength:      &splithttp.RangeConfig{},
++		Xmux: &splithttp.XmuxConfig{
++			MaxConcurrency:   &splithttp.RangeConfig{},
++			MaxConnections:   &splithttp.RangeConfig{From: server.MaxConnections, To: server.MaxConnections},
++			CMaxReuseTimes:   &splithttp.RangeConfig{},
++			HMaxRequestTimes: &splithttp.RangeConfig{From: 600, To: 900},
++			HMaxReusableSecs: &splithttp.RangeConfig{From: 1800, To: 3000},
++		},
++	}
++}
++
++// OutboundConfig is the VLESS outbound towards server: no flow, no Mux; the
++// UDP of WireGuard travels as XUDP, as with an ordinary Xray client.
++func OutboundConfig(server *Server) *core.OutboundHandlerConfig {
++	security := serial.ToTypedMessage(realityConfig(server))
++	stream := &internet.StreamConfig{
++		ProtocolName:     "tcp",
++		SecurityType:     security.Type,
++		SecuritySettings: []*serial.TypedMessage{security},
++	}
++	if server.Transport == TransportXHTTP {
++		stream.ProtocolName = "splithttp"
++		stream.TransportSettings = []*internet.TransportConfig{{
++			ProtocolName: "splithttp",
++			Settings:     serial.ToTypedMessage(splitHTTPConfig(server)),
++		}}
++	}
++	id := uuid.UUID{}
++	if parsed, err := uuid.ParseString(server.UUID); err == nil {
++		id = parsed
++	}
++	return &core.OutboundHandlerConfig{
++		Tag: outboundTag,
++		SenderSettings: serial.ToTypedMessage(&proxyman.SenderConfig{
++			StreamSettings: stream,
++			TargetStrategy: internet.DomainStrategy_AS_IS,
++		}),
++		ProxySettings: serial.ToTypedMessage(&vlessoutbound.Config{
++			Vnext: &protocol.ServerEndpoint{
++				Address: xnet.NewIPOrDomain(xnet.ParseAddress(server.Address.String())),
++				Port:    uint32(server.Port),
++				User: &protocol.User{
++					Account: serial.ToTypedMessage(&vless.Account{Id: id.String(), Encryption: "none"}),
++				},
++			},
++		}),
++	}
++}
++
++// InstanceConfig is the whole Xray configuration: a UDP `tunnel` (dokodemo)
++// inbound on 127.0.0.1:localPort, rewritten to the node's WireGuard endpoint,
++// and the VLESS outbound. No log app: the process-wide handler is ours.
++func InstanceConfig(config *StartConfig, localPort uint16) *core.Config {
++	return &core.Config{
++		App: []*serial.TypedMessage{
++			serial.ToTypedMessage(&dispatcher.Config{}),
++			serial.ToTypedMessage(&proxyman.OutboundConfig{}),
++			serial.ToTypedMessage(&proxyman.InboundConfig{}),
++		},
++		Inbound: []*core.InboundHandlerConfig{{
++			Tag: inboundTag,
++			ReceiverSettings: serial.ToTypedMessage(&proxyman.ReceiverConfig{
++				PortList: &xnet.PortList{Range: []*xnet.PortRange{xnet.SinglePortRange(xnet.Port(localPort))}},
++				Listen:   xnet.NewIPOrDomain(xnet.ParseAddress("127.0.0.1")),
++			}),
++			ProxySettings: serial.ToTypedMessage(&dokodemo.Config{
++				AllowedNetworks: []xnet.Network{xnet.Network_UDP},
++				RewriteAddress:  xnet.NewIPOrDomain(xnet.ParseAddress(config.Destination.Addr().String())),
++				RewritePort:     uint32(config.Destination.Port()),
++			}),
++		}},
++		Outbound: []*core.OutboundHandlerConfig{OutboundConfig(config.Server)},
++	}
++}
+--- /dev/null
++++ b/tunnel/tools/libwg-go/stealth/config_test.go
+@@ -0,0 +1,159 @@
++/* SPDX-License-Identifier: Apache-2.0 */
++
++package stealth
++
++// The comparison with infra/conf is in infraconf_test.go, behind the
++// stealth_infraconf build tag: infra/conf needs modules that libwg-go's go.sum
++// does not pin. Every other test runs offline from the source distribution.
++
++import (
++	"fmt"
++	"strings"
++	"testing"
++)
++
++const (
++	testUUID      = "66ad4540-b58c-4ad2-9926-ea63445a9b57"
++	testPublicKey = "Z84J2IelR9ch3k8VtlVhhs5ycBUlXA7wHBWcBrjqnAw"
++)
++
++func serverJSONText(address string, port int, transport, shortID string, extra string) string {
++	return fmt.Sprintf(`{"address":%q,"port":%d,"transport":%q,"uuid":%q,"server_name":"www.exemple.test",`+
++		`"public_key":%q,"short_id":%q,"fingerprint":"chrome"%s}`, address, port, transport, testUUID, testPublicKey, shortID, extra)
++}
++
++func startJSONText(server string) string {
++	return `{"wireguard_port":51001,"destination":"203.0.113.10:51820","server":` + server + `}`
++}
++
++func TestStrictDecoding(t *testing.T) {
++	raw := serverJSONText("198.51.100.24", 443, TransportRaw, "0123", "")
++	xhttp := serverJSONText("198.51.100.24", 443, TransportXHTTP, "0123", `,"path":"/p","mode":"auto"`)
++	for _, valid := range []string{
++		startJSONText(raw),
++		startJSONText(xhttp),
++		startJSONText(serverJSONText("2001:db8::24", 65535, TransportRaw, "", "")),
++		startJSONText(serverJSONText("198.51.100.24", 1, TransportXHTTP, "0123456789ABCDEF", `,"path":"/p"`)),
++		startJSONText(strings.Replace(raw, `,"short_id":"0123"`, "", 1)),
++	} {
++		if _, err := DecodeStart([]byte(valid)); err != nil {
++			t.Errorf("refused %s: %v", valid, err)
++		}
++	}
++	invalid := map[string]string{
++		"unknown member":          strings.Replace(startJSONText(raw), `"wireguard_port"`, `"extra":1,"wireguard_port"`, 1),
++		"unknown server member":   startJSONText(strings.Replace(raw, `"port"`, `"flow":"xtls-rprx-vision","port"`, 1)),
++		"duplicate member":        strings.Replace(startJSONText(raw), `"wireguard_port":51001`, `"wireguard_port":51001,"wireguard_port":51002`, 1),
++		"duplicate server":        startJSONText(strings.Replace(raw, `"port":443`, `"port":443,"port":444`, 1)),
++		"case":                    strings.Replace(startJSONText(raw), `"wireguard_port"`, `"WireGuard_Port"`, 1),
++		"trailing data":           startJSONText(raw) + `{}`,
++		"not an object":           `[]`,
++		"no server":               `{"wireguard_port":51001,"destination":"203.0.113.10:51820"}`,
++		"null server":             `{"wireguard_port":51001,"destination":"203.0.113.10:51820","server":null}`,
++		"invalid UTF-8":           strings.Replace(startJSONText(raw), "www.exemple.test", "www.exemple\xff.test", 1),
++		"wireguard port 0":        strings.Replace(startJSONText(raw), "51001", "0", 1),
++		"wireguard port 65536":    strings.Replace(startJSONText(raw), "51001", "65536", 1),
++		"wireguard port string":   strings.Replace(startJSONText(raw), "51001", `"51001"`, 1),
++		"destination name":        strings.Replace(startJSONText(raw), "203.0.113.10:51820", "node.example:51820", 1),
++		"destination IPv6":        strings.Replace(startJSONText(raw), "203.0.113.10:51820", "[2001:db8::1]:51820", 1),
++		"destination no port":     strings.Replace(startJSONText(raw), "203.0.113.10:51820", "203.0.113.10", 1),
++		"destination port 0":      strings.Replace(startJSONText(raw), "203.0.113.10:51820", "203.0.113.10:0", 1),
++		"destination leading 0":   strings.Replace(startJSONText(raw), "203.0.113.10:51820", "203.0.113.010:51820", 1),
++		"address name":            startJSONText(strings.Replace(raw, "198.51.100.24", "entry.example", 1)),
++		"address zone":            startJSONText(strings.Replace(raw, "198.51.100.24", "fe80::1%wlan0", 1)),
++		"address mapped":          startJSONText(strings.Replace(raw, "198.51.100.24", "::ffff:198.51.100.24", 1)),
++		"address unspecified":     startJSONText(strings.Replace(raw, "198.51.100.24", "0.0.0.0", 1)),
++		"address not canonical":   startJSONText(strings.Replace(raw, "198.51.100.24", "2001:DB8::24", 1)),
++		"port 0":                  startJSONText(strings.Replace(raw, `"port":443`, `"port":0`, 1)),
++		"port 65536":              startJSONText(strings.Replace(raw, `"port":443`, `"port":65536`, 1)),
++		"uuid upper case":         startJSONText(strings.Replace(raw, testUUID, strings.ToUpper(testUUID), 1)),
++		"uuid nil":                startJSONText(strings.Replace(raw, testUUID, "00000000-0000-0000-0000-000000000000", 1)),
++		"uuid without dashes":     startJSONText(strings.Replace(raw, testUUID, strings.ReplaceAll(testUUID, "-", ""), 1)),
++		"public key padded":       startJSONText(strings.Replace(raw, testPublicKey, testPublicKey+"=", 1)),
++		"public key short":        startJSONText(strings.Replace(raw, testPublicKey, testPublicKey[:42], 1)),
++		"public key base64":       startJSONText(strings.Replace(raw, testPublicKey, strings.Replace(testPublicKey, "Z", "/", 1), 1)),
++		"short id odd":            startJSONText(strings.Replace(raw, `"0123"`, `"012"`, 1)),
++		"short id long":           startJSONText(strings.Replace(raw, `"0123"`, `"0123456789abcdef01"`, 1)),
++		"short id not hex":        startJSONText(strings.Replace(raw, `"0123"`, `"01zz"`, 1)),
++		"fingerprint":             startJSONText(strings.Replace(raw, `"chrome"`, `"firefox"`, 1)),
++		"server name empty":       startJSONText(strings.Replace(raw, "www.exemple.test", "", 1)),
++		"server name address":     startJSONText(strings.Replace(raw, "www.exemple.test", "192.0.2.1", 1)),
++		"server name invalid":     startJSONText(strings.Replace(raw, "www.exemple.test", "www..exemple.test", 1)),
++		"transport unknown":       startJSONText(strings.Replace(raw, TransportRaw, "vless-reality-grpc", 1)),
++		"raw with path":           startJSONText(strings.Replace(raw, `"fingerprint"`, `"path":"/p","fingerprint"`, 1)),
++		"raw with mode":           startJSONText(strings.Replace(raw, `"fingerprint"`, `"mode":"auto","fingerprint"`, 1)),
++		"xhttp without path":      startJSONText(strings.Replace(xhttp, `"path":"/p",`, "", 1)),
++		"xhttp relative path":     startJSONText(strings.Replace(xhttp, `"path":"/p"`, `"path":"p"`, 1)),
++		"xhttp path with query":   startJSONText(strings.Replace(xhttp, `"path":"/p"`, `"path":"/p?ed=2048"`, 1)),
++		"xhttp other mode":        startJSONText(strings.Replace(xhttp, `"mode":"auto"`, `"mode":"packet-up"`, 1)),
++		"xhttp mode upper case":   startJSONText(strings.Replace(xhttp, `"mode":"auto"`, `"mode":"AUTO"`, 1)),
++		"public key not a string": startJSONText(strings.Replace(raw, `"`+testPublicKey+`"`, "42", 1)),
++	}
++	for name, data := range invalid {
++		if _, err := DecodeStart([]byte(data)); err == nil {
++			t.Errorf("%s: accepted %s", name, data)
++		}
++	}
++	if _, err := DecodeServer([]byte(xhttp)); err != nil {
++		t.Errorf("switch refused %s: %v", xhttp, err)
++	}
++	for _, data := range []string{raw + " x", `{"address":"198.51.100.24"}`, strings.Replace(raw, `"uuid"`, `"UUID"`, 1)} {
++		if _, err := DecodeServer([]byte(data)); err == nil {
++			t.Errorf("switch accepted %s", data)
++		}
++	}
++}
++
++// max_parallel_connections is the entry's policy: it sets XMUX MaxConnections
++// of an XHTTP transport (1 to 3, infra/conf's 3 when absent).
++func TestMaxParallelConnectionsCapsXMUX(t *testing.T) {
++	xhttp := serverJSONText("198.51.100.24", 443, TransportXHTTP, "0123", `,"path":"/p","mode":"auto"`)
++	raw := serverJSONText("198.51.100.24", 443, TransportRaw, "0123", "")
++	withPolicy := func(server, value string) string {
++		return strings.Replace(server, `"fingerprint"`, `"max_parallel_connections":`+value+`,"fingerprint"`, 1)
++	}
++	for _, c := range []struct {
++		server string
++		want   int32
++	}{
++		{xhttp, 3},
++		{withPolicy(xhttp, "null"), 3},
++		{withPolicy(xhttp, "1"), 1},
++		{withPolicy(xhttp, "2"), 2},
++		{withPolicy(xhttp, "3"), 3},
++	} {
++		config, err := DecodeStart([]byte(startJSONText(c.server)))
++		if err != nil {
++			t.Errorf("refused %s: %v", c.server, err)
++			continue
++		}
++		switched, err := DecodeServer([]byte(c.server))
++		if err != nil {
++			t.Errorf("switch refused %s: %v", c.server, err)
++			continue
++		}
++		for _, server := range []*Server{config.Server, switched} {
++			got := splitHTTPConfig(server).Xmux.MaxConnections
++			if got.From != c.want || got.To != c.want {
++				t.Errorf("%s: XMUX MaxConnections %d-%d, want %d", c.server, got.From, got.To, c.want)
++			}
++		}
++	}
++	if _, err := DecodeStart([]byte(startJSONText(withPolicy(raw, "1")))); err != nil {
++		t.Errorf("raw refused the policy: %v", err)
++	}
++	for _, value := range []string{"0", "4", "-1", "16", "2.5", "3.0", "1e0", `"3"`, "true", "[]", "{}"} {
++		for _, server := range []string{withPolicy(xhttp, value), withPolicy(raw, value)} {
++			if _, err := DecodeStart([]byte(startJSONText(server))); err == nil {
++				t.Errorf("accepted %s", server)
++			}
++			if _, err := DecodeServer([]byte(server)); err == nil {
++				t.Errorf("switch accepted %s", server)
++			}
++		}
++	}
++	duplicate := strings.Replace(withPolicy(xhttp, "1"), `"fingerprint"`, `"max_parallel_connections":3,"fingerprint"`, 1)
++	if _, err := DecodeServer([]byte(duplicate)); err == nil {
++		t.Errorf("switch accepted %s", duplicate)
++	}
++}
+--- /dev/null
++++ b/tunnel/tools/libwg-go/stealth/infraconf_test.go
+@@ -0,0 +1,118 @@
++//go:build stealth_infraconf
++
++/* SPDX-License-Identifier: Apache-2.0 */
++
++// The reference of InstanceConfig is infra/conf, which needs modules that
++// libwg-go's go.sum does not pin (they are not linked into libwg-go.so): run
++// with -tags stealth_infraconf and a module cache that holds them.
++
++package stealth
++
++import (
++	"encoding/json"
++	"fmt"
++	"strings"
++	"testing"
++
++	"github.com/xtls/xray-core/common/serial"
++	"github.com/xtls/xray-core/infra/conf"
++	"google.golang.org/protobuf/encoding/prototext"
++	"google.golang.org/protobuf/proto"
++)
++
++// labClient is the client configuration of the LAB bench (form 1, "dokodemo"),
++// as infra/conf reads it: the reference of InstanceConfig.
++func labClient(localPort uint16, destination string, address string, port int, transport, shortID, path string) string {
++	host, rewritePort, _ := strings.Cut(destination, ":")
++	stream := map[string]any{
++		"network":  "raw",
++		"security": "reality",
++		"realitySettings": map[string]any{
++			"serverName": "www.exemple.test", "fingerprint": "chrome", "password": testPublicKey, "shortId": shortID,
++		},
++	}
++	if transport == TransportXHTTP {
++		stream["network"] = "xhttp"
++		stream["xhttpSettings"] = map[string]any{"path": path, "mode": "auto"}
++	}
++	config := map[string]any{
++		"inbounds": []any{map[string]any{
++			"tag": "wireguard-local", "listen": "127.0.0.1", "port": localPort, "protocol": "tunnel",
++			"settings": map[string]any{"allowedNetwork": "udp", "rewriteAddress": host, "rewritePort": json.Number(rewritePort)},
++		}},
++		"outbounds": []any{map[string]any{
++			"tag": "entry", "protocol": "vless",
++			"settings":       map[string]any{"address": address, "port": port, "id": testUUID, "encryption": "none"},
++			"streamSettings": stream,
++		}},
++	}
++	data, _ := json.Marshal(config)
++	return string(data)
++}
++
++func describe(t *testing.T, message proto.Message) string {
++	t.Helper()
++	text := prototext.Format(message)
++	if typed, ok := message.(*serial.TypedMessage); ok {
++		if instance, err := typed.GetInstance(); err == nil {
++			text += "\n" + prototext.Format(instance.(proto.Message))
++		}
++	}
++	return text
++}
++
++func TestInstanceConfigIsWhatInfraConfBuildsForTheLabClient(t *testing.T) {
++	cases := []struct {
++		address, transport, shortID, path string
++		port                              int
++	}{
++		{"198.51.100.24", TransportRaw, "", "", 443},
++		{"198.51.100.24", TransportRaw, "0123456789abcdef", "", 443},
++		{"2001:db8::24", TransportRaw, "a1b2", "", 8443},
++		{"198.51.100.24", TransportXHTTP, "0123456789abcdef", "/lab", 443},
++		{"2001:db8::24", TransportXHTTP, "ab", "/x/y-z_1", 8443},
++	}
++	for _, c := range cases {
++		t.Run(c.transport+"-"+c.address+"-"+c.shortID, func(t *testing.T) {
++			extra := ""
++			if c.transport == TransportXHTTP {
++				extra = fmt.Sprintf(`,"path":%q,"mode":"auto"`, c.path)
++			}
++			config, err := DecodeStart([]byte(startJSONText(serverJSONText(c.address, c.port, c.transport, c.shortID, extra))))
++			if err != nil {
++				t.Fatal(err)
++			}
++			got := InstanceConfig(config, 41234)
++
++			var reference conf.Config
++			if err := json.Unmarshal([]byte(labClient(41234, "203.0.113.10:51820", c.address, c.port, c.transport, c.shortID, c.path)), &reference); err != nil {
++				t.Fatal(err)
++			}
++			want, err := reference.Build()
++			if err != nil {
++				t.Fatal(err)
++			}
++			// infra/conf puts its log app first; the glue installs its own log handler instead.
++			if len(want.App) == 0 || want.App[0].Type != "xray.app.log.Config" {
++				t.Fatalf("unexpected first app: %v", want.App)
++			}
++			want.App = want.App[1:]
++			if !proto.Equal(want, got) {
++				for i := range max(len(want.App), len(got.App)) {
++					if i >= len(want.App) || i >= len(got.App) || !proto.Equal(want.App[i], got.App[i]) {
++						t.Errorf("app %d differs", i)
++					}
++				}
++				if !proto.Equal(want.Inbound[0], got.Inbound[0]) {
++					t.Errorf("inbound differs:\nwant %s\ngot %s", describe(t, want.Inbound[0].ReceiverSettings)+describe(t, want.Inbound[0].ProxySettings),
++						describe(t, got.Inbound[0].ReceiverSettings)+describe(t, got.Inbound[0].ProxySettings))
++				}
++				if !proto.Equal(want.Outbound[0], got.Outbound[0]) {
++					t.Errorf("outbound differs:\nwant %s\ngot %s", describe(t, want.Outbound[0].SenderSettings)+describe(t, want.Outbound[0].ProxySettings),
++						describe(t, got.Outbound[0].SenderSettings)+describe(t, got.Outbound[0].ProxySettings))
++				}
++				t.Fatal("configuration differs from infra/conf")
++			}
++		})
++	}
++}
+--- /dev/null
++++ b/tunnel/tools/libwg-go/stealth/stealth.go
+@@ -0,0 +1,578 @@
++/* SPDX-License-Identifier: Apache-2.0
++ *
++ * The one Xray-core instance of the process. libwg-go's JNI glue
++ * (xray-android.go) exposes it to com.fuzevpn.android.stealth.XrayNative.
++ *
++ * - One instance per process: its local UDP entry (127.0.0.1, port chosen
++ *   here) is never released while the tunnel lives. A change of candidate
++ *   replaces the outbound only.
++ * - Only the datagrams of 127.0.0.1:<wireguard_port> are carried; at most one
++ *   outbound session is active.
++ * - Closed by default: the dialer controller refuses every socket without an
++ *   active instance, or towards another address than the current candidate's,
++ *   and every other socket must be protected (VpnService.protect) or fails.
++ * - Stopping cancels the instance's context first, so that no session dials
++ *   again after Close.
++ * - Every connection the dialer opens is tracked: stopping or switching
++ *   closes those of the previous candidate, including the ones a transport
++ *   keeps in a pool beyond its sessions (XHTTP's HTTP/2 connections).
++ * - The datagrams handed to the WireGuard source are counted from the last
++ *   Start or Switch (DownlinkPackets), each before it is written: a handshake
++ *   WireGuard sees while the count is 0 did not come through the current
++ *   candidate (a reply to a direct initiation, for instance).
++ * - Nothing of Xray's text reaches the system log: it contains addresses.
++ */
++
++package stealth
++
++import (
++	"context"
++	"errors"
++	"math"
++	"net"
++	"net/netip"
++	"sync"
++	"sync/atomic"
++	"syscall"
++	"time"
++
++	"github.com/xtls/xray-core/common"
++	"github.com/xtls/xray-core/common/buf"
++	xlog "github.com/xtls/xray-core/common/log"
++	xnet "github.com/xtls/xray-core/common/net"
++	"github.com/xtls/xray-core/common/session"
++	"github.com/xtls/xray-core/core"
++	"github.com/xtls/xray-core/features/outbound"
++	"github.com/xtls/xray-core/transport"
++	"github.com/xtls/xray-core/transport/internet"
++
++	// The features the configuration names, and nothing else (no main/distro/all).
++	_ "github.com/xtls/xray-core/app/dispatcher"
++	_ "github.com/xtls/xray-core/app/proxyman/inbound"
++	_ "github.com/xtls/xray-core/app/proxyman/outbound"
++	_ "github.com/xtls/xray-core/proxy/dokodemo"
++	_ "github.com/xtls/xray-core/proxy/vless/outbound"
++	_ "github.com/xtls/xray-core/transport/internet/reality"
++	"github.com/xtls/xray-core/transport/internet/splithttp"
++	_ "github.com/xtls/xray-core/transport/internet/tcp"
++)
++
++// Codes of XrayNative (furtif contract §1.2).
++const (
++	CodeConfigInvalid      = -1
++	CodePortUnavailable    = -2
++	CodeStartFailed        = -3
++	CodeProtectUnavailable = -4
++	CodeInstanceExists     = -5
++	CodeUnknownHandle      = -6
++)
++
++// Fixed codes written to the system log, never Xray's text.
++const (
++	LogXrayError       = "xray_error"
++	LogXrayWarning     = "xray_warning"
++	LogSourceRefused   = "xray_source_refused"
++	LogDialRefused     = "xray_dial_refused"
++	LogProtectFailed   = "xray_protect_failed"
++	LogStopTimeout     = "xray_stop_timeout"
++	LogControllerError = "xray_controller_unavailable"
++)
++
++const (
++	stopTimeout   = 2 * time.Second
++	portAttempts  = 3
++	logRateWindow = time.Second
++)
++
++// Protect takes a socket out of the VPN (VpnService.protect): true once done.
++// Replaced by the JNI glue; nothing is protected until then.
++var Protect = func(fd uintptr) bool { return false }
++
++// Report writes one fixed code to the system log. Replaced by the JNI glue.
++var Report = func(code string) {}
++
++// pickPort chooses the local UDP port of the entry; replaced by tests.
++var pickPort = func() (uint16, error) {
++	conn, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
++	if err != nil {
++		return 0, err
++	}
++	defer conn.Close()
++	return uint16(conn.LocalAddr().(*net.UDPAddr).Port), nil
++}
++
++type instance struct {
++	handle        int32
++	cancel        context.CancelFunc
++	xray          *core.Instance
++	outbounds     outbound.Manager
++	localPort     uint16
++	wireGuardPort uint16
++	guard         *guard
++}
++
++var (
++	lock       sync.Mutex
++	current    *instance
++	nextHandle int32
++	// The only address any Xray socket may reach; nil without an instance.
++	allowed        atomic.Pointer[netip.AddrPort]
++	controllerOnce sync.Once
++	controllerErr  error
++)
++
++func init() {
++	// Without a handler of ours, Xray logs everything to stdout at Debug,
++	// addresses included. This holds for the whole process.
++	xlog.RegisterHandler(quietLog{})
++}
++
++type quietLog struct{}
++
++var lastLog atomic.Int64
++
++func (quietLog) Handle(message xlog.Message) {
++	general, ok := message.(*xlog.GeneralMessage)
++	if !ok || general.Severity > xlog.Severity_Warning {
++		return // access messages and anything below Warning
++	}
++	now := time.Now().UnixNano()
++	last := lastLog.Load()
++	if now-last < int64(logRateWindow) || !lastLog.CompareAndSwap(last, now) {
++		return
++	}
++	if general.Severity == xlog.Severity_Error {
++		Report(LogXrayError)
++	} else {
++		Report(LogXrayWarning)
++	}
++}
++
++// Severity makes Xray skip formatting below Warning.
++func (quietLog) Severity() xlog.Severity { return xlog.Severity_Warning }
++
++// control is the process-wide dialer controller of Xray.
++func control(network, address string, conn syscall.RawConn) error {
++	target := allowed.Load()
++	destination, err := netip.ParseAddrPort(address)
++	if target == nil || err != nil ||
++		netip.AddrPortFrom(destination.Addr().Unmap(), destination.Port()) != *target {
++		Report(LogDialRefused)
++		return errors.New("stealth: socket refused")
++	}
++	protected := false
++	if err := conn.Control(func(fd uintptr) { protected = Protect(fd) }); err != nil || !protected {
++		Report(LogProtectFailed)
++		return errors.New("stealth: socket not protected")
++	}
++	return nil
++}
++
++func registerController() error {
++	controllerOnce.Do(func() {
++		controllerErr = internet.RegisterDialerController(control)
++		if controllerErr != nil {
++			Report(LogControllerError)
++			return
++		}
++		// Registered after the controller: Xray accepts a controller only while
++		// its default dialer is in place, and the tracking dialer still dials
++		// through it, controllers included.
++		internet.UseAlternativeSystemDialer(&trackingDialer{})
++	})
++	return controllerErr
++}
++
++// connections are the sockets the dialer opened for the current candidate.
++// Sessions are cancelled by their context, but a transport may keep a
++// connection beyond them: XHTTP pools its HTTP/2 connections across sessions,
++// idle for up to 300 s with keepalive pings. Each change of
++// candidate (switch, stop) starts a new generation and closes the connections
++// of the previous one.
++var connections struct {
++	lock       sync.Mutex
++	generation uint64
++	open       map[net.Conn]struct{}
++}
++
++// newConnectionGeneration starts a new generation and returns the connections
++// of the previous one, for the caller to close once their sessions are
++// cancelled (a session whose connection breaks first may dial again). A
++// connection still being dialled for the previous generation is closed when its
++// dial returns.
++func newConnectionGeneration() map[net.Conn]struct{} {
++	connections.lock.Lock()
++	defer connections.lock.Unlock()
++	connections.generation++
++	previous := connections.open
++	connections.open = nil
++	return previous
++}
++
++func closeAll(previous map[net.Conn]struct{}) {
++	for conn := range previous {
++		conn.Close()
++	}
++}
++
++func connectionGeneration() uint64 {
++	connections.lock.Lock()
++	defer connections.lock.Unlock()
++	return connections.generation
++}
++
++// isClosed tells whether conn was closed already (by its transport).
++func isClosed(conn net.Conn) bool {
++	raw, ok := conn.(syscall.Conn)
++	if !ok {
++		return false
++	}
++	control, err := raw.SyscallConn()
++	return err != nil || control.Control(func(uintptr) {}) != nil
++}
++
++// track keeps conn until the next change of candidate, or closes it if that
++// change already happened while it was being dialled.
++func track(generation uint64, conn net.Conn) bool {
++	connections.lock.Lock()
++	defer connections.lock.Unlock()
++	if generation != connections.generation {
++		conn.Close()
++		return false
++	}
++	if connections.open == nil {
++		connections.open = make(map[net.Conn]struct{})
++	}
++	// Connections their transport closed leave the table here: it holds only
++	// live connections of the current candidate.
++	for open := range connections.open {
++		if isClosed(open) {
++			delete(connections.open, open)
++		}
++	}
++	connections.open[conn] = struct{}{}
++	return true
++}
++
++// trackingDialer is Xray's default system dialer whose connections are
++// tracked. They are returned unwrapped: transports type-assert them.
++type trackingDialer struct {
++	internet.DefaultSystemDialer
++}
++
++func (d *trackingDialer) Dial(ctx context.Context, source xnet.Address, destination xnet.Destination,
++	options *internet.SocketConfig) (net.Conn, error) {
++	generation := connectionGeneration()
++	conn, err := d.DefaultSystemDialer.Dial(ctx, source, destination, options)
++	if err != nil {
++		return nil, err
++	}
++	if !track(generation, conn) {
++		return nil, errors.New("stealth: candidate changed while dialling")
++	}
++	return conn, nil
++}
++
++// guard is the outbound handler as the manager sees it: it carries the
++// sessions of the WireGuard source only, at most one at a time, and its Close
++// cancels them, so that a switch leaves nothing towards the old candidate.
++// Each guard counts the datagrams its sessions hand to the WireGuard source:
++// a new guard at Start and at Switch is a count that starts from 0, and a late
++// datagram of the previous candidate never adds to the current count.
++type guard struct {
++	outbound.Handler
++	source   xnet.Destination
++	downlink atomic.Int64
++	dialers  *splithttp.DialerCache
++
++	lock    sync.Mutex
++	closed  bool
++	session uint64
++	cancel  context.CancelFunc
++}
++
++// downlinkWriter is the writer of a session towards the WireGuard source
++// (dokodemo writes each buffer as one datagram, synchronously): every datagram
++// is counted before it is written, so that WireGuard cannot see a reply that
++// DownlinkPackets does not count yet.
++type downlinkWriter struct {
++	buf.Writer
++	packets *atomic.Int64
++}
++
++func (w *downlinkWriter) WriteMultiBuffer(mb buf.MultiBuffer) error {
++	for _, b := range mb {
++		if b != nil && !b.IsEmpty() {
++			w.packets.Add(1)
++		}
++	}
++	return w.Writer.WriteMultiBuffer(mb)
++}
++
++// Close and Interrupt reach the inbound's writer, as without the counter.
++func (w *downlinkWriter) Close() error { return common.Close(w.Writer) }
++
++func (w *downlinkWriter) Interrupt() { common.Interrupt(w.Writer) }
++
++func newGuard(handler outbound.Handler, wireGuardPort uint16) *guard {
++	return &guard{
++		Handler: handler,
++		source:  xnet.UDPDestination(xnet.LocalHostIP, xnet.Port(wireGuardPort)),
++		dialers: splithttp.NewDialerCache(),
++	}
++}
++
++func drop(link *transport.Link) {
++	common.Interrupt(link.Writer)
++	common.Interrupt(link.Reader)
++}
++
++func (g *guard) Dispatch(ctx context.Context, link *transport.Link) {
++	inbound := session.InboundFromContext(ctx)
++	if inbound == nil || inbound.Source.Network != g.source.Network || inbound.Source.Port != g.source.Port ||
++		inbound.Source.Address == nil || !inbound.Source.Address.Family().IsIP() ||
++		!inbound.Source.Address.IP().Equal(g.source.Address.IP()) {
++		Report(LogSourceRefused)
++		drop(link)
++		return
++	}
++	ctx, cancel := context.WithCancel(ctx)
++	defer cancel()
++	g.lock.Lock()
++	if g.closed {
++		g.lock.Unlock()
++		drop(link)
++		return
++	}
++	if g.cancel != nil {
++		g.cancel() // a newer session replaces the older one
++	}
++	g.session++
++	session := g.session
++	g.cancel = cancel
++	g.lock.Unlock()
++	defer func() {
++		g.lock.Lock()
++		if g.session == session {
++			g.cancel = nil
++		}
++		g.lock.Unlock()
++	}()
++	// All sessions of this candidate share its XHTTP pool and limits. A new
++	// guard never inherits the previous candidate's settings or clients.
++	g.Handler.Dispatch(g.dialers.WithContext(ctx), &transport.Link{Reader: link.Reader, Writer: &downlinkWriter{Writer: link.Writer, packets: &g.downlink}})
++}
++
++func (g *guard) retire() {
++	g.lock.Lock()
++	g.closed = true
++	if g.cancel != nil {
++		g.cancel()
++		g.cancel = nil
++	}
++	g.lock.Unlock()
++	g.dialers.Close()
++}
++
++func (g *guard) Close() error {
++	g.retire()
++	return g.Handler.Close()
++}
++
++func isAddressInUse(err error) bool {
++	var errno syscall.Errno
++	// 10048 is WSAEADDRINUSE, for tests on a Windows host.
++	return errors.As(err, &errno) && (errno == syscall.EADDRINUSE || errno == 10048)
++}
++
++func newInstance(config *StartConfig, localPort uint16) (*instance, error) {
++	ctx, cancel := context.WithCancel(context.Background())
++	xray, err := core.NewWithContext(ctx, InstanceConfig(config, localPort))
++	if err != nil {
++		cancel()
++		return nil, err
++	}
++	created := &instance{cancel: cancel, xray: xray, localPort: localPort, wireGuardPort: config.WireGuardPort}
++	created.outbounds, _ = xray.GetFeature(outbound.ManagerType()).(outbound.Manager)
++	handler := (outbound.Handler)(nil)
++	if created.outbounds != nil {
++		handler = created.outbounds.GetHandler(outboundTag)
++	}
++	if handler == nil {
++		created.shutdown()
++		return nil, errors.New("stealth: no outbound")
++	}
++	created.guard = newGuard(handler, config.WireGuardPort)
++	created.outbounds.RemoveHandler(ctx, outboundTag)
++	if err := created.outbounds.AddHandler(ctx, created.guard); err != nil {
++		created.shutdown()
++		return nil, err
++	}
++	if err := xray.Start(); err != nil {
++		created.shutdown()
++		return nil, err
++	}
++	return created, nil
++}
++
++// shutdown cancels every session, then closes the instance within stopTimeout.
++func (i *instance) shutdown() {
++	i.cancel()
++	if i.guard != nil {
++		// Release the pool even if closing the core times out.
++		i.guard.retire()
++	}
++	done := make(chan struct{})
++	go func() {
++		i.xray.Close()
++		close(done)
++	}()
++	select {
++	case <-done:
++	case <-time.After(stopTimeout):
++		Report(LogStopTimeout)
++	}
++}
++
++// Start starts the process's only instance from the JSON of xrayStart.
++func Start(data []byte) int32 {
++	config, err := DecodeStart(data)
++	if err != nil {
++		return CodeConfigInvalid
++	}
++	lock.Lock()
++	defer lock.Unlock()
++	if current != nil {
++		return CodeInstanceExists
++	}
++	if registerController() != nil {
++		return CodeStartFailed
++	}
++	target := config.Server.AddrPort()
++	allowed.Store(&target)
++	closeAll(newConnectionGeneration())
++	for attempt := 0; attempt < portAttempts; attempt++ {
++		port, err := pickPort()
++		// WireGuard binds its ListenPort after this entry: the kernel may have
++		// given the entry that port, chosen free and released by the caller.
++		if err != nil || port == 0 || port == config.WireGuardPort {
++			continue
++		}
++		created, err := newInstance(config, port)
++		if err != nil {
++			if isAddressInUse(err) {
++				continue
++			}
++			allowed.Store(nil)
++			return CodeStartFailed
++		}
++		created.handle = nextHandle
++		if nextHandle == math.MaxInt32 {
++			nextHandle = 0
++		} else {
++			nextHandle++
++		}
++		current = created
++		return created.handle
++	}
++	allowed.Store(nil)
++	return CodePortUnavailable
++}
++
++// LocalPort is the UDP port of the instance's entry on 127.0.0.1.
++func LocalPort(handle int32) int32 {
++	lock.Lock()
++	defer lock.Unlock()
++	if current == nil || current.handle != handle {
++		return CodeUnknownHandle
++	}
++	return int32(current.localPort)
++}
++
++// DownlinkPackets is the number of datagrams the instance handed to the
++// WireGuard source since its Start or its last Switch: 0 until the current
++// candidate answers.
++func DownlinkPackets(handle int32) int64 {
++	lock.Lock()
++	defer lock.Unlock()
++	if current == nil || current.handle != handle {
++		return CodeUnknownHandle
++	}
++	if current.guard == nil {
++		return 0 // a failed switch: no candidate carries anything
++	}
++	return current.guard.downlink.Load()
++}
++
++// Switch replaces the outbound with another candidate, in the same instance.
++func Switch(handle int32, data []byte) int32 {
++	server, err := DecodeServer(data)
++	if err != nil {
++		return CodeConfigInvalid
++	}
++	lock.Lock()
++	defer lock.Unlock()
++	if current == nil || current.handle != handle {
++		return CodeUnknownHandle
++	}
++	created, err := core.CreateObject(current.xray, OutboundConfig(server))
++	handler, ok := created.(outbound.Handler)
++	if err != nil || !ok {
++		return CodeStartFailed
++	}
++	replacement := newGuard(handler, current.wireGuardPort)
++	previous := current.guard
++	target := server.AddrPort()
++	// From here on, the previous candidate cannot be dialled again, and its
++	// connections, pooled ones included, are closed once its sessions are.
++	allowed.Store(&target)
++	previousConnections := newConnectionGeneration()
++	ctx := context.Background()
++	current.outbounds.RemoveHandler(ctx, outboundTag)
++	err = current.outbounds.AddHandler(ctx, replacement)
++	if previous != nil {
++		previous.Close()
++	}
++	closeAll(previousConnections)
++	if err != nil {
++		allowed.Store(nil)
++		replacement.Close()
++		current.guard = nil
++		return CodeStartFailed
++	}
++	current.guard = replacement
++	return 0
++}
++
++// Stop stops the instance of handle; anything else is ignored.
++func Stop(handle int32) {
++	lock.Lock()
++	defer lock.Unlock()
++	if current != nil && current.handle == handle {
++		stopCurrent()
++	}
++}
++
++// StopAll stops any instance of the process.
++func StopAll() {
++	lock.Lock()
++	defer lock.Unlock()
++	if current != nil {
++		stopCurrent()
++	}
++}
++
++func stopCurrent() {
++	stopping := current
++	current = nil
++	allowed.Store(nil)
++	previousConnections := newConnectionGeneration()
++	stopping.cancel() // sessions first, then their connections
++	closeAll(previousConnections)
++	stopping.shutdown()
++}
++
++// Version is the version of the linked Xray-core, for the API's engine_version.
++func Version() string {
++	return core.Version()
++}
+--- /dev/null
++++ b/tunnel/tools/libwg-go/stealth/stealth_test.go
+@@ -0,0 +1,777 @@
++/* SPDX-License-Identifier: Apache-2.0 */
++
++package stealth
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"io"
++	"net"
++	"sync"
++	"sync/atomic"
++	"syscall"
++	"testing"
++	"time"
++
++	"github.com/xtls/xray-core/common"
++	"github.com/xtls/xray-core/common/buf"
++	xnet "github.com/xtls/xray-core/common/net"
++	"github.com/xtls/xray-core/common/session"
++	"github.com/xtls/xray-core/features/outbound"
++	"github.com/xtls/xray-core/transport"
++	"github.com/xtls/xray-core/transport/internet"
++)
++
++// entry is a fake stealth entry: it accepts TCP connections and holds them.
++type entry struct {
++	listener net.Listener
++	accepted chan net.Conn
++}
++
++func newEntry(t *testing.T) *entry {
++	t.Helper()
++	listener, err := net.Listen("tcp4", "127.0.0.1:0")
++	if err != nil {
++		t.Fatal(err)
++	}
++	e := &entry{listener: listener, accepted: make(chan net.Conn, 16)}
++	go func() {
++		for {
++			conn, err := listener.Accept()
++			if err != nil {
++				return
++			}
++			e.accepted <- conn
++		}
++	}()
++	t.Cleanup(func() { listener.Close() })
++	return e
++}
++
++func (e *entry) port() int { return e.listener.Addr().(*net.TCPAddr).Port }
++
++func (e *entry) server() string {
++	return serverJSONText("127.0.0.1", e.port(), TransportRaw, "0123", "")
++}
++
++func (e *entry) await(t *testing.T, within time.Duration) net.Conn {
++	t.Helper()
++	select {
++	case conn := <-e.accepted:
++		t.Cleanup(func() { conn.Close() })
++		return conn
++	case <-time.After(within):
++		t.Fatal("the entry was not dialled")
++		return nil
++	}
++}
++
++// dialled sends from conn to the local entry, as WireGuard retransmits, until e is dialled.
++func (e *entry) dialled(t *testing.T, conn *net.UDPConn, to *net.UDPAddr, within time.Duration) net.Conn {
++	t.Helper()
++	deadline := time.After(within)
++	for {
++		send(t, conn, to)
++		select {
++		case accepted := <-e.accepted:
++			t.Cleanup(func() { accepted.Close() })
++			return accepted
++		case <-time.After(200 * time.Millisecond):
++		case <-deadline:
++			t.Fatal("the entry was not dialled")
++			return nil
++		}
++	}
++}
++
++func (e *entry) none(t *testing.T, during time.Duration) {
++	t.Helper()
++	select {
++	case conn := <-e.accepted:
++		conn.Close()
++		t.Fatal("the entry was dialled")
++	case <-time.After(during):
++	}
++}
++
++// closed waits until the peer closes conn (read ends without data timeout).
++func closed(t *testing.T, conn net.Conn, within time.Duration) {
++	t.Helper()
++	conn.SetReadDeadline(time.Now().Add(within))
++	buffer := make([]byte, 4096)
++	for {
++		if _, err := conn.Read(buffer); err != nil {
++			var timeout net.Error
++			if errors.As(err, &timeout) && timeout.Timeout() {
++				t.Fatal("the session towards the entry stayed open")
++			}
++			return
++		}
++	}
++}
++
++type recorder struct {
++	lock     sync.Mutex
++	protect  bool
++	fds      []uintptr
++	reported []string
++}
++
++func (r *recorder) protected() int {
++	r.lock.Lock()
++	defer r.lock.Unlock()
++	return len(r.fds)
++}
++
++func (r *recorder) codes() []string {
++	r.lock.Lock()
++	defer r.lock.Unlock()
++	return append([]string(nil), r.reported...)
++}
++
++func (r *recorder) has(code string) bool {
++	for _, reported := range r.codes() {
++		if reported == code {
++			return true
++		}
++	}
++	return false
++}
++
++func install(t *testing.T) *recorder {
++	t.Helper()
++	r := &recorder{protect: true}
++	Protect = func(fd uintptr) bool {
++		r.lock.Lock()
++		defer r.lock.Unlock()
++		r.fds = append(r.fds, fd)
++		return r.protect
++	}
++	Report = func(code string) {
++		r.lock.Lock()
++		defer r.lock.Unlock()
++		r.reported = append(r.reported, code)
++	}
++	t.Cleanup(func() {
++		StopAll()
++		Protect = func(uintptr) bool { return false }
++		Report = func(string) {}
++	})
++	return r
++}
++
++// wireGuard is the local WireGuard socket: the only accepted source.
++func wireGuard(t *testing.T) *net.UDPConn {
++	t.Helper()
++	conn, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Cleanup(func() { conn.Close() })
++	return conn
++}
++
++func start(t *testing.T, wg *net.UDPConn, server string) (int32, *net.UDPAddr) {
++	t.Helper()
++	config := fmt.Sprintf(`{"wireguard_port":%d,"destination":"203.0.113.10:51820","server":%s}`,
++		wg.LocalAddr().(*net.UDPAddr).Port, server)
++	handle := Start([]byte(config))
++	if handle < 0 {
++		t.Fatalf("start: %d", handle)
++	}
++	port := LocalPort(handle)
++	if port <= 0 || port > 65535 {
++		t.Fatalf("local port: %d", port)
++	}
++	return handle, &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: int(port)}
++}
++
++func send(t *testing.T, conn *net.UDPConn, to *net.UDPAddr) {
++	t.Helper()
++	if _, err := conn.WriteToUDP([]byte("handshake initiation"), to); err != nil {
++		t.Fatal(err)
++	}
++}
++
++func TestOneInstancePerProcess(t *testing.T) {
++	install(t)
++	e := newEntry(t)
++	wg := wireGuard(t)
++	handle, local := start(t, wg, e.server())
++	second := Start([]byte(startJSONText(e.server())))
++	if second != CodeInstanceExists {
++		t.Fatalf("second instance: %d", second)
++	}
++	if code := Start([]byte(`{}`)); code != CodeConfigInvalid {
++		t.Fatalf("invalid configuration: %d", code)
++	}
++	if LocalPort(handle) != int32(local.Port) || LocalPort(handle+1) != CodeUnknownHandle {
++		t.Fatal("local port of another handle")
++	}
++	if code := Switch(handle+1, []byte(e.server())); code != CodeUnknownHandle {
++		t.Fatalf("switch of another handle: %d", code)
++	}
++	if code := Switch(handle, []byte(`{"address":"127.0.0.1"}`)); code != CodeConfigInvalid {
++		t.Fatalf("invalid switch: %d", code)
++	}
++	Stop(handle + 1) // another handle: ignored
++	if LocalPort(handle) != int32(local.Port) {
++		t.Fatal("stop of another handle stopped the instance")
++	}
++	Stop(handle)
++	Stop(handle) // idempotent
++	if LocalPort(handle) != CodeUnknownHandle {
++		t.Fatal("instance still known after stop")
++	}
++	next, _ := start(t, wg, e.server())
++	if next == handle {
++		t.Fatal("a handle was reused")
++	}
++	StopAll()
++	StopAll()
++	if LocalPort(next) != CodeUnknownHandle {
++		t.Fatal("instance still known after stop all")
++	}
++}
++
++func TestOnlyTheWireGuardSourceIsCarried(t *testing.T) {
++	r := install(t)
++	e := newEntry(t)
++	wg := wireGuard(t)
++	_, local := start(t, wg, e.server())
++	other := wireGuard(t)
++	send(t, other, local)
++	e.none(t, 1500*time.Millisecond)
++	if !r.has(LogSourceRefused) || r.protected() != 0 {
++		t.Fatalf("another source was not refused: %v, %d sockets", r.codes(), r.protected())
++	}
++	send(t, wg, local)
++	e.await(t, 5*time.Second)
++	if r.protected() != 1 {
++		t.Fatalf("protected sockets: %d", r.protected())
++	}
++	send(t, other, local)
++	e.none(t, time.Second)
++}
++
++func TestDialerControllerRefusesAnythingButTheCandidate(t *testing.T) {
++	r := install(t)
++	socket, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer socket.Close()
++	raw, err := socket.SyscallConn()
++	if err != nil {
++		t.Fatal(err)
++	}
++	e := newEntry(t)
++	candidate := fmt.Sprintf("127.0.0.1:%d", e.port())
++	if control("tcp4", candidate, raw) == nil {
++		t.Fatal("a socket was allowed without an instance")
++	}
++	handle, _ := start(t, wireGuard(t), e.server())
++	for _, address := range []string{
++		fmt.Sprintf("127.0.0.1:%d", e.port()+1), "127.0.0.2:" + candidate[len("127.0.0.1:"):], "198.51.100.24:443", "", "entry.example:443",
++	} {
++		if control("tcp4", address, raw) == nil {
++			t.Fatalf("%q was allowed", address)
++		}
++	}
++	if r.protected() != 0 {
++		t.Fatal("a refused socket was protected")
++	}
++	if err := control("tcp4", candidate, raw); err != nil || r.protected() != 1 {
++		t.Fatalf("the candidate was refused: %v", err)
++	}
++	if err := control("tcp6", "[::ffff:127.0.0.1]"+candidate[len("127.0.0.1"):], raw); err != nil {
++		t.Fatalf("the mapped candidate was refused: %v", err)
++	}
++	r.lock.Lock()
++	r.protect = false
++	r.lock.Unlock()
++	if control("tcp4", candidate, raw) == nil || !r.has(LogProtectFailed) {
++		t.Fatal("an unprotected socket was allowed")
++	}
++	Stop(handle)
++	if control("tcp4", candidate, raw) == nil {
++		t.Fatal("a socket was allowed after stop")
++	}
++}
++
++func TestSwitchReplacesTheOutboundOnly(t *testing.T) {
++	r := install(t)
++	first, second := newEntry(t), newEntry(t)
++	wg := wireGuard(t)
++	handle, local := start(t, wg, first.server())
++	send(t, wg, local)
++	old := first.await(t, 5*time.Second)
++	if code := Switch(handle, []byte(second.server())); code != 0 {
++		t.Fatalf("switch: %d", code)
++	}
++	closed(t, old, 3*time.Second)
++	if LocalPort(handle) != int32(local.Port) {
++		t.Fatal("the local entry changed")
++	}
++	began := time.Now()
++	second.dialled(t, wg, local, 5*time.Second)
++	t.Logf("next session after %v", time.Since(began))
++	first.none(t, 2*time.Second)
++	if code := Switch(handle, []byte(serverJSONText("127.0.0.1", second.port(), TransportXHTTP, "", `,"path":"/p"`))); code != 0 {
++		t.Fatalf("switch to xhttp: %d", code)
++	}
++	if r.protected() != 2 {
++		t.Fatalf("protected sockets: %d", r.protected())
++	}
++}
++
++func TestStopLeavesNoSocket(t *testing.T) {
++	r := install(t)
++	e := newEntry(t)
++	wg := wireGuard(t)
++	handle, local := start(t, wg, e.server())
++	send(t, wg, local)
++	session := e.await(t, 5*time.Second)
++	began := time.Now()
++	Stop(handle)
++	if elapsed := time.Since(began); elapsed > stopTimeout+time.Second {
++		t.Fatalf("stop took %v", elapsed)
++	}
++	closed(t, session, 3*time.Second)
++	protected := r.protected()
++	// The local entry is released: its port can be bound again.
++	again, err := net.ListenUDP("udp4", local)
++	if err != nil {
++		t.Fatalf("the local port was not released: %v", err)
++	}
++	again.Close()
++	// Sessions do not dial again after the stop (their context is cancelled).
++	send(t, wg, local)
++	e.none(t, 4*time.Second)
++	if r.protected() != protected {
++		t.Fatal("a socket was opened after stop")
++	}
++	if _, err := io.ReadAll(session); err == nil {
++		// Already closed by the engine: nothing more to read.
++	}
++}
++
++func (r *recorder) count(code string) int {
++	n := 0
++	for _, reported := range r.codes() {
++		if reported == code {
++			n++
++		}
++	}
++	return n
++}
++
++func TestStopCancelsPendingDials(t *testing.T) {
++	r := install(t)
++	// An entry that refuses connections: the VLESS outbound dials it again and again.
++	listener, err := net.Listen("tcp4", "127.0.0.1:0")
++	if err != nil {
++		t.Fatal(err)
++	}
++	port := listener.Addr().(*net.TCPAddr).Port
++	listener.Close()
++	wg := wireGuard(t)
++	handle, local := start(t, wg, serverJSONText("127.0.0.1", port, TransportRaw, "", ""))
++	send(t, wg, local)
++	deadline := time.Now().Add(5 * time.Second)
++	for r.protected() == 0 && time.Now().Before(deadline) {
++		time.Sleep(20 * time.Millisecond)
++	}
++	if r.protected() == 0 {
++		t.Fatal("the entry was not dialled")
++	}
++	Stop(handle)
++	protected, refused := r.protected(), r.count(LogDialRefused)
++	time.Sleep(4 * time.Second)
++	if r.protected() != protected || r.count(LogDialRefused) != refused {
++		t.Fatalf("dialled again after stop: %d protected, %d refused", r.protected()-protected, r.count(LogDialRefused)-refused)
++	}
++}
++
++func TestPortInUse(t *testing.T) {
++	install(t)
++	busy, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer busy.Close()
++	previous := pickPort
++	attempts := 0
++	pickPort = func() (uint16, error) {
++		attempts++
++		return uint16(busy.LocalAddr().(*net.UDPAddr).Port), nil
++	}
++	defer func() { pickPort = previous }()
++	code := Start([]byte(startJSONText(newEntry(t).server())))
++	if code != CodePortUnavailable || attempts != portAttempts {
++		t.Fatalf("start on a busy port: %d after %d attempts", code, attempts)
++	}
++	if allowed.Load() != nil {
++		t.Fatal("a failed start left a candidate allowed")
++	}
++	pickPort = func() (uint16, error) { return 0, syscall.EINVAL }
++	if code := Start([]byte(startJSONText(newEntry(t).server()))); code != CodePortUnavailable {
++		t.Fatalf("start without a port: %d", code)
++	}
++}
++
++func TestEntryPortIsNeverTheWireGuardPort(t *testing.T) {
++	install(t)
++	// WireGuard's ListenPort is chosen free and released by the caller; WireGuard
++	// binds it after the entry, so nothing holds it while the entry starts.
++	var ports [2]uint16
++	var sockets []*net.UDPConn
++	for i := range ports {
++		socket, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
++		if err != nil {
++			t.Fatal(err)
++		}
++		sockets = append(sockets, socket)
++		ports[i] = uint16(socket.LocalAddr().(*net.UDPAddr).Port)
++	}
++	for _, socket := range sockets {
++		socket.Close()
++	}
++	wireGuardPort, freePort := ports[0], ports[1]
++	previous := pickPort
++	attempts := 0
++	// The kernel hands the entry the ListenPort WireGuard has not bound yet.
++	pickPort = func() (uint16, error) {
++		attempts++
++		if attempts == 1 {
++			return wireGuardPort, nil
++		}
++		return freePort, nil
++	}
++	defer func() { pickPort = previous }()
++	e := newEntry(t)
++	handle := Start([]byte(fmt.Sprintf(`{"wireguard_port":%d,"destination":"203.0.113.10:51820","server":%s}`,
++		wireGuardPort, e.server())))
++	if handle < 0 {
++		t.Fatalf("start: %d", handle)
++	}
++	if port := LocalPort(handle); port == int32(wireGuardPort) || port != int32(freePort) || attempts != 2 {
++		t.Fatalf("entry port %d, WireGuard port %d, after %d attempts", port, wireGuardPort, attempts)
++	}
++	Stop(handle)
++	attempts = 0
++	pickPort = func() (uint16, error) {
++		attempts++
++		return wireGuardPort, nil
++	}
++	if code := Start([]byte(fmt.Sprintf(`{"wireguard_port":%d,"destination":"203.0.113.10:51820","server":%s}`,
++		wireGuardPort, e.server()))); code != CodePortUnavailable || attempts != portAttempts {
++		t.Fatalf("start with only the WireGuard port: %d after %d attempts", code, attempts)
++	}
++}
++
++// pooled dials e as XHTTP's HTTP/2 transport does for its pool: through Xray's
++// system dialer, with a context no session cancels.
++func pooled(t *testing.T, e *entry) (net.Conn, net.Conn) {
++	t.Helper()
++	conn, err := internet.DialSystem(context.Background(), xnet.TCPDestination(xnet.LocalHostIP, xnet.Port(e.port())), nil)
++	if err != nil {
++		t.Fatalf("pooled dial: %v", err)
++	}
++	t.Cleanup(func() { conn.Close() })
++	// The engine's own sessions may dial e too: take the peer of conn.
++	deadline := time.After(5 * time.Second)
++	for {
++		select {
++		case accepted := <-e.accepted:
++			t.Cleanup(func() { accepted.Close() })
++			if accepted.RemoteAddr().String() == conn.LocalAddr().String() {
++				return conn, accepted
++			}
++		case <-deadline:
++			t.Fatal("the pooled connection was not accepted")
++			return nil, nil
++		}
++	}
++}
++
++func open(t *testing.T, conn net.Conn, during time.Duration) {
++	t.Helper()
++	conn.SetReadDeadline(time.Now().Add(during))
++	var timeout net.Error
++	if _, err := conn.Read(make([]byte, 1)); !errors.As(err, &timeout) || !timeout.Timeout() {
++		t.Fatalf("the connection was closed: %v", err)
++	}
++	conn.SetReadDeadline(time.Time{})
++}
++
++func tracked() int {
++	connections.lock.Lock()
++	defer connections.lock.Unlock()
++	return len(connections.open)
++}
++
++func TestStopAndSwitchCloseXHTTPConnections(t *testing.T) {
++	install(t)
++	first, second := newEntry(t), newEntry(t)
++	xhttp := func(e *entry) string {
++		return serverJSONText("127.0.0.1", e.port(), TransportXHTTP, "", `,"path":"/p","mode":"auto"`)
++	}
++	wg := wireGuard(t)
++	handle, local := start(t, wg, xhttp(first))
++	// The XHTTP session itself, then two connections held beyond any session.
++	session := first.dialled(t, wg, local, 5*time.Second)
++	gone, closedByTransport := pooled(t, first)
++	gone.Close()
++	closed(t, closedByTransport, 3*time.Second)
++	keptClient, kept := pooled(t, first)
++	connections.lock.Lock()
++	_, goneTracked := connections.open[gone]
++	_, keptTracked := connections.open[keptClient]
++	connections.lock.Unlock()
++	if goneTracked || !keptTracked {
++		t.Fatalf("tracked: closed connection %v, open connection %v", goneTracked, keptTracked)
++	}
++	if code := Switch(handle, []byte(xhttp(second))); code != 0 {
++		t.Fatalf("switch: %d", code)
++	}
++	closed(t, session, 3*time.Second)
++	closed(t, kept, 3*time.Second)
++	if tracked() != 0 {
++		t.Fatalf("connections of the previous candidate still tracked: %d", tracked())
++	}
++	// The new candidate's connections stay open until the next change.
++	client, current := pooled(t, second)
++	open(t, current, 500*time.Millisecond)
++	if _, err := client.Write([]byte("x")); err != nil {
++		t.Fatalf("a connection of the current candidate was closed: %v", err)
++	}
++	if _, err := io.ReadFull(current, make([]byte, 1)); err != nil {
++		t.Fatal(err)
++	}
++	// A connection dialled for the previous candidate is closed when its dial returns.
++	late, lateAccepted := pooled(t, second)
++	connections.lock.Lock()
++	delete(connections.open, late)
++	connections.lock.Unlock()
++	stale := connectionGeneration() - 1
++	if track(stale, late) {
++		t.Fatal("a connection of the previous candidate was tracked")
++	}
++	closed(t, lateAccepted, 3*time.Second)
++	Stop(handle)
++	closed(t, current, 3*time.Second)
++	if tracked() != 0 {
++		t.Fatalf("connections tracked after stop: %d", tracked())
++	}
++	first.none(t, time.Second)
++}
++
++func TestXHTTPPoolsFollowOutboundLifetime(t *testing.T) {
++	install(t)
++	e := newEntry(t)
++	wg := wireGuard(t)
++	server := serverJSONText("127.0.0.1", e.port(), TransportXHTTP, "", `,"path":"/p","mode":"auto"`)
++	for cycle := 0; cycle < 8; cycle++ {
++		handle, local := start(t, wg, server)
++		client := e.dialled(t, wg, local, 5*time.Second)
++		first := current.guard.dialers
++		if first.Len() != 1 {
++			t.Fatal("XHTTP did not use the outbound's pool")
++		}
++		if cycle == 0 {
++			// A replacement with the same destination still has its own pool.
++			if code := Switch(handle, []byte(server)); code != 0 {
++				t.Fatalf("switch: %d", code)
++			}
++			closed(t, client, 3*time.Second)
++			client = e.dialled(t, wg, local, 5*time.Second)
++			if first.Len() != 0 || current.guard.dialers.Len() != 1 {
++				t.Fatal("switch did not retire only the previous pool")
++			}
++		}
++		active := current.guard.dialers
++		Stop(handle)
++		closed(t, client, 3*time.Second)
++		if active.Len() != 0 || tracked() != 0 {
++			t.Fatalf("cycle %d retained %d pools and %d connections", cycle, active.Len(), tracked())
++		}
++	}
++}
++
++func TestVersion(t *testing.T) {
++	if Version() != "26.11.9" {
++		t.Fatalf("version: %s", Version())
++	}
++}
++
++// answering stands for the candidate behind a guard: each datagram of
++// WireGuard is answered at once, as a node answers a handshake initiation.
++type answering struct {
++	outbound.Handler
++}
++
++const reply = "handshake response"
++
++func (answering) Dispatch(ctx context.Context, link *transport.Link) {
++	go func() {
++		<-ctx.Done()
++		common.Interrupt(link.Reader)
++		common.Interrupt(link.Writer)
++	}()
++	for {
++		mb, err := link.Reader.ReadMultiBuffer()
++		if err != nil {
++			return
++		}
++		buf.ReleaseMulti(mb)
++		if ctx.Err() != nil {
++			return // replaced: a switch cancelled the session
++		}
++		if link.Writer.WriteMultiBuffer(buf.MultiBuffer{buf.FromBytes([]byte(reply))}) != nil {
++			return
++		}
++	}
++}
++
++// answer puts answering behind the current guard of handle, before any session.
++func answer(t *testing.T, handle int32) {
++	t.Helper()
++	lock.Lock()
++	defer lock.Unlock()
++	if current == nil || current.handle != handle || current.guard == nil {
++		t.Fatal("no guard to answer through")
++	}
++	current.guard.Handler = answering{current.guard.Handler}
++}
++
++// exchange sends from wg, as WireGuard retransmits, until replies come back
++// through the entry. It checks the count read as soon as the first reply is
++// received, then returns the replies WireGuard received in all.
++func exchange(t *testing.T, wg *net.UDPConn, local *net.UDPAddr, handle int32) int64 {
++	t.Helper()
++	buffer := make([]byte, 64)
++	received := int64(0)
++	deadline := time.Now().Add(5 * time.Second)
++	for received == 0 {
++		if time.Now().After(deadline) {
++			t.Fatal("no reply reached WireGuard")
++		}
++		send(t, wg, local)
++		wg.SetReadDeadline(time.Now().Add(200 * time.Millisecond))
++		n, from, err := wg.ReadFromUDP(buffer)
++		if err != nil {
++			continue
++		}
++		if from.Port != local.Port || string(buffer[:n]) != reply {
++			t.Fatalf("unexpected datagram from %v: %q", from, buffer[:n])
++		}
++		received++
++		if count := DownlinkPackets(handle); count < 1 {
++			t.Fatalf("a reply reached WireGuard before it was counted: %d", count)
++		}
++	}
++	for {
++		wg.SetReadDeadline(time.Now().Add(500 * time.Millisecond))
++		if _, _, err := wg.ReadFromUDP(buffer); err != nil {
++			break
++		}
++		received++
++	}
++	wg.SetReadDeadline(time.Time{})
++	return received
++}
++
++func TestDownlinkPacketsCountWhatReachesWireGuardSinceStartOrSwitch(t *testing.T) {
++	install(t)
++	first, second := newEntry(t), newEntry(t)
++	wg := wireGuard(t)
++	handle, local := start(t, wg, first.server())
++	if count := DownlinkPackets(handle); count != 0 {
++		t.Fatalf("count after start: %d", count)
++	}
++	if count := DownlinkPackets(handle + 1); count != CodeUnknownHandle {
++		t.Fatalf("count of another handle: %d", count)
++	}
++	answer(t, handle)
++	if received, count := exchange(t, wg, local, handle), DownlinkPackets(handle); count != received {
++		t.Fatalf("replies received %d, counted %d", received, count)
++	}
++	if code := Switch(handle, []byte(second.server())); code != 0 {
++		t.Fatalf("switch: %d", code)
++	}
++	if count := DownlinkPackets(handle); count != 0 {
++		t.Fatalf("count after switch: %d", count)
++	}
++	answer(t, handle)
++	if received, count := exchange(t, wg, local, handle), DownlinkPackets(handle); count != received {
++		t.Fatalf("replies of the new candidate received %d, counted %d", received, count)
++	}
++	Stop(handle)
++	if count := DownlinkPackets(handle); count != CodeUnknownHandle {
++		t.Fatalf("count after stop: %d", count)
++	}
++	next, _ := start(t, wg, first.server())
++	if count := DownlinkPackets(next); count != 0 {
++		t.Fatalf("count after a new start: %d", count)
++	}
++}
++
++// probe is the inbound's writer towards WireGuard: it records the count seen
++// when each datagram is written.
++type probe struct {
++	packets     *atomic.Int64
++	seen        []int64
++	closed      bool
++	interrupted bool
++}
++
++func (p *probe) WriteMultiBuffer(mb buf.MultiBuffer) error {
++	for _, b := range mb {
++		if !b.IsEmpty() {
++			p.seen = append(p.seen, p.packets.Load())
++		}
++	}
++	buf.ReleaseMulti(mb)
++	return nil
++}
++
++func (p *probe) Close() error { p.closed = true; return nil }
++
++func (p *probe) Interrupt() { p.interrupted = true }
++
++type writing struct {
++	outbound.Handler
++	batches []buf.MultiBuffer
++}
++
++func (w writing) Dispatch(ctx context.Context, link *transport.Link) {
++	for _, mb := range w.batches {
++		link.Writer.WriteMultiBuffer(mb)
++	}
++	common.Close(link.Writer)
++	common.Interrupt(link.Writer)
++}
++
++func TestDownlinkCountsEachDatagramBeforeItIsWritten(t *testing.T) {
++	datagram := func() *buf.Buffer { return buf.FromBytes([]byte(reply)) }
++	handler := writing{batches: []buf.MultiBuffer{{datagram(), datagram()}, {buf.New()}, {datagram()}}}
++	g := newGuard(handler, 51001)
++	inner := &probe{packets: &g.downlink}
++	ctx := session.ContextWithInbound(context.Background(),
++		&session.Inbound{Source: xnet.UDPDestination(xnet.LocalHostIP, 51001)})
++	g.Dispatch(ctx, &transport.Link{Writer: inner})
++	if fmt.Sprint(inner.seen) != "[2 2 3]" || g.downlink.Load() != 3 {
++		t.Fatalf("counts seen by the writes: %v, count %d", inner.seen, g.downlink.Load())
++	}
++	if !inner.closed || !inner.interrupted {
++		t.Fatalf("closed %v, interrupted %v: the inbound's writer was not reached", inner.closed, inner.interrupted)
++	}
++	other := &probe{packets: &g.downlink}
++	g.Dispatch(session.ContextWithInbound(context.Background(),
++		&session.Inbound{Source: xnet.UDPDestination(xnet.LocalHostIP, 51002)}), &transport.Link{Writer: other})
++	if len(other.seen) != 0 || g.downlink.Load() != 3 {
++		t.Fatal("a session of another source was carried")
++	}
++}
+--- /dev/null
++++ b/tunnel/tools/libwg-go/xray-android.go
+@@ -0,0 +1,61 @@
++/* SPDX-License-Identifier: Apache-2.0
++ *
++ * Exports of the stealth engine (package stealth) for
++ * com.fuzevpn.android.stealth.XrayNative; jni.c holds the JNI functions and
++ * the callback to XrayNative.protectSocket.
++ */
++
++package main
++
++// #include <android/log.h>
++// extern int fuzevpnXrayProtect(int fd);
++import "C"
++
++import (
++	"golang.zx2c4.com/wireguard/android/stealth"
++)
++
++func init() {
++	stealth.Protect = func(fd uintptr) bool {
++		return C.fuzevpnXrayProtect(C.int(fd)) != 0
++	}
++	// Fixed codes only: Xray's own text contains addresses.
++	stealth.Report = func(code string) {
++		C.__android_log_write(C.ANDROID_LOG_WARN, cstring("FuzeVPN/Stealth"), cstring(code))
++	}
++}
++
++//export xrayVersion
++func xrayVersion() *C.char {
++	return C.CString(stealth.Version())
++}
++
++//export xrayStart
++func xrayStart(config string) int32 {
++	return stealth.Start([]byte(config))
++}
++
++//export xrayLocalPort
++func xrayLocalPort(handle int32) int32 {
++	return stealth.LocalPort(handle)
++}
++
++//export xrayDownlinkPackets
++func xrayDownlinkPackets(handle int32) int64 {
++	return stealth.DownlinkPackets(handle)
++}
++
++//export xraySwitch
++func xraySwitch(handle int32, server string) int32 {
++	return stealth.Switch(handle, []byte(server))
++}
++
++//export xrayStop
++func xrayStop(handle int32) {
++	stealth.Stop(handle)
++}
++
++//export xrayStopAll
++func xrayStopAll() {
++	stealth.StopAll()
++}
+--- /dev/null
++++ b/tunnel/tools/libwg-go/xray-udp-queue.json
+@@ -0,0 +1,51 @@
++{
++  "schema": 1,
++  "purpose": "Larger UDP queues for the local tunnel inbound (LAB 2026-12-02): pipe limit 16 KiB -> 1 MiB, UDP hub capacity 256 -> 2048. Scope the XHTTP client pool to the lifetime of its outbound.",
++  "module": "github.com/xtls/xray-core",
++  "version": "v1.260327.1-0.20261109052709-676eaf66f8f0",
++  "commit": "676eaf66f8f05d4d558ee7a74b4736623d3feeb9",
++  "license": "MPL-2.0",
++  "patch": "xray-udp-queue.patch",
++  "patch_sha256": "95a36b5c99100f9e9eadd2448eb79950936919c134e0796cd25cc28a94aee229",
++  "files": [
++    {
++      "path": "app/proxyman/inbound/worker.go",
++      "original_sha256": "670e88f15842e56b9b6cfd681618d2c737c34c4f9debf850935fb52fb6e196e6",
++      "patched_sha256": "111c19dfda5e299a091f0c66380a5d84a250c2cee1849a5636ae1795f016ca44",
++      "substitutions": [
++        {
++          "before": "pipe.New(pipe.DiscardOverflow(), pipe.WithSizeLimit(16*1024))",
++          "after": "pipe.New(pipe.DiscardOverflow(), pipe.WithSizeLimit(1024*1024))",
++          "count": 1
++        },
++        {
++          "before": "udp.HubCapacity(256)",
++          "after": "udp.HubCapacity(2048)",
++          "count": 1
++        }
++      ]
++    },
++    {
++      "path": "transport/internet/splithttp/dialer.go",
++      "original_sha256": "ed4ec0d02b7f4bed517f1326c534186e7648af81fe0c974f601a1e933666d0cd",
++      "patched_sha256": "3a7e02b5664e8662b0996772d6021fb94a096bfad5e367e9645297fe56c838fc",
++      "substitutions": [
++        {
++          "before": "func getHTTPClient(ctx context.Context, dest net.Destination, streamSettings *internet.MemoryStreamConfig) (DialerClient, *XmuxClient) {",
++          "after": "// FuzeVPN: one XHTTP pool per outbound. The process-wide map otherwise\n// keeps its stream settings and clients after that outbound has stopped.\ntype DialerCache struct {\n\tpools map[dialerConf]*XmuxManager\n}\n\ntype dialerCacheKey struct{}\n\nfunc NewDialerCache() *DialerCache {\n\treturn &DialerCache{pools: make(map[dialerConf]*XmuxManager)}\n}\n\nfunc (c *DialerCache) WithContext(ctx context.Context) context.Context {\n\treturn context.WithValue(ctx, dialerCacheKey{}, c)\n}\n\nfunc (c *DialerCache) Len() int {\n\tglobalDialerAccess.Lock()\n\tdefer globalDialerAccess.Unlock()\n\treturn len(c.pools)\n}\n\n// Close releases this outbound's references only. The caller cancels its\n// sessions and closes their sockets separately. A late dial cannot repopulate\n// a closed cache or place its clients in the process-wide map.\nfunc (c *DialerCache) Close() {\n\tglobalDialerAccess.Lock()\n\tdefer globalDialerAccess.Unlock()\n\tc.pools = nil\n}\n\nfunc getHTTPClient(ctx context.Context, dest net.Destination, streamSettings *internet.MemoryStreamConfig) (DialerClient, *XmuxClient) {",
++          "count": 1
++        },
++        {
++          "before": "\tif globalDialerMap == nil {\n\t\tglobalDialerMap = make(map[dialerConf]*XmuxManager)\n\t}\n\n\tkey := dialerConf{dest, streamSettings}\n\n\txmuxManager, found := globalDialerMap[key]",
++          "after": "\tvar pools map[dialerConf]*XmuxManager\n\tif cache, ok := ctx.Value(dialerCacheKey{}).(*DialerCache); ok {\n\t\tpools = cache.pools\n\t} else {\n\t\tif globalDialerMap == nil {\n\t\t\tglobalDialerMap = make(map[dialerConf]*XmuxManager)\n\t\t}\n\t\tpools = globalDialerMap\n\t}\n\n\tkey := dialerConf{dest, streamSettings}\n\n\txmuxManager, found := pools[key]",
++          "count": 1
++        },
++        {
++          "before": "\t\tglobalDialerMap[key] = xmuxManager",
++          "after": "\t\tif pools != nil {\n\t\t\tpools[key] = xmuxManager\n\t\t}",
++          "count": 1
++        }
++      ]
++    }
++  ]
++}
+--- /dev/null
++++ b/tunnel/tools/libwg-go/xray-udp-queue.patch
+@@ -0,0 +1,98 @@
++diff --git a/app/proxyman/inbound/worker.go b/app/proxyman/inbound/worker.go
++index 4a3bb6d..e809876 100644
++--- a/app/proxyman/inbound/worker.go
+++++ b/app/proxyman/inbound/worker.go
++@@ -286,7 +286,7 @@ func (w *udpWorker) getConnection(id connID) (*udpConn, bool) {
++ 		return conn, true
++ 	}
++ 
++-	pReader, pWriter := pipe.New(pipe.DiscardOverflow(), pipe.WithSizeLimit(16*1024))
+++	pReader, pWriter := pipe.New(pipe.DiscardOverflow(), pipe.WithSizeLimit(1024*1024))
++ 	conn := &udpConn{
++ 		reader: pReader,
++ 		writer: pWriter,
++@@ -413,7 +413,7 @@ func (w *udpWorker) clean() error {
++ func (w *udpWorker) Start() error {
++ 	w.activeConn = make(map[connID]*udpConn, 16)
++ 	ctx := context.Background()
++-	h, err := udp.ListenUDP(ctx, w.address, w.port, w.stream, udp.HubCapacity(256))
+++	h, err := udp.ListenUDP(ctx, w.address, w.port, w.stream, udp.HubCapacity(2048))
++ 	if err != nil {
++ 		return err
++ 	}
++diff --git a/transport/internet/splithttp/dialer.go b/transport/internet/splithttp/dialer.go
++index b52f5a7..05c3e64 100644
++--- a/transport/internet/splithttp/dialer.go
+++++ b/transport/internet/splithttp/dialer.go
++@@ -44,6 +44,37 @@
++ 	globalDialerAccess sync.Mutex
++ )
++ 
+++// FuzeVPN: one XHTTP pool per outbound. The process-wide map otherwise
+++// keeps its stream settings and clients after that outbound has stopped.
+++type DialerCache struct {
+++	pools map[dialerConf]*XmuxManager
+++}
+++
+++type dialerCacheKey struct{}
+++
+++func NewDialerCache() *DialerCache {
+++	return &DialerCache{pools: make(map[dialerConf]*XmuxManager)}
+++}
+++
+++func (c *DialerCache) WithContext(ctx context.Context) context.Context {
+++	return context.WithValue(ctx, dialerCacheKey{}, c)
+++}
+++
+++func (c *DialerCache) Len() int {
+++	globalDialerAccess.Lock()
+++	defer globalDialerAccess.Unlock()
+++	return len(c.pools)
+++}
+++
+++// Close releases this outbound's references only. The caller cancels its
+++// sessions and closes their sockets separately. A late dial cannot repopulate
+++// a closed cache or place its clients in the process-wide map.
+++func (c *DialerCache) Close() {
+++	globalDialerAccess.Lock()
+++	defer globalDialerAccess.Unlock()
+++	c.pools = nil
+++}
+++
++ func getHTTPClient(ctx context.Context, dest net.Destination, streamSettings *internet.MemoryStreamConfig) (DialerClient, *XmuxClient) {
++ 	realityConfig := reality.ConfigFromStreamSettings(streamSettings)
++ 
++@@ -54,13 +85,19 @@
++ 	globalDialerAccess.Lock()
++ 	defer globalDialerAccess.Unlock()
++ 
++-	if globalDialerMap == nil {
++-		globalDialerMap = make(map[dialerConf]*XmuxManager)
+++	var pools map[dialerConf]*XmuxManager
+++	if cache, ok := ctx.Value(dialerCacheKey{}).(*DialerCache); ok {
+++		pools = cache.pools
+++	} else {
+++		if globalDialerMap == nil {
+++			globalDialerMap = make(map[dialerConf]*XmuxManager)
+++		}
+++		pools = globalDialerMap
++ 	}
++ 
++ 	key := dialerConf{dest, streamSettings}
++ 
++-	xmuxManager, found := globalDialerMap[key]
+++	xmuxManager, found := pools[key]
++ 
++ 	if !found {
++ 		transportConfig := streamSettings.ProtocolSettings.(*Config)
++@@ -72,7 +109,9 @@
++ 		xmuxManager = NewXmuxManager(xmuxConfig, func() XmuxConn {
++ 			return createHTTPClient(dest, streamSettings)
++ 		})
++-		globalDialerMap[key] = xmuxManager
+++		if pools != nil {
+++			pools[key] = xmuxManager
+++		}
++ 	}
++ 
++ 	xmuxClient := xmuxManager.GetXmuxClient(ctx)

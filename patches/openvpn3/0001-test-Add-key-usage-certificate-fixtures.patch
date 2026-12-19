@@ -1,0 +1,279 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Razvan Cojocaru <razvan.cojocaru@openvpn.com>
+Date: Thu, 1 Oct 2026 19:26:04 +0300
+Subject: [PATCH 1/3] test: Add key usage certificate fixtures
+
+Leaf certificates with the key usage and extended key usage combinations
+that the remote-cert-tls, remote-cert-ku and remote-cert-eku checks have to
+tell apart, all signed by the existing test CA and with its validity period.
+gen-ku-certs.sh regenerates them; only the three that a handshake test
+presents keep their keys.
+
+Signed-off-by: Razvan Cojocaru <razvan.cojocaru@openvpn.com>
+(cherry picked from commit d1afbf3f1ce711a74b092b1e20de2beb6cce96b1)
+---
+ test/ssl/client-eku.crt       | 14 ++++++++
+ test/ssl/client-eku.key       |  5 +++
+ test/ssl/gen-ku-certs.sh      | 62 +++++++++++++++++++++++++++++++++++
+ test/ssl/server-a8.crt        | 14 ++++++++
+ test/ssl/server-anyeku.crt    | 14 ++++++++
+ test/ssl/server-clienteku.crt | 14 ++++++++
+ test/ssl/server-ds.crt        | 14 ++++++++
+ test/ssl/server-noeku.crt     | 14 ++++++++
+ test/ssl/server-noeku.key     |  5 +++
+ test/ssl/server-noku.crt      | 14 ++++++++
+ test/ssl/server-noku.key      |  5 +++
+ 11 files changed, 175 insertions(+)
+ create mode 100644 test/ssl/client-eku.crt
+ create mode 100644 test/ssl/client-eku.key
+ create mode 100755 test/ssl/gen-ku-certs.sh
+ create mode 100644 test/ssl/server-a8.crt
+ create mode 100644 test/ssl/server-anyeku.crt
+ create mode 100644 test/ssl/server-clienteku.crt
+ create mode 100644 test/ssl/server-ds.crt
+ create mode 100644 test/ssl/server-noeku.crt
+ create mode 100644 test/ssl/server-noeku.key
+ create mode 100644 test/ssl/server-noku.crt
+ create mode 100644 test/ssl/server-noku.key
+
+diff --git a/test/ssl/client-eku.crt b/test/ssl/client-eku.crt
+new file mode 100644
+index 0000000000000000000000000000000000000000..a7d5ffebef2c4f2f877891094358cba3d617e503
+--- /dev/null
++++ b/test/ssl/client-eku.crt
+@@ -0,0 +1,14 @@
++-----BEGIN CERTIFICATE-----
++MIICNTCCAbugAwIBAgIJAPA+IRyYG5YCMAoGCCqGSM49BAMCMGQxCzAJBgNVBAYT
++AktHMQswCQYDVQQIDAJOQTEQMA4GA1UEBwwHQklTSEtFSzEVMBMGA1UECgwMT3Bl
++blZQTi1URVNUMR8wHQYJKoZIhvcNAQkBFhBhcm5lQG9wZW52cG4ubmV0MB4XDTI0
++MTAyMTE0NTYwN1oXDTM0MTAxOTE0NTYwN1owSzELMAkGA1UEBhMCS0cxCzAJBgNV
++BAgMAk5BMRUwEwYDVQQKDAxPcGVuVlBOLVRFU1QxGDAWBgNVBAMMD1Rlc3QtQ2xp
++ZW50LUVLVTBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABF3P/SGrWx75n4S4TdI0
++Kv+rMWvKTr45OvpUfBhcWzA+Cp8J7C6dbP/a6rdDbFqb8Vq2RkGy/f1sO1ZpAy5w
++ilGjbzBtMAkGA1UdEwQCMAAwHQYDVR0OBBYEFGFFtE0sIG6IS6dSYxXE2pjmoGEW
++MB8GA1UdIwQYMBaAFEytAcXm1aVpgZYXPOLvaWfrpmbrMAsGA1UdDwQEAwIHgDAT
++BgNVHSUEDDAKBggrBgEFBQcDAjAKBggqhkjOPQQDAgNoADBlAjBgrl2bh/zATB52
++HwtKDEPj8141FaZ3ddXRzESX3YC+D6ToMyT3oruNjfK0inexTR0CMQD0oG0EAsmZ
++h/0NRr2QzFLXU16urijug05T+FiJwC1H8m8P8aYkNM+nq4k3C6BOzss=
++-----END CERTIFICATE-----
+diff --git a/test/ssl/client-eku.key b/test/ssl/client-eku.key
+new file mode 100644
+index 0000000000000000000000000000000000000000..1b47158b437872581ffb503919e64738522abd22
+--- /dev/null
++++ b/test/ssl/client-eku.key
+@@ -0,0 +1,5 @@
++-----BEGIN PRIVATE KEY-----
++MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgfjOfp58TT4w9vT9l
++kkQBAJpR+XJBOw/CWgSicvJisyShRANCAARdz/0hq1se+Z+EuE3SNCr/qzFryk6+
++OTr6VHwYXFswPgqfCewunWz/2uq3Q2xam/FatkZBsv39bDtWaQMucIpR
++-----END PRIVATE KEY-----
+diff --git a/test/ssl/gen-ku-certs.sh b/test/ssl/gen-ku-certs.sh
+new file mode 100755
+index 0000000000000000000000000000000000000000..c534d0a50efde3a0020aa20ce8a061f3960132a5
+--- /dev/null
++++ b/test/ssl/gen-ku-certs.sh
+@@ -0,0 +1,62 @@
++#!/bin/bash
++#
++# Regenerates the certificates used by the remote-cert-tls, remote-cert-ku and
++# remote-cert-eku unit tests. Each is signed by ca.crt / ca.key and has the CA's
++# validity period. Only the keys that a handshake test needs are kept. Needs
++# OpenSSL 3.4 or later, for -not_before / -not_after.
++
++set -euo pipefail
++cd "$(dirname "$0")"
++
++# notBefore=2024-10-21 14:56:07Z -> 20241021145607Z
++ca_date()
++{
++    openssl x509 -in ca.crt -noout -dateopt iso_8601 "$1" | cut -d= -f2 | tr -d ' :-'
++}
++not_before=$(ca_date -startdate)
++not_after=$(ca_date -enddate)
++
++tmp=$(mktemp -d)
++trap 'rm -rf "$tmp"' EXIT
++
++# gen NAME CN KEY_USAGE EXTENDED_KEY_USAGE KEEP_KEY
++# An empty KEY_USAGE or EXTENDED_KEY_USAGE leaves that extension out.
++gen()
++{
++    local name=$1 cn=$2 ku=$3 eku=$4 keep_key=$5
++    local ext="$tmp/$name.ext"
++
++    openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out "$tmp/$name.key"
++
++    printf 'basicConstraints = CA:FALSE\nsubjectKeyIdentifier = hash\nauthorityKeyIdentifier = keyid\n' >"$ext"
++    if [ -n "$ku" ]; then
++        echo "keyUsage = $ku" >>"$ext"
++    fi
++    if [ -n "$eku" ]; then
++        echo "extendedKeyUsage = $eku" >>"$ext"
++    fi
++
++    openssl req -new -key "$tmp/$name.key" -subj "/C=KG/ST=NA/O=OpenVPN-TEST/CN=$cn" -out "$tmp/$name.csr"
++    openssl x509 -req -in "$tmp/$name.csr" -CA ca.crt -CAkey ca.key \
++        -set_serial "0x$(openssl rand -hex 8)" -not_before "$not_before" -not_after "$not_after" \
++        -sha256 -extfile "$ext" -out "$tmp/$name.crt"
++
++    outputs+=("$name.crt")
++    if [ "$keep_key" = 1 ]; then
++        outputs+=("$name.key")
++    fi
++}
++
++# nothing in this directory changes until every certificate is signed
++outputs=()
++gen server-noeku Test-Server-NoEKU "digitalSignature, keyEncipherment" "" 1
++gen server-noku Test-Server-NoKU "" "serverAuth" 1
++gen server-ds Test-Server-DS "digitalSignature" "serverAuth" 0
++gen server-a8 Test-Server-A8 "digitalSignature, keyEncipherment, keyAgreement" "serverAuth" 0
++gen server-anyeku Test-Server-AnyEKU "digitalSignature, keyEncipherment" "anyExtendedKeyUsage" 0
++gen server-clienteku Test-Server-ClientEKU "digitalSignature, keyEncipherment" "clientAuth" 0
++gen client-eku Test-Client-EKU "digitalSignature" "clientAuth" 1
++
++for f in "${outputs[@]}"; do
++    mv -f "$tmp/$f" "$f"
++done
+diff --git a/test/ssl/server-a8.crt b/test/ssl/server-a8.crt
+new file mode 100644
+index 0000000000000000000000000000000000000000..d706a386f2a3b1beaf6507d98b622b796e248ef7
+--- /dev/null
++++ b/test/ssl/server-a8.crt
+@@ -0,0 +1,14 @@
++-----BEGIN CERTIFICATE-----
++MIICMjCCAbmgAwIBAgIIUBYZD0hvhVgwCgYIKoZIzj0EAwIwZDELMAkGA1UEBhMC
++S0cxCzAJBgNVBAgMAk5BMRAwDgYDVQQHDAdCSVNIS0VLMRUwEwYDVQQKDAxPcGVu
++VlBOLVRFU1QxHzAdBgkqhkiG9w0BCQEWEGFybmVAb3BlbnZwbi5uZXQwHhcNMjQx
++MDIxMTQ1NjA3WhcNMzQxMDE5MTQ1NjA3WjBKMQswCQYDVQQGEwJLRzELMAkGA1UE
++CAwCTkExFTATBgNVBAoMDE9wZW5WUE4tVEVTVDEXMBUGA1UEAwwOVGVzdC1TZXJ2
++ZXItQTgwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAATQVlqSqCqOqDG3P7khY8vu
++nMDoHP1V9oz3G2SWH0bF6BGMpOe3gHhR23/cJLHzg5mAwhec10GiO/AVggLbQbzJ
++o28wbTAJBgNVHRMEAjAAMB0GA1UdDgQWBBQ9TyRbsr1KTZgrmwIyhlRxUMpKtzAf
++BgNVHSMEGDAWgBRMrQHF5tWlaYGWFzzi72ln66Zm6zALBgNVHQ8EBAMCA6gwEwYD
++VR0lBAwwCgYIKwYBBQUHAwEwCgYIKoZIzj0EAwIDZwAwZAIwJQoBLVmv4boAZMxi
++pRYbBuQFkVhuHHrh6t1kJwJroONDuS5s5eerguEFc+LO8PbaAjA3ANlIO02pNO1L
++hofA5FQv6zmJG1AHB1ykVIDrxXAvsdrtw3YsD3ndwWCbtnb2Yds=
++-----END CERTIFICATE-----
+diff --git a/test/ssl/server-anyeku.crt b/test/ssl/server-anyeku.crt
+new file mode 100644
+index 0000000000000000000000000000000000000000..ee8b167ec5e7194ed130afc0886380bc10706ae8
+--- /dev/null
++++ b/test/ssl/server-anyeku.crt
+@@ -0,0 +1,14 @@
++-----BEGIN CERTIFICATE-----
++MIICMzCCAbmgAwIBAgIIVnXAE6WkFKIwCgYIKoZIzj0EAwIwZDELMAkGA1UEBhMC
++S0cxCzAJBgNVBAgMAk5BMRAwDgYDVQQHDAdCSVNIS0VLMRUwEwYDVQQKDAxPcGVu
++VlBOLVRFU1QxHzAdBgkqhkiG9w0BCQEWEGFybmVAb3BlbnZwbi5uZXQwHhcNMjQx
++MDIxMTQ1NjA3WhcNMzQxMDE5MTQ1NjA3WjBOMQswCQYDVQQGEwJLRzELMAkGA1UE
++CAwCTkExFTATBgNVBAoMDE9wZW5WUE4tVEVTVDEbMBkGA1UEAwwSVGVzdC1TZXJ2
++ZXItQW55RUtVMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEcW5bHD6wU+1aMjKF
++juY2Aay89DhRWos9y7s5MoATju6Zh/MtJufJ3cYUcWaL+f6Wb3pyEEFJkiVC0QUP
++w7BTWKNrMGkwCQYDVR0TBAIwADAdBgNVHQ4EFgQUjRmq3UUFo7YMvGmwLxj+zCk4
++DdswHwYDVR0jBBgwFoAUTK0BxebVpWmBlhc84u9pZ+umZuswCwYDVR0PBAQDAgWg
++MA8GA1UdJQQIMAYGBFUdJQAwCgYIKoZIzj0EAwIDaAAwZQIxAJIKju6xIbXqDHqE
++2Z557uTGFg7fjwOv4IH9NmlzOAnhNpZJ74jpyVKn/T9YrorxdQIwIOdLKsPOnGoS
++3dd9aduyvwBqKHjXzHQckdEmpkONoD/p+EKxjy1N1mY27zx7MOnv
++-----END CERTIFICATE-----
+diff --git a/test/ssl/server-clienteku.crt b/test/ssl/server-clienteku.crt
+new file mode 100644
+index 0000000000000000000000000000000000000000..1fdd527f4f6d5506cd580333c598278c9aef2b42
+--- /dev/null
++++ b/test/ssl/server-clienteku.crt
+@@ -0,0 +1,14 @@
++-----BEGIN CERTIFICATE-----
++MIICOzCCAcCgAwIBAgIIAW0GyhJ/HHgwCgYIKoZIzj0EAwIwZDELMAkGA1UEBhMC
++S0cxCzAJBgNVBAgMAk5BMRAwDgYDVQQHDAdCSVNIS0VLMRUwEwYDVQQKDAxPcGVu
++VlBOLVRFU1QxHzAdBgkqhkiG9w0BCQEWEGFybmVAb3BlbnZwbi5uZXQwHhcNMjQx
++MDIxMTQ1NjA3WhcNMzQxMDE5MTQ1NjA3WjBRMQswCQYDVQQGEwJLRzELMAkGA1UE
++CAwCTkExFTATBgNVBAoMDE9wZW5WUE4tVEVTVDEeMBwGA1UEAwwVVGVzdC1TZXJ2
++ZXItQ2xpZW50RUtVMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEROFXnj5vGYj1
++S6ESMrjqTslTl1oLLLH8/bIk9/lGM1Jx313eioaIS/fMqgu5XI+43VZReikC48W7
++CBJ8fypkiKNvMG0wCQYDVR0TBAIwADAdBgNVHQ4EFgQU30Txndioi22gZtEXV8I7
++utXhVZswHwYDVR0jBBgwFoAUTK0BxebVpWmBlhc84u9pZ+umZuswCwYDVR0PBAQD
++AgWgMBMGA1UdJQQMMAoGCCsGAQUFBwMCMAoGCCqGSM49BAMCA2kAMGYCMQDY3fcH
++p4O9b8YFsGTN/a/OFt/zRyp+km4a2owDLl8ICmISMblUo4VwY3LD02OUsZQCMQD0
++GIz8nyDU+fiIgH+zZXNWfAOamNu5OqKFaFQ0wD+c88Rg1ku6pk8E81SvN7vWLvM=
++-----END CERTIFICATE-----
+diff --git a/test/ssl/server-ds.crt b/test/ssl/server-ds.crt
+new file mode 100644
+index 0000000000000000000000000000000000000000..d2773d8ee79d7d0f0733682d092f82e76357ba75
+--- /dev/null
++++ b/test/ssl/server-ds.crt
+@@ -0,0 +1,14 @@
++-----BEGIN CERTIFICATE-----
++MIICMjCCAbmgAwIBAgIIaIhiEoPXiqowCgYIKoZIzj0EAwIwZDELMAkGA1UEBhMC
++S0cxCzAJBgNVBAgMAk5BMRAwDgYDVQQHDAdCSVNIS0VLMRUwEwYDVQQKDAxPcGVu
++VlBOLVRFU1QxHzAdBgkqhkiG9w0BCQEWEGFybmVAb3BlbnZwbi5uZXQwHhcNMjQx
++MDIxMTQ1NjA3WhcNMzQxMDE5MTQ1NjA3WjBKMQswCQYDVQQGEwJLRzELMAkGA1UE
++CAwCTkExFTATBgNVBAoMDE9wZW5WUE4tVEVTVDEXMBUGA1UEAwwOVGVzdC1TZXJ2
++ZXItRFMwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAASD5bQmrhEgTsoHMQAm8/nP
++6M6Mand4dZ+wq7njYsVzE66naclol5Cjx5Mnh7XEREfbdqajp/lxDC6eWNFtS3Ks
++o28wbTAJBgNVHRMEAjAAMB0GA1UdDgQWBBSQfp3I9Ov8j08TrucRdVRwspHawzAf
++BgNVHSMEGDAWgBRMrQHF5tWlaYGWFzzi72ln66Zm6zALBgNVHQ8EBAMCB4AwEwYD
++VR0lBAwwCgYIKwYBBQUHAwEwCgYIKoZIzj0EAwIDZwAwZAIwJM/B6SSfaj0+HUQs
++/7y4folmf3FrCxLi1rtsujAQx3ETxpnMrIu+T8e2OeUzf5OYAjAztevlFHLvF5aN
++cWP3BbHRVdB7wI0RGgW5iIeR+5hKkYO5pOP9dX9ljN+SQGMFQdQ=
++-----END CERTIFICATE-----
+diff --git a/test/ssl/server-noeku.crt b/test/ssl/server-noeku.crt
+new file mode 100644
+index 0000000000000000000000000000000000000000..2cc94ce6dec6fc9bdf0f05807ccad14e69cce89c
+--- /dev/null
++++ b/test/ssl/server-noeku.crt
+@@ -0,0 +1,14 @@
++-----BEGIN CERTIFICATE-----
++MIICIzCCAaigAwIBAgIJAIsiWRMVclu3MAoGCCqGSM49BAMCMGQxCzAJBgNVBAYT
++AktHMQswCQYDVQQIDAJOQTEQMA4GA1UEBwwHQklTSEtFSzEVMBMGA1UECgwMT3Bl
++blZQTi1URVNUMR8wHQYJKoZIhvcNAQkBFhBhcm5lQG9wZW52cG4ubmV0MB4XDTI0
++MTAyMTE0NTYwN1oXDTM0MTAxOTE0NTYwN1owTTELMAkGA1UEBhMCS0cxCzAJBgNV
++BAgMAk5BMRUwEwYDVQQKDAxPcGVuVlBOLVRFU1QxGjAYBgNVBAMMEVRlc3QtU2Vy
++dmVyLU5vRUtVMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEt2RyZV4BX8fiNPTr
++5LMaQPqsFPEWdPkn/qOQqt0IJfM88Bgo7wddgVRPRhqqCrKbVEWGlCQuPQwMK4Ii
++PJqz9qNaMFgwCQYDVR0TBAIwADAdBgNVHQ4EFgQUEnW9aGiCJcxhRB0qCq1Du4OD
++SH4wHwYDVR0jBBgwFoAUTK0BxebVpWmBlhc84u9pZ+umZuswCwYDVR0PBAQDAgWg
++MAoGCCqGSM49BAMCA2kAMGYCMQCXqEaChq/nsKTiTn57jXWa1nZyMWY1y3GuoCtH
++8eBE8TiX1gJ/xXbEYf1q9b54gekCMQDEvUIpk8/hKKdTl3k434IZezkHGmFSqJQi
++BHOkcZwfdtnHvHfe6LfJvQzNyWCiaRs=
++-----END CERTIFICATE-----
+diff --git a/test/ssl/server-noeku.key b/test/ssl/server-noeku.key
+new file mode 100644
+index 0000000000000000000000000000000000000000..c3b0d97b14339091e2d40042b93828e47defdd27
+--- /dev/null
++++ b/test/ssl/server-noeku.key
+@@ -0,0 +1,5 @@
++-----BEGIN PRIVATE KEY-----
++MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgNoPGtD+07bTEg0Uf
++7QHTK5Hx7bfXiFC0dgVTZCdske+hRANCAAS3ZHJlXgFfx+I09OvksxpA+qwU8RZ0
+++Sf+o5Cq3Qgl8zzwGCjvB12BVE9GGqoKsptURYaUJC49DAwrgiI8mrP2
++-----END PRIVATE KEY-----
+diff --git a/test/ssl/server-noku.crt b/test/ssl/server-noku.crt
+new file mode 100644
+index 0000000000000000000000000000000000000000..848627cdd0c851d7d230d3ae1b534cdc0beb7ea6
+--- /dev/null
++++ b/test/ssl/server-noku.crt
+@@ -0,0 +1,14 @@
++-----BEGIN CERTIFICATE-----
++MIICKTCCAa6gAwIBAgIIEH1hQThxRDUwCgYIKoZIzj0EAwIwZDELMAkGA1UEBhMC
++S0cxCzAJBgNVBAgMAk5BMRAwDgYDVQQHDAdCSVNIS0VLMRUwEwYDVQQKDAxPcGVu
++VlBOLVRFU1QxHzAdBgkqhkiG9w0BCQEWEGFybmVAb3BlbnZwbi5uZXQwHhcNMjQx
++MDIxMTQ1NjA3WhcNMzQxMDE5MTQ1NjA3WjBMMQswCQYDVQQGEwJLRzELMAkGA1UE
++CAwCTkExFTATBgNVBAoMDE9wZW5WUE4tVEVTVDEZMBcGA1UEAwwQVGVzdC1TZXJ2
++ZXItTm9LVTBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABODt3MXpPyk73R9GJi6z
++Ogvaea93DwGL3FLYunl091VD6mgdoLrVxzEXFyoPkV6pnRzqjI79u7dhks+2AebM
++RKGjYjBgMAkGA1UdEwQCMAAwHQYDVR0OBBYEFMUc/S/qAy4o0DCXCuw5Mt+JYiTN
++MB8GA1UdIwQYMBaAFEytAcXm1aVpgZYXPOLvaWfrpmbrMBMGA1UdJQQMMAoGCCsG
++AQUFBwMBMAoGCCqGSM49BAMCA2kAMGYCMQDpguxzKFQtTzJ7yXb8s7DgdZzd55oH
++dcF0xBtPMrQvqNxptUf9ig/kx2rvzX/joKgCMQCetqxUhUuhYS8psVv+gTz/7Wme
++qXZxwQ5BzGeok+BKKfFzJghGSDPO53Z1kr3cPig=
++-----END CERTIFICATE-----
+diff --git a/test/ssl/server-noku.key b/test/ssl/server-noku.key
+new file mode 100644
+index 0000000000000000000000000000000000000000..fb7e80dc958e3f56eaa0dc9ae32a0d40b6d663c9
+--- /dev/null
++++ b/test/ssl/server-noku.key
+@@ -0,0 +1,5 @@
++-----BEGIN PRIVATE KEY-----
++MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgN+3wIAsRm1T1j/gV
++gNVFryMYsAlBcl84mBh5haNXfLyhRANCAATg7dzF6T8pO90fRiYuszoL2nmvdw8B
++i9xS2Lp5dPdVQ+poHaC61ccxFxcqD5FeqZ0c6oyO/bu3YZLPtgHmzESh
++-----END PRIVATE KEY-----

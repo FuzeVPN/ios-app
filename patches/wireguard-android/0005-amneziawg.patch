@@ -1,0 +1,768 @@
+diff --git a/tunnel/src/main/java/com/wireguard/android/backend/GoBackend.java b/tunnel/src/main/java/com/wireguard/android/backend/GoBackend.java
+index 4735b6f..0584c6b 100644
+--- a/tunnel/src/main/java/com/wireguard/android/backend/GoBackend.java
++++ b/tunnel/src/main/java/com/wireguard/android/backend/GoBackend.java
+@@ -65,6 +65,7 @@ public final class GoBackend implements Backend {
+     });
+     private final Context context;
+     @Nullable private Config currentConfig;
++    private boolean currentAmnezia;
+     @Nullable private Tunnel currentTunnel;
+     private int currentTunnelHandle = -1;
+ 
+@@ -151,6 +152,11 @@ public final class GoBackend implements Backend {
+ 
+     private static native int wgTurnOn(String ifName, int tunFd, String settings);
+ 
++    // User-space entry point adapted from amneziawg-android's GoBackend
++    // (5c16489e2cd9ed3a0a7a27c7445bba5238132f86). Both engines share one
++    // Android host and JNI library, and the same protected two-phase start.
++    private static native int awgTurnOn(String ifName, int tunFd, String settings);
++
+     /** Applies peer state after the Android VPN service has protected the already-bound sockets. */
+     private static native int wgSetConfig(int handle, String settings);
+ 
+@@ -298,6 +304,10 @@ public final class GoBackend implements Backend {
+         if (state == originalState && tunnel == currentTunnel && config == currentConfig)
+             return originalState;
+         if (state == State.UP) {
++            // An AmneziaWG session must be stopped explicitly. Its Config alone
++            // cannot be used to roll it back with the ordinary WireGuard engine.
++            if (currentAmnezia)
++                throw new BackendException(Reason.UNABLE_TO_START_VPN);
+             final Config originalConfig = currentConfig;
+             final Tunnel originalTunnel = currentTunnel;
+             if (currentTunnel != null)
+@@ -356,7 +366,7 @@ public final class GoBackend implements Backend {
+     private void updateRunningPeer(final Tunnel tunnel, final String endpoint,
+                                    @Nullable final Integer persistentKeepalive) throws Exception {
+         final Config config = currentConfig;
+-        if (tunnel != currentTunnel || currentTunnelHandle == -1 || config == null)
++        if (currentAmnezia || tunnel != currentTunnel || currentTunnelHandle == -1 || config == null)
+             throw new IllegalStateException("Tunnel " + tunnel.getName() + " is not running");
+         if (config.getPeers().size() != 1)
+             throw new IllegalStateException("Updating an endpoint requires exactly one peer");
+@@ -372,8 +382,25 @@ public final class GoBackend implements Backend {
+             throw new BackendException(Reason.GO_ACTIVATION_ERROR_CODE, ret);
+     }
+ 
++    /** Start a direct AmneziaWG connection. No active tunnel may be displaced. */
++    public synchronized State setAmneziaState(final Tunnel tunnel, final Config config, final String settings)
++            throws Exception {
++        if (currentTunnel != null || currentTunnelHandle != -1)
++            throw new BackendException(Reason.UNABLE_TO_START_VPN);
++        if (settings == null || settings.isEmpty() || !settings.endsWith("\n") ||
++                config == null || config.getPeers().size() != 1)
++            throw new BackendException(Reason.TUNNEL_MISSING_CONFIG);
++        setStateInternal(tunnel, config, State.UP, settings);
++        return getState(tunnel);
++    }
++
+     private void setStateInternal(final Tunnel tunnel, @Nullable final Config config, final State state)
+             throws Exception {
++        setStateInternal(tunnel, config, state, null);
++    }
++
++    private void setStateInternal(final Tunnel tunnel, @Nullable final Config config, final State state,
++                                  @Nullable final String amneziaSettings) throws Exception {
+         Log.i(TAG, "Bringing tunnel " + tunnel.getName() + ' ' + state);
+ 
+         if (state == State.UP) {
+@@ -468,10 +495,14 @@ public final class GoBackend implements Backend {
+                 if (tun == null)
+                     throw new BackendException(Reason.TUN_CREATION_ERROR);
+                 Log.d(TAG, "Go backend " + wgVersion());
+-                currentTunnelHandle = wgTurnOn(tunnel.getName(), tun.detachFd(), interfaceConfig);
++                if (amneziaSettings == null)
++                    currentTunnelHandle = wgTurnOn(tunnel.getName(), tun.detachFd(), interfaceConfig);
++                else
++                    currentTunnelHandle = awgTurnOn(tunnel.getName(), tun.detachFd(), interfaceConfig + amneziaSettings);
+             }
+             if (currentTunnelHandle < 0)
+                 throw new BackendException(Reason.GO_ACTIVATION_ERROR_CODE, currentTunnelHandle);
++            currentAmnezia = amneziaSettings != null;
+             final TwoPhaseResult activation = activatePeersAfterProtection(currentTunnelHandle, peerConfig,
+                     new TwoPhaseOperations() {
+                         @Override public int socketV4(final int handle) { return wgGetSocketV4(handle); }
+@@ -484,6 +515,7 @@ public final class GoBackend implements Backend {
+                     });
+             if (!activation.activated) {
+                 if (activation.handleReleased) {
++                    currentAmnezia = false;
+                     currentTunnelHandle = -1;
+                 } else {
+                     // A throwing native stop leaves the detached TUN's state
+@@ -507,6 +539,7 @@ public final class GoBackend implements Backend {
+             wgTurnOff(currentTunnelHandle);
+             currentTunnel = null;
+             currentTunnelHandle = -1;
++            currentAmnezia = false;
+             currentConfig = null;
+         }
+ 
+@@ -593,6 +626,7 @@ public final class GoBackend implements Backend {
+         wgTurnOff(currentTunnelHandle);
+         currentTunnel = null;
+         currentTunnelHandle = -1;
++        currentAmnezia = false;
+         currentConfig = null;
+         tunnel.onStateChange(State.DOWN);
+     }
+diff --git a/tunnel/tools/libwg-go/api-android.go b/tunnel/tools/libwg-go/api-android.go
+index f2f9975..8e78ac1 100644
+--- a/tunnel/tools/libwg-go/api-android.go
++++ b/tunnel/tools/libwg-go/api-android.go
+@@ -1,6 +1,7 @@
+ /* SPDX-License-Identifier: Apache-2.0
+  *
+  * Copyright © 2017-2022 Jason A. Donenfeld <Jason@zx2c4.com>. All Rights Reserved.
++ * FuzeVPN adaptation of amneziawg-android/tunnel v3.1.20260814.
+  */
+ 
+ package main
+@@ -17,6 +18,7 @@ import (
+ 	"sync"
+ 	"unsafe"
+ 
++	awgtun "github.com/amnezia-vpn/amneziawg-go/v3/tun"
+ 	"golang.org/x/sys/unix"
+ 	"golang.zx2c4.com/wireguard/conn"
+ 	"golang.zx2c4.com/wireguard/device"
+@@ -69,11 +71,56 @@ func wireGuardLogger(report func(string)) *device.Logger {
+ }
+ 
+ type TunnelHandle struct {
+-	device *device.Device
+-	uapi   net.Listener
++	device interface {
++		Close()
++		IpcSet(string) error
++		IpcGet() (string, error)
++	}
++	sockets conn.PeekLookAtSocketFd
++	uapi    net.Listener
++}
++
++var (
++	tunnelMu      sync.RWMutex
++	tunnelHandles = make(map[int32]TunnelHandle)
++	nextHandle    int32
++)
++
++func (h TunnelHandle) close() {
++	if h.uapi != nil {
++		h.uapi.Close()
++	}
++	h.device.Close()
++}
++
++func registerTunnel(handle TunnelHandle) int32 {
++	tunnelMu.Lock()
++	if nextHandle == math.MaxInt32 {
++		tunnelMu.Unlock()
++		handle.close()
++		return -1
++	}
++	// Never recycle a stale handle between engines or sessions.
++	id := nextHandle
++	nextHandle++
++	tunnelHandles[id] = handle
++	tunnelMu.Unlock()
++	return id
+ }
+ 
+-var tunnelHandles = make(map[int32]TunnelHandle)
++//export awgTurnOn
++func awgTurnOn(interfaceName string, tunFd int32, settings string) int32 {
++	t, _, err := awgtun.CreateUnmonitoredTUNFromFD(int(tunFd))
++	if err != nil {
++		unix.Close(int(tunFd))
++		return -1
++	}
++	dev := startAmnezia(t, settings)
++	if dev == nil {
++		return -1
++	}
++	return registerTunnel(TunnelHandle{device: dev, sockets: dev.sockets})
++}
+ 
+ //export wgTurnOn
+ func wgTurnOn(interfaceName string, tunFd int32, settings string) int32 {
+@@ -92,7 +139,7 @@ func wgTurnOn(interfaceName string, tunFd int32, settings string) int32 {
+ 
+ 	err = device.IpcSet(settings)
+ 	if err != nil {
+-		unix.Close(int(tunFd))
++		device.Close()
+ 		logger.Errorf("IpcSet: %v", err)
+ 		return -1
+ 	}
+@@ -121,45 +168,32 @@ func wgTurnOn(interfaceName string, tunFd int32, settings string) int32 {
+ 		}
+ 	}
+ 
++	sockets, _ := device.Bind().(conn.PeekLookAtSocketFd)
++	handle := TunnelHandle{device: device, sockets: sockets, uapi: uapi}
+ 	err = device.Up()
+ 	if err != nil {
+ 		logger.Errorf("Unable to bring up device: %v", err)
+-		uapiFile.Close()
+-		device.Close()
+-		return -1
+-	}
+-
+-	var i int32
+-	for i = 0; i < math.MaxInt32; i++ {
+-		if _, exists := tunnelHandles[i]; !exists {
+-			break
+-		}
+-	}
+-	if i == math.MaxInt32 {
+-		logger.Errorf("Unable to find empty handle")
+-		uapiFile.Close()
+-		device.Close()
++		handle.close()
+ 		return -1
+ 	}
+-	tunnelHandles[i] = TunnelHandle{device: device, uapi: uapi}
+-	return i
++	return registerTunnel(handle)
+ }
+ 
+ //export wgTurnOff
+ func wgTurnOff(tunnelHandle int32) {
++	tunnelMu.Lock()
+ 	handle, ok := tunnelHandles[tunnelHandle]
+-	if !ok {
+-		return
+-	}
+ 	delete(tunnelHandles, tunnelHandle)
+-	if handle.uapi != nil {
+-		handle.uapi.Close()
++	tunnelMu.Unlock()
++	if ok {
++		handle.close()
+ 	}
+-	handle.device.Close()
+ }
+ 
+ //export wgSetConfig
+ func wgSetConfig(tunnelHandle int32, settings string) int32 {
++	tunnelMu.RLock()
++	defer tunnelMu.RUnlock()
+ 	handle, ok := tunnelHandles[tunnelHandle]
+ 	if !ok {
+ 		return -1
+@@ -188,11 +222,13 @@ func isPeerOnlyConfig(settings string) bool {
+ 
+ //export wgGetSocketV4
+ func wgGetSocketV4(tunnelHandle int32) int32 {
++	tunnelMu.RLock()
++	defer tunnelMu.RUnlock()
+ 	handle, ok := tunnelHandles[tunnelHandle]
+ 	if !ok {
+ 		return -1
+ 	}
+-	bind, _ := handle.device.Bind().(conn.PeekLookAtSocketFd)
++	bind := handle.sockets
+ 	if bind == nil {
+ 		return -1
+ 	}
+@@ -205,11 +241,13 @@ func wgGetSocketV4(tunnelHandle int32) int32 {
+ 
+ //export wgGetSocketV6
+ func wgGetSocketV6(tunnelHandle int32) int32 {
++	tunnelMu.RLock()
++	defer tunnelMu.RUnlock()
+ 	handle, ok := tunnelHandles[tunnelHandle]
+ 	if !ok {
+ 		return -1
+ 	}
+-	bind, _ := handle.device.Bind().(conn.PeekLookAtSocketFd)
++	bind := handle.sockets
+ 	if bind == nil {
+ 		return -1
+ 	}
+@@ -222,6 +260,8 @@ func wgGetSocketV6(tunnelHandle int32) int32 {
+ 
+ //export wgGetConfig
+ func wgGetConfig(tunnelHandle int32) *C.char {
++	tunnelMu.RLock()
++	defer tunnelMu.RUnlock()
+ 	handle, ok := tunnelHandles[tunnelHandle]
+ 	if !ok {
+ 		return nil
+diff --git a/tunnel/tools/libwg-go/go.mod b/tunnel/tools/libwg-go/go.mod
+index 03f1cb4..2980954 100644
+--- a/tunnel/tools/libwg-go/go.mod
++++ b/tunnel/tools/libwg-go/go.mod
+@@ -3,6 +3,7 @@ module golang.zx2c4.com/wireguard/android
+ go 1.27
+ 
+ require (
++	github.com/amnezia-vpn/amneziawg-go/v3 v3.1.20260814
+ 	github.com/xtls/xray-core v1.260327.1-0.20261109052709-676eaf66f8f0
+ 	golang.org/x/sys v0.49.0
+ 	golang.zx2c4.com/wireguard v0.0.0-20261024220952-b3bc704ef0ee
+diff --git a/tunnel/tools/libwg-go/go.sum b/tunnel/tools/libwg-go/go.sum
+index c24db17..d544927 100644
+--- a/tunnel/tools/libwg-go/go.sum
++++ b/tunnel/tools/libwg-go/go.sum
+@@ -1,3 +1,5 @@
++github.com/amnezia-vpn/amneziawg-go/v3 v3.1.20260814 h1:l2AhBD+sFycU8Im81n/bZORMxW7fWtlZJEuJ4Hh0+z0=
++github.com/amnezia-vpn/amneziawg-go/v3 v3.1.20260814/go.mod h1:YoPc6qcOZqD7TXZ1xpedD8Sx3aSKsxN05ZqEFmXDNHk=
+ github.com/apernet/quic-go v0.61.1-0.20260806010916-184d081eef3e h1:5mgtR5gwIgBKMiGI1QdXldZZ+SNor06Nbu1wCBulQBg=
+ github.com/apernet/quic-go v0.61.1-0.20260806010916-184d081eef3e/go.mod h1:x7qxEvX6MCVtDuBKHj3E+88+BtrbEMuAL5qGUKItjW8=
+ github.com/chzyer/logex v1.1.10/go.mod h1:+Ywpsq7O8HXn0nuIou7OrIPyXbp3wmkHB+jjWRnGsAI=
+diff --git a/tunnel/tools/libwg-go/jni.c b/tunnel/tools/libwg-go/jni.c
+index ec57737..ab8c138 100644
+--- a/tunnel/tools/libwg-go/jni.c
++++ b/tunnel/tools/libwg-go/jni.c
+@@ -1,14 +1,17 @@
+ /* SPDX-License-Identifier: Apache-2.0
+  *
+  * Copyright © 2017-2021 Jason A. Donenfeld <Jason@zx2c4.com>. All Rights Reserved.
++ * FuzeVPN adaptation of amneziawg-android/tunnel v3.1.20260814.
+  */
+ 
+ #include <jni.h>
+ #include <pthread.h>
+ #include <stdlib.h>
++#include <unistd.h>
+ #include <string.h>
+ 
+ struct go_string { const char *str; long n; };
++extern int awgTurnOn(struct go_string ifname, int tun_fd, struct go_string settings);
+ extern int wgTurnOn(struct go_string ifname, int tun_fd, struct go_string settings);
+ extern void wgTurnOff(int handle);
+ extern int wgSetConfig(int handle, struct go_string settings);
+@@ -42,6 +45,32 @@ JNIEXPORT jint JNICALL Java_com_wireguard_android_backend_GoBackend_wgTurnOn(JNI
+ 	return ret;
+ }
+ 
++JNIEXPORT jint JNICALL Java_com_wireguard_android_backend_GoBackend_awgTurnOn(JNIEnv *env, jclass c, jstring ifname, jint tun_fd, jstring settings)
++{
++	const char *ifname_str = NULL, *settings_str = NULL;
++	int ret = -1;
++	if (ifname && settings)
++		ifname_str = (*env)->GetStringUTFChars(env, ifname, NULL);
++	if (ifname_str)
++		settings_str = (*env)->GetStringUTFChars(env, settings, NULL);
++	if (settings_str) {
++		ret = awgTurnOn((struct go_string){
++			.str = ifname_str,
++			.n = (*env)->GetStringUTFLength(env, ifname)
++		}, tun_fd, (struct go_string){
++			.str = settings_str,
++			.n = (*env)->GetStringUTFLength(env, settings)
++		});
++		(*env)->ReleaseStringUTFChars(env, settings, settings_str);
++	} else {
++		/* Java detached this descriptor but Go has not taken ownership. */
++		close(tun_fd);
++	}
++	if (ifname_str)
++		(*env)->ReleaseStringUTFChars(env, ifname, ifname_str);
++	return ret;
++}
++
+ JNIEXPORT void JNICALL Java_com_wireguard_android_backend_GoBackend_wgTurnOff(JNIEnv *env, jclass c, jint handle)
+ {
+ 	wgTurnOff(handle);
+diff --git a/tunnel/tools/libwg-go/amnezia-android.go b/tunnel/tools/libwg-go/amnezia-android.go
+new file mode 100644
+--- /dev/null
++++ b/tunnel/tools/libwg-go/amnezia-android.go
+@@ -0,0 +1,193 @@
++/* SPDX-License-Identifier: Apache-2.0
++ *
++ * Copyright © 2017-2022 Jason A. Donenfeld <Jason@zx2c4.com>. All Rights Reserved.
++ * FuzeVPN adaptation of amneziawg-android/tunnel v3.1.20260814.
++ */
++
++package main
++
++import (
++	"bytes"
++	"errors"
++	"net"
++	"strings"
++	"sync"
++	"sync/atomic"
++
++	"github.com/amnezia-vpn/amneziawg-go/v3/conn"
++	"github.com/amnezia-vpn/amneziawg-go/v3/device"
++	"github.com/amnezia-vpn/amneziawg-go/v3/tun"
++)
++
++// VpnService.protect applies to a particular socket. A reopened bind would
++// bypass it. A new tunnel (and new protection) is required for any rebind.
++type amneziaBind struct {
++	conn.Bind
++	opened    atomic.Bool
++	protected atomic.Bool
++}
++
++func (b *amneziaBind) Open(port uint16) ([]conn.ReceiveFunc, uint16, error) {
++	if !b.opened.CompareAndSwap(false, true) {
++		return nil, 0, conn.ErrBindAlreadyOpen
++	}
++	return b.Bind.Open(port)
++}
++
++func (b *amneziaBind) Send(bufs [][]byte, ep conn.Endpoint) error {
++	// Withholding peers is insufficient on its own for cookie responses.
++	if !b.protected.Load() {
++		return net.ErrClosed
++	}
++	return b.Bind.Send(bufs, ep)
++}
++
++// NewDevice starts its TUN reader before IpcSet. That reader calculates its
++// buffer offset *before* Read, possibly with the default S4=0. Hold the
++// first read until peers are installed and return an empty batch so the
++// reader recalculates the offset with S4=16 before consuming any packet.
++type amneziaTun struct {
++	tun.Device
++	ready   <-chan struct{}
++	release func()
++}
++
++func (t *amneziaTun) Read(bufs [][]byte, sizes []int, offset int) (int, error) {
++	if t.ready != nil { // only RoutineReadFromTUN accesses this field
++		<-t.ready
++		t.ready = nil
++		return 0, nil
++	}
++	return t.Device.Read(bufs, sizes, offset)
++}
++
++func (t *amneziaTun) Close() error {
++	t.release() // also unblock the reader if startup or protection failed
++	return t.Device.Close()
++}
++
++type amneziaDevice struct {
++	dev     *device.Device
++	bind    *amneziaBind
++	tun     *amneziaTun
++	sockets conn.PeekLookAtSocketFd
++}
++
++// Only the interface produced by Interface.toWgUserspaceString followed by
++// the v3.1 fields is valid here. Reject incomplete profiles and early peers.
++func validAmneziaInterface(settings string) bool {
++	line, rest, _ := strings.Cut(settings, "\n")
++	privateKey, ok := strings.CutPrefix(line, "private_key=")
++	if !ok || !validAmneziaKey(privateKey) {
++		return false
++	}
++	if strings.HasPrefix(rest, "listen_port=") {
++		_, rest, _ = strings.Cut(rest, "\n")
++	}
++	const prefix = "s1=16\ns2=16\ns3=16\ns4=16\nh1=1\nh2=2\nh3=3\nh4=4\nheader_protection_key="
++	const suffix = "\nrandom_trailers=1\ndisable_cookies=0\n"
++	rest, ok = strings.CutPrefix(rest, prefix)
++	if !ok {
++		return false
++	}
++	headerKey, ok := strings.CutSuffix(rest, suffix)
++	return ok && validAmneziaKey(headerKey)
++}
++
++func validAmneziaKey(key string) bool {
++	if len(key) != 64 {
++		return false
++	}
++	nonzero := false
++	for _, c := range key {
++		if !(c >= '0' && c <= '9' || c >= 'a' && c <= 'f' || c >= 'A' && c <= 'F') {
++			return false
++		}
++		nonzero = nonzero || c != '0'
++	}
++	return nonzero
++}
++
++// The caller transfers ownership of t even if startup fails. Configuration
++// stays in process, with no external UAPI listener or engine logging.
++func startAmnezia(t tun.Device, settings string) *amneziaDevice {
++	udp := conn.NewStdNetBind()
++	sockets, ok := udp.(conn.PeekLookAtSocketFd)
++	if !ok || !validAmneziaInterface(settings) {
++		t.Close()
++		return nil
++	}
++	bind := &amneziaBind{Bind: udp}
++	ready := make(chan struct{})
++	gated := &amneziaTun{Device: t, ready: ready, release: sync.OnceFunc(func() { close(ready) })}
++	dev := device.NewDevice(gated, bind, device.NewLogger(device.LogLevelSilent, ""))
++	dev.DisableSomeRoamingForBrokenMobileSemantics()
++	if dev.IpcSet(settings) != nil || dev.Up() != nil {
++		dev.Close()
++		return nil
++	}
++	return &amneziaDevice{dev: dev, bind: bind, tun: gated, sockets: sockets}
++}
++
++func (d *amneziaDevice) Close() {
++	d.bind.protected.Store(false)
++	d.dev.Close()
++}
++
++// Accept exactly one Peer.toWgUserspaceString from the protected Java path.
++// The engine validates the endpoint, allowed IPs and keepalive values.
++func validAmneziaPeer(settings string) bool {
++	rest, ok := strings.CutPrefix(settings, "replace_peers=true\npublic_key=")
++	publicKey, rest, _ := strings.Cut(rest, "\n")
++	if !ok || !validAmneziaKey(publicKey) || !strings.HasPrefix(rest, "allowed_ip=") {
++		return false
++	}
++	for strings.HasPrefix(rest, "allowed_ip=") {
++		_, rest, _ = strings.Cut(rest, "\n")
++	}
++	if !strings.HasPrefix(rest, "endpoint=") {
++		return false
++	}
++	_, rest, _ = strings.Cut(rest, "\n")
++	if strings.HasPrefix(rest, "persistent_keepalive_interval=") {
++		_, rest, _ = strings.Cut(rest, "\n")
++	}
++	return rest == ""
++}
++
++func (d *amneziaDevice) IpcSet(settings string) error {
++	// GoBackend invokes this only after VpnService.protect has succeeded.
++	// The initial keepalive may be sent synchronously inside IpcSet.
++	if !validAmneziaPeer(settings) || !d.bind.protected.CompareAndSwap(false, true) {
++		return errors.New("invalid AmneziaWG peer activation")
++	}
++	if err := d.dev.IpcSet(settings); err != nil {
++		d.bind.protected.Store(false)
++		return err
++	}
++	d.tun.release()
++	return nil
++}
++
++// The pinned engine writes its entire UAPI response in one call. Copy only
++// statistics to the result, keeping private and header keys out of JNI.
++type amneziaStats struct{ strings.Builder }
++
++func (s *amneziaStats) Write(data []byte) (int, error) {
++	for line := range bytes.Lines(data) {
++		key, _, _ := bytes.Cut(line, []byte("="))
++		switch string(key) {
++		case "public_key", "rx_bytes", "tx_bytes", "last_handshake_time_sec", "last_handshake_time_nsec":
++			s.Builder.Write(line)
++		}
++	}
++	return len(data), nil
++}
++
++func (d *amneziaDevice) IpcGet() (string, error) {
++	var stats amneziaStats
++	if err := d.dev.IpcGetOperation(&stats); err != nil {
++		return "", err
++	}
++	return stats.String(), nil
++}
+diff --git a/tunnel/tools/libwg-go/amnezia_test.go b/tunnel/tools/libwg-go/amnezia_test.go
+new file mode 100644
+--- /dev/null
++++ b/tunnel/tools/libwg-go/amnezia_test.go
+@@ -0,0 +1,194 @@
++// SPDX-License-Identifier: Apache-2.0
++package main
++
++import (
++	"bytes"
++	"crypto/ecdh"
++	"crypto/rand"
++	"errors"
++	"fmt"
++	"net"
++	"net/netip"
++	"strconv"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/amnezia-vpn/amneziawg-go/v3/conn"
++	"github.com/amnezia-vpn/amneziawg-go/v3/tun/tuntest"
++)
++
++func amneziaTestConfig(t *testing.T, headerKey [32]byte) (settings, publicKey string) {
++	t.Helper()
++	key, err := ecdh.X25519().GenerateKey(rand.Reader)
++	if err != nil {
++		t.Fatal("generating test key")
++	}
++	settings = fmt.Sprintf("private_key=%x\nlisten_port=0\n"+
++		"s1=16\ns2=16\ns3=16\ns4=16\nh1=1\nh2=2\nh3=3\nh4=4\n"+
++		"header_protection_key=%x\nrandom_trailers=1\ndisable_cookies=0\n", key.Bytes(), headerKey)
++	return settings, fmt.Sprintf("%x", key.PublicKey().Bytes())
++}
++
++func amneziaTestSockets(t *testing.T, sockets conn.PeekLookAtSocketFd) [2]int {
++	t.Helper()
++	v4, err4 := sockets.PeekLookAtSocketFd4()
++	v6, err6 := sockets.PeekLookAtSocketFd6()
++	if err4 != nil || err6 != nil || v4 < 0 || v6 < 0 || v4 == v6 {
++		t.Fatal("expected distinct IPv4 and IPv6 sockets")
++	}
++	return [2]int{v4, v6}
++}
++
++// Only the test reads the internal UAPI to find the ephemeral port. Never
++// print the response or the supplied configuration, even on failure.
++func amneziaTestPort(t *testing.T, d *amneziaDevice) string {
++	t.Helper()
++	raw, err := d.dev.IpcGet()
++	if err != nil {
++		t.Fatal("reading local port")
++	}
++	for line := range strings.Lines(raw) {
++		if port, ok := strings.CutPrefix(strings.TrimSpace(line), "listen_port="); ok {
++			if n, err := strconv.ParseUint(port, 10, 16); err == nil && n != 0 {
++				return port
++			}
++		}
++	}
++	t.Fatal("missing local port")
++	return ""
++}
++
++func checkAmneziaTestStats(t *testing.T, d *amneziaDevice, publicKey string) {
++	t.Helper()
++	stats, err := d.IpcGet()
++	if err != nil {
++		t.Fatal("reading tunnel statistics")
++	}
++	fields := make(map[string]string)
++	for line := range strings.Lines(stats) {
++		key, value, ok := strings.Cut(strings.TrimSuffix(line, "\n"), "=")
++		if _, seen := fields[key]; !ok || seen {
++			t.Fatal("malformed or duplicate statistics")
++		}
++		fields[key] = value
++	}
++	if len(fields) != 5 || fields["public_key"] != publicKey {
++		t.Fatal("unexpected statistics fields or public key")
++	}
++	for _, k := range []string{"rx_bytes", "tx_bytes", "last_handshake_time_sec", "last_handshake_time_nsec"} {
++		v, err := strconv.ParseUint(fields[k], 10, 64)
++		if err != nil || (k != "last_handshake_time_nsec" && v == 0) {
++			t.Fatalf("invalid statistic %s", k)
++		}
++	}
++}
++
++func TestAmneziaStartupFailure(t *testing.T) {
++	var headerKey [32]byte
++	rand.Read(headerKey[:])
++	settings, pub := amneziaTestConfig(t, headerKey)
++	for _, bad := range []string{
++		settings + "replace_peers=true\npublic_key=" + pub + "\n",
++		strings.Replace(settings, "listen_port=0", "listen_port=65536", 1),
++		strings.Replace(settings, "s4=16", "s4=0", 1),
++		strings.Replace(settings, "random_trailers=1", "random_trailers=0", 1),
++		strings.Replace(settings, fmt.Sprintf("%x", headerKey), strings.Repeat("0", 64), 1),
++	} {
++		tun := tuntest.NewChannelTUN().TUN()
++		<-tun.Events() // Explicit Up, as with an Android TUN.
++		if d := startAmnezia(tun, bad); d != nil {
++			d.Close()
++			t.Fatal("invalid interface accepted")
++		}
++		select {
++		case _, ok := <-tun.Events():
++			if ok {
++				t.Fatal("TUN still active after failed startup")
++			}
++		default:
++			t.Fatal("TUN was not closed on failed startup")
++		}
++	}
++}
++
++func TestAmneziaProtectedLoopback(t *testing.T) {
++	var headerKey [32]byte
++	rand.Read(headerKey[:])
++	var pair [2]struct {
++		tun             *tuntest.ChannelTUN
++		d               *amneziaDevice
++		ip              netip.Addr
++		port, publicKey string
++		fds             [2]int
++	}
++	for i := range pair {
++		p := &pair[i]
++		settings, publicKey := amneziaTestConfig(t, headerKey)
++		p.publicKey = publicKey
++		p.ip = netip.AddrFrom4([4]byte{10, 240, 0, byte(i + 1)})
++		p.tun = tuntest.NewChannelTUN()
++		<-p.tun.TUN().Events() // Drain the simulated EventUp before explicit startup.
++		p.d = startAmnezia(p.tun.TUN(), settings)
++		if p.d == nil {
++			t.Fatalf("starting interface %d", i)
++		}
++		t.Cleanup(p.d.Close)
++		p.port = amneziaTestPort(t, p.d)
++		p.fds = amneziaTestSockets(t, p.d.sockets)
++		if stats, err := p.d.IpcGet(); err != nil || stats != "" {
++			t.Fatal("unexpected output before peer activation")
++		}
++	}
++	for i := range pair {
++		p, remote := &pair[i], &pair[1-i]
++		addr := "127.0.0.1:" + remote.port
++		ep, err := p.d.bind.ParseEndpoint(addr)
++		if err != nil {
++			t.Fatal("parsing loopback address")
++		}
++		peer := fmt.Sprintf("replace_peers=true\npublic_key=%s\nallowed_ip=%s/32\nendpoint=%s\n",
++			remote.publicKey, remote.ip, addr)
++		if i == 1 {
++			peer += "persistent_keepalive_interval=25\n"
++		}
++		if p.d.IpcSet(peer+"listen_port=0\n") == nil {
++			t.Fatal("peer configuration accepted an interface setting")
++		}
++		if !errors.Is(p.d.bind.Send([][]byte{{0}}, ep), net.ErrClosed) {
++			t.Fatal("UDP send allowed before socket protection")
++		}
++		if p.d.IpcSet(peer) != nil || p.d.IpcSet(peer) == nil {
++			t.Fatal("expected one successful peer activation")
++		}
++	}
++	// No retry: the first packet must use the configured transport padding.
++	for _, i := range []int{1, 0} {
++		p, remote := &pair[i], &pair[1-i]
++		packet := tuntest.Ping(remote.ip, p.ip)
++		deadline := time.After(8 * time.Second)
++		select {
++		case p.tun.Outbound <- packet:
++		case <-deadline:
++			t.Fatalf("TUN %d did not read", i)
++		}
++		select {
++		case got := <-remote.tun.Inbound:
++			if !bytes.Equal(packet, got) {
++				t.Fatal("inner packet changed")
++			}
++		case <-deadline:
++			t.Fatalf("no packet received from peer %d", i)
++		}
++	}
++	for i := range pair {
++		p := &pair[i]
++		checkAmneziaTestStats(t, p.d, pair[1-i].publicKey)
++		if amneziaTestSockets(t, p.d.sockets) != p.fds {
++			t.Fatal("protected descriptors changed during activation")
++		}
++		if !errors.Is(p.d.dev.BindUpdate(), conn.ErrBindAlreadyOpen) {
++			t.Fatal("expected rebind to fail")
++		}
++	}
++}

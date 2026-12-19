@@ -1,0 +1,619 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Razvan Cojocaru <razvan.cojocaru@openvpn.com>
+Date: Thu, 1 Oct 2026 19:26:45 +0300
+Subject: [PATCH 3/3] ssl: Stop load() discarding remote-cert-tls
+
+SSLConfigAPI::load() parsed remote-cert-tls and then ran the remote-cert-ku
+and remote-cert-eku parsers, which cleared the key usage values and the
+extended key usage even when their own directive was absent. A profile's
+remote-cert-tls therefore checked nothing on either backend, and has not since
+174fa2abd (2015). Only set_remote_cert_tls() and the SNI JSON remote_cert_tls
+enforced it.
+
+So a client with "remote-cert-tls server" accepted any certificate from its
+CA as the server's, including a client certificate without an extended key
+usage. With remote-cert-tls server, against an OpenVPN 2.6 server whose
+certificates all come from one CA:
+
+  server certificate     before                       now, and OpenVPN 2.6
+  EKU serverAuth         accepted                     accepted
+  EKU clientAuth only    rejected by the TLS library  rejected
+  no EKU                 accepted                     rejected
+  anyExtendedKeyUsage    accepted with mbed TLS       rejected
+
+KUParse::remote_cert() now parses all three: remote-cert-tls sets both values,
+and remote-cert-ku or remote-cert-eku replaces its half only when present. An
+explicit one wins wherever it appears. OpenVPN 2.x takes whichever directive
+comes last, so the two differ when remote-cert-tls follows remote-cert-ku or
+remote-cert-eku. The per-directive parsers move to KUParse::detail, as they
+are only correct in that order.
+
+Also as in 2.x, a bare remote-cert-ku only requires the key usage extension;
+before, it turned the check off. An empty remote-cert-eku is rejected: it
+would turn its check off too, where 2.x fails every certificate.
+
+Profiles with remote-cert-tls now reject a peer certificate that has no key
+usage extension or lacks the role's extended key usage, as OpenVPN 2.x does.
+That includes the default context of PG servers, whose profiles have long
+carried remote-cert-tls client. SNI tenant contexts keep their own
+remote_cert_tls setting.
+
+CVE: CVE-2026-106017
+Reported-by: Thomas Scholtz <thomas@leitwacht.eu>
+Signed-off-by: Razvan Cojocaru <razvan.cojocaru@openvpn.com>
+(cherry picked from commit 32f53472bfd2750922b4707a69b7c5b353f10044)
+
+[FuzeVPN backport onto 28469efe: openvpn/ssl/kuparse.hpp conflicted
+ because the remote_cert_ku() this replaces has master's structure (see
+ the previous patch). Resolved by taking upstream's code as is: the file
+ equals upstream's except remote_cert_type(), which keeps master's
+ formatting. No code written by FuzeVPN.]
+---
+ openvpn/mbedtls/ssl/sslctx.hpp      |   4 +-
+ openvpn/openssl/ssl/sslctx.hpp      |   4 +-
+ openvpn/ssl/kuparse.hpp             |  96 +++++++++++----
+ test/unittests/CMakeLists.txt       |   1 +
+ test/unittests/test_kuparse.cpp     | 155 ++++++++++++++++++++++++
+ test/unittests/test_remote_cert.cpp | 181 +++++++++++++++++++++++++++-
+ 6 files changed, 410 insertions(+), 31 deletions(-)
+ create mode 100644 test/unittests/test_kuparse.cpp
+
+diff --git a/openvpn/mbedtls/ssl/sslctx.hpp b/openvpn/mbedtls/ssl/sslctx.hpp
+index 704e20ff19b8e00f72b8aa9313388f0a75fd6a04..38ae3b0a226becd8f0787d06e4849984f7c28cb7 100644
+--- a/openvpn/mbedtls/ssl/sslctx.hpp
++++ b/openvpn/mbedtls/ssl/sslctx.hpp
+@@ -581,9 +581,7 @@ class MbedTLSContext : public SSLFactoryAPI
+             ns_cert_type = NSCert::ns_cert_type(opt, relay_prefix);
+ 
+             // parse remote-cert-x options
+-            KUParse::remote_cert_tls(opt, relay_prefix, ku, eku);
+-            KUParse::remote_cert_ku(opt, relay_prefix, ku);
+-            KUParse::remote_cert_eku(opt, relay_prefix, eku);
++            KUParse::remote_cert(opt, relay_prefix, ku, eku);
+ 
+             // parse tls-remote
+             tls_remote = opt.get_optional(relay_prefix + "tls-remote", 1, 256);
+diff --git a/openvpn/openssl/ssl/sslctx.hpp b/openvpn/openssl/ssl/sslctx.hpp
+index 3ee00ef2736c45f27dfa6b07dff7689e72b80dcd..0f94ee15cdfd81f9680af8938d25517e1b1a9784 100644
+--- a/openvpn/openssl/ssl/sslctx.hpp
++++ b/openvpn/openssl/ssl/sslctx.hpp
+@@ -542,9 +542,7 @@ class OpenSSLContext : public SSLFactoryAPI
+             ns_cert_type = NSCert::ns_cert_type(opt, relay_prefix);
+ 
+             // parse remote-cert-x options
+-            KUParse::remote_cert_tls(opt, relay_prefix, ku, eku);
+-            KUParse::remote_cert_ku(opt, relay_prefix, ku);
+-            KUParse::remote_cert_eku(opt, relay_prefix, eku);
++            KUParse::remote_cert(opt, relay_prefix, ku, eku);
+ 
+             // parse tls-remote
+             tls_remote = opt.get_optional(relay_prefix + "tls-remote", 1, 256);
+diff --git a/openvpn/ssl/kuparse.hpp b/openvpn/ssl/kuparse.hpp
+index 7badab8a26ccf0627bdcdfee01d413722a565953..34591a9959960398002ca95c41b4f5f0de111a62 100644
+--- a/openvpn/ssl/kuparse.hpp
++++ b/openvpn/ssl/kuparse.hpp
+@@ -15,6 +15,7 @@
+ #define OPENVPN_SSL_KUPARSE_H
+ 
+ #include <cstdint>
++#include <utility>
+ #include <vector>
+ #include <string>
+ 
+@@ -88,6 +89,14 @@ inline void remote_cert_tls(const std::string &ct,
+     remote_cert_tls(remote_cert_type(ct), ku, eku);
+ }
+ 
++// One directive each, correct only in the order remote_cert() calls them.
++namespace detail {
++
++/**
++ * @brief Sets both values from remote-cert-tls, or clears them if it is absent.
++ *
++ * @throws option_error if the argument is not "client" or "server"
++ */
+ inline void remote_cert_tls(const OptionList &opt,
+                             const std::string &relay_prefix,
+                             std::vector<unsigned int> &ku,
+@@ -100,45 +109,86 @@ inline void remote_cert_tls(const OptionList &opt,
+         const std::string ct = o->get_optional(1, 16);
+         wt = remote_cert_type(ct);
+     }
+-    remote_cert_tls(wt, ku, eku);
++    KUParse::remote_cert_tls(wt, ku, eku);
+ }
+ 
++/**
++ * @brief Replaces the key usage values if remote-cert-ku is present. A bare
++ *        directive only requires the extension, as in OpenVPN 2.x.
++ *
++ * @throws option_error if a value is not hex, is 0 (which would match any
++ *         certificate), or has a bit outside KU_VALUE_BITS
++ */
+ inline void remote_cert_ku(const OptionList &opt,
+                            const std::string &relay_prefix,
+                            std::vector<unsigned int> &ku)
+ {
+-    ku.clear();
+-
+     const Option *o = opt.get_ptr(relay_prefix + "remote-cert-ku");
+-    if (o)
++    if (!o)
++        return;
++    if (o->size() >= 64)
++        throw option_error(ERR_INVALID_OPTION_CRYPTO, "remote-cert-ku: too many parameters");
++
++    std::vector<unsigned int> values;
++    for (size_t i = 1; i < o->size(); ++i)
+     {
+-        if (o->empty())
+-            throw option_error(ERR_INVALID_OPTION_CRYPTO, "remote-cert-ku: no hex values specified");
+-        if (o->size() >= 64)
+-            throw option_error(ERR_INVALID_OPTION_CRYPTO, "remote-cert-ku: too many parameters");
+-
+-        for (size_t i = 1; i < o->size(); ++i)
+-        {
+-            // at most 16 hex digits always fit, so a large value cannot wrap into range
+-            std::uint64_t v;
+-            if (!parse_hex_number(o->get(i, 16), v))
+-                throw option_error(ERR_INVALID_OPTION_CRYPTO, "remote-cert-ku: error parsing hex value list");
+-            if (v == 0 || (v & ~std::uint64_t{KU_VALUE_BITS}) != 0)
+-                throw option_error(ERR_INVALID_OPTION_CRYPTO, "remote-cert-ku: values must be nonzero and use only the bits 80 to 02");
+-            ku.push_back(static_cast<unsigned int>(v));
+-        }
++        // at most 16 hex digits always fit, so a large value cannot wrap into range
++        std::uint64_t v;
++        if (!parse_hex_number(o->get(i, 16), v))
++            throw option_error(ERR_INVALID_OPTION_CRYPTO, "remote-cert-ku: error parsing hex value list");
++        if (v == 0 || (v & ~std::uint64_t{KU_VALUE_BITS}) != 0)
++            throw option_error(ERR_INVALID_OPTION_CRYPTO, "remote-cert-ku: values must be nonzero and use only the bits 80 to 02");
++        values.push_back(static_cast<unsigned int>(v));
+     }
++
++    if (values.empty())
++        values.push_back(KU_REQUIRED);
++    ku = std::move(values);
+ }
+ 
++/**
++ * @brief Replaces the extended key usage if remote-cert-eku is present.
++ *
++ * @throws option_error if the value is missing or empty, as an empty one
++ *         would turn the check off
++ */
+ inline void remote_cert_eku(const OptionList &opt,
+                             const std::string &relay_prefix,
+                             std::string &eku)
+ {
+-    eku = "";
+-
+     const Option *o = opt.get_ptr(relay_prefix + "remote-cert-eku");
+-    if (o)
+-        eku = o->get(1, 256);
++    if (!o)
++        return;
++
++    std::string value = o->get(1, 256);
++    if (value.empty())
++        throw option_error(ERR_INVALID_OPTION_CRYPTO, "remote-cert-eku: empty value");
++    eku = std::move(value);
++}
++
++} // namespace detail
++
++/**
++ * @brief Parses remote-cert-tls, remote-cert-ku and remote-cert-eku.
++ *
++ * remote-cert-tls sets both values; an explicit remote-cert-ku or
++ * remote-cert-eku replaces its half wherever it appears in the profile.
++ *
++ * @param opt           the parsed profile
++ * @param relay_prefix  "relay-" to read the relay variants, else empty
++ * @param ku            receives the key usage values, empty for no check
++ * @param eku           receives the extended key usage, empty for no check
++ * @throws option_error on an invalid directive, leaving @p ku and @p eku
++ *         unspecified
++ */
++inline void remote_cert(const OptionList &opt,
++                        const std::string &relay_prefix,
++                        std::vector<unsigned int> &ku,
++                        std::string &eku)
++{
++    detail::remote_cert_tls(opt, relay_prefix, ku, eku);
++    detail::remote_cert_ku(opt, relay_prefix, ku);
++    detail::remote_cert_eku(opt, relay_prefix, eku);
+ }
+ } // namespace openvpn::KUParse
+ 
+diff --git a/test/unittests/CMakeLists.txt b/test/unittests/CMakeLists.txt
+index 9678cc36fad15d24bd1bd4c740a679c5f210ecc7..c2184b4d2aa6e8b9f62edc76a217f66b08fdad09 100644
+--- a/test/unittests/CMakeLists.txt
++++ b/test/unittests/CMakeLists.txt
+@@ -40,6 +40,7 @@ add_executable(coreUnitTests
+         test_comp.cpp
+         test_b64.cpp
+         test_verify_x509_name.cpp
++        test_kuparse.cpp
+         test_remote_cert.cpp
+         test_ssl.cpp
+         test_sslctx.cpp
+diff --git a/test/unittests/test_kuparse.cpp b/test/unittests/test_kuparse.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..865b49b9f15fbbeaf91aff63e8cfa7e0f394dc9b
+--- /dev/null
++++ b/test/unittests/test_kuparse.cpp
+@@ -0,0 +1,155 @@
++//    OpenVPN -- An application to securely tunnel IP networks
++//               over a single port, with support for SSL/TLS-based
++//               session authentication and key exchange,
++//               packet encryption, packet authentication, and
++//               packet compression.
++//
++//    Copyright (C) 2026- OpenVPN Inc.
++//
++//    SPDX-License-Identifier: MPL-2.0 OR AGPL-3.0-only WITH openvpn3-openssl-exception
++//
++
++// Tests for parsing remote-cert-tls, remote-cert-ku and remote-cert-eku.
++
++#include "test_common.hpp"
++
++#include <openvpn/common/options.hpp>
++#include <openvpn/ssl/kuparse.hpp>
++
++using namespace openvpn;
++
++namespace {
++
++const std::string server_auth = "TLS Web Server Authentication";
++const std::string client_auth = "TLS Web Client Authentication";
++
++/**
++ * @brief What KUParse::remote_cert() parsed.
++ */
++struct Parsed
++{
++    std::vector<unsigned int> ku; ///< key usage values, empty for no check
++    std::string eku;              ///< extended key usage, empty for no check
++};
++
++/**
++ * @brief KUParse::remote_cert() on a profile's text.
++ */
++Parsed parse(const std::string &profile, const std::string &relay_prefix = "")
++{
++    Parsed ret;
++    KUParse::remote_cert(OptionList::parse_from_config_static(profile, nullptr), relay_prefix, ret.ku, ret.eku);
++    return ret;
++}
++
++} // namespace
++
++TEST(KUParse, RemoteCertTlsServer)
++{
++    const Parsed p = parse("remote-cert-tls server\n");
++    EXPECT_EQ(p.ku, std::vector<unsigned int>{KUParse::KU_REQUIRED});
++    EXPECT_EQ(p.eku, server_auth);
++}
++
++TEST(KUParse, RemoteCertTlsClient)
++{
++    const Parsed p = parse("remote-cert-tls client\n");
++    EXPECT_EQ(p.ku, std::vector<unsigned int>{KUParse::KU_REQUIRED});
++    EXPECT_EQ(p.eku, client_auth);
++}
++
++TEST(KUParse, NoDirectives)
++{
++    const Parsed p = parse("client\n");
++    EXPECT_TRUE(p.ku.empty());
++    EXPECT_TRUE(p.eku.empty());
++}
++
++TEST(KUParse, EkuOverridesRemoteCertTlsInEitherOrder)
++{
++    for (const char *profile : {"remote-cert-tls server\nremote-cert-eku 1.3.6.1.5.5.7.3.1\n",
++                                "remote-cert-eku 1.3.6.1.5.5.7.3.1\nremote-cert-tls server\n"})
++    {
++        const Parsed p = parse(profile);
++        EXPECT_EQ(p.ku, std::vector<unsigned int>{KUParse::KU_REQUIRED}) << profile;
++        EXPECT_EQ(p.eku, "1.3.6.1.5.5.7.3.1") << profile;
++    }
++}
++
++TEST(KUParse, EmptyEku)
++{
++    OVPN_EXPECT_THROW(parse("remote-cert-tls server\nremote-cert-eku \"\"\n"), option_error, "remote-cert-eku");
++    OVPN_EXPECT_THROW(parse("remote-cert-eku ''\n"), option_error, "remote-cert-eku");
++    OVPN_EXPECT_THROW(parse("remote-cert-eku\n"), option_error, "remote-cert-eku");
++}
++
++TEST(KUParse, KuOverridesRemoteCertTlsInEitherOrder)
++{
++    for (const char *profile : {"remote-cert-tls server\nremote-cert-ku a0 88\n",
++                                "remote-cert-ku a0 88\nremote-cert-tls server\n"})
++    {
++        const Parsed p = parse(profile);
++        EXPECT_EQ(p.ku, (std::vector<unsigned int>{0xa0, 0x88})) << profile;
++        EXPECT_EQ(p.eku, server_auth) << profile;
++    }
++}
++
++TEST(KUParse, KuAlone)
++{
++    const Parsed p = parse("remote-cert-ku 80\n");
++    EXPECT_EQ(p.ku, std::vector<unsigned int>{0x80});
++    EXPECT_TRUE(p.eku.empty());
++}
++
++TEST(KUParse, BareKuRequiresTheExtension)
++{
++    const Parsed p = parse("remote-cert-ku\n");
++    EXPECT_EQ(p.ku, std::vector<unsigned int>{KUParse::KU_REQUIRED});
++    EXPECT_TRUE(p.eku.empty());
++}
++
++TEST(KUParse, KuValuesUseBits80To02)
++{
++    const Parsed p = parse("remote-cert-ku fe 2\n");
++    EXPECT_EQ(p.ku, (std::vector<unsigned int>{0xfe, 0x02}));
++}
++
++TEST(KUParse, BadKuValues)
++{
++    // 0 would match any certificate, and so would 1 and 8000 on mbed TLS,
++    // which treats them as optional
++    for (const char *values : {"0", "a0 0", "1", "81", "ff", "8000", "100", "ffff", "1000000a0", "zz"})
++    {
++        OVPN_EXPECT_THROW(parse(std::string("remote-cert-ku ") + values + "\n"), option_error, "remote-cert-ku");
++    }
++}
++
++TEST(KUParse, BadRemoteCertTls)
++{
++    OVPN_EXPECT_THROW(parse("remote-cert-tls bogus\n"), option_error, "remote-cert-tls");
++    OVPN_EXPECT_THROW(parse("remote-cert-tls\n"), option_error, "remote-cert-tls");
++}
++
++TEST(KUParse, RelayPrefix)
++{
++    const std::string profile = "relay-remote-cert-tls server\n";
++
++    const Parsed relay = parse(profile, "relay-");
++    EXPECT_EQ(relay.ku, std::vector<unsigned int>{KUParse::KU_REQUIRED});
++    EXPECT_EQ(relay.eku, server_auth);
++
++    const Parsed plain = parse(profile);
++    EXPECT_TRUE(plain.ku.empty());
++    EXPECT_TRUE(plain.eku.empty());
++}
++
++TEST(KUParse, ReparseLeavesNoStaleValues)
++{
++    std::vector<unsigned int> ku;
++    std::string eku;
++
++    KUParse::remote_cert(OptionList::parse_from_config_static("remote-cert-ku a0\nremote-cert-eku 1.2.3\n", nullptr), "", ku, eku);
++    KUParse::remote_cert(OptionList::parse_from_config_static("client\n", nullptr), "", ku, eku);
++    EXPECT_TRUE(ku.empty());
++    EXPECT_TRUE(eku.empty());
++}
+diff --git a/test/unittests/test_remote_cert.cpp b/test/unittests/test_remote_cert.cpp
+index 83e1fd8f1ab94c1d1e76895eb89da0eaf48e1a4c..16d86fd2332866f78feeb0d450dfc6bb24016697 100644
+--- a/test/unittests/test_remote_cert.cpp
++++ b/test/unittests/test_remote_cert.cpp
+@@ -10,11 +10,15 @@
+ //
+ 
+ // Tests for the peer certificate checks behind remote-cert-tls, remote-cert-ku
+-// and remote-cert-eku. The certificates come from test/ssl/gen-ku-certs.sh.
++// and remote-cert-eku: alone, then through SSLConfigAPI::load() and a handshake.
++// The certificates come from test/ssl/gen-ku-certs.sh.
+ 
+ #include "test_common.hpp"
+ 
++#include <algorithm>
++
+ #include <openvpn/common/file.hpp>
++#include <openvpn/common/options.hpp>
+ #include <openvpn/ssl/kuparse.hpp>
+ #include <openvpn/ssl/sslchoose.hpp>
+ 
+@@ -22,12 +26,20 @@ using namespace openvpn;
+ 
+ namespace {
+ 
++/**
++ * @brief Reads test/ssl/<name>.
++ */
++std::string test_file(const std::string &name)
++{
++    return read_text(std::string(UNITTEST_SOURCE_DIR "/../ssl/") + name);
++}
++
+ /**
+  * @brief Reads test/ssl/<name>.crt.
+  */
+ std::string test_cert(const std::string &name)
+ {
+-    return read_text(std::string(UNITTEST_SOURCE_DIR "/../ssl/") + name + ".crt");
++    return test_file(name + ".crt");
+ }
+ 
+ /**
+@@ -48,6 +60,122 @@ bool eku_ok(const std::string &eku, const std::string &name)
+ 
+ const std::string server_auth = "TLS Web Server Authentication";
+ 
++/**
++ * @brief A profile of @p directives that trusts the test CA and presents
++ *        test/ssl/<name>.crt and .key.
++ */
++std::string profile(const std::string &directives, const std::string &name)
++{
++    return directives
++           + "<ca>\n" + test_file("ca.crt") + "</ca>\n"
++           + "<cert>\n" + test_file(name + ".crt") + "</cert>\n"
++           + "<key>\n" + test_file(name + ".key") + "</key>\n";
++}
++
++/**
++ * @brief A TLS session set up the way a client or server loads its profile.
++ */
++struct Endpoint
++{
++    /**
++     * @brief Loads @p profile_txt with SSLConfigAPI::load(); a "client"
++     *        directive makes it the client.
++     */
++    explicit Endpoint(const std::string &profile_txt)
++        : config(new SSLLib::SSLAPI::Config)
++    {
++        config->set_frame(Frame::Ptr(new Frame(Frame::Context(128, 4096, 4096 - 128, 0, 16, 0))));
++        config->set_rng(StrongRandomAPI::Ptr(new SSLLib::RandomAPI()));
++        config->load(OptionList::parse_from_config_static(profile_txt, nullptr), SSLConfigAPI::LF_PARSE_MODE);
++        factory = config->new_factory();
++        ssl = factory->ssl();
++    }
++
++    SSLLib::SSLAPI::Config::Ptr config;
++    SSLFactoryAPI::Ptr factory;
++    SSLAPI::Ptr ssl;
++    std::string received; ///< cleartext read so far
++};
++
++/**
++ * @brief Delivers @p from's pending ciphertext to @p to, which processes it and
++ *        appends any cleartext to its received.
++ *
++ * @return true if any ciphertext moved
++ */
++bool deliver(Endpoint &from, Endpoint &to)
++{
++    bool moved = false;
++    while (from.ssl->read_ciphertext_ready())
++    {
++        to.ssl->write_ciphertext(from.ssl->read_ciphertext());
++        moved = true;
++    }
++
++    // reading is what drives the handshake
++    while (to.ssl->read_cleartext_ready())
++    {
++        char buf[256];
++        const ssize_t n = to.ssl->read_cleartext(buf, sizeof(buf));
++        if (n <= 0)
++            break;
++        to.received.append(buf, static_cast<size_t>(n));
++    }
++    return moved;
++}
++
++/**
++ * @brief Runs a handshake, then sends a message from client to server.
++ *
++ * @return true if the server received it
++ */
++bool connect(Endpoint &client, Endpoint &server)
++{
++    const std::string msg = "ping";
++    try
++    {
++        client.ssl->start_handshake();
++        server.ssl->start_handshake();
++        while (deliver(client, server) || deliver(server, client))
++            ;
++
++        if (client.ssl->write_cleartext_unbuffered(msg.data(), msg.size()) != static_cast<ssize_t>(msg.size()))
++            return false;
++        while (deliver(client, server) || deliver(server, client))
++            ;
++    }
++    catch (const std::exception &e)
++    {
++        std::cout << "connect failed: " << e.what() << '\n';
++        return false;
++    }
++    return server.received == msg;
++}
++
++/**
++ * @brief Checks that connect() fails and logs @p reason.
++ */
++testing::AssertionResult rejected_for(Endpoint &client, Endpoint &server, const std::string &reason)
++{
++    // the level is shared and other tests change it
++    const int level = SSLFactoryAPI::log_level();
++    SSLFactoryAPI::set_log_level(std::max(level, logging::LOG_LEVEL_INFO));
++    testLog->startCollecting();
++    const bool connected = connect(client, server);
++    const std::string log = testLog->stopCollecting();
++    SSLFactoryAPI::set_log_level(level);
++
++    if (connected)
++        return testing::AssertionFailure() << "handshake succeeded";
++    if (log.find(reason) == std::string::npos)
++        return testing::AssertionFailure() << "\"" << reason << "\" not in log:\n"
++                                           << log;
++    return testing::AssertionSuccess();
++}
++
++const std::string bad_ku = "VERIFY FAIL -- bad X509 key usage";
++const std::string bad_eku = "VERIFY FAIL -- bad X509 extended key usage";
++
+ } // namespace
+ 
+ TEST(RemoteCert, KuRequiredOnlyNeedsTheExtension)
+@@ -102,3 +230,52 @@ TEST(RemoteCert, EkuByOid)
+     EXPECT_FALSE(eku_ok("1.3.6.1.5.5.7.3.1", "server-clienteku"));
+     EXPECT_TRUE(eku_ok("1.3.6.1.5.5.7.3.2", "client-eku"));
+ }
++
++TEST(RemoteCert, ProfileWithoutDirectivesAcceptsServerWithoutEku)
++{
++    Endpoint server(profile("", "server-noeku"));
++    Endpoint client(profile("client\n", "client"));
++    EXPECT_TRUE(connect(client, server));
++}
++
++TEST(RemoteCert, ProfileWithoutDirectivesAcceptsServerWithoutKu)
++{
++    Endpoint server(profile("", "server-noku"));
++    Endpoint client(profile("client\n", "client"));
++    EXPECT_TRUE(connect(client, server));
++}
++
++TEST(RemoteCert, ProfileRemoteCertTlsServerAcceptsServerCert)
++{
++    Endpoint server(profile("", "server"));
++    Endpoint client(profile("client\nremote-cert-tls server\n", "client"));
++    EXPECT_TRUE(connect(client, server));
++}
++
++TEST(RemoteCert, ProfileRemoteCertTlsServerRejectsServerWithoutEku)
++{
++    Endpoint server(profile("", "server-noeku"));
++    Endpoint client(profile("client\nremote-cert-tls server\n", "client"));
++    EXPECT_TRUE(rejected_for(client, server, bad_eku));
++}
++
++TEST(RemoteCert, ProfileRemoteCertTlsServerRejectsServerWithoutKu)
++{
++    Endpoint server(profile("", "server-noku"));
++    Endpoint client(profile("client\nremote-cert-tls server\n", "client"));
++    EXPECT_TRUE(rejected_for(client, server, bad_ku));
++}
++
++TEST(RemoteCert, ProfileRemoteCertTlsClientAcceptsClientCert)
++{
++    Endpoint server(profile("remote-cert-tls client\n", "server"));
++    Endpoint client(profile("client\n", "client-eku"));
++    EXPECT_TRUE(connect(client, server));
++}
++
++TEST(RemoteCert, ProfileRemoteCertTlsClientRejectsClientWithoutUsage)
++{
++    Endpoint server(profile("remote-cert-tls client\n", "server"));
++    Endpoint client(profile("client\n", "client"));
++    EXPECT_TRUE(rejected_for(client, server, bad_ku));
++}

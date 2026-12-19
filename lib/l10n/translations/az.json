@@ -1,0 +1,1101 @@
+{
+  "locale": "az",
+  "arb": {
+    "vpnDisclosure_title": "Bağlantınızı qoruyun",
+    "vpnDisclosure_body": "FuzeVPN bu cihaz ilə FuzeVPN serverləri arasında şifrələnmiş tunel yaratmaq üçün Android-in VPN xidmətindən (VpnService) istifadə edir.",
+    "vpnDisclosure_dataBody": "VPN aktiv olduqda, tətbiqlərinizin internet trafiki, təyinat ünvanları və DNS sorğuları bağlantınızı yönləndirmək üçün bu tunel vasitəsilə ötürülür, hətta FuzeVPN arxa planda olduqda da.",
+    "vpnDisclosure_statusBody": "Tətbiq VPN bağlantınızı göstərmək üçün bağlantı vəziyyətindən, müddətindən və ötürülən məlumat həcmindən istifadə edir. Onu istənilən vaxt dayandıra bilərsiniz.",
+    "vpnDisclosure_privacy": "Məxfilik",
+    "vpnDisclosure_accept": "Qəbul edin və davam edin",
+    "vpnDisclosure_decline": "İndi yox",
+    "accountRestoration_title": "Hesab müvəqqəti əlçatan deyil",
+    "accountRestoration_message": "Sessiyanız saxlanılıb. Hesabınızı bərpa etmək üçün yenidən cəhd edin. VPN bağlantısını buradan yenə də idarə edə bilərsiniz.",
+    "action_retry": "Yenidən cəhd edin",
+    "session_endingTitle": "Sessiya sonlandırılır",
+    "session_ending": "Sessiya sonlandırılır: VPN dayandırılır və təmizlənir…",
+    "session_stopFailed": "VPN-in dayandırılması təsdiqlənməyib. Yenidən daxil olmazdan əvvəl bir daha cəhd edin.",
+    "session_cleanupFailed": "VPN dayandırılıb, lakin sessiyanın silinməsi təsdiqlənməyib. Təmizləməni təkrarlayın.",
+    "session_retryStop": "Dayandırmanı təkrarlayın",
+    "session_retryCleanup": "Təmizləməni təkrarlayın",
+    "@@locale": "az",
+    "appTitle": "FuzeVPN",
+    "startup": "FuzeVPN təhlükəsiz şəkildə hazırlanır…",
+    "nav_connection": "Bağlantı",
+    "nav_locations": "Məkanlar",
+    "nav_account": "Hesab",
+    "nav_devices": "Cihazlar",
+    "nav_settings": "Ayarlar",
+    "action_refresh": "Yeniləyin",
+    "auth_tab_login": "Daxil olun",
+    "auth_tab_register": "Qeydiyyatdan keçin",
+    "auth_stepAccount": "Hesab",
+    "auth_stepIdentity": "Şəxsi məlumatlar",
+    "auth_stepAddress": "Ünvan və razılıqlar",
+    "auth_stepProgress": "Addım {current} / {total}",
+    "@auth_stepProgress": {
+      "placeholders": {
+        "current": {
+          "type": "Object"
+        },
+        "total": {
+          "type": "Object"
+        }
+      }
+    },
+    "auth_tagline": "VPN-iniz sadə və rahatdır.",
+    "auth_keysLocal": "Şəxsi VPN açarlarınız bu cihazda qalır.",
+    "form_email": "E-poçt ünvanı",
+    "form_password": "Parol",
+    "form_showPassword": "Parolu göstərin",
+    "form_hidePassword": "Parolu gizlədin",
+    "form_passwordMin": "8–72 UTF-8 bayt. Bəzi simvollar birdən çox bayt tutur.",
+    "form_firstName": "Ad",
+    "form_lastName": "Soyad",
+    "form_phone": "Telefon (+33612345678)",
+    "form_address": "Ünvan",
+    "form_address2": "Ünvanın 2-ci sətri (ixtiyari)",
+    "form_postalCode": "Poçt indeksi",
+    "form_city": "Şəhər",
+    "form_country": "Ölkə kodu (məs., FR)",
+    "action_login": "Daxil olun",
+    "action_createAccount": "Hesab yaradın",
+    "action_createMyAccount": "Hesabımı yaradın",
+    "action_next": "Davam edin",
+    "action_previous": "Geri",
+    "action_forgotPassword": "Parolu unutmusunuz?",
+    "auth_noAccount": "Hələ hesabınız yoxdur?",
+    "auth_requiredInformation": "Hesabınızı üç addımda yaradın.",
+    "auth_termsPrefix": "Qəbul edirəm: ",
+    "auth_termsLink": "istifadə şərtləri",
+    "auth_privacyPrefix": "Qəbul edirəm: ",
+    "auth_privacyLink": "məxfilik siyasəti",
+    "auth_consentRequired": "Hesab yaratmaq üçün razılığınız tələb olunur.",
+    "validation_required": "Bu sahə məcburidir.",
+    "validation_email": "Düzgün e-poçt ünvanı daxil edin.",
+    "validation_password": "Parol çox qısadır: ən azı 8 UTF-8 bayt olmalıdır.",
+    "validation_passwordTooLong": "Parol çox uzundur: ən çox 72 UTF-8 bayt ola bilər.",
+    "validation_phone": "Beynəlxalq formatdan istifadə edin, məsələn, +33612345678.",
+    "validation_country": "İki hərfli ölkə kodundan istifadə edin, məsələn, FR.",
+    "passwordReset_title": "Parolu sıfırlayın",
+    "passwordReset_description": "Parol sıfırlama keçidini istəmək üçün hesabınızın e-poçt ünvanını daxil edin.",
+    "passwordReset_send": "Keçidi göndərin",
+    "connection_title": "Bağlantınız",
+    "connection_subtitle": "Məkan seçin, sonra VPN-i işə salın.",
+    "connection_prepare": "Qoşulmağa hazırsınız?",
+    "connection_advancedOptions": "Qabaqcıl seçimlər",
+    "splitTunnel_title": "VPN xaricindəki tətbiqlər",
+    "splitTunnel_allInVpn": "Bütün tətbiqlər VPN-dən istifadə edir.",
+    "splitTunnel_intro": "İşarələnmiş tətbiqlər VPN-dən istifadə etmir: onlar adi şəbəkəniz üzərindən, real IP ünvanınızla qoşulur. FuzeVPN həmişə VPN daxilində qalır.",
+    "splitTunnel_search": "Tətbiq axtarın",
+    "splitTunnel_loading": "Tətbiqlər yüklənir…",
+    "splitTunnel_loadFailed": "Tətbiqlərin siyahısı yüklənə bilmədi. Yenidən cəhd edin.",
+    "splitTunnel_saveFailed": "Bu seçim saxlanıla bilmədi. Yenidən cəhd edin.",
+    "splitTunnel_noApps": "Tətbiq tapılmadı.",
+    "splitTunnel_reconnectMessage": "Cari bağlantı başladığı siyahını saxlayır. Yeni siyahı növbəti bağlantıdan, yaxud yenidən qoşulsanız, dərhal tətbiq olunur.",
+    "splitTunnel_reconnect": "Yenidən qoşulun",
+    "splitTunnel_lockdownActive": "Android-də “VPN'siz bağlantıları blok edin” aktivdir: işarələnmiş tətbiqlərin internetə heç bir girişi yoxdur.",
+    "splitTunnel_lockdownNote": "Android-də “VPN'siz bağlantıları blok edin” aktivdirsə, işarələnmiş tətbiqlərin internetə heç bir girişi yoxdur.",
+    "connection_location": "Məkan",
+    "connection_chooseLocation": "Məkan seçin",
+    "connection_protocol": "Protokol",
+    "connection_protocolAutomatic": "Avtomatik",
+    "connection_protocolAutomaticHint": "Tövsiyə olunur. FuzeVPN ən sürətli bağlantıdan istifadə edir və protokolu yalnız şəbəkəniz onu bloklayarsa dəyişir. Heç nəyi tənzimləməyinizə ehtiyac yoxdur.",
+    "connection_protocolWireGuardHint": "Ən sürətlisi. Müasir şifrələmə ilə demək olar ki, ani bağlantı və yüksək sürət: gündəlik istifadə, striminq və oyunlar üçün doğru seçim.",
+    "connection_protocolOpenVpnHint": "Etibarlı seçim. İyirmi ildən artıq müddətdə sınaqdan çıxmış, dəfələrlə audit edilmiş və etibarlılığı ilə tanınan protokol.",
+    "connection_protocolStealth": "Stealth",
+    "connection_protocolStealthHint": "Son çarə olaraq, bütün VPN-ləri bloklayan şəbəkələr üçün. Digər protokollardan daha yavaşdır: yalnız heç bir digər protokol qoşulmadıqda istifadə edin.",
+    "connection_protocolAmneziaWgHint": "WireGuard-ı bloklayan şəbəkələr üçün. Yalnız başqa yolla qoşulmaq alınmadıqda seçin.",
+    "connection_renewAmneziaTitle": "AmneziaWG kimliyi yenilənsin?",
+    "connection_renewAmneziaBody": "AmneziaWG giriş icazəsi ləğv edilib. Yenidən qoşulmağınız üçün FuzeVPN bu cihazda yeni açar cütü yaradacaq.",
+    "connection_amneziaActivating": "AmneziaWG profili aktivləşdirilir. Bir az sonra yenidən cəhd edin.",
+    "connection_amneziaConflict": "Bu cihaza başqa AmneziaWG profili bağlıdır. Yeni profil yaratmazdan əvvəl köhnəsini silin.",
+    "connection_amneziaTimeout": "AmneziaWG bağlantısı qurulmadı. Başqa protokol və ya şəbəkə sınayın.",
+    "connection_amneziaRemoved": "AmneziaWG profili və onun açarı bu cihazdan silindi.",
+    "connection_connect": "Qoşulun",
+    "connection_connecting": "Qoşulur…",
+    "connection_disconnect": "Bağlantını kəsin",
+    "connection_disconnecting": "Bağlantı kəsilir",
+    "connection_locationChange": "Məkan dəyişdirilir…",
+    "connection_unavailable": "{protocol} əlçatan deyil",
+    "connection_activeLocation": "Aktiv məkan",
+    "connection_duration": "Müddət",
+    "connection_received": "Alınıb",
+    "connection_sent": "Göndərilib",
+    "connection_lastHandshake": "Son təhlükəsiz mübadilə",
+    "connection_handshakeAgo": "{duration} əvvəl",
+    "verification_title": "E-poçt ünvanınızı təsdiqləyin",
+    "verification_message": "Bu telefonda VPN-dən istifadə etmək üçün e-poçt ünvanınızı təsdiqləyin.",
+    "verification_resend": "E-poçtu yenidən göndərin",
+    "migration_title": "Məkan dəyişikliyi",
+    "migration_draining": "Məkan dəyişikliyi hazırlanır…",
+    "migration_activating": "Yeni server aktivləşdirilir…",
+    "migration_ready": "Məkan yeniləndi.",
+    "migration_blocked": "Məkan dəyişikliyi server tərəfində müdaxilə tələb edir. Daha sonra yenidən cəhd edin və ya dəstək xidməti ilə əlaqə saxlayın.",
+    "migration_progress": "Məkan dəyişikliyinin gedişi",
+    "migration_retryDelay": "Yoxlamalar arasındakı fasilə: {seconds} san.",
+    "migration_resume": "Məkan dəyişikliyini davam etdirin",
+    "status_authorizing": "İcazə tələb olunur",
+    "status_authorizingDetail": "VPN-ə icazə vermək üçün Android sorğusunu qəbul edin.",
+    "status_preparing": "Hazırlanır",
+    "status_preparingDetail": "Təhlükəsiz bağlantınız hazırlanır.",
+    "status_reconnecting": "Yenidən qoşulur…",
+    "status_reconnectingDetail": "Bağlantı pozuldu. VPN yenidən qoşulana qədər trafik bloklanmış qalır.",
+    "status_connecting": "Qoşulur",
+    "status_connectingDetail": "VPN serverinə qoşulur…",
+    "status_connected": "Qoşulub",
+    "status_connectedDetail": "VPN bağlantınız aktivdir.",
+    "status_disconnecting": "Bağlantı kəsilir",
+    "status_disconnectingDetail": "VPN bağlantınız dayandırılır.",
+    "status_error": "Bağlantı əlçatan deyil",
+    "status_errorDetail": "VPN bağlantısı təsdiqlənməyib. Yenidən cəhd edin.",
+    "status_vpnRevokedDetail": "Başqa VPN yeri tutdu və ya VPN Android ayarlarında dayandırıldı. Davam etmək üçün «Qoşulun» düyməsinə toxunun.",
+    "status_otherVpnDetail": "Başqa VPN aktivdir. O, “VPN həmişə aktiv” kimi təyin edilibsə, Android VPN ayarlarında bunu söndürün.",
+    "status_unprotectedDetail": "VPN qoşulmayıb: trafikiniz qorunmur.",
+    "status_idle": "Bağlantı kəsilib",
+    "status_idleDetail": "Bağlantınızı qorumaq üçün VPN-ə qoşulun.",
+    "trust_note": "Tətbiqi bağlamaq VPN-i dayandırmır. Onu dayandırmaq üçün Bağlantını kəsin düyməsindən istifadə edin.",
+    "locations_none": "Hazırda əlçatan məkan yoxdur.",
+    "locations_available": "Növbəti məkanınızı seçin.",
+    "locations_selected": "Seçilmiş məkan",
+    "locations_select": "Bu məkanı seçin",
+    "locations_lockedTunnel": "Məkanı dəyişmək üçün VPN bağlantısını kəsin.",
+    "locations_lockedMigration": "Məkan dəyişikliyi başa çatana qədər gözləyin.",
+    "devices_title": "Cihazlarınız",
+    "devices_used": "{count} / {limit} cihaz",
+    "devices_refresh": "Cihazları yeniləyin",
+    "devices_empty": "Hələ heç bir VPN cihazı qeydiyyatdan keçməyib.",
+    "devices_firstConnection": "Telefonunuz ilk qoşulmada əlavə ediləcək.",
+    "devices_thisDevice": "Bu cihaz",
+    "devices_added": "{date} tarixində əlavə edilib",
+    "devices_unnamed": "Adsız cihaz",
+    "action_remove": "Çıxarın",
+    "settings_title": "Ayarlar",
+    "settings_subtitle": "Seçimləriniz və hesabınız bir yerdə.",
+    "settings_appearance": "Görünüş",
+    "settings_language": "Dil",
+    "settings_languageDescription": "Seçdiyiniz dil VPN bildirişlərinə də tətbiq olunur.",
+    "settings_account": "Hesab",
+    "settings_signOut": "Hesabdan çıxın",
+    "settings_privacy": "Məxfilik siyasəti",
+    "settings_terms": "İstifadə şərtləri",
+    "settings_security": "Təhlükəsizlik və şəffaflıq",
+    "settings_licenses": "Komponent lisenziyaları",
+    "settings_licensesDetail": "Tətbiqdə istifadə olunan proqram təminatı",
+    "settings_licensesLegalese": "Tətbiqin və onun MPL-2.0 komponentlərinin mənbə kodu: {url}",
+    "@settings_licensesLegalese": {
+      "placeholders": {
+        "url": {
+          "type": "String"
+        }
+      }
+    },
+    "settings_background": "Tətbiqdən çıxdıqda VPN aktiv qalır. Onu dayandırmaq üçün Bağlantı sekməsindəki Bağlantını kəsin düyməsindən istifadə edin.",
+    "theme_system": "Sistem",
+    "theme_light": "Açıq",
+    "theme_dark": "Tünd",
+    "language_system": "Telefonun dili",
+    "language_fr": "Français",
+    "language_en": "English",
+    "language_es": "Español",
+    "language_de": "Deutsch",
+    "dialog_removeDevice": "Bu cihazı çıxarmaq istəyirsiniz?",
+    "dialog_removeCurrent": "Bu telefonun VPN bağlantısı kəsiləcək və girişi itiriləcək. Server təsdiq etdikdən sonra onun VPN bağlantı məlumatları silinəcək.",
+    "dialog_removeOther": "“{name}” üçün VPN girişi ləğv ediləcək. Bu əməliyyatı geri qaytarmaq mümkün deyil.",
+    "dialog_signOut": "Hesabdan çıxmaq istəyirsiniz?",
+    "dialog_signOutMessage": "VPN dayandırılacaq və yenidən daxil olmalı olacaqsınız. Şifrələnmiş VPN açarlarınız növbəti qoşulmanız üçün bu telefonda qalacaq.",
+    "action_cancel": "Ləğv edin",
+    "action_close": "Bağlayın",
+    "action_copy": "Kopyalayın",
+    "action_update": "Yenilə",
+    "action_signOut": "Hesabdan çıxın",
+    "notice_close": "Mesajı bağlayın",
+    "notice_sessionExpired_title": "Sessiyanın müddəti bitib",
+    "notice_sessionExpired_message": "Sessiyanızın müddəti bitib. Yenidən daxil olun.",
+    "notice_connectionFailed_title": "Bağlantı qurulmadı",
+    "notice_invalidCredentials_message": "E-poçt ünvanı və ya parol yanlışdır.",
+    "notice_emailVerification_title": "E-poçt təsdiqi tələb olunur",
+    "notice_emailVerification_message": "VPN cihazı əlavə etməzdən əvvəl e-poçt ünvanınızı təsdiqləyin.",
+    "notice_rateLimited_title": "Çox sayda cəhd",
+    "notice_deviceLimit_title": "Cihaz limitinə çatılıb",
+    "notice_deviceLimit_message": "Başqa cihaz əlavə etməzdən əvvəl mövcud cihazlardan birini çıxarın.",
+    "notice_identityRenewal_title": "VPN kimliyi yenilənməlidir",
+    "notice_identityRenewal_message": "Bu kimlik ləğv edilib. Yeni yerli kimlik yaradın.",
+    "notice_migrationPending_title": "Məkan dəyişikliyi davam edir",
+    "notice_migrationPending_message": "Məkan dəyişikliyi artıq davam edir.",
+    "notice_migrationBlocked_title": "Məkan dəyişikliyi bloklanıb",
+    "notice_migrationBlocked_message": "Məkan dəyişikliyi server tərəfində müdaxilə tələb edir. Daha sonra yenidən cəhd edin və ya dəstək xidməti ilə əlaqə saxlayın.",
+    "notice_targetUnavailable_title": "Server müvəqqəti əlçatan deyil",
+    "notice_targetUnavailable_message": "Bu server müvəqqəti əlçatan deyil.",
+    "notice_networkUnavailable_title": "İnternet bağlantısı yoxdur",
+    "notice_networkUnavailable_message": "Bağlantınızı yoxlayın və yenidən cəhd edin.",
+    "notice_permissionDenied_title": "VPN icazəsi rədd edildi",
+    "notice_permissionDenied_message": "Qoşulmanı yenidən başladın və Android icazə sorğusunu qəbul edin.",
+    "notice_wireguardTimeout_title": "Server cavab vermir",
+    "notice_wireguardTimeout_message": "WireGuard bağlantısı çox uzun çəkdi. Yenidən cəhd edin və ya başqa məkan seçin.",
+    "notice_tlsFailed_title": "Təhlükəsiz bağlantı rədd edildi",
+    "notice_tlsFailed_message": "Server OpenVPN bağlantısını qəbul etmədi. Yenidən cəhd edin. Problem davam edərsə, diaqnostika aparın.",
+    "notice_tunRejected_title": "Android VPN interfeysini rədd etdi",
+    "notice_tunRejected_message": "Android OpenVPN-in tələb etdiyi şəbəkə konfiqurasiyasını rədd etdi.",
+    "notice_openvpnStart_title": "OpenVPN başlaya bilmədi",
+    "notice_openvpnStart_message": "OpenVPN mühərrikinin işə salınması tamamlana bilmədi. Yenidən cəhd edin. Problem davam edərsə, dəstək xidməti ilə əlaqə saxlayın.",
+    "notice_diagnosticCode": "Diaqnostika kodu: {code}",
+    "notice_generic_title": "VPN bağlantısı qurulmadı",
+    "notice_generic_message": "Xəta baş verdi. Daha sonra yenidən cəhd edin.",
+    "notice_controller_title": "{code, select, account_created_email_unavailable{Hesab yaradıldı} password_reset_sent{Parolun sıfırlanması sorğusu alındı} verification_email_sent{Təsdiq e-poçtu göndərildi} location_migration_pending{Məkan dəyişikliyi davam edir} vpn_sign_in_required{Daxil olmaq tələb olunur} protocol_unavailable_at_location{Protokol əlçatan deyil} vpn_permission_denied{VPN icazəsi rədd edildi} vpn_permission_other_vpn{Başqa VPN aktivdir} revoked_identity_device_limit{Cihaz limitinə çatılıb} tunnel_start_unexpected{VPN başlaya bilmədi} flutter_disconnect_timeout{Bağlantının kəsilməsi təsdiqlənmədi} flutter_disconnect_unexpected{Bağlantı kəsilə bilmədi} device_revoked{Cihaz çıxarıldı} revoke_unexpected{Cihaz çıxarıla bilmədi} identity_renewal_unexpected{VPN kimliyi yenilənə bilmədi} openvpn_renewal_unexpected{OpenVPN yenilənə bilmədi} location_migration_blocked{Məkan dəyişikliyi bloklanıb} location_migration_slow{Məkan dəyişikliyi hələ davam edir} location_migration_conflict{Məkan dəyişikliyi yenilənməlidir} location_migration_verification_failed{Məkan dəyişikliyi təsdiqlənmədi} location_migration_device_changed{Məkan dəyişikliyi zamanı cihaz dəyişdi} tunnel_stop_failed{Məkan dəyişikliyi əlçatan deyil} device_clock_ahead{Cihazın saatı irəlidədir} stealth_preference_unavailable{Stealth əlçatan deyil} stealth_update_required{Stealth üçün yeniləmə lazımdır} other{Əməliyyat uğursuz oldu}}",
+    "@notice_controller_title": {
+      "placeholders": {
+        "code": {
+          "type": "String"
+        }
+      }
+    },
+    "notice_controller_message": "{code, select, account_created_email_unavailable{Hesab yaradıldı, lakin təsdiq e-poçtu göndərilə bilmədi. Tətbiqdə e-poçtu yenidən göndərin.} password_reset_sent{Sorğunuz alındı. Bu ünvana uyğun hesab varsa, sizə e-poçt göndərilə bilər. Spam qovluğunu da yoxlayın.} verification_email_sent{Yeni təsdiq e-poçtu indicə göndərildi.} location_migration_pending{{target} məkanına keçid hələ hazırlanır. Cihazı yenidən yaratmadan davam etdirə bilərsiniz.} vpn_sign_in_required{VPN-i başlatmazdan əvvəl hesabınıza daxil olun.} protocol_unavailable_at_location{Seçilmiş protokol bu məkanda mövcud deyil. Məkanları yeniləyin və ya başqa protokol seçin.} vpn_permission_denied{Android VPN icazəsini rədd etdi. Qoşulmanı yenidən başladın və sistem sorğusunu qəbul edin.} vpn_permission_other_vpn{Başqa VPN tətbiqi aktiv olduğu üçün Android FuzeVPN-ə VPN icazəsi vermədi. O, “VPN həmişə aktiv” kimi təyin edilibsə, Android VPN ayarlarında bunu söndürün, sonra yenidən cəhd edin.} revoked_identity_device_limit{Bu cihazın VPN girişi ləğv edilib və cihaz limitinə çatılıb. Hesab → Cihazlarımı idarə edin bölməsində cihaz çıxarın.} tunnel_start_unexpected{Gözlənilməz xəta tunelin hazırlanmasına mane oldu. Diaqnostika kodunu yoxlayın və yenidən cəhd edin.} flutter_disconnect_timeout{Android VPN-in vaxtında dayandığını təsdiq etmədi. Yenidən dayandırmağa cəhd edin.} flutter_disconnect_unexpected{Gözlənilməz xəta tunelin dayandığını təsdiqləməyə imkan vermədi.} device_revoked{Cihazın VPN girişi ləğv edildi və onun yerli məxfi məlumatları silindi.} revoke_unexpected{Cihaz çıxarıla bilmədi. Siyahını yeniləyin və yenidən cəhd edin.} identity_renewal_unexpected{Yeni VPN kimliyi yaradıla bilmədi. Cihazları yeniləyin və yenidən cəhd edin.} openvpn_renewal_unexpected{OpenVPN profili yenilənə bilmədi. Yenidən cəhd edin və ya diaqnostika kodunu yoxlayın.} location_migration_blocked{Server bu dəyişikliyi hazırda tamamlaya bilməz. Cihaz və onun yerli kimliyi saxlanılıb.} location_migration_slow{Server hələ {target} məkanına keçidi hazırlayır. Bir neçə andan sonra davam etdirin.} location_migration_conflict{Serverdə cihazın vəziyyəti dəyişib. Cihazları yeniləyin, sonra dəyişikliyi davam etdirin.} location_migration_verification_failed{Server yeni məkanı təsdiqləmədi. Əvvəlki yerli kimlik saxlanılıb.} location_migration_device_changed{Serverin qaytardığı cihaz dəyişdiriləcək cihaza artıq uyğun gəlmir. Yenidən cəhd etməzdən əvvəl cihazları yeniləyin.} tunnel_stop_failed{Yeni bağlantıdan əvvəl əvvəlki tunel tamamilə dayandırılmalıdır.} device_clock_ahead{Bu cihazın saatı irəli getmiş kimi görünür. Hesabda qalmaq üçün avtomatik tarix və vaxtı aktivləşdirin.} stealth_preference_unavailable{Stealth hazırda əlçatan deyil. Yenidən cəhd edin və ya başqa protokol seçin.} stealth_update_required{Stealth üçün FuzeVPN-in daha yeni versiyası lazımdır. Tətbiqi Google Play-dən yeniləyin.} other{Əməliyyat tamamlana bilmədi. Yenidən cəhd edin və ya diaqnostika kodunu dəstək xidmətinə göndərin.}}",
+    "@notice_controller_message": {
+      "placeholders": {
+        "code": {
+          "type": "String"
+        },
+        "target": {
+          "type": "String"
+        }
+      }
+    },
+    "notice_api_title": "{code, select, unauthorized{Sessiyanın müddəti bitib} invalid_credentials{Giriş uğursuz oldu} email_verification_required{E-poçt təsdiqi tələb olunur} verification_email_cooldown{E-poçt artıq göndərilib} rate_limited{Çox sayda cəhd} invalid_registration{Məlumatları düzəldin} email_exists{Hesab artıq mövcuddur} invalid_profile{Etibarsız profil} invalid_device{Etibarsız cihaz} invalid_location{Məkan əlçatan deyil} device_limit{Cihaz limitinə çatılıb} device_exists{VPN kimliyi artıq istifadə olunur} device_identity_revoked{VPN kimliyi yenilənməlidir} device_location_locked{Məkan dəyişikliyi yenilənməlidir} location_migration_pending{Məkan dəyişikliyi davam edir} location_migration_blocked{Məkan dəyişikliyi bloklanıb} target_ca_mismatch{Uyğunsuz OpenVPN serveri} location_migration_conflict{Məkan dəyişikliyi yenilənməlidir} server_full{Server doludur} capacity_unavailable{Məkan müvəqqəti əlçatan deyil} target_unavailable{Server müvəqqəti əlçatan deyil} not_found{Element tapılmadı} invalid_openvpn_csr{Etibarsız OpenVPN kimliyi} openvpn_profile_exists{OpenVPN profili artıq mövcuddur} openvpn_profile_revoked{OpenVPN profili ləğv edilib} openvpn_operation_pending{OpenVPN əməliyyatı davam edir} openvpn_operation_terminal{OpenVPN əməliyyatı kəsildi} openvpn_address_unavailable{OpenVPN ünvanı əlçatan deyil} openvpn_profile_conflict{OpenVPN konflikti} openvpn_signer_unavailable{OpenVPN əlçatan deyil} email_delivery_unavailable{E-poçt əlçatan deyil} invalid_token{Etibarsız keçid} network_unavailable{İnternet bağlantısı yoxdur} invalid_json{Etibarsız sorğu} invalid_api_response{Etibarsız server cavabı} ipv6_unavailable{IPv6 əlçatan deyil} invalid_ip_families{Şəbəkə konfiqurasiyası rədd edildi} openvpn_renewal_expired{OpenVPN sertifikatının müddəti bitib} network_offline{İnternet bağlantısı yoxdur} network_captive_portal{Şəbəkəyə daxil olmaq lazımdır} network_unvalidated{İnternetsiz şəbəkə} api_unreachable{FuzeVPN cavab vermir} other{Xidmət əlçatan deyil}}",
+    "@notice_api_title": {
+      "placeholders": {
+        "code": {
+          "type": "String"
+        }
+      }
+    },
+    "notice_api_message": "{code, select, unauthorized{Sessiyanızın müddəti bitib. Yenidən daxil olun.} invalid_credentials{E-poçt ünvanı və ya parol yanlışdır.} email_verification_required{VPN cihazı əlavə etməzdən əvvəl e-poçt ünvanınızı təsdiqləyin.} invalid_registration{Tələb olunan məlumatları və razılıqları yoxlayın.} email_exists{Bu e-poçt ünvanı ilə artıq hesab mövcuddur.} invalid_profile{Profil məlumatlarınızı yoxlayın.} invalid_device{Bu cihazın adı və ya yerli kimliyi etibarsızdır.} invalid_location{Məkanlar siyahısını yeniləyin və yenidən cəhd edin.} device_limit{Başqa cihaz əlavə etməzdən əvvəl mövcud cihazlardan birini çıxarın.} device_exists{Bu VPN kimliyi artıq başqa hesaba bağlıdır.} device_identity_revoked{Bu kimlik ləğv edilib. Yeni yerli kimlik yaradılmalıdır.} device_location_locked{Bu cihazın məkanı indicə dəyişib. Tətbiq hazırkı dəyişikliyi davam etdirəcək.} location_migration_pending{Məkan dəyişikliyi artıq davam edir.} location_migration_blocked{Məkan dəyişikliyi server tərəfində müdaxilə tələb edir. Daha sonra yenidən cəhd edin və ya dəstək xidməti ilə əlaqə saxlayın.} target_ca_mismatch{Bu server hələ cari OpenVPN profili ilə uyğun gəlmir.} location_migration_conflict{Cihazları yeniləyin, sonra məkanı yenidən dəyişməyə çalışın.} server_full{Bu məkan bağlantı limitinə çatıb. Başqa məkan seçin və ya daha sonra yenidən cəhd edin.} capacity_unavailable{Bu məkanın hazırda əlçatan olub-olmadığını təsdiqləyə bilmirik. Başqa məkan seçin və ya daha sonra yenidən cəhd edin.} target_unavailable{Bu server müvəqqəti əlçatan deyil.} not_found{Bu element artıq hesabınızda əlçatan deyil.} invalid_openvpn_csr{Yeni OpenVPN kimliyi yaradın və yenidən cəhd edin.} openvpn_profile_exists{Bu cihaz üçün artıq OpenVPN profili mövcuddur.} openvpn_profile_revoked{Davam etmək üçün OpenVPN profilini yeniləyin.} openvpn_operation_pending{Dəyişiklik hələ yayılır. Daha sonra yenidən cəhd edin.} openvpn_operation_terminal{Yeni OpenVPN kimliyi yaradın və yenidən cəhd edin.} openvpn_address_unavailable{Hazırda heç bir OpenVPN ünvanı əlçatan deyil.} openvpn_profile_conflict{Profil dəyişib. Cihazları yeniləyin və yenidən cəhd edin.} openvpn_signer_unavailable{OpenVPN xidməti müvəqqəti əlçatan deyil.} email_delivery_unavailable{E-poçt göndərilə bilmədi. Daha sonra yenidən cəhd edin.} invalid_token{Bu keçid etibarsızdır və ya müddəti bitib. Yenisini tələb edin.} network_unavailable{İnternet bağlantınızı yoxlayın və yenidən cəhd edin.} invalid_json{Daxil edilmiş məlumatları yoxlayın və yenidən cəhd edin.} invalid_api_response{Server gözlənilməz cavab qaytardı. Daha sonra yenidən cəhd edin.} ipv6_unavailable{Server hazırda IPv6-nı aktivləşdirə bilmir. Daha sonra yenidən cəhd edin.} invalid_ip_families{Tunel konfiqurasiyası natamamdır və ya icazəli ünvanlara uyğun gəlmir. Tətbiqdən yenidən cəhd edin.} openvpn_renewal_expired{OpenVPN sertifikatının müddəti bitib. Onu yeniləmək üçün tətbiqdə yeni bağlantı başladın.} network_offline{Wi-Fi və ya mobil məlumatları yoxlayın və yenidən cəhd edin.} network_captive_portal{Bu şəbəkə öz veb səhifəsində daxil olmağınızı istəyir. Daxil olun və yenidən cəhd edin.} network_unvalidated{Görünür, bu şəbəkə internetə çıxış vermir. Başqa şəbəkə sınayın.} api_unreachable{FuzeVPN bu şəbəkədən cavab vermir. Sonra yenidən cəhd edin və ya başqa şəbəkədən istifadə edin.} other{Server xətası baş verdi. Daha sonra yenidən cəhd edin.}}",
+    "notice_apiUnreachable_stealth": "FuzeVPN bu şəbəkədən cavab vermir. Yenə də qoşulmaq üçün Avtomatik və ya Stealth protokolunu seçin.",
+    "@notice_api_message": {
+      "placeholders": {
+        "code": {
+          "type": "String"
+        }
+      }
+    },
+    "notice_retryLater": "Bir az sonra yenidən cəhd edin.",
+    "notice_retryAfter": "{seconds, plural, one{{seconds} saniyə sonra yenidən cəhd edin.} other{{seconds} saniyə sonra yenidən cəhd edin.}}",
+    "@notice_retryAfter": {
+      "placeholders": {
+        "seconds": {
+          "type": "int"
+        }
+      }
+    },
+    "notice_retryAfterMinutes": "{minutes, plural, one{{minutes} dəqiqə sonra yenidən cəhd edin.} other{{minutes} dəqiqə sonra yenidən cəhd edin.}}",
+    "@notice_retryAfterMinutes": {
+      "placeholders": {
+        "minutes": {
+          "type": "int"
+        }
+      }
+    },
+    "notice_retryAfterHours": "{hours, plural, one{{hours} saat sonra yenidən cəhd edin.} other{{hours} saat sonra yenidən cəhd edin.}}",
+    "@notice_retryAfterHours": {
+      "placeholders": {
+        "hours": {
+          "type": "int"
+        }
+      }
+    },
+    "notice_native_title": "{code, select, system_vpn_resume_unavailable{Sistem VPN-in davam etdirilməsi əlçatan deyil} system_vpn_resume_corrupt{Sistem VPN-in davam etdirilməsi etibarsızdır} system_vpn_resume_session_invalid{VPN-in davam etdirilməsi üçün etibarsız sessiya} system_vpn_resume_identity_changed{VPN kimliyi dəyişib} system_vpn_resume_identity_invalid{VPN-in davam etdirilməsi üçün etibarsız kimlik} system_vpn_resume_storage_failed{VPN-in davam etdirilməsi üçün yaddaş əlçatan deyil} system_vpn_resume_network_timeout{VPN-in davam etdirilməsi üçün şəbəkə yoxdur} system_vpn_resume_blocked{VPN-in davam etdirilməsi bloklanıb} system_vpn_resume_failed{VPN-in davam etdirilməsi uğursuz oldu} system_vpn_resume_error_invalid{VPN-in davam etdirilməsində etibarsız xəta} wireguard_identity_store_failed{WireGuard kimliyi saxlanılmadı} wireguard_identity_unavailable{WireGuard kimliyi əlçatan deyil} vpn_host_destroyed{Android VPN komponenti dayandırılıb} vpn_host_unavailable{Android VPN komponenti əlçatan deyil} vpn_permission_required{VPN icazəsi tələb olunur} vpn_permission_denied{VPN icazəsi rədd edildi} vpn_permission_other_vpn{Başqa VPN aktivdir} vpn_permission_request_failed{İcazə sorğusu göndərilə bilmədi} wireguard_foreground_service_unavailable{WireGuard xidməti əlçatan deyil} wireguard_identity_invalid{Etibarsız yerli WireGuard açarı} wireguard_identity_in_use{WireGuard kimliyi artıq istifadə olunur} wireguard_configuration_invalid{Etibarsız WireGuard konfiqurasiyası} wireguard_operation_pending{WireGuard əməliyyatı hələ aktivdir} wireguard_start_failed{WireGuard-ın işə salınması rədd edildi} wireguard_stop_timeout{WireGuard-ın dayandırılması təsdiqlənmədi} wireguard_handshake_timeout{WireGuard cavab vermədi} openvpn_connection_timeout{OpenVPN cavab vermədi} openvpn_core_unavailable{OpenVPN mühərriki əlçatan deyil} openvpn_operation_pending{OpenVPN sessiyası hələ aktivdir} openvpn_stop_timeout{OpenVPN-in dayandırılması təsdiqlənmədi} openvpn_profile_unavailable{Yerli OpenVPN profili tapılmadı} openvpn_native_failed{Daxili OpenVPN çağırışı kəsildi} openvpn_key_generation_failed{OpenVPN P-256 açarı yaradıla bilmədi} openvpn_csr_generation_failed{OpenVPN CSR yaradıla bilmədi} openvpn_identity_store_failed{OpenVPN kimliyi saxlanılmadı} openvpn_identity_clear_failed{OpenVPN-in silinməsi tamamlanmadı} openvpn_identity_in_use{OpenVPN kimliyi hələ istifadə olunur} openvpn_tls_verification_required{OpenVPN TLS yoxlaması yoxdur} openvpn_cipher_invalid{Etibarsız OpenVPN şifrələmə üsulu} openvpn_profile_rejected{OpenVPN profili rədd edildi} openvpn_identity_inconsistent{Uyğunsuz OpenVPN kimliyi} tls_handshake_failed{OpenVPN danışıqları rədd edildi} tls_alert_unknown_ca{OpenVPN müştəri sertifikatı tanınmır} tls_alert_bad_certificate{OpenVPN müştəri sertifikatı rədd edildi} tls_alert_unsupported_certificate{Dəstəklənməyən OpenVPN sertifikatı} tls_client_certificate_required{OpenVPN müştəri sertifikatı tələb olunur} tls_alert_misc{OpenVPN TLS xəbərdarlığı} tls_signature_algorithm_rejected{Dəstəklənməyən OpenVPN imzası} tls_handshake_rejected{OpenVPN TLS danışıqları rədd edildi} tls_version_rejected{Uyğunsuz OpenVPN TLS versiyası} tls_certificate_expired{TLS sertifikatının müddəti bitib} tls_certificate_revoked{TLS sertifikatı ləğv edilib} transport_failed{OpenVPN serverinə çatmaq mümkün deyil} tun_configuration_rejected{OpenVPN interfeysi yaradıla bilmədi} tun_setup_failed{OpenVPN TUN quraşdırması uğursuz oldu} tun_interface_create_failed{OpenVPN interfeysinin yaradılması uğursuz oldu} tun_interface_disabled{OpenVPN interfeysi söndürülüb} tun_halted{OpenVPN interfeysi kəsildi} tun_already_established{OpenVPN interfeysi artıq açıqdır} tun_addresses_missing{OpenVPN ünvanı yoxdur} tun_routes_missing{OpenVPN marşrutları yoxdur} tun_dns_missing{OpenVPN DNS-i yoxdur} tun_permission_revoked{VPN icazəsi ləğv edilib} tun_establish_returned_null{Android VPN interfeysini rədd etdi} openvpn_service_start_failed{OpenVPN xidməti əlçatan deyil} openvpn_operation_timeout{OpenVPN çağırışının vaxtı bitdi} openvpn_start_failed{OpenVPN-in işə salınması rədd edildi} openvpn_connection_failed{OpenVPN bağlantısı pozuldu} openvpn_core_status_error{OpenVPN Core xəta ilə bitdi} openvpn_stopped_before_connected{OpenVPN qoşulmadan dayandırıldı} openvpn_auth_failed{OpenVPN autentifikasiyası rədd edildi} openvpn_client_setup_failed{OpenVPN müştərisinin hazırlanması uğursuz oldu} openvpn_client_halted{OpenVPN müştərisi kəsildi} openvpn_client_restart{OpenVPN-in yenidən başladılması tələb olunur} openvpn_inactive_timeout{OpenVPN uzun müddət qeyri-aktiv qaldı} openvpn_session_expired{OpenVPN sessiyasının müddəti bitib} openvpn_credentials_required{Dəstəklənməyən OpenVPN autentifikasiyası} openvpn_proxy_failed{OpenVPN vasitəçi bağlantısı uğursuz oldu} openvpn_compression_failed{OpenVPN sıxılma rejimi rədd edildi} openvpn_ntlm_crypto_unavailable{OpenVPN NTLM şifrələməsi əlçatan deyil} openvpn_feature_unsupported{Dəstəklənməyən OpenVPN funksiyası} network_unavailable{İnternet bağlantısı yoxdur} network_lost{Şəbəkə əlçatan deyil} certificate_validation_failed{Server sertifikatı rədd edildi} openvpn_certificate_expired{OpenVPN sertifikatının müddəti bitib} tunnel_active_for_another_account{Başqa hesabın tuneli hələ aktivdir} tunnel_already_active{Daxili tunel artıq aktivdir} tunnel_stop_timeout{{protocol} bağlantısının dayandırılması təsdiqlənmədi} tunnel_disconnected{{protocol} bağlantısı pozuldu} native_bridge_unavailable{Android körpüsü əlçatan deyil} native_operation_failed{Android əməliyyatı kəsildi} invalid_arguments{Natamam VPN parametrləri} invalid_account_id{Etibarsız VPN hesabı} invalid_device_id{Etibarsız cihaz identifikatoru} storage_key_not_allowed{Yaddaş açarı rədd edildi} secure_storage_read_failed{Təhlükəsiz oxuma uğursuz oldu} secure_storage_write_failed{Təhlükəsiz yazma uğursuz oldu} key_generation_failed{WireGuard açarı yaradıla bilmədi} csr_generation_failed{OpenVPN CSR yaradıla bilmədi} openvpn_recovery_exhausted{OpenVPN bərpası artıq istifadə edilib} openvpn_recovery_failed{OpenVPN bərpası uğursuz oldu} openvpn_renewal_required{OpenVPN sertifikatının yenilənməsi tələb olunur} openvpn_renewal_rate_limited{Çox sayda cəhd} stealth_entries_unavailable{Stealth hazır deyil} stealth_engine_unavailable{Stealth əlçatan deyil} stealth_handshake_timeout{Stealth cavab vermədi} cached_profile_unavailable{Saxlanmış bağlantı yoxdur} other{Təsnif edilməmiş daxili VPN xətası}}",
+    "@notice_native_title": {
+      "placeholders": {
+        "code": {
+          "type": "String"
+        },
+        "protocol": {
+          "type": "String"
+        }
+      }
+    },
+    "notice_native_message": "{code, select, system_vpn_resume_unavailable{Android davam etdirilə bilən VPN sessiyası tapa bilmir. Tətbiqdə yeni bağlantı başladın.} system_vpn_resume_corrupt{Saxlanılmış VPN davam etdirmə məlumatları etibarsızdır və istifadə edilməyəcək. Yeni bağlantı başladın.} system_vpn_resume_session_invalid{Saxlanılmış sessiya VPN-i artıq davam etdirə bilmir. Tətbiqdə yenidən daxil olun.} system_vpn_resume_identity_changed{Yerli VPN kimliyi dəyişib. Davam etdirmə dayandırıldı; yeni bağlantı başladın.} system_vpn_resume_identity_invalid{Davam etdirmək üçün kimlik etibarsızdır. Yeni bağlantı başladın.} system_vpn_resume_storage_failed{Android şifrələnmiş davam etdirmə məlumatlarını oxuya və ya yeniləyə bilmədi. Yeni bağlantı başladın.} system_vpn_resume_network_timeout{Android VPN-i davam etdirmək üçün vaxtında şəbəkə tapa bilmədi. Şəbəkə əlçatan olduqda yenidən cəhd edin.} system_vpn_resume_blocked{VPN-in davam etdirilməsi bloklanıb. Android ayarlarını yoxlayın, sonra yeni bağlantı başladın.} system_vpn_resume_failed{Android VPN-i davam etdirə bilmədi. Tətbiqdə yeni bağlantı başladın.} system_vpn_resume_error_invalid{Android istifadə oluna bilməyən davam etdirmə xətası qaytardı. Yeni bağlantı başladın.} wireguard_identity_store_failed{Android bu hesabın şifrələnmiş WireGuard kimliyini saxlaya bilmədi.} wireguard_identity_unavailable{Bu bağlantı üçün istifadə oluna bilən WireGuard kimliyi yoxdur.} vpn_host_destroyed{VPN-i işlədən Android komponenti dayandırıldı. Yeni bağlantı başladın.} vpn_host_unavailable{Android VPN-i işlədən komponenti yarada bilmir. VPN ayarlarını yoxladıqdan sonra yenidən cəhd edin.} openvpn_renewal_required{OpenVPN sertifikatını avtomatik yeniləmək mümkün olmadı. Tətbiqdə yeni bağlantı başladın.} openvpn_recovery_failed{Avtomatik bərpa uğursuz oldu. Tətbiqdə yeni bağlantı başladın.} openvpn_recovery_exhausted{Avtomatik bərpa artıq istifadə edilib. Tətbiqdə yeni bağlantı başladın.} vpn_permission_required{Tuneli başlatmazdan əvvəl Android yeni VPN icazəsi tələb edir.} vpn_permission_denied{Davam etmək üçün Android sorğusunda FuzeVPN-ə icazə verin.} vpn_permission_other_vpn{Başqa VPN tətbiqi aktiv olduğu üçün Android FuzeVPN-ə VPN icazəsi vermədi. O, “VPN həmişə aktiv” kimi təyin edilibsə, Android VPN ayarlarında bunu söndürün, sonra yenidən cəhd edin.} vpn_permission_request_failed{Android VPN icazə ekranını aça bilmədi.} wireguard_foreground_service_unavailable{Android WireGuard xidmətini ön planda saxlaya bilmədi.} wireguard_identity_invalid{Bu hesabın şifrələnmiş WireGuard açarı oxuna bilmir və ya etibarsızdır.} wireguard_identity_in_use{Bu hesabın WireGuard açarından hələ başqa əməliyyat istifadə edir.} wireguard_configuration_invalid{Alınan WireGuard ünvanı, DNS, server açarı və ya marşrutlar etibarsızdır.} wireguard_operation_pending{Əvvəlki WireGuard əməliyyatı daxili xidməti hələ azad etməyib.} wireguard_start_failed{WireGuard mühərriki konfiqurasiyanın aktivləşdirilməsini rədd etdi.} wireguard_stop_timeout{WireGuard xidməti VPN interfeysinin azad edilməsini vaxt limitində təsdiqləmədi.} wireguard_handshake_timeout{Tunel serverlə əlaqənin qurulduğunu vaxtında təsdiqləmədi.} openvpn_connection_timeout{OpenVPN serverlə bağlantını vaxtında təsdiqləmədi.} openvpn_core_unavailable{Bu tətbiq versiyasında istifadə oluna bilən OpenVPN mühərriki yoxdur.} openvpn_operation_pending{Daxili mühərrik əvvəlki OpenVPN sessiyasını hələ saxlayır və ikinci sessiya yaratmağı rədd edir.} openvpn_stop_timeout{OpenVPN Core daxili sessiyanın dayandırıldığını və sonlandırıldığını vaxt limitində təsdiqləyə bilmədi.} openvpn_profile_unavailable{Bu bağlantı üçün oxuna bilən etibarlı OpenVPN profili yoxdur.} openvpn_native_failed{Tətbiqdəki xəta OpenVPN-i kəsdi. Yenidən qoşulmağa cəhd edin. Problem davam edərsə, diaqnostikanı işə salın.} openvpn_key_generation_failed{Android Keystore ixrac edilə bilməyən P-256 şəxsi açarını yarada və ya oxuya bilmədi.} openvpn_csr_generation_failed{Android Keystore açarı OpenVPN sertifikat sorğusunu (CSR) imzalaya bilmədi.} openvpn_identity_store_failed{OpenVPN sertifikatı və ya profili şifrələnmiş yaddaşda saxlanıla bilmədi.} openvpn_identity_clear_failed{Android bu hesabın yerli OpenVPN kimliyini tam silə bilmədi.} openvpn_identity_in_use{Daxili OpenVPN sessiyası hələ də bu cihazın açarından və ya sertifikatından istifadə edir.} openvpn_tls_verification_required{Profil server sertifikatının yoxlanılmasını açıq şəkildə tələb etmir.} openvpn_cipher_invalid{Server icazə verilən siyahıda olmayan şifrələmə alqoritmi təqdim etdi.} openvpn_profile_rejected{Serverdən alınan profil uyğun gəlmir. Bu cihazı yenidən yaradın və yenidən cəhd edin.} openvpn_identity_inconsistent{Sertifikat bu telefonun təhlükəsiz kimliyi ilə uyğun gəlmir. Heç bir yerli profil dəyişdirilmədi.} tls_handshake_failed{Server TLS danışıqlarını rədd etdi. Problem davam edərsə, profili yenidən yaradın.} tls_alert_unknown_ca{Server bu cihaz sertifikatını verən sertifikat orqanını tanımır. OpenVPN serveri yoxlanılmalıdır.} tls_alert_bad_certificate{Server bu cihaz sertifikatını rədd etdi. Yenidən cəhd etməzdən əvvəl cihazı yenidən yaradın.} tls_alert_unsupported_certificate{Server Android tərəfindən istifadə olunan təhlükəsiz sertifikat növünü dəstəkləmir.} tls_client_certificate_required{Server müştəri sertifikatı tələb edir, lakin OpenVPN Core onu təqdim edə bilmədi.} tls_alert_misc{Server sertifikat və versiya kateqoriyalarından kənar TLS xəbərdarlığı qaytardı.} tls_signature_algorithm_rejected{Server Android Keystore açarının ECDSA P-256 alqoritmini rədd etdi.} tls_handshake_rejected{Server qoşulmadan əvvəl TLS danışıqlarını yarımçıq kəsdi.} tls_version_rejected{Müştəri və server ortaq TLS versiyası tapa bilmədi.} tls_certificate_expired{Bağlantı zamanı təqdim edilən sertifikatın müddəti bitib.} tls_certificate_revoked{Bağlantı zamanı təqdim edilən sertifikat ləğv edilib.} transport_failed{OpenVPN serveri cari şəbəkədə cavab vermir. Bir az sonra yenidən cəhd edin.} tun_configuration_rejected{Android OpenVPN-in tələb etdiyi şəbəkə konfiqurasiyasını rədd etdi.} tun_setup_failed{OpenVPN Core Android interfeysini yaratmazdan əvvəl şəbəkə planını rədd etdi.} tun_interface_create_failed{OpenVPN Core Android VpnService-dən TUN interfeysini ala bilmədi.} tun_interface_disabled{Android və ya OpenVPN Core bağlantı zamanı TUN interfeysini söndürdü.} tun_halted{OpenVPN Core TUN interfeysini dayandırmaq üçün sorğu aldı.} tun_already_established{OpenVPN eyni bağlantıda ikinci interfeys tələb etdi. Təhlükəsizlik üçün tunel dayandırıldı.} tun_addresses_missing{Server istifadə oluna bilən tunel ünvanı təqdim etməyib.} tun_routes_missing{Server istifadə oluna bilən tunel marşrutları təqdim etməyib.} tun_dns_missing{Server istifadə oluna bilən DNS serveri təqdim etməyib.} tun_permission_revoked{Bağlantı zamanı Android VPN icazəsini ləğv etdi.} tun_establish_returned_null{Android interfeysi yaratmadı; adətən bunun səbəbi başqa VPN-in hələ də aktiv olmasıdır.} openvpn_service_start_failed{Android OpenVPN ön plan xidmətini işə sala bilmədi.} openvpn_operation_timeout{OpenVPN Core-a JNI çağırışı icazə verilən maksimum müddəti aşdı.} openvpn_start_failed{Android xidməti hazırdır, lakin OpenVPN Core profilin işə salınmasını qəbul etmədi.} openvpn_connection_failed{OpenVPN Core CONNECTED hadisəsi göndərilməzdən əvvəl dayandı.} openvpn_core_status_error{Daxili OpenVPN dövrü daha dəqiq yekun hadisə olmadan xəta ilə başa çatdı.} openvpn_stopped_before_connected{Daxili OpenVPN dövrü açıq Core xətası olmadan, CONNECTED hadisəsindən əvvəl dayandı.} openvpn_auth_failed{OpenVPN serveri profilin autentifikasiyasını rədd etdi.} openvpn_client_setup_failed{OpenVPN Core şəbəkə bağlantısından əvvəl müştərini hazırlaya bilmədi.} openvpn_client_halted{OpenVPN Core müştəridən son dayandırma sorğusu aldı.} openvpn_client_restart{OpenVPN Core ötürmə sessiyasının yenidən başladılmasını tələb etdi.} openvpn_inactive_timeout{OpenVPN Core qeyri-aktivlik müddətindən sonra sessiyanı bağladı.} openvpn_session_expired{Server OpenVPN sessiyasının müddətinin bitdiyini bildirdi.} openvpn_credentials_required{Server və ya proksi bu sertifikat profilinə daxil olmayan interaktiv giriş məlumatları tələb edir.} openvpn_proxy_failed{OpenVPN Core konfiqurasiya olunmuş proksi və ya ötürücünün uğursuz olduğunu bildirdi.} openvpn_compression_failed{OpenVPN Core profil və ya server tərəfindən elan olunan sıxılma rejimini rədd etdi.} openvpn_ntlm_crypto_unavailable{Profil bu versiyada mövcud olmayan NTLM şifrələməsi tələb edir.} openvpn_feature_unsupported{Profil və ya server bu Android müştərisində olmayan funksiya tələb edir.} network_unavailable{İstifadə oluna bilən fiziki şəbəkə yoxdur.} network_lost{Şəbəkə itirildikdən sonra tunel dayandırıldı.} certificate_validation_failed{OpenVPN serverinin kimliyi təsdiqlənə bilmədi.} openvpn_certificate_expired{OpenVPN sertifikatının müddəti bitib. Onu yeniləmək üçün tətbiqdə yeni bağlantı başladın.} tunnel_active_for_another_account{Bu bağlantıdan əvvəl başqa hesaba aid tunel dayandırılmalıdır.} tunnel_already_active{Android əvvəlki VPN sessiyasının hələ də interfeysdən istifadə etdiyini bildirir.} tunnel_stop_timeout{{protocol} mühərriki VPN interfeysinin azad edilməsini vaxt limitində təsdiqləmədi.} tunnel_disconnected{Daxili mühərrik tunelin işə düşdükdən sonra gözlənilmədən dayandığını bildirdi.} native_bridge_unavailable{Tətbiq Android VPN xidmətinə daxil ola bilmir. Tətbiqi bağlayıb yenidən açın, sonra yenidən cəhd edin.} native_operation_failed{Tətbiqdəki xəta VPN əməliyyatını kəsdi. Yenidən cəhd edin. Problem davam edərsə, diaqnostikanı işə salın.} invalid_arguments{Bu VPN əməliyyatı üçün lazım olan məlumat natamamdır. Yenidən cəhd edin. Problem davam edərsə, diaqnostikanı işə salın.} invalid_account_id{Daxili əməliyyat etibarlı hesab identifikatoru ilə əlaqəli deyil.} invalid_device_id{Daxili mühərrikə göndərilən cihaz identifikatoru yoxdur və ya etibarsızdır.} storage_key_not_allowed{Android körpüsü icazə verilən siyahıdan kənar yaddaş açarını bloklayıb.} secure_storage_read_failed{Android Keystore bu hesabın yerli məlumatlarının şifrəsini aça bilmədi.} secure_storage_write_failed{Android Keystore yerli məlumatları şifrələyə və ya saxlaya bilmədi.} key_generation_failed{Android təhlükəsiz yaddaşda WireGuard açarını yarada və ya oxuya bilmədi.} csr_generation_failed{Android Keystore OpenVPN P-256 CSR sorğusunu yarada və ya imzalaya bilmədi.} openvpn_renewal_rate_limited{Yenidən cəhd etməzdən əvvəl bir az gözləyin.} stealth_entries_unavailable{Stealth üçün aktiv WireGuard profili lazımdır. FuzeVPN əlçatan olduqda yenidən cəhd edin və ya başqa protokol seçin.} stealth_engine_unavailable{Stealth bu cihazda işə düşə bilmir. Avtomatik və ya WireGuard seçin.} stealth_handshake_timeout{Tunel Stealth vasitəsilə cavab vermədi. Sonra yenidən cəhd edin və ya başqa məkan seçin.} cached_profile_unavailable{FuzeVPN əlçatan deyil və heç bir saxlanmış bağlantı bu məkana uyğun gəlmir. Sonra yenidən cəhd edin.} other{Sənədləşdirilməmiş daxili kod bölməsi uğursuz oldu. Aşağıda göstərilən diaqnostika kodunu dəstək xidmətinə göndərin.}}",
+    "@notice_native_message": {
+      "placeholders": {
+        "code": {
+          "type": "String"
+        },
+        "protocol": {
+          "type": "String"
+        }
+      }
+    },
+    "notice_permissionRequestInProgress_title": "İcazə sorğusu artıq açıqdır",
+    "notice_permissionRequestInProgress_message": "Android VPN icazə sorğusu artıq göstərilir. Yenidən cəhd etməzdən əvvəl onu tamamlayın.",
+    "notice_permissionRequestInterrupted_title": "VPN icazə sorğusu yarımçıq qaldı",
+    "notice_permissionRequestInterrupted_message": "VPN icazə ekranı tətbiq cavab almazdan əvvəl bağlandı.",
+    "notice_openvpnProofMissing_title": "OpenVPN bağlantısı təsdiqlənmədi",
+    "notice_openvpnProofMissing_message": "OpenVPN bağlantısı təsdiqlənə bilmədi. Təhlükəsizlik üçün dayandırıldı. Yenidən cəhd edin.",
+    "openvpnCleanup_title": "OpenVPN profili ləğv edilib",
+    "openvpnCleanup_working": "Ləğv edilmiş OpenVPN profili dayandırılır və silinir…",
+    "openvpnCleanup_stopFailed": "OpenVPN-in dayandırılması təsdiqlənməyib. Yeni profil yaratmazdan əvvəl təkrar cəhd edin.",
+    "openvpnCleanup_cleanupFailed": "Ləğv edilmiş OpenVPN profili tam silinə bilmədi. Təmizləməni təkrarlayın.",
+    "openvpnCleanup_complete": "Ləğv edilmiş OpenVPN profili silindi. Yenisini yaratmaq üçün Qoşulun düyməsinə toxunun.",
+    "network_title": "Şəbəkə konfiqurasiyası",
+    "network_ipv4Fallback": "IPv6 müvəqqəti əlçatan deyil. Hazırlıq IPv4 ilə davam edir.",
+    "network_rejectedTitle": "Şəbəkə konfiqurasiyası rədd edildi",
+    "network_rejectedMessage": "Tunel konfiqurasiyası natamamdır və ya icazəli ünvanlara uyğun gəlmir. Tətbiqdən yenidən cəhd edin.",
+    "network_unreadableTitle": "Yerli konfiqurasiya oxuna bilmir",
+    "network_unreadableMessage": "Saxlanılmış OpenVPN şəbəkə konfiqurasiyasından istifadə etmək mümkün deyil. Onu yeniləmək üçün tətbiqdən yenidən qoşulun.",
+    "network_ipv4": "IPv4",
+    "network_dualStack": "IPv4 + IPv6",
+    "protection_title": "Şəbəkə qorunması",
+    "protection_subtitle": "VPN bağlantısı kəsilərsə, birbaşa internetə çıxışı blok edin.",
+    "protection_active": "Sistem qorunması aktivdir",
+    "protection_alwaysOnOnly": "Həmişə aktiv VPN işə salınıb; VPN xaricindəki bağlantıların bloklanmasını aktivləşdirin",
+    "protection_inactive": "Sistem qorunması aktiv deyil",
+    "protection_unknown": "Sistem qorunmasını yoxlayın",
+    "protection_openSettings": "Android ayarlarını açın",
+    "protection_dialogTitle": "Şəbəkə qorunmasını qurun",
+    "protection_dialogMessage": "Android həmişə aktiv VPN-i və VPN xaricindəki bağlantıların bloklanmasını idarə edir. FuzeVPN-in seçildiyini yoxlayın və sistem ayarlarında bloklamanı aktivləşdirin.",
+    "protection_dialogOpen": "Ayarları açın",
+    "session_systemProtectionNote": "Android hələ də VPN xaricindəki trafiki blok edirsə, bu qorunmanı yoxlamaq və ya dəyişdirmək üçün sistem ayarlarını açın.",
+    "diagnostics_title": "Diaqnostika",
+    "diagnostics_settingsTitle": "Tətbiq diaqnostikası",
+    "diagnostics_automaticTitle": "Vacib xətaları göndərin",
+    "diagnostics_automaticDescription": "Vacib xəta baş verdikdə qısa texniki hesabat göndərin.",
+    "diagnostics_privacy": "Göndərilən hesabatlar daxil olduğunuz hesaba bağlanır və 30 gün saxlanılır. Onlara baxış tarixçəsi, parollar və VPN açarları daxil edilmir.",
+    "diagnostics_manualOpen": "Diaqnostikanı işə salın",
+    "diagnostics_localDescription": "Tətbiqin və VPN-in vəziyyəti barədə hesabat yaradın. Bağlantınız dəyişməz qalır.",
+    "diagnostics_sendReport": "Hesabatı göndərin",
+    "diagnostics_sendHint": "Hesabatı bu cihazda saxlamaq üçün bu xananı işarələməyin.",
+    "diagnostics_signedOut": "Hesabat göndərmək üçün hesabınıza daxil olun.",
+    "diagnostics_localLifetime": "Tətbiq bağlandıqdan sonra da qalması üçün bu hesabatı telefonunuza saxlayın.",
+    "diagnostics_run": "Diaqnostikanı işə salın",
+    "diagnostics_rerun": "Diaqnostikanı yenidən işə salın",
+    "diagnostics_running": "Yoxlanılır…",
+    "diagnostics_sending": "Hesabat göndərilir…",
+    "diagnostics_prepared": "Hesabat bu cihazda hazırdır",
+    "diagnostics_queued": "Hesabat göndərilməyi gözləyir",
+    "diagnostics_sent": "Hesabat alındı",
+    "diagnostics_failed": "Göndərmə uğursuz oldu. Yerli hesabatınız hələ də əlçatandır.",
+    "diagnostics_preparationFailed": "Diaqnostika hesabatı hazırlana bilmədi. Yenidən cəhd edin.",
+    "diagnostics_authenticationRequired": "Hesabatı göndərmək üçün yenidən daxil olun.",
+    "diagnostics_retry": "Yenidən göndərin",
+    "diagnostics_export": "Hesabatı saxlayın",
+    "diagnostics_exportFailed": "Hesabat saxlanılmadı. Yerli hesabatdan yenidən cəhd edin.",
+    "diagnostics_preferenceFailed": "Bu ayar saxlanıla bilmədi. Yenidən cəhd edin.",
+    "diagnostics_receipt": "İstinad: {id}",
+    "@diagnostics_receipt": {
+      "placeholders": {
+        "id": {
+          "type": "Object"
+        }
+      }
+    },
+    "diagnostics_received": "{date} tarixində alındı",
+    "@diagnostics_received": {
+      "placeholders": {
+        "date": {
+          "type": "Object"
+        }
+      }
+    },
+    "diagnostics_expires": "{date} tarixinə qədər saxlanılır",
+    "@diagnostics_expires": {
+      "placeholders": {
+        "date": {
+          "type": "Object"
+        }
+      }
+    },
+    "diagnostics_duplicate": "Bu hesabat artıq alınmışdı.",
+    "diagnostics_preview": "Hesabatın önizləməsi",
+    "diagnostics_eventCount": "{count, plural, =0{Əlavə edilmiş texniki hadisə yoxdur} =1{1 texniki hadisə əlavə edilib} other{{count} texniki hadisə əlavə edilib}}",
+    "@diagnostics_eventCount": {
+      "placeholders": {
+        "count": {
+          "type": "int"
+        }
+      }
+    },
+    "diagnostics_technical": "Texniki təfərrüatlar",
+    "diagnostics_empty": "Hələ heç bir diaqnostika hesabatı hazırlanmayıb.",
+    "diagnostics_checkName": "{id, select, tunnel_connection{Tunel vəziyyəti} handshake{Bağlantının təsdiqi} certificate{VPN sertifikatı} kill_switch{Android qorunması} connectivity{Əlçatan şəbəkə} api_reachability{Xidmətə çıxış} secure_storage{Təhlükəsiz yaddaş} other{Yerli yoxlama}}",
+    "@diagnostics_checkName": {
+      "placeholders": {
+        "id": {
+          "type": "String"
+        }
+      }
+    },
+    "diagnostics_checkResult": "{result, select, passed{Yoxlanılıb} failed{Diqqət tələb edir} skipped{Yoxlanılmayıb — aktiv test aparılmayıb} unknown{Məlumat əlçatan deyil} other{Məlumat əlçatan deyil}}",
+    "@diagnostics_checkResult": {
+      "placeholders": {
+        "result": {
+          "type": "String"
+        }
+      }
+    },
+    "auth_welcome": "FuzeVPN-ə xoş gəlmisiniz",
+    "connection_changeLocation": "Məkanı dəyişin",
+    "connection_details": "Bağlantı təfərrüatları",
+    "locations_searchLabel": "Şəhər və ya ölkə axtarın",
+    "locations_clearSearch": "Axtarışı təmizləyin",
+    "locations_filterAll": "Hamısı",
+    "locations_filterFavorites": "Sevimlilər",
+    "locations_filterP2p": "P2P",
+    "locations_p2pBadge": "P2P icazəlidir",
+    "locations_noP2p": "Hələ P2P məkanı yoxdur",
+    "locations_noP2pHint": "Hazırda heç bir serverdə P2P-yə icazə verilmir.",
+    "locations_results": "{count, plural, one{{count} məkan} other{{count} məkan}}",
+    "locations_noResults": "Məkan tapılmadı",
+    "locations_noResultsHint": "Başqa şəhər və ya ölkə sınayın.",
+    "locations_noFavorites": "Sevimliləriniz əlinizin altında",
+    "locations_noFavoritesHint": "Məkanın yanındakı ulduza toxunaraq onu burada saxlayın.",
+    "locations_showAll": "Bütün məkanlara baxın",
+    "locations_addFavorite": "Sevimlilərə əlavə edin: {name}",
+    "locations_removeFavorite": "Sevimlilərdən çıxarın: {name}",
+    "locations_favoriteSaveFailed": "Sevimli məkan saxlanıla bilmədi. Yenidən cəhd edin.",
+    "locations_emptyTitle": "Əlçatan məkan yoxdur",
+    "locations_emptyHint": "Yenidən cəhd etmək üçün siyahını yeniləyin.",
+    "devices_manage": "Cihazlarımı idarə edin",
+    "settings_personalization": "Özünüzə uyğunlaşdırın",
+    "settings_safety": "Qorunma",
+    "settings_help": "Kömək lazımdır?",
+    "settings_about": "FuzeVPN haqqında",
+    "diagnostics_heading": "Bağlantı problemini anlayın",
+    "@locations_results": {
+      "placeholders": {
+        "count": {
+          "type": "int"
+        }
+      }
+    },
+    "@locations_addFavorite": {
+      "placeholders": {
+        "name": {
+          "type": "String"
+        }
+      }
+    },
+    "@locations_removeFavorite": {
+      "placeholders": {
+        "name": {
+          "type": "String"
+        }
+      }
+    },
+    "devices_profileStatus": "{status, select, active{Əlçatandır} pending{Hazırlanır} revoked{Çıxarılıb} expired{Müddəti bitib} other{Vəziyyət əlçatan deyil}}",
+    "@devices_profileStatus": {
+      "placeholders": {
+        "status": {
+          "type": "String"
+        }
+      }
+    },
+    "notice_preferenceSave_title": "Seçim saxlanmadı",
+    "notice_preferenceSave_message": "Seçiminiz hazırda tətbiq olunub, lakin saxlanıla bilməyib. Tətbiqi bağladıqdan sonra da saxlamaq üçün yenidən cəhd edin.",
+    "connection_androidDisconnectHint": "Android VPN-i aktiv saxlayırsa, açılan ayarlarda “VPN həmişə aktiv” seçimini söndürün.",
+    "protection_learnMore": "Android qorunması haqqında ətraflı məlumat",
+    "protection_guideWhy": "Bu qorunma VPN bağlantısı kəsildikdə tətbiqlərin birbaşa internetdən istifadə etməsinin qarşısını alır. Bu, Android-də tənzimlənir.",
+    "protection_guideAlwaysOnTitle": "VPN həmişə aktiv",
+    "protection_guideAlwaysOn": "Android VPN xidmətini işlək saxlayır və telefon yenidən başladıqdan sonra onu yenidən işə sala bilər.",
+    "protection_guideBlockTitle": "VPN'siz bağlantıları blok edin",
+    "protection_guideBlock": "Bu ayar bağlantı pozulduqda da trafikin VPN-dən yan keçməsinin qarşısını alır.",
+    "protection_guideWarning": "Bu blokləmə aktiv olduqda, VPN qoşulana qədər internetə giriş bağlı qalır.",
+    "protection_guideStepsTitle": "Qorunmanı aktivləşdirin",
+    "protection_guideStep1": "Aşağıdakı düymə ilə Android VPN ayarlarını açın.",
+    "protection_guideStep2": "FuzeVPN-in yanındakı dişli çarx işarəsinə toxunaraq seçimləri açın.",
+    "protection_guideStep3": "Mümkündürsə, “VPN həmişə aktiv” və sonra “VPN'siz bağlantıları blok edin” seçimlərini aktivləşdirin.",
+    "protection_guideManufacturers": "Adlar telefondan asılı olaraq dəyişir. Lazım gələrsə, Ayarlarda VPN sözünü axtarın; adətən Şəbəkə və internet bölməsindədir.",
+    "protection_guideDisableTitle": "Bu qorunmanı söndürün",
+    "protection_guideDisable": "Eyni ayarlarda “VPN'siz bağlantıları blok edin” seçimini söndürün ki, VPN olmadan internetə giriş mümkün olsun. Android-in VPN-i yenidən işə salmasını istəmirsinizsə, “VPN həmişə aktiv” seçimini də söndürün.",
+    "protection_guideManual": "Bu ayarları Android-də özünüz seçirsiniz. FuzeVPN onları sizin əvəzinizə dəyişmir.",
+    "adBlocker_title": "Reklam bloklayıcı",
+    "adBlocker_description": "VPN bağlantılarınızdakı məlum reklamları və izləyiciləri bloklayır.",
+    "adBlocker_unavailable": "Müvəqqəti əlçatan deyil. Seçiminiz saxlanılır.",
+    "adBlocker_loadFailed": "Bu ayar yüklənə bilmədi. Yenidən cəhd edin.",
+    "adBlocker_saveFailed": "Bu seçim saxlanıla bilmədi. Yenidən cəhd edin.",
+    "smartDns_title": "SmartDNS",
+    "smartDns_description": "VPN işlədə bilməyən televizor və ya oyun konsolunda striminq xidmətlərinizə ev şəbəkənizdən baxın.",
+    "smartDns_authorized": "İcazəli ünvan",
+    "smartDns_noIp": "Hələ heç bir ünvana icazə verilməyib.",
+    "smartDns_current": "Bu şəbəkənin ünvanı",
+    "smartDns_matches": "Bu şəbəkəyə icazə verilib.",
+    "smartDns_allow": "Bu ünvana icazə verin",
+    "smartDns_replace": "Bu ünvanla əvəz edin",
+    "smartDns_homeHint": "Bunu evinizin Wi-Fi şəbəkəsində edin. Mobil məlumatlarla qoşulduqda ünvan evinizin yox, operatorunuzun ünvanı olacaq.",
+    "smartDns_removeConfirm": "İcazəli ünvanı çıxarmaq istəyirsiniz? SmartDNS evinizdəki cihazlarda daha işləməyəcək.",
+    "smartDns_vpnOn": "Şəbəkənizin ünvanını görmək və ona icazə vermək üçün VPN bağlantısını kəsin.",
+    "smartDns_ipv4Required": "SmartDNS üçün IPv4 ünvanı lazımdır, bu şəbəkə isə belə ünvan vermir.",
+    "smartDns_notPublic": "Bu şəbəkənin özünə məxsus ictimai ünvanı yoxdur, ona görə də ona icazə vermək mümkün deyil.",
+    "smartDns_taken": "Bu ünvana artıq başqa hesab tərəfindən icazə verilib.",
+    "smartDns_changeLimited": "Ünvan dəyişikliyi limitinə çatmısınız. Daha sonra yenidən cəhd edin.",
+    "smartDns_setup": "Ünvanınıza icazə verildikdən sonra bu DNS ünvanlarını televizorunuzun, konsolunuzun və ya routerinizin şəbəkə ayarlarına daxil edin.",
+    "smartDns_fallback": "Seçilmiş server əlçatan deyil. Hələlik başqa server cavab verir.",
+    "smartDns_nodeUnavailable": "Bu server artıq SmartDNS təklif etmir. Başqasını seçin.",
+    "smartDns_services": "Dəstəklənən xidmətlər",
+    "locations_changeTitle": "Məkanı dəyişmək istəyirsiniz?",
+    "locations_changeActive": "VPN bağlantısı kəsiləcək, sonra {name} məkanına qoşulmağa çalışacaq.",
+    "locations_changeIdle": "VPN {name} məkanına qoşulmağa çalışacaq.",
+    "locations_confirmChange": "Dəyişin və qoşulun",
+    "locations_changeBusy": "Dəyişiklik davam edir. Başqa məkan seçməzdən əvvəl gözləyin.",
+    "@locations_changeActive": {
+      "placeholders": {
+        "name": {
+          "type": "String"
+        }
+      }
+    },
+    "@locations_changeIdle": {
+      "placeholders": {
+        "name": {
+          "type": "String"
+        }
+      }
+    },
+    "locations_automaticSelection": "Avtomatik seçim",
+    "locations_cities": "Şəhərlər",
+    "locations_servers": "Serverlər",
+    "locations_viewCities": "{name} şəhərlərinə baxın",
+    "@locations_viewCities": {
+      "placeholders": {
+        "name": {
+          "type": "String"
+        }
+      }
+    },
+    "locations_viewServers": "{name} serverlərinə baxın",
+    "@locations_viewServers": {
+      "placeholders": {
+        "name": {
+          "type": "String"
+        }
+      }
+    },
+    "locations_countryCount": "{count, plural, one{{count} ölkə} other{{count} ölkə}}",
+    "@locations_countryCount": {
+      "placeholders": {
+        "count": {
+          "type": "int"
+        }
+      }
+    },
+    "locations_cityCount": "{count, plural, one{{count} şəhər} other{{count} şəhər}}",
+    "@locations_cityCount": {
+      "placeholders": {
+        "count": {
+          "type": "int"
+        }
+      }
+    },
+    "locations_serverCount": "{count, plural, one{{count} server} other{{count} server}}",
+    "@locations_serverCount": {
+      "placeholders": {
+        "count": {
+          "type": "int"
+        }
+      }
+    },
+    "locations_allCountries": "Bütün ölkələr",
+    "locations_backToCountries": "Ölkələrə qayıdın",
+    "locations_backToCities": "{name} şəhərlərinə qayıdın",
+    "@locations_backToCities": {
+      "placeholders": {
+        "name": {
+          "type": "String"
+        }
+      }
+    },
+    "locations_chooseCountry": "{name} seçin",
+    "@locations_chooseCountry": {
+      "placeholders": {
+        "name": {
+          "type": "String"
+        }
+      }
+    },
+    "locations_chooseCity": "{name} seçin",
+    "@locations_chooseCity": {
+      "placeholders": {
+        "name": {
+          "type": "String"
+        }
+      }
+    },
+    "locations_noCompatibleServer": "Uyğun server mövcud deyil.",
+    "externalLink_failed": "Bu keçidi açmaq mümkün olmadı. Onu kopyalayıb brauzerinizdə aça bilərsiniz.",
+    "externalLink_elsewhere": "Bu keçidi telefonunuzda və ya kompüterinizdə açın.",
+    "externalLink_copy": "Keçidi kopyalayın",
+    "externalLink_copied": "Keçid kopyalandı",
+    "externalLink_copyFailed": "Keçidi kopyalamaq mümkün olmadı. Aşağıdakı ünvanı seçin.",
+    "externalLink_scan": "Və ya keçidi açmaq üçün bu kodu telefonunuzla skan edin.",
+    "settings_deleteAccount": "Hesabımı silin",
+    "settings_deleteAccountDetail": "Hesabın silinməsini tələb etmə qaydasına baxın",
+    "billing_title": "Fuze Premium",
+    "billing_subtitle": "VPN abunəliyinizi seçin.",
+    "billing_subscribe": "Abunə olun",
+    "billing_choosePlan": "Davam etmək üçün tarif seçin.",
+    "billing_monthly": "Aylıq",
+    "billing_yearly": "İllik",
+    "billing_continue": "Google Play ilə davam edin",
+    "billing_restore": "Alışları bərpa edin",
+    "billing_manage": "Abunəliyi idarə edin",
+    "billing_deleteAccountWarning": "Google Play abunəliyiniz varsa, FuzeVPN hesabınızı silmək onun yenilənməsini ləğv etmir. Yenilənməni Google Play-də ayrıca idarə edin və ya ləğv edin.",
+    "billing_deleteAccountContinue": "Hesabın silinməsi sorğusuna keçin",
+    "billing_refresh": "Girişi yeniləyin",
+    "billing_loadingPlans": "Tariflər yüklənir…",
+    "billing_unavailable": "Hazırda heç bir tarif mövcud deyil. Daha sonra yenidən cəhd edin.",
+    "billing_comingSoon": "Abunəliklər tezliklə əlçatan olacaq.",
+    "billing_priceDisclosure": "Qiymət Google Play tərəfindən təqdim olunur. Son məbləğ və tətbiq olunan vergilər siz təsdiq etməzdən əvvəl göstərilir.",
+    "billing_renewalMonthly": "Ləğv edilmədiyi təqdirdə hər ay avtomatik yenilənir. İstənilən vaxt Google Play abunəliklərində ləğv edə bilərsiniz.",
+    "billing_renewalYearly": "Ləğv edilmədiyi təqdirdə hər il avtomatik yenilənir. İstənilən vaxt Google Play abunəliklərində ləğv edə bilərsiniz.",
+    "billing_active": "Premium girişiniz aktivdir",
+    "billing_accessUntil": "Giriş {date} tarixinə qədər.",
+    "billing_webManaged": "Abunəliyiniz FuzeVPN veb-saytında idarə olunur.",
+    "billing_playManaged": "Abunəliyiniz Google Play tərəfindən idarə olunur.",
+    "billing_playOnHold": "Google Play abunəliyiniz dayandırılıb və ya ödəniş gözləyir. Google Play-də düzəltmək üçün “Abunəliyi idarə edin” seçimini açın.",
+    "billing_playReceiptUnlinked": "Bu Google Play hesabında bu FuzeVPN hesabı üçün aktiv olmayan Fuze Premium abunəliyi artıq var. Onu Google Play-də yoxlamaq üçün “Abunəliyi idarə edin” seçimini açın.",
+    "billing_inactive": "Aktiv abunəlik yoxdur.",
+    "billing_checkingAccess": "Girişiniz yoxlanılır…",
+    "billing_restoring": "Alışlar bərpa olunur…",
+    "billing_pending": "Ödəniş gözlənilir. Təsdiqləndikdən sonra girişiniz aktivləşəcək.",
+    "billing_cancelled": "Alış ləğv edildi. Yeni abunəlik aktivləşdirilmədi.",
+    "billing_verifying": "Alış yoxlanılır…",
+    "billing_success": "Abunəlik aktivləşdirildi. Premium girişiniz hazırdır.",
+    "billing_restored": "Alışlarınız bərpa edildi.",
+    "billing_restoreEmpty": "Bu Google Play hesabı üçün bərpa ediləcək alış yoxdur.",
+    "billing_catalogError": "Tarifləri yükləmək mümkün olmadı. Yenidən cəhd edin.",
+    "billing_purchaseError": "Alışı başlatmaq mümkün olmadı. Yenidən cəhd edin.",
+    "billing_verificationError": "Alışın yoxlanılması müvəqqəti olaraq əlçatan deyil. Yenidən cəhd etmək üçün alışları bərpa edin.",
+    "billing_restoreError": "Alışları bərpa etmək mümkün olmadı. Yenidən cəhd edin.",
+    "billing_managementError": "Abunəliyin idarə edilməsini açmaq mümkün olmadı. Yenidən cəhd edin.",
+    "billing_storeUnavailable": "Google Play bu cihazda əlçatan deyil.",
+    "billing_otherStore": "Bu cihazda abunə almaq mümkün deyil. Android telefondakı FuzeVPN tətbiqində abunə olun, sonra burada eyni hesabla daxil olun.",
+    "@billing_accessUntil": {
+      "placeholders": {
+        "date": {
+          "type": "String"
+        }
+      }
+    },
+    "welcome_title": "VPN-iniz sadə və rahatdır.",
+    "welcome_description": "Bağlantınızı qoruyun. Məxfiliyinizi öz nəzarətinizdə saxlayın.",
+    "welcome_start": "Başlayın",
+    "welcome_alreadyPurchased": "Artıq satın almısınız?",
+    "welcome_noAccountRequired": "Başlamaq üçün hesab yaratmaq lazım deyil.",
+    "guest_accountTitle": "Hesab əlaqələndirilməyib",
+    "guest_accountDescription": "Abunəliyinizi başqa cihazda istifadə etmək üçün eyni Google Play hesabı ilə alışlarınızı bərpa edin.",
+    "guest_existingSubscriberSignIn": "Artıq abunəsiniz? Daxil olun",
+    "guest_claimTitle": "FuzeVPN-i özünüzlə aparın",
+    "guest_claimDescription": "Abunəliyinizdən digər cihazlarınızda istifadə etmək üçün hesab yaradın. Bu addım ixtiyaridir.",
+    "guest_skip": "Bəlkə sonra",
+    "guest_activationTitle": "Fuze Premium aktivdir",
+    "guest_activationDescription": "Abunəliyiniz hazırdır. VPN-dən istifadə edin və istədiyiniz zaman hesab yaradın.",
+    "guest_useVpn": "VPN-dən istifadə edin",
+    "guest_loginRequired": "Bu alış artıq FuzeVPN hesabı ilə əlaqələndirilib. Abunəliyinizdən istifadə etmək üçün həmin hesaba daxil olun.",
+    "guest_signOutWarning": "Eyni Google Play hesabı ilə alışlarınızı bərpa edərək abunəliyinizi geri qaytara bilərsiniz.",
+    "guest_profileUnavailable": "Hesabınız artıq əlaqələndirilib. Məlumatlarınıza baxmaq və onları idarə etmək üçün daxil olun.",
+    "billing_acceptance": "Davam etməklə İstifadə şərtlərini və Məxfilik siyasətini qəbul edirsiniz.",
+    "guest_verifyEmailReminder": "Hesabınızı qorumaq üçün e-poçt ünvanınızı təsdiqləyin. VPN-dən istifadəni davam etdirə bilərsiniz.",
+    "guest_serviceUnavailable": "Xidmət müvəqqəti əlçatan deyil. Qısa müddətdən sonra yenidən cəhd edin.",
+    "guest_networkOffline": "İnternet bağlantısı yoxdur. Wi-Fi və ya mobil məlumatları yoxlayın və yenidən cəhd edin.",
+    "guest_apiUnreachable": "FuzeVPN bu şəbəkədən cavab vermir. Sonra yenidən cəhd edin və ya başqa şəbəkədən istifadə edin.",
+    "guest_restoreError": "Alışlarınızı bərpa etmək mümkün olmadı. Alış üçün istifadə olunan Google Play hesabı ilə yenidən cəhd edin.",
+    "guest_claimSuccess": "Hesabınız yaradıldı. Abunəliyiniz və VPN girişiniz saxlanılıb.",
+    "guest_emailExists": "Bu e-poçt ünvanı artıq istifadə olunur. Başqa ünvan seçin və ya mövcud hesabınıza daxil olun. Alışınız Google Play vasitəsilə əlçatan qalır.",
+    "guest_claimError": "Hesabınızı yaratmaq mümkün olmadı. VPN-dən istifadəni davam etdirə və daha sonra yenidən cəhd edə bilərsiniz.",
+    "guest_secureStorageError": "Sessiyanızı bu cihazda qorumaq mümkün olmadı. Yenidən cəhd edin.",
+    "guest_premiumRequired": "VPN-inizi aktivləşdirmək üçün abunəlik seçin.",
+    "welcome_viewPlans": "Tariflərə baxın",
+    "google_continue": "Google ilə davam edin",
+    "google_or": "və ya",
+    "google_title": "FuzeVPN hesabınız",
+    "google_settingUp": "Hesabınızın yaradılmasını tamamlayın",
+    "google_country": "Yaşayış ölkəsi",
+    "google_profileDescription": "FuzeVPN hesabınızı yaratmaq üçün ölkənizi seçin və iki sənədlə tanış olun.",
+    "google_claimDescription": "Qonaq hesabınızı Google ilə əlaqələndirin. Abunəliyiniz və cihazınız bu hesaba bağlı qalacaq.",
+    "google_linkTitle": "Google hesabını FuzeVPN ilə əlaqələndirin",
+    "google_linkDescription": "Mövcud FuzeVPN hesabınıza girişi təsdiqləyin. Bu addımda Google parolunuz tələb olunmur.",
+    "google_password": "FuzeVPN parolu",
+    "google_linkAccount": "Əlaqələndirməni təsdiqləyin",
+    "google_requestEmail": "Mənə təsdiq e-poçtu göndərin",
+    "google_emailInstructions": "FuzeVPN-dən gələn e-poçtu açın və təsdiq kodunu daxil edin.",
+    "google_emailCode": "E-poçt təsdiq kodu",
+    "google_confirmEmail": "Kodu təsdiqləyin",
+    "google_restart": "Başqa Google hesabı seçin",
+    "google_resume": "Bu cəhdi yoxlayın",
+    "google_unavailable": "Google ilə daxil olmaq əlçatan deyil. E-poçt və parolla daxil ola bilərsiniz.",
+    "google_expired": "Bu cəhdin müddəti bitib. Onu ləğv edin və yenidən başlayın.",
+    "google_conflict": "Bu Google hesabı artıq başqa hesaba bağlıdır. Cari hesabınız və abunəliyiniz saxlanılır.",
+    "google_error": "Google ilə giriş uğursuz oldu. Yenidən cəhd edin; cari girişiniz saxlanılır.",
+    "google_uncertain": "Nəticəni təsdiq etmək mümkün olmadı. Bu cəhdi yoxlayın və ya yenidən başlamazdan əvvəl ləğv edin.",
+    "google_cancelFailed": "Ləğv etmə təsdiqlənə bilmədi. Bu ekrandan çıxmazdan əvvəl ləğv etməyə yenidən cəhd edin.",
+    "google_cancelled": "Google ilə giriş ləğv edildi.",
+    "google_selecting": "Google hesabınızı seçin…",
+    "google_verifying": "Hesabınız yoxlanılır…",
+    "google_emailUnavailable": "Təsdiq e-poçtu göndərilə bilmədi. Daha sonra yenidən cəhd edin.",
+    "google_emailSent": "Təsdiq e-poçtu göndərildi. Gələnlər qutusunu yoxlayın.",
+    "google_rateLimited": "Yenidən cəhd etməzdən əvvəl bir az gözləyin.",
+    "google_busy": "Başqa əməliyyat davam etdiyi üçün (VPN bağlantısı, hesab və ya qonaq) Google əlçatan deyil. Həmin əməliyyat başa çatdıqdan sonra yenidən cəhd edin; cari girişiniz saxlanılır.",
+    "google_invalidPassword": "FuzeVPN parolu yanlışdır. Cari hesabınız saxlanılır.",
+    "google_invalidCode": "Təsdiq kodu etibarsızdır və ya müddəti bitib.",
+    "google_accountChanged": "Sessiyanız dəyişib. Yenidən başlamazdan əvvəl bu cəhdi ləğv edin.",
+    "google_invalidResponse": "Cavab təsdiqlənə bilmədi. Cari girişiniz saxlanılır.",
+    "google_invalidRegistration": "Ölkənizi və hər iki razılığı yoxlayın.",
+    "google_consentRequired": "Davam etmək üçün ölkənizi seçin və hər iki sənədi qəbul edin.",
+    "google_challengeRequired": "Əlavə təhlükəsizlik yoxlaması tələb olunur. Cari girişiniz saxlanılır.",
+    "google_challengeUnavailable": "Təhlükəsizlik yoxlaması əlçatan deyil. Daha sonra yenidən cəhd edin.",
+    "google_intentMismatch": "Əvvəlki Google giriş cəhdi hələ də gözləyir. Bu əməliyyatı başlatmazdan əvvəl onu ləğv edin.",
+    "google_challengeBlocked": "Tələb olunan təhlükəsizlik yoxlaması bu tətbiqdə əlçatan deyil. Bu əməliyyat hazırda tamamlana bilməz.",
+    "google_solveChallenge": "Təhlükəsizlik yoxlamasını tamamlayın",
+    "google_challengeTitle": "Təhlükəsizlik yoxlaması",
+    "google_challengeReady": "Yoxlama tamamlandı. İndi hesabınızın yaradılmasını təsdiqləyə bilərsiniz.",
+    "google_challengeExpired": "Yoxlamanın müddəti bitib. Təsdiqləməzdən əvvəl onu yenidən tamamlayın.",
+    "google_challengeCancelled": "Yoxlama ləğv edildi. Yenidən cəhd edə bilərsiniz.",
+    "google_challengeFailed": "Təhlükəsizlik yoxlaması uğursuz oldu. Yenidən cəhd edin.",
+    "billing_trialTitle": "Fuze Premium-u pulsuz sınayın",
+    "billing_trialSubtitle": "Bağlantınızı bu gündən qoruyun.",
+    "billing_trialWeeks": "2 həftəlik pulsuz sınaq",
+    "billing_trialDays": "{days} günlük pulsuz sınaq",
+    "@billing_trialDays": {
+      "description": "Free trial duration returned by Google Play, in days.",
+      "placeholders": {
+        "days": {
+          "type": "String"
+        }
+      }
+    },
+    "billing_trialStart": "Pulsuz sınağa başlayın",
+    "billing_trialFirstCharge": "Bu gün başlasanız, ilk ödəniş {date} tarixində gözlənilir.",
+    "@billing_trialFirstCharge": {
+      "description": "Estimated first charge date when starting today; Google Play confirms before purchase.",
+      "placeholders": {
+        "date": {
+          "type": "String"
+        }
+      }
+    },
+    "billing_trialTerms": "Göstərilən qiymətlə avtomatik yenilənir. Ödəniş tutulmaması üçün sınaq müddəti bitməzdən əvvəl Google Play-də ləğv edin.",
+    "billing_trialThenMonthly": "Sonra ayda {price}",
+    "@billing_trialThenMonthly": {
+      "description": "Exact localized recurring monthly price returned by Google Play.",
+      "placeholders": {
+        "price": {
+          "type": "String"
+        }
+      }
+    },
+    "billing_trialThenYearly": "Sonra ildə {price}",
+    "@billing_trialThenYearly": {
+      "description": "Exact localized recurring annual price returned by Google Play.",
+      "placeholders": {
+        "price": {
+          "type": "String"
+        }
+      }
+    },
+    "billing_choosePeriod": "Tarifinizi seçin",
+    "billing_selectionHint": "Davam etmək üçün tarif seçin.",
+    "billing_benefitConnection": "Şifrələnmiş bağlantı",
+    "billing_benefitPrivacy": "Onlayn məxfilik",
+    "billing_benefitNoAccount": "Qeydiyyat tələb olunmur",
+    "billing_cancellation": "Google Play-də ləğv edin",
+    "billing_premiumTitle": "Daha yaxşı qorunan bağlantı.",
+    "billing_premiumSubtitle": "Bağlantınızı özünüzə uyğun templə qoruyun.",
+    "billing_priceMonthly": "ayda",
+    "billing_priceYearly": "ildə",
+    "billing_trialToday": "Bu gün ödəniləcək məbləğ yoxdur",
+    "billing_trialConfirmation": "Google Play siz təsdiq etməzdən əvvəl tarixləri, son məbləği və tətbiq olunan vergiləri təsdiqləyir.",
+    "billing_offerChanged": "Bu təklifin şərtləri dəyişib. Tarifləri yeniləyin və yenidən seçin.",
+    "status_waitingNetwork": "Şəbəkə gözlənilir",
+    "status_waitingNetworkDetail": "Şəbəkə əlçatan deyil. Şəbəkə bərpa olunduqda VPN bağlantını yoxlayacaq.",
+    "locations_favoriteLoadFailed": "Sevimlilər yüklənə bilmədi. Yenidən cəhd edin.",
+    "locations_favoritesLoading": "Sevimlilər yüklənir…"
+  },
+  "android": {
+    "vpn_notification_channel": "VPN bağlantısı",
+    "vpn_notification_channel_description": "FuzeVPN bağlantısının aktiv olduğunu göstərir.",
+    "vpn_notification_title": "FuzeVPN",
+    "vpn_notification_connected": "%1$s bağlantısı aktivdir",
+    "vpn_notification_connecting": "%1$s bağlantısı qurulur",
+    "vpn_notification_disconnecting": "%1$s bağlantısı kəsilir",
+    "vpn_notification_interrupted": "%1$s bağlantısı pozuldu",
+    "vpn_tile_label": "FuzeVPN",
+    "vpn_tile_ready": "Hazırdır · %1$s · %2$s",
+    "vpn_tile_connected": "Qoşulub · %1$s · %2$s",
+    "vpn_tile_connecting": "%1$s qoşulur…",
+    "vpn_tile_disconnecting": "Bağlantı kəsilir…",
+    "vpn_tile_interrupted": "%1$s bağlantısı pozuldu",
+    "vpn_tile_setup_required": "Əvvəlcə tətbiqi açın",
+    "vpn_tile_working": "VPN əməliyyatı davam edir…",
+    "vpn_notification_reconnecting": "Yenidən qoşulur… · %1$s · trafik bloklanıb",
+    "vpn_system_action_required": "Android ayarlarında əlavə addım tələb olunur",
+    "vpn_notification_unprotected": "%1$s qoşulmayıb · trafik qorunmur",
+    "vpn_tile_reconnecting": "Yenidən qoşulur… · %1$s",
+    "vpn_notification_waiting_network": "Şəbəkə gözlənilir · %1$s",
+    "vpn_tile_waiting_network": "Şəbəkə gözlənilir · %1$s",
+    "vpn_protocol_stealth": "Stealth"
+  },
+  "countries": {
+    "AC": "Askenson adası",
+    "AD": "Andorra",
+    "AE": "Birləşmiş Ərəb Əmirlikləri",
+    "AF": "Əfqanıstan",
+    "AG": "Antiqua və Barbuda",
+    "AI": "Angilya",
+    "AL": "Albaniya",
+    "AM": "Ermənistan",
+    "AO": "Anqola",
+    "AQ": "Antarktika",
+    "AR": "Argentina",
+    "AS": "Amerika Samoası",
+    "AT": "Avstriya",
+    "AU": "Avstraliya",
+    "AW": "Aruba",
+    "AX": "Aland adaları",
+    "AZ": "Azərbaycan",
+    "BA": "Bosniya və Herseqovina",
+    "BB": "Barbados",
+    "BD": "Banqladeş",
+    "BE": "Belçika",
+    "BF": "Burkina Faso",
+    "BG": "Bolqarıstan",
+    "BH": "Bəhreyn",
+    "BI": "Burundi",
+    "BJ": "Benin",
+    "BL": "Sent-Bartelemi",
+    "BM": "Bermud adaları",
+    "BN": "Bruney",
+    "BO": "Boliviya",
+    "BQ": "Karib Niderlandı",
+    "BR": "Braziliya",
+    "BS": "Baham adaları",
+    "BT": "Butan",
+    "BV": "Buve adası",
+    "BW": "Botsvana",
+    "BY": "Belarus",
+    "BZ": "Beliz",
+    "CA": "Kanada",
+    "CC": "Kokos (Kilinq) adaları",
+    "CD": "Konqo - Kinşasa",
+    "CF": "Mərkəzi Afrika Respublikası",
+    "CG": "Konqo - Brazzavil",
+    "CH": "İsveçrə",
+    "CI": "Kotd’ivuar",
+    "CK": "Kuk adaları",
+    "CL": "Çili",
+    "CM": "Kamerun",
+    "CN": "Çin",
+    "CO": "Kolumbiya",
+    "CP": "Klipperton adası",
+    "CQ": "Sark",
+    "CR": "Kosta Rika",
+    "CU": "Kuba",
+    "CV": "Kabo-Verde",
+    "CW": "Kurasao",
+    "CX": "Milad adası",
+    "CY": "Kipr",
+    "CZ": "Çexiya",
+    "DE": "Almaniya",
+    "DG": "Dieqo Qarsiya",
+    "DJ": "Cibuti",
+    "DK": "Danimarka",
+    "DM": "Dominika",
+    "DO": "Dominikan Respublikası",
+    "DZ": "Əlcəzair",
+    "EA": "Seuta və Melilya",
+    "EC": "Ekvador",
+    "EE": "Estoniya",
+    "EG": "Misir",
+    "EH": "Qərbi Saxara",
+    "ER": "Eritreya",
+    "ES": "İspaniya",
+    "ET": "Efiopiya",
+    "EU": "Avropa Birliyi",
+    "EZ": "Avrozona",
+    "FI": "Finlandiya",
+    "FJ": "Fici",
+    "FK": "Folklend adaları",
+    "FM": "Mikroneziya",
+    "FO": "Farer adaları",
+    "FR": "Fransa",
+    "GA": "Qabon",
+    "GB": "Birləşmiş Krallıq",
+    "GD": "Qrenada",
+    "GE": "Gürcüstan",
+    "GF": "Fransa Qvianası",
+    "GG": "Gernsi",
+    "GH": "Qana",
+    "GI": "Cəbəllütariq",
+    "GL": "Qrenlandiya",
+    "GM": "Qambiya",
+    "GN": "Qvineya",
+    "GP": "Qvadelupa",
+    "GQ": "Ekvatorial Qvineya",
+    "GR": "Yunanıstan",
+    "GS": "Cənubi Corciya və Cənubi Sendviç adaları",
+    "GT": "Qvatemala",
+    "GU": "Quam",
+    "GW": "Qvineya-Bisau",
+    "GY": "Qayana",
+    "HK": "Honq Konq XİR Çin",
+    "HM": "Herd və Makdonald adaları",
+    "HN": "Honduras",
+    "HR": "Xorvatiya",
+    "HT": "Haiti",
+    "HU": "Macarıstan",
+    "IC": "Kanar adaları",
+    "ID": "İndoneziya",
+    "IE": "İrlandiya",
+    "IL": "İsrail",
+    "IM": "Men adası",
+    "IN": "Hindistan",
+    "IO": "Britaniyanın Hind Okeanı Ərazisi",
+    "IQ": "İraq",
+    "IR": "İran",
+    "IS": "İslandiya",
+    "IT": "İtaliya",
+    "JE": "Cersi",
+    "JM": "Yamayka",
+    "JO": "İordaniya",
+    "JP": "Yaponiya",
+    "KE": "Keniya",
+    "KG": "Qırğızıstan",
+    "KH": "Kamboca",
+    "KI": "Kiribati",
+    "KM": "Komor adaları",
+    "KN": "Sent-Kits və Nevis",
+    "KP": "Şimali Koreya",
+    "KR": "Cənubi Koreya",
+    "KW": "Küveyt",
+    "KY": "Kayman adaları",
+    "KZ": "Qazaxıstan",
+    "LA": "Laos",
+    "LB": "Livan",
+    "LC": "Sent-Lusiya",
+    "LI": "Lixtenşteyn",
+    "LK": "Şri-Lanka",
+    "LR": "Liberiya",
+    "LS": "Lesoto",
+    "LT": "Litva",
+    "LU": "Lüksemburq",
+    "LV": "Latviya",
+    "LY": "Liviya",
+    "MA": "Mərakeş",
+    "MC": "Monako",
+    "MD": "Moldova",
+    "ME": "Monteneqro",
+    "MF": "Sent Martin",
+    "MG": "Madaqaskar",
+    "MH": "Marşal adaları",
+    "MK": "Şimali Makedoniya",
+    "ML": "Mali",
+    "MM": "Myanma",
+    "MN": "Monqolustan",
+    "MO": "Makao XİR Çin",
+    "MP": "Şimali Marian adaları",
+    "MQ": "Martinik",
+    "MR": "Mavritaniya",
+    "MS": "Monserat",
+    "MT": "Malta",
+    "MU": "Mavriki",
+    "MV": "Maldiv adaları",
+    "MW": "Malavi",
+    "MX": "Meksika",
+    "MY": "Malayziya",
+    "MZ": "Mozambik",
+    "NA": "Namibiya",
+    "NC": "Yeni Kaledoniya",
+    "NE": "Niger",
+    "NF": "Norfolk adası",
+    "NG": "Nigeriya",
+    "NI": "Nikaraqua",
+    "NL": "Niderland",
+    "NO": "Norveç",
+    "NP": "Nepal",
+    "NR": "Nauru",
+    "NU": "Niue",
+    "NZ": "Yeni Zelandiya",
+    "OM": "Oman",
+    "PA": "Panama",
+    "PE": "Peru",
+    "PF": "Fransa Polineziyası",
+    "PG": "Papua-Yeni Qvineya",
+    "PH": "Filippin",
+    "PK": "Pakistan",
+    "PL": "Polşa",
+    "PM": "Müqəddəs Pyer və Mikelon",
+    "PN": "Pitkern adaları",
+    "PR": "Puerto Riko",
+    "PS": "Fələstin Əraziləri",
+    "PT": "Portuqaliya",
+    "PW": "Palau",
+    "PY": "Paraqvay",
+    "QA": "Qətər",
+    "QO": "Uzaq Okeaniya",
+    "RE": "Reyunyon",
+    "RO": "Rumıniya",
+    "RS": "Serbiya",
+    "RU": "Rusiya",
+    "RW": "Ruanda",
+    "SA": "Səudiyyə Ərəbistanı",
+    "SB": "Solomon adaları",
+    "SC": "Seyşel adaları",
+    "SD": "Sudan",
+    "SE": "İsveç",
+    "SG": "Sinqapur",
+    "SH": "Müqəddəs Yelena",
+    "SI": "Sloveniya",
+    "SJ": "Svalbard və Yan-Mayen",
+    "SK": "Slovakiya",
+    "SL": "Syerra-Leone",
+    "SM": "San-Marino",
+    "SN": "Seneqal",
+    "SO": "Somali",
+    "SR": "Surinam",
+    "SS": "Cənubi Sudan",
+    "ST": "San-Tome və Prinsipi",
+    "SV": "Salvador",
+    "SX": "Sint-Marten",
+    "SY": "Suriya",
+    "SZ": "Esvatini",
+    "TA": "Tristan da Kunya",
+    "TC": "Törks və Kaykos adaları",
+    "TD": "Çad",
+    "TF": "Fransanın Cənub Əraziləri",
+    "TG": "Toqo",
+    "TH": "Tailand",
+    "TJ": "Tacikistan",
+    "TK": "Tokelau",
+    "TL": "Şərqi Timor",
+    "TM": "Türkmənistan",
+    "TN": "Tunis",
+    "TO": "Tonqa",
+    "TR": "Türkiyə",
+    "TT": "Trinidad və Tobaqo",
+    "TV": "Tuvalu",
+    "TW": "Tayvan",
+    "TZ": "Tanzaniya",
+    "UA": "Ukrayna",
+    "UG": "Uqanda",
+    "UM": "ABŞ-a bağlı kiçik adacıqlar",
+    "UN": "Birləşmiş Millətlər Təşkilatı",
+    "US": "Amerika Birləşmiş Ştatları",
+    "UY": "Uruqvay",
+    "UZ": "Özbəkistan",
+    "VA": "Vatikan",
+    "VC": "Sent-Vinsent və Qrenadinlər",
+    "VE": "Venesuela",
+    "VG": "Britaniyanın Virgin adaları",
+    "VI": "ABŞ Virgin adaları",
+    "VN": "Vyetnam",
+    "VU": "Vanuatu",
+    "WF": "Uollis və Futuna",
+    "WS": "Samoa",
+    "XA": "Psevdo-Aksent",
+    "XB": "Psevdo-Bidi",
+    "XK": "Kosovo",
+    "YE": "Yəmən",
+    "YT": "Mayot",
+    "ZA": "Cənub Afrika",
+    "ZM": "Zambiya",
+    "ZW": "Zimbabve",
+    "ZZ": "Naməlum Region"
+  }
+}
