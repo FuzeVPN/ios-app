@@ -4,16 +4,16 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../core/platform_features.dart';
 import '../core/public_links.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'external_link.dart';
 import 'fuze_brand.dart';
+import 'vpn_disclosure_text.dart';
 
-/// A separate, explicit explanation before Android's VPN permission request.
+/// A separate, explicit explanation before the system VPN permission request.
 ///
 /// Only the positive action returns true. Closing, returning, or opening the
-/// privacy page never records consent. Persistence and Android permission
+/// privacy page never records consent. Persistence and system permission
 /// checks belong to the tunnel boundary, rather than this presentation widget.
 ///
 /// A dialog removed with its navigator (another root page replaces the
@@ -117,34 +117,11 @@ class VpnDisclosureDialog extends StatelessWidget {
                 children: <Widget>[
                   const FuzeBrand(emblemSize: 28),
                   const SizedBox(height: 20),
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      copy.vpnDisclosure_title,
-                      key: const ValueKey('vpn-disclosure-title'),
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        fontSize: 24,
-                        height: 1.2,
-                      ),
+                  VpnDisclosureText(
+                    titleStyle: theme.textTheme.headlineSmall?.copyWith(
+                      fontSize: 24,
+                      height: 1.2,
                     ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    PlatformFeatures.brandText(copy.vpnDisclosure_body),
-                    key: const ValueKey('vpn-disclosure-body'),
-                    style: theme.textTheme.bodyMedium,
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    copy.vpnDisclosure_dataBody,
-                    key: const ValueKey('vpn-disclosure-data'),
-                    style: theme.textTheme.bodyMedium,
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    copy.vpnDisclosure_statusBody,
-                    key: const ValueKey('vpn-disclosure-status'),
-                    style: theme.textTheme.bodyMedium,
                   ),
                   const SizedBox(height: 8),
                   TextButton(

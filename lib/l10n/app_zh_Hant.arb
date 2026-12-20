@@ -15,6 +15,8 @@
   "session_cleanupFailed": "VPN 已停止，但尚未確認工作階段已移除。請重試清除作業。",
   "session_retryStop": "重試關閉",
   "session_retryCleanup": "重試清除",
+  "session_resetStorage": "重設本機資料",
+  "session_resetStorageWarning": "無法讀取儲存的資料。此操作會永久清除此裝置上的所有 App 資料，包括 VPN 金鑰和訪客存取憑證。你的帳號不會遭到刪除，訂閱也不會取消。",
   "@@locale": "zh_Hant",
   "appTitle": "FuzeVPN",
   "startup": "正在安全地準備 FuzeVPN…",
@@ -636,6 +638,10 @@
   "billing_manage": "管理訂閱",
   "billing_deleteAccountWarning": "如果您透過 Google Play 訂閱，刪除 FuzeVPN 帳戶並不會取消該訂閱的續訂。請在 Google Play 中另外管理或取消續訂。",
   "billing_deleteAccountContinue": "繼續申請刪除帳戶",
+  "account_deletionConfirm": "要申請永久刪除你的帳號及其資料嗎？申請受理後，你將登出。",
+  "account_deletionFailed": "無法確認帳號刪除申請。請稍後再試。",
+  "account_deletionAccepted": "你的帳號刪除申請已受理。",
+  "billing_externalDeletionWarning": "刪除帳號不會終止訂閱。請另行向訂閱服務提供者取消自動續訂。",
   "billing_refresh": "重新整理存取權限",
   "billing_loadingPlans": "正在載入方案…",
   "billing_unavailable": "目前沒有可用方案。請稍後重試。",
@@ -770,6 +776,7 @@
     }
   },
   "billing_trialTerms": "按所示價格自動續訂。如需避免扣款，請在試用結束前透過 Google Play 取消訂閱。",
+  "billing_iosTrialTerms": "試用期結束後將依所示價格自動續訂。為避免扣款，請至少在試用期結束前 24 小時到 App Store 取消訂閱。",
   "billing_trialThenMonthly": "之後每月 {price}",
   "@billing_trialThenMonthly": {
     "description": "Exact localized recurring monthly price returned by Google Play.",

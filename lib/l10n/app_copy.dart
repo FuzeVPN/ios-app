@@ -133,7 +133,9 @@ abstract final class AppCopy {
       'billing.trialFirstCharge' => localizations.billing_trialFirstCharge(
         arguments['date'] as String? ?? '',
       ),
-      'billing.trialTerms' => localizations.billing_trialTerms,
+      'billing.trialTerms' => PlatformFeatures.isIos
+          ? localizations.billing_iosTrialTerms
+          : localizations.billing_trialTerms,
       'billing.trialThenMonthly' => localizations.billing_trialThenMonthly(
         arguments['price'] as String? ?? '',
       ),
@@ -159,6 +161,11 @@ abstract final class AppCopy {
         localizations.billing_deleteAccountWarning,
       'billing.deleteAccountContinue' =>
         localizations.billing_deleteAccountContinue,
+      'billing.externalDeletionWarning' =>
+        localizations.billing_externalDeletionWarning,
+      'account.deletionConfirm' => localizations.account_deletionConfirm,
+      'account.deletionFailed' => localizations.account_deletionFailed,
+      'account.deletionAccepted' => localizations.account_deletionAccepted,
       'billing.refresh' => localizations.billing_refresh,
       'billing.loadingPlans' => localizations.billing_loadingPlans,
       'billing.unavailable' => localizations.billing_unavailable,
@@ -541,6 +548,8 @@ abstract final class AppCopy {
         localizations.session_systemProtectionNote,
       'session.retryStop' => localizations.session_retryStop,
       'session.retryCleanup' => localizations.session_retryCleanup,
+      'session.resetStorage' => localizations.session_resetStorage,
+      'session.resetStorageWarning' => localizations.session_resetStorageWarning,
       'status.connecting' => localizations.status_connecting,
       'status.reconnecting' => localizations.status_reconnecting,
       'status.waitingNetwork' => localizations.status_waitingNetwork,

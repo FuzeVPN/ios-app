@@ -15,6 +15,8 @@
   "session_cleanupFailed": "VPN је заустављен, али уклањање сесије није потврђено. Поновите чишћење.",
   "session_retryStop": "Понови заустављање",
   "session_retryCleanup": "Понови чишћење",
+  "session_resetStorage": "Ресетуј локалне податке",
+  "session_resetStorageWarning": "Није могуће прочитати податке из складишта. Овим ћете трајно избрисати све податке апликације на овом уређају, укључујући кључеве за VPN и приступ за госте. Налог неће бити избрисан, а претплата неће бити отказана.",
   "@@locale": "sr",
   "appTitle": "FuzeVPN",
   "startup": "FuzeVPN се безбедно припрема…",
@@ -636,6 +638,10 @@
   "billing_manage": "Управљај претплатом",
   "billing_deleteAccountWarning": "Ако имате претплату у Google Play-у, брисање FuzeVPN налога не отказује њено обнављање. Управљајте обнављањем или га откажите одвојено у Google Play-у.",
   "billing_deleteAccountContinue": "Настави на захтев за брисање налога",
+  "account_deletionConfirm": "Желите ли да затражите трајно брисање налога и његових података? Када захтев буде прихваћен, одјавићемо вас.",
+  "account_deletionFailed": "Брисање налога није потврђено. Покушајте поново касније.",
+  "account_deletionAccepted": "Ваш захтев за брисање налога је прихваћен.",
+  "billing_externalDeletionWarning": "Брисањем налога се не отказује претплата. Откажите њено обнављање засебно код пружаоца услуге.",
   "billing_refresh": "Освежи приступ",
   "billing_loadingPlans": "Учитавање планова…",
   "billing_unavailable": "Тренутно нема доступних планова. Покушајте поново касније.",
@@ -770,6 +776,7 @@
     }
   },
   "billing_trialTerms": "Аутоматски се обнавља по наведеној цени. Да бисте избегли наплату, откажите у Google Play-у пре истека пробе.",
+  "billing_iosTrialTerms": "Претплата се аутоматски обнавља по наведеној цени. Да бисте избегли наплату, откажите је у продавници App Store најмање 24 сата пре истека пробног периода.",
   "billing_trialThenMonthly": "Затим {price} месечно",
   "@billing_trialThenMonthly": {
     "description": "Exact localized recurring monthly price returned by Google Play.",

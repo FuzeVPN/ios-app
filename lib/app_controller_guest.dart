@@ -150,7 +150,7 @@ extension GuestAccountsController on VpnAppController {
     final NetworkReachability? reachability = _guestReachability;
     final ProtocolPreference preference = effectiveProtocolPreference;
     if (session == null ||
-        !session.expiresAt.isAfter(DateTime.now()) ||
+        !session.expiresAt.isAfter(session.serverNow ?? DateTime.now()) ||
         (reachability != NetworkReachability.online &&
             reachability != NetworkReachability.unvalidated) ||
         preference == ProtocolPreference.openVpn) {
@@ -429,7 +429,6 @@ extension GuestAccountsController on VpnAppController {
     // The server owns the expiry of the session it just delivered: a device
     // clock running ahead must not reject it (its later 401s still count).
     if (!result.isGuest) throw const ApiProtocolException();
-    _issuedSession = result.session;
     final verified = await _api.me(result.session.accessToken);
     check();
     if (verified.userId != result.userId || !verified.isGuest) {
@@ -445,6 +444,7 @@ extension GuestAccountsController on VpnAppController {
     // Automatic recovery is blocked, so only an explicit guest action admits
     // a guest now: that choice supersedes the earlier registered intent.
     _guestRecoveryBlocked = false;
+    _issuedSession = result.session;
     _session = result.session;
     final restored = await _restoreAccount(
       verificationNeeded: false,
@@ -769,7 +769,6 @@ extension GuestAccountsController on VpnAppController {
       check();
       candidateSession = result.session;
       candidateUserId = result.userId;
-      _issuedSession = result.session;
       if (previous != null && _sessionStore is GuestSessionRenewalStore) {
         final next = await _api.me(result.session.accessToken);
         check();
@@ -783,6 +782,7 @@ extension GuestAccountsController on VpnAppController {
               .replaceGuestSession(result.session, userId: result.userId);
         });
         check();
+        _issuedSession = result.session;
         _session = result.session;
         return restorationOutcome(
           await _restoreAccount(
@@ -901,7 +901,11 @@ extension GuestAccountsController on VpnAppController {
     }
     bool ownedByOther(Object? current) =>
         current != null && !identical(current, owner);
-    if (isAuthenticating ||
+    final deletingOwnGuest =
+        owner != null &&
+        identical(owner, _deletionOwner) &&
+        _ownsAuthentication(owner);
+    if ((isAuthenticating && !deletingOwnGuest) ||
         _guestActionOwner != null ||
         ownedByOther(_connectionOwner) ||
         ownedByOther(_identityMutation) ||
@@ -928,7 +932,6 @@ extension GuestAccountsController on VpnAppController {
           result.userId != before.userId) {
         throw const ApiProtocolException();
       }
-      _issuedSession = result.session;
       final migration = locationMigration;
       // Retire old authorizations before committing the new token. Late 401
       // responses and old writes can no longer end this renewed session. The
@@ -952,6 +955,7 @@ extension GuestAccountsController on VpnAppController {
         ),
       );
       operation.check();
+      _issuedSession = result.session;
       _session = result.session;
       profile = next;
       if (retiringOwner != null && identical(retiringOwner, _connectionOwner)) {

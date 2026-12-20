@@ -65,6 +65,13 @@ class AppLocalizationsFil extends AppLocalizations {
   String get session_retryCleanup => 'Subukang muli ang paglilinis';
 
   @override
+  String get session_resetStorage => 'I-reset ang lokal na data';
+
+  @override
+  String get session_resetStorageWarning =>
+      'Hindi mabasa ang storage. Permanenteng buburahin ng pagkilos na ito ang data ng app sa device na ito, kasama ang mga susi ng VPN at access bilang bisita. Hindi nito buburahin ang iyong account o kakanselahin ang iyong subscription.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2093,6 +2100,22 @@ class AppLocalizationsFil extends AppLocalizations {
       'Magpatuloy sa kahilingan sa pagbura ng account';
 
   @override
+  String get account_deletionConfirm =>
+      'Gusto mo bang hilinging permanenteng burahin ang iyong account at ang data nito? Masa-sign out ka kapag tinanggap ang kahilingan.';
+
+  @override
+  String get account_deletionFailed =>
+      'Hindi nakumpirma ang pagbura sa account. Subukang muli mamaya.';
+
+  @override
+  String get account_deletionAccepted =>
+      'Tinanggap ang kahilingan mong burahin ang iyong account.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'Hindi makakansela ang subscription kapag binura mo ang iyong account. Kanselahin nang hiwalay ang pag-renew nito sa iyong provider.';
+
+  @override
   String get billing_refresh => 'I-refresh ang access';
 
   @override
@@ -2499,6 +2522,10 @@ class AppLocalizationsFil extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'Awtomatikong nire-renew sa nakasaad na presyo. Para maiwasan ang singil, magkansela sa Google Play bago matapos ang pagsubok.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'Awtomatikong nire-renew sa nakasaad na presyo. Para maiwasan ang singil, magkansela sa App Store nang hindi bababa sa 24 na oras bago matapos ang pagsubok.';
 
   @override
   String billing_trialThenMonthly(String price) {

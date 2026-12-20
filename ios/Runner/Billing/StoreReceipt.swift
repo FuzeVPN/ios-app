@@ -4,30 +4,55 @@ import StoreKit
 
 /// Local evidence for server verification. No entitlement is granted here.
 struct StoreReceipt {
+    struct Identity: Hashable {
+        let id: UInt64
+        let productID: String
+        let owner: UUID?
+    }
+
     let transaction: Transaction
     let jws: String
     let suspended: Bool
     var acknowledged = false
 
-    init?(_ result: VerificationResult<Transaction>, suspended: Bool = false) {
+    init?(_ result: VerificationResult<Transaction>, suspended: Bool = false, includeUpgraded: Bool = false) {
         guard case .verified(let transaction) = result,
               transaction.productType == .autoRenewable,
               PremiumDuration.productIDs.contains(transaction.productID),
-              transaction.revocationDate == nil, !transaction.isUpgraded else { return nil }
+              transaction.revocationDate == nil,
+              includeUpgraded || !transaction.isUpgraded else { return nil }
         self.transaction = transaction
         self.jws = result.jwsRepresentation
         self.suspended = suspended
     }
 
+    var identity: Identity {
+        Identity(id: transaction.id, productID: transaction.productID, owner: transaction.appAccountToken)
+    }
+
     var channelValue: [String: Any] {
         var value: [String: Any] = [
             "productId": "premium", "purchaseToken": jws, "state": "purchased",
+            "transactionId": String(transaction.id),
             "acknowledged": acknowledged, "suspended": suspended,
         ]
         if let owner = transaction.appAccountToken {
             value["obfuscatedAccountId"] = owner.uuidString.lowercased()
         }
         return value
+    }
+
+    /// An expired or superseded period can still need confirmation. Do not
+    /// collapse by originalID or use these receipts for checkout eligibility.
+    static func unfinished() async throws -> [StoreReceipt] {
+        var pending: [StoreReceipt] = []
+        for await result in Transaction.unfinished {
+            try Task.checkCancellation()
+            if let receipt = StoreReceipt(result, includeUpgraded: true) {
+                pending.append(receipt)
+            }
+        }
+        return pending
     }
 
     /// This read runs on session changes and foreground transitions. Never trigger a login prompt.
@@ -86,35 +111,70 @@ struct StoreReceipt {
     }
 }
 
-/// StoreKit can re-sign the same transaction between query and confirmation.
-/// Remember only a bounded set of digests of verified payloads sent to Flutter.
+/// StoreKit can re-sign a transaction between query and confirmation. Keep
+/// digests for the latest unfinished snapshot independently of recent events
+/// so a long subscription history cannot evict its own first receipts.
+struct ReceiptSignatures {
+    private var snapshot: [SHA256.Digest: StoreReceipt.Identity] = [:]
+    private var recent: [SHA256.Digest: StoreReceipt.Identity] = [:]
+
+    mutating func replaceSnapshot(_ entries: [(String, StoreReceipt.Identity)]) {
+        snapshot.removeAll()
+        for (token, identity) in entries {
+            snapshot[SHA256.hash(data: Data(token.utf8))] = identity
+        }
+    }
+
+    mutating func remember(_ token: String, identity: StoreReceipt.Identity) {
+        let key = SHA256.hash(data: Data(token.utf8))
+        if recent[key] == nil, recent.count >= 32, let first = recent.keys.first {
+            recent.removeValue(forKey: first)
+        }
+        recent[key] = identity
+    }
+
+    func identity(for token: String) -> StoreReceipt.Identity? {
+        let key = SHA256.hash(data: Data(token.utf8))
+        return snapshot[key] ?? recent[key]
+    }
+
+    mutating func remove(_ identity: StoreReceipt.Identity) {
+        snapshot = snapshot.filter { $0.value != identity }
+        recent = recent.filter { $0.value != identity }
+    }
+}
+
 @MainActor
 final class ReceiptConfirmation {
-    private var outstanding: [SHA256.Digest: UInt64] = [:]
+    private var signatures = ReceiptSignatures()
+    private var finishing: Set<StoreReceipt.Identity> = []
 
     func project(_ receipt: StoreReceipt) -> [String: Any] {
         if !receipt.acknowledged {
-            if outstanding.count >= 32, let key = outstanding.keys.first {
-                outstanding.removeValue(forKey: key)
-            }
-            outstanding[SHA256.hash(data: Data(receipt.jws.utf8))] = receipt.transaction.id
+            signatures.remember(receipt.jws, identity: receipt.identity)
         }
         return receipt.channelValue
     }
 
+    func projectUnfinished(_ receipts: [StoreReceipt]) -> [[String: Any]] {
+        signatures.replaceSnapshot(receipts.map { ($0.jws, $0.identity) })
+        return receipts.map(\.channelValue)
+    }
+
     /// Called only after the backend has verified the transaction for its owner.
     func finish(_ token: String) async throws {
-        let key = SHA256.hash(data: Data(token.utf8))
-        let id = outstanding[key]
+        let expected = signatures.identity(for: token)
         for await result in Transaction.unfinished {
             try Task.checkCancellation()
-            guard let receipt = StoreReceipt(result),
-                  receipt.jws == token || receipt.transaction.id == id else { continue }
+            guard let receipt = StoreReceipt(result, includeUpgraded: true),
+                  receipt.jws == token || receipt.identity == expected else { continue }
+            guard finishing.insert(receipt.identity).inserted else { return }
+            defer { finishing.remove(receipt.identity) }
             await receipt.transaction.finish()
-            outstanding = outstanding.filter { $0.value != receipt.transaction.id }
+            signatures.remove(receipt.identity)
             return
         }
         // A duplicated confirmation or a transaction finished on another device is settled.
-        outstanding.removeValue(forKey: key)
+        if let expected { signatures.remove(expected) }
     }
 }

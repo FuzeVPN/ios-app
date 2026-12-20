@@ -15,6 +15,8 @@
   "session_cleanupFailed": "VPN är avstängt, men borttagningen av sessionen har inte bekräftats. Försök rensa igen.",
   "session_retryStop": "Försök stänga av igen",
   "session_retryCleanup": "Försök rensa igen",
+  "session_resetStorage": "Återställ lokala data",
+  "session_resetStorageWarning": "Det går inte att läsa lagrade data. Åtgärden raderar alla appdata på den här enheten permanent, inklusive VPN-nycklar och gäståtkomst. Ditt konto raderas inte och ditt abonnemang avslutas inte.",
   "@@locale": "sv",
   "appTitle": "FuzeVPN",
   "startup": "Förbereder FuzeVPN säkert…",
@@ -636,6 +638,10 @@
   "billing_manage": "Hantera abonnemang",
   "billing_deleteAccountWarning": "Om du har ett abonnemang via Google Play stoppar inte radering av ditt FuzeVPN-konto förnyelsen. Hantera eller stoppa förnyelsen separat i Google Play.",
   "billing_deleteAccountContinue": "Fortsätt till begäran om att radera kontot",
+  "account_deletionConfirm": "Vill du begära att ditt konto och tillhörande data raderas permanent? Du loggas ut när din begäran har godkänts.",
+  "account_deletionFailed": "Det gick inte att bekräfta att kontot har raderats. Försök igen senare.",
+  "account_deletionAccepted": "Din begäran om att radera kontot har godkänts.",
+  "billing_externalDeletionWarning": "Abonnemanget avslutas inte när du raderar kontot. Avbryt förnyelsen separat hos din leverantör.",
   "billing_refresh": "Uppdatera åtkomst",
   "billing_loadingPlans": "Läser in abonnemang…",
   "billing_unavailable": "Inga abonnemang är tillgängliga just nu. Försök igen senare.",
@@ -770,6 +776,7 @@
     }
   },
   "billing_trialTerms": "Förnyas automatiskt till angivet pris. Avsluta i Google Play innan provperioden tar slut för att undvika en debitering.",
+  "billing_iosTrialTerms": "Förnyas automatiskt till angivet pris. Avsluta abonnemanget i App Store minst 24 timmar innan provperioden tar slut för att undvika en debitering.",
   "billing_trialThenMonthly": "Därefter {price} per månad",
   "@billing_trialThenMonthly": {
     "description": "Exact localized recurring monthly price returned by Google Play.",

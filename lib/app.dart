@@ -509,6 +509,36 @@ class _SessionTerminationPage extends StatelessWidget {
   const _SessionTerminationPage({required this.controller});
   final VpnAppController controller;
 
+  Future<void> _confirmReset(BuildContext context) async {
+    final failed = controller.sessionTermination;
+    if (failed == null || !controller.canResetCorruptStorage) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        scrollable: true,
+        title: Text(dialog.copy('session.resetStorage')),
+        content: Text(dialog.copy('session.resetStorageWarning')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: Text(dialog.copy('action.cancel')),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(dialog).colorScheme.error,
+              foregroundColor: Theme.of(dialog).colorScheme.onError,
+            ),
+            onPressed: () => Navigator.pop(dialog, true),
+            child: Text(dialog.copy('session.resetStorage')),
+          ),
+        ],
+      ),
+    );
+    if (context.mounted && confirmed == true) {
+      await controller.resetCorruptStorage(failed);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final result = controller.sessionTermination!;
@@ -547,6 +577,13 @@ class _SessionTerminationPage extends StatelessWidget {
               ),
             ),
           ),
+        if (controller.canResetCorruptStorage) ...[
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: () => _confirmReset(context),
+            child: Text(context.copy('session.resetStorage')),
+          ),
+        ],
         // A TV has no VPN settings to open.
         if (DeviceProfile.of(context).showSystemProtection) ...[
           const SizedBox(height: 8),

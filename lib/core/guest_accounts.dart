@@ -60,10 +60,15 @@ class GuestSessionResult {
 
   bool get isGuest => identityKind == 'guest';
 
-  factory GuestSessionResult.fromJson(Map<String, dynamic> json) {
-    final session = AuthSession.fromJson(json);
+  factory GuestSessionResult.fromJson(
+    Map<String, dynamic> json, {
+    DateTime Function()? serverClock,
+  }) {
+    final session = AuthSession.fromJson(json, serverClock: serverClock);
+    final now = session.serverNow;
     final userId = json['user_id'];
-    if (userId is! String ||
+    if ((now != null && !session.expiresAt.isAfter(now)) ||
+        userId is! String ||
         !RegExp(r'^[A-Za-z0-9_-]{3,128}$').hasMatch(userId) ||
         json['identity_kind'] != 'guest') {
       throw const FormatException('invalid_guest_session');
@@ -87,8 +92,11 @@ class GuestRestoreResult extends GuestSessionResult {
   final String purchaseStatus;
   final BillingSubscription subscription;
 
-  factory GuestRestoreResult.fromJson(Map<String, dynamic> json) {
-    final guest = GuestSessionResult.fromJson(json);
+  factory GuestRestoreResult.fromJson(
+    Map<String, dynamic> json, {
+    DateTime Function()? serverClock,
+  }) {
+    final guest = GuestSessionResult.fromJson(json, serverClock: serverClock);
     final purchaseStatus = json['purchase_status'];
     final subscription = json['subscription'];
     if (!const <String>['verified', 'pending'].contains(purchaseStatus) ||

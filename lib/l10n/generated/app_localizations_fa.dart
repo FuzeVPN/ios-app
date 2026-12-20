@@ -64,6 +64,13 @@ class AppLocalizationsFa extends AppLocalizations {
   String get session_retryCleanup => 'تلاش دوباره برای پاک‌سازی';
 
   @override
+  String get session_resetStorage => 'بازنشانی داده‌های محلی';
+
+  @override
+  String get session_resetStorageWarning =>
+      'خواندن داده‌های ذخیره‌شده ممکن نیست. با این کار، داده‌های برنامه در این دستگاه، از جمله کلیدهای VPN و دسترسی مهمان، برای همیشه پاک می‌شوند. حسابتان حذف نمی‌شود و اشتراکتان هم لغو نمی‌شود.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2007,6 +2014,21 @@ class AppLocalizationsFa extends AppLocalizations {
   String get billing_deleteAccountContinue => 'ادامه به درخواست حذف حساب';
 
   @override
+  String get account_deletionConfirm =>
+      'آیا می‌خواهید درخواست حذف دائمی حساب و داده‌های آن را ثبت کنید؟ پس از پذیرش درخواست، از حساب خارج می‌شوید.';
+
+  @override
+  String get account_deletionFailed =>
+      'حذف حساب تأیید نشد. بعداً دوباره تلاش کنید.';
+
+  @override
+  String get account_deletionAccepted => 'درخواست حذف حسابتان پذیرفته شد.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'حذف حساب به اشتراک شما پایان نمی‌دهد. تمدید اشتراک را جداگانه از طریق ارائه‌دهندهٔ آن لغو کنید.';
+
+  @override
   String get billing_refresh => 'تازه‌سازی دسترسی';
 
   @override
@@ -2404,6 +2426,10 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'با قیمت اعلام‌شده به‌طور خودکار تمدید می‌شود. برای جلوگیری از برداشت وجه، پیش از پایان دورهٔ آزمایشی در Google Play لغو کنید.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'اشتراک با قیمت اعلام‌شده به‌طور خودکار تمدید می‌شود. برای جلوگیری از کسر هزینه، اشتراک را دست‌کم 24 ساعت پیش از پایان دورهٔ آزمایشی در App Store لغو کنید.';
 
   @override
   String billing_trialThenMonthly(String price) {

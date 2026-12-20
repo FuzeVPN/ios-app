@@ -64,6 +64,13 @@ class AppLocalizationsUz extends AppLocalizations {
   String get session_retryCleanup => 'Tozalashni takrorlash';
 
   @override
+  String get session_resetStorage => 'Mahalliy ma’lumotlarni tozalash';
+
+  @override
+  String get session_resetStorageWarning =>
+      'Saqlangan ma’lumotlarni o‘qib bo‘lmaydi. Bu amal ushbu qurilmadagi ilova ma’lumotlarini, jumladan VPN kalitlari va mehmon sifatida kirish imkonini butunlay o‘chiradi. Hisobingiz o‘chirilmaydi va obunangiz bekor qilinmaydi.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2062,6 +2069,22 @@ class AppLocalizationsUz extends AppLocalizations {
       'Hisobni oʻchirish soʻroviga oʻtish';
 
   @override
+  String get account_deletionConfirm =>
+      'Hisobingiz va uning ma’lumotlarini butunlay o‘chirish uchun so‘rov yubormoqchimisiz? So‘rov qabul qilingach, hisobingizdan chiqasiz.';
+
+  @override
+  String get account_deletionFailed =>
+      'Hisob o‘chirilgani tasdiqlanmadi. Keyinroq qayta urining.';
+
+  @override
+  String get account_deletionAccepted =>
+      'Hisobingizni o‘chirish so‘rovi qabul qilindi.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'Hisobni o‘chirish obunani tugatmaydi. Obuna yangilanishini provayderingiz orqali alohida bekor qiling.';
+
+  @override
   String get billing_refresh => 'Kirish huquqini yangilash';
 
   @override
@@ -2467,6 +2490,10 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'Koʻrsatilgan narxda avtomatik yangilanadi. Toʻlov yechilmasligi uchun sinov muddati tugashidan oldin Google Play’da bekor qiling.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'Obuna ko‘rsatilgan narxda avtomatik yangilanadi. Pul yechilmasligi uchun sinov muddati tugashidan kamida 24 soat oldin App Store orqali obunani bekor qiling.';
 
   @override
   String billing_trialThenMonthly(String price) {

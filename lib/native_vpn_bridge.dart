@@ -9,6 +9,7 @@ import 'core/excluded_apps.dart';
 import 'core/favorite_locations.dart';
 import 'core/guest_accounts.dart';
 import 'core/models.dart';
+import 'core/platform_features.dart';
 import 'core/repositories.dart';
 import 'core/stealth.dart';
 
@@ -34,6 +35,7 @@ abstract interface class NativeStorageGateway {
   Future<void> writeAccountSessionPayload({
     required String accountId,
     required String payload,
+    DateTime? serverTime,
   });
   /// [cause] is sent as "reason"; the expired flag stays for older bridges.
   Future<SessionTerminationResult> clearStoredSession({
@@ -90,6 +92,7 @@ abstract interface class NativeGuestStorageGateway {
   Future<void> replaceStoredGuestSession({
     required String accountId,
     required String payload,
+    DateTime? serverTime,
   });
 }
 
@@ -344,6 +347,7 @@ class NativeVpnBridge
         VpnAppRequestGateway,
         VpnNotificationLocaleGateway,
         NativeStorageGateway,
+        CorruptStorageRecoveryStore,
         NativeGuestStorageGateway,
         NativeSessionBindingGateway,
         NativeSessionRenewalGateway,
@@ -1023,9 +1027,11 @@ class NativeVpnBridge
   Future<void> writeAccountSessionPayload({
     required String accountId,
     required String payload,
+    DateTime? serverTime,
   }) => _invoke<void>('storageWriteAccountSession', <String, Object>{
     'account_id': accountId,
     'payload': payload,
+    if (serverTime != null) 'server_time': serverTime.toUtc().toIso8601String(),
   });
 
   @override
@@ -1179,9 +1185,11 @@ class NativeVpnBridge
   Future<void> replaceStoredGuestSession({
     required String accountId,
     required String payload,
+    DateTime? serverTime,
   }) => _invokeGuest<void>('storageReplaceGuestSession', <String, Object>{
     'account_id': accountId,
     'payload': payload,
+    if (serverTime != null) 'server_time': serverTime.toUtc().toIso8601String(),
   });
 
   @override
@@ -1194,6 +1202,21 @@ class NativeVpnBridge
       if (cause != null) 'reason': cause.name,
     }),
   );
+
+  @override
+  bool get supportsCorruptStorageReset => PlatformFeatures.isIos;
+
+  @override
+  Future<SessionTerminationResult> resetCorruptStorage() async {
+    if (!supportsCorruptStorageReset) {
+      throw const NativeVpnException('native_bridge_unavailable');
+    }
+    return SessionTerminationResult.fromWire(
+      await _invoke<Object?>('storageResetCorruptStore', <String, Object>{
+        'confirmed': true,
+      }),
+    );
+  }
 
   @override
   Future<String?> readStoredCurrentDeviceId({required String accountId}) =>
@@ -1451,6 +1474,7 @@ class NativeVpnBridge
     'sessionEnsureFresh' ||
     'sessionLogout' ||
     'storageClearSession' ||
+    'storageResetCorruptStore' ||
     'storageReadCurrentDevice' ||
     'storageWriteCurrentDevice' ||
     'storageClearCurrentDevice' ||
@@ -1499,6 +1523,7 @@ class NativeSecureStore
         SecureSessionStore,
         PendingAdmissionStore,
         SessionEndCauseStore,
+        CorruptStorageRecoveryStore,
         SessionRenewalStore,
         GuestCredentialStore,
         GuestSessionRenewalStore,
@@ -1591,6 +1616,7 @@ class NativeSecureStore
     required String userId,
   }) async => _guestStore.replaceStoredGuestSession(
     accountId: userId,
+    serverTime: session.serverNow,
     payload: jsonEncode(<String, String>{
       'access_token': session.accessToken,
       'expires_at': session.expiresAt.toUtc().toIso8601String(),
@@ -1667,6 +1693,7 @@ class NativeSecureStore
     await _store.writeAccountSessionPayload(
       accountId: userId,
       payload: encoded,
+      serverTime: session.serverNow,
     );
   }
 
@@ -1701,9 +1728,23 @@ class NativeSecureStore
   @override
   Future<SessionTerminationResult> clearSessionFor(SessionEndCause cause) =>
       _store.clearStoredSession(
-        expired: cause != SessionEndCause.voluntary,
+        expired: cause == SessionEndCause.expired ||
+            cause == SessionEndCause.abandoned,
         cause: cause,
       );
+
+  @override
+  bool get supportsCorruptStorageReset =>
+      _store is CorruptStorageRecoveryStore &&
+      (_store as CorruptStorageRecoveryStore).supportsCorruptStorageReset;
+
+  @override
+  Future<SessionTerminationResult> resetCorruptStorage() async {
+    if (!supportsCorruptStorageReset) {
+      throw const NativeVpnException('native_bridge_unavailable');
+    }
+    return (_store as CorruptStorageRecoveryStore).resetCorruptStorage();
+  }
 
   NativeSessionRenewalGateway get _renewalGateway {
     final store = _store;

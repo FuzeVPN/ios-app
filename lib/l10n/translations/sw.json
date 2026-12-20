@@ -17,6 +17,8 @@
     "session_cleanupFailed": "VPN imesimamishwa, lakini kuondolewa kwa kipindi hakujathibitishwa. Jaribu kusafisha tena.",
     "session_retryStop": "Jaribu kusimamisha tena",
     "session_retryCleanup": "Jaribu kusafisha tena",
+    "session_resetStorage": "Weka upya data ya programu",
+    "session_resetStorageWarning": "Hifadhi haisomeki. Hatua hii itafuta kabisa data ya programu kwenye kifaa hiki, pamoja na funguo za VPN na uwezo wa kuingia kama mgeni. Haitafuta akaunti yako wala kughairi usajili wako.",
     "@@locale": "sw",
     "appTitle": "FuzeVPN",
     "startup": "Inaandaa FuzeVPN kwa usalama…",
@@ -638,6 +640,10 @@
     "billing_manage": "Dhibiti usajili",
     "billing_deleteAccountWarning": "Ukiwa na usajili wa Google Play, kufuta akaunti yako ya FuzeVPN hakughairi usasishaji wake. Dhibiti au ughairi usasishaji huo kando katika Google Play.",
     "billing_deleteAccountContinue": "Endelea hadi kwenye ombi la kufuta akaunti",
+    "account_deletionConfirm": "Ungependa kuomba akaunti yako na data yake zifutwe kabisa? Utaondolewa kwenye akaunti ombi likikubaliwa.",
+    "account_deletionFailed": "Ufutaji wa akaunti haujathibitishwa. Jaribu tena baadaye.",
+    "account_deletionAccepted": "Ombi lako la kufuta akaunti limekubaliwa.",
+    "billing_externalDeletionWarning": "Kufuta akaunti hakughairi usajili. Ghairi usasishaji wake kando kupitia mtoa huduma wako.",
     "billing_refresh": "Onyesha upya ufikiaji",
     "billing_loadingPlans": "Inapakia mipango…",
     "billing_unavailable": "Hakuna mipango inayopatikana kwa sasa. Jaribu tena baadaye.",
@@ -772,6 +778,7 @@
       }
     },
     "billing_trialTerms": "Husasishwa kiotomatiki kwa bei iliyoonyeshwa. Ili kuepuka malipo, ghairi katika Google Play kabla jaribio halijaisha.",
+    "billing_iosTrialTerms": "Husasishwa kiotomatiki kwa bei iliyoonyeshwa. Ili kuepuka kutozwa, ghairi katika App Store angalau saa 24 kabla ya jaribio kuisha.",
     "billing_trialThenMonthly": "Kisha {price} kwa mwezi",
     "@billing_trialThenMonthly": {
       "description": "Exact localized recurring monthly price returned by Google Play.",

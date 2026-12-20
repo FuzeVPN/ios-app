@@ -44,6 +44,183 @@ void main() {
     const ValueKey('host-without-tunnel-disconnect'),
   );
 
+  final ios = TargetPlatformVariant.only(TargetPlatform.iOS);
+  for (final protocol in ['wireguard', 'amneziawg', 'openvpn', 'stealth']) {
+    _hostTest(
+      'iOS retries an unconfirmed $protocol stop before another connection',
+      (tester, h) async {
+        h.api.failure = null;
+        final wire = {
+          'protocol': protocol == 'stealth' ? 'wireguard' : protocol,
+          if (protocol == 'stealth') 'transport': 'stealth',
+          'location_id': 'test-location',
+          'location_name': 'Paris',
+          'connected_at': DateTime.now().millisecondsSinceEpoch,
+        };
+        final code = protocol == 'openvpn'
+            ? 'openvpn_stop_timeout'
+            : 'wireguard_stop_timeout';
+        h.tunnel.state = VpnRuntimeState.fromWire({
+          ...wire,
+          'status': 'connected',
+        });
+        h.tunnel.stopFailure = VpnRuntimeState.fromWire({
+          ...wire,
+          'status': 'error',
+          'message_code': code,
+        });
+        await _pumpApp(tester, h);
+        await _tapVisible(tester, find.text('Se déconnecter'));
+        await tester.pumpAndSettle();
+        expect(h.tunnel.plainStops, 1);
+        expect(h.controller.tunnelState.noTunnelLeft, isFalse);
+        expect(h.controller.tunnelState.locationId, 'test-location');
+        expect(h.controller.tunnelState.transport, h.tunnel.state.transport);
+        expect(h.controller.notice?.messageKey, 'notice.native.message');
+        expect(h.controller.notice?.arguments['code'], code);
+        expect(find.text('Se connecter'), findsNothing);
+        expect(find.text('Réessayer l’arrêt'), findsOneWidget);
+        expect(h.controller.canChangeLocation, isFalse);
+        expect(h.controller.canSelectProtocol, isFalse);
+        await h.controller.changeLocationAndConnect(
+          h.controller.locations.single,
+          reconnect: true,
+        );
+        await h.controller.connect();
+        expect(h.tunnel.plainStops, 1);
+        expect(h.tunnel.preparedRequests, 0);
+
+        h.tunnel.stopFailure = null;
+        await _tapVisible(tester, find.text('Réessayer l’arrêt'));
+        await tester.pumpAndSettle();
+        expect(h.tunnel.plainStops, 2);
+        expect(h.tunnel.userStops, 0);
+        expect(h.controller.tunnelState.phase, VpnRuntimePhase.idle);
+        expect(h.controller.canChangeLocation, isTrue);
+        expect(h.controller.canSelectProtocol, isTrue);
+        expect(find.text('Réessayer l’arrêt'), findsNothing);
+        expect(find.text('Se connecter'), findsOneWidget);
+      },
+      variant: ios,
+    );
+  }
+
+  _hostTest(
+    'iOS releases the retry when a late event confirms the stop',
+    (tester, h) async {
+      h.api.failure = null;
+      await _pumpApp(tester, h);
+      h.tunnel.emit(
+        VpnRuntimeState.fromWire(const {
+          'status': 'error',
+          'protocol': 'wireguard',
+          'message_code': 'wireguard_stop_timeout',
+          'location_id': 'test-location',
+        }),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Réessayer l’arrêt'), findsOneWidget);
+      h.tunnel.emit(const VpnRuntimeState(phase: VpnRuntimePhase.idle));
+      await tester.pumpAndSettle();
+      expect(find.text('Se connecter'), findsOneWidget);
+      expect(h.controller.canChangeLocation, isTrue);
+      expect(h.tunnel.plainStops, 0);
+    },
+    variant: ios,
+  );
+
+  _hostTest(
+    'iOS still offers a connection after an AmneziaWG handshake timeout',
+    (tester, h) async {
+      h.api.failure = null;
+      await _pumpApp(tester, h);
+      h.tunnel.emit(
+        VpnRuntimeState.fromWire(const {
+          'status': 'error',
+          'protocol': 'amneziawg',
+          'message_code': 'wireguard_handshake_timeout',
+        }),
+      );
+      await tester.pumpAndSettle();
+      expect(h.controller.notice?.messageKey, 'connection.amneziaTimeout');
+      expect(find.text('Se connecter'), findsOneWidget);
+      expect(find.text('Réessayer l’arrêt'), findsNothing);
+      expect(h.controller.canChangeLocation, isTrue);
+    },
+    variant: ios,
+  );
+
+  for (final preference in [
+    ProtocolPreference.automatic,
+    ProtocolPreference.amneziaWg,
+  ]) {
+    _hostTest(
+      'iOS location choices under ${preference.name} with AmneziaWG active',
+      (tester, h) async {
+        h.api.failure = null;
+        h.api.locationsResult = [
+          const Location(
+            id: 'brussels',
+            city: 'Bruxelles',
+            countryCode: 'BE',
+            displayName: 'Bruxelles',
+            supportedProtocols: {VpnProtocol.wireGuard, VpnProtocol.amneziaWg},
+          ),
+          ...h.api.locationsResult,
+        ];
+        h.preferences.selectedProtocol = preference.storageValue;
+        h.tunnel.state = const VpnRuntimeState(
+          phase: VpnRuntimePhase.connected,
+          protocol: VpnProtocol.amneziaWg,
+          locationId: 'brussels',
+          locationName: 'Bruxelles',
+        );
+        await _pumpApp(tester, h);
+        expect(h.controller.protocolPreference, preference);
+        expect(h.controller.canChangeLocation, isTrue);
+        expect(
+          find.descendant(
+            of: find.byType(TunnelHero),
+            matching: find.text('Protocole · AmneziaWG'),
+          ),
+          findsOneWidget,
+        );
+        await tester.tap(find.text('Emplacements'));
+        await tester.pumpAndSettle();
+
+        // Paris supports WireGuard and OpenVPN, but not AmneziaWG.
+        final automatic = preference == ProtocolPreference.automatic;
+        for (final id in ['country-FR', 'city-FR-paris']) {
+          final row = find.byKey(ValueKey('select-$id'));
+          expect(
+            tester.widget<InkWell>(row).onTap != null,
+            automatic,
+            reason: id,
+          );
+          await _tapVisible(tester, find.byKey(ValueKey('browse-$id')));
+          await tester.pumpAndSettle();
+        }
+        final server = find.byKey(
+          const ValueKey('select-location-test-location'),
+        );
+        expect(tester.widget<InkWell>(server).onTap != null, automatic);
+        if (automatic) {
+          await _tapVisible(tester, server);
+          await tester.pumpAndSettle();
+          expect(
+            find.descendant(
+              of: find.byKey(const ValueKey('location-change-dialog')),
+              matching: find.textContaining('Paris'),
+            ),
+            findsOneWidget,
+          );
+        }
+        expect(h.tunnel.plainStops, 0);
+      },
+      variant: ios,
+    );
+  }
+
   _hostTest('the home offers both actions for an error that keeps a VPN host', (
     tester,
     h,
@@ -318,8 +495,9 @@ Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
 
 void _hostTest(
   String description,
-  Future<void> Function(WidgetTester tester, _HostFixture fixture) body,
-) {
+  Future<void> Function(WidgetTester tester, _HostFixture fixture) body, {
+  TestVariant<Object?> variant = const DefaultTestVariant(),
+}) {
   testWidgets(description, (tester) async {
     final fixture = _HostFixture();
     try {
@@ -328,7 +506,7 @@ void _hostTest(
       await tester.pumpWidget(const SizedBox.shrink());
       await fixture.dispose();
     }
-  });
+  }, variant: variant);
 }
 
 const _profile = UserProfile(
@@ -373,8 +551,7 @@ class _HostApi implements VpnApiRepository {
     return _profile;
   }
 
-  @override
-  Future<List<Location>> locations() async => const [
+  List<Location> locationsResult = const [
     Location(
       id: 'test-location',
       city: 'Paris',
@@ -383,6 +560,8 @@ class _HostApi implements VpnApiRepository {
       supportedProtocols: {VpnProtocol.wireGuard, VpnProtocol.openVpn},
     ),
   ];
+  @override
+  Future<List<Location>> locations() async => locationsResult;
   @override
   Future<DeviceList> listDevices(String token) async =>
       const DeviceList(limit: 2, devices: []);
@@ -420,6 +599,7 @@ class _HostStore implements SecureSessionStore {
 }
 
 class _HostPreferences implements AppPreferenceStore {
+  String? selectedProtocol;
   @override
   Future<String?> readThemeMode() async => null;
   @override
@@ -427,7 +607,7 @@ class _HostPreferences implements AppPreferenceStore {
   @override
   Future<void> writeLocale(String? value) async {}
   @override
-  Future<String?> readSelectedProtocol() async => null;
+  Future<String?> readSelectedProtocol() async => selectedProtocol;
   @override
   Future<String?> readSelectedLocation() async => null;
   @override
@@ -443,6 +623,7 @@ class _HostTunnel implements VpnTunnelGateway, VpnSystemProtectionGateway {
   final events = StreamController<VpnRuntimeState>.broadcast();
   VpnRuntimeState state = const VpnRuntimeState(phase: VpnRuntimePhase.idle);
   bool stopOpensSettings = false;
+  VpnRuntimeState? stopFailure;
   NativeVpnException? prepareFailure;
   int preparedRequests = 0;
   int userStops = 0;
@@ -477,6 +658,11 @@ class _HostTunnel implements VpnTunnelGateway, VpnSystemProtectionGateway {
 
   @override
   Future<void> disconnect() async {
+    plainStops++;
+    if (stopFailure case final failure?) {
+      emit(failure);
+      throw NativeVpnException(failure.messageCode!);
+    }
     emit(const VpnRuntimeState(phase: VpnRuntimePhase.idle));
   }
 

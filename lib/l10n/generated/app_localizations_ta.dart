@@ -64,6 +64,13 @@ class AppLocalizationsTa extends AppLocalizations {
   String get session_retryCleanup => 'மீண்டும் சுத்தம் செய்யவும்';
 
   @override
+  String get session_resetStorage => 'சாதனத்தில் உள்ள தரவை மீட்டமைக்கவும்';
+
+  @override
+  String get session_resetStorageWarning =>
+      'சேமிப்பகத்தில் உள்ள தரவைப் படிக்க முடியவில்லை. இந்தச் செயல் VPN விசைகள் மற்றும் விருந்தினர் அணுகல் உட்பட இந்தச் சாதனத்தில் உள்ள செயலியின் எல்லா தரவையும் நிரந்தரமாக நீக்கும். இதனால் உங்கள் கணக்கு நீக்கப்படாது, சந்தாவும் ரத்து செய்யப்படாது.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2067,6 +2074,22 @@ class AppLocalizationsTa extends AppLocalizations {
       'கணக்கு நீக்கக் கோரிக்கையைத் தொடரவும்';
 
   @override
+  String get account_deletionConfirm =>
+      'உங்கள் கணக்கையும் அதன் தரவையும் நிரந்தரமாக நீக்கக் கோர விரும்புகிறீர்களா? கோரிக்கை ஏற்கப்பட்டதும் உங்கள் கணக்கிலிருந்து வெளியேற்றப்படுவீர்கள்.';
+
+  @override
+  String get account_deletionFailed =>
+      'கணக்கு நீக்கப்பட்டது உறுதிப்படுத்தப்படவில்லை. பிறகு மீண்டும் முயலவும்.';
+
+  @override
+  String get account_deletionAccepted =>
+      'உங்கள் கணக்கை நீக்குவதற்கான கோரிக்கை ஏற்கப்பட்டது.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'கணக்கை நீக்குவதால் சந்தா முடிவடையாது. உங்கள் சேவை வழங்குநர் மூலம் சந்தா புதுப்பித்தலைத் தனியாக ரத்து செய்யவும்.';
+
+  @override
   String get billing_refresh => 'அணுகலைப் புதுப்பிக்கவும்';
 
   @override
@@ -2473,6 +2496,10 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'குறிப்பிட்ட விலையில் தானாகப் புதுப்பிக்கப்படும். கட்டணம் வசூலிக்கப்படுவதைத் தவிர்க்க, சோதனைக் காலம் முடிவதற்கு முன் Google Play-இல் ரத்துசெய்யவும்.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'காட்டப்பட்ட கட்டணத்தில் சந்தா தானாகப் புதுப்பிக்கப்படும். கட்டணம் வசூலிக்கப்படுவதைத் தவிர்க்க, சோதனைக் காலம் முடிவதற்குக் குறைந்தது 24 மணிநேரம் முன்னதாக App Store இல் சந்தாவை ரத்து செய்யவும்.';
 
   @override
   String billing_trialThenMonthly(String price) {

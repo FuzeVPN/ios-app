@@ -70,13 +70,30 @@ enum StoreKeys {
     ]
 }
 
+enum GuestSessionCleanup {
+    case preserve
+    case disableAutoResume
+    case deleteCredentials
+}
+
 extension SecureStore.Transaction {
     /// Even a missing active-user pointer must not leave a grant in another account.
-    mutating func clearSessionMaterial() {
+    mutating func clearSessionMaterial(guestCleanup: GuestSessionCleanup = .preserve) {
         for key in StoreKeys.sessionKeys {
             removeEverywhere(key: key)
         }
         removeGlobalKeys(prefix: StoreKeys.legacyVerificationPrefix)
+        switch guestCleanup {
+        case .preserve: break
+        case .disableAutoResume: remove(StoreKeys.guestAutoResume)
+        case .deleteCredentials: clearGuestCredentials()
+        }
+    }
+
+    mutating func clearGuestCredentials() {
+        remove(StoreKeys.guestCredential)
+        remove(StoreKeys.pendingGuestCredential)
+        remove(StoreKeys.guestAutoResume)
     }
 
     mutating func clearDeviceProfiles(_ accountId: String) {

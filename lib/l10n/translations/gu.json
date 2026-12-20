@@ -17,6 +17,8 @@
     "session_cleanupFailed": "VPN બંધ થઈ ગયું છે, પરંતુ સેશન દૂર કરવાની પુષ્ટિ થઈ નથી. સાફસફાઈ માટે ફરી પ્રયાસ કરો.",
     "session_retryStop": "બંધ કરવાનો ફરી પ્રયાસ કરો",
     "session_retryCleanup": "સાફસફાઈનો ફરી પ્રયાસ કરો",
+    "session_resetStorage": "સ્થાનિક ડેટા રીસેટ કરો",
+    "session_resetStorageWarning": "સ્ટોરેજમાંનો ડેટા વાંચી શકાતો નથી. આ ક્રિયાથી આ ડિવાઇસ પરનો ઍપનો બધો ડેટા કાયમ માટે કાઢી નાખવામાં આવશે, જેમાં VPN કી અને અતિથિ તરીકેનો ઍક્સેસ પણ સામેલ છે. આનાથી તમારું એકાઉન્ટ કાઢી નાખવામાં આવશે નહીં અને તમારું સબ્સ્ક્રિપ્શન પણ રદ થશે નહીં.",
     "@@locale": "gu",
     "appTitle": "FuzeVPN",
     "startup": "FuzeVPN સુરક્ષિત રીતે તૈયાર થઈ રહ્યું છે…",
@@ -638,6 +640,10 @@
     "billing_manage": "સબ્સ્ક્રિપ્શન મેનેજ કરો",
     "billing_deleteAccountWarning": "જો તમારી પાસે Google Play સબ્સ્ક્રિપ્શન હોય, તો તમારું FuzeVPN એકાઉન્ટ કાઢી નાખવાથી તેનું નવીકરણ રદ થતું નથી. Google Playમાં નવીકરણ અલગથી મેનેજ કરો અથવા રદ કરો.",
     "billing_deleteAccountContinue": "એકાઉન્ટ કાઢી નાખવાની વિનંતી પર આગળ વધો",
+    "account_deletionConfirm": "શું તમે તમારું એકાઉન્ટ અને તેનો ડેટા કાયમ માટે કાઢી નાખવાની વિનંતી કરવા માગો છો? વિનંતી સ્વીકારાયા પછી તમે સાઇન આઉટ થઈ જશો.",
+    "account_deletionFailed": "એકાઉન્ટ કાઢી નાખવાની પુષ્ટિ થઈ નથી. પછીથી ફરી પ્રયાસ કરો.",
+    "account_deletionAccepted": "તમારું એકાઉન્ટ કાઢી નાખવાની વિનંતી સ્વીકારવામાં આવી છે.",
+    "billing_externalDeletionWarning": "એકાઉન્ટ કાઢી નાખવાથી સબ્સ્ક્રિપ્શન સમાપ્ત થતું નથી. તમારા સેવા પ્રદાતા મારફતે સબ્સ્ક્રિપ્શનનું રિન્યૂઅલ અલગથી રદ કરો.",
     "billing_refresh": "ઍક્સેસ રિફ્રેશ કરો",
     "billing_loadingPlans": "પ્લાન લોડ થઈ રહ્યા છે…",
     "billing_unavailable": "અત્યારે કોઈ પ્લાન ઉપલબ્ધ નથી. પછીથી ફરી પ્રયાસ કરો.",
@@ -772,6 +778,7 @@
       }
     },
     "billing_trialTerms": "દર્શાવેલી કિંમતે આપમેળે નવીકરણ થાય છે. ચાર્જ ટાળવા માટે, ટ્રાયલ પૂરી થાય તે પહેલાં Google Playમાં રદ કરો.",
+    "billing_iosTrialTerms": "બતાવેલા દરે ઑટોમૅટિક રિન્યૂઅલ થશે. શુલ્ક ટાળવા માટે ટ્રાયલ પૂરી થાય તેના ઓછામાં ઓછા 24 કલાક પહેલાં App Store માં સબ્સ્ક્રિપ્શન રદ કરો.",
     "billing_trialThenMonthly": "પછી દર મહિને {price}",
     "@billing_trialThenMonthly": {
       "description": "Exact localized recurring monthly price returned by Google Play.",

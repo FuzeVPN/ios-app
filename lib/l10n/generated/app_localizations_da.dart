@@ -65,6 +65,13 @@ class AppLocalizationsDa extends AppLocalizations {
   String get session_retryCleanup => 'Prøv at rydde op igen';
 
   @override
+  String get session_resetStorage => 'Nulstil lokale data';
+
+  @override
+  String get session_resetStorageWarning =>
+      'De gemte data kan ikke læses. Denne handling sletter appens data permanent på denne enhed, herunder VPN-nøgler og gæsteadgang. Din konto bliver ikke slettet, og dit abonnement bliver ikke opsagt.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2041,6 +2048,22 @@ class AppLocalizationsDa extends AppLocalizations {
       'Fortsæt til anmodning om kontosletning';
 
   @override
+  String get account_deletionConfirm =>
+      'Vil du anmode om at få din konto og de tilhørende data slettet permanent? Du bliver logget ud, når anmodningen er godkendt.';
+
+  @override
+  String get account_deletionFailed =>
+      'Sletningen af din konto er ikke blevet bekræftet. Prøv igen senere.';
+
+  @override
+  String get account_deletionAccepted =>
+      'Din anmodning om at få slettet din konto er blevet godkendt.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'Dit abonnement ophører ikke, når du sletter kontoen. Stop fornyelsen separat hos din udbyder.';
+
+  @override
   String get billing_refresh => 'Opdater adgang';
 
   @override
@@ -2443,6 +2466,10 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'Fornyes automatisk til den viste pris. Opsig i Google Play, før prøveperioden slutter, for at undgå en opkrævning.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'Fornyes automatisk til den viste pris. Opsig abonnementet i App Store mindst 24 timer før prøveperiodens udløb for at undgå en opkrævning.';
 
   @override
   String billing_trialThenMonthly(String price) {

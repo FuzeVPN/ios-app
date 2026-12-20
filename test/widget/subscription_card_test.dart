@@ -12,6 +12,8 @@ import 'package:fuzevpn_ios/l10n/app_languages.dart';
 import 'package:fuzevpn_ios/l10n/app_localization_delegates.dart';
 import 'package:fuzevpn_ios/l10n/generated/app_localizations.dart';
 
+import '../support/welcome_ui_fixture.dart';
+
 const _billingReview = bool.fromEnvironment('FUZEVPN_BILLING_REVIEW');
 
 const _monthly = PlaySubscriptionPlan(
@@ -34,6 +36,73 @@ const _yearly = PlaySubscriptionPlan(
 );
 
 void main() {
+  final ios = TargetPlatformVariant.only(TargetPlatform.iOS);
+
+  testWidgets(
+    'iOS discloses VPN data before a guest purchase without requesting permission',
+    (tester) async {
+      final app = WelcomeUiController();
+      addTearDown(app.dispose);
+      await tester.pumpWidget(
+        welcomeUiTestApp(app, SubscriptionPaywallPage(controller: app)),
+      );
+      await tester.pumpAndSettle();
+      await _checkVpnDisclosure(tester, 'billing.continue');
+      expect(app.purchaseRequests, isEmpty);
+      await tester.tap(find.byKey(const ValueKey('subscription-continue')));
+      await tester.pumpAndSettle();
+      expect(app.purchaseRequests.single.basePlanId, 'monthly');
+      expect(find.byKey(const ValueKey('vpn-disclosure-accept')), findsNothing);
+    },
+    variant: ios,
+  );
+
+  testWidgets('iOS discloses VPN data before a trial in the account sheet', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(375, 667));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final fixture = _BillingFixture();
+    addTearDown(fixture.controller.dispose);
+    fixture.gateway.plans = [_withTrial(_monthly)];
+    await tester.pumpWidget(_app(fixture.controller));
+    await _openPlans(tester);
+    await _checkVpnDisclosure(tester, 'billing.trialStart');
+    expect(fixture.gateway.launchedPlans, isEmpty);
+    await tester.tap(find.byKey(const ValueKey('subscription-continue')));
+    await tester.pump();
+    expect(fixture.gateway.launchedPlans.single.freeTrialDays, 14);
+    await tester.pumpWidget(const SizedBox.shrink());
+  }, variant: ios);
+
+  testWidgets(
+    'iOS keeps management available without checkout for an active subscriber',
+    (tester) async {
+      final fixture = _BillingFixture();
+      addTearDown(fixture.controller.dispose);
+      fixture.api.subscription = const BillingSubscription(
+        status: 'active',
+        hasAccess: true,
+        provider: 'app_store',
+      );
+      await fixture.controller.refreshSubscription();
+      await tester.pumpWidget(_app(fixture.controller));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('subscription-open')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('subscription-vpn-disclosure')),
+        findsNothing,
+      );
+      final manage = find.byKey(const ValueKey('subscription-manage'));
+      await tester.ensureVisible(manage);
+      await tester.tap(manage);
+      await tester.pumpAndSettle();
+      expect(fixture.gateway.managementRequests, 1);
+      expect(fixture.gateway.launchedPlans, isEmpty);
+    },
+    variant: ios,
+  );
+
   testWidgets('a Fire TV account refreshes server access without Play', (
     tester,
   ) async {
@@ -725,6 +794,45 @@ void main() {
   });
 }
 
+Future<void> _checkVpnDisclosure(WidgetTester tester, String action) async {
+  final disclosure = find.byKey(const ValueKey('subscription-vpn-disclosure'));
+  final proceed = find.byKey(const ValueKey('subscription-continue'));
+  expect(disclosure, findsOneWidget);
+  expect(_continueButton(tester).onPressed, isNull);
+  final monthly = find.byKey(const ValueKey('subscription-plan-monthly'));
+  await tester.ensureVisible(monthly);
+  await tester.tap(monthly);
+  await tester.pumpAndSettle();
+  expect(find.byKey(const ValueKey('vpn-disclosure-accept')), findsNothing);
+  final context = tester.element(disclosure);
+  final copy = AppLocalizations.of(context);
+  final label = context.copy(action);
+  for (final paragraph in [
+    find.textContaining('Network Extension'),
+    find.text(copy.vpnDisclosure_dataBody),
+    find.text(copy.vpnDisclosure_statusBody),
+  ]) {
+    expect(
+      find.descendant(of: disclosure, matching: paragraph),
+      findsOneWidget,
+    );
+    await tester.ensureVisible(paragraph);
+    await tester.pumpAndSettle();
+    expect(paragraph.hitTestable(), findsOneWidget);
+    expect(
+      tester.getBottomLeft(paragraph).dy,
+      lessThan(tester.getTopLeft(proceed).dy),
+    );
+  }
+  await tester.ensureVisible(proceed);
+  await tester.pumpAndSettle();
+  expect(
+    find.descendant(of: proceed, matching: find.text(label)),
+    findsOneWidget,
+  );
+  expect(_continueButton(tester).onPressed, isNotNull);
+}
+
 Future<void> _openPlans(WidgetTester tester) async {
   await tester.tap(find.byKey(const ValueKey('subscription-open')));
   await tester.pumpAndSettle();
@@ -903,8 +1011,10 @@ class _BillingApi implements BillingApiRepository {
   Future<BillingPurchaseContext> getPurchaseContext(String token) async {
     contextRequests++;
     if (contextUnavailable) throw const PlayBillingException('unavailable');
-    return const BillingPurchaseContext(
-      obfuscatedAccountId: 'opaque-owner',
+    return BillingPurchaseContext(
+      obfuscatedAccountId: BillingStore.current == BillingStore.appStore
+          ? '724b2228-6ac6-4b6c-8e98-5f34b941e6fd'
+          : 'opaque-owner',
       purchaseAllowed: true,
     );
   }

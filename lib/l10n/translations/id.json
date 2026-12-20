@@ -17,6 +17,8 @@
     "session_cleanupFailed": "VPN sudah dihentikan, tetapi penghapusan sesi belum dikonfirmasi. Coba hapus sesi lagi.",
     "session_retryStop": "Coba hentikan lagi",
     "session_retryCleanup": "Coba hapus lagi",
+    "session_resetStorage": "Setel ulang data lokal",
+    "session_resetStorageWarning": "Penyimpanan tidak dapat dibaca. Tindakan ini akan menghapus data aplikasi di perangkat ini secara permanen, termasuk kunci VPN dan akses tamu. Akun Anda tidak akan dihapus dan langganan Anda tidak akan dibatalkan.",
     "@@locale": "id",
     "appTitle": "FuzeVPN",
     "startup": "Menyiapkan FuzeVPN dengan aman…",
@@ -638,6 +640,10 @@
     "billing_manage": "Kelola langganan",
     "billing_deleteAccountWarning": "Jika Anda memiliki langganan Google Play, menghapus akun FuzeVPN Anda tidak membatalkan perpanjangannya. Kelola atau batalkan perpanjangan secara terpisah di Google Play.",
     "billing_deleteAccountContinue": "Lanjutkan ke permintaan penghapusan akun",
+    "account_deletionConfirm": "Apakah Anda ingin meminta penghapusan permanen akun Anda beserta datanya? Anda akan keluar dari akun setelah permintaan diterima.",
+    "account_deletionFailed": "Penghapusan akun belum dikonfirmasi. Coba lagi nanti.",
+    "account_deletionAccepted": "Permintaan penghapusan akun Anda telah diterima.",
+    "billing_externalDeletionWarning": "Menghapus akun tidak membatalkan langganan. Batalkan perpanjangannya secara terpisah melalui penyedia layanan Anda.",
     "billing_refresh": "Perbarui akses",
     "billing_loadingPlans": "Memuat paket…",
     "billing_unavailable": "Belum ada paket yang tersedia. Coba lagi nanti.",
@@ -772,6 +778,7 @@
       }
     },
     "billing_trialTerms": "Diperpanjang otomatis dengan harga yang tertera. Untuk menghindari tagihan, batalkan di Google Play sebelum uji coba berakhir.",
+    "billing_iosTrialTerms": "Diperpanjang otomatis dengan harga yang tertera. Untuk menghindari tagihan, batalkan di App Store setidaknya 24 jam sebelum uji coba berakhir.",
     "billing_trialThenMonthly": "Lalu {price} per bulan",
     "@billing_trialThenMonthly": {
       "description": "Exact localized recurring monthly price returned by Google Play.",

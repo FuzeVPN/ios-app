@@ -63,6 +63,13 @@ class AppLocalizationsKm extends AppLocalizations {
   String get session_retryCleanup => 'ព្យាយាមសម្អាតម្តងទៀត';
 
   @override
+  String get session_resetStorage => 'កំណត់ទិន្នន័យក្នុងឧបករណ៍ឡើងវិញ';
+
+  @override
+  String get session_resetStorageWarning =>
+      'មិនអាចអានទិន្នន័យដែលបានរក្សាទុកទេ។ សកម្មភាពនេះនឹងលុបទិន្នន័យកម្មវិធីនៅលើឧបករណ៍នេះជាអចិន្ត្រៃយ៍ រួមទាំងសោ VPN និងសិទ្ធិចូលប្រើជាភ្ញៀវ។ វានឹងមិនលុបគណនី ឬបោះបង់ការជាវរបស់អ្នកទេ។';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2024,6 +2031,22 @@ class AppLocalizationsKm extends AppLocalizations {
   String get billing_deleteAccountContinue => 'បន្តទៅកាន់សំណើលុបគណនី';
 
   @override
+  String get account_deletionConfirm =>
+      'តើអ្នកចង់ស្នើសុំលុបគណនី និងទិន្នន័យគណនីរបស់អ្នកជាអចិន្ត្រៃយ៍ទេ? ប្រព័ន្ធនឹងឱ្យអ្នកចាកចេញពីគណនី បន្ទាប់ពីសំណើត្រូវបានទទួលយក។';
+
+  @override
+  String get account_deletionFailed =>
+      'មិនអាចបញ្ជាក់សំណើលុបគណនីបានទេ។ សូមព្យាយាមម្ដងទៀតនៅពេលក្រោយ។';
+
+  @override
+  String get account_deletionAccepted =>
+      'សំណើលុបគណនីរបស់អ្នកត្រូវបានទទួលយកហើយ។';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'ការលុបគណនីមិនបញ្ចប់ការជាវទេ។ សូមបោះបង់ការបន្តការជាវដោយឡែកតាមរយៈអ្នកផ្ដល់សេវារបស់អ្នក។';
+
+  @override
   String get billing_refresh => 'ធ្វើបច្ចុប្បន្នភាពការចូលប្រើ';
 
   @override
@@ -2426,6 +2449,10 @@ class AppLocalizationsKm extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'បន្តដោយស្វ័យប្រវត្តិក្នុងតម្លៃដែលបានបញ្ជាក់។ ដើម្បីជៀសវាងការគិតប្រាក់ សូមបោះបង់នៅក្នុង Google Play មុនពេលការសាកល្បងបញ្ចប់។';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'ការជាវនឹងបន្តដោយស្វ័យប្រវត្តិតាមតម្លៃដែលបង្ហាញ។ ដើម្បីជៀសវាងការគិតប្រាក់ សូមបោះបង់ការជាវក្នុង App Store យ៉ាងហោចណាស់ 24 ម៉ោងមុនពេលផុតរយៈពេលសាកល្បង។';
 
   @override
   String billing_trialThenMonthly(String price) {

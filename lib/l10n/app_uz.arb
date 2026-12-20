@@ -15,6 +15,8 @@
   "session_cleanupFailed": "VPN toʻxtatildi, ammo seansni oʻchirish tasdiqlanmadi. Tozalashni takrorlang.",
   "session_retryStop": "Toʻxtatishni takrorlash",
   "session_retryCleanup": "Tozalashni takrorlash",
+  "session_resetStorage": "Mahalliy ma’lumotlarni tozalash",
+  "session_resetStorageWarning": "Saqlangan ma’lumotlarni o‘qib bo‘lmaydi. Bu amal ushbu qurilmadagi ilova ma’lumotlarini, jumladan VPN kalitlari va mehmon sifatida kirish imkonini butunlay o‘chiradi. Hisobingiz o‘chirilmaydi va obunangiz bekor qilinmaydi.",
   "@@locale": "uz",
   "appTitle": "FuzeVPN",
   "startup": "FuzeVPN xavfsiz tayyorlanmoqda…",
@@ -636,6 +638,10 @@
   "billing_manage": "Obunani boshqarish",
   "billing_deleteAccountWarning": "Agar Google Play obunangiz boʻlsa, FuzeVPN hisobingizni oʻchirish uning avtomatik yangilanishini bekor qilmaydi. Yangilanishni Google Play’da alohida boshqaring yoki bekor qiling.",
   "billing_deleteAccountContinue": "Hisobni oʻchirish soʻroviga oʻtish",
+  "account_deletionConfirm": "Hisobingiz va uning ma’lumotlarini butunlay o‘chirish uchun so‘rov yubormoqchimisiz? So‘rov qabul qilingach, hisobingizdan chiqasiz.",
+  "account_deletionFailed": "Hisob o‘chirilgani tasdiqlanmadi. Keyinroq qayta urining.",
+  "account_deletionAccepted": "Hisobingizni o‘chirish so‘rovi qabul qilindi.",
+  "billing_externalDeletionWarning": "Hisobni o‘chirish obunani tugatmaydi. Obuna yangilanishini provayderingiz orqali alohida bekor qiling.",
   "billing_refresh": "Kirish huquqini yangilash",
   "billing_loadingPlans": "Tariflar yuklanmoqda…",
   "billing_unavailable": "Hozircha tariflar mavjud emas. Keyinroq qayta urinib koʻring.",
@@ -770,6 +776,7 @@
     }
   },
   "billing_trialTerms": "Koʻrsatilgan narxda avtomatik yangilanadi. Toʻlov yechilmasligi uchun sinov muddati tugashidan oldin Google Play’da bekor qiling.",
+  "billing_iosTrialTerms": "Obuna ko‘rsatilgan narxda avtomatik yangilanadi. Pul yechilmasligi uchun sinov muddati tugashidan kamida 24 soat oldin App Store orqali obunani bekor qiling.",
   "billing_trialThenMonthly": "Keyin oyiga {price}",
   "@billing_trialThenMonthly": {
     "description": "Exact localized recurring monthly price returned by Google Play.",

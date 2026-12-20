@@ -17,6 +17,8 @@
     "session_cleanupFailed": "VPN رک گیا ہے، لیکن سیشن ہٹانے کی تصدیق نہیں ہوئی۔ صفائی کے لیے دوبارہ کوشش کریں۔",
     "session_retryStop": "بند کرنے کے لیے دوبارہ کوشش کریں",
     "session_retryCleanup": "صفائی کے لیے دوبارہ کوشش کریں",
+    "session_resetStorage": "مقامی ڈیٹا ری سیٹ کریں",
+    "session_resetStorageWarning": "محفوظ شدہ ڈیٹا پڑھا نہیں جا سکتا۔ اس کارروائی سے اس ڈیوائس پر ایپ کا تمام ڈیٹا مستقل طور پر مٹ جائے گا، جس میں VPN کی کلیدیں اور بطور مہمان رسائی بھی شامل ہیں۔ آپ کا اکاؤنٹ حذف نہیں ہوگا اور نہ ہی آپ کی سبسکرپشن منسوخ ہوگی۔",
     "@@locale": "ur",
     "appTitle": "FuzeVPN",
     "startup": "FuzeVPN کو محفوظ طریقے سے تیار کیا جا رہا ہے…",
@@ -638,6 +640,10 @@
     "billing_manage": "رکنیت کا انتظام کریں",
     "billing_deleteAccountWarning": "اگر آپ کے پاس Google Play کی رکنیت ہے تو اپنا FuzeVPN اکاؤنٹ حذف کرنے سے اس کی تجدید منسوخ نہیں ہوتی۔ Google Play میں تجدید کا الگ سے انتظام کریں یا اسے منسوخ کریں۔",
     "billing_deleteAccountContinue": "اکاؤنٹ حذف کرنے کی درخواست پر آگے بڑھیں",
+    "account_deletionConfirm": "کیا آپ اپنا اکاؤنٹ اور اس کا ڈیٹا مستقل طور پر حذف کرنے کی درخواست کرنا چاہتے ہیں؟ درخواست قبول ہونے پر آپ کو سائن آؤٹ کر دیا جائے گا۔",
+    "account_deletionFailed": "اکاؤنٹ حذف ہونے کی تصدیق نہیں ہوئی۔ بعد میں دوبارہ کوشش کریں۔",
+    "account_deletionAccepted": "آپ کا اکاؤنٹ حذف کرنے کی درخواست قبول کر لی گئی ہے۔",
+    "billing_externalDeletionWarning": "اکاؤنٹ حذف کرنے سے سبسکرپشن ختم نہیں ہوتی۔ اس کی تجدید اپنے فراہم کنندہ کے ذریعے الگ سے منسوخ کریں۔",
     "billing_refresh": "رسائی تازہ کریں",
     "billing_loadingPlans": "پلان لوڈ ہو رہے ہیں…",
     "billing_unavailable": "فی الحال کوئی پلان دستیاب نہیں۔ بعد میں دوبارہ کوشش کریں۔",
@@ -772,6 +778,7 @@
       }
     },
     "billing_trialTerms": "دکھائی گئی قیمت پر خودکار تجدید ہوتی ہے۔ رقم کٹنے سے بچنے کے لیے آزمائش ختم ہونے سے پہلے Google Play میں منسوخ کریں۔",
+    "billing_iosTrialTerms": "سبسکرپشن کی تجدید درج کردہ قیمت پر خود بخود ہو جائے گی۔ رقم کٹنے سے بچنے کے لیے آزمائشی مدت ختم ہونے سے کم از کم 24 گھنٹے پہلے App Store میں سبسکرپشن منسوخ کریں۔",
     "billing_trialThenMonthly": "اس کے بعد {price} ماہانہ",
     "@billing_trialThenMonthly": {
       "description": "Exact localized recurring monthly price returned by Google Play.",

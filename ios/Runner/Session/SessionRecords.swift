@@ -45,11 +45,19 @@ struct SessionTimestamp: Comparable {
     }
 
     func lifetime(since reference: Date) -> Duration {
-        // Bound monotonic deadlines to ten years in either direction.
         let elapsed = reference.timeIntervalSince1970
         let whole = floor(elapsed)
-        let delta = max(-315_360_000, min(315_360_000, seconds - Int64(whole)))
-        return .seconds(delta) + .microseconds(micros - Int((elapsed - whole) * 1_000_000))
+        return lifetime(sinceSeconds: Int64(whole), micros: Int((elapsed - whole) * 1_000_000))
+    }
+
+    func lifetime(since reference: SessionTimestamp) -> Duration {
+        lifetime(sinceSeconds: reference.seconds, micros: reference.micros)
+    }
+
+    private func lifetime(sinceSeconds start: Int64, micros startMicros: Int) -> Duration {
+        // Bound monotonic deadlines to ten years in either direction.
+        let delta = max(-315_360_000, min(315_360_000, seconds - start))
+        return .seconds(delta) + .microseconds(micros - startMicros)
     }
 }
 
@@ -63,7 +71,7 @@ private func sessionJSON(_ fields: (String, String)...) -> String {
     return "{" + pairs.joined(separator: ",") + "}"
 }
 
-struct SessionGrant {
+struct SessionGrant: Equatable {
     enum Kind: String {
         case access
         case refresh
@@ -100,6 +108,32 @@ struct SessionGrant {
 
     var encoded: String {
         sessionJSON((kind.tokenKey, token), (kind.expiryKey, expiry.dartValue))
+    }
+}
+
+/// Dart forwards the HTTP Date of a freshly verified guest session, adjusted
+/// for elapsed time. The timestamp is never part of the stored access payload.
+struct SessionAdmission {
+    let account: String
+    let payload: String
+    let access: SessionGrant
+    let deadline: ContinuousClock.Instant?
+
+    init(_ call: BridgeCall, received: ContinuousClock.Instant) throws {
+        account = try call.accountId()
+        payload = try call.string("payload")
+        guard let grant = SessionGrant(.access, stored: payload) else {
+            throw BridgeError("system_vpn_resume_session_invalid")
+        }
+        access = grant
+        if let raw = try call.optionalString("server_time") {
+            guard let reference = SessionTimestamp(raw) else { throw BridgeError.invalidArguments }
+            let expiry = received.advanced(by: grant.expiry.lifetime(since: reference))
+            guard expiry > ContinuousClock().now else { throw BridgeError("system_vpn_resume_session_invalid") }
+            deadline = expiry
+        } else {
+            deadline = nil
+        }
     }
 }
 

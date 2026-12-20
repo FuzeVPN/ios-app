@@ -2,6 +2,12 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'core/play_billing.dart';
 
+extension on PlayPurchase {
+  // StoreKit may return a different JWS for the same transaction. Renewals
+  // share an original transaction ID but each has its own transaction ID.
+  String get verificationKey => storeKitTransactionId ?? purchaseToken;
+}
+
 class BillingAccount {
   const BillingAccount({
     required this.userId,
@@ -21,6 +27,9 @@ class _BillingVerificationRequest {
 
   /// Play state of the purchase whose verification started this request.
   final String purchaseState;
+  // StoreKit may publish an approval after the unfinished queue supplied
+  // the same transaction. Keep its live status alongside the original JWS.
+  PlayPurchase? liveUpdate;
   int? sequence;
   late final Future<BillingVerification> result;
 }
@@ -179,6 +188,9 @@ class BillingController extends ChangeNotifier {
   // Only one restore can run at a time. While it reads Play, callbacks for
   // this account can supply newer evidence, independently for each token.
   Map<String, PlayPurchase>? _restoreUpdates;
+  // Deduplicate StoreKit updates, entitlements and unfinished transactions
+  // for this restore only. A subsequent restore may retry a failed finish.
+  Set<String>? _storeKitRead;
   Duration? _serverRetryDelay;
   Timer? _retryTimer;
   int _retryEpoch = 0;
@@ -314,6 +326,7 @@ class BillingController extends ChangeNotifier {
     _serverRetryDelay = null;
     _processingPurchases.clear();
     _restoreUpdates = null;
+    _storeKitRead = null;
     _unsettledTokens.clear();
     _deferred = false;
     _playReceipts = const _UnknownReceipts();
@@ -377,12 +390,13 @@ class BillingController extends ChangeNotifier {
     _appliedEntitlementSequence = ++_entitlementSequence;
     _entitlementRevision++;
     subscription = recovered;
-    _restoreUpdates?[purchase.purchaseToken] = purchase;
+    _restoreUpdates?[purchase.verificationKey] = purchase;
+    _storeKitRead?.add(purchase.verificationKey);
     _rememberLinkedReceipt(suspended: purchase.suspended, foreign: false);
     _activated = true;
     if (purchaseStatus == 'verified') _finishVerified(purchase);
     if (purchaseStatus == 'pending') {
-      _unsettledTokens.add(purchase.purchaseToken);
+      _unsettledTokens.add(purchase.verificationKey);
       messageKey = 'billing.pending';
     } else {
       messageKey = recovered.hasAccess
@@ -390,6 +404,16 @@ class BillingController extends ChangeNotifier {
           : purchase.suspended
           ? playPaymentIssueMessageKey
           : 'billing.inactive';
+    }
+    // Guest adoption suppresses normal auto-restore while it commits the
+    // session. Only after adoption may we look up its other transactions.
+    final store = _storeKit;
+    if (_autoRestore &&
+        store != null &&
+        !_account!.allowAutoRestore &&
+        _storeKitRead == null) {
+      _storeKitRead = {purchase.verificationKey};
+      unawaited(_replayUnfinished(store, accountRevision, guest: true));
     }
     _emit();
   }
@@ -772,11 +796,18 @@ class BillingController extends ChangeNotifier {
           purchase.obfuscatedAccountId != _context!.obfuscatedAccountId) {
         continue;
       }
-      final token = purchase.purchaseToken;
+      final token = purchase.verificationKey;
       final processing = _processingPurchases.containsKey(token);
+      if (_storeKit != null && purchase.state == 'purchased') {
+        _verificationInFlight[token]?.liveUpdate = purchase;
+        if (_processingPurchases[token]?.unfinishedOnly == true) {
+          _processingPurchases[token] = purchase;
+        }
+      }
       // Even a duplicate confirms that Play still holds this purchase. Once
       // retries are spent, a fresh restore owns the next verification.
       if (!processing || _retryAttempts < _processingRetryDelays.length) {
+        if (_storeKitRead?.add(token) == false) continue;
         _restoreUpdates?[token] = purchase;
       }
       if (!processing) owned.add(purchase);
@@ -839,7 +870,6 @@ class BillingController extends ChangeNotifier {
         throw const FormatException('invalid_verification');
       }
       if (result.purchaseStatus == 'verified') {
-        _deferred = false;
         _finishVerified(purchase);
       }
       final sequence = request.sequence!;
@@ -862,7 +892,7 @@ class BillingController extends ChangeNotifier {
     PlayPurchase purchase,
     int revision,
   ) => _verificationInFlight.putIfAbsent(
-    purchase.purchaseToken,
+    purchase.verificationKey,
     () => _queueVerification(purchase, revision),
   );
 
@@ -879,22 +909,24 @@ class BillingController extends ChangeNotifier {
     List<PlayPurchase> purchases,
     int revision, {
     required bool restoring,
+    String? replayOwner,
   }) async {
     // A concurrent catalog refresh can temporarily clear _context while this
     // batch waits for the server. Its admitted owner still belongs to the scope.
-    final batchOwner = _context?.obfuscatedAccountId;
+    final batchOwner = replayOwner ?? _context?.obfuscatedAccountId;
     for (final purchase in purchases) {
       if (!_current(revision)) return;
+      final key = purchase.verificationKey;
       // A failed context refresh must not discard the account binding already
       // established for a processing token in this session's memory.
       final expectedOwner =
-          batchOwner ??
-          _processingPurchases[purchase.purchaseToken]?.obfuscatedAccountId;
+          batchOwner ?? _processingPurchases[key]?.obfuscatedAccountId;
       if (purchase.productId != 'premium' ||
           expectedOwner == null ||
           purchase.obfuscatedAccountId != expectedOwner) {
         continue;
       }
+      if (restoring && _storeKitRead?.add(key) == false) continue;
       _BillingVerificationRequest? verification;
       try {
         verification = _sharedVerification(purchase, revision);
@@ -906,7 +938,7 @@ class BillingController extends ChangeNotifier {
         if (initialState == 'pending' &&
             purchase.state == 'purchased' &&
             result.purchaseStatus == 'pending') {
-          _releaseVerification(purchase.purchaseToken, verification);
+          _releaseVerification(key, verification);
           verification = _sharedVerification(purchase, revision);
           result = await verification.result;
         }
@@ -914,13 +946,23 @@ class BillingController extends ChangeNotifier {
         // A shared same-token waiter can resume after another token's result.
         // Keep its token bookkeeping without rolling back the common entitlement.
         final sequence = verification.sequence!;
-        final latestResult = sequence >= _appliedEntitlementSequence;
+        // A live approval can join a historical read during verification.
+        // Its status matters to the UI, but verification and finish must
+        // still use the one original receipt sent to the server.
+        final update = purchase.unfinishedOnly ? verification.liveUpdate : null;
+        final evidence = update ?? purchase;
+        final latestResult =
+            !evidence.unfinishedOnly && sequence >= _appliedEntitlementSequence;
         if (result.purchaseStatus == 'verified') {
-          _processingPurchases.remove(purchase.purchaseToken);
-          _unsettledTokens.remove(purchase.purchaseToken);
+          _processingPurchases.remove(key);
+          _unsettledTokens.remove(key);
+          if (purchase.unfinishedOnly && !result.subscription.hasAccess) {
+            continue;
+          }
+          if (!evidence.unfinishedOnly) _deferred = false;
           if (latestResult) {
             messageKey = result.subscription.hasAccess
-                ? restoring
+                ? restoring && update == null
                       ? 'billing.restored'
                       : 'billing.success'
                 : purchase.suspended
@@ -928,10 +970,10 @@ class BillingController extends ChangeNotifier {
                 : 'billing.inactive';
           }
         } else {
-          _unsettledTokens.add(purchase.purchaseToken);
+          if (!evidence.unfinishedOnly) _unsettledTokens.add(key);
           if (result.purchaseStatus == 'processing') {
             _cancelProcessingTimer();
-            _processingPurchases[purchase.purchaseToken] = purchase;
+            _processingPurchases[key] = evidence;
             final delay = result.retryAfter;
             _serverRetryDelay =
                 delay != null &&
@@ -940,7 +982,7 @@ class BillingController extends ChangeNotifier {
                 ? delay
                 : null;
           } else {
-            _processingPurchases.remove(purchase.purchaseToken);
+            _processingPurchases.remove(key);
           }
           if (latestResult) {
             messageKey = result.purchaseStatus == 'pending'
@@ -950,8 +992,11 @@ class BillingController extends ChangeNotifier {
         }
       } catch (_) {
         if (_current(revision)) {
-          _processingPurchases.remove(purchase.purchaseToken);
-          _unsettledTokens.add(purchase.purchaseToken);
+          _processingPurchases.remove(key);
+          if (purchase.unfinishedOnly && verification?.liveUpdate == null) {
+            continue;
+          }
+          _unsettledTokens.add(key);
           final sequence = verification?.sequence;
           if (sequence == null || sequence >= _appliedEntitlementSequence) {
             if (sequence != null) {
@@ -962,7 +1007,7 @@ class BillingController extends ChangeNotifier {
         }
       } finally {
         if (_current(revision)) {
-          _releaseVerification(purchase.purchaseToken, verification);
+          _releaseVerification(key, verification);
         }
       }
     }
@@ -976,6 +1021,8 @@ class BillingController extends ChangeNotifier {
     _activated = true;
     final revision = accountRevision;
     final updates = <String, PlayPurchase>{};
+    final store = _storeKit;
+    if (store != null) _storeKitRead = {};
     _restoreUpdates = updates;
     _operation = _BillingOperation.restoring;
     messageKey = null;
@@ -998,7 +1045,6 @@ class BillingController extends ChangeNotifier {
         return;
       }
       if (!_current(revision)) return;
-      final store = _storeKit;
       if (userInitiated && store != null) {
         await store.syncPurchases();
         if (!_current(revision)) return;
@@ -1022,7 +1068,7 @@ class BillingController extends ChangeNotifier {
         _serverRetryDelay = null;
       }
       _unsettledTokens.retainAll([
-        ...owned.map((p) => p.purchaseToken),
+        ...owned.map((p) => p.verificationKey),
         ...updates.keys,
       ]);
       if (owned.isEmpty && updates.isEmpty) {
@@ -1044,13 +1090,13 @@ class BillingController extends ChangeNotifier {
         );
       } else {
         final toVerify = owned.where((purchase) {
-          final update = updates[purchase.purchaseToken];
+          final update = updates[purchase.verificationKey];
           // A purchased state advances a pending callback even if its query
           // started earlier. Processing still owns its scheduled retries.
           return update == null ||
               (update.state == 'pending' &&
                   purchase.state == 'purchased' &&
-                  !_processingPurchases.containsKey(purchase.purchaseToken));
+                  !_processingPurchases.containsKey(purchase.verificationKey));
         }).toList();
         if (toVerify.isNotEmpty) {
           await _verify(toVerify, revision, restoring: true);
@@ -1082,9 +1128,52 @@ class BillingController extends ChangeNotifier {
         );
       }
     } finally {
+      // The ownership lookup may have failed, or returned only a newer
+      // renewal. Neither outcome tells us which transactions need finish().
+      if (store != null && _current(revision) && _context != null) {
+        await _replayUnfinished(store, revision);
+      }
       if (_current(revision)) {
+        _storeKitRead = null;
         _restoreUpdates = null;
         _endOperation(_BillingOperation.restoring);
+        _emit();
+      }
+    }
+  }
+
+  Future<void> _replayUnfinished(
+    StoreKitGateway store,
+    int revision, {
+    bool guest = false,
+  }) async {
+    final read = _storeKitRead;
+    try {
+      final context = guest
+          ? await _api.getPurchaseContext(_account!.accessToken)
+          : _context;
+      if (!_current(revision) ||
+          !identical(read, _storeKitRead) ||
+          context == null ||
+          !validBillingAccountId(context.obfuscatedAccountId)) {
+        return;
+      }
+      final pending = await store.queryUnfinishedPurchases();
+      if (!_current(revision) || !identical(read, _storeKitRead)) return;
+      await _verify(
+        pending
+            .where((p) => !p.acknowledged && p.state == 'purchased')
+            .toList(),
+        revision,
+        restoring: true,
+        replayOwner: context.obfuscatedAccountId,
+      );
+    } catch (_) {
+      // The next authenticated restore will read the unfinished queue again.
+      // A failure here does not invalidate a successful entitlement lookup.
+    } finally {
+      if (guest && _current(revision) && identical(read, _storeKitRead)) {
+        _storeKitRead = null;
         _emit();
       }
     }

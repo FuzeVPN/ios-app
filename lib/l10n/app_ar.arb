@@ -15,6 +15,8 @@
   "session_cleanupFailed": "تم إيقاف VPN، لكن لم يُؤكَّد حذف الجلسة. أعد محاولة التنظيف.",
   "session_retryStop": "إعادة محاولة الإيقاف",
   "session_retryCleanup": "إعادة محاولة التنظيف",
+  "session_resetStorage": "إعادة ضبط البيانات المحلية",
+  "session_resetStorageWarning": "تعذّرت قراءة البيانات المخزّنة. سيؤدي هذا الإجراء إلى محو بيانات التطبيق نهائيًا من هذا الجهاز، بما فيها مفاتيح VPN وإمكانية الدخول كضيف. لن يؤدي ذلك إلى حذف حسابك أو إلغاء اشتراكك.",
   "@@locale": "ar",
   "appTitle": "FuzeVPN",
   "startup": "جارٍ إعداد FuzeVPN بأمان…",
@@ -636,6 +638,10 @@
   "billing_manage": "إدارة الاشتراك",
   "billing_deleteAccountWarning": "إذا كان لديك اشتراك عبر Google Play، فإن حذف حسابك في FuzeVPN لا يلغي تجديد الاشتراك. أدِر تجديد الاشتراك أو ألغِه بشكل منفصل في Google Play.",
   "billing_deleteAccountContinue": "المتابعة إلى طلب حذف الحساب",
+  "account_deletionConfirm": "هل تريد طلب حذف حسابك وبياناته نهائيًا؟ سيتم تسجيل خروجك بعد قبول الطلب.",
+  "account_deletionFailed": "لم يتم تأكيد حذف الحساب. حاول مرة أخرى لاحقًا.",
+  "account_deletionAccepted": "تم قبول طلب حذف حسابك.",
+  "billing_externalDeletionWarning": "حذف الحساب لا يُنهي الاشتراك. ألغِ التجديد بشكل منفصل لدى مزوّد الاشتراك.",
   "billing_refresh": "تحديث الوصول",
   "billing_loadingPlans": "جارٍ تحميل الخطط…",
   "billing_unavailable": "لا توجد خطط متاحة الآن. حاول لاحقًا.",
@@ -770,6 +776,7 @@
     }
   },
   "billing_trialTerms": "يتجدد تلقائيًا بالسعر المذكور. لتجنب أي دفعة، ألغِ الاشتراك في Google Play قبل انتهاء التجربة.",
+  "billing_iosTrialTerms": "يتجدد الاشتراك تلقائيًا بالسعر الموضّح. لتجنّب دفع أي رسوم، ألغِ الاشتراك في App Store قبل انتهاء الفترة التجريبية بـ 24 ساعة على الأقل.",
   "billing_trialThenMonthly": "ثم {price} شهريًا",
   "@billing_trialThenMonthly": {
     "description": "Exact localized recurring monthly price returned by Google Play.",

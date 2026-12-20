@@ -63,6 +63,13 @@ class AppLocalizationsAm extends AppLocalizations {
   String get session_retryCleanup => 'ማጽዳቱን እንደገና ይሞክሩ';
 
   @override
+  String get session_resetStorage => 'በመሣሪያው ላይ ያለውን የመተግበሪያውን ውሂብ ዳግም ያስጀምሩ';
+
+  @override
+  String get session_resetStorageWarning =>
+      'ማከማቻውን ማንበብ አልተቻለም። ይህ እርምጃ በዚህ መሣሪያ ላይ ያለውን የመተግበሪያውን ውሂብ፣ የVPN ቁልፎችንና በእንግድነት የመግባት መብትን ጨምሮ፣ በቋሚነት ይሰርዛል። መለያዎን አይሰርዝም፣ የደንበኝነት ምዝገባዎንም አያቋርጥም።';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -1940,6 +1947,20 @@ class AppLocalizationsAm extends AppLocalizations {
   String get billing_deleteAccountContinue => 'ወደ መለያ መሰረዝ ጥያቄ ይቀጥሉ';
 
   @override
+  String get account_deletionConfirm =>
+      'መለያዎና ውሂቡ በቋሚነት እንዲሰረዙ መጠየቅ ይፈልጋሉ? ጥያቄዎ ተቀባይነት ሲያገኝ ከመለያዎ ይወጣሉ።';
+
+  @override
+  String get account_deletionFailed => 'መለያው መሰረዙ አልተረጋገጠም። ቆይተው እንደገና ይሞክሩ።';
+
+  @override
+  String get account_deletionAccepted => 'መለያዎ እንዲሰረዝ ያቀረቡት ጥያቄ ተቀባይነት አግኝቷል።';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'መለያውን መሰረዝ የደንበኝነት ምዝገባውን አያቋርጥም። እድሳቱን በአገልግሎት አቅራቢዎ በኩል ለብቻ ይሰርዙ።';
+
+  @override
   String get billing_refresh => 'መዳረሻን ያድሱ';
 
   @override
@@ -2325,6 +2346,10 @@ class AppLocalizationsAm extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'በተገለጸው ዋጋ በራስ-ሰር ይታደሳል። ክፍያ እንዳይፈጸም ሙከራው ከማለቁ በፊት በGoogle Play ይሰርዙ።';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'በተገለጸው ዋጋ በራስ-ሰር ይታደሳል። እንዳይከፍሉ ሙከራው ከማለቁ ቢያንስ 24 ሰዓታት በፊት በApp Store ይሰርዙ።';
 
   @override
   String billing_trialThenMonthly(String price) {

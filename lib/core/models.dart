@@ -693,12 +693,25 @@ class OpenVpnActivation {
 }
 
 class AuthSession {
-  const AuthSession({required this.accessToken, required this.expiresAt});
+  const AuthSession({
+    required this.accessToken,
+    required this.expiresAt,
+    this._serverClock,
+  });
 
   final String accessToken;
   final DateTime expiresAt;
 
-  factory AuthSession.fromJson(Map<String, dynamic> json) => AuthSession(
+  // Only a freshly issued guest session can carry the issuing response's
+  // clock. A payload read back from disk never recreates this reference.
+  final DateTime Function()? _serverClock;
+  DateTime? get serverNow => _serverClock?.call();
+
+  factory AuthSession.fromJson(
+    Map<String, dynamic> json, {
+    DateTime Function()? serverClock,
+  }) => AuthSession(
+    serverClock: serverClock,
     accessToken: _requiredText(
       json,
       'access_token',

@@ -13,9 +13,7 @@ extension _ReviewPrompt on VpnAppController {
   void _noteTunnelForReview(VpnRuntimeState previous, VpnRuntimeState state) {
     if (state.phase != VpnRuntimePhase.connected ||
         previous.phase == VpnRuntimePhase.connected ||
-        previous.isWireGuardRecovery ||
-        previous.messageCode == 'openvpn_reconnecting' ||
-        previous.messageCode == 'system_vpn_restoring') {
+        previous.isReconnecting) {
       return;
     }
     _updateReviewPrompt((ReviewPromptState current) async {

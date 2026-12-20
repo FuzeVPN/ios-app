@@ -42,7 +42,13 @@ extension VpnLocationChange on VpnAppController {
       _sessionOperation.isCurrent &&
       isSignedIn &&
       _session != null &&
-      _sessionLive(_session!) &&
+      // A guest may expire while this page stays open. Allow the tap to
+      // request renewal, then require a live session before stopping.
+      (_sessionLive(_session!) ||
+          (_guestSessionNearExpiry &&
+              _guestApi != null &&
+              _guestStore != null &&
+              _sessionStore is GuestSessionRenewalStore)) &&
       sessionTermination == null &&
       !isInitializing &&
       !isAuthenticating &&
@@ -54,7 +60,8 @@ extension VpnLocationChange on VpnAppController {
       openVpnRevocation == null &&
       !isLocationMigrationLocked &&
       (tunnelState.phase == VpnRuntimePhase.idle ||
-          tunnelState.phase == VpnRuntimePhase.error ||
+          (tunnelState.phase == VpnRuntimePhase.error &&
+              !needsStopConfirmation) ||
           tunnelState.phase == VpnRuntimePhase.connected ||
           tunnelState.isReconnecting);
 
@@ -125,7 +132,7 @@ extension VpnLocationChange on VpnAppController {
     // that names the phone's network when it is the cause.
     if (_guestSessionNearExpiry) {
       if (!await _renewGuestForConnection(allowCache: false)) return;
-      if (!canProceed()) return;
+      if (!canProceed() || !_sessionLive(_session!)) return;
       // Renewal may have refreshed the catalogue or replaced the tunnel.
       // A reconnect may only stop the tunnel for the original destination.
       if (reconnect &&

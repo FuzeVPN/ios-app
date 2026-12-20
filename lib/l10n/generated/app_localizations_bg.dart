@@ -64,6 +64,13 @@ class AppLocalizationsBg extends AppLocalizations {
   String get session_retryCleanup => 'Повторно почистване';
 
   @override
+  String get session_resetStorage => 'Нулиране на локалните данни';
+
+  @override
+  String get session_resetStorageWarning =>
+      'Данните в хранилището не могат да бъдат прочетени. Това действие ще изтрие окончателно всички данни на приложението на това устройство, включително VPN ключовете и достъпа като гост. Акаунтът ви няма да бъде изтрит и абонаментът ви няма да бъде отменен.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2062,6 +2069,22 @@ class AppLocalizationsBg extends AppLocalizations {
       'Продължете към заявката за изтриване на акаунт';
 
   @override
+  String get account_deletionConfirm =>
+      'Искате ли да заявите окончателно изтриване на акаунта си и данните в него? След приемането на заявката ще излезете от акаунта си.';
+
+  @override
+  String get account_deletionFailed =>
+      'Изтриването на акаунта не е потвърдено. Опитайте отново по-късно.';
+
+  @override
+  String get account_deletionAccepted =>
+      'Заявката ви за изтриване на акаунта е приета.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'Изтриването на акаунта не отменя абонамента. Отменете подновяването му отделно при доставчика си.';
+
+  @override
   String get billing_refresh => 'Обновяване на достъпа';
 
   @override
@@ -2465,6 +2488,10 @@ class AppLocalizationsBg extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'Подновява се автоматично на посочената цена. За да избегнете таксуване, отменете абонамента в Google Play преди края на пробния период.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'Абонаментът се подновява автоматично на посочената цена. За да избегнете таксуване, отменете го в App Store поне 24 часа преди края на пробния период.';
 
   @override
   String billing_trialThenMonthly(String price) {

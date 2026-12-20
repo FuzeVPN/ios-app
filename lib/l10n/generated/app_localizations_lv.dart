@@ -64,6 +64,13 @@ class AppLocalizationsLv extends AppLocalizations {
   String get session_retryCleanup => 'Mēģināt tīrīšanu vēlreiz';
 
   @override
+  String get session_resetStorage => 'Atiestatīt vietējos datus';
+
+  @override
+  String get session_resetStorageWarning =>
+      'Saglabātos datus nevar nolasīt. Šī darbība neatgriezeniski izdzēsīs lietotnes datus šajā ierīcē, tostarp VPN atslēgas un viesa piekļuvi. Jūsu konts netiks dzēsts, un abonements netiks atcelts.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2047,6 +2054,22 @@ class AppLocalizationsLv extends AppLocalizations {
       'Pāriet uz konta dzēšanas pieprasījumu';
 
   @override
+  String get account_deletionConfirm =>
+      'Vai vēlaties pieprasīt neatgriezeniski dzēst savu kontu un tā datus? Pēc pieprasījuma pieņemšanas jūs tiksiet izrakstīts no konta.';
+
+  @override
+  String get account_deletionFailed =>
+      'Konta dzēšana netika apstiprināta. Vēlāk mēģiniet vēlreiz.';
+
+  @override
+  String get account_deletionAccepted =>
+      'Jūsu konta dzēšanas pieprasījums ir pieņemts.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'Dzēšot kontu, abonements netiek atcelts. Atsevišķi atceliet tā atjaunošanu pie sava pakalpojumu sniedzēja.';
+
+  @override
   String get billing_refresh => 'Atsvaidzināt piekļuvi';
 
   @override
@@ -2448,6 +2471,10 @@ class AppLocalizationsLv extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'Automātiski atjaunojas par norādīto cenu. Lai izvairītos no maksas, atceliet to pakalpojumā Google Play, pirms beidzas izmēģinājums.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'Abonements tiek automātiski atjaunots par norādīto cenu. Lai izvairītos no maksas, atceliet abonementu veikalā App Store vismaz 24 stundas pirms izmēģinājuma perioda beigām.';
 
   @override
   String billing_trialThenMonthly(String price) {

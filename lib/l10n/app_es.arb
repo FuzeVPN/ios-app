@@ -15,6 +15,8 @@
   "session_cleanupFailed": "La VPN está detenida, pero no se ha confirmado el borrado de la sesión. Reintenta la limpieza.",
   "session_retryStop": "Reintentar detención",
   "session_retryCleanup": "Reintentar limpieza",
+  "session_resetStorage": "Restablecer los datos locales",
+  "session_resetStorageWarning": "No se pueden leer los datos almacenados. Esta acción borrará de forma permanente los datos de la app en este dispositivo, incluidas las claves de la VPN y el acceso como invitado. No se eliminará tu cuenta ni se cancelará tu suscripción.",
   "@@locale": "es",
   "appTitle": "FuzeVPN",
   "startup": "Preparando FuzeVPN de forma segura…",
@@ -636,6 +638,10 @@
   "billing_manage": "Gestionar suscripción",
   "billing_deleteAccountWarning": "Si tienes una suscripción de Google Play, eliminar tu cuenta de FuzeVPN no cancela su renovación. Gestiona o cancela la renovación por separado en Google Play.",
   "billing_deleteAccountContinue": "Continuar a la solicitud de eliminación de la cuenta",
+  "account_deletionConfirm": "¿Quieres solicitar la eliminación definitiva de tu cuenta y de sus datos? Tu sesión se cerrará cuando se acepte la solicitud.",
+  "account_deletionFailed": "No se ha confirmado la eliminación de tu cuenta. Vuelve a intentarlo más tarde.",
+  "account_deletionAccepted": "Se ha aceptado tu solicitud de eliminación de la cuenta.",
+  "billing_externalDeletionWarning": "Eliminar tu cuenta no cancela tu suscripción. Cancela la renovación por separado a través de tu proveedor.",
   "billing_refresh": "Actualizar acceso",
   "billing_loadingPlans": "Cargando planes…",
   "billing_unavailable": "No hay planes disponibles ahora. Inténtalo más tarde.",
@@ -770,6 +776,7 @@
     }
   },
   "billing_trialTerms": "Se renueva automáticamente al precio indicado. Para evitar un cobro, cancela en Google Play antes de que termine la prueba.",
+  "billing_iosTrialTerms": "Se renueva automáticamente al precio indicado. Para evitar un cobro, cancela la suscripción en el App Store al menos 24 horas antes de que termine la prueba.",
   "billing_trialThenMonthly": "Después, {price} al mes",
   "@billing_trialThenMonthly": {
     "description": "Exact localized recurring monthly price returned by Google Play.",

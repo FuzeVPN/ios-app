@@ -64,6 +64,13 @@ class AppLocalizationsEt extends AppLocalizations {
   String get session_retryCleanup => 'Proovi puhastamist uuesti';
 
   @override
+  String get session_resetStorage => 'Lähtesta kohalikud andmed';
+
+  @override
+  String get session_resetStorageWarning =>
+      'Salvestatud andmeid ei saa lugeda. See toiming kustutab jäädavalt rakenduse andmed sellest seadmest, sealhulgas VPN-i võtmed ja külalisjuurdepääsu. Teie kontot ei kustutata ega tellimust tühistata.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2038,6 +2045,22 @@ class AppLocalizationsEt extends AppLocalizations {
       'Jätka konto kustutamise taotluse juurde';
 
   @override
+  String get account_deletionConfirm =>
+      'Kas soovite taotleda oma konto ja selle andmete jäädavat kustutamist? Pärast taotluse vastuvõtmist logitakse teid välja.';
+
+  @override
+  String get account_deletionFailed =>
+      'Konto kustutamist ei kinnitatud. Proovige hiljem uuesti.';
+
+  @override
+  String get account_deletionAccepted =>
+      'Teie konto kustutamise taotlus võeti vastu.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'Konto kustutamine ei lõpeta tellimust. Tühistage tellimuse pikendamine eraldi oma teenusepakkuja juures.';
+
+  @override
   String get billing_refresh => 'Värskenda juurdepääsu';
 
   @override
@@ -2438,6 +2461,10 @@ class AppLocalizationsEt extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'Uueneb automaatselt märgitud hinnaga. Tasu vältimiseks tühista tellimus Google Play kaudu enne prooviperioodi lõppu.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'Tellimus pikeneb automaatselt näidatud hinnaga. Tasu vältimiseks tühistage tellimus App Store’is vähemalt 24 tundi enne prooviperioodi lõppu.';
 
   @override
   String billing_trialThenMonthly(String price) {

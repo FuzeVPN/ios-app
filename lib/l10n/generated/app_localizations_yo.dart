@@ -64,6 +64,13 @@ class AppLocalizationsYo extends AppLocalizations {
   String get session_retryCleanup => 'Tún gbìyànjú ìwẹ̀nùmọ́';
 
   @override
+  String get session_resetStorage => 'Ṣètò dátà inú ẹ̀rọ yìí padà sí ìpilẹ̀';
+
+  @override
+  String get session_resetStorageWarning =>
+      'A kò lè ka ibi ìpamọ́ dátà náà. Ìgbésẹ̀ yìí yóò pa dátà ìṣàfilọ́lẹ̀ tó wà lórí ẹ̀rọ yìí rẹ́ pátápátá, títí kan àwọn kọ́kọ́rọ́ VPN àti àǹfààní láti wọlé gẹ́gẹ́ bí àlejò. Kò ní pa àkántì yín rẹ́ tàbí fagilé ìforúkọsílẹ̀ yín.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2014,6 +2021,22 @@ class AppLocalizationsYo extends AppLocalizations {
       'Tẹ̀síwájú sí ìbéèrè píparẹ́ àkántì';
 
   @override
+  String get account_deletionConfirm =>
+      'Ṣé ẹ fẹ́ béèrè pé kí a pa àkántì yín àti dátà rẹ̀ rẹ́ pátápátá? A ó yọ yín kúrò nínú àkántì náà nígbà tí a bá gba ìbéèrè yín.';
+
+  @override
+  String get account_deletionFailed =>
+      'A kò tíì fi ìdí pípa àkántì náà rẹ́ múlẹ̀. Ẹ tún gbìyànjú nígbà míì.';
+
+  @override
+  String get account_deletionAccepted =>
+      'A ti gba ìbéèrè yín láti pa àkántì náà rẹ́.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'Pípa àkántì rẹ́ kò fagilé ìforúkọsílẹ̀. Ẹ fagilé ìsọdọ̀tun rẹ̀ lọ́tọ̀ nípasẹ̀ olùpèsè iṣẹ́ yín.';
+
+  @override
   String get billing_refresh => 'Sọdọ̀tun àǹfààní';
 
   @override
@@ -2413,6 +2436,10 @@ class AppLocalizationsYo extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'Ó máa ń sọdọ̀tun fúnra rẹ̀ ní iye owó tí a sọ. Láti yẹra fún ìsanwó, ẹ fagilé nínú Google Play kí ìdánwò ọ̀fẹ́ tó parí.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'Ó máa ń sọdọ̀tun fúnra rẹ̀ ní iye owó tí a sọ. Kí a má bàa gba owó lọ́wọ́ yín, ẹ fagilé nínú App Store ó kéré tán wákàtí 24 kí ìdánwò ọ̀fẹ́ tó parí.';
 
   @override
   String billing_trialThenMonthly(String price) {

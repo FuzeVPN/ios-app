@@ -7,6 +7,7 @@ import '../../app_theme.dart';
 import '../../core/device_profile.dart';
 import '../../google_auth_controller.dart';
 import '../../l10n/app_copy.dart';
+import '../../widgets/account_deletion_dialog.dart';
 import '../../widgets/fuze_brand.dart';
 import '../../widgets/fuze_design.dart';
 import '../../widgets/language_settings.dart';
@@ -292,6 +293,14 @@ class WelcomePage extends StatelessWidget {
         ],
         const SizedBox(height: 4),
         const OnboardingLegalLinks(showAcceptance: false, centered: true),
+        if (controller.canRequestAccountDeletion)
+          TextButton(
+            key: const ValueKey('delete-account'),
+            onPressed: busy || controller.deletingAccount
+                ? null
+                : () => showAccountDeletionRequest(context, controller),
+            child: Text(context.copy('settings.deleteAccount')),
+          ),
       ],
     );
   }

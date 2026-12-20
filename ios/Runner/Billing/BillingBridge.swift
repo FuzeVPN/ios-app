@@ -96,6 +96,11 @@ final class BillingBridge {
         switch call.method {
         case "queryPremiumPlans", "queryOwnedPurchases":
             break
+        case "queryUnfinishedPurchases":
+            guard call.arguments == nil else {
+                result(BillingFailure.invalidRequest.channelError)
+                return
+            }
         case "finishTransaction":
             guard let values = call.arguments as? [String: Any], values.count == 1,
                   let jws = values["purchaseToken"] as? String, !jws.isEmpty else {
@@ -149,6 +154,10 @@ final class BillingBridge {
                         value = try await PremiumOffer.available().map(\.channelValue)
                     case "queryOwnedPurchases":
                         value = try await StoreReceipt.owned().map(receipts.project)
+                    case "queryUnfinishedPurchases":
+                        let unfinished = try await StoreReceipt.unfinished()
+                        try Task.checkCancellation()
+                        value = receipts.projectUnfinished(unfinished)
                     case "syncPurchases":
                         // Only the explicit restore action may prompt for Apple Account credentials.
                         try await AppStore.sync()

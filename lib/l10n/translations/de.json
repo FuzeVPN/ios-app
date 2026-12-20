@@ -17,6 +17,8 @@
     "session_cleanupFailed": "Das VPN ist beendet, aber das Löschen der Sitzung ist nicht bestätigt. Wiederhole die Bereinigung.",
     "session_retryStop": "Beenden erneut versuchen",
     "session_retryCleanup": "Bereinigung wiederholen",
+    "session_resetStorage": "Lokale Daten zurücksetzen",
+    "session_resetStorageWarning": "Die gespeicherten Daten können nicht gelesen werden. Beim Zurücksetzen werden die App-Daten auf diesem Gerät einschließlich der VPN-Schlüssel und des Gastzugangs dauerhaft gelöscht. Ihr Konto bleibt bestehen und Ihr Abonnement wird nicht gekündigt.",
     "@@locale": "de",
     "appTitle": "FuzeVPN",
     "startup": "FuzeVPN wird sicher vorbereitet…",
@@ -638,6 +640,10 @@
     "billing_manage": "Abonnement verwalten",
     "billing_deleteAccountWarning": "Wenn Sie ein Google Play-Abonnement haben, deaktiviert das Löschen Ihres FuzeVPN-Kontos dessen Verlängerung nicht. Verwalten oder deaktivieren Sie die Verlängerung separat in Google Play.",
     "billing_deleteAccountContinue": "Weiter zur Anfrage zur Kontolöschung",
+    "account_deletionConfirm": "Möchten Sie die endgültige Löschung Ihres Kontos und der zugehörigen Daten beantragen? Sobald Ihr Antrag angenommen wurde, werden Sie abgemeldet.",
+    "account_deletionFailed": "Die Löschung Ihres Kontos wurde nicht bestätigt. Versuchen Sie es später erneut.",
+    "account_deletionAccepted": "Ihr Antrag auf Löschung des Kontos wurde angenommen.",
+    "billing_externalDeletionWarning": "Das Löschen Ihres Kontos beendet Ihr Abonnement nicht. Deaktivieren Sie die Verlängerung separat bei Ihrem Anbieter.",
     "billing_refresh": "Zugriff aktualisieren",
     "billing_loadingPlans": "Tarife werden geladen…",
     "billing_unavailable": "Derzeit sind keine Tarife verfügbar. Versuchen Sie es später erneut.",
@@ -772,6 +778,7 @@
       }
     },
     "billing_trialTerms": "Automatische Verlängerung zum angegebenen Preis. Kündige vor Ablauf des Tests in Google Play, um eine Abbuchung zu vermeiden.",
+    "billing_iosTrialTerms": "Automatische Verlängerung zum angegebenen Preis. Kündigen Sie das Abonnement mindestens 24 Stunden vor Ablauf des Testzeitraums im App Store, um eine Abbuchung zu vermeiden.",
     "billing_trialThenMonthly": "Danach {price} pro Monat",
     "@billing_trialThenMonthly": {
       "description": "Exact localized recurring monthly price returned by Google Play.",

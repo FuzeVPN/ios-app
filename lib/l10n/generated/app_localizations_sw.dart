@@ -64,6 +64,13 @@ class AppLocalizationsSw extends AppLocalizations {
   String get session_retryCleanup => 'Jaribu kusafisha tena';
 
   @override
+  String get session_resetStorage => 'Weka upya data ya programu';
+
+  @override
+  String get session_resetStorageWarning =>
+      'Hifadhi haisomeki. Hatua hii itafuta kabisa data ya programu kwenye kifaa hiki, pamoja na funguo za VPN na uwezo wa kuingia kama mgeni. Haitafuta akaunti yako wala kughairi usajili wako.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2053,6 +2060,22 @@ class AppLocalizationsSw extends AppLocalizations {
       'Endelea hadi kwenye ombi la kufuta akaunti';
 
   @override
+  String get account_deletionConfirm =>
+      'Ungependa kuomba akaunti yako na data yake zifutwe kabisa? Utaondolewa kwenye akaunti ombi likikubaliwa.';
+
+  @override
+  String get account_deletionFailed =>
+      'Ufutaji wa akaunti haujathibitishwa. Jaribu tena baadaye.';
+
+  @override
+  String get account_deletionAccepted =>
+      'Ombi lako la kufuta akaunti limekubaliwa.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'Kufuta akaunti hakughairi usajili. Ghairi usasishaji wake kando kupitia mtoa huduma wako.';
+
+  @override
   String get billing_refresh => 'Onyesha upya ufikiaji';
 
   @override
@@ -2451,6 +2474,10 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'Husasishwa kiotomatiki kwa bei iliyoonyeshwa. Ili kuepuka malipo, ghairi katika Google Play kabla jaribio halijaisha.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'Husasishwa kiotomatiki kwa bei iliyoonyeshwa. Ili kuepuka kutozwa, ghairi katika App Store angalau saa 24 kabla ya jaribio kuisha.';
 
   @override
   String billing_trialThenMonthly(String price) {

@@ -64,6 +64,13 @@ class AppLocalizationsIg extends AppLocalizations {
   String get session_retryCleanup => 'Nwaa ihicha ọzọ';
 
   @override
+  String get session_resetStorage => 'Tọgharịa data dị na ngwaọrụ a';
+
+  @override
+  String get session_resetStorageWarning =>
+      'Enweghị ike ịgụ ebe nchekwa ahụ. Ihe a ga-ehichapụ data ngwa a dị na ngwaọrụ a kpamkpam, gụnyere igodo VPN na ikike ịbanye dị ka ọbịa. Ọ gaghị ehichapụ akaụntụ gị ma ọ bụ kagbuo ndebanye gị.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -1991,6 +1998,22 @@ class AppLocalizationsIg extends AppLocalizations {
       'Gaa n’ihu na arịrịọ ihichapụ akaụntụ';
 
   @override
+  String get account_deletionConfirm =>
+      'Ị chọrọ ịrịọ ka e hichapụ akaụntụ gị na data ya kpamkpam? A ga-ewepụ gị na akaụntụ ahụ ozugbo a nabatara arịrịọ gị.';
+
+  @override
+  String get account_deletionFailed =>
+      'Ekwenyeghị na e hichapụrụ akaụntụ ahụ. Nwaa ọzọ ma emechaa.';
+
+  @override
+  String get account_deletionAccepted =>
+      'A nabatara arịrịọ gị ka e hichapụ akaụntụ gị.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'Ihichapụ akaụntụ anaghị akagbu ndebanye. Kagbuo mmegharị ya iche site n’aka onye na-enye gị ọrụ.';
+
+  @override
   String get billing_refresh => 'Melite inweta';
 
   @override
@@ -2386,6 +2409,10 @@ class AppLocalizationsIg extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'A na-emegharị ya akpaaka n’ọnụahịa e kwuru. Iji zere ịkwụ ụgwọ, kagbuo na Google Play tupu nnwale ahụ agwụ.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'A na-emegharị ya akpaaka n’ọnụahịa e kwuru. Iji zere ịkwụ ụgwọ, kagbuo na App Store opekata mpe awa 24 tupu nnwale ahụ agwụ.';
 
   @override
   String billing_trialThenMonthly(String price) {

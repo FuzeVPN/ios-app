@@ -64,6 +64,13 @@ class AppLocalizationsLo extends AppLocalizations {
   String get session_retryCleanup => 'ລອງເຮັດຄວາມສະອາດໃໝ່';
 
   @override
+  String get session_resetStorage => 'ຣີເຊັດຂໍ້ມູນໃນອຸປະກອນ';
+
+  @override
+  String get session_resetStorageWarning =>
+      'ບໍ່ສາມາດອ່ານຂໍ້ມູນທີ່ບັນທຶກໄວ້ໄດ້. ການດຳເນີນການນີ້ຈະລຶບຂໍ້ມູນແອັບໃນອຸປະກອນນີ້ຢ່າງຖາວອນ ລວມທັງກະແຈ VPN ແລະ ສິດເຂົ້າໃຊ້ໃນຖານະແຂກ. ລະບົບຈະບໍ່ລຶບບັນຊີ ຫຼື ຍົກເລີກການສະໝັກໃຊ້ຂອງທ່ານ.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2006,6 +2013,22 @@ class AppLocalizationsLo extends AppLocalizations {
   String get billing_deleteAccountContinue => 'ສືບຕໍ່ໄປຫາການຮ້ອງຂໍລຶບບັນຊີ';
 
   @override
+  String get account_deletionConfirm =>
+      'ທ່ານຕ້ອງການຂໍລຶບບັນຊີ ແລະ ຂໍ້ມູນໃນບັນຊີຂອງທ່ານຢ່າງຖາວອນບໍ? ລະບົບຈະນຳທ່ານອອກຈາກບັນຊີຫຼັງຈາກຄຳຂໍໄດ້ຮັບການຍອມຮັບ.';
+
+  @override
+  String get account_deletionFailed =>
+      'ບໍ່ສາມາດຢືນຢັນຄຳຂໍລຶບບັນຊີໄດ້. ກະລຸນາລອງໃໝ່ພາຍຫຼັງ.';
+
+  @override
+  String get account_deletionAccepted =>
+      'ຄຳຂໍລຶບບັນຊີຂອງທ່ານໄດ້ຮັບການຍອມຮັບແລ້ວ.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'ການລຶບບັນຊີຈະບໍ່ຢຸດການສະໝັກໃຊ້. ກະລຸນາຍົກເລີກການຕໍ່ອາຍຸແຍກຕ່າງຫາກຜ່ານຜູ້ໃຫ້ບໍລິການຂອງທ່ານ.';
+
+  @override
   String get billing_refresh => 'ໂຫຼດສິດການເຂົ້າເຖິງໃໝ່';
 
   @override
@@ -2406,6 +2429,10 @@ class AppLocalizationsLo extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'ຕໍ່ອາຍຸອັດຕະໂນມັດໃນລາຄາທີ່ລະບຸໄວ້. ເພື່ອຫຼີກລ່ຽງການຖືກເກັບເງິນ ກະລຸນາຍົກເລີກໃນ Google Play ກ່ອນການທົດລອງໃຊ້ໝົດລົງ.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'ລະບົບຈະຕໍ່ອາຍຸອັດຕະໂນມັດຕາມລາຄາທີ່ສະແດງ. ເພື່ອຫຼີກລ່ຽງການຮຽກເກັບເງິນ ກະລຸນາຍົກເລີກໃນ App Store ຢ່າງໜ້ອຍ 24 ຊົ່ວໂມງກ່ອນໝົດໄລຍະທົດລອງ.';
 
   @override
   String billing_trialThenMonthly(String price) {

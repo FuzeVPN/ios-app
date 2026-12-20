@@ -64,6 +64,13 @@ class AppLocalizationsSl extends AppLocalizations {
   String get session_retryCleanup => 'Ponovi čiščenje';
 
   @override
+  String get session_resetStorage => 'Ponastavi lokalne podatke';
+
+  @override
+  String get session_resetStorageWarning =>
+      'Podatkov iz shrambe ni mogoče prebrati. S tem boste trajno izbrisali vse podatke aplikacije v tej napravi, vključno s ključi VPN in dostopom za goste. Vaš račun ne bo izbrisan in naročnina ne bo preklicana.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2057,6 +2064,22 @@ class AppLocalizationsSl extends AppLocalizations {
       'Nadaljuj na zahtevo za izbris računa';
 
   @override
+  String get account_deletionConfirm =>
+      'Želite zahtevati trajni izbris računa in njegovih podatkov? Ko bo zahteva sprejeta, vas bomo odjavili.';
+
+  @override
+  String get account_deletionFailed =>
+      'Izbris računa ni potrjen. Poskusite znova pozneje.';
+
+  @override
+  String get account_deletionAccepted =>
+      'Vaša zahteva za izbris računa je sprejeta.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'Z izbrisom računa ne prekličete naročnine. Njeno podaljšanje prekličite posebej pri svojem ponudniku.';
+
+  @override
   String get billing_refresh => 'Osveži dostop';
 
   @override
@@ -2458,6 +2481,10 @@ class AppLocalizationsSl extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'Samodejno se obnovi po navedeni ceni. Če se želite izogniti plačilu, prekličite v Google Play, preden se preizkus konča.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'Naročnina se samodejno podaljša po navedeni ceni. Če se želite izogniti plačilu, jo v trgovini App Store prekličite vsaj 24 ur pred koncem preizkusnega obdobja.';
 
   @override
   String billing_trialThenMonthly(String price) {

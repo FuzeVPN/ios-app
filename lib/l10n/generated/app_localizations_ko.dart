@@ -62,6 +62,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get session_retryCleanup => '정리 다시 시도';
 
   @override
+  String get session_resetStorage => '로컬 데이터 초기화';
+
+  @override
+  String get session_resetStorageWarning =>
+      '저장된 데이터를 읽을 수 없습니다. 초기화하면 VPN 키와 게스트 접근 정보를 포함한 이 기기의 앱 데이터가 영구적으로 삭제됩니다. 계정이 삭제되거나 구독이 취소되지는 않습니다.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -1892,6 +1899,20 @@ class AppLocalizationsKo extends AppLocalizations {
   String get billing_deleteAccountContinue => '계정 삭제 요청으로 계속';
 
   @override
+  String get account_deletionConfirm =>
+      '계정과 관련 데이터의 영구 삭제를 요청하시겠습니까? 요청이 접수되면 로그아웃됩니다.';
+
+  @override
+  String get account_deletionFailed => '계정 삭제 요청을 확인할 수 없습니다. 나중에 다시 시도해 주세요.';
+
+  @override
+  String get account_deletionAccepted => '계정 삭제 요청이 접수되었습니다.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      '계정을 삭제해도 구독은 종료되지 않습니다. 구독한 서비스 제공업체를 통해 자동 갱신을 별도로 취소해 주세요.';
+
+  @override
   String get billing_refresh => '이용 권한 새로고침';
 
   @override
@@ -2261,6 +2282,10 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       '표시된 가격으로 자동 갱신됩니다. 결제를 피하려면 체험이 끝나기 전에 Google Play에서 취소하세요.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      '표시된 가격으로 자동 갱신됩니다. 요금이 청구되지 않도록 체험 기간 종료 최소 24시간 전에 App Store에서 구독을 취소해 주세요.';
 
   @override
   String billing_trialThenMonthly(String price) {

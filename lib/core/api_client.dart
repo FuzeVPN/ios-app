@@ -357,6 +357,7 @@ class IoApiHttpTransport extends ApiHttpTransport {
 class ApiClient
     implements
         VpnApiRepository,
+        AccountDeletionRepository,
         AmneziaApiRepository,
         BillingApiRepository,
         GuestApiRepository,
@@ -372,6 +373,17 @@ class ApiClient
 
   final Uri baseUri;
   final ApiHttpTransport _transport;
+
+  @override
+  Future<void> requestAccountDeletion(String token) async {
+    await _request(
+      'POST',
+      'v1/me/deletion-requests',
+      token: token,
+      body: const {'confirm': true},
+      expectedStatusCodes: const {202, 204},
+    );
+  }
 
   @override
   Future<GoogleBrowserContext> createGoogleBrowserContext({
@@ -685,6 +697,7 @@ class ApiClient
     bool termsAccepted = false,
     bool privacyAccepted = false,
   }) async {
+    final elapsed = Stopwatch()..start();
     final response = await _request(
       'POST',
       'v1/auth/guest',
@@ -696,7 +709,13 @@ class ApiClient
       expectedStatusCodes: const <int>{201},
       requireNoStore: true,
     );
-    return _parseObject(response, GuestSessionResult.fromJson);
+    return _parseObject(
+      response,
+      (json) => GuestSessionResult.fromJson(
+        json,
+        serverClock: _guestClock(response, elapsed),
+      ),
+    );
   }
 
   @override
@@ -704,6 +723,7 @@ class ApiClient
     required String purchaseToken,
     required String guestCredential,
   }) async {
+    final elapsed = Stopwatch()..start();
     final response = await _request(
       'POST',
       'v1/auth/guest/${BillingStore.current.route}/restore',
@@ -714,7 +734,31 @@ class ApiClient
       expectedStatusCodes: const <int>{201},
       requireNoStore: true,
     );
-    return _parseObject(response, GuestRestoreResult.fromJson);
+    return _parseObject(
+      response,
+      (json) => GuestRestoreResult.fromJson(
+        json,
+        serverClock: _guestClock(response, elapsed),
+      ),
+    );
+  }
+
+  // HTTP Date has one-second precision. Charge the full request and round
+  // up to avoid granting extra time while /me and storage are pending.
+  static DateTime Function()? _guestClock(
+    ApiHttpResponse response,
+    Stopwatch elapsed,
+  ) {
+    final raw = response.header('date')?.trim();
+    if (raw == null || raw.length != 29) return null;
+    try {
+      final date = HttpDate.parse(raw);
+      if (HttpDate.format(date) != raw) return null;
+      final upperBound = date.add(const Duration(seconds: 1));
+      return () => upperBound.add(elapsed.elapsed);
+    } on HttpException {
+      return null;
+    }
   }
 
   @override

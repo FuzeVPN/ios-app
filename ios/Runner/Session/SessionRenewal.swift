@@ -13,11 +13,24 @@ final class SessionHistory {
     private let lock = NSLock()
     private var clocks: [String: Pair] = [:]
     private var retired: [String: [String]] = [:]
+    private var admission: (account: String, access: SessionGrant, deadline: ContinuousClock.Instant)?
+
+    /// Only the active account can use this in-process clock. Rebinding the
+    /// same access during profile restoration must not restart its lifetime.
+    func remember(_ incoming: SessionAdmission) {
+        lock.lock()
+        defer { lock.unlock() }
+        if let prior = admission, prior.account == incoming.account, prior.access == incoming.access {
+            guard let deadline = incoming.deadline, deadline < prior.deadline else { return }
+        }
+        admission = incoming.deadline.map { (incoming.account, incoming.access, $0) }
+    }
 
     func remember(_ account: String, previous: String, access: SessionGrant,
                   refresh: SessionGrant, response: RenewalResponse) {
         lock.lock()
         defer { lock.unlock() }
+        if admission?.account == account { admission = nil }
         clocks[account] = Pair(
             access: access.token, refresh: refresh.token,
             accessDeadline: response.received.advanced(by: access.expiry.lifetime(since: response.serverTime)),
@@ -46,20 +59,25 @@ final class SessionHistory {
     func expired(_ account: String, _ grant: SessionGrant, margin: Duration = .zero) -> Bool {
         lock.lock()
         let pair = clocks[account]
+        let current = admission
         lock.unlock()
+        let deadline = ContinuousClock().now.advanced(by: margin)
         if let pair {
-            let deadline = ContinuousClock().now.advanced(by: margin)
             switch grant.kind {
             case .access where pair.access == grant.token: return deadline >= pair.accessDeadline
             case .refresh where pair.refresh == grant.token: return deadline >= pair.refreshDeadline
             default: break
             }
         }
+        if let current, current.account == account, current.access == grant {
+            return deadline >= current.deadline
+        }
         return grant.expiry.lifetime(since: Date()) <= margin
     }
 
     func clear() {
         lock.lock()
+        admission = nil
         clocks.removeAll()
         retired.removeAll()
         lock.unlock()

@@ -64,6 +64,13 @@ class AppLocalizationsMs extends AppLocalizations {
   String get session_retryCleanup => 'Cuba bersihkan lagi';
 
   @override
+  String get session_resetStorage => 'Tetapkan semula data setempat';
+
+  @override
+  String get session_resetStorageWarning =>
+      'Storan tidak dapat dibaca. Tindakan ini akan memadamkan data aplikasi pada peranti ini secara kekal, termasuk kunci VPN dan akses tetamu. Akaun anda tidak akan dipadamkan dan langganan anda tidak akan dibatalkan.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2041,6 +2048,22 @@ class AppLocalizationsMs extends AppLocalizations {
       'Teruskan ke permohonan pemadaman akaun';
 
   @override
+  String get account_deletionConfirm =>
+      'Adakah anda ingin memohon supaya akaun anda dan datanya dipadamkan secara kekal? Anda akan dilog keluar selepas permohonan diterima.';
+
+  @override
+  String get account_deletionFailed =>
+      'Pemadaman akaun belum disahkan. Cuba lagi kemudian.';
+
+  @override
+  String get account_deletionAccepted =>
+      'Permohonan anda untuk memadamkan akaun telah diterima.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'Memadamkan akaun tidak membatalkan langganan. Batalkan pembaharuan langganan secara berasingan melalui penyedia perkhidmatan anda.';
+
+  @override
   String get billing_refresh => 'Segarkan akses';
 
   @override
@@ -2443,6 +2466,10 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'Diperbaharui secara automatik pada harga yang dinyatakan. Untuk mengelakkan caj, batalkan di Google Play sebelum percubaan tamat.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'Diperbaharui secara automatik pada harga yang dinyatakan. Untuk mengelakkan caj, batalkan dalam App Store sekurang-kurangnya 24 jam sebelum percubaan tamat.';
 
   @override
   String billing_trialThenMonthly(String price) {

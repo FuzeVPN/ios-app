@@ -17,6 +17,8 @@
     "session_cleanupFailed": "VPN-ul este oprit, dar eliminarea sesiunii nu este confirmată. Încearcă din nou curățarea.",
     "session_retryStop": "Încearcă din nou oprirea",
     "session_retryCleanup": "Încearcă din nou curățarea",
+    "session_resetStorage": "Resetează datele locale",
+    "session_resetStorageWarning": "Datele stocate nu pot fi citite. Această acțiune va șterge definitiv datele aplicației de pe acest dispozitiv, inclusiv cheile VPN și accesul ca invitat. Contul tău nu va fi șters, iar abonamentul nu va fi anulat.",
     "@@locale": "ro",
     "appTitle": "FuzeVPN",
     "startup": "Se pregătește FuzeVPN în siguranță…",
@@ -638,6 +640,10 @@
     "billing_manage": "Gestionează abonamentul",
     "billing_deleteAccountWarning": "Dacă ai un abonament Google Play, ștergerea contului FuzeVPN nu anulează reînnoirea acestuia. Gestionează sau anulează reînnoirea separat în Google Play.",
     "billing_deleteAccountContinue": "Continuă către cererea de ștergere a contului",
+    "account_deletionConfirm": "Vrei să soliciți ștergerea definitivă a contului tău și a datelor asociate? Sesiunea ta se va încheia după acceptarea cererii.",
+    "account_deletionFailed": "Ștergerea contului nu a fost confirmată. Încearcă din nou mai târziu.",
+    "account_deletionAccepted": "Cererea ta de ștergere a contului a fost acceptată.",
+    "billing_externalDeletionWarning": "Ștergerea contului nu anulează abonamentul. Anulează reînnoirea separat la furnizorul tău.",
     "billing_refresh": "Actualizează accesul",
     "billing_loadingPlans": "Se încarcă planurile…",
     "billing_unavailable": "Nu există planuri disponibile acum. Încearcă mai târziu.",
@@ -772,6 +778,7 @@
       }
     },
     "billing_trialTerms": "Se reînnoiește automat la prețul afișat. Pentru a evita debitarea, anulează în Google Play înainte de sfârșitul perioadei de probă.",
+    "billing_iosTrialTerms": "Se reînnoiește automat la prețul afișat. Pentru a evita debitarea, anulează abonamentul în App Store cu cel puțin 24 de ore înainte de sfârșitul perioadei de probă.",
     "billing_trialThenMonthly": "Apoi {price} pe lună",
     "@billing_trialThenMonthly": {
       "description": "Exact localized recurring monthly price returned by Google Play.",

@@ -64,6 +64,13 @@ class AppLocalizationsKa extends AppLocalizations {
   String get session_retryCleanup => 'გასუფთავების ხელახლა ცდა';
 
   @override
+  String get session_resetStorage => 'ადგილობრივი მონაცემების განულება';
+
+  @override
+  String get session_resetStorageWarning =>
+      'შენახული მონაცემების წაკითხვა ვერ ხერხდება. ეს მოქმედება ამ მოწყობილობიდან სამუდამოდ წაშლის აპის მონაცემებს, მათ შორის VPN-ის გასაღებებსა და სტუმრის სტატუსით წვდომის საშუალებას. თქვენი ანგარიში არ წაიშლება და გამოწერა არ გაუქმდება.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2044,6 +2051,22 @@ class AppLocalizationsKa extends AppLocalizations {
       'ანგარიშის წაშლის მოთხოვნაზე გადასვლა';
 
   @override
+  String get account_deletionConfirm =>
+      'გსურთ თქვენი ანგარიშისა და მისი მონაცემების სამუდამოდ წაშლის მოთხოვნის გაგზავნა? მოთხოვნის მიღების შემდეგ ანგარიშიდან გამოხვალთ.';
+
+  @override
+  String get account_deletionFailed =>
+      'ანგარიშის წაშლა ვერ დადასტურდა. მოგვიანებით ხელახლა სცადეთ.';
+
+  @override
+  String get account_deletionAccepted =>
+      'თქვენი ანგარიშის წაშლის მოთხოვნა მიღებულია.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'ანგარიშის წაშლა გამოწერას არ წყვეტს. გამოწერის განახლება ცალკე გააუქმეთ თქვენს პროვაიდერთან.';
+
+  @override
   String get billing_refresh => 'წვდომის განახლება';
 
   @override
@@ -2446,6 +2469,10 @@ class AppLocalizationsKa extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'ავტომატურად განახლდება მითითებული ფასით. ჩამოწერის თავიდან ასაცილებლად გააუქმეთ Google Play-ში საცდელი პერიოდის დასრულებამდე.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'გამოწერა ავტომატურად განახლდება მითითებულ ფასად. თანხა რომ არ ჩამოგეჭრათ, გააუქმეთ გამოწერა App Store-ში საცდელი პერიოდის დასრულებამდე მინიმუმ 24 საათით ადრე.';
 
   @override
   String billing_trialThenMonthly(String price) {

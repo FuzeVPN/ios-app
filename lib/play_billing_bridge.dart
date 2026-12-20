@@ -69,6 +69,12 @@ class NativePlayBillingGateway
       _purchases(await _invoke('queryOwnedPurchases'));
 
   @override
+  Future<List<PlayPurchase>> queryUnfinishedPurchases() async => _purchases(
+    await _invoke('queryUnfinishedPurchases'),
+    unfinishedOnly: true,
+  );
+
+  @override
   Future<void> syncPurchases() async {
     await _invoke('syncPurchases');
   }
@@ -108,11 +114,17 @@ class NativePlayBillingGateway
     }
   }
 
-  static List<PlayPurchase> _purchases(dynamic value) {
+  static List<PlayPurchase> _purchases(
+    dynamic value, {
+    bool unfinishedOnly = false,
+  }) {
     try {
       if (value is! List) throw const FormatException('invalid_purchases');
       return List.unmodifiable(
-        value.map((row) => PlayPurchase.fromJson(row as Map)),
+        value.map(
+          (row) =>
+              PlayPurchase.fromJson(row as Map, unfinishedOnly: unfinishedOnly),
+        ),
       );
     } catch (_) {
       throw const PlayBillingException('invalid_response');

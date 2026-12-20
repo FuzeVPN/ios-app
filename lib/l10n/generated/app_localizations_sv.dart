@@ -64,6 +64,13 @@ class AppLocalizationsSv extends AppLocalizations {
   String get session_retryCleanup => 'Försök rensa igen';
 
   @override
+  String get session_resetStorage => 'Återställ lokala data';
+
+  @override
+  String get session_resetStorageWarning =>
+      'Det går inte att läsa lagrade data. Åtgärden raderar alla appdata på den här enheten permanent, inklusive VPN-nycklar och gäståtkomst. Ditt konto raderas inte och ditt abonnemang avslutas inte.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2050,6 +2057,22 @@ class AppLocalizationsSv extends AppLocalizations {
       'Fortsätt till begäran om att radera kontot';
 
   @override
+  String get account_deletionConfirm =>
+      'Vill du begära att ditt konto och tillhörande data raderas permanent? Du loggas ut när din begäran har godkänts.';
+
+  @override
+  String get account_deletionFailed =>
+      'Det gick inte att bekräfta att kontot har raderats. Försök igen senare.';
+
+  @override
+  String get account_deletionAccepted =>
+      'Din begäran om att radera kontot har godkänts.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'Abonnemanget avslutas inte när du raderar kontot. Avbryt förnyelsen separat hos din leverantör.';
+
+  @override
   String get billing_refresh => 'Uppdatera åtkomst';
 
   @override
@@ -2453,6 +2476,10 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'Förnyas automatiskt till angivet pris. Avsluta i Google Play innan provperioden tar slut för att undvika en debitering.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'Förnyas automatiskt till angivet pris. Avsluta abonnemanget i App Store minst 24 timmar innan provperioden tar slut för att undvika en debitering.';
 
   @override
   String billing_trialThenMonthly(String price) {

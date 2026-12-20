@@ -17,6 +17,8 @@
     "session_cleanupFailed": "VPN रोकिएको छ, तर सत्र हटाइएको पुष्टि भएन। सफा गर्ने काम फेरि प्रयास गर्नुहोस्।",
     "session_retryStop": "बन्द गर्न फेरि प्रयास गर्नुहोस्",
     "session_retryCleanup": "सफा गर्न फेरि प्रयास गर्नुहोस्",
+    "session_resetStorage": "स्थानीय डेटा रिसेट गर्नुहोस्",
+    "session_resetStorageWarning": "भण्डारणमा रहेको डेटा पढ्न सकिएन। यो कार्यले यस डिभाइसमा रहेको एपको सबै डेटा स्थायी रूपमा मेटाउनेछ। यसमा VPN का साँचाहरू र अतिथिका रूपमा प्राप्त पहुँच पनि पर्छन्। यसले तपाईंको खाता मेटाउने वा सदस्यता रद्द गर्ने छैन।",
     "@@locale": "ne",
     "appTitle": "FuzeVPN",
     "startup": "FuzeVPN सुरक्षित रूपमा तयार गर्दै…",
@@ -638,6 +640,10 @@
     "billing_manage": "सदस्यता व्यवस्थापन गर्नुहोस्",
     "billing_deleteAccountWarning": "तपाईंसँग Google Play सदस्यता छ भने FuzeVPN खाता मेटाउँदा त्यसको नवीकरण रद्द हुँदैन। Google Play मा छुट्टै नवीकरण व्यवस्थापन गर्नुहोस् वा रद्द गर्नुहोस्।",
     "billing_deleteAccountContinue": "खाता मेटाउने अनुरोधमा जारी राख्नुहोस्",
+    "account_deletionConfirm": "के तपाईं आफ्नो खाता र त्यसको डेटा स्थायी रूपमा मेटाउन अनुरोध गर्न चाहनुहुन्छ? अनुरोध स्वीकृत भएपछि तपाईं साइन आउट हुनुहुनेछ।",
+    "account_deletionFailed": "खाता मेटाइएको पुष्टि भएन। पछि फेरि प्रयास गर्नुहोस्।",
+    "account_deletionAccepted": "तपाईंको खाता मेटाउने अनुरोध स्वीकृत भएको छ।",
+    "billing_externalDeletionWarning": "खाता मेटाउँदा सदस्यता समाप्त हुँदैन। आफ्नो सेवा प्रदायकमार्फत सदस्यताको नवीकरण छुट्टै रद्द गर्नुहोस्।",
     "billing_refresh": "पहुँच ताजा गर्नुहोस्",
     "billing_loadingPlans": "योजनाहरू लोड हुँदैछन्…",
     "billing_unavailable": "अहिले कुनै योजना उपलब्ध छैन। पछि फेरि प्रयास गर्नुहोस्।",
@@ -772,6 +778,7 @@
       }
     },
     "billing_trialTerms": "उल्लेख गरिएको मूल्यमा स्वतः नवीकरण हुन्छ। शुल्कबाट बच्न परीक्षण सकिनुअघि Google Play मा रद्द गर्नुहोस्।",
+    "billing_iosTrialTerms": "देखाइएको दरमा स्वतः नवीकरण हुनेछ। शुल्क लाग्नबाट बच्न परीक्षण अवधि सकिनुभन्दा कम्तीमा 24 घण्टा अगाडि App Store मा सदस्यता रद्द गर्नुहोस्।",
     "billing_trialThenMonthly": "त्यसपछि प्रति महिना {price}",
     "@billing_trialThenMonthly": {
       "description": "Exact localized recurring monthly price returned by Google Play.",

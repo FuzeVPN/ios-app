@@ -15,6 +15,8 @@
   "session_cleanupFailed": "VPN on peatatud, kuid seansi eemaldamine pole kinnitatud. Proovi puhastamist uuesti.",
   "session_retryStop": "Proovi peatamist uuesti",
   "session_retryCleanup": "Proovi puhastamist uuesti",
+  "session_resetStorage": "Lähtesta kohalikud andmed",
+  "session_resetStorageWarning": "Salvestatud andmeid ei saa lugeda. See toiming kustutab jäädavalt rakenduse andmed sellest seadmest, sealhulgas VPN-i võtmed ja külalisjuurdepääsu. Teie kontot ei kustutata ega tellimust tühistata.",
   "@@locale": "et",
   "appTitle": "FuzeVPN",
   "startup": "FuzeVPN-i turvaline ettevalmistamine…",
@@ -636,6 +638,10 @@
   "billing_manage": "Halda tellimust",
   "billing_deleteAccountWarning": "Kui sul on Google Play tellimus, ei tühista FuzeVPN-i konto kustutamine selle automaatset uuendamist. Halda või tühista uuendamine eraldi Google Play kaudu.",
   "billing_deleteAccountContinue": "Jätka konto kustutamise taotluse juurde",
+  "account_deletionConfirm": "Kas soovite taotleda oma konto ja selle andmete jäädavat kustutamist? Pärast taotluse vastuvõtmist logitakse teid välja.",
+  "account_deletionFailed": "Konto kustutamist ei kinnitatud. Proovige hiljem uuesti.",
+  "account_deletionAccepted": "Teie konto kustutamise taotlus võeti vastu.",
+  "billing_externalDeletionWarning": "Konto kustutamine ei lõpeta tellimust. Tühistage tellimuse pikendamine eraldi oma teenusepakkuja juures.",
   "billing_refresh": "Värskenda juurdepääsu",
   "billing_loadingPlans": "Pakettide laadimine…",
   "billing_unavailable": "Praegu pole ühtegi paketti saadaval. Proovi hiljem uuesti.",
@@ -770,6 +776,7 @@
     }
   },
   "billing_trialTerms": "Uueneb automaatselt märgitud hinnaga. Tasu vältimiseks tühista tellimus Google Play kaudu enne prooviperioodi lõppu.",
+  "billing_iosTrialTerms": "Tellimus pikeneb automaatselt näidatud hinnaga. Tasu vältimiseks tühistage tellimus App Store’is vähemalt 24 tundi enne prooviperioodi lõppu.",
   "billing_trialThenMonthly": "Seejärel {price} kuus",
   "@billing_trialThenMonthly": {
     "description": "Exact localized recurring monthly price returned by Google Play.",

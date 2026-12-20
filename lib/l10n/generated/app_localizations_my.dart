@@ -64,6 +64,13 @@ class AppLocalizationsMy extends AppLocalizations {
   String get session_retryCleanup => 'သန့်ရှင်းရေးကို ထပ်ကြိုးစားရန်';
 
   @override
+  String get session_resetStorage => 'စက်တွင်းဒေတာကို ပြန်လည်သတ်မှတ်မည်';
+
+  @override
+  String get session_resetStorageWarning =>
+      'သိမ်းဆည်းထားသော ဒေတာကို ဖတ်၍မရပါ။ ဤလုပ်ဆောင်ချက်သည် VPN သော့များနှင့် ဧည့်သည်အဖြစ် ဝင်ရောက်ခွင့်အပါအဝင် ဤစက်ပေါ်ရှိ အက်ပ်ဒေတာကို အပြီးတိုင် ဖျက်ပါမည်။ သင့်အကောင့်ကို ဖျက်မည်မဟုတ်သလို အခပေးစာရင်းသွင်းထားမှုကိုလည်း ပယ်ဖျက်မည်မဟုတ်ပါ။';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2054,6 +2061,22 @@ class AppLocalizationsMy extends AppLocalizations {
       'အကောင့်ဖျက်ရန် တောင်းဆိုမှုသို့ ဆက်သွားရန်';
 
   @override
+  String get account_deletionConfirm =>
+      'သင့်အကောင့်နှင့် ၎င်း၏ဒေတာကို အပြီးတိုင်ဖျက်ရန် တောင်းဆိုလိုပါသလား။ တောင်းဆိုချက်ကို လက်ခံပြီးနောက် သင့်အကောင့်မှ အလိုအလျောက် ထွက်သွားပါမည်။';
+
+  @override
+  String get account_deletionFailed =>
+      'အကောင့်ဖျက်ရန် တောင်းဆိုချက်ကို အတည်မပြုနိုင်ပါ။ နောက်မှ ထပ်ကြိုးစားပါ။';
+
+  @override
+  String get account_deletionAccepted =>
+      'အကောင့်ဖျက်ရန် သင့်တောင်းဆိုချက်ကို လက်ခံပြီးပါပြီ။';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'အကောင့်ဖျက်ခြင်းဖြင့် အခပေးစာရင်းသွင်းထားမှု ရပ်တန့်မည်မဟုတ်ပါ။ သက်တမ်းတိုးခြင်းကို သင့်ဝန်ဆောင်မှုပေးသူထံတွင် သီးခြား ပယ်ဖျက်ပါ။';
+
+  @override
   String get billing_refresh => 'အသုံးပြုခွင့်ကို ပြန်လည်ဆန်းသစ်ရန်';
 
   @override
@@ -2457,6 +2480,10 @@ class AppLocalizationsMy extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'ဖော်ပြထားသော ဈေးနှုန်းဖြင့် အလိုအလျောက် သက်တမ်းတိုးပါမည်။ ငွေကောက်ခံခြင်းကို ရှောင်ရှားရန် စမ်းသုံးခွင့် မကုန်မီ Google Play တွင် ပယ်ဖျက်ပါ။';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'ဖော်ပြထားသော ဈေးနှုန်းဖြင့် အလိုအလျောက် သက်တမ်းတိုးပါမည်။ ငွေကောက်ခံခြင်းကို ရှောင်ရှားရန် စမ်းသုံးကာလ မကုန်ဆုံးမီ အနည်းဆုံး 24 နာရီ ကြိုတင်၍ App Store တွင် ပယ်ဖျက်ပါ။';
 
   @override
   String billing_trialThenMonthly(String price) {

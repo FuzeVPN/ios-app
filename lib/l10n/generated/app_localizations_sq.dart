@@ -64,6 +64,13 @@ class AppLocalizationsSq extends AppLocalizations {
   String get session_retryCleanup => 'Provo përsëri pastrimin';
 
   @override
+  String get session_resetStorage => 'Rivendos të dhënat lokale';
+
+  @override
+  String get session_resetStorageWarning =>
+      'Të dhënat e ruajtura nuk mund të lexohen. Ky veprim do t’i fshijë përgjithmonë të dhënat e aplikacionit në këtë pajisje, përfshirë çelësat VPN dhe qasjen si vizitor. Llogaria juaj nuk do të fshihet dhe abonimi nuk do të anulohet.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2063,6 +2070,22 @@ class AppLocalizationsSq extends AppLocalizations {
       'Vazhdo te kërkesa për fshirjen e llogarisë';
 
   @override
+  String get account_deletionConfirm =>
+      'Dëshironi të kërkoni fshirjen e përhershme të llogarisë suaj dhe të të dhënave të saj? Do të dilni nga llogaria pasi të pranohet kërkesa.';
+
+  @override
+  String get account_deletionFailed =>
+      'Fshirja e llogarisë nuk u konfirmua. Provoni përsëri më vonë.';
+
+  @override
+  String get account_deletionAccepted =>
+      'Kërkesa juaj për fshirjen e llogarisë u pranua.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'Fshirja e llogarisë nuk e anulon abonimin. Anuloni rinovimin e tij veçmas te ofruesi juaj.';
+
+  @override
   String get billing_refresh => 'Përditëso qasjen';
 
   @override
@@ -2466,6 +2489,10 @@ class AppLocalizationsSq extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'Rinovohet automatikisht me çmimin e treguar. Për të shmangur një pagesë, anuloni në Google Play përpara se të përfundojë prova.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'Abonimi rinovohet automatikisht me çmimin e treguar. Për të shmangur pagesën, anulojeni në App Store të paktën 24 orë para përfundimit të periudhës së provës.';
 
   @override
   String billing_trialThenMonthly(String price) {

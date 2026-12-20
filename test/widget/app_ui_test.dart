@@ -87,6 +87,70 @@ const UserProfile _profile = UserProfile(
 );
 
 void main() {
+  for (final protocol in VpnProtocol.values) {
+    testWidgets(
+      'tunnel_status_unknown is neutral and cancellable (${protocol.apiValue})',
+      (tester) async {
+        final h = _UiHarness();
+        addTearDown(h.close);
+        h.store.session = _session;
+        final connected = VpnRuntimeState.fromWire({
+          'status': 'connected',
+          'protocol': protocol.apiValue,
+        });
+        final unknown = VpnRuntimeState.fromWire({
+          'status': 'connecting',
+          'protocol': protocol.apiValue,
+          'message_code': 'tunnel_status_unknown',
+        });
+        h.tunnel.initialState = connected;
+        await h.controller.initialize();
+        await h.controller.setLocale(const Locale('fr'));
+        final l = lookupAppLocalizations(const Locale('fr'));
+        await tester.pumpWidget(
+          FuzeVpnApp(controller: h.controller, autoInitialize: false),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text(l.status_connected), findsOneWidget);
+
+        Future<void> report(VpnRuntimeState state) async {
+          h.tunnel.initialState = state;
+          h.tunnel._states.add(state);
+          await tester.pump();
+          await tester.pump();
+        }
+
+        await report(unknown);
+        expect(h.controller.isConnected, isFalse);
+        expect(h.controller.tunnelState.isReconnecting, isTrue);
+        expect(find.text(l.diagnostics_running), findsOneWidget);
+        expect(find.text(l.diagnostics_checkResult('unknown')), findsOneWidget);
+        expect(find.text(l.status_connected), findsNothing);
+        expect(find.text(l.status_connectedDetail), findsNothing);
+        expect(find.byIcon(Icons.verified_user), findsNothing);
+        expect(find.text(l.status_reconnectingDetail), findsNothing);
+        expect(find.text(l.status_unprotectedDetail), findsNothing);
+        final cancel = find.widgetWithText(FilledButton, l.action_cancel);
+        expect(cancel, findsOneWidget);
+
+        await report(connected);
+        expect(find.text(l.status_connected), findsOneWidget);
+        expect(find.text(l.diagnostics_running), findsNothing);
+        expect(find.text(l.diagnostics_checkResult('unknown')), findsNothing);
+        expect(cancel, findsNothing);
+        expect(h.tunnel.disconnectCalls, 0);
+
+        await report(unknown);
+        await _scrollTo(tester, cancel);
+        expect(cancel.hitTestable(), findsOneWidget);
+        await tester.tap(cancel);
+        await tester.pumpAndSettle();
+        expect(h.tunnel.disconnectCalls, 1);
+        expect(h.controller.tunnelState.phase, VpnRuntimePhase.idle);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
   for (final code in [
     'wireguard_waiting_network',
     'wireguard_recovering',

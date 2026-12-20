@@ -15,6 +15,8 @@
   "session_cleanupFailed": "VPN durduruldu, ancak oturumun kaldırıldığı doğrulanamadı. Temizleme işlemini yeniden deneyin.",
   "session_retryStop": "Kapatmayı yeniden dene",
   "session_retryCleanup": "Temizlemeyi yeniden dene",
+  "session_resetStorage": "Yerel verileri sıfırla",
+  "session_resetStorageWarning": "Depolanan veriler okunamıyor. Bu işlem, VPN anahtarları ve misafir erişimi dahil olmak üzere bu cihazdaki uygulama verilerini kalıcı olarak siler. Hesabınız silinmez ve aboneliğiniz iptal edilmez.",
   "@@locale": "tr",
   "appTitle": "FuzeVPN",
   "startup": "FuzeVPN güvenli bir şekilde hazırlanıyor…",
@@ -636,6 +638,10 @@
   "billing_manage": "Aboneliği yönet",
   "billing_deleteAccountWarning": "Google Play aboneliğiniz varsa FuzeVPN hesabınızı silmek aboneliğin yenilenmesini iptal etmez. Yenilemeyi Google Play'de ayrıca yönetin veya iptal edin.",
   "billing_deleteAccountContinue": "Hesap silme talebine devam et",
+  "account_deletionConfirm": "Hesabınızın ve verilerinin kalıcı olarak silinmesini talep etmek istiyor musunuz? Talebiniz kabul edildiğinde oturumunuz kapatılacak.",
+  "account_deletionFailed": "Hesabın silindiği doğrulanamadı. Daha sonra tekrar deneyin.",
+  "account_deletionAccepted": "Hesabınızı silme talebiniz kabul edildi.",
+  "billing_externalDeletionWarning": "Hesabınızı silmek aboneliğinizi sonlandırmaz. Yenilemeyi abonelik sağlayıcınız üzerinden ayrıca iptal edin.",
   "billing_refresh": "Erişimi yenile",
   "billing_loadingPlans": "Planlar yükleniyor…",
   "billing_unavailable": "Şu anda kullanılabilir plan yok. Daha sonra tekrar deneyin.",
@@ -770,6 +776,7 @@
     }
   },
   "billing_trialTerms": "Belirtilen fiyatla otomatik olarak yenilenir. Ücret alınmaması için deneme bitmeden Google Play’den iptal edin.",
+  "billing_iosTrialTerms": "Aboneliğiniz belirtilen ücret üzerinden otomatik olarak yenilenir. Ücret alınmasını önlemek için deneme süresi sona ermeden en az 24 saat önce App Store üzerinden aboneliğinizi iptal edin.",
   "billing_trialThenMonthly": "Ardından ayda {price}",
   "@billing_trialThenMonthly": {
     "description": "Exact localized recurring monthly price returned by Google Play.",

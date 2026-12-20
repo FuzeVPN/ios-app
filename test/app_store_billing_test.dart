@@ -13,10 +13,16 @@ const _owner = '724b2228-6ac6-4b6c-8e98-5f34b941e6fd';
 const _other = '0b22fdf0-c514-4e51-8ecc-cf2eb98daa87';
 const _receipt = <String, Object>{
   'productId': 'premium',
+  'transactionId': '12002',
   'purchaseToken': 'header.payload.signature',
   'state': 'purchased',
   'obfuscatedAccountId': _owner,
   'acknowledged': false,
+};
+final _past = <String, Object>{
+  ..._receipt,
+  'transactionId': '12001',
+  'purchaseToken': 'header.previous.signature',
 };
 const _offer = <String, Object>{
   'productId': 'premium',
@@ -40,6 +46,10 @@ class _Server extends ApiHttpTransport {
   String purchaseStatus = 'verified';
   Completer<void>? verification;
   Map<String, Object> subscription = _inactive;
+  final verifiedSubscriptions = <String, Map<String, Object>>{};
+  Iterable<String> get verifications => requests
+      .where((r) => r.uri.path.endsWith('/purchases/verify'))
+      .map((r) => (jsonDecode(r.body!) as Map)['purchase_token'] as String);
 
   @override
   Future<ApiHttpResponse> send(ApiHttpRequest request) async {
@@ -60,9 +70,12 @@ class _Server extends ApiHttpTransport {
         });
       case '/v1/billing/providers/app-store/purchases/verify':
         await verification?.future;
+        final token = (jsonDecode(request.body!) as Map)['purchase_token'];
         return response(purchaseStatus == 'processing' ? 202 : 200, {
           'purchase_status': purchaseStatus,
-          'subscription': purchaseStatus == 'verified' ? _active : _inactive,
+          'subscription': purchaseStatus == 'verified'
+              ? verifiedSubscriptions[token] ?? _active
+              : _inactive,
         });
       case '/v1/auth/guest/app-store/restore':
         return response(201, {
@@ -92,17 +105,33 @@ void main() {
   late BillingAccount? account;
   final calls = <MethodCall>[];
   final receipts = <Map<String, Object>>[];
+  final unfinished = <Map<String, Object>>[];
+  bool failOwnership = false;
+  bool failFinish = false;
   Iterable<String> operations() => calls.map((call) => call.method);
+  Iterable<Object?> finishes() => calls
+      .where((call) => call.method == 'finishTransaction')
+      .map((call) => (call.arguments as Map)['purchaseToken']);
 
   setUp(() {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     calls.clear();
     receipts.clear();
+    unfinished.clear();
+    failOwnership = false;
+    failFinish = false;
     messenger.setMockMethodCallHandler(methods, (call) async {
       calls.add(call);
       return switch (call.method) {
         'queryPremiumPlans' => [_offer],
+        'queryOwnedPurchases' when failOwnership => throw PlatformException(
+          code: 'network',
+        ),
         'queryOwnedPurchases' => receipts,
+        'queryUnfinishedPurchases' => unfinished,
+        'finishTransaction' when failFinish => throw PlatformException(
+          code: 'network',
+        ),
         _ => null,
       };
     });
@@ -209,8 +238,12 @@ void main() {
       expect(operations(), isNot(contains('syncPurchases')));
       calls.clear();
       await billing.restorePurchases(userInitiated: true);
-      expect(operations(), ['syncPurchases', 'queryOwnedPurchases']);
-      expect(calls.first.arguments, isNull);
+      expect(operations(), [
+        'syncPurchases',
+        'queryOwnedPurchases',
+        'queryUnfinishedPurchases',
+      ]);
+      expect(calls.every((call) => call.arguments == null), isTrue);
     },
   );
 
@@ -222,6 +255,7 @@ void main() {
       billing.syncAccount();
       receipts.add(_receipt);
       final found = await billing.queryRecoveryPurchases(userInitiated: true);
+      expect(operations(), isNot(contains('queryUnfinishedPurchases')));
       expect(
         operations(),
         containsAllInOrder(['syncPurchases', 'queryOwnedPurchases']),
@@ -249,7 +283,237 @@ void main() {
     },
   );
 
+  test(
+    'guest history waits for adoption and a fresh account context',
+    () async {
+      account = null;
+      billing.dispose();
+      billing = BillingController(
+        gateway: NativePlayBillingGateway(),
+        api: api,
+        currentAccount: () => account,
+        autoRestore: true,
+      );
+      receipts.add(_receipt);
+      unfinished.addAll([_receipt, _past]);
+      final found = await billing.queryRecoveryPurchases();
+      expect(operations(), isNot(contains('queryUnfinishedPurchases')));
+      account = BillingAccount(
+        userId: 'fixture-guest',
+        accessToken: 'guest-token',
+        scope: Object(),
+        allowAutoRestore: false,
+      );
+      billing.acceptRecoveredSubscription(
+        recovered: BillingSubscription.fromJson(_active),
+        purchaseStatus: 'verified',
+        purchase: found.single,
+      );
+      await pumpEventQueue();
+      expect(server.requests.first.uri.path, endsWith('/purchase-context'));
+      expect(server.verifications, [_past['purchaseToken']]);
+      expect(finishes(), [_receipt['purchaseToken'], _past['purchaseToken']]);
+      expect(billing.messageKey, 'billing.restored');
+    },
+  );
+
+  test(
+    'login replays earlier periods and deduplicates re-signed renewals',
+    () async {
+      final restored = account;
+      account = null;
+      billing.dispose();
+      billing = BillingController(
+        gateway: NativePlayBillingGateway(),
+        api: api,
+        currentAccount: () => account,
+        autoRestore: true,
+      );
+      await pumpEventQueue();
+      expect(operations(), isNot(contains('queryUnfinishedPurchases')));
+      receipts.add(_receipt);
+      unfinished.addAll([
+        _past,
+        {..._past, 'purchaseToken': 'header.previous.resigned'},
+        {..._receipt, 'purchaseToken': 'header.renewal.resigned'},
+      ]);
+      account = restored;
+      billing.syncAccount();
+      await pumpEventQueue();
+      expect(operations(), isNot(contains('syncPurchases')));
+      expect(server.verifications, [
+        _receipt['purchaseToken'],
+        _past['purchaseToken'],
+      ]);
+      expect(finishes(), server.verifications);
+      expect(billing.subscription?.hasAccess, isTrue);
+      expect(billing.messageKey, 'billing.restored');
+    },
+  );
+
+  test(
+    'expired unfinished evidence is verified without blocking checkout',
+    () async {
+      unfinished.addAll([
+        {..._past, 'obfuscatedAccountId': _other},
+        {..._past}..remove('obfuscatedAccountId'),
+        {..._past, 'acknowledged': true},
+        _past,
+      ]);
+      server.verifiedSubscriptions[_past['purchaseToken']! as String] =
+          _inactive;
+      server.verification = Completer<void>();
+      final restore = billing.restorePurchases();
+      await pumpEventQueue();
+      expect(server.verifications, [_past['purchaseToken']]);
+      expect(finishes(), isEmpty);
+      expect(billing.subscription?.hasAccess, isFalse);
+      server.verification!.complete();
+      await restore;
+      expect(finishes(), [_past['purchaseToken']]);
+      expect(billing.subscription?.hasAccess, isFalse);
+      expect(billing.purchaseAllowed, isTrue);
+      expect(billing.playCheckoutBlocked, isFalse);
+      expect(billing.hasUnsettledPurchase, isFalse);
+    },
+  );
+
+  test(
+    'an ownership lookup failure does not hide unfinished periods',
+    () async {
+      failOwnership = true;
+      unfinished.add(_past);
+      await billing.restorePurchases();
+      expect(server.verifications, [_past['purchaseToken']]);
+      expect(finishes(), [_past['purchaseToken']]);
+      expect(billing.messageKey, 'billing.restoreError');
+      expect(billing.isBusy, isFalse);
+    },
+  );
+
+  test(
+    'a deferred approval joins the unfinished verification in flight',
+    () async {
+      await billing.loadPlans();
+      await billing.purchase(billing.plans.single);
+      stream.success({'type': 'pending', 'obfuscatedAccountId': _owner});
+      await pumpEventQueue();
+
+      // The approval arrives after the entitlement read, while the independent
+      // unfinished queue already has its signed proof.
+      unfinished.add(_receipt);
+      server.verification = Completer<void>();
+      final restore = billing.onAppResumed();
+      await pumpEventQueue();
+      expect(server.verifications, [_receipt['purchaseToken']]);
+      stream.success({
+        'type': 'purchases',
+        'purchases': [
+          {..._receipt, 'purchaseToken': 'header.approval.resigned'},
+        ],
+      });
+      await pumpEventQueue();
+      expect(finishes(), isEmpty);
+      expect(billing.hasUnsettledPurchase, isTrue);
+      expect(billing.subscription?.hasAccess, isFalse);
+      server.verification!.complete();
+      await restore;
+      expect(server.verifications, [_receipt['purchaseToken']]);
+      expect(finishes(), server.verifications);
+      expect(billing.subscription?.hasAccess, isTrue);
+      expect(billing.hasUnsettledPurchase, isFalse);
+      expect(billing.messageKey, 'billing.success');
+    },
+  );
+
+  test('an old unfinished period cannot clear a deferred checkout', () async {
+    await billing.loadPlans();
+    await billing.purchase(billing.plans.single);
+    stream.success({'type': 'pending', 'obfuscatedAccountId': _owner});
+    await pumpEventQueue();
+    unfinished.add(_past);
+    server.verifiedSubscriptions[_past['purchaseToken']! as String] = _inactive;
+    await billing.onAppResumed();
+    expect(finishes(), [_past['purchaseToken']]);
+    expect(billing.subscription?.hasAccess, isFalse);
+    expect(billing.hasUnsettledPurchase, isTrue);
+    expect(billing.messageKey, 'billing.pending');
+  });
+
+  test('an update during replay does not verify or finish twice', () async {
+    unfinished.add(_past);
+    server.verification = Completer<void>();
+    final restore = billing.restorePurchases();
+    await pumpEventQueue();
+    expect(server.verifications, [_past['purchaseToken']]);
+    stream.success({
+      'type': 'purchases',
+      'purchases': [
+        {..._past, 'purchaseToken': 'header.previous.resigned'},
+        _receipt,
+      ],
+    });
+    await pumpEventQueue();
+    expect(finishes(), isEmpty);
+    server.verification!.complete();
+    await restore;
+    await pumpEventQueue();
+    expect(server.verifications, [
+      _past['purchaseToken'],
+      _receipt['purchaseToken'],
+    ]);
+    expect(finishes(), server.verifications);
+    expect(billing.messageKey, 'billing.success');
+  });
+
+  test('changing accounts during replay discards unfinished work', () async {
+    unfinished.addAll([_past, _receipt]);
+    server.verification = Completer<void>();
+    final restore = billing.restorePurchases();
+    await pumpEventQueue();
+    expect(server.verifications, [_past['purchaseToken']]);
+    account = BillingAccount(
+      userId: 'another-account',
+      accessToken: 'replacement-token',
+      scope: Object(),
+    );
+    billing.syncAccount();
+    server.verification!.complete();
+    await restore;
+    expect(server.verifications, [_past['purchaseToken']]);
+    expect(finishes(), isEmpty);
+    expect(billing.subscription, isNull);
+  });
+
+  test('a failed finish can retry during a later silent restore', () async {
+    unfinished.add(_past);
+    failFinish = true;
+    await billing.restorePurchases();
+    await pumpEventQueue();
+    expect(finishes(), [_past['purchaseToken']]);
+    failFinish = false;
+    await billing.onAppResumed();
+    expect(finishes(), [_past['purchaseToken'], _past['purchaseToken']]);
+    expect(server.verifications, finishes());
+  });
+
   for (final status in ['processing', 'pending']) {
+    test(
+      'an unfinished $status receipt stays open until verification',
+      () async {
+        server.purchaseStatus = status;
+        unfinished.add(_past);
+        await billing.restorePurchases();
+        expect(server.verifications, [_past['purchaseToken']]);
+        expect(finishes(), isEmpty);
+        expect(billing.subscription?.hasAccess, isFalse);
+        expect(billing.playCheckoutBlocked, isFalse);
+        server.purchaseStatus = 'verified';
+        await billing.restorePurchases();
+        expect(finishes(), [_past['purchaseToken']]);
+      },
+    );
+
     test('a $status verification never finishes the transaction', () async {
       server.purchaseStatus = status;
       receipts.add(_receipt);

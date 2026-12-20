@@ -15,6 +15,8 @@
   "session_cleanupFailed": "VPN ቆሟል፣ ነገር ግን የክፍለ ጊዜው መወገድ አልተረጋገጠም። ማጽዳቱን እንደገና ይሞክሩ።",
   "session_retryStop": "መዘጋቱን እንደገና ይሞክሩ",
   "session_retryCleanup": "ማጽዳቱን እንደገና ይሞክሩ",
+  "session_resetStorage": "በመሣሪያው ላይ ያለውን የመተግበሪያውን ውሂብ ዳግም ያስጀምሩ",
+  "session_resetStorageWarning": "ማከማቻውን ማንበብ አልተቻለም። ይህ እርምጃ በዚህ መሣሪያ ላይ ያለውን የመተግበሪያውን ውሂብ፣ የVPN ቁልፎችንና በእንግድነት የመግባት መብትን ጨምሮ፣ በቋሚነት ይሰርዛል። መለያዎን አይሰርዝም፣ የደንበኝነት ምዝገባዎንም አያቋርጥም።",
   "@@locale": "am",
   "appTitle": "FuzeVPN",
   "startup": "FuzeVPNን በአስተማማኝ ሁኔታ በማዘጋጀት ላይ…",
@@ -636,6 +638,10 @@
   "billing_manage": "የደንበኝነት ምዝገባን ያስተዳድሩ",
   "billing_deleteAccountWarning": "የGoogle Play የደንበኝነት ምዝገባ ካለዎት የFuzeVPN መለያዎን መሰረዝ የምዝገባውን እድሳት አያቋርጥም። እድሳቱን በGoogle Play ውስጥ ለብቻ ያስተዳድሩ ወይም ይሰርዙ።",
   "billing_deleteAccountContinue": "ወደ መለያ መሰረዝ ጥያቄ ይቀጥሉ",
+  "account_deletionConfirm": "መለያዎና ውሂቡ በቋሚነት እንዲሰረዙ መጠየቅ ይፈልጋሉ? ጥያቄዎ ተቀባይነት ሲያገኝ ከመለያዎ ይወጣሉ።",
+  "account_deletionFailed": "መለያው መሰረዙ አልተረጋገጠም። ቆይተው እንደገና ይሞክሩ።",
+  "account_deletionAccepted": "መለያዎ እንዲሰረዝ ያቀረቡት ጥያቄ ተቀባይነት አግኝቷል።",
+  "billing_externalDeletionWarning": "መለያውን መሰረዝ የደንበኝነት ምዝገባውን አያቋርጥም። እድሳቱን በአገልግሎት አቅራቢዎ በኩል ለብቻ ይሰርዙ።",
   "billing_refresh": "መዳረሻን ያድሱ",
   "billing_loadingPlans": "ዕቅዶች በመጫን ላይ…",
   "billing_unavailable": "በአሁኑ ጊዜ ምንም ዕቅድ የለም። ቆይተው እንደገና ይሞክሩ።",
@@ -770,6 +776,7 @@
     }
   },
   "billing_trialTerms": "በተገለጸው ዋጋ በራስ-ሰር ይታደሳል። ክፍያ እንዳይፈጸም ሙከራው ከማለቁ በፊት በGoogle Play ይሰርዙ።",
+  "billing_iosTrialTerms": "በተገለጸው ዋጋ በራስ-ሰር ይታደሳል። እንዳይከፍሉ ሙከራው ከማለቁ ቢያንስ 24 ሰዓታት በፊት በApp Store ይሰርዙ።",
   "billing_trialThenMonthly": "ከዚያ በኋላ በወር {price}",
   "@billing_trialThenMonthly": {
     "description": "Exact localized recurring monthly price returned by Google Play.",

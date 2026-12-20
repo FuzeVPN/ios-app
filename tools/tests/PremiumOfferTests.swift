@@ -17,7 +17,41 @@ struct PremiumOfferTests {
         precondition(BillingFailure.classify(StoreKitError.userCancelled) == .cancelled)
         precondition(BillingFailure.classify(URLError(.timedOut)) == .network)
         precondition(BillingFailure.classify(BillingFailure.alreadyOwned).rawValue == "already_owned")
-        print("StoreKit selection checks passed")
+        checkReceiptSignatures()
+        print("StoreKit selection and receipt checks passed")
+    }
+
+    private static func checkReceiptSignatures() {
+        let owner = UUID(uuidString: account)!
+        let product = PremiumDuration.monthly.productID
+        let old = StoreReceipt.Identity(id: 1, productID: product, owner: owner)
+        let renewal = StoreReceipt.Identity(id: 2, productID: product, owner: owner)
+        var signatures = ReceiptSignatures()
+        let history = (1...40).map { number in
+            ("signed-\(number)", StoreReceipt.Identity(id: UInt64(number), productID: product, owner: owner))
+        }
+        signatures.replaceSnapshot(history)
+        for number in 1...40 {
+            signatures.remember("event-\(number)", identity: history[number - 1].1)
+        }
+        // A re-signed proof must still match the exact period and account.
+        signatures.remember("resigned", identity: old)
+        precondition(signatures.identity(for: "signed-1") == old)
+        precondition(signatures.identity(for: "resigned") == old)
+        precondition(signatures.identity(for: "signed-1") != renewal)
+        precondition(signatures.identity(for: "signed-1") != StoreReceipt.Identity(
+            id: old.id, productID: product, owner: UUID()
+        ))
+        precondition(signatures.identity(for: "signed-1") != StoreReceipt.Identity(
+            id: old.id, productID: PremiumDuration.yearly.productID, owner: owner
+        ))
+        precondition(signatures.identity(for: "unseen") == nil)
+        signatures.remove(old)
+        precondition(signatures.identity(for: "resigned") == nil)
+        precondition(signatures.identity(for: "signed-1") == nil)
+        precondition(signatures.identity(for: "signed-2") == renewal)
+        signatures.replaceSnapshot([])
+        precondition(signatures.identity(for: "signed-2") == nil)
     }
 
     private static func check(_ duration: PremiumDuration, trial: Bool) {

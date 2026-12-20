@@ -17,6 +17,8 @@
     "session_cleanupFailed": "Naihinto ang VPN, ngunit hindi nakumpirma ang pag-alis ng session. Subukang muli ang paglilinis.",
     "session_retryStop": "Subukang muli ang pagsasara",
     "session_retryCleanup": "Subukang muli ang paglilinis",
+    "session_resetStorage": "I-reset ang lokal na data",
+    "session_resetStorageWarning": "Hindi mabasa ang storage. Permanenteng buburahin ng pagkilos na ito ang data ng app sa device na ito, kasama ang mga susi ng VPN at access bilang bisita. Hindi nito buburahin ang iyong account o kakanselahin ang iyong subscription.",
     "@@locale": "fil",
     "appTitle": "FuzeVPN",
     "startup": "Ligtas na inihahanda ang FuzeVPN…",
@@ -638,6 +640,10 @@
     "billing_manage": "Pamahalaan ang subscription",
     "billing_deleteAccountWarning": "Kung mayroon kang subscription sa Google Play, hindi makakansela ang pag-renew nito kapag binura mo ang iyong FuzeVPN account. Pamahalaan o kanselahin ang pag-renew nang hiwalay sa Google Play.",
     "billing_deleteAccountContinue": "Magpatuloy sa kahilingan sa pagbura ng account",
+    "account_deletionConfirm": "Gusto mo bang hilinging permanenteng burahin ang iyong account at ang data nito? Masa-sign out ka kapag tinanggap ang kahilingan.",
+    "account_deletionFailed": "Hindi nakumpirma ang pagbura sa account. Subukang muli mamaya.",
+    "account_deletionAccepted": "Tinanggap ang kahilingan mong burahin ang iyong account.",
+    "billing_externalDeletionWarning": "Hindi makakansela ang subscription kapag binura mo ang iyong account. Kanselahin nang hiwalay ang pag-renew nito sa iyong provider.",
     "billing_refresh": "I-refresh ang access",
     "billing_loadingPlans": "Naglo-load ng mga plan…",
     "billing_unavailable": "Walang available na plan ngayon. Subukan ulit mamaya.",
@@ -772,6 +778,7 @@
       }
     },
     "billing_trialTerms": "Awtomatikong nire-renew sa nakasaad na presyo. Para maiwasan ang singil, magkansela sa Google Play bago matapos ang pagsubok.",
+    "billing_iosTrialTerms": "Awtomatikong nire-renew sa nakasaad na presyo. Para maiwasan ang singil, magkansela sa App Store nang hindi bababa sa 24 na oras bago matapos ang pagsubok.",
     "billing_trialThenMonthly": "Pagkatapos, {price} bawat buwan",
     "@billing_trialThenMonthly": {
       "description": "Exact localized recurring monthly price returned by Google Play.",

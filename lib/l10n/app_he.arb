@@ -15,6 +15,8 @@
   "session_cleanupFailed": "ה-VPN נעצר, אבל הסרת ההפעלה לא אושרה. נסה לנקות שוב.",
   "session_retryStop": "נסה לעצור שוב",
   "session_retryCleanup": "נסה לנקות שוב",
+  "session_resetStorage": "איפוס הנתונים המקומיים",
+  "session_resetStorageWarning": "לא ניתן לקרוא את הנתונים המאוחסנים. הפעולה תמחק לצמיתות את נתוני האפליקציה במכשיר הזה, כולל מפתחות ה־VPN והגישה כאורח. החשבון לא יימחק והמינוי לא יבוטל.",
   "@@locale": "he",
   "appTitle": "FuzeVPN",
   "startup": "מכינים את FuzeVPN בצורה מאובטחת…",
@@ -636,6 +638,10 @@
   "billing_manage": "נהל מנוי",
   "billing_deleteAccountWarning": "אם יש לך מנוי Google Play, מחיקת חשבון FuzeVPN אינה מבטלת את החידוש שלו. נהל או בטל את החידוש בנפרד ב-Google Play.",
   "billing_deleteAccountContinue": "המשך לבקשת מחיקת החשבון",
+  "account_deletionConfirm": "האם לשלוח בקשה למחיקה לצמיתות של החשבון והנתונים שבו? לאחר אישור הבקשה יתבצע ניתוק מהחשבון.",
+  "account_deletionFailed": "מחיקת החשבון לא אושרה. כדאי לנסות שוב מאוחר יותר.",
+  "account_deletionAccepted": "הבקשה למחיקת החשבון אושרה.",
+  "billing_externalDeletionWarning": "מחיקת החשבון אינה מפסיקה את המינוי. יש לבטל את החידוש בנפרד אצל ספק המינוי.",
   "billing_refresh": "רענן גישה",
   "billing_loadingPlans": "טוען תוכניות…",
   "billing_unavailable": "אין תוכניות זמינות כרגע. נסה שוב מאוחר יותר.",
@@ -770,6 +776,7 @@
     }
   },
   "billing_trialTerms": "מתחדש אוטומטית במחיר המצוין. כדי להימנע מחיוב, בטל ב-Google Play לפני סיום הניסיון.",
+  "billing_iosTrialTerms": "המינוי מתחדש אוטומטית במחיר המוצג. כדי למנוע חיוב, יש לבטל את המינוי ב־App Store לפחות 24 שעות לפני סיום תקופת הניסיון.",
   "billing_trialThenMonthly": "לאחר מכן {price} לחודש",
   "@billing_trialThenMonthly": {
     "description": "Exact localized recurring monthly price returned by Google Play.",

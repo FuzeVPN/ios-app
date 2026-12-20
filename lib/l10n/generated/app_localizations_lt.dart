@@ -64,6 +64,13 @@ class AppLocalizationsLt extends AppLocalizations {
   String get session_retryCleanup => 'Bandyti išvalyti dar kartą';
 
   @override
+  String get session_resetStorage => 'Iš naujo nustatyti vietinius duomenis';
+
+  @override
+  String get session_resetStorageWarning =>
+      'Nepavyksta nuskaityti saugomų duomenų. Šis veiksmas visam laikui ištrins programėlės duomenis šiame įrenginyje, įskaitant VPN raktus ir svečio prieigą. Jūsų paskyra nebus ištrinta, o prenumerata nebus atšaukta.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2036,6 +2043,22 @@ class AppLocalizationsLt extends AppLocalizations {
       'Pereiti prie paskyros ištrynimo prašymo';
 
   @override
+  String get account_deletionConfirm =>
+      'Ar norite pateikti prašymą visam laikui ištrinti jūsų paskyrą ir jos duomenis? Priėmus prašymą būsite atjungti.';
+
+  @override
+  String get account_deletionFailed =>
+      'Paskyros ištrynimas nepatvirtintas. Bandykite dar kartą vėliau.';
+
+  @override
+  String get account_deletionAccepted =>
+      'Jūsų prašymas ištrinti paskyrą priimtas.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'Ištrynus paskyrą prenumerata neatšaukiama. Jos pratęsimą atšaukite atskirai per savo paslaugų teikėją.';
+
+  @override
   String get billing_refresh => 'Atnaujinti prieigą';
 
   @override
@@ -2439,6 +2462,10 @@ class AppLocalizationsLt extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'Prenumerata automatiškai atnaujinama nurodyta kaina. Kad išvengtumėte mokėjimo, atšaukite ją Google Play prieš pasibaigiant bandomajam laikotarpiui.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'Prenumerata automatiškai pratęsiama nurodyta kaina. Kad išvengtumėte mokesčio, atšaukite ją „App Store“ likus bent 24 valandoms iki bandomojo laikotarpio pabaigos.';
 
   @override
   String billing_trialThenMonthly(String price) {

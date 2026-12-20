@@ -63,6 +63,13 @@ class AppLocalizationsNe extends AppLocalizations {
   String get session_retryCleanup => 'सफा गर्न फेरि प्रयास गर्नुहोस्';
 
   @override
+  String get session_resetStorage => 'स्थानीय डेटा रिसेट गर्नुहोस्';
+
+  @override
+  String get session_resetStorageWarning =>
+      'भण्डारणमा रहेको डेटा पढ्न सकिएन। यो कार्यले यस डिभाइसमा रहेको एपको सबै डेटा स्थायी रूपमा मेटाउनेछ। यसमा VPN का साँचाहरू र अतिथिका रूपमा प्राप्त पहुँच पनि पर्छन्। यसले तपाईंको खाता मेटाउने वा सदस्यता रद्द गर्ने छैन।';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2024,6 +2031,22 @@ class AppLocalizationsNe extends AppLocalizations {
       'खाता मेटाउने अनुरोधमा जारी राख्नुहोस्';
 
   @override
+  String get account_deletionConfirm =>
+      'के तपाईं आफ्नो खाता र त्यसको डेटा स्थायी रूपमा मेटाउन अनुरोध गर्न चाहनुहुन्छ? अनुरोध स्वीकृत भएपछि तपाईं साइन आउट हुनुहुनेछ।';
+
+  @override
+  String get account_deletionFailed =>
+      'खाता मेटाइएको पुष्टि भएन। पछि फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get account_deletionAccepted =>
+      'तपाईंको खाता मेटाउने अनुरोध स्वीकृत भएको छ।';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'खाता मेटाउँदा सदस्यता समाप्त हुँदैन। आफ्नो सेवा प्रदायकमार्फत सदस्यताको नवीकरण छुट्टै रद्द गर्नुहोस्।';
+
+  @override
   String get billing_refresh => 'पहुँच ताजा गर्नुहोस्';
 
   @override
@@ -2427,6 +2450,10 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'उल्लेख गरिएको मूल्यमा स्वतः नवीकरण हुन्छ। शुल्कबाट बच्न परीक्षण सकिनुअघि Google Play मा रद्द गर्नुहोस्।';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'देखाइएको दरमा स्वतः नवीकरण हुनेछ। शुल्क लाग्नबाट बच्न परीक्षण अवधि सकिनुभन्दा कम्तीमा 24 घण्टा अगाडि App Store मा सदस्यता रद्द गर्नुहोस्।';
 
   @override
   String billing_trialThenMonthly(String price) {

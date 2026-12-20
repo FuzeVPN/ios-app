@@ -63,6 +63,13 @@ class AppLocalizationsHe extends AppLocalizations {
   String get session_retryCleanup => 'נסה לנקות שוב';
 
   @override
+  String get session_resetStorage => 'איפוס הנתונים המקומיים';
+
+  @override
+  String get session_resetStorageWarning =>
+      'לא ניתן לקרוא את הנתונים המאוחסנים. הפעולה תמחק לצמיתות את נתוני האפליקציה במכשיר הזה, כולל מפתחות ה־VPN והגישה כאורח. החשבון לא יימחק והמינוי לא יבוטל.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -1970,6 +1977,21 @@ class AppLocalizationsHe extends AppLocalizations {
   String get billing_deleteAccountContinue => 'המשך לבקשת מחיקת החשבון';
 
   @override
+  String get account_deletionConfirm =>
+      'האם לשלוח בקשה למחיקה לצמיתות של החשבון והנתונים שבו? לאחר אישור הבקשה יתבצע ניתוק מהחשבון.';
+
+  @override
+  String get account_deletionFailed =>
+      'מחיקת החשבון לא אושרה. כדאי לנסות שוב מאוחר יותר.';
+
+  @override
+  String get account_deletionAccepted => 'הבקשה למחיקת החשבון אושרה.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'מחיקת החשבון אינה מפסיקה את המינוי. יש לבטל את החידוש בנפרד אצל ספק המינוי.';
+
+  @override
   String get billing_refresh => 'רענן גישה';
 
   @override
@@ -2357,6 +2379,10 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'מתחדש אוטומטית במחיר המצוין. כדי להימנע מחיוב, בטל ב-Google Play לפני סיום הניסיון.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'המינוי מתחדש אוטומטית במחיר המוצג. כדי למנוע חיוב, יש לבטל את המינוי ב־App Store לפחות 24 שעות לפני סיום תקופת הניסיון.';
 
   @override
   String billing_trialThenMonthly(String price) {

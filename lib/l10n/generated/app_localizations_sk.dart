@@ -64,6 +64,13 @@ class AppLocalizationsSk extends AppLocalizations {
   String get session_retryCleanup => 'Skúsiť vyčistenie znova';
 
   @override
+  String get session_resetStorage => 'Obnoviť pôvodný stav miestnych údajov';
+
+  @override
+  String get session_resetStorageWarning =>
+      'Údaje z úložiska sa nedajú prečítať. Táto akcia natrvalo odstráni všetky údaje aplikácie v tomto zariadení vrátane kľúčov VPN a hosťovského prístupu. Váš účet ani predplatné sa nezrušia.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2047,6 +2054,22 @@ class AppLocalizationsSk extends AppLocalizations {
       'Pokračovať k žiadosti o odstránenie účtu';
 
   @override
+  String get account_deletionConfirm =>
+      'Chcete požiadať o trvalé odstránenie účtu a jeho údajov? Po prijatí žiadosti vás odhlásime.';
+
+  @override
+  String get account_deletionFailed =>
+      'Odstránenie účtu nebolo potvrdené. Skúste to znova neskôr.';
+
+  @override
+  String get account_deletionAccepted =>
+      'Vaša žiadosť o odstránenie účtu bola prijatá.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'Odstránením účtu sa predplatné nezruší. Jeho obnovovanie zrušte osobitne u poskytovateľa predplatného.';
+
+  @override
   String get billing_refresh => 'Obnoviť prístup';
 
   @override
@@ -2449,6 +2472,10 @@ class AppLocalizationsSk extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'Automaticky sa obnovuje za uvedenú cenu. Ak sa chcete vyhnúť poplatku, zrušte predplatné v Google Play pred koncom skúšobnej verzie.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'Predplatné sa automaticky obnovuje za uvedenú cenu. Ak sa chcete vyhnúť poplatku, zrušte predplatné v obchode App Store aspoň 24 hodín pred koncom skúšobného obdobia.';
 
   @override
   String billing_trialThenMonthly(String price) {

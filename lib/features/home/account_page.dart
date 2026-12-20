@@ -995,9 +995,11 @@ class _LegalCard extends StatelessWidget {
           ),
         ),
         const Divider(height: 1),
-        if (controller.profile?.canManageAccount == true &&
-            controller.profile?.isGuest != true &&
-            controller.profile?.profileRedacted != true) ...[
+        if (PlatformFeatures.isIos
+            ? controller.canRequestAccountDeletion
+            : controller.profile?.canManageAccount == true &&
+                  controller.profile?.isGuest != true &&
+                  controller.profile?.profileRedacted != true) ...[
           ListTile(
             key: const ValueKey('delete-account'),
             leading: const _AccountIcon(
@@ -1005,9 +1007,15 @@ class _LegalCard extends StatelessWidget {
               size: 36,
             ),
             title: Text(context.copy('settings.deleteAccount')),
-            subtitle: Text(context.copy('settings.deleteAccountDetail')),
-            trailing: const Icon(Icons.open_in_new),
-            onTap: () => _showAccountDeletionRequest(context),
+            subtitle: PlatformFeatures.isIos
+                ? null
+                : Text(context.copy('settings.deleteAccountDetail')),
+            trailing: Icon(
+              PlatformFeatures.isIos ? Icons.chevron_right : Icons.open_in_new,
+            ),
+            onTap: controller.deletingAccount
+                ? null
+                : () => showAccountDeletionRequest(context, controller),
           ),
           const Divider(height: 1),
         ],
@@ -1056,68 +1064,6 @@ Future<void> _showLicenses(
         ),
       ),
     ),
-  );
-}
-
-Future<void> _showAccountDeletionRequest(BuildContext context) async {
-  final bool? proceed = await showDialog<bool>(
-    context: context,
-    builder: (dialogContext) => AlertDialog(
-      key: const ValueKey('delete-account-warning'),
-      constraints: const BoxConstraints(maxWidth: 560),
-      scrollable: true,
-      title: WholeWords(
-        child: Text(dialogContext.copy('settings.deleteAccount')),
-      ),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          WholeWords(
-            child: Text(dialogContext.copy('billing.deleteAccountWarning')),
-          ),
-          const SizedBox(height: 20),
-          OutlinedButton(
-            key: const ValueKey('delete-account-manage-play'),
-            onPressed: () =>
-                openExternalLink(dialogContext, PublicLinks.subscriptions),
-            child: WholeWords(
-              child: Text(
-                dialogContext.copy('billing.manage'),
-                textAlign: TextAlign.center,
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          FilledButton(
-            key: const ValueKey('delete-account-continue'),
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: WholeWords(
-              child: Text(
-                dialogContext.copy('billing.deleteAccountContinue'),
-                textAlign: TextAlign.center,
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          TextButton(
-            key: const ValueKey('delete-account-cancel'),
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: WholeWords(
-              child: Text(
-                dialogContext.copy('action.cancel'),
-                textAlign: TextAlign.center,
-              ),
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
-  if (proceed != true || !context.mounted) return;
-  await openExternalLink(
-    context,
-    PublicLinks.deleteAccount(Localizations.localeOf(context)),
   );
 }
 

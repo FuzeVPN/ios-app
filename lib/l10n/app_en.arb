@@ -15,6 +15,8 @@
   "session_cleanupFailed": "The VPN is stopped, but session removal is not confirmed. Retry cleanup.",
   "session_retryStop": "Retry shutdown",
   "session_retryCleanup": "Retry cleanup",
+  "session_resetStorage": "Reset local data",
+  "session_resetStorageWarning": "The app cannot read its storage. This will permanently erase the app’s data on this device, including VPN keys and guest access. Your account will remain active and your subscription will not be cancelled.",
   "@@locale": "en",
   "appTitle": "FuzeVPN",
   "startup": "Preparing FuzeVPN securely…",
@@ -636,6 +638,10 @@
   "billing_manage": "Manage subscription",
   "billing_deleteAccountWarning": "If you have a Google Play subscription, deleting your FuzeVPN account does not cancel its renewal. Manage or cancel the renewal separately in Google Play.",
   "billing_deleteAccountContinue": "Continue to account deletion request",
+  "account_deletionConfirm": "Do you want to request permanent deletion of your account and its data? You will be signed out once the request is accepted.",
+  "account_deletionFailed": "Account deletion could not be confirmed. Please try again later.",
+  "account_deletionAccepted": "Your account deletion request was accepted.",
+  "billing_externalDeletionWarning": "Deleting your account does not cancel a subscription. Cancel renewal separately with your provider.",
   "billing_refresh": "Refresh access",
   "billing_loadingPlans": "Loading plans…",
   "billing_unavailable": "No plans are available right now. Try again later.",
@@ -770,6 +776,7 @@
     }
   },
   "billing_trialTerms": "Automatically renews at the stated price. To avoid a charge, cancel in Google Play before the trial ends.",
+  "billing_iosTrialTerms": "Automatically renews at the stated price. To avoid a charge, cancel in the App Store at least 24 hours before the trial ends.",
   "billing_trialThenMonthly": "Then {price} per month",
   "@billing_trialThenMonthly": {
     "description": "Exact localized recurring monthly price returned by Google Play.",

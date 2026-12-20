@@ -82,24 +82,11 @@ extension TunnelModule {
         if reload, active.owner == .stealth { pendingStealthRefresh = .now() }
         if let lastSample, DispatchTime.now() < lastSample + 1 { return }
         lastSample = .now()
-        guard let status = try? manager.client?.status(timeout: 0.8) else {
-            showRecovery(owner: active.owner, held: nil)
-            return
-        }
-        if status.owner == .stealth, active.owner == .stealth {
+        let status = try? manager.client?.status(timeout: 0.8)
+        if status?.owner == .stealth, active.owner == .stealth {
             refreshStealthEntries(ticket: ticket)
         }
-        if status.recovering == true, status.owner == active.owner {
-            // The extension holds standby routes while it restarts a relay
-            // or rotates to another candidate on the same connection.
-            if status.stealthRecoveryStalled == true, active.owner == .stealth {
-                publish("connecting", "stealth_recovery_stalled")
-            } else {
-                showRecovery(owner: active.owner, held: true)
-            }
-            return
-        }
-        if active.automatic == true, active.owner == .stealth, status.owner == .wireguard,
+        if let status, active.automatic == true, active.owner == .stealth, status.owner == .wireguard,
            status.engineRunning, status.phase == .tunnel {
             active.owner = .wireguard
             active.stealthEndpoint = nil
@@ -107,7 +94,7 @@ extension TunnelModule {
             state.active = active
             try? active.persist(in: store)
         }
-        guard status.owner == active.owner, status.phase == .tunnel, status.engineRunning else {
+        guard let observation = observe(status, owner: active.owner) else {
             // Never adopt a stale marker, an unproven engine, or a standby
             // provider as a connected tunnel after an application restart.
             do {
@@ -117,12 +104,7 @@ extension TunnelModule {
             return
         }
         try? session.lifecycle.current(ticket) {
-            state.statistics = status
-            if manager.status == .reasserting || status.peerHealthy == false || paths.current.online == false {
-                showRecovery(owner: active.owner, held: true)
-            } else {
-                publish("connected")
-            }
+            publish(observation, sample: status)
         }
     }
 
@@ -133,14 +115,14 @@ extension TunnelModule {
         }
     }
 
-    private func showRecovery(owner: TunnelOwner, held: Bool?) {
-        if owner == .openvpn {
-            state.interfaceHeld = held
-            publish("connecting", "openvpn_reconnecting")
-        } else if paths.current.online == false {
-            publish("connecting", "wireguard_waiting_network")
-        } else {
-            publish("connecting", "wireguard_recovering")
-        }
+    func observe(_ sample: TunnelSessionStatus?, owner: TunnelOwner) -> TunnelObservation? {
+        TunnelObservation(sample, owner: owner, systemConnected: manager.status == .connected,
+                          online: paths.current.online)
+    }
+
+    func publish(_ observation: TunnelObservation, sample: TunnelSessionStatus?) {
+        state.statistics = sample
+        if observation == .connected { publish("connected") }
+        else { publish("connecting", observation.rawValue) }
     }
 }

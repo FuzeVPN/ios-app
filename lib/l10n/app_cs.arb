@@ -15,6 +15,8 @@
   "session_cleanupFailed": "VPN je zastavena, ale odstranění relace není potvrzeno. Zkuste vyčištění znovu.",
   "session_retryStop": "Zkusit vypnutí znovu",
   "session_retryCleanup": "Zkusit vyčištění znovu",
+  "session_resetStorage": "Obnovit výchozí stav místních dat",
+  "session_resetStorageWarning": "Data z úložiště nelze přečíst. Tato akce trvale smaže všechna data aplikace v tomto zařízení včetně klíčů VPN a přístupu hosta. Váš účet ani předplatné se nezruší.",
   "@@locale": "cs",
   "appTitle": "FuzeVPN",
   "startup": "Bezpečně připravuji FuzeVPN…",
@@ -636,6 +638,10 @@
   "billing_manage": "Spravovat předplatné",
   "billing_deleteAccountWarning": "Pokud máte předplatné přes Google Play, smazání účtu FuzeVPN nezruší jeho obnovování. Obnovování spravujte nebo zrušte samostatně v Google Play.",
   "billing_deleteAccountContinue": "Pokračovat k žádosti o smazání účtu",
+  "account_deletionConfirm": "Chcete požádat o trvalé smazání účtu a jeho dat? Po přijetí žádosti vás odhlásíme.",
+  "account_deletionFailed": "Smazání účtu nebylo potvrzeno. Zkuste to znovu později.",
+  "account_deletionAccepted": "Vaše žádost o smazání účtu byla přijata.",
+  "billing_externalDeletionWarning": "Smazáním účtu se předplatné nezruší. Jeho obnovování zrušte samostatně u poskytovatele předplatného.",
   "billing_refresh": "Aktualizovat přístup",
   "billing_loadingPlans": "Načítání tarifů…",
   "billing_unavailable": "Momentálně nejsou dostupné žádné tarify. Zkuste to později.",
@@ -770,6 +776,7 @@
     }
   },
   "billing_trialTerms": "Automaticky se obnovuje za uvedenou cenu. Aby nedošlo k platbě, zrušte předplatné v Google Play před koncem zkušební doby.",
+  "billing_iosTrialTerms": "Předplatné se automaticky obnovuje za uvedenou cenu. Aby nedošlo k platbě, zrušte předplatné v obchodě App Store alespoň 24 hodin před koncem zkušební doby.",
   "billing_trialThenMonthly": "Poté {price} měsíčně",
   "@billing_trialThenMonthly": {
     "description": "Exact localized recurring monthly price returned by Google Play.",

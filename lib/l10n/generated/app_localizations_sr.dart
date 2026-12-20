@@ -64,6 +64,13 @@ class AppLocalizationsSr extends AppLocalizations {
   String get session_retryCleanup => 'Понови чишћење';
 
   @override
+  String get session_resetStorage => 'Ресетуј локалне податке';
+
+  @override
+  String get session_resetStorageWarning =>
+      'Није могуће прочитати податке из складишта. Овим ћете трајно избрисати све податке апликације на овом уређају, укључујући кључеве за VPN и приступ за госте. Налог неће бити избрисан, а претплата неће бити отказана.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2037,6 +2044,22 @@ class AppLocalizationsSr extends AppLocalizations {
       'Настави на захтев за брисање налога';
 
   @override
+  String get account_deletionConfirm =>
+      'Желите ли да затражите трајно брисање налога и његових података? Када захтев буде прихваћен, одјавићемо вас.';
+
+  @override
+  String get account_deletionFailed =>
+      'Брисање налога није потврђено. Покушајте поново касније.';
+
+  @override
+  String get account_deletionAccepted =>
+      'Ваш захтев за брисање налога је прихваћен.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'Брисањем налога се не отказује претплата. Откажите њено обнављање засебно код пружаоца услуге.';
+
+  @override
   String get billing_refresh => 'Освежи приступ';
 
   @override
@@ -2438,6 +2461,10 @@ class AppLocalizationsSr extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'Аутоматски се обнавља по наведеној цени. Да бисте избегли наплату, откажите у Google Play-у пре истека пробе.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'Претплата се аутоматски обнавља по наведеној цени. Да бисте избегли наплату, откажите је у продавници App Store најмање 24 сата пре истека пробног периода.';
 
   @override
   String billing_trialThenMonthly(String price) {

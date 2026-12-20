@@ -18,12 +18,13 @@ class NoticeCard extends StatelessWidget {
     if (current == null) return const SizedBox.shrink();
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final bool confirmation =
+        current.messageKey == 'account.deletionAccepted' ||
         current.titleKey == 'notice.controller.title' &&
-        const {
-          'password_reset_sent',
-          'verification_email_sent',
-          'device_revoked',
-        }.contains(current.arguments['code']);
+            const {
+              'password_reset_sent',
+              'verification_email_sent',
+              'device_revoked',
+            }.contains(current.arguments['code']);
     final bool information =
         current.titleKey == 'notice.controller.title' &&
         const {

@@ -6,6 +6,11 @@ import 'session_lifecycle.dart';
 export 'openvpn_revocation.dart';
 export 'session_lifecycle.dart';
 
+/// Requests permanent deletion of the account identified by this session.
+abstract interface class AccountDeletionRepository {
+  Future<void> requestAccountDeletion(String token);
+}
+
 /// Dependency boundary for controllers. `ApiClient` implements this interface;
 /// tests and UI code can supply a deterministic repository without HTTP.
 abstract interface class VpnApiRepository {
@@ -141,6 +146,13 @@ abstract interface class PendingAdmissionStore {
 /// in progress; stores without it receive the legacy expired flag once.
 abstract interface class SessionEndCauseStore {
   Future<SessionTerminationResult> clearSessionFor(SessionEndCause cause);
+}
+
+/// Last resort after a failed session purge. Requires explicit consent to
+/// discard an unreadable local store and a confirmed tunnel stop.
+abstract interface class CorruptStorageRecoveryStore {
+  bool get supportsCorruptStorageReset;
+  Future<SessionTerminationResult> resetCorruptStorage();
 }
 
 /// Native storage that owns renewable app sessions (session-renewal
@@ -512,9 +524,17 @@ class VpnRuntimeState {
       isConnected ? ipFamilies : const <String>[];
 
   bool get isConnected => phase == VpnRuntimePhase.connected;
+
+  /// iOS is checking an existing tunnel. Until the extension answers, keep
+  /// the stop action available without assuming that traffic is held.
+  bool get isTunnelStatusUnknown =>
+      phase == VpnRuntimePhase.connecting &&
+      messageCode == 'tunnel_status_unknown';
+
   bool get isReconnecting =>
       phase == VpnRuntimePhase.connecting &&
-      (messageCode == 'openvpn_reconnecting' ||
+      (isTunnelStatusUnknown ||
+          messageCode == 'openvpn_reconnecting' ||
           messageCode == 'system_vpn_restoring' ||
           isWireGuardRecovery);
 

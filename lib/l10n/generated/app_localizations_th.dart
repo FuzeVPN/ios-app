@@ -64,6 +64,13 @@ class AppLocalizationsTh extends AppLocalizations {
   String get session_retryCleanup => 'ลองล้างข้อมูลอีกครั้ง';
 
   @override
+  String get session_resetStorage => 'รีเซ็ตข้อมูลในอุปกรณ์';
+
+  @override
+  String get session_resetStorageWarning =>
+      'ไม่สามารถอ่านข้อมูลที่จัดเก็บไว้ได้ การดำเนินการนี้จะลบข้อมูลแอปในอุปกรณ์นี้อย่างถาวร รวมถึงคีย์ VPN และสิทธิ์เข้าใช้งานในฐานะผู้เยี่ยมชม โดยจะไม่ลบบัญชีหรือยกเลิกการสมัครสมาชิกของคุณ';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2015,6 +2022,21 @@ class AppLocalizationsTh extends AppLocalizations {
   String get billing_deleteAccountContinue => 'ดำเนินการต่อเพื่อส่งคำขอลบบัญชี';
 
   @override
+  String get account_deletionConfirm =>
+      'ต้องการส่งคำขอให้ลบบัญชีและข้อมูลในบัญชีของคุณอย่างถาวรหรือไม่ คุณจะออกจากระบบโดยอัตโนมัติเมื่อคำขอได้รับการยอมรับ';
+
+  @override
+  String get account_deletionFailed =>
+      'ไม่สามารถยืนยันคำขอลบบัญชีได้ โปรดลองอีกครั้งในภายหลัง';
+
+  @override
+  String get account_deletionAccepted => 'ระบบได้รับคำขอลบบัญชีของคุณแล้ว';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'การลบบัญชีจะไม่ยกเลิกการสมัครสมาชิก โปรดยกเลิกการต่ออายุแยกต่างหากผ่านผู้ให้บริการของคุณ';
+
+  @override
   String get billing_refresh => 'รีเฟรชสิทธิ์การเข้าถึง';
 
   @override
@@ -2412,6 +2434,10 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'ต่ออายุอัตโนมัติในราคาที่แสดง หากไม่ต้องการให้เรียกเก็บเงิน ให้ยกเลิกใน Google Play ก่อนสิ้นสุดช่วงทดลองใช้';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'ระบบจะต่ออายุโดยอัตโนมัติในราคาที่แสดง หากไม่ต้องการให้เรียกเก็บเงิน โปรดยกเลิกใน App Store อย่างน้อย 24 ชั่วโมงก่อนสิ้นสุดช่วงทดลองใช้';
 
   @override
   String billing_trialThenMonthly(String price) {

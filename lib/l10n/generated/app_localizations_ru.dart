@@ -64,6 +64,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get session_retryCleanup => 'Повторить очистку';
 
   @override
+  String get session_resetStorage => 'Сбросить локальные данные';
+
+  @override
+  String get session_resetStorageWarning =>
+      'Не удалось прочитать данные в хранилище. Все данные приложения на этом устройстве, включая ключи VPN и гостевой доступ, будут безвозвратно удалены. Ваш аккаунт и подписка сохранятся.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2061,6 +2068,22 @@ class AppLocalizationsRu extends AppLocalizations {
       'Перейти к запросу на удаление аккаунта';
 
   @override
+  String get account_deletionConfirm =>
+      'Отправить запрос на безвозвратное удаление аккаунта и его данных? Когда запрос будет принят, вы выйдете из аккаунта.';
+
+  @override
+  String get account_deletionFailed =>
+      'Удаление аккаунта не подтверждено. Повторите попытку позже.';
+
+  @override
+  String get account_deletionAccepted =>
+      'Ваш запрос на удаление аккаунта принят.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'Удаление аккаунта не отменяет подписку. Отмените её продление отдельно у поставщика подписки.';
+
+  @override
   String get billing_refresh => 'Обновить доступ';
 
   @override
@@ -2463,6 +2486,10 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'Автоматическое продление по указанной цене. Чтобы избежать списания, отмените подписку в Google Play до окончания пробного периода.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'Автоматическое продление по указанной цене. Чтобы избежать списания, отмените подписку в App Store не менее чем за 24 часа до окончания пробного периода.';
 
   @override
   String billing_trialThenMonthly(String price) {

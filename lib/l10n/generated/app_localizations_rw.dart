@@ -64,6 +64,14 @@ class AppLocalizationsRw extends AppLocalizations {
   String get session_retryCleanup => 'Kongera gusukura';
 
   @override
+  String get session_resetStorage =>
+      'Gusubiza amakuru ya porogaramu uko yari ameze mbere';
+
+  @override
+  String get session_resetStorageWarning =>
+      'Amakuru abitswe ntashobora gusomwa. Iki gikorwa kizasiba burundu amakuru ya porogaramu ari kuri iki gikoresho, harimo imfunguzo za VPN n’uburenganzira bwo kwinjira nk’umushyitsi. Ntikizasiba konti yanyu cyangwa ngo gihagarike ifatabuguzi ryanyu.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2063,6 +2071,22 @@ class AppLocalizationsRw extends AppLocalizations {
   String get billing_deleteAccountContinue => 'Gukomeza gusaba gusiba konti';
 
   @override
+  String get account_deletionConfirm =>
+      'Murashaka gusaba ko konti yanyu n’amakuru yayo bisibwa burundu? Muzasohorwa muri konti igihe ubusabe bwanyu buzaba bwemewe.';
+
+  @override
+  String get account_deletionFailed =>
+      'Gusiba konti ntibyemejwe. Mwongere mugerageze nyuma.';
+
+  @override
+  String get account_deletionAccepted =>
+      'Ubusabe bwanyu bwo gusiba konti bwemewe.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'Gusiba konti ntibihagarika ifatabuguzi. Muhagarike ivugururwa ryaryo ukwaryo mubinyujije ku kigo kibaha serivisi.';
+
+  @override
   String get billing_refresh => 'Kuvugurura uburenganzira';
 
   @override
@@ -2467,6 +2491,10 @@ class AppLocalizationsRw extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'Ifatabuguzi rivugururwa ryikora ku giciro cyavuzwe. Kugira ngo mwirinde kwishyuzwa, muhagarike muri Google Play mbere y’uko igeragezwa rirangira.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'Ifatabuguzi rivugururwa ryikora ku giciro cyavuzwe. Kugira ngo mwirinde kwishyuzwa, murihagarike muri App Store hasigaye nibura amasaha 24 ngo igeragezwa rirangire.';
 
   @override
   String billing_trialThenMonthly(String price) {

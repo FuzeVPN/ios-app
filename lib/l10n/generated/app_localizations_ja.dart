@@ -62,6 +62,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get session_retryCleanup => 'クリーンアップを再試行';
 
   @override
+  String get session_resetStorage => 'ローカルデータをリセット';
+
+  @override
+  String get session_resetStorageWarning =>
+      '保存されたデータを読み取れません。この操作を行うと、VPN キーやゲストのアクセス情報を含む、このデバイス上のアプリのデータが完全に消去されます。アカウントの削除やサブスクリプションの解約は行われません。';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -1882,6 +1889,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String get billing_deleteAccountContinue => 'アカウント削除の申請に進む';
 
   @override
+  String get account_deletionConfirm =>
+      'アカウントとそのデータの完全な削除を申請しますか？申請が受理されるとログアウトします。';
+
+  @override
+  String get account_deletionFailed => 'アカウントの削除申請を確認できませんでした。後ほどもう一度お試しください。';
+
+  @override
+  String get account_deletionAccepted => 'アカウントの削除申請が受理されました。';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'アカウントを削除してもサブスクリプションは解約されません。ご契約先で別途、自動更新を停止してください。';
+
+  @override
   String get billing_refresh => 'アクセスを更新';
 
   @override
@@ -2248,6 +2269,10 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       '表示価格で自動更新されます。請求を避けるには、トライアル終了前にGoogle Playで解約してください。';
+
+  @override
+  String get billing_iosTrialTerms =>
+      '表示価格で自動更新されます。課金を避けるには、トライアル終了の 24 時間以上前に App Store で解約してください。';
 
   @override
   String billing_trialThenMonthly(String price) {

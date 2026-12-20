@@ -16,10 +16,11 @@ extension SecureStore {
         try commit { $0.remove(slot) }
     }
 
-    func clearSessionMaterial(disableGuestAutoResume: Bool) throws {
-        try commit {
-            $0.clearSessionMaterial()
-            if disableGuestAutoResume { $0.remove(StoreKeys.guestAutoResume) }
+    func clearSessionMaterial(guestCleanup: GuestSessionCleanup, resetCorruptStorage: Bool = false) throws {
+        try withLock { directory in
+            try update(in: directory, resetCorruptStorage: resetCorruptStorage) {
+                $0.clearSessionMaterial(guestCleanup: guestCleanup)
+            }
         }
     }
 
@@ -119,54 +120,77 @@ extension SecureStore {
         catch { throw Self.readFailure }
     }
 
-    private func load(_ directory: URL) throws -> (transaction: Transaction, key: SymmetricKey?) {
+    private func load(_ directory: URL, resetCorruptStorage: Bool = false)
+        throws -> (transaction: Transaction, key: SymmetricKey?) {
         guard let data = try readFile(directory.appendingPathComponent("store.v1")) else {
             return (Transaction(), nil)
         }
-        let key = try encryptionKey(create: false)
-        return (try Transaction(opening: data, using: key), key)
+        return try Transaction.open(data, resetCorruptStorage: resetCorruptStorage, readKey: readKeyData)
     }
 
-    private func update(in directory: URL, _ body: (inout Transaction) throws -> Void) throws {
-        var state = try load(directory)
+    private func update(in directory: URL, resetCorruptStorage: Bool = false,
+                        _ body: (inout Transaction) throws -> Void) throws {
+        var state = try load(directory, resetCorruptStorage: resetCorruptStorage)
         try body(&state.transaction)
         guard state.transaction.changed else { return }
-        let key = try state.key ?? encryptionKey(create: true)
+        let key = try state.key ?? writingKey(repairMalformed: resetCorruptStorage)
         do {
             let data = try state.transaction.sealed(using: key)
             try data.write(to: directory.appendingPathComponent("store.v1"), options: Self.writeOptions)
         } catch { throw Self.writeFailure }
     }
 
-    private func encryptionKey(create: Bool) throws -> SymmetricKey {
+    private func keyQuery() throws -> [String: Any] {
         let group = try configured("FuzeKeychainAccessGroup")
-        let query: [String: Any] = [
+        return [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrAccessGroup as String: group,
             kSecAttrService as String: Self.service,
             kSecAttrAccount as String: "store.v1",
             kSecAttrSynchronizable as String: false,
         ]
-        var lookup = query
+    }
+
+    private func readKeyData() throws -> Data? {
+        var lookup = try keyQuery()
         lookup[kSecReturnData as String] = true
         lookup[kSecMatchLimit as String] = kSecMatchLimitOne
         var result: CFTypeRef?
         switch SecItemCopyMatching(lookup as CFDictionary, &result) {
         case errSecSuccess:
-            guard let data = result as? Data, data.count == 32 else { throw Self.corrupt }
-            return SymmetricKey(data: data)
-        case errSecItemNotFound:
-            guard create else { throw Self.corrupt }
-            let key = SymmetricKey(size: .bits256)
-            var item = query
-            item[kSecValueData as String] = key.withUnsafeBytes { Data($0) }
-            item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
-            guard SecItemAdd(item as CFDictionary, nil) == errSecSuccess else { throw Self.writeFailure }
-            return key
+            guard let data = result as? Data else { throw Self.readFailure }
+            return data
+        case errSecItemNotFound: return nil
         default:
             // Protected data can be unavailable until the first unlock. Never
             // discard the original ciphertext or generate a replacement key.
             throw Self.readFailure
         }
+    }
+
+    private func writingKey(repairMalformed: Bool) throws -> SymmetricKey {
+        let existing = try readKeyData()
+        if let existing, existing.count == 32 {
+            // A previously missing key reappeared. Let a retry open the old
+            // file with it before considering any replacement.
+            guard !repairMalformed else { throw Self.readFailure }
+            return SymmetricKey(data: existing)
+        }
+        guard existing == nil || repairMalformed else { throw Self.corrupt }
+        let key = SymmetricKey(size: .bits256)
+        let attributes: [String: Any] = [
+            kSecValueData as String: key.withUnsafeBytes { Data($0) },
+            kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
+        ]
+        var query = try keyQuery()
+        let status: OSStatus
+        if existing == nil {
+            query.merge(attributes) { _, value in value }
+            status = SecItemAdd(query as CFDictionary, nil)
+        } else {
+            status = SecItemUpdate(query as CFDictionary, attributes as CFDictionary)
+        }
+        guard status == errSecSuccess else { throw Self.writeFailure }
+        return key
     }
 }

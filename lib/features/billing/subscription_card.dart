@@ -5,11 +5,13 @@ import 'package:flutter/material.dart';
 import '../../app_controller.dart';
 import '../../app_theme.dart';
 import '../../billing_controller.dart';
+import '../../core/platform_features.dart';
 import '../../core/play_billing.dart';
 import '../../l10n/app_copy.dart';
 import '../../l10n/app_formats.dart';
 import '../../widgets/fuze_brand.dart';
 import '../../widgets/fuze_design.dart';
+import '../../widgets/vpn_disclosure_text.dart';
 import '../auth/auth_page.dart';
 import '../auth/guest_claim_page.dart';
 import 'premium_offer_widgets.dart';
@@ -389,9 +391,7 @@ class _SubscriptionPaywallPageState extends State<SubscriptionPaywallPage> {
                             ],
                             if (!hasAccess && billing.plans.isNotEmpty) ...[
                               const SizedBox(height: 16),
-                              PremiumCheckoutSummary(plan: selected),
-                              const SizedBox(height: 16),
-                              const PremiumLegalLinks(),
+                              _CheckoutDetails(plan: selected),
                               const SizedBox(height: 20),
                               FilledButton(
                                 key: const ValueKey('subscription-continue'),
@@ -752,9 +752,7 @@ class _SubscriptionSelectionState extends State<_SubscriptionSelection> {
               ],
               if (!hasAccess && plans.isNotEmpty) ...<Widget>[
                 const SizedBox(height: 12),
-                PremiumCheckoutSummary(plan: selected),
-                const SizedBox(height: 16),
-                const PremiumLegalLinks(),
+                _CheckoutDetails(plan: selected),
                 const SizedBox(height: 20),
                 FilledButton(
                   key: const ValueKey('subscription-continue'),
@@ -801,6 +799,26 @@ class _SubscriptionSelectionState extends State<_SubscriptionSelection> {
         ),
       );
     },
+  );
+}
+
+class _CheckoutDetails extends StatelessWidget {
+  const _CheckoutDetails({required this.plan});
+
+  final PlaySubscriptionPlan? plan;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (PlatformFeatures.isIos) ...[
+        const VpnDisclosureText(key: ValueKey('subscription-vpn-disclosure')),
+        const SizedBox(height: 20),
+      ],
+      PremiumCheckoutSummary(plan: plan),
+      const SizedBox(height: 16),
+      const PremiumLegalLinks(),
+    ],
   );
 }
 
