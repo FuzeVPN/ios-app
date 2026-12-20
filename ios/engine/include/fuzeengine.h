@@ -106,6 +106,9 @@ int32_t fuze_awg_start(int32_t tun_fd, const uint8_t *profile, size_t len);
 // "127.0.0.1:<relay port>"). Profile: privateKey, addresses, dns,
 // serverPublicKey, endpoint (numeric "ip:port", IPv6 in brackets),
 // allowedIps, persistentKeepaliveSeconds. Same results as fuze_awg_start.
+// For both starts a global IPv4 endpoint is dialled through the address
+// getaddrinfo gives for it on the current path: the IPv6 address NAT64
+// synthesized on an IPv6-only network, else the IPv4 address itself.
 int32_t fuze_wg_start(int32_t tun_fd, const uint8_t *profile, size_t len);
 
 // Reads the configured peer's statistics into `*out` (written on FUZE_OK
@@ -119,7 +122,8 @@ int32_t fuze_tunnel_status_get(int32_t handle, fuze_tunnel_status *out);
 // Returns FUZE_OK or FUZE_E_UNKNOWN_HANDLE.
 int32_t fuze_tunnel_solicit(int32_t handle);
 
-// After a default path change or a wake: rebinds the UDP sockets and sends
+// After a default path change or a wake: re-resolves a global IPv4
+// endpoint for the new path (NAT64), rebinds the UDP sockets and sends
 // keepalives with the current keypair, in the background.
 // Returns FUZE_OK or FUZE_E_UNKNOWN_HANDLE.
 int32_t fuze_tunnel_path_changed(int32_t handle);

@@ -2069,6 +2069,10 @@ class AppLocalizationsAz extends AppLocalizations {
       'Hesabınızın silinməsi ilə bağlı sorğunuz qəbul edildi.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'Hesabınızın silinməsi ilə bağlı sorğunuz, ehtimal ki, artıq icra olunub. Bu cihazda hesabdan çıxdınız.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'Hesabın silinməsi abunəliyi dayandırmır. Abunəliyin yenilənməsini xidmət təminatçınız vasitəsilə ayrıca ləğv edin.';
 

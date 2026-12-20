@@ -643,6 +643,7 @@
     "account_deletionConfirm": "Möchten Sie die endgültige Löschung Ihres Kontos und der zugehörigen Daten beantragen? Sobald Ihr Antrag angenommen wurde, werden Sie abgemeldet.",
     "account_deletionFailed": "Die Löschung Ihres Kontos wurde nicht bestätigt. Versuchen Sie es später erneut.",
     "account_deletionAccepted": "Ihr Antrag auf Löschung des Kontos wurde angenommen.",
+    "account_deletionProbablyProcessed": "Ihr Antrag auf Löschung des Kontos wurde wahrscheinlich bereits bearbeitet. Sie wurden auf diesem Gerät abgemeldet.",
     "billing_externalDeletionWarning": "Das Löschen Ihres Kontos beendet Ihr Abonnement nicht. Deaktivieren Sie die Verlängerung separat bei Ihrem Anbieter.",
     "billing_refresh": "Zugriff aktualisieren",
     "billing_loadingPlans": "Tarife werden geladen…",

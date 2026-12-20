@@ -1803,6 +1803,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get account_deletionAccepted => '你的账户删除请求已受理。';
 
   @override
+  String get account_deletionProbablyProcessed => '你的账户删除请求可能已处理。你已在此设备上退出登录。';
+
+  @override
   String get billing_externalDeletionWarning =>
       '删除账户不会终止订阅。请另行联系订阅服务提供方取消自动续订。';
 
@@ -4018,6 +4021,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get account_deletionAccepted => '你的账户删除请求已受理。';
+
+  @override
+  String get account_deletionProbablyProcessed => '你的账户删除请求可能已处理。你已在此设备上退出登录。';
 
   @override
   String get billing_externalDeletionWarning =>
@@ -6243,6 +6249,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get account_deletionAccepted => '你的帳號刪除申請已受理。';
+
+  @override
+  String get account_deletionProbablyProcessed => '你的帳號刪除申請可能已處理。你已在此裝置上登出。';
 
   @override
   String get billing_externalDeletionWarning => '刪除帳號不會終止訂閱。請另行向訂閱服務提供者取消自動續訂。';

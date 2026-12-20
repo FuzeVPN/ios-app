@@ -643,6 +643,7 @@
     "account_deletionConfirm": "Vai vēlaties pieprasīt neatgriezeniski dzēst savu kontu un tā datus? Pēc pieprasījuma pieņemšanas jūs tiksiet izrakstīts no konta.",
     "account_deletionFailed": "Konta dzēšana netika apstiprināta. Vēlāk mēģiniet vēlreiz.",
     "account_deletionAccepted": "Jūsu konta dzēšanas pieprasījums ir pieņemts.",
+    "account_deletionProbablyProcessed": "Jūsu konta dzēšanas pieprasījums, visticamāk, jau ir apstrādāts. Šajā ierīcē jūs esat izrakstīts.",
     "billing_externalDeletionWarning": "Dzēšot kontu, abonements netiek atcelts. Atsevišķi atceliet tā atjaunošanu pie sava pakalpojumu sniedzēja.",
     "billing_refresh": "Atsvaidzināt piekļuvi",
     "billing_loadingPlans": "Ielādē plānus…",

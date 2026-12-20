@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart'
+    show debugDefaultTargetPlatformOverride;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fuzevpn_ios/app.dart';
@@ -53,8 +55,9 @@ void main() {
     WidgetTester tester, {
     bool activated = false,
     bool registered = false,
+    _Store? store,
   }) async {
-    final h = _Harness();
+    final h = _Harness(store: store);
     addTearDown(h.dispose);
     await tester.binding.setSurfaceSize(const Size(430, 2800));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -143,6 +146,167 @@ void main() {
     );
   }
 
+  // AUDIT-IOS-2 06: the server recorded the request but its answer was lost.
+  // The retry meets a revoked session: it ends it as probably processed and
+  // purges the guest credentials instead of failing again.
+  for (final registered in [false, true]) {
+    testWidgets('iOS deletion after a lost answer ends a revoked session '
+        '(registered: $registered)', (tester) async {
+      // A registered session is renewable: native code refuses its renewal.
+      final renewing = _RenewingStore();
+      final h = await mountAccount(
+        tester,
+        registered: registered,
+        store: registered ? renewing : null,
+      );
+      h.api.deletionFailure = const ApiNetworkException(stage: 'http');
+      await h.controller.requestAccountDeletion(h.controller.sessionIdentity!);
+      await tester.pumpAndSettle();
+      expect(h.controller.notice?.messageKey, 'account.deletionFailed');
+      expect(h.controller.isSignedIn, isTrue);
+      expect(h.store.clearCalls, 0);
+      h.api.deletionFailure = null;
+      h.api.accountDeleted = true;
+      renewing.refusal = SessionRenewalError.refreshExpired;
+      await h.controller.requestAccountDeletion(h.controller.sessionIdentity!);
+      await tester.pumpAndSettle();
+      expect(h.api.deletions, ['onboarding-token', 'onboarding-token']);
+      expect(
+        h.api.createdCredentials,
+        registered ? isEmpty : ['saved-credential'],
+      );
+      if (registered) expect(renewing.forcedRenewals, ['onboarding-token']);
+      expect(
+        h.controller.notice?.messageKey,
+        'account.deletionProbablyProcessed',
+      );
+      expect(h.controller.isSignedIn, isFalse);
+      expect(h.store.session, isNull);
+      expect(h.store.clearCalls, 1);
+      expect(h.store.credential, isNull);
+      expect(h.store.autoResume, isFalse);
+      expect(h.controller.guestMessageKey, isNull);
+      _expectWelcome(tester);
+    }, variant: ios);
+  }
+
+  for (final (name, earlier) in <(String, List<Object>)>[
+    ('without an earlier request', const []),
+    (
+      'after a failure before sending',
+      const [ApiNetworkException(stage: 'connect')],
+    ),
+    (
+      'after an explicit answer',
+      const [
+        ApiNetworkException(stage: 'http'),
+        ApiException(statusCode: 403, errorCode: 'forbidden'),
+      ],
+    ),
+  ]) {
+    testWidgets('iOS deletion refused for a revoked guest fails $name', (
+      tester,
+    ) async {
+      final h = await mountAccount(tester);
+      for (final failure in earlier) {
+        h.api.deletionFailure = failure;
+        await h.controller.requestAccountDeletion(
+          h.controller.sessionIdentity!,
+        );
+        await tester.pumpAndSettle();
+        expect(h.controller.notice?.messageKey, 'account.deletionFailed');
+      }
+      h.api.deletionFailure = null;
+      h.api.accountDeleted = true;
+      await h.controller.requestAccountDeletion(h.controller.sessionIdentity!);
+      await tester.pumpAndSettle();
+      expect(h.api.deletions, hasLength(earlier.length + 1));
+      expect(h.api.createdCredentials, ['saved-credential']);
+      expect(h.controller.notice?.messageKey, 'account.deletionFailed');
+      expect(h.controller.isSignedIn, isTrue);
+      expect(h.store.clearCalls, 0);
+      expect(h.store.credential, 'saved-credential');
+    }, variant: ios);
+  }
+
+  // Only an explicit refusal of a renewable session's refresh token counts:
+  // a classic session, a temporary failure or the same access keep the 401.
+  for (final (name, refusal, renewable)
+      in <(String, SessionRenewalError?, bool)>[
+        ('a classic session', null, false),
+        ('a renewal unavailable', SessionRenewalError.unavailable, true),
+        ('a renewal returning the same access', null, true),
+      ]) {
+    testWidgets('iOS deletion of a revoked registered account fails '
+        'after a lost answer with $name', (tester) async {
+      final renewing = _RenewingStore();
+      final h = await mountAccount(
+        tester,
+        registered: true,
+        store: renewable ? renewing : null,
+      );
+      h.api.deletionFailure = const ApiNetworkException(stage: 'http');
+      await h.controller.requestAccountDeletion(h.controller.sessionIdentity!);
+      await tester.pumpAndSettle();
+      h.api.deletionFailure = null;
+      h.api.accountDeleted = true;
+      renewing.refusal = refusal;
+      await h.controller.requestAccountDeletion(h.controller.sessionIdentity!);
+      await tester.pumpAndSettle();
+      expect(h.api.deletions, ['onboarding-token', 'onboarding-token']);
+      expect(
+        renewing.forcedRenewals,
+        renewable ? ['onboarding-token'] : <String?>[],
+      );
+      expect(h.controller.notice?.messageKey, 'account.deletionFailed');
+      expect(h.controller.isSignedIn, isTrue);
+      expect(h.store.clearCalls, 0);
+      expect(h.store.session, isNotNull);
+    }, variant: ios);
+  }
+
+  // A lost answer, then any guest request meets the revoked session first:
+  // its refused renewal ends the session as the deletion, not as an expiry.
+  for (final lost in [true, false]) {
+    testWidgets('iOS guest refresh after a lost deletion answer purges the '
+        'guest ($lost)', (tester) async {
+      final h = await mountAccount(tester);
+      if (lost) {
+        h.api.deletionFailure = const ApiNetworkException(
+          code: 'network_timeout',
+        );
+        await h.controller.requestAccountDeletion(
+          h.controller.sessionIdentity!,
+        );
+        await tester.pumpAndSettle();
+        expect(h.controller.notice?.messageKey, 'account.deletionFailed');
+      }
+      h.api.accountDeleted = true;
+      await h.controller.refreshGuestAccount();
+      await tester.pumpAndSettle();
+      expect(h.api.createdCredentials, ['saved-credential']);
+      expect(h.controller.isSignedIn, isFalse);
+      expect(h.store.clearCalls, 1);
+      expect(h.store.session, isNull);
+      if (lost) {
+        expect(
+          h.controller.notice?.messageKey,
+          'account.deletionProbablyProcessed',
+        );
+        expect(h.store.credential, isNull);
+        expect(h.store.autoResume, isFalse);
+        _expectWelcome(tester);
+      } else {
+        // Without a lost deletion answer this stays an expiry: recovery kept.
+        expect(
+          h.controller.notice?.messageKey,
+          isNot('account.deletionProbablyProcessed'),
+        );
+        expect(h.store.credential, 'saved-credential');
+      }
+    }, variant: ios);
+  }
+
   testWidgets(
     'iOS deletion retries a failed local cleanup without resending the request',
     (tester) async {
@@ -192,7 +356,8 @@ void main() {
     for (final (provider, host, brand) in [
       ('app_store', 'apps.apple.com', 'App Store'),
       ('google_play', 'play.google.com', 'Google Play'),
-      ('sumup', 'app.fuzevpn.com', 'site FuzeVPN'),
+      // App Review 3.1.1: the web provider keeps its text without a link.
+      ('sumup', null, 'site FuzeVPN'),
       ('other', null, null),
       (null, null, null),
     ]) {
@@ -220,6 +385,14 @@ void main() {
       await _tap(tester, 'delete-account-cancel');
     }
   }, variant: ios);
+
+  test('the web subscription portal is linked only outside iOS', () {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    expect(PublicLinks.subscriptionManager('sumup'), isNull);
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    expect(PublicLinks.subscriptionManager('sumup')?.host, 'app.fuzevpn.com');
+  });
 
   testWidgets('Start then Back preserves the initial welcome and label', (
     tester,
@@ -531,11 +704,11 @@ Future<void> _checkout(WidgetTester tester, _Harness h) async {
 }
 
 class _Harness {
-  _Harness() {
+  _Harness({_Store? store}) : store = store ?? _Store() {
     controller = _newController();
   }
   final api = _Api();
-  final store = _Store();
+  final _Store store;
   final gateway = _Gateway();
   late VpnAppController controller;
   VpnAppController _newController() => VpnAppController(
@@ -576,14 +749,20 @@ class _Api extends Fake
   bool expiredToken = false;
   String renewedUser = 'onboarding-guest';
   Completer<void>? deletionPending;
+  // Thrown after the request was recorded, as when its answer is lost.
+  Object? deletionFailure;
+  // The account is gone: its sessions and guest credential are revoked.
+  bool accountDeleted = false;
 
   @override
   Future<void> requestAccountDeletion(String token) async {
     deletions.add(token);
-    if (expiredToken && token == 'onboarding-token') {
+    if (accountDeleted || (expiredToken && token == 'onboarding-token')) {
       throw const ApiException(statusCode: 401, errorCode: 'unauthorized');
     }
     if (refuseDeletion) throw StateError('unavailable');
+    final failure = deletionFailure;
+    if (failure != null) throw failure;
     await deletionPending?.future;
   }
 
@@ -598,7 +777,14 @@ class _Api extends Fake
   @override
   Future<List<Location>> locations() async => const <Location>[];
   @override
-  Future<UserProfile> me(String token) async => registered
+  Future<UserProfile> me(String token) async {
+    if (accountDeleted) {
+      throw const ApiException(statusCode: 401, errorCode: 'unauthorized');
+    }
+    return _profile(token);
+  }
+
+  UserProfile _profile(String token) => registered
       ? const UserProfile(userId: 'registered-user', emailVerified: true)
       : UserProfile(
           userId: token == 'renewed-token' ? renewedUser : 'onboarding-guest',
@@ -628,6 +814,9 @@ class _Api extends Fake
     bool privacyAccepted = false,
   }) async {
     createdCredentials.add(guestCredential);
+    if (accountDeleted) {
+      throw const ApiException(statusCode: 401, errorCode: 'unauthorized');
+    }
     return GuestSessionResult(
       session: AuthSession(
         accessToken: expiredToken ? 'renewed-token' : 'onboarding-token',
@@ -732,6 +921,42 @@ class _Store extends Fake
       sessionExpired: expired,
     );
   }
+}
+
+/// A store whose personal sessions native code renews by refresh token.
+class _RenewingStore extends _Store implements SessionRenewalStore {
+  /// Refuses every forced renewal (after a 401) with this error.
+  SessionRenewalError? refusal;
+  final forcedRenewals = <String?>[];
+
+  SessionRenewal _current() {
+    final value = session;
+    if (value == null) {
+      throw const SessionRenewalFailure(SessionRenewalError.unauthorized);
+    }
+    return SessionRenewal(renewable: true, session: value);
+  }
+
+  @override
+  Future<SessionRenewal> upgradeSession({required String userId}) async =>
+      _current();
+  @override
+  Future<SessionRenewal> ensureFreshSession({
+    String? userId,
+    bool force = false,
+    String? refusedAccessToken,
+  }) async {
+    if (force) {
+      forcedRenewals.add(refusedAccessToken);
+      final error = refusal;
+      if (error != null) throw SessionRenewalFailure(error);
+    }
+    return _current();
+  }
+
+  @override
+  Future<bool> logoutSession({String? userId, String? accessToken}) async =>
+      false;
 }
 
 class _Preferences extends Fake implements AppPreferenceStore {

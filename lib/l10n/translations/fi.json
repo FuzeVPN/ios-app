@@ -643,6 +643,7 @@
     "account_deletionConfirm": "Haluatko pyytää tilisi ja siihen liittyvien tietojen pysyvää poistamista? Sinut kirjataan ulos, kun pyyntösi on hyväksytty.",
     "account_deletionFailed": "Tilisi poistamista ei ole vahvistettu. Yritä myöhemmin uudelleen.",
     "account_deletionAccepted": "Pyyntösi poistaa tili on hyväksytty.",
+    "account_deletionProbablyProcessed": "Pyyntösi poistaa tili on luultavasti jo käsitelty. Sinut on kirjattu ulos tällä laitteella.",
     "billing_externalDeletionWarning": "Tilin poistaminen ei päätä tilausta. Peruuta tilauksen uusiutuminen erikseen palveluntarjoajasi kautta.",
     "billing_refresh": "Päivitä käyttöoikeus",
     "billing_loadingPlans": "Ladataan tilausvaihtoehtoja…",

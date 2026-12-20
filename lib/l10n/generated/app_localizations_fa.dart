@@ -2025,6 +2025,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get account_deletionAccepted => 'درخواست حذف حسابتان پذیرفته شد.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'درخواست حذف حسابتان احتمالاً پیش‌تر پردازش شده است. از حساب خود در این دستگاه خارج شدید.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'حذف حساب به اشتراک شما پایان نمی‌دهد. تمدید اشتراک را جداگانه از طریق ارائه‌دهندهٔ آن لغو کنید.';
 

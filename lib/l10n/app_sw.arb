@@ -641,6 +641,7 @@
   "account_deletionConfirm": "Ungependa kuomba akaunti yako na data yake zifutwe kabisa? Utaondolewa kwenye akaunti ombi likikubaliwa.",
   "account_deletionFailed": "Ufutaji wa akaunti haujathibitishwa. Jaribu tena baadaye.",
   "account_deletionAccepted": "Ombi lako la kufuta akaunti limekubaliwa.",
+  "account_deletionProbablyProcessed": "Huenda ombi lako la kufuta akaunti tayari limeshughulikiwa. Umetolewa kwenye akaunti kwenye kifaa hiki.",
   "billing_externalDeletionWarning": "Kufuta akaunti hakughairi usajili. Ghairi usasishaji wake kando kupitia mtoa huduma wako.",
   "billing_refresh": "Onyesha upya ufikiaji",
   "billing_loadingPlans": "Inapakia mipango…",

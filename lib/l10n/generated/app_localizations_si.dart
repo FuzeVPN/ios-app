@@ -2057,6 +2057,10 @@ class AppLocalizationsSi extends AppLocalizations {
       'ගිණුම මකා දැමීමේ ඔබේ ඉල්ලීම පිළිගෙන ඇත.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'ගිණුම මකා දැමීමේ ඔබේ ඉල්ලීම දැනටමත් සකසා ඇති බවට ඉඩ ඇත. මෙම උපාංගයෙන් ඔබ වරනය කර ඇත.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'ගිණුම මකා දැමීමෙන් දායකත්වය අවසන් නොවේ. ඔබේ සේවා සපයන්නා හරහා දායකත්වය අලුත් කිරීම වෙනම අවලංගු කරන්න.';
 

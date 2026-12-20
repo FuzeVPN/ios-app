@@ -167,17 +167,32 @@ final class TunnelManager {
         throw BridgeError(owner == .openvpn ? "openvpn_stop_timeout" : "wireguard_stop_timeout")
     }
 
-    func lastDisconnectError() -> TunnelError? {
-        guard let connection = manager?.connection else { return nil }
-        let response = TunnelResponse<TunnelError?>()
+    /// No error: a stop from Settings or one this process confirmed. An
+    /// error outside the extension's domain, or no reply in time, is still a
+    /// failure.
+    func lastDisconnectCause() -> TunnelDisconnectCause {
+        guard let connection = manager?.connection else { return .system }
+        let response = TunnelResponse<TunnelDisconnectCause>()
         connection.fetchLastDisconnectError { error in
-            var reason = error as NSError?
-            if let underlying = reason?.userInfo[NSUnderlyingErrorKey] as? NSError,
-               reason?.domain != TunnelIPC.errorDomain {
+            guard var reason = error as NSError? else {
+                response.resolve(.success(.none))
+                return
+            }
+            if let underlying = reason.userInfo[NSUnderlyingErrorKey] as? NSError,
+               reason.domain != TunnelIPC.errorDomain {
                 reason = underlying
             }
-            response.resolve(.success(reason.flatMap { TunnelError(nsError: $0) }))
+            if let failure = TunnelError(nsError: reason) {
+                response.resolve(.success(.provider(failure)))
+            } else {
+                response.resolve(.success(.system))
+            }
         }
-        return try? response.wait(seconds: 0.5)
+        return (try? response.wait(seconds: 0.5)) ?? .system
+    }
+
+    func lastDisconnectError() -> TunnelError? {
+        if case .provider(let failure) = lastDisconnectCause() { return failure }
+        return nil
     }
 }

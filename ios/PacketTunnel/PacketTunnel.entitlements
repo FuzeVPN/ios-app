@@ -10,9 +10,5 @@
 	<array>
 		<string>$(FUZE_APP_GROUP)</string>
 	</array>
-	<key>keychain-access-groups</key>
-	<array>
-		<string>$(AppIdentifierPrefix)$(FUZE_BUNDLE_ID)</string>
-	</array>
 </dict>
 </plist>

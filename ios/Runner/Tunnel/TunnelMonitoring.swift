@@ -35,14 +35,22 @@ extension TunnelModule {
                 }
             }
         }
+        if !(initial || reload), !manager.running, state.active != nil {
+            // A status change alone does not reload: another app's VPN may
+            // have disabled this configuration in the meantime.
+            try? manager.load()
+        }
         guard manager.running else {
             if let active = state.active {
-                let reason = manager.lastDisconnectError()
+                let cause = manager.lastDisconnectCause()
                 clearActive()
                 if state.termination == nil {
-                    let failure = reason.map { Self.failure($0, owner: active.owner).code }
-                    let message = manager.authorized ? failure ?? "tunnel_disconnected" : "tun_permission_revoked"
-                    publish("error", message, owner: active.owner)
+                    // A stop from Settings, or the late end of a timed-out
+                    // stop, leaves no provider error and ends idle.
+                    let end = TunnelState.unrequestedEnd(authorized: manager.authorized, cause: cause) {
+                        Self.failure($0, owner: active.owner).code
+                    }
+                    publish(end.status, end.message, owner: end.message == nil ? nil : active.owner)
                 }
             } else if (initial || reload), (try? store.read(StoreKeys.activeTunnel)) != nil {
                 // App termination can interrupt the last confirmed stop.

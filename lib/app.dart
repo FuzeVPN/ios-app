@@ -158,9 +158,13 @@ class _FuzeVpnAppState extends State<FuzeVpnApp> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      _controller.billing.onAppLifecycleResumed();
       unawaited(_controller.onAppResumed());
     } else {
-      _controller.onAppPaused(hidden: state != AppLifecycleState.inactive);
+      final hidden = state != AppLifecycleState.inactive;
+      // Billing restores on return only after the app really left the screen.
+      _controller.billing.onAppLifecycleLeft(hidden: hidden);
+      _controller.onAppPaused(hidden: hidden);
     }
   }
 

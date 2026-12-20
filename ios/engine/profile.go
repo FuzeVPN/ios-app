@@ -81,6 +81,9 @@ type tunnelConfig struct {
 	addresses  []netip.Prefix
 	resolvers  []netip.Addr
 	endpoint   netip.AddrPort
+	// origin is the IPv4 address the endpoint stands for (nat64.go);
+	// invalid for an endpoint the engine never re-resolves.
+	origin     netip.Addr
 	allowedIPs []netip.Prefix
 	keepalive  uint16
 }
@@ -236,15 +239,20 @@ func decodeAmneziaWG(data []byte) (*tunnelConfig, error) {
 		}
 		resolvers = append(resolvers, resolver)
 	}
-	// The endpoint stays IPv4 in both shapes, on the AmneziaWG port.
+	// The endpoint is the node's IPv4 address in both shapes, on the
+	// AmneziaWG port, or the IPv6 address a NAT64 network synthesized for it.
 	endpoint, err := netip.ParseAddrPort(p.Endpoint)
-	if err != nil || !usableIPv4(endpoint.Addr()) || endpoint.Port() != amneziaWGPort {
+	if err != nil || endpoint.Port() != amneziaWGPort {
+		return nil, errInvalidConfig
+	}
+	origin, ok := nat64Origin(endpoint.Addr())
+	if !ok {
 		return nil, errInvalidConfig
 	}
 	config := &tunnelConfig{
 		kind: kindAmneziaWG, privateKey: p.PrivateKey, headerKey: params.HeaderProtectionKey,
 		peerKey: p.ServerPublicKey, headers: headers, addresses: addresses, resolvers: resolvers,
-		endpoint: endpoint, allowedIPs: routes, keepalive: uint16(*p.PersistentKeepaliveSeconds),
+		endpoint: endpoint, origin: origin, allowedIPs: routes, keepalive: uint16(*p.PersistentKeepaliveSeconds),
 	}
 	return config, nil
 }
@@ -296,6 +304,10 @@ func decodeWireGuard(data []byte) (*tunnelConfig, error) {
 		kind: kindWireGuard, privateKey: p.PrivateKey, peerKey: p.ServerPublicKey,
 		addresses: addresses, resolvers: resolvers, endpoint: endpoint, allowedIPs: routes,
 		keepalive: uint16(*p.PersistentKeepaliveSeconds),
+	}
+	// Only an IPv4 endpoint is re-resolved: an IPv6 one may be native.
+	if usableIPv4(endpoint.Addr()) {
+		config.origin = endpoint.Addr()
 	}
 	return config, nil
 }

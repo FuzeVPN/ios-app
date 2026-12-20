@@ -643,6 +643,7 @@
     "account_deletionConfirm": "Murashaka gusaba ko konti yanyu n’amakuru yayo bisibwa burundu? Muzasohorwa muri konti igihe ubusabe bwanyu buzaba bwemewe.",
     "account_deletionFailed": "Gusiba konti ntibyemejwe. Mwongere mugerageze nyuma.",
     "account_deletionAccepted": "Ubusabe bwanyu bwo gusiba konti bwemewe.",
+    "account_deletionProbablyProcessed": "Birashoboka ko ubusabe bwanyu bwo gusiba konti bwamaze kwakirwa. Mwasohowe kuri iki gikoresho.",
     "billing_externalDeletionWarning": "Gusiba konti ntibihagarika ifatabuguzi. Muhagarike ivugururwa ryaryo ukwaryo mubinyujije ku kigo kibaha serivisi.",
     "billing_refresh": "Kuvugurura uburenganzira",
     "billing_loadingPlans": "Irimo kuzana ubwoko bw’ifatabuguzi…",

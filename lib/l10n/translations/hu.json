@@ -643,6 +643,7 @@
     "account_deletionConfirm": "Kéri a fiókja és a hozzá tartozó adatok végleges törlését? A kérelem elfogadása után kijelentkeztetjük.",
     "account_deletionFailed": "A fiók törlését nem erősítették meg. Próbálja újra később.",
     "account_deletionAccepted": "Elfogadtuk a fiókja törlésére vonatkozó kérelmét.",
+    "account_deletionProbablyProcessed": "A fiókja törlésére vonatkozó kérelmét valószínűleg már feldolgozták. Ezen az eszközön kijelentkeztettük.",
     "billing_externalDeletionWarning": "A fiók törlésével az előfizetés nem szűnik meg. A megújítást külön mondja le a szolgáltatójánál.",
     "billing_refresh": "Hozzáférés frissítése",
     "billing_loadingPlans": "Csomagok betöltése…",

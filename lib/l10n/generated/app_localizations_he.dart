@@ -1988,6 +1988,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get account_deletionAccepted => 'הבקשה למחיקת החשבון אושרה.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'הבקשה למחיקת החשבון כנראה כבר טופלה. התנתקת במכשיר הזה.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'מחיקת החשבון אינה מפסיקה את המינוי. יש לבטל את החידוש בנפרד אצל ספק המינוי.';
 

@@ -2054,6 +2054,10 @@ class AppLocalizationsCs extends AppLocalizations {
       'Vaše žádost o smazání účtu byla přijata.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'Vaše žádost o smazání účtu už byla pravděpodobně zpracována. Na tomto zařízení jste byli odhlášeni.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'Smazáním účtu se předplatné nezruší. Jeho obnovování zrušte samostatně u poskytovatele předplatného.';
 

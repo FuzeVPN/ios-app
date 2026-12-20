@@ -643,6 +643,7 @@
     "account_deletionConfirm": "Do you want to request permanent deletion of your account and its data? You will be signed out once the request is accepted.",
     "account_deletionFailed": "Account deletion could not be confirmed. Please try again later.",
     "account_deletionAccepted": "Your account deletion request was accepted.",
+    "account_deletionProbablyProcessed": "Your account deletion request was probably already processed. You have been signed out on this device.",
     "billing_externalDeletionWarning": "Deleting your account does not cancel a subscription. Cancel renewal separately with your provider.",
     "billing_refresh": "Refresh access",
     "billing_loadingPlans": "Loading plans…",

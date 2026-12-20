@@ -311,7 +311,9 @@ actor SessionRenewal {
             return .renewed(access, refresh, response, replayed: !firstSend)
         case 400: return .invalid
         case 401: return .unauthorized
-        case 404 where route == .upgrade && firstSend: return .unknown
+        // A server without the upgrade route has nothing to replay: a resent
+        // conversion must not stay owed forever.
+        case 404 where route == .upgrade: return .unknown
         case 409 where route == .upgrade && response.object?["error"] as? String == "session_upgrade_conflict":
             return .conflict
         default: return nil

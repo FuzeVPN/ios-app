@@ -643,6 +643,7 @@
     "account_deletionConfirm": "アカウントとそのデータの完全な削除を申請しますか？申請が受理されるとログアウトします。",
     "account_deletionFailed": "アカウントの削除申請を確認できませんでした。後ほどもう一度お試しください。",
     "account_deletionAccepted": "アカウントの削除申請が受理されました。",
+    "account_deletionProbablyProcessed": "アカウントの削除申請はすでに処理された可能性があります。このデバイスではログアウトしました。",
     "billing_externalDeletionWarning": "アカウントを削除してもサブスクリプションは解約されません。ご契約先で別途、自動更新を停止してください。",
     "billing_refresh": "アクセスを更新",
     "billing_loadingPlans": "プランを読み込み中…",

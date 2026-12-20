@@ -2112,6 +2112,10 @@ class AppLocalizationsEl extends AppLocalizations {
       'Το αίτημα διαγραφής του λογαριασμού σας έγινε δεκτό.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'Το αίτημα διαγραφής του λογαριασμού σας πιθανότατα έχει ήδη διεκπεραιωθεί. Έχετε αποσυνδεθεί σε αυτήν τη συσκευή.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'Η διαγραφή του λογαριασμού δεν ακυρώνει τη συνδρομή. Ακυρώστε την ανανέωση ξεχωριστά μέσω του παρόχου σας.';
 

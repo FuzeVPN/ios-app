@@ -643,6 +643,7 @@
     "account_deletionConfirm": "Deseja solicitar a exclusão permanente da sua conta e dos dados associados? Sua sessão será encerrada quando a solicitação for aceita.",
     "account_deletionFailed": "A exclusão da sua conta não foi confirmada. Tente novamente mais tarde.",
     "account_deletionAccepted": "Sua solicitação de exclusão da conta foi aceita.",
+    "account_deletionProbablyProcessed": "Sua solicitação de exclusão da conta provavelmente já foi processada. Você foi desconectado neste dispositivo.",
     "billing_externalDeletionWarning": "Excluir a conta não cancela a assinatura. Cancele a renovação separadamente com o seu provedor.",
     "billing_refresh": "Atualizar acesso",
     "billing_loadingPlans": "Carregando planos…",

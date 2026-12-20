@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import Foundation
+import Network
 import NetworkExtension
 
 @main
@@ -8,6 +9,7 @@ struct PacketTunnelTests {
     static func main() throws {
         standbyAndTunnel()
         validateServer()
+        pathAttachment()
         try recoveryCandidates()
         try ipc()
     }
@@ -58,6 +60,63 @@ struct PacketTunnelTests {
         request.allowedIps = []
         request.endpoint = "10.7.0.2"
         precondition(ServerAuthorization.authorize(request, policy: policy).rejection == .hostileEndpoint)
+    }
+
+    private static func pathAttachment() {
+        let wifi = PathObserver.State(satisfied: true, supportsIPv6: false, interfaceIndex: 4, interfaceName: "en0")
+        var ipv6 = wifi
+        ipv6.supportsIPv6 = true
+        // OpenVPN keeps its session when only IPv6 support changes.
+        precondition(wifi != ipv6 && wifi.sameAttachment(as: ipv6))
+        var cellular = wifi
+        cellular.interfaceIndex = 7
+        cellular.interfaceName = "pdp_ip0"
+        precondition(!wifi.sameAttachment(as: cellular))
+        var offline = wifi
+        offline.satisfied = false
+        precondition(!wifi.sameAttachment(as: offline))
+        // On wake, only a socket bound to another interface reconnects.
+        precondition(!wifi.requiresRebind(from: 4) && !ipv6.requiresRebind(from: 4))
+        precondition(cellular.requiresRebind(from: 4))
+        precondition(wifi.requiresRebind(from: 0))
+        precondition(!offline.requiresRebind(from: 7))
+        precondition(!PathObserver.State().requiresRebind(from: 4))
+
+        // Another network on the same interface is another attachment.
+        var home = wifi
+        home.supportsIPv4 = true
+        home.gateways = ["192.168.1.1"]
+        var office = home
+        office.gateways = ["10.20.0.1"]
+        precondition(!home.sameAttachment(as: office))
+        var nat64 = home
+        nat64.supportsIPv4 = false
+        nat64.supportsIPv6 = true
+        nat64.gateways = ["fe800000000000000000000000000001"]
+        precondition(!home.sameAttachment(as: nat64))
+        var dualStack = home
+        dualStack.supportsIPv6 = true
+        precondition(home.sameAttachment(as: dualStack))
+        // On wake, the same interface reconnects only on another network.
+        precondition(!home.requiresWakeReconnect(observed: home, boundIndex: 4))
+        precondition(!dualStack.requiresWakeReconnect(observed: home, boundIndex: 4))
+        precondition(office.requiresWakeReconnect(observed: home, boundIndex: 4))
+        precondition(nat64.requiresWakeReconnect(observed: home, boundIndex: 4))
+        precondition(cellular.requiresWakeReconnect(observed: cellular, boundIndex: 4))
+        precondition(!home.requiresWakeReconnect(observed: nil, boundIndex: 4))
+        var homeOffline = home
+        homeOffline.satisfied = false
+        precondition(!homeOffline.requiresWakeReconnect(observed: home, boundIndex: 4))
+
+        // Gateways: IPv4 first, an IPv6 router alone does not count beside them.
+        let v4 = Network.NWEndpoint.hostPort(host: .ipv4(IPv4Address("192.168.1.1")!), port: 0)
+        let v6 = Network.NWEndpoint.hostPort(host: .ipv6(IPv6Address("fe80::1")!), port: 0)
+        let other = Network.NWEndpoint.hostPort(host: .ipv4(IPv4Address("10.0.0.1")!), port: 0)
+        precondition(PathObserver.gatewaySignature([v4]) == ["192.168.1.1"])
+        precondition(PathObserver.gatewaySignature([v6, v4]) == ["192.168.1.1"])
+        precondition(PathObserver.gatewaySignature([v4, other]) == ["10.0.0.1", "192.168.1.1"])
+        precondition(PathObserver.gatewaySignature([v6]) == ["fe800000000000000000000000000001"])
+        precondition(PathObserver.gatewaySignature([]).isEmpty)
     }
 
     private static func recoveryCandidates() throws {

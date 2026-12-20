@@ -2045,6 +2045,10 @@ class AppLocalizationsPa extends AppLocalizations {
       'ਤੁਹਾਡਾ ਖਾਤਾ ਮਿਟਾਉਣ ਦੀ ਬੇਨਤੀ ਸਵੀਕਾਰ ਕਰ ਲਈ ਗਈ ਹੈ।';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'ਤੁਹਾਡਾ ਖਾਤਾ ਮਿਟਾਉਣ ਦੀ ਬੇਨਤੀ ਸ਼ਾਇਦ ਪਹਿਲਾਂ ਹੀ ਪ੍ਰਕਿਰਿਆ ਅਧੀਨ ਆ ਚੁੱਕੀ ਹੈ। ਇਸ ਡੀਵਾਈਸ ’ਤੇ ਤੁਹਾਨੂੰ ਸਾਈਨ ਆਊਟ ਕਰ ਦਿੱਤਾ ਗਿਆ ਹੈ।';
+
+  @override
   String get billing_externalDeletionWarning =>
       'ਖਾਤਾ ਮਿਟਾਉਣ ਨਾਲ ਗਾਹਕੀ ਖ਼ਤਮ ਨਹੀਂ ਹੁੰਦੀ। ਆਪਣੇ ਸੇਵਾ ਪ੍ਰਦਾਤਾ ਰਾਹੀਂ ਗਾਹਕੀ ਦਾ ਨਵੀਨੀਕਰਨ ਵੱਖਰੇ ਤੌਰ \'ਤੇ ਰੱਦ ਕਰੋ।';
 

@@ -641,6 +641,7 @@
   "account_deletionConfirm": "Vill du begära att ditt konto och tillhörande data raderas permanent? Du loggas ut när din begäran har godkänts.",
   "account_deletionFailed": "Det gick inte att bekräfta att kontot har raderats. Försök igen senare.",
   "account_deletionAccepted": "Din begäran om att radera kontot har godkänts.",
+  "account_deletionProbablyProcessed": "Din begäran om att radera kontot har troligen redan behandlats. Du har loggats ut på den här enheten.",
   "billing_externalDeletionWarning": "Abonnemanget avslutas inte när du raderar kontot. Avbryt förnyelsen separat hos din leverantör.",
   "billing_refresh": "Uppdatera åtkomst",
   "billing_loadingPlans": "Läser in abonnemang…",

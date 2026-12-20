@@ -2056,6 +2056,10 @@ class AppLocalizationsSr extends AppLocalizations {
       'Ваш захтев за брисање налога је прихваћен.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'Ваш захтев за брисање налога је вероватно већ обрађен. Одјављени сте на овом уређају.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'Брисањем налога се не отказује претплата. Откажите њено обнављање засебно код пружаоца услуге.';
 

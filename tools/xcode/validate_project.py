@@ -4,6 +4,7 @@
 import argparse
 from pathlib import Path
 import plistlib
+import re
 import subprocess
 import xml.etree.ElementTree as ET
 
@@ -13,6 +14,25 @@ from generate_project import IOS, OUTPUT, ROOT, SOURCE_SUFFIXES, T, build_projec
 APP_ID = "com.fuzevpn.ios"
 TUNNEL_ID = APP_ID + ".tunnel"
 EXTENSION_POINT = "com.apple.networkextension.packet-tunnel"
+APP_KEYCHAIN_GROUP = "$(AppIdentifierPrefix)$(FUZE_BUNDLE_ID)"
+KEYCHAIN_APIS = ("SecItem", "kSecAttrAccessGroup", "FuzeKeychainAccessGroup")
+
+# Collected data type the Runner privacy manifest declares for each field of
+# the registration request; None for a field that is not personal data.
+REGISTRATION_DATA_TYPES = {
+    "email": "EmailAddress",
+    "password": None,
+    "first_name": "Name",
+    "last_name": "Name",
+    "phone": "PhoneNumber",
+    "address_line1": "PhysicalAddress",
+    "address_line2": "PhysicalAddress",
+    "postal_code": "PhysicalAddress",
+    "city": "PhysicalAddress",
+    "country_code": "PhysicalAddress",
+    "terms_accepted": None,
+    "privacy_accepted": None,
+}
 
 
 def check(ok, message):
@@ -23,6 +43,26 @@ def check(ok, message):
 def read_plist(path):
     with path.open("rb") as stream:
         return plistlib.load(stream)
+
+
+def check_registration_privacy(manifest):
+    """Every personal field of RegisterAccountRequest is declared, linked to
+    the account, without tracking, for the app's functionality."""
+    source = (ROOT / "lib/core/models.dart").read_text(encoding="utf-8")
+    match = re.search(r"class RegisterAccountRequest \{.*?toJson\(\)[^{]*\{(.*?)\};", source, re.S)
+    check(match is not None, "RegisterAccountRequest.toJson not found")
+    fields = re.findall(r"'([a-z0-9_]+)'\s*:", match.group(1))
+    unknown = sorted(set(fields) - set(REGISTRATION_DATA_TYPES))
+    check(fields and not unknown,
+          "classify the registration fields in REGISTRATION_DATA_TYPES: " + ", ".join(unknown))
+    declared = {item["NSPrivacyCollectedDataType"]: item for item in manifest["NSPrivacyCollectedDataTypes"]}
+    for kind in sorted({REGISTRATION_DATA_TYPES[f] for f in fields} - {None}):
+        item = declared.get("NSPrivacyCollectedDataType" + kind, {})
+        check(item.get("NSPrivacyCollectedDataTypeLinked") is True
+              and item.get("NSPrivacyCollectedDataTypeTracking") is False
+              and "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+              in item.get("NSPrivacyCollectedDataTypePurposes", []),
+              f"Runner privacy manifest must declare {kind}, collected at registration")
 
 
 def check_source():
@@ -77,14 +117,25 @@ def check_source():
         check(IOS / name / "PrivacyInfo.xcprivacy" in resources, f"privacy manifest missing for {name}")
         print(f"{name}: {len(compiled)} compilation units")
         plist = read_plist(IOS / name / "Info.plist")
-        read_plist(IOS / name / "PrivacyInfo.xcprivacy")
+        manifest = read_plist(IOS / name / "PrivacyInfo.xcprivacy")
         entitlements = read_plist(IOS / name / f"{name}.entitlements")
         check(entitlements["com.apple.developer.networking.networkextension"] == ["packet-tunnel-provider"],
               f"missing packet tunnel entitlement in {name}")
         check(entitlements["com.apple.security.application-groups"] == [plist["FuzeAppGroup"]]
               == ["$(FUZE_APP_GROUP)"], f"invalid app group for {name}")
-        check(entitlements["keychain-access-groups"] == [plist["FuzeKeychainAccessGroup"]]
-              == ["$(AppIdentifierPrefix)$(FUZE_BUNDLE_ID)"], f"invalid Keychain group for {name}")
+        if name == "Runner":
+            check(entitlements["keychain-access-groups"] == [plist["FuzeKeychainAccessGroup"]]
+                  == [APP_KEYCHAIN_GROUP], "invalid Keychain group for Runner")
+            check_registration_privacy(manifest)
+        else:
+            # The extension parses untrusted traffic: it never reaches the
+            # app's Keychain group, which holds the key of the store.
+            check("keychain-access-groups" not in entitlements and "FuzeKeychainAccessGroup" not in plist,
+                  f"{name} must not share the app's Keychain group")
+            for path in compiled:
+                text = path.read_text(encoding="utf-8", errors="replace")
+                check(not any(api in text for api in KEYCHAIN_APIS),
+                      f"{path.relative_to(IOS)}: {name} has no Keychain access")
         check(plist["CFBundleShortVersionString"] == "$(FLUTTER_BUILD_NAME)" and
               plist["CFBundleVersion"] == "$(FLUTTER_BUILD_NUMBER)", f"invalid version source in {name}")
     locales = {p.stem[4:].replace("_", "-") for p in (ROOT / "lib/l10n").glob("app_*.arb")}
@@ -99,13 +150,17 @@ def check_source():
 
 def check_bundle(app: Path):
     extension = app / "PlugIns/PacketTunnel.appex"
-    versions, architectures, keychain_groups = set(), set(), set()
+    versions, architectures = set(), set()
+    keychain_group = None
     for folder, identifier in ((app, APP_ID), (extension, TUNNEL_ID)):
         data = read_plist(folder / "Info.plist")
         check(data["CFBundleIdentifier"] == identifier, f"invalid bundle ID for {folder}")
         check(data["FuzeAppGroup"] == "group." + APP_ID, f"invalid App Group in {folder}")
         check(data["FuzeTunnelBundleIdentifier"] == TUNNEL_ID, f"invalid provider ID in {folder}")
-        keychain_groups.add(data["FuzeKeychainAccessGroup"])
+        if folder == app:
+            keychain_group = data["FuzeKeychainAccessGroup"]
+        else:
+            check("FuzeKeychainAccessGroup" not in data, "the extension must not name a Keychain group")
         check(data["MinimumOSVersion"] == "16.0", f"unexpected deployment target in {folder}")
         check(data["CFBundleShortVersionString"] and data["CFBundleVersion"], "missing version")
         versions.add((data["CFBundleShortVersionString"], data["CFBundleVersion"]))
@@ -121,13 +176,18 @@ def check_bundle(app: Path):
             check(info["NSExtensionPrincipalClass"] == "FuzeTunnel.PacketTunnelProvider", "invalid provider")
     check(len(versions) == 1, "bundle versions differ")
     check(len(architectures) == 1, "app and tunnel slices differ")
-    check(len(keychain_groups) == 1, "app and extension Keychain groups differ")
     if (app / "embedded.mobileprovision").is_file():
-        group = keychain_groups.pop()
-        check(group.endswith("." + APP_ID) and "$(" not in group,
+        check(keychain_group.endswith("." + APP_ID) and "$(" not in keychain_group,
               "signed build has no Keychain application identifier prefix")
         for folder in (extension, app):
             subprocess.run(["codesign", "--verify", "--strict", folder], check=True)
+        signed = plistlib.loads(subprocess.check_output(
+            ["codesign", "-d", "--entitlements", ":-", extension], stderr=subprocess.DEVNULL))
+        # Xcode signs each target with its own implicit group (TEAMID.<bundle ID>);
+        # only the app's group, which holds the key of the store, is refused.
+        groups = signed.get("keychain-access-groups", [])
+        check(keychain_group not in groups and all(group.endswith("." + TUNNEL_ID) for group in groups),
+              "signed extension can reach the app's Keychain group")
     for name in ("App", "Flutter"):
         check((app / f"Frameworks/{name}.framework/{name}").is_file(), f"missing {name}.framework")
     print(f"Verified {app} including {extension.name}")

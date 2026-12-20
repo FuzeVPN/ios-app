@@ -643,6 +643,7 @@
     "account_deletionConfirm": "Chcete požiadať o trvalé odstránenie účtu a jeho údajov? Po prijatí žiadosti vás odhlásime.",
     "account_deletionFailed": "Odstránenie účtu nebolo potvrdené. Skúste to znova neskôr.",
     "account_deletionAccepted": "Vaša žiadosť o odstránenie účtu bola prijatá.",
+    "account_deletionProbablyProcessed": "Vaša žiadosť o odstránenie účtu už bola pravdepodobne spracovaná. Na tomto zariadení ste boli odhlásení.",
     "billing_externalDeletionWarning": "Odstránením účtu sa predplatné nezruší. Jeho obnovovanie zrušte osobitne u poskytovateľa predplatného.",
     "billing_refresh": "Obnoviť prístup",
     "billing_loadingPlans": "Načítavanie plánov…",

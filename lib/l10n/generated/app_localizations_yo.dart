@@ -2033,6 +2033,10 @@ class AppLocalizationsYo extends AppLocalizations {
       'A ti gba ìbéèrè yín láti pa àkántì náà rẹ́.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'Ó ṣeé ṣe kí a ti ṣe ìbéèrè yín láti pa àkántì náà rẹ́ tán. A ti mú yín jáde lórí ẹ̀rọ yìí.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'Pípa àkántì rẹ́ kò fagilé ìforúkọsílẹ̀. Ẹ fagilé ìsọdọ̀tun rẹ̀ lọ́tọ̀ nípasẹ̀ olùpèsè iṣẹ́ yín.';
 

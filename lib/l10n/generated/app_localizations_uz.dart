@@ -2081,6 +2081,10 @@ class AppLocalizationsUz extends AppLocalizations {
       'Hisobingizni o‘chirish so‘rovi qabul qilindi.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'Hisobingizni o‘chirish so‘rovi, ehtimol, allaqachon ko‘rib chiqilgan. Bu qurilmada hisobdan chiqdingiz.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'Hisobni o‘chirish obunani tugatmaydi. Obuna yangilanishini provayderingiz orqali alohida bekor qiling.';
 

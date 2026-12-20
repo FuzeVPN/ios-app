@@ -2072,6 +2072,10 @@ class AppLocalizationsSw extends AppLocalizations {
       'Ombi lako la kufuta akaunti limekubaliwa.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'Huenda ombi lako la kufuta akaunti tayari limeshughulikiwa. Umetolewa kwenye akaunti kwenye kifaa hiki.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'Kufuta akaunti hakughairi usajili. Ghairi usasishaji wake kando kupitia mtoa huduma wako.';
 

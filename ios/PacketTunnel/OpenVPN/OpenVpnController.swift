@@ -260,6 +260,10 @@ final class OpenVpnController: EngineController {
     private var transportReconnect: DispatchWorkItem?
     private var clientStorage: FZOpenVPNClient?
     private var watchdog: DispatchSourceTimer?
+    /// Interface Core's last transport socket was bound to (0: not bound).
+    private var transportInterface: UInt32 = 0
+    /// Physical path of the last reconnect decision.
+    private var observedPath: PathObserver.State?
 
     init(host: TunnelHost) {
         self.host = host
@@ -346,16 +350,52 @@ final class OpenVpnController: EngineController {
     }
 
     func systemWillSleep(completion: @escaping () -> Void) {
-        // The session survives sleep; Core reconnects its transport on wake.
+        // The session survives sleep; Core reconnects its transport on wake
+        // only when the physical attachment changed meanwhile.
         completion()
     }
 
     func systemDidWake() {
-        scheduleTransportReconnect()
+        // A reconnect renegotiates TLS and reapplies the tunnel settings: the
+        // socket bound to the current interface keeps the session unless the
+        // interface or the network behind it changed. An offline path waits
+        // for the observer's next change.
+        let path = currentPath
+        lock.lock()
+        let bound = transportInterface
+        let moved = path.requiresWakeReconnect(observed: observedPath, boundIndex: bound)
+        // The observed path moves only with a reconnect: a change the
+        // observer has not delivered yet still reaches defaultPathDidChange.
+        if moved { observedPath = path }
+        lock.unlock()
+        if moved { scheduleTransportReconnect() }
     }
 
     func defaultPathDidChange() {
+        let path = currentPath
+        lock.lock()
+        let previous = observedPath
+        observedPath = path
+        lock.unlock()
+        // A change of IPv6 support alone keeps the network and the socket.
+        if let previous = previous, previous.sameAttachment(as: path) { return }
         scheduleTransportReconnect()
+    }
+
+    /// The provider's physical path; another host only reports its index.
+    private var currentPath: PathObserver.State {
+        if let provider = provider { return provider.pathObserver.current }
+        return PathObserver.State(satisfied: true, interfaceIndex: host.physicalInterfaceIndex())
+    }
+
+    /// Index for a new Core transport socket (IP_BOUND_IF), remembered so
+    /// that a wake reconnects only after a change of interface.
+    private func transportInterfaceIndex() -> UInt32 {
+        let index = host.physicalInterfaceIndex()
+        lock.lock()
+        transportInterface = index
+        lock.unlock()
+        return index
     }
 
     func diagnosticSnapshot() -> [String: JSONValue] {
@@ -641,7 +681,7 @@ final class OpenVpnController: EngineController {
                 self?.engineEnded(code: code, generation: generation)
             },
             interfaceIndexProvider: { [weak self] in
-                self?.host.physicalInterfaceIndex() ?? 0
+                self?.transportInterfaceIndex() ?? 0
             }
         )
         clientStorage = created
@@ -693,6 +733,7 @@ final class OpenVpnController: EngineController {
         }
         if outcome.succeeded {
             let generation = client.generation
+            let path = currentPath
             // The session state first: an end reported after the commit
             // below then finds the tunnel phase to leave.
             host.updateSession(owner: .openvpn, phase: .tunnel, engineRunning: true)
@@ -704,6 +745,7 @@ final class OpenVpnController: EngineController {
             if endedCode == nil {
                 attempt?.committed = true
                 committedGeneration = generation
+                observedPath = path
                 connectedAt = MonotonicClock.nowMs()
                 diagnosticPhase = "connected"
                 startWatchdog(client)

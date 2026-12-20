@@ -2066,6 +2066,10 @@ class AppLocalizationsLv extends AppLocalizations {
       'Jūsu konta dzēšanas pieprasījums ir pieņemts.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'Jūsu konta dzēšanas pieprasījums, visticamāk, jau ir apstrādāts. Šajā ierīcē jūs esat izrakstīts.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'Dzēšot kontu, abonements netiek atcelts. Atsevišķi atceliet tā atjaunošanu pie sava pakalpojumu sniedzēja.';
 

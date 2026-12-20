@@ -2064,6 +2064,10 @@ class AppLocalizationsHr extends AppLocalizations {
       'Vaš je zahtjev za brisanje računa prihvaćen.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'Vaš je zahtjev za brisanje računa vjerojatno već obrađen. Odjavljeni ste na ovom uređaju.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'Brisanjem računa ne otkazuje se pretplata. Njezinu obnovu otkažite zasebno kod pružatelja usluge.';
 

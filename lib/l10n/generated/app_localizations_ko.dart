@@ -1909,6 +1909,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get account_deletionAccepted => '계정 삭제 요청이 접수되었습니다.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      '계정 삭제 요청이 이미 처리되었을 가능성이 높습니다. 이 기기에서 로그아웃되었습니다.';
+
+  @override
   String get billing_externalDeletionWarning =>
       '계정을 삭제해도 구독은 종료되지 않습니다. 구독한 서비스 제공업체를 통해 자동 갱신을 별도로 취소해 주세요.';
 

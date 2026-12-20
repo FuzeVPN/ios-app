@@ -2038,6 +2038,10 @@ class AppLocalizationsGu extends AppLocalizations {
       'તમારું એકાઉન્ટ કાઢી નાખવાની વિનંતી સ્વીકારવામાં આવી છે.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'તમારું એકાઉન્ટ કાઢી નાખવાની વિનંતી પર સંભવતઃ પહેલેથી પ્રક્રિયા થઈ ગઈ છે. આ ડિવાઇસ પર તમને સાઇન આઉટ કરવામાં આવ્યા છે.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'એકાઉન્ટ કાઢી નાખવાથી સબ્સ્ક્રિપ્શન સમાપ્ત થતું નથી. તમારા સેવા પ્રદાતા મારફતે સબ્સ્ક્રિપ્શનનું રિન્યૂઅલ અલગથી રદ કરો.';
 

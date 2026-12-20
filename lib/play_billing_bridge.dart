@@ -137,6 +137,7 @@ class NativePlayBillingGateway
         'network',
         'price_changed',
         'already_owned',
+        'account_mismatch',
         'busy',
         'invalid_request',
         'cancelled',

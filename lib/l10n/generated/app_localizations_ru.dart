@@ -2080,6 +2080,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Ваш запрос на удаление аккаунта принят.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'Ваш запрос на удаление аккаунта, вероятно, уже обработан. Вы вышли из аккаунта на этом устройстве.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'Удаление аккаунта не отменяет подписку. Отмените её продление отдельно у поставщика подписки.';
 

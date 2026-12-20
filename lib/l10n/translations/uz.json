@@ -643,6 +643,7 @@
     "account_deletionConfirm": "Hisobingiz va uning ma’lumotlarini butunlay o‘chirish uchun so‘rov yubormoqchimisiz? So‘rov qabul qilingach, hisobingizdan chiqasiz.",
     "account_deletionFailed": "Hisob o‘chirilgani tasdiqlanmadi. Keyinroq qayta urining.",
     "account_deletionAccepted": "Hisobingizni o‘chirish so‘rovi qabul qilindi.",
+    "account_deletionProbablyProcessed": "Hisobingizni o‘chirish so‘rovi, ehtimol, allaqachon ko‘rib chiqilgan. Bu qurilmada hisobdan chiqdingiz.",
     "billing_externalDeletionWarning": "Hisobni o‘chirish obunani tugatmaydi. Obuna yangilanishini provayderingiz orqali alohida bekor qiling.",
     "billing_refresh": "Kirish huquqini yangilash",
     "billing_loadingPlans": "Tariflar yuklanmoqda…",

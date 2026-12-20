@@ -40,6 +40,7 @@ struct SessionTests {
         try checkGuestAdmissionClock()
         try await checkReplayAndLogout()
         try await checkRefusals()
+        try await checkUpgradeWithoutRoute()
         print("Session checks passed")
     }
 
@@ -293,6 +294,51 @@ struct SessionTests {
             preconditionFailure("Adopted an answer after logout")
         } catch let error as BridgeError {
             precondition(error.code == "session_operation_cancelled" && store.value(current) == original)
+        }
+    }
+
+    static func checkUpgradeWithoutRoute() async throws {
+        let store = try setup()
+        let lifecycle = SessionLifecycle()
+        let history = SessionHistory()
+        // The first send gets no answer; its resend meets a server without the route.
+        var sends = 0
+        let unanswered = SessionRenewal(store: store, lifecycle: lifecycle, history: history) { request, _ in
+            sends += 1
+            precondition(request.route == .upgrade && store.value(pending) == request.encoded)
+            return sends == 1 ? nil : reply(404)
+        }
+        let answer = try await unanswered.renew(account, ticket: 0, upgrade: true, force: false, refused: nil)
+        precondition(sends == 2 && answer["state"] as? String == "classic")
+        precondition(answer["payload"] as? String == original && store.value(pending) == nil)
+
+        // A conversion left owed by an earlier process is resumed, not created.
+        let owed = try PendingRenewal(SessionGrant(.access, stored: original)!)
+        try store.commit { $0.write(pending, owed.encoded) }
+        let resumed = SessionRenewal(store: store, lifecycle: lifecycle, history: history) { request, _ in
+            precondition(request.encoded == owed.encoded)
+            return reply(404)
+        }
+        let later = try await resumed.renew(account, ticket: 0, upgrade: false, force: false, refused: nil)
+        precondition(later["state"] as? String == "classic" && store.value(pending) == nil)
+        precondition(store.value(current) == original)
+
+        // A 404 for a renewal stays transient and keeps the request.
+        let grant = SessionGrant(.refresh, stored: #"{"refresh_token":"grant","refresh_expires_at":"2035-09-10T12:00:00Z"}"#)!
+        let renewal = try PendingRenewal(grant)
+        try store.commit {
+            $0.write(refresh, grant.encoded)
+            $0.write(pending, renewal.encoded)
+        }
+        let missing = SessionRenewal(store: store, lifecycle: lifecycle, history: history) { request, _ in
+            precondition(request.route == .refresh && request.encoded == renewal.encoded)
+            return reply(404)
+        }
+        do {
+            _ = try await missing.renew(account, ticket: 0, upgrade: false, force: false, refused: nil)
+            preconditionFailure("Dropped a renewal on 404")
+        } catch let error as BridgeError {
+            precondition(error.code == "session_renewal_unavailable" && store.value(pending) == renewal.encoded)
         }
     }
 }

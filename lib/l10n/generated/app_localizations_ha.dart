@@ -2059,6 +2059,10 @@ class AppLocalizationsHa extends AppLocalizations {
       'An amince da buƙatarku ta goge asusun.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'Wataƙila an riga an aiwatar da buƙatarku ta goge asusun. An fitar da ku daga wannan na’urar.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'Goge asusun ba ya soke biyan kuɗi. Ku soke sabuntawarsa daban ta wurin mai ba ku sabis.';
 

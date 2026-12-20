@@ -120,6 +120,29 @@ struct TunnelState {
     }
 
     static var now: Int { Int(Date().timeIntervalSince1970 * 1000) }
+
+    /// The provider ended without a stop from this process: from Settings,
+    /// after another app's VPN took over, on its own failure, or as the late
+    /// end of a timed-out stop. Only a failure or a revoked configuration is
+    /// an error.
+    static func unrequestedEnd(authorized: Bool, cause: TunnelDisconnectCause,
+                               failure: (TunnelError) -> String) -> (status: String, message: String?) {
+        guard authorized else { return ("error", "tun_permission_revoked") }
+        switch cause {
+        case .none: return ("idle", nil)
+        case .provider(let error): return ("error", failure(error))
+        case .system: return ("error", "tunnel_disconnected")
+        }
+    }
+}
+
+/// What the system recorded for the provider's last end. A stop from Settings
+/// records nothing; an error outside the extension's domain (a crashed or
+/// disabled extension) carries no code of its own.
+enum TunnelDisconnectCause: Equatable {
+    case none
+    case provider(TunnelError)
+    case system
 }
 
 /// The event stream subscribes and reads on the main thread. The tunnel

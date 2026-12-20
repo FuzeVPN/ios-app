@@ -20,10 +20,15 @@ abstract final class PublicLinks {
   static Uri get subscriptions =>
       PlatformFeatures.isIos ? appStoreSubscriptions : playSubscriptions;
 
+  /// App Review 3.1.1: the iOS app never links to the web checkout portal, so
+  /// a web subscription keeps only the `billing.webManaged` text there.
   static Uri? subscriptionManager(String? provider) => switch (provider) {
     'app_store' => appStoreSubscriptions,
     'google_play' => playSubscriptions,
-    'sumup' => Uri.https('app.fuzevpn.com', '/login'),
+    'sumup' when !PlatformFeatures.isIos => Uri.https(
+      'app.fuzevpn.com',
+      '/login',
+    ),
     _ => null,
   };
 

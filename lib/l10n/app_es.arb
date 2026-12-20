@@ -641,6 +641,7 @@
   "account_deletionConfirm": "¿Quieres solicitar la eliminación definitiva de tu cuenta y de sus datos? Tu sesión se cerrará cuando se acepte la solicitud.",
   "account_deletionFailed": "No se ha confirmado la eliminación de tu cuenta. Vuelve a intentarlo más tarde.",
   "account_deletionAccepted": "Se ha aceptado tu solicitud de eliminación de la cuenta.",
+  "account_deletionProbablyProcessed": "Probablemente tu solicitud de eliminación de la cuenta ya se ha procesado. Se ha cerrado la sesión en este dispositivo.",
   "billing_externalDeletionWarning": "Eliminar tu cuenta no cancela tu suscripción. Cancela la renovación por separado a través de tu proveedor.",
   "billing_refresh": "Actualizar acceso",
   "billing_loadingPlans": "Cargando planes…",

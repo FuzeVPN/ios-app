@@ -2054,6 +2054,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Permintaan penghapusan akun Anda telah diterima.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'Permintaan penghapusan akun Anda kemungkinan sudah diproses. Anda telah keluar di perangkat ini.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'Menghapus akun tidak membatalkan langganan. Batalkan perpanjangannya secara terpisah melalui penyedia layanan Anda.';
 

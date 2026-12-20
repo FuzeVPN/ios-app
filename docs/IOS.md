@@ -63,10 +63,17 @@ le trousseau du Mac ou dans le service de signature.
 | Version minimale | iOS 16 | iOS 16 |
 | Network Extensions | Packet Tunnel | Packet Tunnel |
 | App Group | `group.com.fuzevpn.ios` | `group.com.fuzevpn.ios` |
-| Groupe de trousseau | `$(AppIdentifierPrefix)com.fuzevpn.ios` | `$(AppIdentifierPrefix)com.fuzevpn.ios` |
+| Groupe de trousseau | `$(AppIdentifierPrefix)com.fuzevpn.ios` | Aucun |
 
 Enregistrer les deux identifiants chez Apple, activer les capacités indiquées,
-associer le même App Group et vérifier les droits dans chaque profil. Activer les
+associer le même App Group et vérifier les droits dans chaque profil.
+L’extension analyse du trafic non fiable et n’a aucun groupe de trousseau : elle
+ne peut lire ni la clé du coffre ni les jetons. Ne pas lui ajouter le partage de
+trousseau. `validate_project.py` refuse ce droit, la clé `FuzeKeychainAccessGroup`
+et tout appel au trousseau dans ses sources. Avec `--bundle`, il contrôle aussi
+les droits signés de l’extension : Xcode y ajoute son groupe implicite
+`TEAMID.com.fuzevpn.ios.tunnel`, qui reste admis, mais le groupe de l’app y est
+refusé. Activer les
 achats intégrés pour Runner. L’extension est une app extension dont la classe
 principale est `FuzeTunnel.PacketTunnelProvider`.
 
@@ -102,6 +109,17 @@ Pour l’ouverture de la fiche de mise à jour, définir la variable d’environ
 Sans cette valeur, le lien lance une recherche FuzeVPN sur l’App Store. Confirmer
 aussi l’adresse du dépôt dans les notices avant publication.
 
+Les requêtes SmartDNS doivent arriver en IPv4, car le service lit l’adresse
+publique d’origine. Le client résout le nom de l’API pour les deux familles. Il
+garde les adresses IPv4 et les adresses IPv6 synthétisées par NAT64 : préfixe
+`64:ff9b::/96` ou préfixe découvert par `ipv4only.arpa` (RFC 7050). Les adresses
+sont essayées toutes les 250 ms sans abandonner l’essai précédent. La tentative
+parallèle commence par une autre adresse. Sans route IPv4, la requête passe par
+le nom d’hôte : le service répond alors que SmartDNS exige IPv4, et la page
+l’indique au lieu d’une erreur réseau. Un DNS64 ne synthétise pas d’adresse
+quand le nom publie déjà une adresse IPv6 : si l’API a un enregistrement AAAA,
+un réseau IPv6 seul avec NAT64 aboutit aussi à l’état « IPv4 requise ».
+
 Les diagnostics locaux et leur export passent par le schéma v1. Le client indique
 `platform=ios` et `os_family=ios` sur `POST /v1/diagnostics`. Vérifier ces deux valeurs
 sur le service. Un envoi automatique exige le consentement du compte actif. La
@@ -120,6 +138,7 @@ sont rejouées au lancement.
   `Library/Application Support/FuzeVPN/store.v1` du groupe partagé. Le fichier
   chiffré par AES-256-GCM est remplacé atomiquement sous verrou. La clé réside
   dans le trousseau avec accès après premier déverrouillage, limité à cet appareil.
+  Seule l’application accède à ce groupe de trousseau, pas l’extension.
 - `ios/engine` est compilé avec `GOOS=ios` en archive C. L’appareil utilise arm64,
   le simulateur arm64 et x86_64. Le correctif Xray s’applique à une copie vérifiée
   des sources. Les sorties de chaque SDK restent séparées sous `build/ios-native`.
@@ -167,11 +186,19 @@ Sur iPhone ou iPad signé, contrôler notamment les scénarios suivants.
 
 1. Refus puis acceptation du VPN, arrêt depuis Réglages, annulation pendant la
    connexion, relance de l’app avec tunnel actif et après redémarrage du téléphone.
-2. Chaque protocole, résolution DNS, IPv4 seul et double pile. Bloquer les ports
+   Après un arrêt depuis Réglages, l’accueil affiche « Déconnecté » sans avis
+   d’erreur. Après l’usage du VPN d’une autre app, la connexion réactive FuzeVPN
+   sans rouvrir la fenêtre d’information déjà acceptée.
+2. Chaque protocole, résolution DNS, IPv4 seul, double pile et réseau IPv6 seul
+   avec NAT64 (partage Internet du Mac). Sur ce dernier, ouvrir la page SmartDNS
+   VPN coupé : elle doit afficher l’état du compte, ou « IPv4 requise » si
+   l’API publie une adresse IPv6, sans erreur réseau. Bloquer les ports
    directs sur un réseau de test pour contrôler l’ordre Automatique et le passage
    en Furtif. Vérifier l’absence de trafic hors tunnel pendant la transition.
 3. Veille, réveil, passage Wi-Fi vers cellulaire, perte complète du réseau,
-   récupération Furtif et consommation mémoire de l’extension sous charge.
+   récupération Furtif et consommation mémoire de l’extension sous charge. En
+   OpenVPN, couper le réseau pendant 60 s puis le rétablir : le tunnel doit se
+   reconnecter sans action de l’utilisateur.
 4. CSR, activation, renouvellement, rejet d’un certificat révoqué et suppression
    d’identité. Contrôler le nom du CSR auprès du signataire.
 5. Authentification, invité, renouvellement de session interrompu, déconnexion hors
@@ -182,7 +209,29 @@ Sur iPhone ou iPad signé, contrôler notamment les scénarios suivants.
    de compte, adresse, secret ou profil.
 
 Avant soumission, vérifier les déclarations de confidentialité et de chiffrement
-des deux produits avec les traitements réels. La [règle 5.4 d’Apple](https://developer.apple.com/app-store/review/guidelines/#vpn-apps)
+des deux produits avec les traitements réels. L’inscription envoie le nom, le
+téléphone et l’adresse postale, liés au compte. Le manifeste de Runner les
+déclare (`Name`, `PhoneNumber`, `PhysicalAddress`, sans suivi, pour le
+fonctionnement de l’app). `validate_project.py` compare les champs de
+`RegisterAccountRequest` à ce manifeste. Reporter ces trois types dans
+l’étiquette App Store Connect et dans la politique de confidentialité.
+
+L’inscription par e-mail exige un téléphone au format international et une
+adresse postale complète. Le contrat de `POST /v1/auth/register`, commun avec
+Android, ne documente pas de valeur vide pour ces champs. Les autres parcours
+n’en demandent pas : invité, conversion d’un invité par e-mail et mot de passe,
+inscription Google avec le pays et les consentements. Un examinateur peut juger
+ces données sans rapport avec un VPN ([règle 5.1.1](https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage)).
+Avant soumission, obtenir l’une des deux décisions suivantes.
+
+- Le service accepte ces champs vides : les rendre facultatifs dans le
+  formulaire iOS, sans changer Android.
+- Le service les garde obligatoires : indiquer leur finalité réelle dans les
+  notes de revue et dans la politique de confidentialité, par exemple la
+  facturation. Préciser que l’accès invité permet d’utiliser le VPN sans les
+  fournir.
+
+La [règle 5.4 d’Apple](https://developer.apple.com/app-store/review/guidelines/#vpn-apps)
 impose notamment un compte d’organisation et une information sur les données et
 leur usage avant tout achat ou utilisation du service VPN. Vérifier ce parcours,
 la politique de confidentialité et les exigences des territoires de diffusion.

@@ -6,7 +6,17 @@ enum BillingFailure: String, Error {
     case unavailable, network, busy, cancelled
     case invalidRequest = "invalid_request"
     case alreadyOwned = "already_owned"
+    case accountMismatch = "account_mismatch"
     case priceChanged = "price_changed"
+
+    /// The refusal of a checkout for `buyer` while the subscriptions whose
+    /// account tokens are `owners` are active. A chain of another FuzeVPN
+    /// account, or of none, cannot be bought again by this one: the server
+    /// keeps an active chain with its owner.
+    static func checkoutBlock(owners: [UUID?], buyer: UUID) -> BillingFailure? {
+        guard !owners.isEmpty else { return nil }
+        return owners.allSatisfy { $0 == buyer } ? .alreadyOwned : .accountMismatch
+    }
 
     static func classify(_ error: Error) -> BillingFailure {
         if let failure = error as? BillingFailure { return failure }

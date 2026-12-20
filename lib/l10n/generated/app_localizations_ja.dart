@@ -1899,6 +1899,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get account_deletionAccepted => 'アカウントの削除申請が受理されました。';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'アカウントの削除申請はすでに処理された可能性があります。このデバイスではログアウトしました。';
+
+  @override
   String get billing_externalDeletionWarning =>
       'アカウントを削除してもサブスクリプションは解約されません。ご契約先で別途、自動更新を停止してください。';
 

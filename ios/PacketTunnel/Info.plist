@@ -22,8 +22,6 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>FuzeAppGroup</key>
 	<string>$(FUZE_APP_GROUP)</string>
-	<key>FuzeKeychainAccessGroup</key>
-	<string>$(AppIdentifierPrefix)$(FUZE_BUNDLE_ID)</string>
 	<key>FuzeTunnelBundleIdentifier</key>
 	<string>$(FUZE_TUNNEL_BUNDLE_ID)</string>
 	<key>FuzeStealthEngineVersion</key>

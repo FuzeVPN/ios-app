@@ -2056,6 +2056,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Hesabınızı silme talebiniz kabul edildi.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'Hesabınızı silme talebiniz büyük olasılıkla zaten işlendi. Bu cihazda oturumunuz kapatıldı.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'Hesabınızı silmek aboneliğinizi sonlandırmaz. Yenilemeyi abonelik sağlayıcınız üzerinden ayrıca iptal edin.';
 

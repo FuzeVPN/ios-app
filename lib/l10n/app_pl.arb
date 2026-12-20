@@ -641,6 +641,7 @@
   "account_deletionConfirm": "Czy chcesz wysłać prośbę o trwałe usunięcie konta i jego danych? Po przyjęciu prośby nastąpi wylogowanie.",
   "account_deletionFailed": "Nie potwierdzono usunięcia konta. Spróbuj ponownie później.",
   "account_deletionAccepted": "Twoja prośba o usunięcie konta została przyjęta.",
+  "account_deletionProbablyProcessed": "Twoja prośba o usunięcie konta została prawdopodobnie już rozpatrzona. Wylogowano Cię na tym urządzeniu.",
   "billing_externalDeletionWarning": "Usunięcie konta nie anuluje subskrypcji. Anuluj jej odnawianie osobno u dostawcy subskrypcji.",
   "billing_refresh": "Odśwież dostęp",
   "billing_loadingPlans": "Ładowanie planów…",

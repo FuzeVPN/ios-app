@@ -641,6 +641,7 @@
   "account_deletionConfirm": "Bạn có muốn yêu cầu xóa vĩnh viễn tài khoản và dữ liệu liên quan không? Bạn sẽ được đăng xuất sau khi yêu cầu được chấp nhận.",
   "account_deletionFailed": "Không thể xác nhận yêu cầu xóa tài khoản. Vui lòng thử lại sau.",
   "account_deletionAccepted": "Yêu cầu xóa tài khoản của bạn đã được chấp nhận.",
+  "account_deletionProbablyProcessed": "Yêu cầu xóa tài khoản của bạn có thể đã được xử lý. Bạn đã được đăng xuất trên thiết bị này.",
   "billing_externalDeletionWarning": "Việc xóa tài khoản không chấm dứt gói đăng ký. Hãy hủy gia hạn riêng qua nhà cung cấp gói đăng ký.",
   "billing_refresh": "Làm mới quyền truy cập",
   "billing_loadingPlans": "Đang tải các gói…",

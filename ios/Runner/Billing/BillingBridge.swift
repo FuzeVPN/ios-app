@@ -199,7 +199,10 @@ final class BillingBridge {
     }
 
     private func launch(_ selection: PremiumSelection, id: UUID) async throws {
-        guard try await StoreReceipt.owned().isEmpty else { throw BillingFailure.alreadyOwned }
+        // StoreKit keeps one renewal chain per group. An active chain owned by
+        // another account token is refused here with its own explanation.
+        let owners = try await StoreReceipt.owned().map { $0.transaction.appAccountToken }
+        if let block = BillingFailure.checkoutBlock(owners: owners, buyer: selection.owner) { throw block }
         try Task.checkCancellation()
         let offers = try await PremiumOffer.available()
         guard let offer = offers.first(where: { selection.matches($0.channelValue) }) else {

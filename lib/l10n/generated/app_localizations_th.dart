@@ -2033,6 +2033,10 @@ class AppLocalizationsTh extends AppLocalizations {
   String get account_deletionAccepted => 'ระบบได้รับคำขอลบบัญชีของคุณแล้ว';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'คำขอลบบัญชีของคุณน่าจะได้รับการดำเนินการแล้ว คุณออกจากระบบบนอุปกรณ์นี้แล้ว';
+
+  @override
   String get billing_externalDeletionWarning =>
       'การลบบัญชีจะไม่ยกเลิกการสมัครสมาชิก โปรดยกเลิกการต่ออายุแยกต่างหากผ่านผู้ให้บริการของคุณ';
 

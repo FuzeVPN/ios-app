@@ -45,6 +45,7 @@ class _Server extends ApiHttpTransport {
   bool contextAvailable = true;
   String purchaseStatus = 'verified';
   Completer<void>? verification;
+  String? verificationError;
   Map<String, Object> subscription = _inactive;
   final verifiedSubscriptions = <String, Map<String, Object>>{};
   Iterable<String> get verifications => requests
@@ -70,6 +71,8 @@ class _Server extends ApiHttpTransport {
         });
       case '/v1/billing/providers/app-store/purchases/verify':
         await verification?.future;
+        final error = verificationError;
+        if (error != null) return response(409, {'error': error});
         final token = (jsonDecode(request.body!) as Map)['purchase_token'];
         return response(purchaseStatus == 'processing' ? 202 : 200, {
           'purchase_status': purchaseStatus,
@@ -108,6 +111,7 @@ void main() {
   final unfinished = <Map<String, Object>>[];
   bool failOwnership = false;
   bool failFinish = false;
+  String? launchFailure;
   Iterable<String> operations() => calls.map((call) => call.method);
   Iterable<Object?> finishes() => calls
       .where((call) => call.method == 'finishTransaction')
@@ -120,10 +124,13 @@ void main() {
     unfinished.clear();
     failOwnership = false;
     failFinish = false;
+    launchFailure = null;
     messenger.setMockMethodCallHandler(methods, (call) async {
       calls.add(call);
       return switch (call.method) {
         'queryPremiumPlans' => [_offer],
+        'launchSubscription' when launchFailure != null =>
+          throw PlatformException(code: launchFailure!),
         'queryOwnedPurchases' when failOwnership => throw PlatformException(
           code: 'network',
         ),
@@ -543,5 +550,136 @@ void main() {
       await billing.refreshSubscription();
       expect(billing.canManagePlaySubscription, provider == 'app_store');
     }
+  });
+
+  // AUDIT-IOS-2 07: an active chain of another FuzeVPN account blocks the
+  // checkout with an explanation, without a misleading restore.
+  test('an active subscription of another account refuses checkout', () async {
+    await billing.loadPlans();
+    launchFailure = 'account_mismatch';
+    calls.clear();
+    await billing.purchase(billing.plans.single);
+    expect(operations(), ['launchSubscription']);
+    expect(billing.messageKey, BillingController.playExistingReceiptMessageKey);
+    expect(billing.playCheckoutBlock, PlayCheckoutBlock.existingReceipt);
+    expect(billing.purchaseAllowed, isFalse);
+    expect(billing.canManagePlaySubscription, isTrue);
+    expect(billing.isBusy, isFalse);
+  });
+
+  // AUDIT-IOS-2 07: a chain the server binds to another account is explained
+  // and can be managed; it is neither finished nor shown as pending.
+  test('a server account mismatch explains the block', () async {
+    await billing.loadPlans();
+    await billing.purchase(billing.plans.single);
+    server.verificationError = 'app_store_account_mismatch';
+    stream.success({
+      'type': 'purchases',
+      'purchases': [_receipt],
+    });
+    await pumpEventQueue();
+    expect(server.verifications, [_receipt['purchaseToken']]);
+    expect(finishes(), isEmpty);
+    expect(billing.messageKey, BillingController.playExistingReceiptMessageKey);
+    expect(billing.hasUnsettledPurchase, isFalse);
+    expect(billing.playCheckoutBlock, PlayCheckoutBlock.existingReceipt);
+    expect(billing.canManagePlaySubscription, isTrue);
+    expect(billing.purchaseAllowed, isFalse);
+
+    // Another 409 keeps the retryable verification error.
+    server.verificationError = 'app_store_purchase_unsupported';
+    receipts.add(_receipt);
+    await billing.restorePurchases();
+    expect(billing.messageKey, 'billing.verificationError');
+    expect(billing.hasUnsettledPurchase, isTrue);
+    expect(finishes(), isEmpty);
+  });
+
+  // AUDIT-IOS-2 10: the StoreKit sheet only makes the app inactive. Its
+  // return must neither restore nor replace the purchase result.
+  test('closing the payment sheet restores nothing', () async {
+    await billing.loadPlans();
+    await billing.purchase(billing.plans.single);
+    billing.onAppLifecycleLeft(hidden: false);
+    billing.onAppPaused();
+    stream.success({'type': 'cancelled', 'obfuscatedAccountId': _owner});
+    await pumpEventQueue();
+    expect(billing.messageKey, 'billing.cancelled');
+    calls.clear();
+    await billing.onAppResumed();
+    expect(operations(), isEmpty);
+    expect(billing.messageKey, 'billing.cancelled');
+  });
+
+  test('a return from elsewhere restores silently', () async {
+    await billing.loadPlans();
+    await billing.purchase(billing.plans.single);
+    stream.success({'type': 'cancelled', 'obfuscatedAccountId': _owner});
+    await pumpEventQueue();
+    for (final hidden in [false, true, true, false]) {
+      billing.onAppLifecycleLeft(hidden: hidden);
+      billing.onAppPaused();
+    }
+    calls.clear();
+    await billing.onAppResumed();
+    expect(operations(), contains('queryOwnedPurchases'));
+    expect(operations(), isNot(contains('syncPurchases')));
+    expect(billing.messageKey, 'billing.cancelled');
+    // The next sheet starts a new cycle: inactive only, no restore.
+    billing.onAppLifecycleLeft(hidden: false);
+    calls.clear();
+    await billing.onAppResumed();
+    expect(operations(), isEmpty);
+  });
+
+  // A sheet opened while the controller still awaits its resume work skips
+  // the billing relay of that return: the sheet's close must not inherit it.
+  test('a sheet opened before the resume relay restores nothing', () async {
+    await billing.loadPlans();
+    billing.onAppLifecycleLeft(hidden: true);
+    billing.onAppPaused();
+    billing.onAppLifecycleResumed();
+    billing.onAppLifecycleLeft(hidden: false);
+    billing.onAppPaused();
+    billing.onAppLifecycleResumed();
+    calls.clear();
+    await billing.onAppResumed();
+    expect(operations(), isEmpty);
+    // A real return reported by the relay still restores.
+    billing.onAppLifecycleLeft(hidden: true);
+    billing.onAppLifecycleResumed();
+    calls.clear();
+    await billing.onAppResumed();
+    expect(operations(), contains('queryOwnedPurchases'));
+  });
+
+  test('an automatic restore keeps a verified purchase result', () async {
+    await billing.loadPlans();
+    await billing.purchase(billing.plans.single);
+    stream.success({
+      'type': 'purchases',
+      'purchases': [_receipt],
+    });
+    await pumpEventQueue();
+    expect(billing.messageKey, 'billing.success');
+    receipts.add({..._receipt, 'acknowledged': true});
+    billing.onAppLifecycleLeft(hidden: true);
+    billing.onAppPaused();
+    calls.clear();
+    await billing.onAppResumed();
+    expect(operations(), contains('queryOwnedPurchases'));
+    expect(billing.subscription?.hasAccess, isTrue);
+    expect(billing.messageKey, 'billing.success');
+  });
+
+  test('only a requested restore reports an empty result', () async {
+    await billing.loadPlans();
+    billing.messageKey = null;
+    billing.onAppLifecycleLeft(hidden: true);
+    await billing.onAppResumed();
+    expect(operations(), contains('queryOwnedPurchases'));
+    expect(billing.messageKey, isNull);
+    await billing.restorePurchases(userInitiated: true);
+    expect(billing.messageKey, 'billing.restoreEmpty');
   });
 }

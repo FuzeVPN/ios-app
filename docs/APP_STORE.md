@@ -106,6 +106,21 @@ et dédupliquer par environnement et `transactionId`. Ne jamais transférer de
 droits à un autre compte lors d’une restauration. Sans rattachement connu,
 refuser l’attribution automatique.
 
+Un réabonnement dans le même groupe garde l’`originalTransactionId` de la
+chaîne, même s’il est payé par un autre compte FuzeVPN. Une nouvelle
+transaction achetée sur une chaîne **expirée** rattache cette chaîne au compte
+de son `appAccountToken`, à partir de cette transaction. Les périodes
+antérieures restent à l’ancien compte. Une chaîne encore **active** n’est
+jamais transférée. Avant tout paiement, l’app relit les abonnements actifs du
+groupe. Si l’un d’eux porte un autre `appAccountToken`, ou aucun, elle refuse
+l’achat avec le code `account_mismatch` et affiche
+`billing.playReceiptUnlinked`, avec l’accès à la gestion des abonnements.
+Si la vérification répond tout de même HTTP 409 `app_store_account_mismatch`,
+l’app ne finalise pas la transaction et ne la présente pas comme un paiement
+en attente. Elle affiche ce même message, bloque un nouvel achat et propose
+la gestion de l’abonnement. Une restauration ultérieure renvoie la
+transaction au serveur.
+
 ### Transactions inachevées
 
 Une fois le compte et son contexte d’achat rétablis, le canal iOS
@@ -163,7 +178,13 @@ contenir aucune copie du reçu ou du contexte d’achat.
 Le canal `com.fuzevpn/billing` garde les cinq méthodes communes. Sur iOS,
 `syncPurchases` sans argument déclenche `AppStore.sync()` uniquement à la
 demande de l’utilisateur. Les lectures automatiques au démarrage ou au retour
-au premier plan restent silencieuses. La méthode `finishTransaction` reçoit
+au premier plan restent silencieuses. Le retour au premier plan ne relit les
+achats qu’après un vrai passage en arrière-plan : la feuille de paiement
+StoreKit rend seulement l’app inactive et ne déclenche aucune restauration.
+Une restauration automatique ne remplace pas le message affiché, par exemple
+le résultat d’un achat, et n’annonce ni `billing.restoreEmpty` ni
+`billing.restored`, sauf si l’accès revient. Ces deux messages restent
+réservés à la restauration demandée par l’utilisateur. La méthode `finishTransaction` reçoit
 `{"purchaseToken":"<JWS>"}` après vérification serveur. Si elle échoue, la
 transaction peut être relue lors d’une restauration. Le canal
 `com.fuzevpn/billing/events` accepte aussi `pending` avec
@@ -180,4 +201,9 @@ la sandbox Apple, y compris TestFlight.
 Avant publication, vérifier sur appareil l’achat avec et sans essai, le refus
 du paiement, l’approbation différée, la fermeture de l’app avant vérification,
 le rétablissement du réseau, la restauration après réinstallation et le
-changement de compte FuzeVPN sur le même compte Apple.
+changement de compte FuzeVPN sur le même compte Apple. Pour ce dernier cas,
+laisser expirer l’abonnement du compte A, se réabonner avec un compte B sur le
+même compte Apple, puis vérifier que B reçoit les droits, que la transaction
+est finalisée et que A ne les retrouve pas. Vérifier aussi qu’un compte B ne
+peut pas payer tant que l’abonnement de A est actif, et qu’il voit le message
+de blocage.

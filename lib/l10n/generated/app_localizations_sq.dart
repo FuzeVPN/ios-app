@@ -2082,6 +2082,10 @@ class AppLocalizationsSq extends AppLocalizations {
       'Kërkesa juaj për fshirjen e llogarisë u pranua.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'Kërkesa juaj për fshirjen e llogarisë ka shumë të ngjarë të jetë përpunuar tashmë. Jeni shkëputur në këtë pajisje.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'Fshirja e llogarisë nuk e anulon abonimin. Anuloni rinovimin e tij veçmas te ofruesi juaj.';
 

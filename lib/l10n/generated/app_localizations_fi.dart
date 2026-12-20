@@ -2063,6 +2063,10 @@ class AppLocalizationsFi extends AppLocalizations {
   String get account_deletionAccepted => 'Pyyntösi poistaa tili on hyväksytty.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'Pyyntösi poistaa tili on luultavasti jo käsitelty. Sinut on kirjattu ulos tällä laitteella.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'Tilin poistaminen ei päätä tilausta. Peruuta tilauksen uusiutuminen erikseen palveluntarjoajasi kautta.';
 

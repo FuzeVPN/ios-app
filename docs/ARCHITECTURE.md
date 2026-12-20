@@ -300,6 +300,35 @@ de sortie observée à une référence externe, tester séparément IPv4 et IPv6
 la résolution AAAA, la reprise après redémarrage, la protection lors des
 changements de réseau et le blocage après révocation.
 
+### Réseau IPv6 seul (NAT64) sur iOS
+
+Les endpoints reçus de l'API restent des IPv4 littérales, et les contrôles
+de l'app et de l'extension continuent de l'exiger. Sur un réseau IPv6 seul
+avec NAT64 et DNS64, comme celui de l'App Review, ces adresses ne sont
+joignables que par l'adresse IPv6 que le système synthétise. L'extension la
+demande au résolveur système avec `getaddrinfo` (`AF_UNSPEC`, sans option,
+comme `withReresolvedIP` de WireGuardKit ; `AI_ADDRCONFIG` compterait les
+adresses du tunnel). Elle ne garde que l'IPv4 d'origine ou une IPv6 qui la
+porte dans ses 32 derniers bits (préfixe NAT64 de /96, RFC 6052). Les formes
+`::/80` (IPv4 compatible ou mappée), lien local et multidiffusion sont
+refusées. Toute autre réponse laisse l'adresse précédente.
+
+- WireGuard et AmneziaWG : le moteur Go (`ios/engine/nat64.go`) synthétise
+  l'endpoint IPv4 au démarrage, puis de nouveau à chaque changement de chemin
+  et au réveil, avant de relier ses sockets. Le pair et l'autorisation d'envoi
+  du moteur passent alors à la nouvelle adresse. Un endpoint IPv6 natif de
+  WireGuard n'est jamais résolu de nouveau. `profile.go` accepte aussi pour
+  AmneziaWG une IPv6 synthétisée sur le port 51821 dont l'IPv4 portée est
+  globale.
+- Furtif : le moteur synthétise l'entrée IPv4 à chaque connexion TCP vers
+  Xray, qui suit donc le chemin courant. Xray ne connaît que l'IPv4 du profil.
+- OpenVPN : voir [Profil et renouvellement OpenVPN](#profil-et-renouvellement-openvpn).
+
+Les sockets du fournisseur n'entrent pas dans son tunnel. L'adresse
+synthétisée n'a donc besoin d'aucune route d'exclusion : la route IPv6 par
+défaut du tunnel ne crée pas de boucle. Le contrôle sur un iPhone relié au
+partage Internet NAT64 de macOS reste à faire pour les quatre protocoles.
+
 ### Déplacement et révocation
 
 L’API refuse de déplacer un appareil qui porte un profil AmneziaWG
@@ -395,6 +424,7 @@ locaux nécessaires à sa reprise.
 L'activation fournit un endpoint IPv4 sans port ; l'adaptateur natif impose
 UDP/1194. Le client refuse ici DNS, URI, port explicite et endpoint de transport
 IPv6. Le tunnel peut transporter IPv6 indépendamment de cet endpoint.
+
 L'adresse IPv4 d'activation reste le CIDR `/32` reçu. La validation TLS impose
 `remote-cert-tls server` et `verify-x509-name` avec le `server_name` fourni.
 Le Core épinglé applique `remote-cert-tls server` grâce au rétroportage amont
@@ -404,6 +434,28 @@ porter une extension d'usage de clé et l'usage étendu d'authentification de
 serveur TLS (serverAuth). Le validateur refuse tout autre `remote-cert-tls` et
 toute directive `remote-cert-ku` ou `remote-cert-eku`, et l'adaptateur n'en
 ajoute aucune : chacune remplacerait une moitié de ce contrôle.
+
+Sur iOS, le profil passe `proto udp` sans forcer de famille
+(`protoVersionOverride = 0`). Core résout le littéral IPv4 à chaque connexion
+et reconnexion avec le résolveur système (`AF_UNSPEC`, sans option) : sur un
+réseau IPv6 seul, il obtient l'adresse NAT64 synthétisée. `socket_protect` et
+`tun_builder_set_remote_address` n'acceptent que l'IPv4 autorisée ou une IPv6
+qui la porte (voir [Réseau IPv6 seul](#réseau-ipv6-seul-nat64-sur-ios)). La
+socket IPv6 est liée à l'interface physique (`IPV6_BOUND_IF`), comme la
+socket IPv4.
+
+Core n'a pas de délai de connexion propre (`connTimeout = 0`). Le premier essai
+reste borné par l'attente de 25 s de l'extension. Une session établie se
+reconnecte ensuite sans limite après une coupure, routes conservées, jusqu'à
+l'arrêt du tunnel. Avec 30 s, Core réarmait ce minuteur à chaque reconnexion :
+une coupure plus longue (métro, portail captif) mettait fin au tunnel. Au
+réveil de l'appareil, l'extension ne relance le transport que si l'interface
+physique n'est plus celle de la socket, ou si le rattachement a changé
+pendant la veille : disponibilité, prise en charge d'IPv4 ou passerelle IPv4
+(à défaut, IPv6). Un changement de chemin qui ne touche que la prise en
+charge d'IPv6 ne relance rien. Deux réseaux de même interface et de même
+passerelle (deux box en `192.168.1.1`) restent indiscernables : le
+`ping-restart` poussé par le serveur couvre ce cas.
 
 L'adaptateur natif ajoute au profil validé des directives fixes
 (`openvpn_core_directives.h`) et ses réglages de compression et de TLS avant de
@@ -1516,8 +1568,9 @@ Dart ne voit jamais le jeton de renouvellement.
 - **Côté Dart.** L'identité d'une session survit à la rotation de son accès ;
   une nouvelle session reste reconnue comme différente. La facturation et le
   diagnostic obtiennent un accès frais avant leurs envois.
-- **Serveur sans le contrat.** Un `404` à la première conversion garde la
-  session classique, réessayée au démarrage suivant.
+- **Serveur sans le contrat.** Un `404` à la conversion, au premier envoi
+  comme à un renvoi, garde la session classique et retire la demande en
+  attente ; la conversion est réessayée au démarrage suivant.
 
 ## Stockage et confidentialité
 

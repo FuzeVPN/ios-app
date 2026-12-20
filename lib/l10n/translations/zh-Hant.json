@@ -643,6 +643,7 @@
     "account_deletionConfirm": "要申請永久刪除你的帳號及其資料嗎？申請受理後，你將登出。",
     "account_deletionFailed": "無法確認帳號刪除申請。請稍後再試。",
     "account_deletionAccepted": "你的帳號刪除申請已受理。",
+    "account_deletionProbablyProcessed": "你的帳號刪除申請可能已處理。你已在此裝置上登出。",
     "billing_externalDeletionWarning": "刪除帳號不會終止訂閱。請另行向訂閱服務提供者取消自動續訂。",
     "billing_refresh": "重新整理存取權限",
     "billing_loadingPlans": "正在載入方案…",

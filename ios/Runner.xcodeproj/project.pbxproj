@@ -657,13 +657,13 @@
 							com.apple.ApplicationGroups.iOS = {
 								enabled = 1;
 							};
-							com.apple.Keychain = {
-								enabled = 1;
-							};
 							com.apple.NetworkExtensions.iOS = {
 								enabled = 1;
 							};
 							com.apple.InAppPurchase = {
+								enabled = 1;
+							};
+							com.apple.Keychain = {
 								enabled = 1;
 							};
 						};
@@ -672,9 +672,6 @@
 						CreatedOnToolsVersion = 16.0;
 						SystemCapabilities = {
 							com.apple.ApplicationGroups.iOS = {
-								enabled = 1;
-							};
-							com.apple.Keychain = {
 								enabled = 1;
 							};
 							com.apple.NetworkExtensions.iOS = {

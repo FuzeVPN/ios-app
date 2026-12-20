@@ -2055,6 +2055,10 @@ class AppLocalizationsUr extends AppLocalizations {
       'آپ کا اکاؤنٹ حذف کرنے کی درخواست قبول کر لی گئی ہے۔';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'آپ کا اکاؤنٹ حذف کرنے کی درخواست غالباً پہلے ہی نمٹائی جا چکی ہے۔ اس آلے پر آپ کو سائن آؤٹ کر دیا گیا ہے۔';
+
+  @override
   String get billing_externalDeletionWarning =>
       'اکاؤنٹ حذف کرنے سے سبسکرپشن ختم نہیں ہوتی۔ اس کی تجدید اپنے فراہم کنندہ کے ذریعے الگ سے منسوخ کریں۔';
 

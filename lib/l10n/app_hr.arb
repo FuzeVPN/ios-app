@@ -641,6 +641,7 @@
   "account_deletionConfirm": "Želite li zatražiti trajno brisanje računa i pripadajućih podataka? Nakon prihvaćanja zahtjeva odjavit ćemo vas.",
   "account_deletionFailed": "Brisanje računa nije potvrđeno. Pokušajte ponovno kasnije.",
   "account_deletionAccepted": "Vaš je zahtjev za brisanje računa prihvaćen.",
+  "account_deletionProbablyProcessed": "Vaš je zahtjev za brisanje računa vjerojatno već obrađen. Odjavljeni ste na ovom uređaju.",
   "billing_externalDeletionWarning": "Brisanjem računa ne otkazuje se pretplata. Njezinu obnovu otkažite zasebno kod pružatelja usluge.",
   "billing_refresh": "Osvježi pristup",
   "billing_loadingPlans": "Učitavanje paketa…",

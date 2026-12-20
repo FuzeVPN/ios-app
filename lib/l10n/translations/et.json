@@ -643,6 +643,7 @@
     "account_deletionConfirm": "Kas soovite taotleda oma konto ja selle andmete jäädavat kustutamist? Pärast taotluse vastuvõtmist logitakse teid välja.",
     "account_deletionFailed": "Konto kustutamist ei kinnitatud. Proovige hiljem uuesti.",
     "account_deletionAccepted": "Teie konto kustutamise taotlus võeti vastu.",
+    "account_deletionProbablyProcessed": "Teie konto kustutamise taotlus on tõenäoliselt juba töödeldud. Teid on selles seadmes välja logitud.",
     "billing_externalDeletionWarning": "Konto kustutamine ei lõpeta tellimust. Tühistage tellimuse pikendamine eraldi oma teenusepakkuja juures.",
     "billing_refresh": "Värskenda juurdepääsu",
     "billing_loadingPlans": "Pakettide laadimine…",

@@ -1957,6 +1957,10 @@ class AppLocalizationsAm extends AppLocalizations {
   String get account_deletionAccepted => 'መለያዎ እንዲሰረዝ ያቀረቡት ጥያቄ ተቀባይነት አግኝቷል።';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'መለያዎ እንዲሰረዝ ያቀረቡት ጥያቄ ምናልባት አስቀድሞ ተስተናግዷል። በዚህ መሣሪያ ላይ ዘግተው ወጥተዋል።';
+
+  @override
   String get billing_externalDeletionWarning =>
       'መለያውን መሰረዝ የደንበኝነት ምዝገባውን አያቋርጥም። እድሳቱን በአገልግሎት አቅራቢዎ በኩል ለብቻ ይሰርዙ።';
 
