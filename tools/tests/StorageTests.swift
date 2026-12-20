@@ -11,6 +11,7 @@ struct StorageTests {
         try roundTrip()
         try purge()
         try corruptStoreRecovery()
+        try writingKeyChoice()
         try policies()
         print("Storage checks passed")
     }
@@ -137,6 +138,30 @@ struct StorageTests {
         recovered.transaction.clearSessionMaterial()
         precondition(recovered.transaction.read(StoreKeys.activeUser) == nil)
         precondition(recovered.transaction.read(StoreKeys.guestCredential) == "keep")
+    }
+
+    private static func writingKeyChoice() throws {
+        let bytes = SymmetricKey(size: .bits256).withUnsafeBytes { Data($0) }
+        func choose(_ existing: Data?, sealed: Bool, reset: Bool) throws -> SecureStore.WritingKey {
+            try SecureStore.chooseWritingKey(existing: existing, sealedFileExists: sealed, resetConfirmed: reset)
+        }
+        for sealed in [false, true] {
+            let missing = try choose(nil, sealed: sealed, reset: false)
+            guard case .add = missing else { preconditionFailure("A missing key was not added") }
+        }
+        // A reinstall removes the file but keeps the Keychain item: a malformed
+        // key then protects nothing and is replaced without a reset.
+        let orphan = try choose(Data([1]), sealed: false, reset: false)
+        guard case .replace = orphan else { preconditionFailure("Kept a malformed key without a file") }
+        // Beside a sealed file, only a confirmed reset replaces it.
+        try expect("secure_storage_corrupt") { _ = try choose(Data([1]), sealed: true, reset: false) }
+        let confirmed = try choose(Data([1]), sealed: true, reset: true)
+        guard case .replace = confirmed else { preconditionFailure("A confirmed reset kept a malformed key") }
+        let reused = try choose(bytes, sealed: false, reset: false)
+        guard case let .reuse(key) = reused, key.withUnsafeBytes({ Data($0) }) == bytes else {
+            preconditionFailure("A valid key was not reused")
+        }
+        try expect("secure_storage_read_failed") { _ = try choose(bytes, sealed: true, reset: true) }
     }
 
     private static func policies() throws {

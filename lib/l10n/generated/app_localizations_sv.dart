@@ -2069,6 +2069,10 @@ class AppLocalizationsSv extends AppLocalizations {
       'Din begäran om att radera kontot har godkänts.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'Din begäran om att radera kontot har troligen redan behandlats. Du har loggats ut på den här enheten.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'Abonnemanget avslutas inte när du raderar kontot. Avbryt förnyelsen separat hos din leverantör.';
 

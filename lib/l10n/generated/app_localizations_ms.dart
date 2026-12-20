@@ -2060,6 +2060,10 @@ class AppLocalizationsMs extends AppLocalizations {
       'Permohonan anda untuk memadamkan akaun telah diterima.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'Permohonan anda untuk memadamkan akaun mungkin telah pun diproses. Anda telah dilog keluar pada peranti ini.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'Memadamkan akaun tidak membatalkan langganan. Batalkan pembaharuan langganan secara berasingan melalui penyedia perkhidmatan anda.';
 

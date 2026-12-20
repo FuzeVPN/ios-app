@@ -2066,6 +2066,10 @@ class AppLocalizationsSk extends AppLocalizations {
       'Vaša žiadosť o odstránenie účtu bola prijatá.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'Vaša žiadosť o odstránenie účtu už bola pravdepodobne spracovaná. Na tomto zariadení ste boli odhlásení.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'Odstránením účtu sa predplatné nezruší. Jeho obnovovanie zrušte osobitne u poskytovateľa predplatného.';
 

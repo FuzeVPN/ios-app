@@ -2078,6 +2078,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Twoja prośba o usunięcie konta została przyjęta.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'Twoja prośba o usunięcie konta została prawdopodobnie już rozpatrzona. Wylogowano Cię na tym urządzeniu.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'Usunięcie konta nie anuluje subskrypcji. Anuluj jej odnawianie osobno u dostawcy subskrypcji.';
 

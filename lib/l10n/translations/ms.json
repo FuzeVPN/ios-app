@@ -643,6 +643,7 @@
     "account_deletionConfirm": "Adakah anda ingin memohon supaya akaun anda dan datanya dipadamkan secara kekal? Anda akan dilog keluar selepas permohonan diterima.",
     "account_deletionFailed": "Pemadaman akaun belum disahkan. Cuba lagi kemudian.",
     "account_deletionAccepted": "Permohonan anda untuk memadamkan akaun telah diterima.",
+    "account_deletionProbablyProcessed": "Permohonan anda untuk memadamkan akaun mungkin telah pun diproses. Anda telah dilog keluar pada peranti ini.",
     "billing_externalDeletionWarning": "Memadamkan akaun tidak membatalkan langganan. Batalkan pembaharuan langganan secara berasingan melalui penyedia perkhidmatan anda.",
     "billing_refresh": "Segarkan akses",
     "billing_loadingPlans": "Memuatkan pelan…",

@@ -2086,6 +2086,10 @@ class AppLocalizationsTa extends AppLocalizations {
       'உங்கள் கணக்கை நீக்குவதற்கான கோரிக்கை ஏற்கப்பட்டது.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'உங்கள் கணக்கை நீக்குவதற்கான கோரிக்கை ஏற்கெனவே செயலாக்கப்பட்டிருக்கலாம். இந்தச் சாதனத்தில் நீங்கள் வெளியேற்றப்பட்டீர்கள்.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'கணக்கை நீக்குவதால் சந்தா முடிவடையாது. உங்கள் சேவை வழங்குநர் மூலம் சந்தா புதுப்பித்தலைத் தனியாக ரத்து செய்யவும்.';
 

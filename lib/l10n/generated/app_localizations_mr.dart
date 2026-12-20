@@ -2052,6 +2052,10 @@ class AppLocalizationsMr extends AppLocalizations {
       'तुमचे खाते हटवण्याची विनंती मान्य झाली आहे.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'तुमचे खाते हटवण्याची विनंती बहुधा आधीच प्रक्रिया झाली आहे. या डिव्हाइसवर तुम्हाला साइन आउट करण्यात आले आहे.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'खाते हटवल्याने सदस्यता संपत नाही. तुमच्या सेवा पुरवठादारामार्फत सदस्यतेचे नूतनीकरण स्वतंत्रपणे रद्द करा.';
 

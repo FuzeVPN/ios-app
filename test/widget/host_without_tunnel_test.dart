@@ -129,6 +129,63 @@ void main() {
     variant: ios,
   );
 
+  // Audit iOS 2, point 04 : un arrêt depuis Réglages > VPN, ou la fin tardive
+  // d'un arrêt non confirmé, arrive désormais du code natif comme `idle`.
+  // L'accueil affiche « Déconnecté » sans erreur ; une vraie fin inattendue
+  // garde son avis.
+  _hostTest(
+    'iOS shows a stop from Settings as disconnected, not as a failure',
+    (tester, h) async {
+      h.api.failure = null;
+      h.tunnel.state = VpnRuntimeState.fromWire({
+        'status': 'connected',
+        'protocol': 'wireguard',
+        'location_id': 'test-location',
+        'location_name': 'Paris',
+        'connected_at': DateTime.now().millisecondsSinceEpoch,
+      });
+      await _pumpApp(tester, h);
+      expect(find.text('Se déconnecter'), findsOneWidget);
+      h.tunnel.emit(const VpnRuntimeState(phase: VpnRuntimePhase.idle));
+      await tester.pumpAndSettle();
+      expect(h.controller.tunnelState.phase, VpnRuntimePhase.idle);
+      expect(h.controller.notice, isNull);
+      expect(find.text('Se connecter'), findsOneWidget);
+      expect(find.text('Réessayer l’arrêt'), findsNothing);
+      expect(h.controller.canChangeLocation, isTrue);
+      expect(h.tunnel.plainStops, 0);
+    },
+    variant: ios,
+  );
+
+  _hostTest(
+    'iOS keeps the notice of a real unexpected provider end',
+    (tester, h) async {
+      h.api.failure = null;
+      h.tunnel.state = VpnRuntimeState.fromWire({
+        'status': 'connected',
+        'protocol': 'wireguard',
+        'location_id': 'test-location',
+        'location_name': 'Paris',
+        'connected_at': DateTime.now().millisecondsSinceEpoch,
+      });
+      await _pumpApp(tester, h);
+      h.tunnel.emit(
+        VpnRuntimeState.fromWire(const {
+          'status': 'error',
+          'protocol': 'wireguard',
+          'message_code': 'tunnel_disconnected',
+        }),
+      );
+      await tester.pumpAndSettle();
+      expect(h.controller.tunnelState.phase, VpnRuntimePhase.error);
+      expect(h.controller.notice?.messageKey, 'notice.native.message');
+      expect(find.text('Se connecter'), findsOneWidget);
+      expect(h.controller.canChangeLocation, isTrue);
+    },
+    variant: ios,
+  );
+
   _hostTest(
     'iOS still offers a connection after an AmneziaWG handshake timeout',
     (tester, h) async {

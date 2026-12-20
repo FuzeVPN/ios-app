@@ -76,7 +76,6 @@ extension SecureStore {
     private static let writeOptions: Data.WritingOptions = [.atomic, .completeFileProtectionUntilFirstUserAuthentication]
     private static let readFailure = BridgeError("secure_storage_read_failed")
     private static let writeFailure = BridgeError("secure_storage_write_failed")
-    private static let corrupt = BridgeError("secure_storage_corrupt")
     private static let service = "com.fuzevpn.ios.store"
 
     private func configured(_ name: String) throws -> String {
@@ -121,11 +120,12 @@ extension SecureStore {
     }
 
     private func load(_ directory: URL, resetCorruptStorage: Bool = false)
-        throws -> (transaction: Transaction, key: SymmetricKey?) {
+        throws -> (transaction: Transaction, key: SymmetricKey?, sealed: Bool) {
         guard let data = try readFile(directory.appendingPathComponent("store.v1")) else {
-            return (Transaction(), nil)
+            return (Transaction(), nil, false)
         }
-        return try Transaction.open(data, resetCorruptStorage: resetCorruptStorage, readKey: readKeyData)
+        let opened = try Transaction.open(data, resetCorruptStorage: resetCorruptStorage, readKey: readKeyData)
+        return (opened.transaction, opened.key, true)
     }
 
     private func update(in directory: URL, resetCorruptStorage: Bool = false,
@@ -133,7 +133,7 @@ extension SecureStore {
         var state = try load(directory, resetCorruptStorage: resetCorruptStorage)
         try body(&state.transaction)
         guard state.transaction.changed else { return }
-        let key = try state.key ?? writingKey(repairMalformed: resetCorruptStorage)
+        let key = try state.key ?? writingKey(repairMalformed: resetCorruptStorage, sealedFileExists: state.sealed)
         do {
             let data = try state.transaction.sealed(using: key)
             try data.write(to: directory.appendingPathComponent("store.v1"), options: Self.writeOptions)
@@ -168,15 +168,11 @@ extension SecureStore {
         }
     }
 
-    private func writingKey(repairMalformed: Bool) throws -> SymmetricKey {
+    private func writingKey(repairMalformed: Bool, sealedFileExists: Bool) throws -> SymmetricKey {
         let existing = try readKeyData()
-        if let existing, existing.count == 32 {
-            // A previously missing key reappeared. Let a retry open the old
-            // file with it before considering any replacement.
-            guard !repairMalformed else { throw Self.readFailure }
-            return SymmetricKey(data: existing)
-        }
-        guard existing == nil || repairMalformed else { throw Self.corrupt }
+        let choice = try Self.chooseWritingKey(existing: existing, sealedFileExists: sealedFileExists,
+                                               resetConfirmed: repairMalformed)
+        if case let .reuse(key) = choice { return key }
         let key = SymmetricKey(size: .bits256)
         let attributes: [String: Any] = [
             kSecValueData as String: key.withUnsafeBytes { Data($0) },
@@ -184,7 +180,7 @@ extension SecureStore {
         ]
         var query = try keyQuery()
         let status: OSStatus
-        if existing == nil {
+        if case .add = choice {
             query.merge(attributes) { _, value in value }
             status = SecItemAdd(query as CFDictionary, nil)
         } else {

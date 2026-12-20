@@ -2076,6 +2076,10 @@ class AppLocalizationsSl extends AppLocalizations {
       'Vaša zahteva za izbris računa je sprejeta.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'Vaša zahteva za izbris računa je verjetno že obdelana. V tej napravi ste odjavljeni.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'Z izbrisom računa ne prekličete naročnine. Njeno podaljšanje prekličite posebej pri svojem ponudniku.';
 

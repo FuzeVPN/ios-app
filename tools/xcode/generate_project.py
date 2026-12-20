@@ -596,9 +596,9 @@ def build_project() -> Project:
         "name": "PacketTunnel", "productName": "PacketTunnel",
         "productReference": Ref(ext_ref), "productType": "com.apple.product-type.app-extension"})
 
+    # Only the app reads the Keychain; the packet tunnel has no access group.
     shared_capabilities = {
         "com.apple.ApplicationGroups.iOS": {"enabled": 1},
-        "com.apple.Keychain": {"enabled": 1},
         "com.apple.NetworkExtensions.iOS": {"enabled": 1},
     }
     p.add(T["project"], "Project object", {
@@ -610,7 +610,11 @@ def build_project() -> Project:
             "TargetAttributes": {
                 T["runner"]: {
                     "CreatedOnToolsVersion": "7.3.1", "LastSwiftMigration": "1100",
-                    "SystemCapabilities": {**shared_capabilities, "com.apple.InAppPurchase": {"enabled": 1}},
+                    "SystemCapabilities": {
+                        **shared_capabilities,
+                        "com.apple.InAppPurchase": {"enabled": 1},
+                        "com.apple.Keychain": {"enabled": 1},
+                    },
                 },
                 tunnel_target: {"CreatedOnToolsVersion": "16.0", "SystemCapabilities": shared_capabilities},
             },

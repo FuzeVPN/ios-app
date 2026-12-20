@@ -641,6 +641,7 @@
   "account_deletionConfirm": "Želite zahtevati trajni izbris računa in njegovih podatkov? Ko bo zahteva sprejeta, vas bomo odjavili.",
   "account_deletionFailed": "Izbris računa ni potrjen. Poskusite znova pozneje.",
   "account_deletionAccepted": "Vaša zahteva za izbris računa je sprejeta.",
+  "account_deletionProbablyProcessed": "Vaša zahteva za izbris računa je verjetno že obdelana. V tej napravi ste odjavljeni.",
   "billing_externalDeletionWarning": "Z izbrisom računa ne prekličete naročnine. Njeno podaljšanje prekličite posebej pri svojem ponudniku.",
   "billing_refresh": "Osveži dostop",
   "billing_loadingPlans": "Nalaganje paketov…",

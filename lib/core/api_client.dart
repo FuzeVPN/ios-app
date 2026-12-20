@@ -47,7 +47,9 @@ class ApiHttpRequest {
 
   /// The request must reach the API over IPv4: the service reads the public
   /// IPv4 it comes from (SmartDNS). The owned HTTPS transport then uses only
-  /// the IPv4 addresses of the host, on connections of their own.
+  /// the addresses that reach the host in IPv4 (NAT64 included), on
+  /// connections of their own; without any, it goes through the host name
+  /// and the service answers that IPv4 is required.
   final bool ipv4Only;
 }
 
@@ -137,7 +139,9 @@ class IoApiHttpTransport extends ApiHttpTransport {
     final Stopwatch elapsed = Stopwatch()..start();
     HttpClientRequest? selectedRequest;
     final primaryOpening = ApiSocketOpenAttempt();
-    final alternateOpening = ApiSocketOpenAttempt();
+    // The alternate opening of an IPv4-only request starts from another
+    // address of the host than the primary.
+    final alternateOpening = ApiSocketOpenAttempt(firstAddress: 1);
     StreamIterator<List<int>>? responseBody;
     // A non-2xx response whose headers arrived before the deadline, without
     // its body: what is returned when that body cannot be read in time.

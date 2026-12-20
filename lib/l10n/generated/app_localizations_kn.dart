@@ -2051,6 +2051,10 @@ class AppLocalizationsKn extends AppLocalizations {
       'ನಿಮ್ಮ ಖಾತೆಯನ್ನು ಅಳಿಸುವ ವಿನಂತಿಯನ್ನು ಸ್ವೀಕರಿಸಲಾಗಿದೆ.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'ನಿಮ್ಮ ಖಾತೆಯನ್ನು ಅಳಿಸುವ ವಿನಂತಿಯನ್ನು ಬಹುಶಃ ಈಗಾಗಲೇ ಪ್ರಕ್ರಿಯೆಗೊಳಿಸಲಾಗಿದೆ. ಈ ಸಾಧನದಲ್ಲಿ ನಿಮ್ಮನ್ನು ಸೈನ್ ಔಟ್ ಮಾಡಲಾಗಿದೆ.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'ಖಾತೆಯನ್ನು ಅಳಿಸುವುದರಿಂದ ಚಂದಾದಾರಿಕೆ ಕೊನೆಗೊಳ್ಳುವುದಿಲ್ಲ. ನಿಮ್ಮ ಸೇವಾ ಪೂರೈಕೆದಾರರ ಮೂಲಕ ಚಂದಾದಾರಿಕೆಯ ನವೀಕರಣವನ್ನು ಪ್ರತ್ಯೇಕವಾಗಿ ರದ್ದುಗೊಳಿಸಿ.';
 

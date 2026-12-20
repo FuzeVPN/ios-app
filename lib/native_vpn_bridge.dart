@@ -515,8 +515,11 @@ class NativeVpnBridge
         status['android_permission'] is! bool) {
       throw const NativeVpnException('invalid_api_response');
     }
+    // iOS keeps one enabled VPN configuration: another app's VPN disables
+    // this one without withdrawing the accepted disclosure.
     final needsDisclosure =
-        status['accepted'] != true || status['android_permission'] != true;
+        status['accepted'] != true ||
+        (!PlatformFeatures.isIos && status['android_permission'] != true);
     if (needsDisclosure) {
       final confirm = confirmVpnUse;
       if (confirm == null || !await confirm()) {

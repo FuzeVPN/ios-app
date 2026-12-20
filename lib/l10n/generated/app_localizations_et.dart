@@ -2057,6 +2057,10 @@ class AppLocalizationsEt extends AppLocalizations {
       'Teie konto kustutamise taotlus võeti vastu.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'Teie konto kustutamise taotlus on tõenäoliselt juba töödeldud. Teid on selles seadmes välja logitud.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'Konto kustutamine ei lõpeta tellimust. Tühistage tellimuse pikendamine eraldi oma teenusepakkuja juures.';
 

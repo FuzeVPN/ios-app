@@ -643,6 +643,7 @@
     "account_deletionConfirm": "האם לשלוח בקשה למחיקה לצמיתות של החשבון והנתונים שבו? לאחר אישור הבקשה יתבצע ניתוק מהחשבון.",
     "account_deletionFailed": "מחיקת החשבון לא אושרה. כדאי לנסות שוב מאוחר יותר.",
     "account_deletionAccepted": "הבקשה למחיקת החשבון אושרה.",
+    "account_deletionProbablyProcessed": "הבקשה למחיקת החשבון כנראה כבר טופלה. התנתקת במכשיר הזה.",
     "billing_externalDeletionWarning": "מחיקת החשבון אינה מפסיקה את המינוי. יש לבטל את החידוש בנפרד אצל ספק המינוי.",
     "billing_refresh": "רענן גישה",
     "billing_loadingPlans": "טוען תוכניות…",

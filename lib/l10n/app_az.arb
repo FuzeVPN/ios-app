@@ -641,6 +641,7 @@
   "account_deletionConfirm": "Hesabınızın və onun məlumatlarının həmişəlik silinməsi üçün sorğu göndərmək istəyirsiniz? Sorğu qəbul edildikdən sonra hesabınızdan çıxacaqsınız.",
   "account_deletionFailed": "Hesabın silindiyi təsdiqlənmədi. Daha sonra yenidən cəhd edin.",
   "account_deletionAccepted": "Hesabınızın silinməsi ilə bağlı sorğunuz qəbul edildi.",
+  "account_deletionProbablyProcessed": "Hesabınızın silinməsi ilə bağlı sorğunuz, ehtimal ki, artıq icra olunub. Bu cihazda hesabdan çıxdınız.",
   "billing_externalDeletionWarning": "Hesabın silinməsi abunəliyi dayandırmır. Abunəliyin yenilənməsini xidmət təminatçınız vasitəsilə ayrıca ləğv edin.",
   "billing_refresh": "Girişi yeniləyin",
   "billing_loadingPlans": "Tariflər yüklənir…",

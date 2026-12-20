@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
+import 'core/api_exception.dart';
 import 'core/play_billing.dart';
 
 extension on PlayPurchase {
@@ -196,6 +197,13 @@ class BillingController extends ChangeNotifier {
   int _retryEpoch = 0;
   int _retryAttempts = 0;
   bool _foreground = true;
+  // Null: no lifecycle report since the last resume (direct callers restore
+  // as before). False: only inactive since then. True: the app left the screen.
+  bool? _leftScreenSinceResume;
+  // [_leftScreenSinceResume] when the relay reported the last resumed state,
+  // until [onAppResumed] takes it: work awaited before that call cannot let
+  // a later inactive state (a payment sheet) inherit an earlier return.
+  ({bool? leftScreen})? _reportedResume;
   // Ask to Buy can return before a transaction or receipt exists.
   bool _deferred = false;
   bool get _unsettledPurchase => _deferred || _unsettledTokens.isNotEmpty;
@@ -737,9 +745,15 @@ class BillingController extends ChangeNotifier {
     } on PlayBillingException catch (error) {
       if (!_current(revision)) return;
       _waitingOwner = null;
+      // An active store subscription of another FuzeVPN account blocks the
+      // checkout: say so and offer the store's management, not a retry.
+      if (error.code == 'account_mismatch') {
+        _playReceipts = const _UnlinkedReceipts();
+      }
       _publishOutcome(messageRevision, switch (error.code) {
         'cancelled' => 'billing.cancelled',
         'price_changed' => 'billing.offerChanged',
+        'account_mismatch' => playExistingReceiptMessageKey,
         _ => 'billing.purchaseError',
       });
       if (error.code == 'price_changed') {
@@ -905,11 +919,15 @@ class BillingController extends ChangeNotifier {
     _verificationInFlight.remove(purchaseToken)?.result.ignore();
   }
 
+  /// [announceRestore]: false while an automatic restore finds access that
+  /// was already granted; it then keeps the message on screen, except for a
+  /// purchase of this session that only now settles.
   Future<void> _verify(
     List<PlayPurchase> purchases,
     int revision, {
     required bool restoring,
     String? replayOwner,
+    bool announceRestore = true,
   }) async {
     // A concurrent catalog refresh can temporarily clear _context while this
     // batch waits for the server. Its admitted owner still belongs to the scope.
@@ -927,6 +945,7 @@ class BillingController extends ChangeNotifier {
         continue;
       }
       if (restoring && _storeKitRead?.add(key) == false) continue;
+      final wasUnsettled = _unsettledTokens.contains(key);
       _BillingVerificationRequest? verification;
       try {
         verification = _sharedVerification(purchase, revision);
@@ -961,13 +980,18 @@ class BillingController extends ChangeNotifier {
           }
           if (!evidence.unfinishedOnly) _deferred = false;
           if (latestResult) {
-            messageKey = result.subscription.hasAccess
-                ? restoring && update == null
+            final key = result.subscription.hasAccess
+                ? !restoring || update != null
+                      ? 'billing.success'
+                      : announceRestore
                       ? 'billing.restored'
-                      : 'billing.success'
+                      : wasUnsettled
+                      ? 'billing.success'
+                      : null
                 : purchase.suspended
                 ? playPaymentIssueMessageKey
                 : 'billing.inactive';
+            if (key != null) messageKey = key;
           }
         } else {
           if (!evidence.unfinishedOnly) _unsettledTokens.add(key);
@@ -990,19 +1014,30 @@ class BillingController extends ChangeNotifier {
                 : 'billing.verifying';
           }
         }
-      } catch (_) {
+      } catch (error) {
         if (_current(revision)) {
           _processingPurchases.remove(key);
           if (purchase.unfinishedOnly && verification?.liveUpdate == null) {
             continue;
           }
-          _unsettledTokens.add(key);
+          // The server binds this store chain to another FuzeVPN account: no
+          // retry settles it here. It blocks checkout with an explanation and
+          // the store's management; a later restore verifies it again.
+          final mismatch = _storeAccountMismatch(error);
+          if (mismatch) {
+            _unsettledTokens.remove(key);
+            _playReceipts = const _UnlinkedReceipts();
+          } else {
+            _unsettledTokens.add(key);
+          }
           final sequence = verification?.sequence;
           if (sequence == null || sequence >= _appliedEntitlementSequence) {
             if (sequence != null) {
               _appliedEntitlementSequence = sequence;
             }
-            messageKey = 'billing.verificationError';
+            messageKey = mismatch
+                ? playExistingReceiptMessageKey
+                : 'billing.verificationError';
           }
         }
       } finally {
@@ -1014,7 +1049,21 @@ class BillingController extends ChangeNotifier {
     _scheduleProcessingRetry(revision);
   }
 
-  Future<void> restorePurchases({bool userInitiated = false}) async {
+  static bool _storeAccountMismatch(Object error) =>
+      error is ApiFailure &&
+      error.statusCode == 409 &&
+      error.code == 'app_store_account_mismatch';
+
+  Future<void> restorePurchases({bool userInitiated = false}) =>
+      _restorePurchases(userInitiated: userInitiated, announce: true);
+
+  /// [announce]: false for the automatic restore on a return to the app. It
+  /// keeps the message on screen (a purchase result, for instance) and never
+  /// reports an empty restore; it says "restored" only when access returns.
+  Future<void> _restorePurchases({
+    required bool userInitiated,
+    required bool announce,
+  }) async {
     syncAccount();
     if (isBusy || _account == null) return;
     if (!supportsPlay) return refreshSubscription();
@@ -1022,12 +1071,19 @@ class BillingController extends ChangeNotifier {
     final revision = accountRevision;
     final updates = <String, PlayPurchase>{};
     final store = _storeKit;
+    final hadAccess = subscription?.hasAccess == true;
     if (store != null) _storeKitRead = {};
     _restoreUpdates = updates;
     _operation = _BillingOperation.restoring;
-    messageKey = null;
+    if (announce) messageKey = null;
     final messageRevision = _messageRevision;
     _emit();
+    void publish(String key) {
+      if (announce || (key != 'billing.restoreEmpty' && messageKey == null)) {
+        _publishOutcome(messageRevision, key);
+      }
+    }
+
     try {
       Object? failure;
       if (!await _refreshContext(
@@ -1037,10 +1093,7 @@ class BillingController extends ChangeNotifier {
         final Future<String?>? network = _networkFailure(failure);
         final String? networkMessage = network == null ? null : await network;
         if (_current(revision)) {
-          _publishOutcome(
-            messageRevision,
-            networkMessage ?? 'billing.comingSoon',
-          );
+          publish(networkMessage ?? 'billing.comingSoon');
         }
         return;
       }
@@ -1082,8 +1135,7 @@ class BillingController extends ChangeNotifier {
         // A receipt of another owner that blocks checkout is explained with
         // the card's own reason, never as "none". With access, it blocks
         // nothing this account would buy: the baseline result stays.
-        _publishOutcome(
-          messageRevision,
+        publish(
           _deferred
               ? 'billing.pending'
               : playCheckoutBlockedMessageKey ?? 'billing.restoreEmpty',
@@ -1099,7 +1151,12 @@ class BillingController extends ChangeNotifier {
                   !_processingPurchases.containsKey(purchase.verificationKey));
         }).toList();
         if (toVerify.isNotEmpty) {
-          await _verify(toVerify, revision, restoring: true);
+          await _verify(
+            toVerify,
+            revision,
+            restoring: true,
+            announceRestore: announce || !hadAccess,
+          );
         }
         // The read is remembered with the entitlement its verification set.
         if (_current(revision)) {
@@ -1115,23 +1172,24 @@ class BillingController extends ChangeNotifier {
           error is PlayBillingException &&
           error.code == 'cancelled') {
         if (_current(revision)) {
-          _publishOutcome(messageRevision, 'billing.cancelled');
+          publish('billing.cancelled');
         }
         return;
       }
       final Future<String?>? network = _networkFailure(error);
       final String? networkMessage = network == null ? null : await network;
       if (_current(revision)) {
-        _publishOutcome(
-          messageRevision,
-          networkMessage ?? 'billing.restoreError',
-        );
+        publish(networkMessage ?? 'billing.restoreError');
       }
     } finally {
       // The ownership lookup may have failed, or returned only a newer
       // renewal. Neither outcome tells us which transactions need finish().
       if (store != null && _current(revision) && _context != null) {
-        await _replayUnfinished(store, revision);
+        await _replayUnfinished(
+          store,
+          revision,
+          announceRestore: announce || !hadAccess,
+        );
       }
       if (_current(revision)) {
         _storeKitRead = null;
@@ -1146,6 +1204,7 @@ class BillingController extends ChangeNotifier {
     StoreKitGateway store,
     int revision, {
     bool guest = false,
+    bool announceRestore = true,
   }) async {
     final read = _storeKitRead;
     try {
@@ -1167,6 +1226,7 @@ class BillingController extends ChangeNotifier {
         revision,
         restoring: true,
         replayOwner: context.obfuscatedAccountId,
+        announceRestore: announceRestore,
       );
     } catch (_) {
       // The next authenticated restore will read the unfinished queue again.
@@ -1196,6 +1256,15 @@ class BillingController extends ChangeNotifier {
   Future<void> onAppResumed() async {
     syncAccount();
     _foreground = true;
+    final report = _reportedResume;
+    _reportedResume = null;
+    final bool? leftScreen;
+    if (report != null) {
+      leftScreen = report.leftScreen;
+    } else {
+      leftScreen = _leftScreenSinceResume;
+      _leftScreenSinceResume = null;
+    }
     _scheduleProcessingRetry(accountRevision);
     // The processing retries own the verification while their budget lasts.
     // A purchase still processing after the last one is restored, and so
@@ -1204,13 +1273,29 @@ class BillingController extends ChangeNotifier {
         _retryAttempts < _processingRetryDelays.length) {
       return;
     }
+    // A system sheet (StoreKit payment, notification shade) only makes the app
+    // inactive: its return is not a visit elsewhere and restores nothing.
+    if (leftScreen == false) return;
     if (!_activated || _account == null || isBusy) return;
-    await restorePurchases();
+    await _restorePurchases(userInitiated: false, announce: false);
   }
 
   void onAppPaused() {
     _foreground = false;
     _cancelProcessingTimer();
+  }
+
+  /// Reported by the lifecycle relay for every state other than resumed:
+  /// [hidden] when the app left the screen, false while it is only inactive.
+  void onAppLifecycleLeft({required bool hidden}) {
+    _leftScreenSinceResume = hidden || (_leftScreenSinceResume ?? false);
+  }
+
+  /// Reported by the lifecycle relay as soon as the app is resumed, before
+  /// [onAppResumed] (which may be called later, or not at all).
+  void onAppLifecycleResumed() {
+    _reportedResume = (leftScreen: _leftScreenSinceResume);
+    _leftScreenSinceResume = null;
   }
 
   @override

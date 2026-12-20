@@ -19,6 +19,31 @@ struct TunnelTests {
         connectionEvidence()
         try ipc()
         cancellation()
+        unrequestedEnd()
+    }
+
+    /// A stop from Settings, or the late end of a timed-out stop, is no
+    /// failure. Only a provider or system error, or a revoked configuration,
+    /// is published as an error.
+    private static func unrequestedEnd() {
+        func end(authorized: Bool = true, _ cause: TunnelDisconnectCause) -> (status: String, message: String?) {
+            TunnelState.unrequestedEnd(authorized: authorized, cause: cause) { "mapped_" + $0.code }
+        }
+        var result = end(.none)
+        precondition(result.status == "idle" && result.message == nil)
+        result = end(.provider(TunnelError("tunnel_failure")))
+        precondition(result.status == "error" && result.message == "mapped_tunnel_failure")
+        result = end(.system)
+        precondition(result.status == "error" && result.message == "tunnel_disconnected")
+        for cause in [TunnelDisconnectCause.none, .system, .provider(TunnelError("tunnel_failure"))] {
+            result = end(authorized: false, cause)
+            precondition(result.status == "error" && result.message == "tun_permission_revoked")
+        }
+        // Without a loaded configuration nothing proves a clean stop.
+        let manager = TunnelManager()
+        precondition(manager.lastDisconnectCause() == .system)
+        precondition(manager.lastDisconnectError() == nil)
+        precondition(!manager.authorized)
     }
 
     private static func connectionEvidence() {

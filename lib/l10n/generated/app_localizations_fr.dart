@@ -2071,6 +2071,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Votre demande de suppression de compte a été acceptée.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'Votre demande de suppression de compte a probablement déjà été traitée. Vous êtes déconnecté sur cet appareil.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'Supprimer le compte ne met pas fin à un abonnement. Annulez son renouvellement séparément auprès de votre fournisseur.';
 

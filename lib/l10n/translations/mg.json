@@ -643,6 +643,7 @@
     "account_deletionConfirm": "Te hangataka ny hamafana tanteraka ny kaontinareo sy ny angona ao aminy ve ianareo? Havoaka amin’ny kaonty ianareo rehefa ekena ny fangatahana.",
     "account_deletionFailed": "Tsy voamarina ny famafana ny kaonty. Andramo indray afaka kelikely.",
     "account_deletionAccepted": "Nekena ny fangatahanareo hamafa ny kaonty.",
+    "account_deletionProbablyProcessed": "Azo inoana fa efa voakarakara ny fangatahanareo hamafa ny kaonty. Nivoaka tamin’ity fitaovana ity ianareo.",
     "billing_externalDeletionWarning": "Tsy manafoana ny famandrihana ny famafana ny kaonty. Foano misaraka any amin’ny mpanome tolotra anareo ny fanavaozana azy.",
     "billing_refresh": "Havaozy ny fidirana",
     "billing_loadingPlans": "Mampidina ny drafitra…",

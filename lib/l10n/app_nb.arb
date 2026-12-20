@@ -641,6 +641,7 @@
   "account_deletionConfirm": "Vil du be om at kontoen din og tilhørende data slettes permanent? Du blir logget ut når forespørselen er godkjent.",
   "account_deletionFailed": "Slettingen av kontoen din er ikke bekreftet. Prøv igjen senere.",
   "account_deletionAccepted": "Forespørselen din om å slette kontoen er godkjent.",
+  "account_deletionProbablyProcessed": "Forespørselen din om å slette kontoen er sannsynligvis allerede behandlet. Du er logget ut på denne enheten.",
   "billing_externalDeletionWarning": "Abonnementet avsluttes ikke når du sletter kontoen. Stopp fornyelsen separat hos leverandøren din.",
   "billing_refresh": "Oppdater tilgang",
   "billing_loadingPlans": "Laster abonnementer…",

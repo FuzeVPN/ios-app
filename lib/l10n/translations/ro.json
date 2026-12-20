@@ -643,6 +643,7 @@
     "account_deletionConfirm": "Vrei să soliciți ștergerea definitivă a contului tău și a datelor asociate? Sesiunea ta se va încheia după acceptarea cererii.",
     "account_deletionFailed": "Ștergerea contului nu a fost confirmată. Încearcă din nou mai târziu.",
     "account_deletionAccepted": "Cererea ta de ștergere a contului a fost acceptată.",
+    "account_deletionProbablyProcessed": "Cererea ta de ștergere a contului a fost probabil deja procesată. Ai fost deconectat pe acest dispozitiv.",
     "billing_externalDeletionWarning": "Ștergerea contului nu anulează abonamentul. Anulează reînnoirea separat la furnizorul tău.",
     "billing_refresh": "Actualizează accesul",
     "billing_loadingPlans": "Se încarcă planurile…",

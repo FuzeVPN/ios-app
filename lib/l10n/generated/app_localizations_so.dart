@@ -2095,6 +2095,10 @@ class AppLocalizationsSo extends AppLocalizations {
       'Codsigaaga tirtirista akoonka waa la aqbalay.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'Codsigaaga tirtirista akoonka waxaa suurtagal ah in horeba la fuliyey. Waa lagaa saaray qalabkan.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'Tirtirista akoonku ma joojiso isdiiwaangelinta. Cusboonaysiinteeda si gooni ah uga jooji bixiyaha adeeggaaga.';
 

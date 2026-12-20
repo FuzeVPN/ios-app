@@ -2016,6 +2016,10 @@ class AppLocalizationsPs extends AppLocalizations {
       'ستاسو د حساب د ړنګولو غوښتنه ومنل شوه.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'ستاسو د حساب د ړنګولو غوښتنه ښايي مخکې پروسس شوې وي. په دې وسیله کې له حساب څخه ووتلئ.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'د حساب ړنګول ګډون نه ختموي. د ګډون نوي کول د خپل خدمت وړاندې کوونکي له لارې په جلا توګه لغوه کړئ.';
 

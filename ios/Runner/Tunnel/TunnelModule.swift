@@ -137,7 +137,9 @@ final class TunnelModule: VpnMethodModule, VpnStatePublisher, TunnelSessionHooks
                 guard !cancelled() else { throw BridgeError.cancelled }
                 try self.manager.load(cancelled: cancelled)
                 let accepted = try self.store.read(StoreKeys.vpnDisclosureVersion) == "1"
-                guard consent || (accepted && self.manager.authorized) else {
+                // The accepted disclosure covers enabling the configuration
+                // again after another app's VPN disabled it.
+                guard consent || accepted else {
                     throw BridgeError("vpn_disclosure_required")
                 }
                 if !self.manager.authorized { self.publish("authorizing") }

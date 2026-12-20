@@ -2073,6 +2073,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Se ha aceptado tu solicitud de eliminación de la cuenta.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'Probablemente tu solicitud de eliminación de la cuenta ya se ha procesado. Se ha cerrado la sesión en este dispositivo.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'Eliminar tu cuenta no cancela tu suscripción. Cancela la renovación por separado a través de tu proveedor.';
 

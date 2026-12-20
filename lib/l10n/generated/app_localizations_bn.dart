@@ -2064,6 +2064,10 @@ class AppLocalizationsBn extends AppLocalizations {
       'আপনার অ্যাকাউন্ট মুছে ফেলার অনুরোধ গৃহীত হয়েছে।';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'আপনার অ্যাকাউন্ট মুছে ফেলার অনুরোধটি সম্ভবত ইতিমধ্যে প্রক্রিয়া করা হয়েছে। এই ডিভাইসে আপনাকে সাইন আউট করা হয়েছে।';
+
+  @override
   String get billing_externalDeletionWarning =>
       'অ্যাকাউন্ট মুছে ফেললে সাবস্ক্রিপশন শেষ হয় না। আপনার পরিষেবা প্রদানকারীর মাধ্যমে আলাদাভাবে সাবস্ক্রিপশনের নবীকরণ বাতিল করুন।';
 

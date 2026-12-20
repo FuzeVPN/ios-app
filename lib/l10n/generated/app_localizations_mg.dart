@@ -2091,6 +2091,10 @@ class AppLocalizationsMg extends AppLocalizations {
       'Nekena ny fangatahanareo hamafa ny kaonty.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'Azo inoana fa efa voakarakara ny fangatahanareo hamafa ny kaonty. Nivoaka tamin’ity fitaovana ity ianareo.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'Tsy manafoana ny famandrihana ny famafana ny kaonty. Foano misaraka any amin’ny mpanome tolotra anareo ny fanavaozana azy.';
 

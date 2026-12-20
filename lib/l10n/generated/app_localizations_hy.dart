@@ -2058,6 +2058,10 @@ class AppLocalizationsHy extends AppLocalizations {
       'Ձեր հաշիվը ջնջելու հարցումն ընդունվել է։';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'Ձեր հաշիվը ջնջելու հարցումը, հավանաբար, արդեն մշակվել է։ Այս սարքում դուք դուրս եք եկել հաշվից։';
+
+  @override
   String get billing_externalDeletionWarning =>
       'Հաշիվը ջնջելը չի դադարեցնում բաժանորդագրությունը։ Դրա երկարաձգումն առանձին չեղարկեք ծառայություն մատուցողի միջոցով։';
 

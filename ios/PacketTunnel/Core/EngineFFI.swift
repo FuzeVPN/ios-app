@@ -181,7 +181,8 @@ enum FuzeEngine {
         _ = fuze_tunnel_solicit(handle)
     }
 
-    /// Rebinds the engine sockets after a network change or a wake.
+    /// Re-resolves an IPv4 endpoint for the new path (NAT64) and rebinds
+    /// the engine sockets after a network change or a wake.
     static func pathChanged(_ handle: Int32) {
         _ = fuze_tunnel_path_changed(handle)
     }

@@ -17,7 +17,9 @@
 #include <openvpn/common/scoped_fd.hpp>
 #include <openvpn/crypto/data_epoch.cpp>
 
+#include <arpa/inet.h>
 #include <fcntl.h>
+#include <netinet/in.h>
 #include <sys/socket.h>
 
 #include <algorithm>
@@ -25,6 +27,7 @@
 #include <chrono>
 #include <condition_variable>
 #include <cstdint>
+#include <cstring>
 #include <functional>
 #include <memory>
 #include <mutex>
@@ -70,6 +73,30 @@ bool ValidHostText(const std::string &address, bool ipv6) {
     if (address.empty() || address.size() > 45 || address.find('\0') != std::string::npos) return false;
     unsigned char bytes[16];
     return inet_pton(ipv6 ? AF_INET6 : AF_INET, address.c_str(), bytes) == 1;
+}
+
+// The transport reaches the authorized IPv4 endpoint, either directly or,
+// on an IPv6-only network, through the IPv6 address NAT64 synthesized for
+// it. Core resolves the literal itself on every (re)connection with the
+// system resolver (AF_UNSPEC, no flags): the answer is the literal, or that
+// IPv6 address carrying it in its last 32 bits (RFC 6052 prefix of /96).
+// ::/80 forms (IPv4-compatible, IPv4-mapped), link-local and multicast
+// addresses never qualify: the rule of nat64Origin in the Go engine, whose
+// IsGlobalUnicast accepts the same unicast space.
+bool TransportReachesEndpoint(const std::string &address, bool ipv6, const std::string &endpoint) {
+    in_addr origin{};
+    if (endpoint.empty() || endpoint.size() > 15 || inet_pton(AF_INET, endpoint.c_str(), &origin) != 1) return false;
+    if (address.empty() || address.size() > 45 || address.find('\0') != std::string::npos) return false;
+    if (!ipv6) {
+        in_addr remote{};
+        return inet_pton(AF_INET, address.c_str(), &remote) == 1 && remote.s_addr == origin.s_addr;
+    }
+    in6_addr remote{};
+    if (inet_pton(AF_INET6, address.c_str(), &remote) != 1) return false;
+    const unsigned char *bytes = remote.s6_addr;
+    if (std::all_of(bytes, bytes + 10, [](unsigned char value) { return value == 0; })) return false;
+    if (bytes[0] == 0xff || (bytes[0] == 0xfe && (bytes[1] & 0xc0) == 0x80)) return false;
+    return std::memcmp(bytes + 12, &origin.s_addr, 4) == 0;
 }
 
 }  // namespace
@@ -169,7 +196,9 @@ class CoreClient final : public openvpn::ClientAPI::OpenVPNClient {
 
     bool pause_on_connection_timeout() override { return false; }
 
-    bool socket_protect(openvpn_io::detail::socket_type socket, std::string, bool ipv6) override {
+    bool socket_protect(openvpn_io::detail::socket_type socket, std::string remote, bool ipv6) override {
+        // Only the authorized endpoint, or its NAT64 synthesis, is dialled.
+        if (!TransportReachesEndpoint(remote, ipv6, endpoint_)) return false;
         // The provider's own sockets bypass the tunnel by Network Extension
         // design; the socket is only bound to the physical interface, like
         // the provider's other outer sockets. Also a progress marker.
@@ -266,8 +295,9 @@ class CoreClient final : public openvpn::ClientAPI::OpenVPNClient {
     bool tun_builder_set_remote_address(const std::string &address, bool ipv6) override {
         plan_.remote_address = address;
         plan_.remote_ipv6 = ipv6;
-        // The transport may only reach the authorized IPv4 endpoint.
-        return !ipv6 && address == endpoint_;
+        // The transport may only reach the authorized IPv4 endpoint, or the
+        // address a NAT64 network synthesized for it.
+        return TransportReachesEndpoint(address, ipv6, endpoint_);
     }
 
     bool tun_builder_add_address(const std::string &address, int prefix_length, const std::string &, bool ipv6,
@@ -504,13 +534,18 @@ Outcome Engine::Impl::Connect(const ActivationInput &activation, std::string *pr
     openvpn::ClientAPI::Config config;
     config.content = std::move(prepared.text);
     profile::Erase(&prepared.text);
-    config.protoVersionOverride = 4;
+    // No family override: `proto udp` lets Core reach the IPv4 endpoint
+    // through NAT64 on an IPv6-only network (TransportReachesEndpoint).
+    config.protoVersionOverride = 0;
     config.compressionMode = "no";
     config.dco = false;
     config.tlsVersionMinOverride = "tls_1_2";
     config.tlsCertProfileOverride = "preferred";
-    // Android value; the 25 s connection deadline above still decides first.
-    config.connTimeout = 30;
+    // No Core connection timeout: Wait() bounds the first attempt with the
+    // 25 s connection deadline, and Core re-arms its own timer on every
+    // reconnection, so any value would end an established session after a
+    // network outage of that length. Core retries until the provider stops.
+    config.connTimeout = 0;
     config.clockTickMS = 1000;
     config.tunPersist = false;
     config.allowLocalLanAccess = false;

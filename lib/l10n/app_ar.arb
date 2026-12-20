@@ -641,6 +641,7 @@
   "account_deletionConfirm": "هل تريد طلب حذف حسابك وبياناته نهائيًا؟ سيتم تسجيل خروجك بعد قبول الطلب.",
   "account_deletionFailed": "لم يتم تأكيد حذف الحساب. حاول مرة أخرى لاحقًا.",
   "account_deletionAccepted": "تم قبول طلب حذف حسابك.",
+  "account_deletionProbablyProcessed": "من المرجّح أن طلب حذف حسابك قد عولج بالفعل. تم تسجيل خروجك على هذا الجهاز.",
   "billing_externalDeletionWarning": "حذف الحساب لا يُنهي الاشتراك. ألغِ التجديد بشكل منفصل لدى مزوّد الاشتراك.",
   "billing_refresh": "تحديث الوصول",
   "billing_loadingPlans": "جارٍ تحميل الخطط…",

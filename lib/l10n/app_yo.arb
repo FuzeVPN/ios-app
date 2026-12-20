@@ -641,6 +641,7 @@
   "account_deletionConfirm": "Ṣé ẹ fẹ́ béèrè pé kí a pa àkántì yín àti dátà rẹ̀ rẹ́ pátápátá? A ó yọ yín kúrò nínú àkántì náà nígbà tí a bá gba ìbéèrè yín.",
   "account_deletionFailed": "A kò tíì fi ìdí pípa àkántì náà rẹ́ múlẹ̀. Ẹ tún gbìyànjú nígbà míì.",
   "account_deletionAccepted": "A ti gba ìbéèrè yín láti pa àkántì náà rẹ́.",
+  "account_deletionProbablyProcessed": "Ó ṣeé ṣe kí a ti ṣe ìbéèrè yín láti pa àkántì náà rẹ́ tán. A ti mú yín jáde lórí ẹ̀rọ yìí.",
   "billing_externalDeletionWarning": "Pípa àkántì rẹ́ kò fagilé ìforúkọsílẹ̀. Ẹ fagilé ìsọdọ̀tun rẹ̀ lọ́tọ̀ nípasẹ̀ olùpèsè iṣẹ́ yín.",
   "billing_refresh": "Sọdọ̀tun àǹfààní",
   "billing_loadingPlans": "Ń gbé àwọn ètò wá…",

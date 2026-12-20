@@ -2010,6 +2010,10 @@ class AppLocalizationsIg extends AppLocalizations {
       'A nabatara arịrịọ gị ka e hichapụ akaụntụ gị.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'O nwere ike ịbụ na a rụzuola arịrịọ gị ka e hichapụ akaụntụ gị. Ewepụla gị na ngwaọrụ a.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'Ihichapụ akaụntụ anaghị akagbu ndebanye. Kagbuo mmegharị ya iche site n’aka onye na-enye gị ọrụ.';
 

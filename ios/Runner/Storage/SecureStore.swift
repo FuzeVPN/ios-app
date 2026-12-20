@@ -124,6 +124,27 @@ final class SecureStore {
         }
     }
 
+    enum WritingKey {
+        case reuse(SymmetricKey)
+        case add
+        case replace
+    }
+
+    /// Decide how a commit without an opened key obtains one. Beside a sealed
+    /// file, only a confirmed reset replaces a malformed key. Without a file
+    /// that key protects no data, and keeping it would refuse every write.
+    static func chooseWritingKey(existing: Data?, sealedFileExists: Bool, resetConfirmed: Bool) throws -> WritingKey {
+        guard let existing else { return .add }
+        if existing.count == 32 {
+            // A previously missing key reappeared. Let a retry open the old
+            // file with it before considering any replacement.
+            guard !resetConfirmed else { throw BridgeError("secure_storage_read_failed") }
+            return .reuse(SymmetricKey(data: existing))
+        }
+        guard resetConfirmed || !sealedFileExists else { throw BridgeError("secure_storage_corrupt") }
+        return .replace
+    }
+
     static func accountScope(_ accountId: String) -> String {
         let digest = SHA256.hash(data: Data(accountId.utf8))
         return "account_" + digest.prefix(24).map { String(format: "%02x", $0) }.joined()

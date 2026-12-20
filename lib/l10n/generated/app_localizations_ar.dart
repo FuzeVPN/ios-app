@@ -2020,6 +2020,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get account_deletionAccepted => 'تم قبول طلب حذف حسابك.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'من المرجّح أن طلب حذف حسابك قد عولج بالفعل. تم تسجيل خروجك على هذا الجهاز.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'حذف الحساب لا يُنهي الاشتراك. ألغِ التجديد بشكل منفصل لدى مزوّد الاشتراك.';
 

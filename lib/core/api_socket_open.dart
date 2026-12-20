@@ -64,6 +64,12 @@ ApiNetworkException? apiSocketOpenFailure(Object error) => switch (error) {
 
 /// Owns only connections being opened by one attempt, never pooled sockets.
 class ApiSocketOpenAttempt {
+  ApiSocketOpenAttempt({this.firstAddress = 0});
+
+  /// Index of the address an IPv4-only route tries first. The alternate
+  /// opening of a request starts from another address than the primary.
+  final int firstAddress;
+
   final Set<void Function()> _cancellations = {};
   var _cancelled = false;
 
@@ -137,8 +143,8 @@ Future<ConnectionTask<Socket>> openApiSocket(
 /// HTTPS routing for the owned transport. The SDK resolves its environment;
 /// this factory retains the raw socket across CONNECT and TLS so cancellation
 /// can close either phase. A direct fallback requires an explicit DIRECT item.
-/// With [ipv4Only], a direct route connects to the IPv4 addresses of the host
-/// only (its A records), each in turn.
+/// With [ipv4Only], a direct route reaches the host in IPv4 only, as
+/// [connectApiIpv4Route] describes.
 Future<ConnectionTask<Socket>> openApiSocketWithProxyConfiguration(
   Uri uri,
   String configuration, {
@@ -150,6 +156,7 @@ Future<ConnectionTask<Socket>> openApiSocketWithProxyConfiguration(
   final routes = _ApiProxyRoute.parse(configuration);
   final attempt = Zone.current[_attemptKey] as ApiSocketOpenAttempt?;
   ConnectionTask<RawSocket>? task;
+  void Function()? cancelIpv4Route;
   RawSocket? raw;
   Socket? established;
   var cancelled = false;
@@ -160,6 +167,7 @@ Future<ConnectionTask<Socket>> openApiSocketWithProxyConfiguration(
     cancelled = true;
     if (!cancellation.isCompleted) cancellation.complete(null);
     task?.cancel();
+    cancelIpv4Route?.call();
     established?.destroy();
     final pending = raw;
     if (pending != null) {
@@ -187,13 +195,21 @@ Future<ConnectionTask<Socket>> openApiSocketWithProxyConfiguration(
         resolving = true;
         final RawSocket value;
         if (ipv4Only && route.host == null) {
-          final addresses = await _ipv4Addresses(uri.host);
-          resolving = false;
-          value = raw = await _connectToFirst(
-            addresses,
-            uri.port,
-            checkCancelled,
-            (pending) => task = pending,
+          value = raw = await connectApiIpv4Route<RawSocket>(
+            uri.host,
+            start: (Object target) async {
+              final pending = await RawSocket.startConnect(target, uri.port);
+              return (connection: pending.socket, cancel: pending.cancel);
+            },
+            discard: (RawSocket orphan) => unawaited(
+              orphan.close().then<void>((_) {}, onError: (Object _) {}),
+            ),
+            register: (void Function() cancelRoute) {
+              cancelIpv4Route = cancelRoute;
+              if (cancelled) cancelRoute();
+            },
+            resolved: () => resolving = false,
+            firstAddress: attempt?.firstAddress ?? 0,
           );
         } else {
           task = await RawSocket.startConnect(
@@ -268,45 +284,298 @@ Future<ConnectionTask<Socket>> openApiSocketWithProxyConfiguration(
   return ConnectionTask.fromSocket(socket, cancel);
 }
 
-/// The IPv4 addresses of [host]. A host without one fails like a lookup that
-/// found nothing: no IPv6 address is ever returned in its place.
-Future<List<InternetAddress>> _ipv4Addresses(String host) async {
-  final literal = InternetAddress.tryParse(host);
-  final addresses = literal != null
-      ? <InternetAddress>[literal]
-      : await InternetAddress.lookup(host, type: InternetAddressType.IPv4);
-  final ipv4 = addresses
-      .where((address) => address.type == InternetAddressType.IPv4)
-      .toList(growable: false);
-  if (ipv4.isEmpty) throw const SocketException('No IPv4 address');
-  return ipv4;
+/// Delay after which an IPv4-only route tries its next address while the
+/// previous attempt is still pending.
+const Duration apiAddressStagger = Duration(milliseconds: 250);
+
+/// Resolves a host name: [InternetAddress.lookup] outside tests.
+typedef ApiAddressLookup =
+    Future<List<InternetAddress>> Function(
+      String host, {
+      InternetAddressType type,
+    });
+
+/// One pending connection of [connectApiIpv4Route] and its cancellation.
+typedef ApiPendingConnection<T> = ({
+  Future<T> connection,
+  void Function() cancel,
+});
+
+/// Opens the connection of an IPv4-only request (SmartDNS): the service must
+/// see the public IPv4 of the network. [host] is resolved for both families
+/// and only the addresses that reach it in IPv4 are kept: its IPv4 addresses
+/// and the IPv6 addresses a NAT64 gateway translates, whose source the
+/// service sees as the gateway's IPv4. Each one is tried [stagger] after the
+/// previous attempt, or as soon as it fails, without cancelling it; the first
+/// connection established is kept and the others are closed with [discard].
+///
+/// Without such an address, or when every IPv4 attempt is refused for lack
+/// of an IPv4 route (an IPv6-only network), the connection goes through the
+/// host name: the service then reads an IPv6 source and answers that
+/// SmartDNS requires IPv4. A literal [host] is used as given.
+///
+/// [start] opens one connection to an [InternetAddress] or a host name;
+/// [register] receives the cancellation of the whole route at once;
+/// [resolved] is called once addresses are known, unless the system resolves
+/// the host name itself; [firstAddress] rotates the order of the addresses.
+Future<T> connectApiIpv4Route<T>(
+  String host, {
+  required Future<ApiPendingConnection<T>> Function(Object target) start,
+  required void Function(T connection) discard,
+  required void Function(void Function() cancel) register,
+  void Function()? resolved,
+  ApiAddressLookup lookup = InternetAddress.lookup,
+  int firstAddress = 0,
+  Duration stagger = apiAddressStagger,
+}) async {
+  final race = _ApiConnectionRace<T>(start, discard, stagger);
+  register(race.cancel);
+  final InternetAddress? literal = InternetAddress.tryParse(host);
+  final List<InternetAddress> candidates;
+  if (literal != null) {
+    if (!_reachesIpv4(literal, const <_Nat64Prefix>[_wellKnownNat64])) {
+      throw const SocketException('No IPv4 address');
+    }
+    candidates = <InternetAddress>[literal];
+  } else {
+    candidates = await _ipv4Candidates(host, lookup);
+  }
+  race.checkCancelled();
+  if (candidates.isNotEmpty) {
+    resolved?.call();
+    final int first = firstAddress % candidates.length;
+    try {
+      return await race.run(<Object>[
+        ...candidates.skip(first),
+        ...candidates.take(first),
+      ]);
+    } on SocketException catch (error) {
+      if (literal != null || !_noIpv4Route(error)) rethrow;
+    }
+  }
+  return race.run(<Object>[host]);
 }
 
-/// Connects to [addresses] in turn and returns the first socket; the failure
-/// of the last address is reported. [started] receives each pending task so
-/// that a cancellation reaches it.
-Future<RawSocket> _connectToFirst(
-  List<InternetAddress> addresses,
-  int port,
-  void Function() checkCancelled,
-  void Function(ConnectionTask<RawSocket> pending) started,
+/// The addresses of [host] that reach it in IPv4, in the resolver's order.
+/// A network-specific NAT64 prefix is looked for only when no address
+/// qualifies otherwise; a native IPv6 address never does.
+Future<List<InternetAddress>> _ipv4Candidates(
+  String host,
+  ApiAddressLookup lookup,
 ) async {
-  for (var index = 0; ; index++) {
-    checkCancelled();
-    try {
-      final pending = await RawSocket.startConnect(addresses[index], port);
-      started(pending);
-      try {
-        checkCancelled();
-      } on SocketException {
-        pending.cancel();
-        rethrow;
-      }
-      return await pending.socket;
-    } on SocketException {
-      checkCancelled();
-      if (index == addresses.length - 1) rethrow;
+  final List<InternetAddress> addresses = await lookup(
+    host,
+    type: InternetAddressType.any,
+  );
+  var prefixes = const <_Nat64Prefix>[_wellKnownNat64];
+  var candidates = addresses
+      .where((address) => _reachesIpv4(address, prefixes))
+      .toList(growable: false);
+  if (candidates.isEmpty &&
+      addresses.any((address) => address.type == InternetAddressType.IPv6)) {
+    prefixes = await _discoveredNat64Prefixes(lookup);
+    candidates = addresses
+        .where((address) => _reachesIpv4(address, prefixes))
+        .toList(growable: false);
+  }
+  return candidates;
+}
+
+/// A NAT64 prefix (RFC 6052): its leading bytes and its length in bits.
+final class _Nat64Prefix {
+  const _Nat64Prefix(this.bytes, this.length);
+
+  final List<int> bytes;
+  final int length;
+
+  bool contains(List<int> raw) {
+    if (raw.length != 16) return false;
+    for (var index = 0; index < bytes.length; index++) {
+      if (raw[index] != bytes[index]) return false;
     }
+    // Bits 64 to 71 are zero in a synthesized address (RFC 6052 §2.2).
+    return length == 96 || raw[8] == 0;
+  }
+}
+
+/// The well-known prefix 64:ff9b::/96.
+const _Nat64Prefix _wellKnownNat64 = _Nat64Prefix(<int>[
+  0x00, 0x64, 0xff, 0x9b, 0, 0, 0, 0, 0, 0, 0, 0, //
+], 96);
+
+/// Where each prefix length places the IPv4 bytes (RFC 6052 §2.2).
+const Map<int, List<int>> _nat64Ipv4Bytes = <int, List<int>>{
+  96: <int>[12, 13, 14, 15],
+  64: <int>[9, 10, 11, 12],
+  56: <int>[7, 9, 10, 11],
+  48: <int>[6, 7, 9, 10],
+  40: <int>[5, 6, 7, 9],
+  32: <int>[4, 5, 6, 7],
+};
+
+bool _reachesIpv4(InternetAddress address, List<_Nat64Prefix> prefixes) =>
+    address.type == InternetAddressType.IPv4 ||
+    (address.type == InternetAddressType.IPv6 &&
+        prefixes.any((prefix) => prefix.contains(address.rawAddress)));
+
+/// The NAT64 prefixes of the network (RFC 7050): the addresses its DNS64
+/// synthesizes for ipv4only.arpa embed 192.0.0.170 or 192.0.0.171. None
+/// when that name has no IPv6 address or cannot be resolved in time.
+Future<List<_Nat64Prefix>> _discoveredNat64Prefixes(
+  ApiAddressLookup lookup,
+) async {
+  final List<InternetAddress> synthesized;
+  try {
+    synthesized = await lookup(
+      'ipv4only.arpa',
+      type: InternetAddressType.IPv6,
+    ).timeout(const Duration(seconds: 2));
+  } on IOException {
+    return const <_Nat64Prefix>[];
+  } on TimeoutException {
+    return const <_Nat64Prefix>[];
+  }
+  final prefixes = <_Nat64Prefix>[];
+  for (final address in synthesized) {
+    final Uint8List raw = address.rawAddress;
+    if (address.type != InternetAddressType.IPv6 || raw.length != 16) continue;
+    for (final MapEntry(key: length, value: positions)
+        in _nat64Ipv4Bytes.entries) {
+      final int last = raw[positions[3]];
+      if (raw[positions[0]] == 192 &&
+          raw[positions[1]] == 0 &&
+          raw[positions[2]] == 0 &&
+          (last == 170 || last == 171) &&
+          (length == 96 || raw[8] == 0)) {
+        prefixes.add(_Nat64Prefix(raw.sublist(0, length ~/ 8), length));
+        break;
+      }
+    }
+  }
+  return prefixes;
+}
+
+/// A connection refused locally because the device has no IPv4 address or
+/// route: ENETUNREACH, EADDRNOTAVAIL or EAFNOSUPPORT of the running system.
+bool _noIpv4Route(Object error) {
+  final int? code = error is SocketException ? error.osError?.errorCode : null;
+  return code != null && _noIpv4RouteCodes.contains(code);
+}
+
+final Set<int> _noIpv4RouteCodes = Platform.isWindows
+    ? const <int>{10051, 10049, 10047}
+    : Platform.isLinux || Platform.isAndroid
+    ? const <int>{101, 99, 97}
+    : const <int>{51, 49, 47};
+
+/// Staggered connection attempts of one route; [cancel] reaches every
+/// pending attempt, including those of a later [run].
+class _ApiConnectionRace<T> {
+  _ApiConnectionRace(this._start, this._discard, this._stagger);
+
+  final Future<ApiPendingConnection<T>> Function(Object target) _start;
+  final void Function(T connection) _discard;
+  final Duration _stagger;
+  final Set<void Function()> _pending = {};
+  Timer? _timer;
+  Completer<T>? _result;
+  var _cancelled = false;
+
+  void checkCancelled() {
+    if (_cancelled) throw const SocketException('API socket opening cancelled');
+  }
+
+  void cancel() {
+    _cancelled = true;
+    _cancelPending();
+    final Completer<T>? result = _result;
+    if (result != null && !result.isCompleted) {
+      result.completeError(
+        const SocketException('API socket opening cancelled'),
+      );
+    }
+  }
+
+  void _cancelPending() {
+    _timer?.cancel();
+    for (final cancel in _pending.toList()) {
+      try {
+        cancel();
+      } catch (_) {
+        // One attempt cannot prevent the cancellation of the others.
+      }
+    }
+    _pending.clear();
+  }
+
+  /// Connects to the first of [targets] that accepts. When all fail, a
+  /// failure for lack of an IPv4 route is reported only if every attempt
+  /// failed that way; otherwise the last other failure is.
+  Future<T> run(List<Object> targets) {
+    checkCancelled();
+    final result = _result = Completer<T>();
+    var next = 0;
+    var active = 0;
+    Object? failure;
+    StackTrace? failureStack;
+
+    Future<T> attempt(Object target) async {
+      final ApiPendingConnection<T> pending = await _start(target);
+      final void Function() cancelAttempt = pending.cancel;
+      if (result.isCompleted) {
+        cancelAttempt();
+      } else {
+        _pending.add(cancelAttempt);
+      }
+      try {
+        return await pending.connection;
+      } finally {
+        _pending.remove(cancelAttempt);
+      }
+    }
+
+    void launch() {
+      if (result.isCompleted || next >= targets.length) return;
+      _timer?.cancel();
+      final Object target = targets[next++];
+      active++;
+      if (next < targets.length) _timer = Timer(_stagger, launch);
+      attempt(target).then(
+        (T connection) {
+          active--;
+          if (result.isCompleted) {
+            try {
+              _discard(connection);
+            } catch (_) {
+              // A late connection is released at best effort.
+            }
+            return;
+          }
+          _cancelPending();
+          result.complete(connection);
+        },
+        onError: (Object error, StackTrace stack) {
+          active--;
+          if (result.isCompleted) return;
+          final Object? previous = failure;
+          if (previous == null ||
+              _noIpv4Route(previous) ||
+              !_noIpv4Route(error)) {
+            failure = error;
+            failureStack = stack;
+          }
+          if (next < targets.length) {
+            launch();
+          } else if (active == 0) {
+            _timer?.cancel();
+            result.completeError(failure!, failureStack);
+          }
+        },
+      );
+    }
+
+    launch();
+    return result.future;
   }
 }
 

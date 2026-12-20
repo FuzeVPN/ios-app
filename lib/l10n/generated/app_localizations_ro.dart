@@ -2091,6 +2091,10 @@ class AppLocalizationsRo extends AppLocalizations {
       'Cererea ta de ștergere a contului a fost acceptată.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'Cererea ta de ștergere a contului a fost probabil deja procesată. Ai fost deconectat pe acest dispozitiv.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'Ștergerea contului nu anulează abonamentul. Anulează reînnoirea separat la furnizorul tău.';
 

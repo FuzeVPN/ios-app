@@ -85,6 +85,11 @@ type tunnel struct {
 
 	pathPending atomic.Bool
 	pathMu      sync.Mutex
+	// Guarded by pathMu once the tunnel runs: the profile's IPv4 address
+	// (invalid when never re-resolved) and the address the peer uses.
+	bind     *endpointBind
+	origin   netip.Addr
+	endpoint netip.AddrPort
 }
 
 // openTunnel runs steps 2 to 7 of the start sequence for a validated
@@ -95,6 +100,8 @@ func openTunnel(config *tunnelConfig, fd int32, relay *stealthInstance) (*tunnel
 		logCode(logError, logTunOpenFailed)
 		return nil, codeTun
 	}
+	// An IPv4 endpoint goes through the NAT64 synthesis of the current path.
+	config.endpoint = nat64Transport(config.origin, config.endpoint)
 	bind := &endpointBind{Bind: newTunnelBind(), endpoint: config.endpoint.String(), relay: relay}
 	uapi := config.uapi()
 	dev, err := newConfiguredDevice(adapter, bind, uapi, newDeviceLogger())
@@ -110,6 +117,7 @@ func openTunnel(config *tunnelConfig, fd int32, relay *stealthInstance) (*tunnel
 	t := &tunnel{
 		kind: config.kind, dev: dev, peerKey: config.peerHex(), ifIndex: ifIndex,
 		addresses: config.addresses, resolvers: config.resolvers,
+		bind: bind, origin: config.origin, endpoint: config.endpoint,
 	}
 	if config.kind == kindAmneziaWG {
 		// The tunnel's IPv4 host and resolvers: a profile always carries
@@ -218,6 +226,13 @@ func (bind *endpointBind) Close() error {
 	return bind.Bind.Close()
 }
 
+// setEndpoint authorizes the peer's new address in place of the old one.
+func (bind *endpointBind) setEndpoint(endpoint string) {
+	bind.mu.Lock()
+	bind.endpoint = endpoint
+	bind.mu.Unlock()
+}
+
 func (bind *endpointBind) Send(buffers [][]byte, endpoint conn.Endpoint) error {
 	bind.mu.RLock()
 	defer bind.mu.RUnlock()
@@ -270,9 +285,10 @@ func (t *tunnel) solicit() {
 	}
 }
 
-// pathChanged rebinds the UDP sockets and sends keepalives with the current
-// keypair (wgBumpSockets of WireGuardKit), in the background. A burst of
-// changes collapses into one pending update.
+// pathChanged re-resolves an IPv4 endpoint for the new path, rebinds the
+// UDP sockets and sends keepalives with the current keypair (withReresolvedIP
+// and wgBumpSockets of WireGuardKit), in the background. A burst of changes
+// collapses into one pending update.
 func (t *tunnel) pathChanged() {
 	if t.pathPending.Swap(true) {
 		return
@@ -281,6 +297,7 @@ func (t *tunnel) pathChanged() {
 		t.pathMu.Lock()
 		defer t.pathMu.Unlock()
 		t.pathPending.Store(false)
+		t.refreshEndpoint()
 		for attempt := 0; attempt < 10; attempt++ {
 			if t.stopping.Load() || t.selfStopped.Load() {
 				return
@@ -295,6 +312,26 @@ func (t *tunnel) pathChanged() {
 			time.Sleep(500 * time.Millisecond)
 		}
 	}()
+}
+
+// refreshEndpoint moves the peer to the address the current path gives for
+// the profile's IPv4 endpoint (pathMu held). A refused update keeps the
+// previous address.
+func (t *tunnel) refreshEndpoint() {
+	if !t.origin.IsValid() || t.stopping.Load() || t.selfStopped.Load() {
+		return
+	}
+	next := nat64Transport(t.origin, t.endpoint)
+	if next == t.endpoint {
+		return
+	}
+	t.bind.setEndpoint(next.String())
+	update := "public_key=" + t.peerKey + "\nupdate_only=true\nendpoint=" + next.String() + "\n"
+	if t.dev.IpcSet(update) != nil {
+		t.bind.setEndpoint(t.endpoint.String())
+		return
+	}
+	t.endpoint = next
 }
 
 // stop is idempotent: cancel the probe, close the device (which closes the

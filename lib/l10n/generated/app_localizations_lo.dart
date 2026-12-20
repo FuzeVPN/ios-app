@@ -2025,6 +2025,10 @@ class AppLocalizationsLo extends AppLocalizations {
       'ຄຳຂໍລຶບບັນຊີຂອງທ່ານໄດ້ຮັບການຍອມຮັບແລ້ວ.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'ຄຳຂໍລຶບບັນຊີຂອງທ່ານອາດໄດ້ຮັບການດຳເນີນການແລ້ວ. ທ່ານໄດ້ອອກຈາກລະບົບໃນອຸປະກອນນີ້ແລ້ວ.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'ການລຶບບັນຊີຈະບໍ່ຢຸດການສະໝັກໃຊ້. ກະລຸນາຍົກເລີກການຕໍ່ອາຍຸແຍກຕ່າງຫາກຜ່ານຜູ້ໃຫ້ບໍລິການຂອງທ່ານ.';
 

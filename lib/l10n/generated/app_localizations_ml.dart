@@ -2070,6 +2070,10 @@ class AppLocalizationsMl extends AppLocalizations {
       'നിങ്ങളുടെ അക്കൗണ്ട് ഇല്ലാതാക്കാനുള്ള അഭ്യർത്ഥന അംഗീകരിച്ചു.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'നിങ്ങളുടെ അക്കൗണ്ട് ഇല്ലാതാക്കാനുള്ള അഭ്യർത്ഥന ഇതിനകം പ്രോസസ്സ് ചെയ്തിട്ടുണ്ടാകാം. ഈ ഉപകരണത്തിൽ നിങ്ങളെ സൈൻ ഔട്ട് ചെയ്തു.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'അക്കൗണ്ട് ഇല്ലാതാക്കുന്നതിലൂടെ സബ്‌സ്‌ക്രിപ്‌ഷൻ അവസാനിക്കില്ല. നിങ്ങളുടെ സേവന ദാതാവ് വഴി സബ്‌സ്‌ക്രിപ്‌ഷൻ പുതുക്കൽ പ്രത്യേകം റദ്ദാക്കുക.';
 

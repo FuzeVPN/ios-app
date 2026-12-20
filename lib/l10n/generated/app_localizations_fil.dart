@@ -2112,6 +2112,10 @@ class AppLocalizationsFil extends AppLocalizations {
       'Tinanggap ang kahilingan mong burahin ang iyong account.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'Malamang na naproseso na ang kahilingan mong burahin ang iyong account. Na-sign out ka na sa device na ito.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'Hindi makakansela ang subscription kapag binura mo ang iyong account. Kanselahin nang hiwalay ang pag-renew nito sa iyong provider.';
 

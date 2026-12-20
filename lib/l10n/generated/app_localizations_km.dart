@@ -2043,6 +2043,10 @@ class AppLocalizationsKm extends AppLocalizations {
       'សំណើលុបគណនីរបស់អ្នកត្រូវបានទទួលយកហើយ។';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'សំណើលុបគណនីរបស់អ្នកប្រហែលជាត្រូវបានដំណើរការរួចហើយ។ អ្នកត្រូវបានចាកចេញនៅលើឧបករណ៍នេះ។';
+
+  @override
   String get billing_externalDeletionWarning =>
       'ការលុបគណនីមិនបញ្ចប់ការជាវទេ។ សូមបោះបង់ការបន្តការជាវដោយឡែកតាមរយៈអ្នកផ្ដល់សេវារបស់អ្នក។';
 

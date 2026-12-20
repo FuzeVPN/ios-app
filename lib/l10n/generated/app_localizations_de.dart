@@ -2095,6 +2095,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ihr Antrag auf Löschung des Kontos wurde angenommen.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'Ihr Antrag auf Löschung des Kontos wurde wahrscheinlich bereits bearbeitet. Sie wurden auf diesem Gerät abgemeldet.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'Das Löschen Ihres Kontos beendet Ihr Abonnement nicht. Deaktivieren Sie die Verlängerung separat bei Ihrem Anbieter.';
 

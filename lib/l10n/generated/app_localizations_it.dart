@@ -2082,6 +2082,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'La tua richiesta di eliminazione dell’account è stata accettata.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'La tua richiesta di eliminazione dell’account è stata probabilmente già elaborata. Sei stato disconnesso su questo dispositivo.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'L’eliminazione dell’account non annulla l’abbonamento. Annulla il rinnovo separatamente tramite il tuo fornitore.';
 

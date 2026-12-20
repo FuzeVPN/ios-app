@@ -641,6 +641,7 @@
   "account_deletionConfirm": "Wil je vragen om je account en de bijbehorende gegevens definitief te verwijderen? Je wordt uitgelogd zodra je verzoek is geaccepteerd.",
   "account_deletionFailed": "De verwijdering van je account is niet bevestigd. Probeer het later opnieuw.",
   "account_deletionAccepted": "Je verzoek om je account te verwijderen is geaccepteerd.",
+  "account_deletionProbablyProcessed": "Je verzoek om je account te verwijderen is waarschijnlijk al verwerkt. Je bent op dit apparaat afgemeld.",
   "billing_externalDeletionWarning": "Als je je account verwijdert, loopt je abonnement door. Stop de verlenging apart bij je aanbieder.",
   "billing_refresh": "Toegang vernieuwen",
   "billing_loadingPlans": "Abonnementen laden…",

@@ -2060,6 +2060,10 @@ class AppLocalizationsDa extends AppLocalizations {
       'Din anmodning om at få slettet din konto er blevet godkendt.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'Din anmodning om at få slettet din konto er sandsynligvis allerede behandlet. Du er blevet logget ud på denne enhed.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'Dit abonnement ophører ikke, når du sletter kontoen. Stop fornyelsen separat hos din udbyder.';
 

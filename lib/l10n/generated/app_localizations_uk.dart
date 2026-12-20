@@ -2076,6 +2076,10 @@ class AppLocalizationsUk extends AppLocalizations {
       'Ваш запит на видалення облікового запису прийнято.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'Ваш запит на видалення облікового запису, імовірно, уже опрацьовано. Ви вийшли з облікового запису на цьому пристрої.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'Видалення облікового запису не скасовує підписку. Окремо скасуйте її поновлення в постачальника підписки.';
 

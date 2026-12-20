@@ -2083,6 +2083,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Je verzoek om je account te verwijderen is geaccepteerd.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'Je verzoek om je account te verwijderen is waarschijnlijk al verwerkt. Je bent op dit apparaat afgemeld.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'Als je je account verwijdert, loopt je abonnement door. Stop de verlenging apart bij je aanbieder.';
 

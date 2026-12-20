@@ -2073,6 +2073,10 @@ class AppLocalizationsMy extends AppLocalizations {
       'အကောင့်ဖျက်ရန် သင့်တောင်းဆိုချက်ကို လက်ခံပြီးပါပြီ။';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'အကောင့်ဖျက်ရန် သင့်တောင်းဆိုချက်ကို ဆောင်ရွက်ပြီးဖြစ်နိုင်ပါသည်။ ဤစက်တွင် သင် ထွက်ပြီးပါပြီ။';
+
+  @override
   String get billing_externalDeletionWarning =>
       'အကောင့်ဖျက်ခြင်းဖြင့် အခပေးစာရင်းသွင်းထားမှု ရပ်တန့်မည်မဟုတ်ပါ။ သက်တမ်းတိုးခြင်းကို သင့်ဝန်ဆောင်မှုပေးသူထံတွင် သီးခြား ပယ်ဖျက်ပါ။';
 

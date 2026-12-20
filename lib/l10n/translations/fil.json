@@ -643,6 +643,7 @@
     "account_deletionConfirm": "Gusto mo bang hilinging permanenteng burahin ang iyong account at ang data nito? Masa-sign out ka kapag tinanggap ang kahilingan.",
     "account_deletionFailed": "Hindi nakumpirma ang pagbura sa account. Subukang muli mamaya.",
     "account_deletionAccepted": "Tinanggap ang kahilingan mong burahin ang iyong account.",
+    "account_deletionProbablyProcessed": "Malamang na naproseso na ang kahilingan mong burahin ang iyong account. Na-sign out ka na sa device na ito.",
     "billing_externalDeletionWarning": "Hindi makakansela ang subscription kapag binura mo ang iyong account. Kanselahin nang hiwalay ang pag-renew nito sa iyong provider.",
     "billing_refresh": "I-refresh ang access",
     "billing_loadingPlans": "Naglo-load ng mga plan…",

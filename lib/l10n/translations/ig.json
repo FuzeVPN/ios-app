@@ -643,6 +643,7 @@
     "account_deletionConfirm": "Ị chọrọ ịrịọ ka e hichapụ akaụntụ gị na data ya kpamkpam? A ga-ewepụ gị na akaụntụ ahụ ozugbo a nabatara arịrịọ gị.",
     "account_deletionFailed": "Ekwenyeghị na e hichapụrụ akaụntụ ahụ. Nwaa ọzọ ma emechaa.",
     "account_deletionAccepted": "A nabatara arịrịọ gị ka e hichapụ akaụntụ gị.",
+    "account_deletionProbablyProcessed": "O nwere ike ịbụ na a rụzuola arịrịọ gị ka e hichapụ akaụntụ gị. Ewepụla gị na ngwaọrụ a.",
     "billing_externalDeletionWarning": "Ihichapụ akaụntụ anaghị akagbu ndebanye. Kagbuo mmegharị ya iche site n’aka onye na-enye gị ọrụ.",
     "billing_refresh": "Melite inweta",
     "billing_loadingPlans": "Na-ebudata atụmatụ…",

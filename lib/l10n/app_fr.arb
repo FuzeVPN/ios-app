@@ -648,6 +648,7 @@
   "account_deletionConfirm": "Voulez-vous demander la suppression définitive de votre compte et de ses données ? Vous serez déconnecté après acceptation de la demande.",
   "account_deletionFailed": "La suppression du compte n’a pas été confirmée. Réessayez plus tard.",
   "account_deletionAccepted": "Votre demande de suppression de compte a été acceptée.",
+  "account_deletionProbablyProcessed": "Votre demande de suppression de compte a probablement déjà été traitée. Vous êtes déconnecté sur cet appareil.",
   "billing_externalDeletionWarning": "Supprimer le compte ne met pas fin à un abonnement. Annulez son renouvellement séparément auprès de votre fournisseur.",
   "billing_refresh": "Actualiser l’accès",
   "billing_loadingPlans": "Chargement des offres…",

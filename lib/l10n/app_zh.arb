@@ -641,6 +641,7 @@
   "account_deletionConfirm": "要申请永久删除你的账户及其数据吗？申请受理后，你将退出登录。",
   "account_deletionFailed": "无法确认账户删除请求。请稍后重试。",
   "account_deletionAccepted": "你的账户删除请求已受理。",
+  "account_deletionProbablyProcessed": "你的账户删除请求可能已处理。你已在此设备上退出登录。",
   "billing_externalDeletionWarning": "删除账户不会终止订阅。请另行联系订阅服务提供方取消自动续订。",
   "billing_refresh": "刷新访问权限",
   "billing_loadingPlans": "正在加载方案…",

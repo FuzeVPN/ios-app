@@ -2043,6 +2043,10 @@ class AppLocalizationsNe extends AppLocalizations {
       'तपाईंको खाता मेटाउने अनुरोध स्वीकृत भएको छ।';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'तपाईंको खाता मेटाउने अनुरोध सम्भवतः पहिले नै प्रशोधन भइसकेको छ। यो यन्त्रमा तपाईंलाई साइन आउट गरिएको छ।';
+
+  @override
   String get billing_externalDeletionWarning =>
       'खाता मेटाउँदा सदस्यता समाप्त हुँदैन। आफ्नो सेवा प्रदायकमार्फत सदस्यताको नवीकरण छुट्टै रद्द गर्नुहोस्।';
 

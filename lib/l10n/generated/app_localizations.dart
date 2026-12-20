@@ -2706,6 +2706,12 @@ abstract class AppLocalizations {
   /// **'Votre demande de suppression de compte a été acceptée.'**
   String get account_deletionAccepted;
 
+  /// No description provided for @account_deletionProbablyProcessed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre demande de suppression de compte a probablement déjà été traitée. Vous êtes déconnecté sur cet appareil.'**
+  String get account_deletionProbablyProcessed;
+
   /// No description provided for @billing_externalDeletionWarning.
   ///
   /// In fr, this message translates to:

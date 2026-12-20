@@ -2079,6 +2079,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Sua solicitação de exclusão da conta foi aceita.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'Sua solicitação de exclusão da conta provavelmente já foi processada. Você foi desconectado neste dispositivo.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'Excluir a conta não cancela a assinatura. Cancele a renovação separadamente com o seu provedor.';
 

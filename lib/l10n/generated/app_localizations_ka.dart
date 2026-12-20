@@ -2063,6 +2063,10 @@ class AppLocalizationsKa extends AppLocalizations {
       'თქვენი ანგარიშის წაშლის მოთხოვნა მიღებულია.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'თქვენი ანგარიშის წაშლის მოთხოვნა, სავარაუდოდ, უკვე დამუშავებულია. ამ მოწყობილობაზე სისტემიდან გამოხვედით.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'ანგარიშის წაშლა გამოწერას არ წყვეტს. გამოწერის განახლება ცალკე გააუქმეთ თქვენს პროვაიდერთან.';
 

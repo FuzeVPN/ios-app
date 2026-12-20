@@ -643,6 +643,7 @@
     "account_deletionConfirm": "Kuna son neman a goge asusunku da bayanansa har abada? Za a fitar da ku daga asusun da zarar an amince da buƙatar.",
     "account_deletionFailed": "Ba a tabbatar da goge asusun ba. Ku sake gwadawa daga baya.",
     "account_deletionAccepted": "An amince da buƙatarku ta goge asusun.",
+    "account_deletionProbablyProcessed": "Wataƙila an riga an aiwatar da buƙatarku ta goge asusun. An fitar da ku daga wannan na’urar.",
     "billing_externalDeletionWarning": "Goge asusun ba ya soke biyan kuɗi. Ku soke sabuntawarsa daban ta wurin mai ba ku sabis.",
     "billing_refresh": "Sabunta damar shiga",
     "billing_loadingPlans": "Ana ɗora tsare-tsare…",

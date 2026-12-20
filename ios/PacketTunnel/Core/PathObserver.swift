@@ -14,6 +14,35 @@ final class PathObserver {
         var supportsIPv6 = false
         var interfaceIndex: UInt32 = 0
         var interfaceName: String?
+        var supportsIPv4 = false
+        /// Gateways of the network (gatewaySignature): another network on
+        /// the same interface usually has other ones.
+        var gateways: [String] = []
+
+        /// Same physical attachment: availability, interface, IPv4 support
+        /// and gateways. A change of IPv6 support alone leaves sockets bound
+        /// to the interface valid.
+        func sameAttachment(as other: State) -> Bool {
+            satisfied == other.satisfied && interfaceIndex == other.interfaceIndex &&
+                interfaceName == other.interfaceName && supportsIPv4 == other.supportsIPv4 &&
+                gateways == other.gateways
+        }
+
+        /// A transport socket bound to `boundIndex` (IP_BOUND_IF, 0 = not
+        /// bound) must move: this path is up on another interface.
+        func requiresRebind(from boundIndex: UInt32) -> Bool {
+            satisfied && interfaceIndex != 0 && interfaceIndex != boundIndex
+        }
+
+        /// On wake, a transport socket bound to `boundIndex` must move: this
+        /// path is up on another interface, or on another network than
+        /// `observed`, the path of the last reconnect decision.
+        func requiresWakeReconnect(observed: State?, boundIndex: UInt32) -> Bool {
+            guard satisfied else { return false }
+            if requiresRebind(from: boundIndex) { return true }
+            guard let observed = observed else { return false }
+            return !observed.sameAttachment(as: self)
+        }
     }
 
     private var monitor: NWPathMonitor?
@@ -25,7 +54,8 @@ final class PathObserver {
     private var onChange: ((State, State) -> Void)?
 
     /// `onChange` runs on a private queue after every change of the
-    /// physical interface or of its availability (not for the first path).
+    /// physical interface, its availability, IP support or gateways (not
+    /// for the first path).
     func start(onChange: @escaping (State, State) -> Void) {
         lock.lock()
         guard monitor == nil else {
@@ -74,6 +104,23 @@ final class PathObserver {
             name.hasPrefix("lo") || interface.type == .loopback
     }
 
+    /// Sorted IPv4 gateways, or the IPv6 ones on a network without IPv4
+    /// gateway: an IPv6 router appearing on an IPv4 network is not a new
+    /// attachment.
+    static func gatewaySignature(_ gateways: [Network.NWEndpoint]) -> [String] {
+        var ipv4: [String] = []
+        var ipv6: [String] = []
+        for gateway in gateways {
+            guard case let .hostPort(host, _) = gateway else { continue }
+            if case let .ipv4(address) = host {
+                ipv4.append(address.rawValue.map { String($0) }.joined(separator: "."))
+            } else if case let .ipv6(address) = host {
+                ipv6.append(address.rawValue.map { String(format: "%02x", $0) }.joined())
+            }
+        }
+        return (ipv4.isEmpty ? ipv6 : ipv4).sorted()
+    }
+
     private func update(_ path: Network.NWPath, source: NWPathMonitor) {
         let candidates = path.availableInterfaces.filter { !PathObserver.isTunnel($0) }
         let physical = candidates.first { $0.type != .other && path.usesInterfaceType($0.type) }
@@ -81,6 +128,8 @@ final class PathObserver {
         var next = State()
         next.satisfied = path.status == .satisfied && physical != nil
         next.supportsIPv6 = path.supportsIPv6
+        next.supportsIPv4 = path.supportsIPv4
+        next.gateways = PathObserver.gatewaySignature(path.gateways)
         if let physical = physical {
             next.interfaceIndex = UInt32(clamping: physical.index)
             next.interfaceName = physical.name

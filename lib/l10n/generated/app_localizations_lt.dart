@@ -2055,6 +2055,10 @@ class AppLocalizationsLt extends AppLocalizations {
       'Jūsų prašymas ištrinti paskyrą priimtas.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'Jūsų prašymas ištrinti paskyrą tikriausiai jau apdorotas. Šiame įrenginyje buvote atjungti.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'Ištrynus paskyrą prenumerata neatšaukiama. Jos pratęsimą atšaukite atskirai per savo paslaugų teikėją.';
 

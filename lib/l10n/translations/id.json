@@ -643,6 +643,7 @@
     "account_deletionConfirm": "Apakah Anda ingin meminta penghapusan permanen akun Anda beserta datanya? Anda akan keluar dari akun setelah permintaan diterima.",
     "account_deletionFailed": "Penghapusan akun belum dikonfirmasi. Coba lagi nanti.",
     "account_deletionAccepted": "Permintaan penghapusan akun Anda telah diterima.",
+    "account_deletionProbablyProcessed": "Permintaan penghapusan akun Anda kemungkinan sudah diproses. Anda telah keluar di perangkat ini.",
     "billing_externalDeletionWarning": "Menghapus akun tidak membatalkan langganan. Batalkan perpanjangannya secara terpisah melalui penyedia layanan Anda.",
     "billing_refresh": "Perbarui akses",
     "billing_loadingPlans": "Memuat paket…",

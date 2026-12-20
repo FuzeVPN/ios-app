@@ -2053,6 +2053,10 @@ class AppLocalizationsKk extends AppLocalizations {
       'Есептік жазбаңызды жоюға жіберген сұрауыңыз қабылданды.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'Есептік жазбаңызды жою сұрауыңыз, бәлкім, өңделіп қойған. Осы құрылғыда жүйеден шықтыңыз.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'Есептік жазбаны жою жазылымды тоқтатпайды. Жазылымды ұзартудан қызмет көрсетуші арқылы бөлек бас тартыңыз.';
 

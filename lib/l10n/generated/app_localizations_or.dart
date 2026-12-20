@@ -2063,6 +2063,10 @@ class AppLocalizationsOr extends AppLocalizations {
       'ଆପଣଙ୍କ ଆକାଉଣ୍ଟ ଡିଲିଟ୍ କରିବା ପାଇଁ ଅନୁରୋଧ ଗ୍ରହଣ କରାଯାଇଛି।';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'ଆପଣଙ୍କ ଆକାଉଣ୍ଟ ଡିଲିଟ୍ କରିବା ଅନୁରୋଧ ସମ୍ଭବତଃ ପୂର୍ବରୁ ପ୍ରକ୍ରିୟାକରଣ ହୋଇସାରିଛି। ଏହି ଡିଭାଇସରେ ଆପଣଙ୍କୁ ସାଇନ୍ ଆଉଟ୍ କରାଯାଇଛି।';
+
+  @override
   String get billing_externalDeletionWarning =>
       'ଆକାଉଣ୍ଟ ଡିଲିଟ୍ କଲେ ସବସ୍କ୍ରିପ୍ସନ୍ ଶେଷ ହୁଏ ନାହିଁ। ଆପଣଙ୍କ ସେବା ପ୍ରଦାନକାରୀଙ୍କ ମାଧ୍ୟମରେ ସବସ୍କ୍ରିପ୍ସନ୍ ନବୀକରଣକୁ ଅଲଗା ଭାବେ ବାତିଲ୍ କରନ୍ତୁ।';
 

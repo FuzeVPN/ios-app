@@ -26,6 +26,10 @@ class _GuestRenewal {
   _GuestRenewal(this.task);
   final Future<_GuestRecovery> task;
   bool renewing = false;
+
+  /// The server answered that the stored guest credential opens no account
+  /// (deleted or revoked guest), rather than failing for the moment.
+  bool credentialRefused = false;
 }
 
 /// Automatic guest recovery deferred by a temporary failure, for [session]
@@ -884,6 +888,22 @@ extension GuestAccountsController on VpnAppController {
     return done.future;
   }
 
+  /// [_renewGuestSession], with whether the server explicitly refused the
+  /// stored guest credential during that renewal.
+  Future<(_GuestRecovery, bool)> _renewGuestSessionReportingRefusal({
+    Object? owner,
+  }) async {
+    final task = _renewGuestSession(owner: owner);
+    final attempt = _guestRenewal;
+    final result = await task;
+    return (
+      result,
+      attempt != null &&
+          identical(attempt.task, task) &&
+          attempt.credentialRefused,
+    );
+  }
+
   Future<_GuestRecovery> _performGuestSessionRenewal(
     _GuestRenewal attempt,
     Object? owner,
@@ -922,7 +942,18 @@ extension GuestAccountsController on VpnAppController {
       final credential = await store.readGuestCredential();
       oldOperation.check();
       if (credential == null) return _GuestRecovery.refused;
-      final result = await api.createGuestSession(guestCredential: credential);
+      final GuestSessionResult result;
+      try {
+        result = await api.createGuestSession(guestCredential: credential);
+      } on ApiFailure catch (error) {
+        attempt.credentialRefused = const {
+          401,
+          403,
+          404,
+          410,
+        }.contains(error.statusCode);
+        rethrow;
+      }
       oldOperation.check();
       final next = await _api.me(result.session.accessToken);
       oldOperation.check();
@@ -987,6 +1018,13 @@ extension GuestAccountsController on VpnAppController {
       if (_disposed ||
           !_sessionOperation.isCurrent ||
           !identical(oldOperation.lineage, _sessionOperation.lineage)) {
+        return _GuestRecovery.refused;
+      }
+      // The deletion in progress draws this conclusion itself.
+      if (attempt.credentialRefused &&
+          !deletingOwnGuest &&
+          oldOperation.isCurrent &&
+          _endGuestProbablyDeleted(before!.userId)) {
         return _GuestRecovery.refused;
       }
       _guestFailure(

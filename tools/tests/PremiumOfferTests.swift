@@ -17,8 +17,22 @@ struct PremiumOfferTests {
         precondition(BillingFailure.classify(StoreKitError.userCancelled) == .cancelled)
         precondition(BillingFailure.classify(URLError(.timedOut)) == .network)
         precondition(BillingFailure.classify(BillingFailure.alreadyOwned).rawValue == "already_owned")
+        precondition(BillingFailure.classify(BillingFailure.accountMismatch).rawValue == "account_mismatch")
+        checkCheckoutBlock()
         checkReceiptSignatures()
         print("StoreKit selection and receipt checks passed")
+    }
+
+    /// An active chain of another account token is refused as such, never as
+    /// this account's own subscription to restore.
+    private static func checkCheckoutBlock() {
+        let buyer = UUID(uuidString: account)!
+        let other = UUID()
+        precondition(BillingFailure.checkoutBlock(owners: [], buyer: buyer) == nil)
+        precondition(BillingFailure.checkoutBlock(owners: [buyer], buyer: buyer) == .alreadyOwned)
+        precondition(BillingFailure.checkoutBlock(owners: [other], buyer: buyer) == .accountMismatch)
+        precondition(BillingFailure.checkoutBlock(owners: [nil], buyer: buyer) == .accountMismatch)
+        precondition(BillingFailure.checkoutBlock(owners: [buyer, other], buyer: buyer) == .accountMismatch)
     }
 
     private static func checkReceiptSignatures() {

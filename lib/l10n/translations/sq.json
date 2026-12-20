@@ -643,6 +643,7 @@
     "account_deletionConfirm": "Dëshironi të kërkoni fshirjen e përhershme të llogarisë suaj dhe të të dhënave të saj? Do të dilni nga llogaria pasi të pranohet kërkesa.",
     "account_deletionFailed": "Fshirja e llogarisë nuk u konfirmua. Provoni përsëri më vonë.",
     "account_deletionAccepted": "Kërkesa juaj për fshirjen e llogarisë u pranua.",
+    "account_deletionProbablyProcessed": "Kërkesa juaj për fshirjen e llogarisë ka shumë të ngjarë të jetë përpunuar tashmë. Jeni shkëputur në këtë pajisje.",
     "billing_externalDeletionWarning": "Fshirja e llogarisë nuk e anulon abonimin. Anuloni rinovimin e tij veçmas te ofruesi juaj.",
     "billing_refresh": "Përditëso qasjen",
     "billing_loadingPlans": "Duke ngarkuar planet…",

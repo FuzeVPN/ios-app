@@ -643,6 +643,7 @@
     "account_deletionConfirm": "መለያዎና ውሂቡ በቋሚነት እንዲሰረዙ መጠየቅ ይፈልጋሉ? ጥያቄዎ ተቀባይነት ሲያገኝ ከመለያዎ ይወጣሉ።",
     "account_deletionFailed": "መለያው መሰረዙ አልተረጋገጠም። ቆይተው እንደገና ይሞክሩ።",
     "account_deletionAccepted": "መለያዎ እንዲሰረዝ ያቀረቡት ጥያቄ ተቀባይነት አግኝቷል።",
+    "account_deletionProbablyProcessed": "መለያዎ እንዲሰረዝ ያቀረቡት ጥያቄ ምናልባት አስቀድሞ ተስተናግዷል። በዚህ መሣሪያ ላይ ዘግተው ወጥተዋል።",
     "billing_externalDeletionWarning": "መለያውን መሰረዝ የደንበኝነት ምዝገባውን አያቋርጥም። እድሳቱን በአገልግሎት አቅራቢዎ በኩል ለብቻ ይሰርዙ።",
     "billing_refresh": "መዳረሻን ያድሱ",
     "billing_loadingPlans": "ዕቅዶች በመጫን ላይ…",

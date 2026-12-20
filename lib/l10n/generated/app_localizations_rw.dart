@@ -2083,6 +2083,10 @@ class AppLocalizationsRw extends AppLocalizations {
       'Ubusabe bwanyu bwo gusiba konti bwemewe.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'Birashoboka ko ubusabe bwanyu bwo gusiba konti bwamaze kwakirwa. Mwasohowe kuri iki gikoresho.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'Gusiba konti ntibihagarika ifatabuguzi. Muhagarike ivugururwa ryaryo ukwaryo mubinyujije ku kigo kibaha serivisi.';
 

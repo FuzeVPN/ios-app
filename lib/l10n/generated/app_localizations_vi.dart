@@ -2042,6 +2042,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'Yêu cầu xóa tài khoản của bạn đã được chấp nhận.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'Yêu cầu xóa tài khoản của bạn có thể đã được xử lý. Bạn đã được đăng xuất trên thiết bị này.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'Việc xóa tài khoản không chấm dứt gói đăng ký. Hãy hủy gia hạn riêng qua nhà cung cấp gói đăng ký.';
 

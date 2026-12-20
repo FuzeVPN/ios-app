@@ -643,6 +643,7 @@
     "account_deletionConfirm": "Hesabınızın ve verilerinin kalıcı olarak silinmesini talep etmek istiyor musunuz? Talebiniz kabul edildiğinde oturumunuz kapatılacak.",
     "account_deletionFailed": "Hesabın silindiği doğrulanamadı. Daha sonra tekrar deneyin.",
     "account_deletionAccepted": "Hesabınızı silme talebiniz kabul edildi.",
+    "account_deletionProbablyProcessed": "Hesabınızı silme talebiniz büyük olasılıkla zaten işlendi. Bu cihazda oturumunuz kapatıldı.",
     "billing_externalDeletionWarning": "Hesabınızı silmek aboneliğinizi sonlandırmaz. Yenilemeyi abonelik sağlayıcınız üzerinden ayrıca iptal edin.",
     "billing_refresh": "Erişimi yenile",
     "billing_loadingPlans": "Planlar yükleniyor…",

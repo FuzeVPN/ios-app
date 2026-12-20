@@ -2072,6 +2072,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Elfogadtuk a fiókja törlésére vonatkozó kérelmét.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'A fiókja törlésére vonatkozó kérelmét valószínűleg már feldolgozták. Ezen az eszközön kijelentkeztettük.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'A fiók törlésével az előfizetés nem szűnik meg. A megújítást külön mondja le a szolgáltatójánál.';
 

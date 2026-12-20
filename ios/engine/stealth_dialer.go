@@ -20,7 +20,8 @@ import (
 // Xray's system dialer is process-wide. The extension is long-lived, so
 // one dialer is installed once and holds the target of the live relay;
 // without a relay every dial is refused. Only the exact numeric TCP entry
-// of the relay's profile can be reached (port of stealth_dialer_windows.go).
+// of the relay's profile can be reached, or for an IPv4 entry the address a
+// NAT64 network synthesized for it (port of stealth_dialer_windows.go).
 
 var (
 	errDialRefused        = errors.New("no stealth entry")
@@ -130,13 +131,15 @@ func (t *stealthTarget) dial(ctx context.Context, dest xnet.Destination) (net.Co
 	default:
 		return nil, errConnectionLimit
 	}
+	// An IPv4 entry is reached through the NAT64 address of the current path.
+	remote := nat64Transport(t.remote.Addr(), t.remote)
 	network := "tcp4"
-	if t.remote.Addr().Is6() {
+	if remote.Addr().Is6() {
 		network = "tcp6"
 	}
 	dialer := net.Dialer{Control: t.bind, Timeout: 4 * time.Second,
 		KeepAliveConfig: net.KeepAliveConfig{Enable: true, Idle: 45 * time.Second, Interval: 45 * time.Second}}
-	conn, err := dialer.DialContext(ctx, network, t.remote.String())
+	conn, err := dialer.DialContext(ctx, network, remote.String())
 	if err != nil {
 		<-t.slots
 		return nil, err

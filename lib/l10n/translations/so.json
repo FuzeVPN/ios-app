@@ -643,6 +643,7 @@
     "account_deletionConfirm": "Ma doonaysaa inaad codsato in akoonkaaga iyo xogtiisa si joogto ah loo tirtiro? Marka codsiga la aqbalo waxaa lagaa saari doonaa akoonkaaga.",
     "account_deletionFailed": "Tirtirista akoonka lama xaqiijin. Mar kale isku day goor dambe.",
     "account_deletionAccepted": "Codsigaaga tirtirista akoonka waa la aqbalay.",
+    "account_deletionProbablyProcessed": "Codsigaaga tirtirista akoonka waxaa suurtagal ah in horeba la fuliyey. Waa lagaa saaray qalabkan.",
     "billing_externalDeletionWarning": "Tirtirista akoonku ma joojiso isdiiwaangelinta. Cusboonaysiinteeda si gooni ah uga jooji bixiyaha adeeggaaga.",
     "billing_refresh": "Cusboonaysii gelitaanka",
     "billing_loadingPlans": "Qorshayaasha waa la soo rarayaa…",

@@ -2059,6 +2059,10 @@ class AppLocalizationsNb extends AppLocalizations {
       'Forespørselen din om å slette kontoen er godkjent.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'Forespørselen din om å slette kontoen er sannsynligvis allerede behandlet. Du er logget ut på denne enheten.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'Abonnementet avsluttes ikke når du sletter kontoen. Stopp fornyelsen separat hos leverandøren din.';
 

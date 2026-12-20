@@ -166,6 +166,8 @@ abstract final class AppCopy {
       'account.deletionConfirm' => localizations.account_deletionConfirm,
       'account.deletionFailed' => localizations.account_deletionFailed,
       'account.deletionAccepted' => localizations.account_deletionAccepted,
+      'account.deletionProbablyProcessed' =>
+        localizations.account_deletionProbablyProcessed,
       'billing.refresh' => localizations.billing_refresh,
       'billing.loadingPlans' => localizations.billing_loadingPlans,
       'billing.unavailable' => localizations.billing_unavailable,

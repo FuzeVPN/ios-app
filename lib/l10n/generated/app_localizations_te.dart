@@ -2067,6 +2067,10 @@ class AppLocalizationsTe extends AppLocalizations {
       'మీ ఖాతాను తొలగించాలన్న అభ్యర్థన ఆమోదం పొందింది.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'మీ ఖాతాను తొలగించాలన్న అభ్యర్థన బహుశా ఇప్పటికే ప్రాసెస్ అయి ఉంటుంది. ఈ పరికరంలో మీరు సైన్ అవుట్ అయ్యారు.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'ఖాతాను తొలగించినా సబ్‌స్క్రిప్షన్ ముగియదు. మీ సేవా ప్రదాత ద్వారా సబ్‌స్క్రిప్షన్ పునరుద్ధరణను విడిగా రద్దు చేయండి.';
 

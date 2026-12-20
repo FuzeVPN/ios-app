@@ -2054,6 +2054,10 @@ class AppLocalizationsHi extends AppLocalizations {
       'आपका खाता मिटाने का अनुरोध स्वीकार कर लिया गया है।';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'आपका खाता मिटाने का अनुरोध संभवतः पहले ही संसाधित हो चुका है। इस डिवाइस पर आपको साइन आउट कर दिया गया है।';
+
+  @override
   String get billing_externalDeletionWarning =>
       'खाता मिटाने से सदस्यता खत्म नहीं होती। सदस्यता का नवीनीकरण अपने सेवा प्रदाता के ज़रिए अलग से रद्द करें।';
 

@@ -2081,6 +2081,10 @@ class AppLocalizationsBg extends AppLocalizations {
       'Заявката ви за изтриване на акаунта е приета.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'Заявката ви за изтриване на акаунта вероятно вече е обработена. Излязохте от акаунта на това устройство.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'Изтриването на акаунта не отменя абонамента. Отменете подновяването му отделно при доставчика си.';
 

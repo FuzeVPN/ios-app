@@ -2044,6 +2044,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your account deletion request was accepted.';
 
   @override
+  String get account_deletionProbablyProcessed =>
+      'Your account deletion request was probably already processed. You have been signed out on this device.';
+
+  @override
   String get billing_externalDeletionWarning =>
       'Deleting your account does not cancel a subscription. Cancel renewal separately with your provider.';
 
