@@ -19,7 +19,7 @@ SWIFT_OBJC_BRIDGING_HEADER = PacketTunnel/PacketTunnel-Bridging-Header.h
 // Do not merge arm64 device and simulator artifacts into the same archive.
 FUZE_NATIVE_ROOT = $(PROJECT_DIR)/../build/ios-native
 FUZE_SDK_DIR = $(FUZE_NATIVE_ROOT)/$(PLATFORM_NAME)
-HEADER_SEARCH_PATHS = $(inherited) "$(FUZE_NATIVE_ROOT)/include" "$(PROJECT_DIR)/engine/include" "$(FUZE_SDK_DIR)/include" "$(FUZE_SDK_DIR)/include/client"
+HEADER_SEARCH_PATHS = "$(PROJECT_DIR)/PacketTunnel/OpenVPN/Overrides" $(inherited) "$(FUZE_NATIVE_ROOT)/include" "$(PROJECT_DIR)/engine/include" "$(FUZE_SDK_DIR)/include" "$(FUZE_SDK_DIR)/include/client"
 LIBRARY_SEARCH_PATHS = $(inherited) "$(FUZE_SDK_DIR)/lib"
 OTHER_LDFLAGS = $(inherited) -lfuzeengine -lfuzexkey -lssl -lcrypto -llz4 -lfmt -lc++
 CLANG_CXX_LANGUAGE_STANDARD = c++20

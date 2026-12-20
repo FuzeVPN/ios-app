@@ -214,6 +214,7 @@
 		89C1E58C4312F964D9A81490 /* IpPrefix.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = IpPrefix.swift; sourceTree = "<group>"; };
 		8C534648681DDF0D2D02525B /* EngineFFI.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = EngineFFI.swift; sourceTree = "<group>"; };
 		8DC215564ED18FB7CDD90E5C /* SystemConfiguration.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SystemConfiguration.framework; path = System/Library/Frameworks/SystemConfiguration.framework; sourceTree = SDKROOT; };
+		8DFD9CB221022C2CA3405D75 /* hwaddr.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; path = hwaddr.hpp; sourceTree = "<group>"; };
 		8FB23DF14A7034431F54B718 /* StealthReplay.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = StealthReplay.swift; sourceTree = "<group>"; };
 		9007E2C015D2DDEB744A5F02 /* ExtensionStorage.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ExtensionStorage.swift; sourceTree = "<group>"; };
 		9240B3D6B56049A37604D0CB /* FZOpenVPNEngine.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; path = FZOpenVPNEngine.hpp; sourceTree = "<group>"; };
@@ -379,6 +380,14 @@
 			path = Session;
 			sourceTree = "<group>";
 		};
+		685802F605F829E6ABEDD4B3 /* netconf */ = {
+			isa = PBXGroup;
+			children = (
+				8DFD9CB221022C2CA3405D75 /* hwaddr.hpp */,
+			);
+			path = netconf;
+			sourceTree = "<group>";
+		};
 		76924CC728DACAD3F1BE5EDC /* Shared */ = {
 			isa = PBXGroup;
 			children = (
@@ -396,9 +405,18 @@
 			path = Configs;
 			sourceTree = "<group>";
 		};
+		8732EA2FC529CE58E830CA42 /* openvpn */ = {
+			isa = PBXGroup;
+			children = (
+				685802F605F829E6ABEDD4B3 /* netconf */,
+			);
+			path = openvpn;
+			sourceTree = "<group>";
+		};
 		8DD03E76A30B65A749E0F7DE /* OpenVPN */ = {
 			isa = PBXGroup;
 			children = (
+				92E6E8292FBF03A6CA427A34 /* Overrides */,
 				6C4282EA77626815E4935241 /* FZActivationContract.hpp */,
 				A439D54F2E5B1A056BB24D9F /* FZOpenVPNClient.h */,
 				185E95708413B0963D8AF574 /* FZOpenVPNClient.mm */,
@@ -410,6 +428,14 @@
 				EBEE23C1E56626D1A296E451 /* OpenVpnController.swift */,
 			);
 			path = OpenVPN;
+			sourceTree = "<group>";
+		};
+		92E6E8292FBF03A6CA427A34 /* Overrides */ = {
+			isa = PBXGroup;
+			children = (
+				8732EA2FC529CE58E830CA42 /* openvpn */,
+			);
+			path = Overrides;
 			sourceTree = "<group>";
 		};
 		9740EEB11CF90186004384FC /* Flutter */ = {

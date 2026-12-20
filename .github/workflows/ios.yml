@@ -53,18 +53,22 @@ jobs:
           key: ios-downloads-${{ runner.arch }}-${{ hashFiles('tools/*-pins.json') }}
 
       - name: Prepare Flutter, Go and OpenVPN
+        id: prepare
         run: bash tools/bootstrap-ios.sh
 
       - name: Compile device Release and verify embedded extension
         run: bash tools/build-ios.sh
 
       - name: Run native Swift tests
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: |
           set -euo pipefail
+          status=0
           for script in tools/tests/*.sh; do
             echo "Running $script"
-            bash "$script"
+            bash "$script" || status=1
           done
+          exit "$status"
 
       - name: Vet and test Go with patched Xray
         run: bash tools/build-engine.sh --test-only
