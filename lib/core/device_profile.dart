@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'platform_features.dart';
+
 /// What kind of device runs the app, read once at startup.
 @immutable
 class DeviceProfile {
@@ -8,6 +10,7 @@ class DeviceProfile {
     this.television = false,
     this.amazon = false,
     this.playInstall = false,
+    this.googleAuthConfigured = false,
   });
 
   /// An unknown installer does not change billing support on phones.
@@ -25,7 +28,15 @@ class DeviceProfile {
   /// Android reported Google Play as the installer.
   final bool playInstall;
 
+  /// On iOS the native host checks both the OAuth client and callback scheme.
+  final bool googleAuthConfigured;
+
+  bool get supportsGoogleSignIn =>
+      !PlatformFeatures.isIos || googleAuthConfigured;
+  bool get showSystemProtection =>
+      PlatformFeatures.supportsSystemProtection && !television;
   bool get updatesViaPlay => playInstall && !amazon;
+  bool get updatesViaStore => PlatformFeatures.isIos || updatesViaPlay;
 
   static Future<DeviceProfile> load() async {
     try {
@@ -37,6 +48,7 @@ class DeviceProfile {
           television: raw['television'] as bool,
           amazon: raw['amazon'] as bool,
           playInstall: raw['play_install'] == true && raw['amazon'] == false,
+          googleAuthConfigured: raw['google_auth'] == true,
         );
       }
     } on PlatformException {
@@ -59,10 +71,12 @@ class DeviceProfile {
       other is DeviceProfile &&
       other.television == television &&
       other.amazon == amazon &&
-      other.playInstall == playInstall;
+      other.playInstall == playInstall &&
+      other.googleAuthConfigured == googleAuthConfigured;
 
   @override
-  int get hashCode => Object.hash(television, amazon, playInstall);
+  int get hashCode =>
+      Object.hash(television, amazon, playInstall, googleAuthConfigured);
 }
 
 class DeviceProfileScope extends InheritedWidget {

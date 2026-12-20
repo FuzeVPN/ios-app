@@ -108,7 +108,7 @@ class AccountPage extends StatelessWidget {
         ),
       ),
       const SizedBox(height: 24),
-      if (!DeviceProfile.of(context).television ||
+      if (DeviceProfile.of(context).showSystemProtection ||
           controller.supportsAdBlocker ||
           controller.supportsSmartDns)
         _AccountSectionLabel(
@@ -116,14 +116,15 @@ class AccountPage extends StatelessWidget {
           icon: Icons.shield_outlined,
         ),
       // A TV has no VPN settings to open: its permanent VPN is not the user's.
-      if (!DeviceProfile.of(context).television)
+      if (DeviceProfile.of(context).showSystemProtection)
         _NetworkProtectionCard(controller: controller),
       if (controller.supportsAdBlocker) ...<Widget>[
-        if (!DeviceProfile.of(context).television) const SizedBox(height: 12),
+        if (DeviceProfile.of(context).showSystemProtection)
+          const SizedBox(height: 12),
         _AdBlockerCard(controller: controller),
       ],
       if (controller.supportsSmartDns) ...<Widget>[
-        if (!DeviceProfile.of(context).television ||
+        if (DeviceProfile.of(context).showSystemProtection ||
             controller.supportsAdBlocker)
           const SizedBox(height: 12),
         _SmartDnsCard(controller: controller),
@@ -393,7 +394,11 @@ class DeviceRow extends StatelessWidget {
     final bool largeText = MediaQuery.textScalerOf(context).scale(16) > 24;
     final ThemeData theme = Theme.of(context);
     final Widget icon = _AccountIcon(
-      icon: current ? Icons.phone_android : Icons.devices_other,
+      icon: !current
+          ? Icons.devices_other
+          : PlatformFeatures.isIos
+          ? Icons.phone_iphone
+          : Icons.phone_android,
       size: 36,
     );
     final Widget name = Text(
@@ -1075,7 +1080,7 @@ Future<void> _showAccountDeletionRequest(BuildContext context) async {
           OutlinedButton(
             key: const ValueKey('delete-account-manage-play'),
             onPressed: () =>
-                openExternalLink(dialogContext, PublicLinks.playSubscriptions),
+                openExternalLink(dialogContext, PublicLinks.subscriptions),
             child: WholeWords(
               child: Text(
                 dialogContext.copy('billing.manage'),

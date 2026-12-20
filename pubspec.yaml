@@ -30,6 +30,9 @@ flutter:
   assets:
     - assets/flags/
     - assets/licenses/
+    - licenses/Flutter-BSD-3-Clause.txt
+    - licenses/fuzeengine-NOTICES.txt
+    - licenses/OpenVPN3-NOTICES.txt
     - assets/images/fuzevpn-emblem.png
     - assets/images/google-g.png
     - assets/fonts/Archivo-OFL.txt

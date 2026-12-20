@@ -142,6 +142,11 @@ class BillingController extends ChangeNotifier {
     );
   }
   final PlayBillingGateway _gateway;
+  StoreKitGateway? get _storeKit =>
+      BillingStore.current == BillingStore.appStore &&
+          _gateway is StoreKitGateway
+      ? _gateway
+      : null;
   final BillingApiRepository _api;
   final BillingAccount? Function() _currentAccount;
   final bool _autoRestore;
@@ -179,7 +184,9 @@ class BillingController extends ChangeNotifier {
   int _retryEpoch = 0;
   int _retryAttempts = 0;
   bool _foreground = true;
-  bool get _unsettledPurchase => _unsettledTokens.isNotEmpty;
+  // Ask to Buy can return before a transaction or receipt exists.
+  bool _deferred = false;
+  bool get _unsettledPurchase => _deferred || _unsettledTokens.isNotEmpty;
   bool _disposed = false;
   bool _activated = false;
   String? _waitingOwner;
@@ -245,7 +252,7 @@ class BillingController extends ChangeNotifier {
       return PlayCheckoutBlock.none;
     }
     final serverHold =
-        current?.provider == 'google_play' && current?.status == 'past_due';
+        current?.managedByLocalStore == true && current?.status == 'past_due';
     if (serverHold || (receipts is _LinkedReceipt && receipts.suspended)) {
       return PlayCheckoutBlock.paymentIssue;
     }
@@ -267,7 +274,7 @@ class BillingController extends ChangeNotifier {
   bool get canManagePlaySubscription =>
       supportsPlay &&
       _account != null &&
-      (subscription?.provider == 'google_play' || playCheckoutBlocked);
+      (subscription?.managedByLocalStore == true || playCheckoutBlocked);
 
   void syncAccount() {
     if (_disposed) return;
@@ -308,6 +315,7 @@ class BillingController extends ChangeNotifier {
     _processingPurchases.clear();
     _restoreUpdates = null;
     _unsettledTokens.clear();
+    _deferred = false;
     _playReceipts = const _UnknownReceipts();
     _activated = false;
     _waitingOwner = null;
@@ -334,9 +342,27 @@ class BillingController extends ChangeNotifier {
 
   /// Anonymous recovery only discovers receipts. The guest endpoint verifies
   /// ownership before the application adopts a session or grants any access.
-  Future<List<PlayPurchase>> queryRecoveryPurchases() async {
+  Future<List<PlayPurchase>> queryRecoveryPurchases({
+    bool userInitiated = false,
+  }) async {
+    final store = _storeKit;
+    if (userInitiated && store != null) {
+      final revision = accountRevision;
+      await store.syncPurchases();
+      if (!_catalogCurrent(revision)) {
+        throw const PlayBillingException('cancelled');
+      }
+    }
     final purchases = await _gateway.queryOwnedPurchases();
     return purchases.where((p) => p.productId == 'premium').toList();
+  }
+
+  void _finishVerified(PlayPurchase purchase) {
+    final store = _storeKit;
+    if (store == null || purchase.acknowledged) return;
+    // A finish failure leaves the transaction available for a later restore.
+    // It cannot invalidate an entitlement already confirmed by the server.
+    store.finishTransaction(purchase.purchaseToken).ignore();
   }
 
   void acceptRecoveredSubscription({
@@ -354,6 +380,7 @@ class BillingController extends ChangeNotifier {
     _restoreUpdates?[purchase.purchaseToken] = purchase;
     _rememberLinkedReceipt(suspended: purchase.suspended, foreign: false);
     _activated = true;
+    if (purchaseStatus == 'verified') _finishVerified(purchase);
     if (purchaseStatus == 'pending') {
       _unsettledTokens.add(purchase.purchaseToken);
       messageKey = 'billing.pending';
@@ -668,8 +695,10 @@ class BillingController extends ChangeNotifier {
           _unsettledPurchase
               ? 'billing.pending'
               : subscription?.hasAccess == true
-              ? subscription?.provider == 'google_play'
+              ? subscription?.managedByLocalStore == true
                     ? 'billing.playManaged'
+                    : _storeKit != null && subscription?.provider != 'sumup'
+                    ? 'billing.active'
                     : 'billing.webManaged'
               : 'billing.comingSoon',
         );
@@ -726,7 +755,10 @@ class BillingController extends ChangeNotifier {
         return;
       }
       _waitingOwner = null;
-      messageKey = event.type == 'cancelled'
+      _deferred = event.type == 'pending' && _storeKit != null;
+      messageKey = _deferred
+          ? 'billing.pending'
+          : event.type == 'cancelled'
           ? 'billing.cancelled'
           : 'billing.purchaseError';
       _emit();
@@ -805,6 +837,10 @@ class BillingController extends ChangeNotifier {
         'processing',
       ].contains(result.purchaseStatus)) {
         throw const FormatException('invalid_verification');
+      }
+      if (result.purchaseStatus == 'verified') {
+        _deferred = false;
+        _finishVerified(purchase);
       }
       final sequence = request.sequence!;
       if (sequence >= _appliedEntitlementSequence) {
@@ -933,7 +969,7 @@ class BillingController extends ChangeNotifier {
     _scheduleProcessingRetry(revision);
   }
 
-  Future<void> restorePurchases() async {
+  Future<void> restorePurchases({bool userInitiated = false}) async {
     syncAccount();
     if (isBusy || _account == null) return;
     if (!supportsPlay) return refreshSubscription();
@@ -962,6 +998,11 @@ class BillingController extends ChangeNotifier {
         return;
       }
       if (!_current(revision)) return;
+      final store = _storeKit;
+      if (userInitiated && store != null) {
+        await store.syncPurchases();
+        if (!_current(revision)) return;
+      }
       final purchases = await _gateway.queryOwnedPurchases();
       if (!_current(revision)) return;
       _restoreUpdates = null;
@@ -985,6 +1026,9 @@ class BillingController extends ChangeNotifier {
         ...updates.keys,
       ]);
       if (owned.isEmpty && updates.isEmpty) {
+        // A declined approval has no transaction update. Let an explicit
+        // sync with no receipt dismiss the pending indication.
+        if (userInitiated) _deferred = false;
         // Any premium receipt makes the native pre-check refuse a checkout.
         _playReceipts = premium.isNotEmpty
             ? const _UnlinkedReceipts()
@@ -994,7 +1038,9 @@ class BillingController extends ChangeNotifier {
         // nothing this account would buy: the baseline result stays.
         _publishOutcome(
           messageRevision,
-          playCheckoutBlockedMessageKey ?? 'billing.restoreEmpty',
+          _deferred
+              ? 'billing.pending'
+              : playCheckoutBlockedMessageKey ?? 'billing.restoreEmpty',
         );
       } else {
         final toVerify = owned.where((purchase) {
@@ -1018,6 +1064,15 @@ class BillingController extends ChangeNotifier {
         }
       }
     } catch (error) {
+      if (userInitiated &&
+          _storeKit != null &&
+          error is PlayBillingException &&
+          error.code == 'cancelled') {
+        if (_current(revision)) {
+          _publishOutcome(messageRevision, 'billing.cancelled');
+        }
+        return;
+      }
       final Future<String?>? network = _networkFailure(error);
       final String? networkMessage = network == null ? null : await network;
       if (_current(revision)) {

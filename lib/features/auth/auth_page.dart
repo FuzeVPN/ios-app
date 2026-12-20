@@ -3,8 +3,10 @@ import 'package:flutter/services.dart';
 
 import '../../app_controller.dart';
 import '../../app_theme.dart';
+import '../../core/device_profile.dart';
 import '../../core/models.dart';
 import '../../core/password_policy.dart';
+import '../../core/platform_features.dart';
 import '../../core/public_links.dart';
 import '../../google_auth_controller.dart';
 import '../../l10n/app_copy.dart';
@@ -319,7 +321,11 @@ class _BrandIntroduction extends StatelessWidget {
             children: <Widget>[
               const FuzeBrand(emblemSize: 44, color: FuzeVpnTheme.paper),
               const SizedBox(height: 80),
-              const FuzeEyebrow('Android', color: FuzeVpnTheme.signal),
+              FuzeEyebrow(
+                PlatformFeatures.platformName,
+                uppercase: !PlatformFeatures.isIos,
+                color: FuzeVpnTheme.signal,
+              ),
               const SizedBox(height: 20),
               Text(
                 context.copy('auth.tagline'),
@@ -414,7 +420,11 @@ class _AuthPanel extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    const FuzeEyebrow('Android', color: FuzeVpnTheme.signal),
+                    FuzeEyebrow(
+                      PlatformFeatures.platformName,
+                      uppercase: !PlatformFeatures.isIos,
+                      color: FuzeVpnTheme.signal,
+                    ),
                     const SizedBox(height: 14),
                     Text(
                       context.copy('auth.welcome'),
@@ -614,17 +624,19 @@ class _LoginFormState extends State<_LoginForm> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          GoogleSignInButton(
-            key: const ValueKey('auth-google'),
-            onPressed: widget.busy
-                ? null
-                : () => openGoogleAuthentication(
-                    context,
-                    widget.controller,
-                    GoogleAuthPurpose.authenticate,
-                  ),
-          ),
-          const GoogleAuthMethodsDivider(),
+          if (DeviceProfile.of(context).supportsGoogleSignIn) ...[
+            GoogleSignInButton(
+              key: const ValueKey('auth-google'),
+              onPressed: widget.busy
+                  ? null
+                  : () => openGoogleAuthentication(
+                      context,
+                      widget.controller,
+                      GoogleAuthPurpose.authenticate,
+                    ),
+            ),
+            const GoogleAuthMethodsDivider(),
+          ],
           TextFormField(
             key: const ValueKey('auth-login-email'),
             controller: _email,

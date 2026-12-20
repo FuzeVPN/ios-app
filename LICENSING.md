@@ -1,140 +1,76 @@
-# Licensing scope
+# Licences de FuzeVPN pour iOS
 
-Qualification audit, 14 October 2026: [Q030](docs/VALIDATION.md#q030), [Q032](docs/VALIDATION.md#q032), [Q033](docs/VALIDATION.md#q033).
+## Code d’origine
 
+Le code original de FuzeVPN, sa documentation, ses tests et ses scripts
+de compilation relèvent de la **Mozilla Public License 2.0** reproduite
+dans [LICENSE](LICENSE), sauf mention différente dans le fichier ou son
+répertoire. Cette déclaration s’applique aussi aux fichiers originaux sans
+en-tête individuel.
 
-The original FuzeVPN application source in this repository is licensed under
-the **Mozilla Public License 2.0** in [LICENSE](LICENSE), except where an
-existing file or directory notice states different terms. This declaration
-attaches the MPL notice to original files without a separate header.
+Les notices existantes demeurent applicables, notamment celles des outils
+sous Apache-2.0 et des sources tierces. Les éléments issus des modèles iOS
+de Flutter, dont les parties correspondantes du projet Xcode, de la
+configuration Flutter et de l’enregistrement des plugins, conservent
+[la notice BSD-3-Clause de Flutter](licenses/Flutter-BSD-3-Clause.txt).
 
-Existing notices are preserved. In particular, some build/export scripts are
-Apache-2.0, the OpenVPN bridge files are MPL-2.0, and vendored dependencies
-retain their upstream licenses. This publication does not relicense any
-third-party code or imply ownership of its copyrights.
+## Moteurs et dépendances
 
-## Component boundaries
-
-| Material | Applicable terms |
+| Composant | Licence retenue et emplacement des notices |
 | --- | --- |
-| Original app source and original documentation without another notice | MPL-2.0 |
-| Original files already carrying Apache-2.0 or another notice | The existing file notice |
-| OpenVPN 3 Core | Upstream AGPL-3.0 / MPL-2.0 options; this project uses MPL-2.0 |
-| WireGuard Java tunnel / wireguard-go | Apache-2.0 / MIT |
-| AmneziaWG Android (Java, JNI and Go bridge adapted for FuzeVPN) | Apache-2.0 |
-| `github.com/amnezia-vpn/amneziawg-go/v3` (userspace tunnel in `libwg-go.so`) | MIT |
-| Xray-core, REALITY and gopher-luar (Stealth mode engine, linked into `libwg-go.so`) | MPL-2.0. FuzeVPN publishes the two modified Xray-core files under `android/source-distribution/modified/` and their patch under `tunnel/tools/libwg-go/` in the WireGuard source tree. |
-| `github.com/juju/ratelimit` (linked by Xray-core) | LGPL-3.0 with its static or dynamic linking exception; its notice and the LGPL-3.0 and GPL-3.0 texts are shown in the app |
-| Other Go modules linked into `libwg-go.so` | Their individual upstream licenses (BSD-2-Clause, BSD-3-Clause, MIT, Apache-2.0 with gRPC's NOTICE), listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) |
-| wireguard-tools source and the AAR's `libwg.so`/`libwg-quick.so` (excluded from the APK and App Bundle) | GPL-2.0-only, per-file MIT alternatives and netlink LGPL-2.1-or-later; retain the complete upstream notices |
-| OpenSSL / Asio / fmt / lz4 | Apache-2.0 / BSL-1.0 / MIT / BSD-2-Clause |
-| Go sources and modules | Their individual upstream licenses |
-| Archivo, IBM Plex Mono, Noto Sans Arabic, Google Sans | OFL-1.1; retain their notices and applicable reserved-name rules |
-| Twemoji flag artwork / CLDR data | CC-BY-4.0 / Unicode-3.0 |
-| Google Billing, Google ID and Google Play services | Their SDK-specific terms and bundled third-party notices |
-| SPDX document | CC0-1.0 as declared by its dataLicense field |
+| OpenVPN 3 Core | Option MPL-2.0. Le fichier [OpenVPN3-NOTICES.txt](licenses/OpenVPN3-NOTICES.txt) contient la déclaration amont et le texte de la MPL. |
+| OpenSSL, Asio, fmt, LZ4 | Respectivement Apache-2.0, BSL-1.0, MIT et BSD-2-Clause, dans [OpenVPN3-NOTICES.txt](licenses/OpenVPN3-NOTICES.txt). |
+| Go et amneziawg-go/v3 | BSD-3-Clause et MIT, dans [assets/licenses](assets/licenses/). |
+| Parties de `ios/engine/tunnel.go` et `stats.go` adaptées d’amneziawg-windows | MIT, Copyright (C) 2019-2021 WireGuard LLC. Les deux fichiers portent la mention `MPL-2.0 AND MIT`. |
+| Xray-core, REALITY et gopher-luar | MPL-2.0. Le [correctif Xray-core](ios/engine/xray-ios.patch) conserve cette licence. |
+| `github.com/juju/ratelimit` | LGPL-3.0 avec l’exception de liaison de Canonical. Les [textes complets](assets/licenses/JUJU-RATELIMIT.txt) comprennent l’exception, la LGPL version 3 et la GPL version 3. |
+| Autres modules Go, code adapté et données | Licences propres à chaque composant dans [assets/licenses](assets/licenses/) et [fuzeengine-NOTICES.txt](licenses/fuzeengine-NOTICES.txt). |
+| Flutter, Dart et paquets résolus par Pub | Notices des composants regroupées par Flutter dans `NOTICES.Z`. |
+| Archivo, IBM Plex Mono, Noto Sans Arabic, Google Sans | OFL-1.1. Conserver les notices, les noms réservés et les mentions de marques fournis avec les [polices](assets/fonts/). |
+| Drapeaux Twemoji et noms de pays CLDR | [CC-BY-4.0](assets/licenses/TWEMOJI.txt) et [Unicode-3.0](assets/licenses/UNICODE.txt). |
 
-See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the current pinned
-versions, and [docs/SBOM.release.md](docs/SBOM.release.md) for the release SBOM
-produced by `tools/generate_release_sbom.py` (Maven/Pub resolution, native
-OpenVPN/OpenSSL/Asio/fmt/lz4 and wireguard-tools inputs, the AmneziaWG Android
-adaptation, the Go module records in the AAR and the Go and Flutter engine
-records read from an inspected bundle). [docs/SBOM.spdx.json](docs/SBOM.spdx.json)
-is the historical 14 October 2026 source inventory; it still describes the
-previous WireGuard engine and is kept unchanged as evidence. No inventory is a
-complete license conclusion for an optimized APK.
+Les [notices des composants tiers](THIRD_PARTY_NOTICES.md) donnent les versions,
+les sources de référence et les attributions. Les SDK externes gardent leurs
+propres conditions de distribution.
 
-The native WireGuard AAR contains components with different licenses.
-Its Java license does not cover all native executables. MPL is a file-level
-license: supplying an executable containing MPL-covered code requires making
-the applicable source available and informing recipients where to obtain it.
-`libwg-go.so` also contains MPL-2.0 code: Xray-core, REALITY and
-gopher-luar, linked for Stealth mode. Their complete module archives are in
-`android/source-distribution/`. The two modified Xray-core files,
-`app/proxyman/inbound/worker.go` and `transport/internet/splithttp/dialer.go`,
-are published there as compiled. The patch itself is
-`tunnel/tools/libwg-go/xray-udp-queue.patch`.
-Preserve the corresponding source, patches, build instructions and notices
-when distributing your own binaries.
+## Accès aux sources et diffusion
 
-## What the application shows
+L’écran « Licences des composants » présente les notices des bibliothèques et
+l’adresse retenue pour le code source iOS, <https://github.com/FuzeVPN/ios-app>.
+Avant de distribuer une version, vérifier que ce dépôt est accessible au public
+et que son adresse correspond bien à celle du binaire.
 
-The in-app "Component licenses" page (Account, `showLicensePage`) shows:
+Pour chaque version publiée, placer le tag `v<version>` sur le commit exact de
+la compilation et rendre les sources correspondantes accessibles depuis ce
+tag. Conserver les fichiers couverts par la MPL sous MPL-2.0, avec leurs
+modifications, notices, instructions et versions de compilation. Prévoir dans
+la distribution de sources les éléments suivants.
 
-- the Flutter/Dart package notices and the texts under `assets/licenses/`
-  (OpenVPN 3 Core, OpenSSL, Asio, fmt, lz4, Go, wireguard-go, WireGuard
-  Android, AmneziaWG Android, amneziawg-go/v3, Xray-core and every other
-  Go module linked into `libwg-go.so`, Twemoji, Unicode). The Xray-core entry
-  names both files FuzeVPN modified and where their sources are published.
-- the third-party notices declared by the Google Android SDK AARs of the
-  release classpath (`third_party_licenses.json`/`.txt`), reproduced verbatim
-  because Android packaging drops them (`lib/widgets/google_sdk_notices.dart`);
-- where to obtain the application source and its MPL-2.0 components:
-  <https://github.com/FuzeVPN/android-app> (localized
-  `settings.licensesLegalese` text).
+- Le code de l’application et de son extension.
+- Le code d’OpenVPN 3 Core effectivement compilé, avec son fichier `LICENSE.md`
+  et son répertoire `LICENSES`. La révision amont et les dépendances sont
+  identifiées par [tools/openvpn-pins.json](tools/openvpn-pins.json).
+- Les versions épinglées des composants MPL du moteur Go, y compris les quatre
+  fichiers modifiés de Xray-core tels qu’ils ont été compilés. Conserver le
+  [correctif](ios/engine/xray-ios.patch), les [empreintes attendues](tools/dependency-pins.json),
+  [go.mod](ios/engine/go.mod) et [go.sum](ios/engine/go.sum).
+- La provenance et le code des certificats racines Mozilla embarqués par
+  `golang.org/x/crypto/x509roots/fallback`, indiqués dans les
+  [notices du moteur](licenses/fuzeengine-NOTICES.txt).
 
-Every version that FuzeVPN distributes must be published in that repository as
-the tag `v<version>`, named after the application version that the licences
-page shows (`applicationVersion`), so that recipients can reach the exact
-corresponding source of their build. The repository owner publishes that tag
-on the exact commit the binary was built from, before distributing it; no
-repository tool creates or pushes tags. The `finalize` stage of
-`tools/release_aab_safe.py` checks it read-only: an anonymous `git ls-remote`
-of the HTTPS repository, without credential helper or prompt, must show
-`v<version>` on the pinned build commit (the peeled commit of an annotated
-tag). It refuses a missing tag, a tag on another commit (a reused version) and
-a repository that cannot be read anonymously.
+Les versions épinglées et les inventaires décrivent les entrées de compilation.
+Contrôler les notices et les sources de chaque archive effectivement diffusée.
+Les anciens documents de qualification Android s’appliquent aux versions
+Android correspondantes.
 
-That URL tells recipients where the corresponding source is published. It is
-not, by itself, a GPL-2.0 section 3(b) written offer, and the application
-binary does not need one: the build excludes the AAR's wireguard-tools
-executables `libwg.so` and `libwg-quick.so` (GPL-2.0, with netlink
-LGPL-2.1-or-later code) from every APK and App Bundle variant
-(`packaging.jniLibs.excludes` in `android/app/build.gradle.kts`). The
-GoBackend used by the app loads only `libwg-go.so`, which contains wireguard-go,
-amneziawg-go/v3, Xray-core and their JNI bridge. The two excluded executables
-serve only `WgQuickBackend` and its root shell.
-The `native-libraries-approved` case of `tools/test_wireguard_release_gate.ps1`,
-required by the validation summary, refuses merged native libraries that still
-contain either of them. Since no wireguard-tools code is shipped, the page
-shows no wireguard-tools notice, and its source indication names only MPL-2.0
-components; the Google SDK notices it reproduces verbatim may still quote other
-licences, such as the GPL-2.0 text and Classpath exception of J2ObjC. The
-wireguard-tools sources and the netlink LGPL-2.1 text in
-`licenses/` remain part of the WireGuard AAR's source distribution. Whoever
-re-enables those executables must make the exact corresponding source of that
-build available (for example the source archive of
-`tools/package_android_sources.py` for the same commit, published next to the
-binary).
+## Noms, logos et marques
 
-## Trademarks and artwork
+Le nom, les logos et l’emblème de FuzeVPN sont réservés au service officiel
+et exclus de la licence générale du code. Celle-ci ne confère aucun droit
+de marque, d’affiliation ou d’approbation. Une distribution dérivée doit
+employer ses propres signes distinctifs.
 
-FuzeVPN names, logos and the FuzeVPN emblem identify the official service.
-They are excluded from the general MPL grant for original software. No
-trademark permission or right to imply official status, affiliation or
-endorsement is granted. A fork should use its own branding; permitted
-attribution and descriptive references remain subject to applicable law.
-
-Google names and the official G logo are Google brand assets governed by
-[Google's Sign in with Google branding rules](https://developers.google.com/identity/branding-guidelines).
-The logo is not designated open-source artwork. Google Sans is licensed under
-OFL-1.1, with its separate trademark notice preserved beside the font.
-
-## Dependency and distribution limits
-
-This is an open-source application-code publication with separately licensed
-dependencies and brand assets. It does not claim that every downloaded SDK
-or the entire resulting APK is free software. Do not redistribute SDK caches
-under MPL or remove their license notices.
-
-No App Bundle or signing key is published by this repository. Signed APKs are
-attached to its GitHub Releases with the matching source archive (see
-[docs/APK.md](docs/APK.md)). If you distribute binaries, assess their exact
-included components and follow their individual terms. The presence of a source archive or hash
-alone does not establish that a binary was built from those sources.
-
-Primary references: [MPL-2.0](https://www.mozilla.org/en-US/MPL/2.0/),
-[Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0),
-[OFL-1.1](https://openfontlicense.org/open-font-license-official-text/),
-[CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/),
-[Android SDK terms](https://developer.android.com/studio/terms).
+Le nom Google et le logo « G » sont des éléments de marque de Google.
+Les [règles de présentation de la connexion Google](https://developers.google.com/identity/branding-guidelines)
+s’appliquent au bouton. Google Sans conserve sa licence OFL-1.1 et sa
+[notice de marques](assets/fonts/GoogleSans-TRADEMARKS.md).

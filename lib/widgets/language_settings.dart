@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/platform_features.dart';
 import '../l10n/app_copy.dart';
 import '../l10n/app_languages.dart';
 import 'country_flag.dart';
@@ -90,15 +91,16 @@ class LanguageSettings extends StatelessWidget {
                     onChanged(choice);
                   },
                 ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                child: Text(
-                  sheetContext.copy('settings.languageDescription'),
-                  style: Theme.of(sheetContext).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(sheetContext).colorScheme.onSurfaceVariant,
+              if (PlatformFeatures.supportsVpnNotifications)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                  child: Text(
+                    sheetContext.copy('settings.languageDescription'),
+                    style: Theme.of(sheetContext).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(sheetContext).colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
-              ),
             ],
           ),
         ),

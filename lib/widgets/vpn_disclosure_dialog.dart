@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../core/platform_features.dart';
 import '../core/public_links.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'external_link.dart';
@@ -129,7 +130,7 @@ class VpnDisclosureDialog extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    copy.vpnDisclosure_body,
+                    PlatformFeatures.brandText(copy.vpnDisclosure_body),
                     key: const ValueKey('vpn-disclosure-body'),
                     style: theme.textTheme.bodyMedium,
                   ),

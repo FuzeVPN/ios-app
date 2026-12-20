@@ -57,3 +57,18 @@ code-google-play*
 *.pem
 !android/app/src/main/cpp/third_party/openvpn3-core/test/**/*.key
 !android/app/src/main/cpp/third_party/openvpn3-core/test/**/*.pem
+
+# Xcode, Swift Package Manager and local build tools
+/.toolchain/
+.build/
+.swiftpm/
+.DS_Store
+*.xcuserstate
+ios/Configs/*.local.xcconfig
+*.mobileprovision
+*.provisionprofile
+*.p8
+*.ipa
+*.xcarchive/
+ExportOptions.plist
+GoogleService-Info.plist

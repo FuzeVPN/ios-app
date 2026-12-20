@@ -1,0 +1,226 @@
+import Foundation
+
+final class SessionModule: SessionAccess, VpnMethodModule {
+    let lifecycle = SessionLifecycle()
+    weak var tunnel: TunnelSessionHooks?
+
+    private let store: SecureStore
+    private let history = SessionHistory()
+    private let renewal: SessionRenewal
+    private let logouts: LogoutQueue
+    private let worker = DispatchQueue(label: "com.fuzevpn.ios.sessions", qos: .userInitiated)
+    private let endLock = NSLock()
+    private var ending: [BridgeReply] = []
+
+    init(store: SecureStore) {
+        self.store = store
+        renewal = SessionRenewal(store: store, lifecycle: lifecycle, history: history)
+        logouts = LogoutQueue(store: store, history: history)
+        Task { [logouts] in await logouts.resume() }
+    }
+
+    var methods: [String: VpnMethodHandler] {
+        [
+            "storageWriteAccountSession": writeAccount,
+            "storageReplaceGuestSession": replaceGuest,
+            "storageClearSession": clearSession,
+            "sessionUpgrade": renew,
+            "sessionEnsureFresh": renew,
+            "sessionLogout": logout
+        ]
+    }
+
+    func requireCurrent(accountId: String, deviceId: String?) throws {
+        try lifecycle.current(lifecycle.ticket()) {
+            try store.snapshot { tx in
+                try tx.requireSession(accountId)
+                guard let deviceId else { return }
+                guard tx.read(StoreKeys.currentDevice(accountId)) == deviceId else { throw BridgeError.cancelled }
+                guard let access = SessionGrant(.access, stored: tx.read(StoreKeys.accountSession(accountId))) else {
+                    throw BridgeError("system_vpn_resume_session_invalid")
+                }
+                if history.expired(accountId, access) {
+                    let raw = tx.read(StoreKeys.accountSessionRefresh(accountId))
+                    guard let grant = SessionGrant(.refresh, stored: raw), !history.expired(accountId, grant) else {
+                        throw BridgeError("system_vpn_resume_session_invalid")
+                    }
+                }
+            }
+        }
+    }
+
+    private func writeAccount(_ call: BridgeCall, _ reply: BridgeReply) {
+        let ticket = lifecycle.ticket()
+        worker.async { [self] in
+            do {
+                let account = try call.accountId()
+                let payload = try StoragePolicies.nonblank(call.string("payload"))
+                let transition: UInt64? = try lifecycle.mutate(ticket) {
+                    if let previous = try store.read(StoreKeys.activeUser), previous != account {
+                        return try lifecycle.beginSwitch(ticket)
+                    }
+                    let reopening = lifecycle.termination != nil
+                    try lifecycle.activate(ticket) {
+                        try save(account, payload: payload, replacingGuest: false)
+                    }
+                    if reopening { tunnel?.sessionTerminationChanged(nil) }
+                    return nil
+                }
+                guard let transition else {
+                    reply.success(nil)
+                    return
+                }
+                stop { [self] error in
+                    worker.async { [self] in
+                        do {
+                            try lifecycle.finishSwitch(transition) {
+                                if let error { throw BridgeError(error) }
+                                try save(account, payload: payload, replacingGuest: false)
+                            }
+                            reply.success(nil)
+                        } catch { reply.failure(error) }
+                    }
+                }
+            } catch { reply.failure(error) }
+        }
+    }
+
+    private func replaceGuest(_ call: BridgeCall, _ reply: BridgeReply) {
+        let ticket = lifecycle.ticket()
+        worker.async { [self] in
+            do {
+                let account = try call.accountId()
+                let payload = try call.string("payload")
+                guard SessionGrant(.access, stored: payload) != nil else {
+                    throw BridgeError("system_vpn_resume_session_invalid")
+                }
+                try lifecycle.current(ticket) {
+                    try save(account, payload: payload, replacingGuest: true)
+                }
+                reply.success(nil)
+            } catch { reply.failure(error) }
+        }
+    }
+
+    private func save(_ account: String, payload: String, replacingGuest: Bool) throws {
+        try store.commit { tx in
+            let active = tx.read(StoreKeys.activeUser)
+            let current = StoreKeys.accountSession(account)
+            let refresh = StoreKeys.accountSessionRefresh(account)
+            let stored = tx.read(current)
+            if replacingGuest { try tx.requireSession(account) }
+            // A Dart read that predates a native rotation must not restore a
+            // retired access token or separate the new pair.
+            if active == account, tx.read(refresh) != nil, let stored,
+               history.keepPair(account, incoming: payload, stored: stored) {
+                return
+            }
+            if let active, active != account {
+                tx.clearDeviceProfiles(active)
+                tx.remove(StoreKeys.activeTunnel)
+                tx.remove(StoreKeys.automaticDiagnostics)
+            }
+            if stored != payload || replacingGuest {
+                tx.remove(refresh)
+                tx.remove(StoreKeys.accountSessionRenewalPending(account))
+                tx.remove(StoreKeys.systemVpnResume)
+            }
+            tx.write(current, payload)
+            tx.write(StoreKeys.activeUser, account)
+            tx.remove(StoreKeys.pendingSession)
+        }
+    }
+
+    private func renew(_ call: BridgeCall, _ reply: BridgeReply) {
+        let ticket = lifecycle.ticket()
+        Task {
+            do {
+                let upgrade = call.method == "sessionUpgrade"
+                let force = try upgrade ? false : call.optionalBool("force") ?? false
+                let refused = try upgrade ? nil : call.optionalString("refused_access_token")
+                if let refused, !force || !SessionGrant.validToken(refused) { throw BridgeError.invalidArguments }
+                let (account, pending) = try lifecycle.mutate(ticket) { try binding(call) }
+                guard let account else {
+                    reply.success(["state": "classic", "payload": pending as Any? ?? NSNull()] as [String: Any])
+                    return
+                }
+                let result = try await renewal.renew(account, ticket: ticket, upgrade: upgrade,
+                                                     force: force, refused: refused)
+                try lifecycle.check(ticket)
+                reply.success(result)
+            } catch { reply.failure(error) }
+        }
+    }
+
+    private func binding(_ call: BridgeCall) throws -> (String?, String?) {
+        let named = try call.optionalString("account_id")
+        return try store.snapshot { tx in
+            let account = tx.read(StoreKeys.activeUser)
+            if let named, named != account { throw BridgeError.invalidArguments }
+            return (account, account == nil ? tx.read(StoreKeys.pendingSession) : nil)
+        }
+    }
+
+    private func logout(_ call: BridgeCall, _ reply: BridgeReply) {
+        let ticket = lifecycle.ticket()
+        Task {
+            do {
+                let token = try call.optionalString("access_token")
+                let account = try call.optionalString("account_id")
+                let queued = try await logouts.enqueue(account, accessToken: token, ticket: ticket, lifecycle: lifecycle)
+                reply.success(["logout": queued ? "queued" : "unsent"])
+            } catch { reply.failure(error) }
+        }
+    }
+
+    private func stop(_ completion: @escaping (String?) -> Void) {
+        guard let tunnel else {
+            completion("tunnel_stop_timeout")
+            return
+        }
+        tunnel.stopForSessionEnd(completion: completion)
+    }
+
+    private func clearSession(_ call: BridgeCall, _ reply: BridgeReply) {
+        do {
+            let cause = try SessionEndCause(call)
+            endLock.lock()
+            lifecycle.beginEnd(cause)
+            let first = ending.isEmpty
+            ending.append(reply)
+            if first { tunnel?.sessionTerminationChanged(lifecycle.termination?.map) }
+            endLock.unlock()
+            guard first else { return }
+            stop { [self] error in
+                worker.async { self.settleEnd(stopError: error) }
+            }
+        } catch { reply.failure(error) }
+    }
+
+    private func settleEnd(stopError: String?) {
+        // Erase even after a stop failure. Keep the fence closed until both
+        // operations have succeeded and a subsequent login has been saved.
+        let revoke = lifecycle.termination?.revokeGuestRecovery == true
+        var storageError = purge(revoke: revoke)
+        endLock.lock()
+        if storageError == nil && !revoke && lifecycle.termination?.revokeGuestRecovery == true {
+            storageError = purge(revoke: true)
+        }
+        history.clear()
+        let result = lifecycle.finish(stopError: stopError, storageError: storageError).map
+        let replies = ending
+        ending.removeAll()
+        tunnel?.sessionTerminationChanged(result)
+        endLock.unlock()
+        for reply in replies { reply.success(result) }
+    }
+
+    private func purge(revoke: Bool) -> String? {
+        do {
+            try store.clearSessionMaterial(disableGuestAutoResume: revoke)
+            return nil
+        } catch {
+            return (error as? BridgeError)?.code ?? "secure_storage_write_failed"
+        }
+    }
+}

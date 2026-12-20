@@ -135,7 +135,9 @@ class SubscriptionCard extends StatelessWidget {
                       key: const ValueKey('subscription-restore'),
                       onPressed: controller.isBusy
                           ? null
-                          : controller.restorePurchases,
+                          : () => controller.restorePurchases(
+                              userInitiated: true,
+                            ),
                       child: Text(
                         context.copy(
                           controller.isRestoring
@@ -221,7 +223,7 @@ class _SubscriptionPaywallPageState extends State<SubscriptionPaywallPage> {
   Future<void> _restorePurchases() async {
     final controller = widget.controller;
     if (controller.isSignedIn) {
-      await controller.billing.restorePurchases();
+      await controller.billing.restorePurchases(userInitiated: true);
       return;
     }
     setState(() => _purchaseRequested = false);
@@ -447,7 +449,7 @@ class _SubscriptionPaywallPageState extends State<SubscriptionPaywallPage> {
                               ),
                             if (billing.supportsPlay &&
                                 ((hasAccess &&
-                                        _isGooglePlay(billing.subscription)) ||
+                                        _managedHere(billing.subscription)) ||
                                     billing.playCheckoutBlocked))
                               OutlinedButton(
                                 key: const ValueKey(
@@ -528,15 +530,15 @@ bool _offerWithdrawn(BillingController billing, PlaySubscriptionPlan? offer) =>
     billing.messageKey == 'billing.offerChanged' ||
     !billing.plans.any((plan) => offer?.sameOffer(plan) == true);
 
-bool _isGooglePlay(BillingSubscription? subscription) =>
-    subscription?.provider == 'google_play';
+bool _managedHere(BillingSubscription? subscription) =>
+    subscription?.managedByLocalStore == true;
 
 String _subscriptionManagerKey(BillingSubscription? subscription) =>
-    switch (subscription?.provider) {
-      'google_play' => 'billing.playManaged',
-      'sumup' => 'billing.webManaged',
-      _ => 'billing.active',
-    };
+    _managedHere(subscription)
+    ? 'billing.playManaged'
+    : subscription?.provider == 'sumup'
+    ? 'billing.webManaged'
+    : 'billing.active';
 
 // A16-01: like the trial date, the financial date follows the real system
 // region (en-GB, fr-CA...) and spells out the month to avoid ambiguity.
@@ -776,13 +778,13 @@ class _SubscriptionSelectionState extends State<_SubscriptionSelection> {
                 key: const ValueKey('subscription-selection-restore'),
                 onPressed: controller.isBusy || !_currentAccount
                     ? null
-                    : controller.restorePurchases,
+                    : () => controller.restorePurchases(userInitiated: true),
                 child: Text(
                   context.copy('billing.restore'),
                   textAlign: TextAlign.center,
                 ),
               ),
-              if ((hasAccess && _isGooglePlay(controller.subscription)) ||
+              if ((hasAccess && _managedHere(controller.subscription)) ||
                   controller.playCheckoutBlocked)
                 OutlinedButton(
                   key: const ValueKey('subscription-selection-manage'),

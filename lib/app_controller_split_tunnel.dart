@@ -6,7 +6,9 @@ part of 'app_controller.dart';
 /// which [reconnectToApplyExcludedApps] offers.
 extension VpnSplitTunnel on VpnAppController {
   SplitTunnelGateway? get _splitTunnelGateway =>
-      _tunnel is SplitTunnelGateway ? _tunnel as SplitTunnelGateway : null;
+      PlatformFeatures.supportsSplitTunnel && _tunnel is SplitTunnelGateway
+          ? _tunnel as SplitTunnelGateway
+          : null;
 
   bool get supportsSplitTunneling => _splitTunnelGateway != null;
 

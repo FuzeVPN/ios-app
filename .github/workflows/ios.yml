@@ -1,0 +1,80 @@
+name: iOS
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  CI: 'true'
+  FLUTTER_SUPPRESS_ANALYTICS: 'true'
+  DART_SUPPRESS_ANALYTICS: 'true'
+  GOTOOLCHAIN: local
+
+jobs:
+  build:
+    name: Unsigned app and packet tunnel
+    runs-on: macos-15
+    timeout-minutes: 110
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate project and build scripts
+        run: |
+          set -euo pipefail
+          for script in tools/*.sh tools/lib/*.sh tools/tests/*.sh; do
+            bash -n "$script"
+          done
+          python3 tools/xcode/generate_project.py --check
+          python3 tools/xcode/validate_project.py
+          python3 -B tools/tests/test_openvpn_build.py
+          plutil -lint ios/Runner.xcodeproj/project.pbxproj
+          plutil -lint ios/{Runner,PacketTunnel}/{Info.plist,*.entitlements,PrivacyInfo.xcprivacy}
+
+      - name: Restore dependency downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .toolchain/downloads
+          key: ios-downloads-${{ runner.arch }}-${{ hashFiles('tools/*-pins.json') }}
+
+      - name: Prepare Flutter, Go and OpenVPN
+        run: bash tools/bootstrap-ios.sh
+
+      - name: Compile device Release and verify embedded extension
+        run: bash tools/build-ios.sh
+
+      - name: Run native Swift tests
+        run: |
+          set -euo pipefail
+          for script in tools/tests/*.sh; do
+            echo "Running $script"
+            bash "$script"
+          done
+
+      - name: Vet and test Go with patched Xray
+        run: bash tools/build-engine.sh --test-only
+
+      - name: Analyze and test Dart
+        run: |
+          set -euo pipefail
+          source .toolchain/env.sh
+          flutter analyze --no-pub lib test
+          flutter test --no-pub --reporter expanded
+
+      - name: Compile simulator Debug
+        run: bash tools/build-ios.sh --simulator

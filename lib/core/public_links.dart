@@ -1,10 +1,21 @@
 import 'package:flutter/widgets.dart';
 
 import 'device_profile.dart';
+import 'platform_features.dart';
 
-/// Public FuzeVPN pages, the app's Google Play page and the independent
-/// Google Play subscription manager.
+/// Public FuzeVPN pages, store listings and subscription managers.
 abstract final class PublicLinks {
+  static const _appStoreId = String.fromEnvironment('FUZE_APP_STORE_ID');
+
+  static final Uri appStoreListing =
+      RegExp(r'^[1-9][0-9]*$').hasMatch(_appStoreId)
+      ? Uri.https('apps.apple.com', '/app/id$_appStoreId')
+      : Uri.https('apps.apple.com', '/search', {'term': 'FuzeVPN'});
+
+  static Uri get subscriptions => PlatformFeatures.isIos
+      ? Uri.https('apps.apple.com', '/account/subscriptions')
+      : playSubscriptions;
+
   static final Uri playSubscriptions = Uri.https(
     'play.google.com',
     '/store/account/subscriptions',
@@ -21,6 +32,7 @@ abstract final class PublicLinks {
   /// Play and the APK releases use different signing keys. Unknown installers
   /// get the installation guide, including the release link and channel rules.
   static Uri appUpdate(DeviceProfile profile, Locale locale) {
+    if (PlatformFeatures.isIos) return appStoreListing;
     if (profile.updatesViaPlay) return playListing;
     final String guide = locale.languageCode == 'fr' ? 'APK.fr.md' : 'APK.md';
     return Uri.https(

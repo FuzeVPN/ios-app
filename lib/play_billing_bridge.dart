@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 import 'core/play_billing.dart';
 
 class NativePlayBillingGateway
-    implements PlayBillingGateway, BillingSessionGateway {
+    implements StoreKitGateway, BillingSessionGateway {
   static const _methods = MethodChannel('com.fuzevpn/billing');
   static const _events = EventChannel('com.fuzevpn/billing/events');
   late final Stream<PlayBillingEvent> _stream = _events
@@ -10,7 +10,9 @@ class NativePlayBillingGateway
       .map((event) {
         if (event is! Map) throw const PlayBillingException('invalid_response');
         final type = event['type'];
-        if (!const ['purchases', 'cancelled', 'error'].contains(type)) {
+        if (!const ['purchases', 'cancelled', 'error'].contains(type) &&
+            !(type == 'pending' &&
+                BillingStore.current == BillingStore.appStore)) {
           throw const PlayBillingException('invalid_response');
         }
         return PlayBillingEvent(
@@ -65,6 +67,17 @@ class NativePlayBillingGateway
   @override
   Future<List<PlayPurchase>> queryOwnedPurchases() async =>
       _purchases(await _invoke('queryOwnedPurchases'));
+
+  @override
+  Future<void> syncPurchases() async {
+    await _invoke('syncPurchases');
+  }
+
+  @override
+  Future<void> finishTransaction(String purchaseToken) async {
+    await _invoke('finishTransaction', {'purchaseToken': purchaseToken});
+  }
+
   @override
   Future<void> openSubscriptionManagement() async {
     await _invoke('openSubscriptionManagement');

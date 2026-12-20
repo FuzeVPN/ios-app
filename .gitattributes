@@ -1,3 +1,14 @@
 # Retain reviewed file bytes on every platform. Native provenance manifests
 # include text sources, fixtures and metadata whose hashes must remain exact.
 * -text
+
+# iOS build scripts, engine sources and the generated Xcode project use LF.
+ios/engine/** text eol=lf
+ios/Runner.xcodeproj/project.pbxproj text eol=lf
+ios/**/*.swift text eol=lf
+ios/**/*.xcconfig text eol=lf
+tools/**/*.sh text eol=lf
+tools/xcode/**/*.py text eol=lf
+tools/lib/**/*.py text eol=lf
+tools/*-pins.json text eol=lf
+.github/workflows/*.yml text eol=lf

@@ -1,0 +1,123 @@
+import CryptoKit
+import Foundation
+
+/// One authenticated envelope for all slots. A grant rotation or device change is
+/// visible in its entirety, including after process death or a cross-process read.
+final class SecureStore {
+    enum Scope: Hashable {
+        case global
+        case account(String)
+
+        var name: String {
+            switch self {
+            case .global: return "global"
+            case .account(let id): return SecureStore.accountScope(id)
+            }
+        }
+    }
+
+    struct Slot: Hashable {
+        let scope: Scope
+        let key: String
+
+        fileprivate var name: String { "v1:\(scope.name):\(key)" }
+    }
+
+    struct Transaction {
+        private var values: [String: String]
+        private var invalid = false
+        private(set) var changed = false
+        private static let context = Data("com.fuzevpn.ios.store.v1".utf8)
+
+        init() { values = [:] }
+
+        init(opening data: Data, using key: SymmetricKey) throws {
+            do {
+                let sealed = try AES.GCM.SealedBox(combined: data)
+                let raw = try AES.GCM.open(sealed, using: key, authenticating: Self.context)
+                values = try JSONDecoder().decode([String: String].self, from: raw)
+            } catch { throw BridgeError("secure_storage_corrupt") }
+        }
+
+        func sealed(using key: SymmetricKey) throws -> Data {
+            let failure = BridgeError("secure_storage_write_failed")
+            guard !invalid else { throw failure }
+            do {
+                let raw = try JSONEncoder().encode(values)
+                let sealed = try AES.GCM.seal(raw, using: key, authenticating: Self.context)
+                guard let data = sealed.combined else { throw failure }
+                return data
+            } catch { throw failure }
+        }
+
+        func read(_ slot: Slot) -> String? { values[slot.name] }
+
+        mutating func write(_ slot: Slot, _ value: String) {
+            let record = slot.name
+            if let stored = values[record] {
+                if stored.utf8.elementsEqual(value.utf8) { return }
+                // A concurrent enrolment must never silently replace a registered key.
+                if slot.key == StoreKeys.amneziaKey {
+                    invalid = true
+                    changed = true
+                    return
+                }
+            }
+            guard value.utf16.count <= 256 * 1024, SecureStore.validIdentifier(slot.key, limit: 256) else {
+                invalid = true
+                changed = true
+                return
+            }
+            values[record] = value
+            changed = true
+        }
+
+        mutating func remove(_ slot: Slot) {
+            if values.removeValue(forKey: slot.name) != nil { changed = true }
+        }
+
+        func accountScopes() -> [String] {
+            let scopes = values.keys.compactMap { record -> String? in
+                let parts = record.split(separator: ":", maxSplits: 2)
+                guard parts.count == 3, parts[1].hasPrefix("account_") else { return nil }
+                return String(parts[1])
+            }
+            return Set(scopes).sorted()
+        }
+
+        mutating func removeEverywhere(key: String) {
+            removeMatching { $0.hasSuffix(":" + key) }
+        }
+
+        mutating func removeAccountKeys(_ accountId: String, prefix: String) {
+            let qualified = "v1:\(SecureStore.accountScope(accountId)):\(prefix)"
+            removeMatching { $0.hasPrefix(qualified) }
+        }
+
+        mutating func removeGlobalKeys(prefix: String) {
+            removeMatching { $0.hasPrefix("v1:global:" + prefix) }
+        }
+
+        private mutating func removeMatching(_ matches: (String) -> Bool) {
+            for record in values.keys.filter(matches) {
+                values.removeValue(forKey: record)
+                changed = true
+            }
+        }
+    }
+
+    static func accountScope(_ accountId: String) -> String {
+        let digest = SHA256.hash(data: Data(accountId.utf8))
+        return "account_" + digest.prefix(24).map { String(format: "%02x", $0) }.joined()
+    }
+
+    static func validIdentifier(_ value: String, limit: Int = 160) -> Bool {
+        guard !value.isEmpty, value.utf8.count <= limit else { return false }
+        return value.utf8.allSatisfy {
+            switch $0 {
+            case 45, 46, 48...57, 65...90, 95, 97...122: return true
+            default: return false
+            }
+        }
+    }
+}

@@ -56,11 +56,18 @@ class FuzePanel extends StatelessWidget {
 }
 
 class FuzeEyebrow extends StatelessWidget {
-  const FuzeEyebrow(this.text, {super.key, this.color, this.leading});
+  const FuzeEyebrow(
+    this.text, {
+    super.key,
+    this.color,
+    this.leading,
+    this.uppercase = true,
+  });
 
   final String text;
   final Color? color;
   final Widget? leading;
+  final bool uppercase;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -75,7 +82,7 @@ class FuzeEyebrow extends StatelessWidget {
       ],
       Flexible(
         child: Text(
-          text.toUpperCase(),
+          uppercase ? text.toUpperCase() : text,
           style: FuzeVpnTheme.mono(
             fontSize: 11,
             letterSpacing: 0.7,

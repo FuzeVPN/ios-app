@@ -1,0 +1,115 @@
+import Foundation
+
+/// Only a proven tunnel is written to the encrypted store. The owner
+/// distinguishes a direct WireGuard tunnel from a stealth transport.
+struct ActiveTunnel: Codable {
+    let accountId: String
+    let deviceId: String
+    let locationId: String
+    let locationName: String
+    let ipFamilies: [String]
+    var owner: TunnelOwner
+    var automatic: Bool?
+    var stealthEndpoint: String?
+    var connectedAt: Int?
+
+    init(_ stage: TunnelStage) {
+        accountId = stage.accountId
+        deviceId = stage.deviceId
+        locationId = stage.locationId
+        locationName = stage.locationName
+        ipFamilies = stage.ipFamilies
+        owner = stage.owner
+        if stage.owner == .stealth { stealthEndpoint = stage.connect.args?["endpoint"]?.stringValue }
+    }
+
+    static func read(from store: SecureStore) throws -> ActiveTunnel? {
+        guard let text = try store.read(StoreKeys.activeTunnel) else { return nil }
+        guard let record = try? JSONDecoder().decode(Self.self, from: Data(text.utf8)),
+              record.owner != .none, (record.connectedAt ?? 0) > 0 else {
+            throw BridgeError("secure_storage_corrupt")
+        }
+        return record
+    }
+
+    func persist(in store: SecureStore) throws {
+        let data = try JSONEncoder().encode(self)
+        try store.write(StoreKeys.activeTunnel, String(decoding: data, as: UTF8.self))
+    }
+}
+
+/// Pure channel projection. Only a connected tunnel has negotiated IP
+/// families. Retain the location on a failed stop so Dart cannot infer idle.
+struct TunnelState {
+    static let protection: [String: Any] = [
+        "always_on": false, "lockdown": false, "resume_state": "unavailable"
+    ]
+
+    var status = "idle"
+    var message: String?
+    var owner: TunnelOwner = .none
+    var active: ActiveTunnel?
+    var termination: [String: Any]?
+    var revocation: [String: Any]?
+    var interfaceHeld: Bool?
+    var statistics: TunnelSessionStatus?
+
+    var map: [String: Any] {
+        var result: [String: Any] = [
+            "status": status, "timestamp": Self.now, "system_protection": Self.protection
+        ]
+        if owner != .none {
+            result["protocol"] = owner == .stealth ? "wireguard" : owner.rawValue
+            if owner == .stealth { result["transport"] = "stealth" }
+        }
+        if let message { result["message_code"] = message }
+        if let termination { result["session_termination"] = termination }
+        if let revocation { result["openvpn_revocation"] = revocation }
+        if let active {
+            result["location_id"] = active.locationId
+            result["location_name"] = active.locationName
+            if let time = active.connectedAt { result["connected_at"] = time }
+            if status == "connected" {
+                result["ip_families"] = active.ipFamilies
+                result["excluded_apps"] = [String]()
+            }
+            if let count = statistics?.received, count >= 0 { result["received_bytes"] = count }
+            if let count = statistics?.sent, count >= 0 { result["sent_bytes"] = count }
+            if let time = statistics?.latestHandshake, time > 0 { result["latest_handshake"] = time }
+            if message == "openvpn_reconnecting", let interfaceHeld {
+                result["openvpn_interface_held"] = interfaceHeld
+            }
+        }
+        return result
+    }
+
+    static var now: Int { Int(Date().timeIntervalSince1970 * 1000) }
+}
+
+/// The event stream subscribes and reads on the main thread. The tunnel
+/// worker retains no Flutter handle and never waits on the event consumer.
+final class TunnelSnapshots {
+    private let lock = NSLock()
+    private var latest = TunnelState().map
+    private var callback: (([String: Any]) -> Void)?
+
+    var onChange: (([String: Any]) -> Void)? {
+        get { lock.lock(); defer { lock.unlock() }; return callback }
+        set { lock.lock(); defer { lock.unlock() }; callback = newValue }
+    }
+
+    var value: [String: Any] {
+        lock.lock()
+        defer { lock.unlock() }
+        return latest
+    }
+
+    func publish(_ state: TunnelState) {
+        let value = state.map
+        lock.lock()
+        latest = value
+        let notify = callback
+        lock.unlock()
+        notify?(value)
+    }
+}

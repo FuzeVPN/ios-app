@@ -22,6 +22,7 @@ import 'core/google_credentials.dart';
 import 'core/guest_accounts.dart';
 import 'core/ip_activation_attempt.dart';
 import 'core/models.dart';
+import 'core/platform_features.dart';
 import 'core/play_billing.dart';
 import 'core/repositories.dart';
 import 'core/review_prompt.dart';
@@ -994,7 +995,9 @@ class VpnAppController extends ChangeNotifier {
   /// answers are not awaited: a tile that could not be told changes nothing
   /// here.
   void _announceAppRequest(bool pending) {
-    if (_appRequestAnnounced == pending) return;
+    if (!PlatformFeatures.supportsQuickTile || _appRequestAnnounced == pending) {
+      return;
+    }
     _appRequestAnnounced = pending;
     final VpnTunnelGateway tunnel = _tunnel;
     if (tunnel is! VpnAppRequestGateway) return;
@@ -1196,6 +1199,7 @@ class VpnAppController extends ChangeNotifier {
   bool get hasBlockedLocationMigration =>
       locationMigration?.status == LocationMigrationStatus.blocked;
   bool get supportsSystemProtectionSettings =>
+      PlatformFeatures.supportsSystemProtection &&
       _tunnel is VpnSystemProtectionGateway;
 
   /// Android's VPN settings could not open during this controller's life (a
@@ -1511,6 +1515,7 @@ class VpnAppController extends ChangeNotifier {
   Locale? _supportedLocale(String? value) => AppLanguages.parse(value);
 
   Future<void> _syncNotificationLocale() async {
+    if (!PlatformFeatures.supportsVpnNotifications) return;
     final VpnNotificationLocaleGateway? localized =
         _tunnel is VpnNotificationLocaleGateway
         ? _tunnel as VpnNotificationLocaleGateway
@@ -2638,6 +2643,7 @@ class VpnAppController extends ChangeNotifier {
   /// Opens Android's VPN settings. False when they could not open, nothing
   /// shown (a device without them, as some Android TV builds are).
   Future<bool> openSystemVpnSettings() async {
+    if (!PlatformFeatures.supportsSystemProtection) return false;
     final VpnSystemProtectionGateway? gateway =
         _tunnel is VpnSystemProtectionGateway
         ? _tunnel as VpnSystemProtectionGateway
@@ -2661,6 +2667,7 @@ class VpnAppController extends ChangeNotifier {
   /// Called when this app returns from Android Settings. This performs only a
   /// local platform read; it never connects or calls the control-plane API.
   Future<void> refreshSystemProtection({bool notify = true}) async {
+    if (!PlatformFeatures.supportsSystemProtection) return;
     final VpnSystemProtectionGateway? gateway =
         _tunnel is VpnSystemProtectionGateway
         ? _tunnel as VpnSystemProtectionGateway

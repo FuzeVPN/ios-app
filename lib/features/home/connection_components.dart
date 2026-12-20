@@ -160,7 +160,7 @@ class TunnelHero extends StatelessWidget {
                   // The guide sends to Android's VPN settings, which a TV
                   // does not have: its "not protected" detail stays.
                   if (presentation.protectionGuide &&
-                      !DeviceProfile.of(context).television)
+                      DeviceProfile.of(context).showSystemProtection)
                     Center(
                       child: TextButton.icon(
                         key: const ValueKey('tunnel-protection-guide'),
@@ -1103,7 +1103,7 @@ class ProtocolOptionTile extends StatelessWidget {
   }
 }
 
-/// Only confirmed Play installs get the Play-specific update instructions.
+/// Only store installs get store-specific update instructions.
 class _StealthUpdate extends StatelessWidget {
   const _StealthUpdate();
 
@@ -1113,7 +1113,7 @@ class _StealthUpdate extends StatelessWidget {
     children: <Widget>[
       Text(
         context.copy(
-          DeviceProfile.of(context).updatesViaPlay
+          DeviceProfile.of(context).updatesViaStore
               ? 'notice.controller.message'
               : 'notice.controller.title',
           arguments: const <String, Object?>{'code': 'stealth_update_required'},

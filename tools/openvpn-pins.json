@@ -1,0 +1,27 @@
+{
+  "openvpn3": {
+    "version": "3.11.8",
+    "url": "https://codeload.github.com/OpenVPN/openvpn3/tar.gz/566cd3a5e9edaa835911468dc1e6c4cae2af143e",
+    "sha512": "7515cd47ebdb80f0c172642c39f34a0da81f3f402e2a3bfe5dfb2f4d850a8a879ded2940e778a57c9163a57d2832745eacc6201f5f062c88940814234e441a75"
+  },
+  "openssl": {
+    "version": "3.5.10",
+    "url": "https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz",
+    "sha512": "49493c3a39e46275140dba404d6f0130a5c9a55523284ac2982954fb4797eeb04ae5bccd01efc86f97444cff2416b3a1f684a664be8d7ca098455d9a741987dd"
+  },
+  "asio": {
+    "version": "1.36.0",
+    "url": "https://codeload.github.com/chriskohlhoff/asio/tar.gz/asio-1-36-0",
+    "sha512": "d44b35d9d1900de35aa10bf339c7e16a06e110377fd70fbefba91599d24cff32cc3dc88a4b0bf1e1706f9ac46177982edb5c7f969b72a57123be6550a3b062d8"
+  },
+  "lz4": {
+    "version": "1.10.0",
+    "url": "https://codeload.github.com/lz4/lz4/tar.gz/v1.10.0",
+    "sha512": "8c4ceb217e6dc8e7e0beba99adc736aca8963867bcf9f970d621978ba11ce92855912f8b66138037a1d2ae171e8e17beb7be99281fea840106aa60373c455b28"
+  },
+  "fmt": {
+    "version": "12.2.0",
+    "url": "https://codeload.github.com/fmtlib/fmt/tar.gz/12.2.0",
+    "sha512": "5ac2ba0f54a484999ed5407d82b77aad170cea49a267decd2c0eedadf3b14413e2a83fcc8e9ca9c16640595e019b8636e160f72314d8be50653324e82ac745eb"
+  }
+}

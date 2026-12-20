@@ -1,0 +1,179 @@
+import Foundation
+import NetworkExtension
+
+extension TunnelModule {
+    func connect(_ call: BridgeCall, _ reply: BridgeReply) {
+        let epoch = commands.supersede()
+        let ticket = session.lifecycle.ticket()
+        queue.async {
+            let cancelled = { self.commands.current != epoch || !self.session.lifecycle.isCurrent(ticket) }
+            var started = false
+            var owner: TunnelOwner = call.method == "connectOpenVpn" ? .openvpn :
+                (call.method == "connectAmneziaWg" ? .amneziawg : .wireguard)
+            do {
+                guard !cancelled() else { throw BridgeError.cancelled }
+                let accountId = try call.accountId()
+                let deviceId = try call.deviceId()
+                try self.session.requireCurrent(accountId: accountId, deviceId: deviceId)
+                if let active = self.state.active, active.accountId != accountId {
+                    throw BridgeError("tunnel_active_for_another_account")
+                }
+                guard try self.store.read(StoreKeys.vpnDisclosureVersion) == "1" else {
+                    throw BridgeError("vpn_disclosure_required")
+                }
+                try self.manager.load(cancelled: cancelled)
+                guard self.manager.authorized else { throw BridgeError("vpn_permission_denied") }
+
+                // Validate cached profiles and explicit stealth availability
+                // before changing a working tunnel. OpenVPN activation rotates
+                // keys and must wait for the old engine's confirmed stop.
+                let path = self.paths.current
+                let automatic = call.arguments?["transport"] as? String == "auto" ||
+                    call.arguments?["preference"] as? String == "automatic"
+                var stages = [TunnelStage]()
+                if owner != .openvpn {
+                    stages = try self.wireProfiles.stages(for: call, ipv6: path.ipv6)
+                    guard !stages.isEmpty else { throw BridgeError("cached_profile_unavailable") }
+                }
+                guard !cancelled() else { throw BridgeError.cancelled }
+                if self.manager.running || self.state.active != nil {
+                    try self.stop()
+                }
+                guard !cancelled() else { throw BridgeError.cancelled }
+                try self.session.requireCurrent(accountId: accountId, deviceId: deviceId)
+                if owner == .openvpn {
+                    stages = [try self.openvpn.stage(for: call)]
+                }
+                guard let first = stages.first else { throw BridgeError("cached_profile_unavailable") }
+                owner = first.owner
+                started = true
+                self.state.active = ActiveTunnel(first)
+                self.publish("preparing")
+                try self.attempt(stages: stages, automatic: automatic, path: path,
+                                 call: call, ticket: ticket, cancelled: cancelled)
+                reply.success(nil)
+            } catch {
+                if started {
+                    owner = self.state.active?.owner ?? owner
+                    do { try self.stop(interrupt: true) }
+                    catch { reply.failure(error); return }
+                }
+                if cancelled() {
+                    reply.failure(BridgeError.cancelled)
+                    return
+                }
+                let failure = Self.failure(error, owner: owner)
+                if self.state.active == nil, failure.code != "session_operation_cancelled",
+                   failure.code != "cached_profile_unavailable" {
+                    self.publish("error", failure.code, owner: owner)
+                }
+                reply.failure(failure)
+            }
+        }
+    }
+
+    private func attempt(stages: [TunnelStage], automatic: Bool, path: TunnelPaths.Snapshot,
+                         call: BridgeCall, ticket: UInt64, cancelled: () -> Bool) throws {
+        var before = path
+        var pending = automatic ? routes.plan(stages, path: before) : stages
+        var retriedNetwork = false
+        while !pending.isEmpty {
+            guard !cancelled() else { throw BridgeError.cancelled }
+            let stage = pending.removeFirst()
+            try session.requireCurrent(accountId: stage.accountId, deviceId: stage.deviceId)
+            state.active = ActiveTunnel(stage)
+            publish("connecting")
+            try manager.prepare(stage.prepare, cancelled: cancelled)
+            guard let client = manager.client else { throw TunnelError("broker_unavailable") }
+            do {
+                try client.send(stage.connect, timeout: 80, cancelled: cancelled)
+            } catch let error as TunnelError {
+                // Transport loss or a timeout on the IPC itself does not
+                // establish that an engine stopped. Only advance on an
+                // explicit provider failure that has returned to standby.
+                guard stage.owner.isWireGuardFamily, Self.canAdvance(error) else { throw error }
+                guard !cancelled() else { throw BridgeError.cancelled }
+                let after = paths.current
+                if after.online == false { throw BridgeError("network_unavailable") }
+                if automatic {
+                    routes.observe(stage, success: false, before: before, after: after)
+                    if !retriedNetwork, after.online == true, after.generation != before.generation {
+                        retriedNetwork = true
+                        before = after
+                        let refreshed = try wireProfiles.stages(for: call, ipv6: after.ipv6)
+                        pending = routes.plan(refreshed, path: after)
+                    }
+                }
+                guard !pending.isEmpty else { throw error }
+                let status = try client.status(timeout: 1.5)
+                guard !status.engineRunning, status.phase == .standby, !status.connectInFlight else {
+                    throw error
+                }
+                continue
+            }
+            guard !cancelled() else { throw BridgeError.cancelled }
+            // NEVPNStatus.connected only attests that prepare completed.
+            // connect's successful reply proves the peer. Confirm the same
+            // engine still owns the provider before committing local state.
+            let proof = try client.status(timeout: 1.5)
+            guard proof.owner == stage.owner, proof.engineRunning, proof.phase == .tunnel else {
+                throw BridgeError(stage.owner == .openvpn ?
+                    "openvpn_connection_proof_missing" : "wireguard_handshake_timeout")
+            }
+            try session.lifecycle.current(ticket) {
+                guard !cancelled() else { throw BridgeError.cancelled }
+                try session.requireCurrent(accountId: stage.accountId, deviceId: stage.deviceId)
+                if stage.owner == .openvpn {
+                    try openvpn.didConnect(stage, call: call)
+                } else {
+                    try wireProfiles.didConnect(stage, call: call)
+                }
+                var record = ActiveTunnel(stage)
+                record.connectedAt = TunnelState.now
+                record.automatic = automatic
+                try record.persist(in: store)
+                guard !cancelled() else { throw BridgeError.cancelled }
+                state.active = record
+                state.statistics = proof
+                lastSample = .now()
+                publish("connected")
+            }
+            if automatic { routes.observe(stage, success: true, before: before, after: paths.current) }
+            scheduleCheck()
+            return
+        }
+        throw BridgeError("cached_profile_unavailable")
+    }
+
+    private static func canAdvance(_ error: TunnelError) -> Bool {
+        switch error.code {
+        case "tunnel_handshake_timeout", "stealth_transport_failed", "endpoint_resolution_failed":
+            return true
+        default:
+            return false
+        }
+    }
+
+    /// Keep the Android channel vocabulary. Never relay an NSError description
+    /// or a provider failure's raw details to Flutter.
+    static func failure(_ error: Error, owner: TunnelOwner) -> BridgeError {
+        if let bridge = error as? BridgeError { return bridge }
+        let code = (error as? TunnelError)?.code
+        if let code, code.hasPrefix("openvpn_"),
+           code.range(of: #"\A[a-z0-9_]{1,64}\z"#, options: .regularExpression) != nil {
+            return BridgeError(code)
+        }
+        switch code {
+        case "permission_denied": return BridgeError("vpn_permission_denied")
+        case "connection_cancelled": return .cancelled
+        case "stealth_entries_unavailable": return BridgeError("stealth_entries_unavailable")
+        case "runtime_unavailable" where owner == .stealth: return BridgeError("stealth_engine_unavailable")
+        case "tunnel_handshake_timeout", "stealth_transport_failed":
+            return BridgeError(owner == .stealth ? "stealth_handshake_timeout" : "wireguard_handshake_timeout")
+        case "endpoint_resolution_failed": return BridgeError("network_unavailable")
+        case "key_unavailable" where owner != .openvpn: return BridgeError("wireguard_identity_unavailable")
+        case "broker_response_timeout" where owner == .openvpn: return BridgeError("openvpn_connection_timeout")
+        default: return BridgeError(owner == .openvpn ? "openvpn_start_failed" : "wireguard_start_failed")
+        }
+    }
+}

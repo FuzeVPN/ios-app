@@ -1,0 +1,12 @@
+// Copy to Signing.local.xcconfig. Never include a key, certificate or token.
+DEVELOPMENT_TEAM = ABCDE12345
+
+// Optional manual signing. Set the profile names for the selected build.
+// CODE_SIGN_STYLE = Manual
+// CODE_SIGN_IDENTITY[sdk=iphoneos*] = Apple Development
+// FUZE_APP_PROVISIONING_PROFILE = FuzeVPN iOS Development
+// FUZE_TUNNEL_PROVISIONING_PROFILE = FuzeVPN PacketTunnel Development
+
+// Configure both public identifiers of the same iOS OAuth client together.
+// FUZE_GOOGLE_IOS_CLIENT_ID = 123456789-abc.apps.googleusercontent.com
+// FUZE_GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.123456789-abc

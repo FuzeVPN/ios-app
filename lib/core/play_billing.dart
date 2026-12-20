@@ -1,4 +1,17 @@
-/// Google supplies display prices; the server alone supplies entitlement.
+import 'platform_features.dart';
+
+enum BillingStore {
+  googlePlay('google-play', 'google_play'),
+  appStore('app-store', 'app_store');
+
+  const BillingStore(this.route, this.provider);
+  final String route, provider;
+
+  static BillingStore get current =>
+      PlatformFeatures.isIos ? appStore : googlePlay;
+}
+
+/// The store supplies display prices. Only the server grants access.
 class PlayPricingPhase {
   const PlayPricingPhase({
     required this.formattedPrice,
@@ -274,8 +287,15 @@ class PlayBillingException implements Exception {
   String toString() => 'PlayBillingException';
 }
 
-bool validBillingAccountId(String value) =>
-    RegExp(r'^[A-Za-z0-9_-]{1,64}$').hasMatch(value);
+bool validBillingAccountId(String value) {
+  if (BillingStore.current == BillingStore.appStore) {
+    // Both ends must use the same canonical spelling of appAccountToken.
+    return RegExp(
+      r'^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$',
+    ).hasMatch(value);
+  }
+  return RegExp(r'^[A-Za-z0-9_-]{1,64}$').hasMatch(value);
+}
 
 class BillingSubscription {
   const BillingSubscription({
@@ -288,6 +308,7 @@ class BillingSubscription {
   final bool hasAccess;
   final String? provider;
   final DateTime? expiresAt;
+  bool get managedByLocalStore => provider == BillingStore.current.provider;
   factory BillingSubscription.fromJson(Map<String, dynamic> json) {
     final status = _text(json, 'status');
     final access = json['has_access'];
@@ -375,6 +396,12 @@ abstract interface class PlayBillingGateway {
 /// Invalidates preparation before checkout when the Fuze account changes.
 abstract interface class BillingSessionGateway {
   Future<void> invalidateAccount();
+}
+
+/// Sync may prompt for the Apple Account. Only a restore button may start it.
+abstract interface class StoreKitGateway implements PlayBillingGateway {
+  Future<void> syncPurchases();
+  Future<void> finishTransaction(String purchaseToken);
 }
 
 abstract interface class BillingApiRepository {

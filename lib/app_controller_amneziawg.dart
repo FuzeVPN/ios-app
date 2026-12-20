@@ -145,7 +145,7 @@ extension VpnAmneziaWg on VpnAppController {
     final previous = _deviceFromSnapshot(deviceList, deviceId);
     final updated = VpnDevice(
       deviceId: deviceId,
-      name: previous?.name ?? 'FuzeVPN — Android',
+      name: previous?.name ?? PlatformFeatures.deviceName,
       createdAt: previous?.createdAt,
       location: location ?? previous?.location,
       profiles: List.unmodifiable(profiles),
@@ -275,7 +275,7 @@ extension VpnAmneziaWg on VpnAppController {
         }
         return _api.registerDevice(
           token: access,
-          name: 'FuzeVPN — Android',
+          name: PlatformFeatures.deviceName,
           publicKey: key,
           locationId: location.id,
           requestIpv6: ipv6,
@@ -385,7 +385,7 @@ extension VpnAmneziaWg on VpnAppController {
         return bound == null
             ? api.createAmneziaDevice(
                 token: token,
-                name: 'FuzeVPN — Android',
+                name: PlatformFeatures.deviceName,
                 locationId: location.id,
                 publicKey: key,
                 requestIpv6: requireDual,

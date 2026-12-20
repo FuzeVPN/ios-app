@@ -706,7 +706,7 @@ class ApiClient
   }) async {
     final response = await _request(
       'POST',
-      'v1/auth/guest/google-play/restore',
+      'v1/auth/guest/${BillingStore.current.route}/restore',
       body: <String, Object?>{
         'purchase_token': purchaseToken,
         'guest_credential': guestCredential,
@@ -750,7 +750,7 @@ class ApiClient
   Future<BillingPurchaseContext> getPurchaseContext(String token) async {
     final response = await _request(
       'GET',
-      'v1/billing/providers/google-play/purchase-context',
+      'v1/billing/providers/${BillingStore.current.route}/purchase-context',
       token: token,
       expectedStatusCodes: const {200},
       requireNoStore: true,
@@ -765,7 +765,7 @@ class ApiClient
   }) async {
     final response = await _request(
       'POST',
-      'v1/billing/providers/google-play/purchases/verify',
+      'v1/billing/providers/${BillingStore.current.route}/purchases/verify',
       token: token,
       body: <String, Object?>{'purchase_token': purchaseToken},
       expectedStatusCodes: const {200, 202},

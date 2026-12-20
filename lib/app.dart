@@ -10,6 +10,7 @@ import 'core/api_client.dart';
 import 'core/device_profile.dart';
 import 'core/diagnostics.dart';
 import 'core/google_credentials.dart';
+import 'core/platform_features.dart';
 import 'core/play_billing.dart';
 import 'features/auth/welcome_page.dart';
 import 'features/home/home_shell.dart';
@@ -25,6 +26,7 @@ import 'widgets/language_settings.dart';
 import 'widgets/notice_card.dart';
 import 'widgets/remote_focus.dart';
 import 'widgets/television_remote.dart';
+import 'widgets/third_party_notices.dart';
 import 'widgets/vpn_disclosure_dialog.dart';
 
 class FuzeVpnApp extends StatefulWidget {
@@ -522,15 +524,17 @@ class _SessionTerminationPage extends StatelessWidget {
       ),
       icon: Icons.logout,
       children: <Widget>[
-        FuzePanel(
-          tone: FuzePanelTone.wash,
-          padding: const EdgeInsets.all(14),
-          child: Text(
-            context.copy('session.systemProtectionNote'),
-            style: Theme.of(context).textTheme.bodySmall,
+        if (PlatformFeatures.supportsSystemProtection) ...[
+          FuzePanel(
+            tone: FuzePanelTone.wash,
+            padding: const EdgeInsets.all(14),
+            child: Text(
+              context.copy('session.systemProtectionNote'),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
           ),
-        ),
-        const SizedBox(height: 20),
+          const SizedBox(height: 20),
+        ],
         if (result.inProgress)
           const _StatePageProgress()
         else
@@ -544,7 +548,7 @@ class _SessionTerminationPage extends StatelessWidget {
             ),
           ),
         // A TV has no VPN settings to open.
-        if (!DeviceProfile.of(context).television) ...[
+        if (DeviceProfile.of(context).showSystemProtection) ...[
           const SizedBox(height: 8),
           TextButton(
             onPressed: controller.openSystemVpnSettings,
@@ -772,44 +776,68 @@ void _registerBundledLicenses() {
       'https://github.com/unicode-org/cldr-json\n\n'
       '${await rootBundle.loadString('assets/licenses/UNICODE.txt')}',
     );
-    yield LicenseEntryWithLineBreaks(
-      <String>['github.com/amnezia-vpn/amneziawg-android'],
-      'AmneziaWG Android v3.1.20260814 (commit 5c16489e2cd9). '
-      'FuzeVPN adapted the Java backend, JNI and Go bridge for the '
-      'shared Android VPN service.\n\n'
-      'GoBackend.java\n'
-      'Copyright © 2017-2023 WireGuard LLC. All Rights Reserved.\n'
-      'jni.c\n'
-      'Copyright © 2017-2021 Jason A. Donenfeld <Jason@zx2c4.com>. '
-      'All Rights Reserved.\n'
-      'api-android.go\n'
-      'Copyright © 2017-2022 Jason A. Donenfeld <Jason@zx2c4.com>. '
-      'All Rights Reserved.\n\n'
-      '${await rootBundle.loadString('assets/licenses/WIREGUARD.txt')}',
-    );
+    if (PlatformFeatures.isIos) {
+      yield LicenseEntryWithLineBreaks(const [
+        'Flutter iOS templates',
+      ], await rootBundle.loadString('licenses/Flutter-BSD-3-Clause.txt'));
+      yield LicenseEntryWithLineBreaks(const [
+        'FuzeVPN Go engine',
+      ], await rootBundle.loadString('licenses/fuzeengine-NOTICES.txt'));
+      yield LicenseEntryWithLineBreaks(const [
+        'OpenVPN 3 Core',
+        'OpenSSL',
+        'Asio',
+        'fmt',
+        'LZ4',
+      ], await rootBundle.loadString('licenses/OpenVPN3-NOTICES.txt'));
+    } else {
+      yield LicenseEntryWithLineBreaks(
+        <String>['github.com/amnezia-vpn/amneziawg-android'],
+        'AmneziaWG Android v3.1.20260814 (commit 5c16489e2cd9). '
+        'FuzeVPN adapted the Java backend, JNI and Go bridge for the '
+        'shared Android VPN service.\n\n'
+        'GoBackend.java\n'
+        'Copyright © 2017-2023 WireGuard LLC. All Rights Reserved.\n'
+        'jni.c\n'
+        'Copyright © 2017-2021 Jason A. Donenfeld <Jason@zx2c4.com>. '
+        'All Rights Reserved.\n'
+        'api-android.go\n'
+        'Copyright © 2017-2022 Jason A. Donenfeld <Jason@zx2c4.com>. '
+        'All Rights Reserved.\n\n'
+        '${await rootBundle.loadString('assets/licenses/WIREGUARD.txt')}',
+      );
+    }
     yield LicenseEntryWithLineBreaks(
       <String>['github.com/amnezia-vpn/amneziawg-go/v3'],
       'AmneziaWG v3.1.20260814 (commit 1b86b2ae0e49).\n\n'
       '${await rootBundle.loadString('assets/licenses/AMNEZIAWG-GO.txt')}',
     );
+    final xrayChanges = PlatformFeatures.isIos
+        ? 'FuzeVPN modified app/proxyman/inbound/worker.go (UDP queues), '
+              'transport/internet/reality/reality.go (failed handshakes), '
+              'common/platform/platform.go (environment overrides) and '
+              'transport/internet/splithttp/dialer.go (XHTTP cache). '
+              'See ios/engine/xray-ios.patch at $sourceCodeRepository.'
+        : 'FuzeVPN modified 2 files, app/proxyman/inbound/worker.go '
+              '(larger local UDP queues) and transport/internet/splithttp/dialer.go '
+              '(an XHTTP cache per outbound). The modified files and their patch '
+              'are available at $sourceCodeRepository (android/source-distribution).';
     yield LicenseEntryWithLineBreaks(
       <String>['github.com/xtls/xray-core'],
       'Xray-core 26.11.9 (commit 676eaf66f8f0), used by Stealth mode. '
-      'FuzeVPN modified 2 files, app/proxyman/inbound/worker.go '
-      '(larger local UDP queues) and transport/internet/splithttp/dialer.go '
-      '(an XHTTP cache per outbound). The modified files and their patch '
-      'are available at https://github.com/FuzeVPN/android-app '
-      '(android/source-distribution).\n\n'
+      '$xrayChanges\n\n'
       '${await rootBundle.loadString('assets/licenses/XRAY-CORE.txt')}',
     );
     for (final component in <String, String>{
-      'OpenVPN 3 Core': 'OPENVPN3',
-      'OpenSSL': 'OPENSSL',
-      'WireGuard Android tunnel library': 'WIREGUARD',
-      'wireguard-go': 'WIREGUARD-GO',
-      'Asio': 'ASIO',
-      'fmt': 'FMT',
-      'LZ4': 'LZ4',
+      if (!PlatformFeatures.isIos) ...{
+        'OpenVPN 3 Core': 'OPENVPN3',
+        'OpenSSL': 'OPENSSL',
+        'WireGuard Android tunnel library': 'WIREGUARD',
+        'wireguard-go': 'WIREGUARD-GO',
+        'Asio': 'ASIO',
+        'fmt': 'FMT',
+        'LZ4': 'LZ4',
+      },
       'Go runtime': 'GO',
       'golang.org/x/crypto': 'GO-CRYPTO',
       'golang.org/x/net': 'GO-NET',

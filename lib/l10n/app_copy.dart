@@ -1,4 +1,6 @@
 import 'package:flutter/widgets.dart';
+
+import '../core/platform_features.dart';
 import 'generated/app_localizations.dart';
 
 extension AppCopyContext on BuildContext {
@@ -19,7 +21,7 @@ abstract final class AppCopy {
     String key, {
     Map<String, Object?> arguments = const <String, Object?>{},
   }) {
-    return switch (key) {
+    final text = switch (key) {
       'google.continue' => localizations.google_continue,
       'google.or' => localizations.google_or,
       'google.title' => localizations.google_title,
@@ -701,6 +703,37 @@ abstract final class AppCopy {
       'notice.generic.message' => localizations.notice_generic_message,
       _ => key,
     };
+    // These messages contain platform names. Keep interpolated values such
+    // as a location, diagnostic reference, or price exactly as supplied.
+    if (!PlatformFeatures.isIos || text == key) return text;
+    if (key == 'status.otherVpnDetail') {
+      return PlatformFeatures.brandText(localizations.status_vpnRevokedDetail);
+    }
+    if ((key == 'notice.native.message' || key == 'notice.controller.message') &&
+        arguments['code'] == 'vpn_permission_other_vpn') {
+      return PlatformFeatures.brandText(localizations.notice_permissionDenied_message);
+    }
+    if (key == 'notice.native.message' &&
+        const {
+          'openvpn_key_generation_failed',
+          'openvpn_service_start_failed',
+          'openvpn_start_failed',
+        }.contains(arguments['code'])) {
+      return localizations.notice_openvpnStart_message;
+    }
+    if (arguments.isEmpty ||
+        key == 'notice.native.title' ||
+        key == 'notice.native.message' ||
+        key == 'diagnostics.checkName' ||
+        (key == 'notice.controller.message' &&
+            const {
+              'vpn_permission_denied',
+              'flutter_disconnect_timeout',
+              'stealth_update_required',
+            }.contains(arguments['code']))) {
+      return PlatformFeatures.brandText(text, localeName: localizations.localeName);
+    }
+    return text;
   }
 
   /// Plural messages need an integer; stored notices may carry another type.

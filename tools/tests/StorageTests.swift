@@ -1,0 +1,110 @@
+import CryptoKit
+import Foundation
+
+/// Run with bash tools/tests/storage.sh. Exercises production transaction code
+/// entirely in memory, without a provisioning profile or Keychain entitlement.
+@main
+struct StorageTests {
+    typealias Transaction = SecureStore.Transaction
+
+    static func main() throws {
+        try roundTrip()
+        try purge()
+        try policies()
+        print("Storage checks passed")
+    }
+
+    private static func expect(_ code: String, _ body: () throws -> Void) throws {
+        do {
+            try body()
+            preconditionFailure("Expected error \(code)")
+        } catch let error as BridgeError {
+            precondition(error.code == code)
+        }
+    }
+
+    private static func roundTrip() throws {
+        let key = SymmetricKey(size: .bits256)
+        let account = "abc"
+        let scope = "account_ba7816bf8f01cfea414140de5dae2223b00361a396177a9c"
+        let slot = StoreKeys.accountSession(account)
+        let payload = #"{"access_token":"sample/only","expires_at":"2030-01-01T00:00:00.123456Z"}"#
+        var transaction = Transaction()
+        transaction.write(slot, payload)
+        transaction.write(StoreKeys.activeUser, account)
+        precondition(transaction.accountScopes() == [scope])
+        let sealed = try transaction.sealed(using: key)
+        let second = try transaction.sealed(using: key)
+        precondition(sealed != second)
+        precondition(sealed.range(of: Data(payload.utf8)) == nil)
+        let loaded = try Transaction(opening: sealed, using: key)
+        precondition(!loaded.changed)
+        precondition(loaded.read(slot) == payload)
+        precondition(loaded.read(StoreKeys.accountSession("other")) == nil)
+        try loaded.requireSession(account)
+        try expect("session_operation_cancelled") { try loaded.requireSession("other") }
+
+        var damaged = sealed
+        damaged[damaged.count - 1] ^= 1
+        try expect("secure_storage_corrupt") { _ = try Transaction(opening: damaged, using: key) }
+        try expect("secure_storage_corrupt") { _ = try Transaction(opening: Data(), using: key) }
+        try expect("secure_storage_corrupt") {
+            _ = try Transaction(opening: sealed, using: SymmetricKey(size: .bits256))
+        }
+
+        var oversized = loaded
+        oversized.write(slot, String(repeating: "a", count: 256 * 1024 + 1))
+        try expect("secure_storage_write_failed") { _ = try oversized.sealed(using: key) }
+        var duplicate = loaded
+        duplicate.write(StoreKeys.amneziaPrivateKey(account), "first")
+        duplicate.write(StoreKeys.amneziaPrivateKey(account), "second")
+        try expect("secure_storage_write_failed") { _ = try duplicate.sealed(using: key) }
+    }
+
+    private static func purge() throws {
+        var transaction = Transaction()
+        let retained = [
+            StoreKeys.currentDevice("one"), StoreKeys.amneziaPrivateKey("two"), StoreKeys.wireGuardPrivateKey("one"),
+            StoreKeys.guestCredential, StoreKeys.pendingGuestCredential, StoreKeys.guestAutoResume,
+            StoreKeys.guestOnboardingCompleted("one"), StoreKeys.sessionLogoutPending, StoreKeys.themeMode,
+            StoreKeys.googlePendingAuthentication, StoreKeys.locationMigration("one", deviceId: "phone"),
+        ]
+        let erased = [
+            StoreKeys.activeUser, StoreKeys.pendingSession, StoreKeys.accountSession("one"),
+            StoreKeys.accountSessionRefresh("two"), StoreKeys.accountSessionRenewalPending("two"),
+            StoreKeys.verificationNeeded("two"), StoreKeys.global(StoreKeys.legacyVerificationPrefix + "one"),
+            StoreKeys.preparedProfile("one", amnezia: false), StoreKeys.preparedProfile("two", amnezia: true),
+            StoreKeys.stealthEntries("two"), StoreKeys.automaticDiagnostics, StoreKeys.activeTunnel,
+            StoreKeys.systemVpnResume, StoreKeys.quickTileProfile,
+        ]
+        for slot in retained + erased { transaction.write(slot, "fixture") }
+        var changed = transaction
+        changed.clearDeviceProfiles("one")
+        precondition(changed.read(StoreKeys.preparedProfile("one", amnezia: false)) == nil)
+        precondition(changed.read(StoreKeys.preparedProfile("two", amnezia: true)) != nil)
+        transaction.clearSessionMaterial()
+        for slot in retained { precondition(transaction.read(slot) == "fixture") }
+        for slot in erased { precondition(transaction.read(slot) == nil) }
+    }
+
+    private static func policies() throws {
+        let credential = String(repeating: "A", count: 43)
+        precondition(StoragePolicies.validCredential(credential))
+        precondition(!StoragePolicies.validCredential(String(credential.dropLast()) + "B"))
+        precondition(!StoragePolicies.validCredential(credential + "="))
+        precondition(StoragePolicies.canonicalLocale("zh_HK") == "zh-Hant")
+        precondition(StoragePolicies.canonicalLocale("zh-Hans-TW") == "zh-Hans")
+        precondition(StoragePolicies.canonicalLocale("pa-Arab") == nil)
+        precondition(StoragePolicies.canonicalLocale("no-NO") == "nb")
+        let favorites = try StoragePolicies.encodeFavorites(["FR", "DE", "FR"])
+        let restored = try StoragePolicies.readFavorites(favorites)
+        precondition(restored == ["DE", "FR"])
+        try expect("secure_storage_corrupt") { _ = try StoragePolicies.boolean("yes") }
+        try expect("secure_storage_corrupt") { _ = try StoragePolicies.readFavorites("[1]") }
+        try expect("invalid_arguments") {
+            _ = try StoragePolicies.encodeFavorites(Array(repeating: "FR", count: 501))
+        }
+        let invalid = BridgeCall(method: "test", arguments: ["account_id": "account/id"])
+        try expect("invalid_account_id") { _ = try StoragePolicies.checkedAccount(invalid) }
+    }
+}

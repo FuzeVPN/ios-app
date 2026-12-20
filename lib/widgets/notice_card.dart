@@ -57,11 +57,11 @@ class NoticeCard extends StatelessWidget {
         ),
       );
     }
-    // The localized update body explicitly directs the user to Google Play.
-    final bool hidePlayInstructions =
+    // The localized update body explicitly directs the user to the store.
+    final bool hideStoreInstructions =
         current.messageKey == 'notice.controller.message' &&
         current.arguments['code'] == 'stealth_update_required' &&
-        !DeviceProfile.of(context).updatesViaPlay;
+        !DeviceProfile.of(context).updatesViaStore;
     final message = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -72,7 +72,7 @@ class NoticeCard extends StatelessWidget {
             fontWeight: FontWeight.w700,
           ),
         ),
-        if (!hidePlayInstructions) ...<Widget>[
+        if (!hideStoreInstructions) ...<Widget>[
           const SizedBox(height: 4),
           Text(
             context.copy(current.messageKey, arguments: current.arguments),

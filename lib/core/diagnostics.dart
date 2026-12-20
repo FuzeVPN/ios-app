@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart';
 import 'api_client.dart';
 import 'connection_timing.dart';
 import 'diagnostic_schema.dart';
+import 'platform_features.dart';
 
 export 'diagnostic_schema.dart'
     show DiagnosticCheck, DiagnosticError, DiagnosticEvent, DiagnosticSnapshot;
@@ -521,7 +522,7 @@ class DiagnosticService extends ChangeNotifier {
       'schema_version': 1,
       'report_id': id,
       'report_type': full ? 'full' : 'simple',
-      'platform': 'android',
+      'platform': PlatformFeatures.isIos ? 'ios' : 'android',
       ...metadata,
       'created_at': created.toIso8601String(),
       'consent': {

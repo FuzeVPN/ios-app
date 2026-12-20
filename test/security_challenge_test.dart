@@ -153,23 +153,20 @@ void main() {
     },
   );
 
-  test(
-    'the Dart guard outlives the native Turnstile deadline it backs up',
-    () {
-      final policy = File(
-        'android/app/src/main/kotlin/com/fuzevpn/android/TurnstilePolicy.kt',
-      ).readAsStringSync();
-      final nativeMillis = int.parse(
-        RegExp(
-          r'const val TIMEOUT_MS = ([0-9_]+)L',
-        ).firstMatch(policy)!.group(1)!.replaceAll('_', ''),
-      );
-      expect(
-        NativeSecurityChallengeGateway.defaultSolveTimeout,
-        greaterThan(Duration(milliseconds: nativeMillis)),
-      );
-    },
-  );
+  test('the Dart guard outlives the native Turnstile deadline it backs up', () {
+    final policy = File(
+      'ios/Runner/Platform/TurnstilePolicy.swift',
+    ).readAsStringSync();
+    final nativeMillis = int.parse(
+      RegExp(
+        r'static let timeoutMilliseconds\s*=\s*([0-9_]+)',
+      ).firstMatch(policy)!.group(1)!.replaceAll('_', ''),
+    );
+    expect(
+      NativeSecurityChallengeGateway.defaultSolveTimeout,
+      greaterThan(Duration(milliseconds: nativeMillis)),
+    );
+  });
 
   test(
     'a solver that never answers fails as a provider error, not a cancellation',

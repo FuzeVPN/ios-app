@@ -1,0 +1,16 @@
+// Both targets share these identifiers, signing prefix and deployment floor.
+FUZE_BUNDLE_ID = com.fuzevpn.ios
+FUZE_TUNNEL_BUNDLE_ID = $(FUZE_BUNDLE_ID).tunnel
+FUZE_APP_GROUP = group.$(FUZE_BUNDLE_ID)
+FUZE_STEALTH_ENGINE_VERSION = 26.11.9
+IPHONEOS_DEPLOYMENT_TARGET = 16.0
+TARGETED_DEVICE_FAMILY = 1,2
+CODE_SIGN_STYLE = Automatic
+DEVELOPMENT_TEAM =
+FUZE_APP_PROVISIONING_PROFILE =
+FUZE_TUNNEL_PROVISIONING_PROFILE =
+
+// Public identifiers of the iOS OAuth client. An empty ID disables sign-in.
+FUZE_GOOGLE_IOS_CLIENT_ID =
+FUZE_GOOGLE_REVERSED_CLIENT_ID = com.fuzevpn.ios.oauth-disabled
+#include? "Signing.local.xcconfig"

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../app_controller.dart';
+import '../../core/device_profile.dart';
 import '../../core/password_policy.dart';
 import '../../core/public_links.dart';
 import '../../google_auth_controller.dart';
@@ -125,17 +126,19 @@ class _GuestClaimPageState extends State<GuestClaimPage> {
                     const SizedBox(height: 16),
                   ],
                   if (canClaim) ...[
-                    GoogleSignInButton(
-                      key: const ValueKey('guest-claim-google'),
-                      onPressed: busy
-                          ? null
-                          : () => openGoogleAuthentication(
-                              context,
-                              widget.controller,
-                              GoogleAuthPurpose.claim,
-                            ),
-                    ),
-                    const GoogleAuthMethodsDivider(),
+                    if (DeviceProfile.of(context).supportsGoogleSignIn) ...[
+                      GoogleSignInButton(
+                        key: const ValueKey('guest-claim-google'),
+                        onPressed: busy
+                            ? null
+                            : () => openGoogleAuthentication(
+                                context,
+                                widget.controller,
+                                GoogleAuthPurpose.claim,
+                              ),
+                      ),
+                      const GoogleAuthMethodsDivider(),
+                    ],
                     AutofillGroup(
                       // Kept when a message appears or goes above it:
                       // rebuilt, the group would end a context still in use.

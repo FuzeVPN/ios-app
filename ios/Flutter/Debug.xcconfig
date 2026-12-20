@@ -1,0 +1,3 @@
+#include "Generated.xcconfig"
+#include "../Configs/Common.xcconfig"
+PROVISIONING_PROFILE_SPECIFIER = $(FUZE_APP_PROVISIONING_PROFILE)

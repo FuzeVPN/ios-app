@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'diagnostic_codes.dart';
+import 'platform_features.dart';
 
 const diagnosticStages = {
   'unknown',
@@ -314,14 +315,17 @@ class DiagnosticMetadata {
     if (raw is Map) {
       for (final entry in <String, Set<String>>{
         'architecture': {'x64', 'x86', 'arm64', 'armv7', 'unknown'},
-        'os_family': {'android'},
+        'os_family': {PlatformFeatures.isIos ? 'ios' : 'android'},
         'network_type': {'wifi', 'cellular', 'ethernet', 'none', 'unknown'},
         'build_mode': {'debug', 'release', 'unknown'},
       }.entries) {
         final value = raw[entry.key];
         if (entry.value.contains(value)) _environment[entry.key] = value;
       }
-      for (final key in const ['os_major', 'android_sdk']) {
+      for (final key in [
+        'os_major',
+        if (!PlatformFeatures.isIos) 'android_sdk',
+      ]) {
         final value = diagnosticInteger(raw[key], 100, 1);
         if (value != null) _environment[key] = value;
       }

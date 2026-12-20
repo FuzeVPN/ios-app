@@ -11,6 +11,7 @@ import '../../core/excluded_apps.dart';
 import '../../core/location_grouping.dart';
 import '../../core/location_presentation.dart';
 import '../../core/models.dart';
+import '../../core/platform_features.dart';
 import '../../core/public_links.dart';
 import '../../core/repositories.dart';
 import '../../core/smart_dns.dart';

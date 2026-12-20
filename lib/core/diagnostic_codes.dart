@@ -2,7 +2,7 @@
 // A dynamic application error is never added to this list automatically.
 // New native categories map explicitly onto the existing wire vocabulary;
 // raw codes and exception messages never extend the server contract.
-// Every failure code produced by Kotlin, the OpenVPN C++ layer or the Dart
+// Every failure code produced by Swift, the OpenVPN C++ layer or the Dart
 // bridge is inventoried by diagnostics_native_producers_regression_test.dart:
 // a new producer must get an alias here (or a justified exclusion there).
 // The table applies to every recorded code: an alias key is never an API
@@ -24,6 +24,7 @@ const diagnosticCodeAliases = <String, String>{
   'invalid_identity_alias': 'profile_rejected',
   'network_lost': 'network_unavailable',
   'openvpn_cipher_invalid': 'profile_invalid_cipher',
+  'openvpn_client_certificate_rejected': 'certificate_invalid',
   'openvpn_client_restart': 'openvpn_connection_failed',
   'openvpn_compression_failed': 'openvpn_profile_rejected',
   'openvpn_connection_proof_missing': 'openvpn_connection_failed',

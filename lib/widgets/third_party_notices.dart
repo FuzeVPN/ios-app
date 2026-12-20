@@ -1,11 +1,13 @@
 import 'package:flutter/foundation.dart';
 
+import '../core/platform_features.dart';
 import 'google_sdk_notices.dart';
 
 /// Public repository of the application sources, including the MPL-2.0
-/// components (application, OpenVPN 3 Core) shipped in the Android package.
-/// The WireGuard AAR's GPL-2.0 wireguard-tools executables are not packaged.
-const String sourceCodeRepository = 'https://github.com/FuzeVPN/android-app';
+/// components (application, OpenVPN 3 Core) shipped in the current package.
+String get sourceCodeRepository => PlatformFeatures.isIos
+    ? 'https://github.com/FuzeVPN/ios-app'
+    : 'https://github.com/FuzeVPN/android-app';
 
 bool _thirdPartyNoticesRegistered = false;
 
@@ -13,7 +15,7 @@ bool _thirdPartyNoticesRegistered = false;
 /// license page. Android packaging drops these `third_party_licenses` files,
 /// so the application must reproduce them itself. Safe to call repeatedly.
 void registerThirdPartyNotices() {
-  if (_thirdPartyNoticesRegistered) return;
+  if (PlatformFeatures.isIos || _thirdPartyNoticesRegistered) return;
   _thirdPartyNoticesRegistered = true;
   LicenseRegistry.addLicense(_googleSdkLicenses);
 }

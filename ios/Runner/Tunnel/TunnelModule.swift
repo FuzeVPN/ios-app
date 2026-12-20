@@ -1,0 +1,237 @@
+import Foundation
+import NetworkExtension
+import UIKit
+
+final class TunnelModule: VpnMethodModule, VpnStatePublisher, TunnelSessionHooks {
+    let queue = DispatchQueue(label: "com.fuzevpn.ios.tunnel.operations", qos: .userInitiated)
+    let store: SecureStore
+    let session: SessionModule
+    let wireProfiles: WireProfiles
+    let openvpn: OpenVpnProfiles
+    let manager = TunnelManager()
+    let commands = TunnelCommands()
+    let paths = TunnelPaths()
+    private let snapshots = TunnelSnapshots()
+    private var observers = [NSObjectProtocol]()
+
+    // Queue-confined. Keep the active marker until the system confirms a stop.
+    var state = TunnelState()
+    var routes = AutomaticRoutes()
+    var lastSample: DispatchTime?
+    var nextCheckScheduled = false
+    var pendingStealthRefresh: DispatchTime?
+
+    init(store: SecureStore, session: SessionModule) {
+        self.store = store
+        self.session = session
+        self.wireProfiles = WireProfiles(store: store, session: session)
+        self.openvpn = OpenVpnProfiles(store: store, session: session)
+        queue.async { [weak self] in self?.refresh(reload: true) }
+        paths.start { [weak self] in self?.scheduleRefresh() }
+        let center = NotificationCenter.default
+        for name in [Notification.Name.NEVPNStatusDidChange, .NEVPNConfigurationChange,
+                     UIApplication.didBecomeActiveNotification] {
+            observers.append(center.addObserver(forName: name, object: nil, queue: nil) { [weak self] note in
+                self?.scheduleRefresh(reload: note.name != .NEVPNStatusDidChange)
+            })
+        }
+    }
+
+    deinit {
+        for observer in observers { NotificationCenter.default.removeObserver(observer) }
+    }
+
+    var methods: [String: VpnMethodHandler] {
+        var result: [String: VpnMethodHandler] = [
+            "getState": getState,
+            "getSystemVpnProtection": { _, reply in reply.success(TunnelState.protection) },
+            "getVpnDisclosureStatus": disclosureStatus,
+            "requestVpnPermission": requestPermission,
+            "prepareTunnelRequest": prepareRequest,
+            "disconnect": disconnect,
+            "disconnectByUser": disconnect,
+            "connectWireGuard": connect,
+            "connectCachedWireGuard": connect,
+            "connectPreparedProfile": connect,
+            "connectAmneziaWg": connect,
+            "connectOpenVpn": connect
+        ]
+        for module in [wireProfiles as VpnMethodModule, openvpn as VpnMethodModule] {
+            for (method, action) in module.methods {
+                result[method] = { [weak self] call, reply in
+                    guard let self else { reply.failure(BridgeError.cancelled); return }
+                    self.performProfileCall(call, reply: reply, action: action)
+                }
+            }
+        }
+        return result
+    }
+
+    var onChange: (([String: Any]) -> Void)? {
+        get { snapshots.onChange }
+        set { snapshots.onChange = newValue }
+    }
+
+    func currentStateMap() -> [String: Any] { snapshots.value }
+
+    func publish(_ status: String, _ message: String? = nil, owner: TunnelOwner? = nil) {
+        state.status = status
+        state.message = message
+        state.owner = owner ?? state.active?.owner ?? .none
+        if status != "connecting" { state.interfaceHeld = nil }
+        snapshots.publish(state)
+    }
+
+    private func getState(_ call: BridgeCall, _ reply: BridgeReply) {
+        // The reply object is single-use. A prolonged operation (permission,
+        // handshaking, cleanup) cannot delay this read by more than a second.
+        let deadline = DispatchTime.now() + .milliseconds(950)
+        queue.async {
+            guard DispatchTime.now() < deadline else { return }
+            self.refresh()
+            reply.success(self.currentStateMap())
+        }
+        DispatchQueue.main.asyncAfter(deadline: deadline) {
+            reply.success(self.currentStateMap())
+        }
+    }
+
+    private func prepareRequest(_ call: BridgeCall, _ reply: BridgeReply) {
+        let epoch = commands.supersede()
+        let ticket = session.lifecycle.ticket()
+        queue.async {
+            do {
+                guard epoch == self.commands.current else { throw BridgeError.cancelled }
+                try self.session.lifecycle.check(ticket)
+                try self.session.requireCurrent(accountId: call.accountId(), deviceId: nil)
+                reply.success(nil)
+            } catch { reply.failure(error) }
+        }
+    }
+
+    private func disclosureStatus(_ call: BridgeCall, _ reply: BridgeReply) {
+        queue.async {
+            do {
+                let accepted = try self.store.read(StoreKeys.vpnDisclosureVersion) == "1"
+                try self.manager.load()
+                reply.success(["accepted": accepted, "android_permission": self.manager.authorized])
+            } catch let error as BridgeError {
+                reply.failure(error)
+            } catch {
+                reply.failure(BridgeError("vpn_permission_request_failed"))
+            }
+        }
+    }
+
+    private func requestPermission(_ call: BridgeCall, _ reply: BridgeReply) {
+        guard commands.reservePermission() else {
+            reply.failure(BridgeError("permission_request_in_progress"))
+            return
+        }
+        let ticket = session.lifecycle.ticket()
+        let epoch = commands.current
+        queue.async {
+            defer { self.commands.finishPermission() }
+            let cancelled = { self.commands.current != epoch || !self.session.lifecycle.isCurrent(ticket) }
+            do {
+                let consent = try call.optionalBool("disclosure_accepted") == true
+                guard !cancelled() else { throw BridgeError.cancelled }
+                try self.manager.load(cancelled: cancelled)
+                let accepted = try self.store.read(StoreKeys.vpnDisclosureVersion) == "1"
+                guard consent || (accepted && self.manager.authorized) else {
+                    throw BridgeError("vpn_disclosure_required")
+                }
+                if !self.manager.authorized { self.publish("authorizing") }
+                let allowed = try self.manager.authorize(cancelled: cancelled)
+                guard !cancelled() else { throw BridgeError.cancelled }
+                if allowed {
+                    if !accepted { try self.store.write(StoreKeys.vpnDisclosureVersion, "1") }
+                    if self.state.active == nil { self.publish("idle") }
+                } else {
+                    self.publish("error", "vpn_permission_denied")
+                }
+                reply.success(allowed)
+            } catch {
+                let failure = error as? BridgeError ?? BridgeError("vpn_permission_request_failed")
+                if self.state.status == "authorizing" {
+                    if cancelled() { self.publish("idle") }
+                    else { self.publish("error", failure.code) }
+                }
+                reply.failure(failure)
+            }
+        }
+    }
+
+    private func disconnect(_ call: BridgeCall, _ reply: BridgeReply) {
+        let epoch = commands.supersede()
+        queue.async {
+            guard self.commands.current == epoch else { reply.failure(BridgeError.cancelled); return }
+            do {
+                try self.stop()
+                reply.success(nil)
+            } catch { reply.failure(error) }
+        }
+    }
+
+    func stopForSessionEnd(completion: @escaping (String?) -> Void) {
+        commands.supersede()
+        queue.async {
+            self.routes = AutomaticRoutes()
+            self.state.revocation = nil
+            do {
+                try self.stop()
+                completion(nil)
+            } catch {
+                completion((error as? BridgeError)?.code ?? "tunnel_stop_failed")
+            }
+        }
+    }
+
+    func sessionTerminationChanged(_ result: [String: Any]?) {
+        queue.async {
+            self.state.termination = result
+            self.state.revocation = nil
+            guard let result else {
+                if self.state.active == nil { self.publish("idle") }
+                else { self.snapshots.publish(self.state) }
+                return
+            }
+            if result["in_progress"] as? Bool == true {
+                self.publish("disconnecting", "session_ending")
+            } else if let code = result["stop_error"] as? String ?? result["storage_error"] as? String {
+                self.publish("error", code)
+            } else {
+                self.publish("idle")
+            }
+        }
+    }
+
+    func stop(interrupt: Bool = false) throws {
+        if let result = session.lifecycle.termination, result.inProgress {
+            state.termination = result.map
+            state.revocation = nil
+        }
+        let ending = state.termination?["in_progress"] as? Bool == true
+        let owner = state.active?.owner ?? state.owner
+        if manager.running || state.active != nil {
+            publish("disconnecting", ending ? "session_ending" : nil)
+        }
+        do {
+            try manager.stop(owner: owner, interrupt: interrupt)
+        } catch {
+            publish("error", (error as? BridgeError)?.code ?? "tunnel_stop_failed", owner: owner)
+            throw error
+        }
+        clearActive()
+        if !ending { publish("idle") }
+    }
+
+    func clearActive() {
+        state.active = nil
+        state.statistics = nil
+        state.interfaceHeld = nil
+        lastSample = nil
+        pendingStealthRefresh = nil
+        try? store.remove(StoreKeys.activeTunnel)
+    }
+}

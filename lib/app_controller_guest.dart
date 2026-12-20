@@ -57,7 +57,7 @@ extension GuestAccountsController on VpnAppController {
     // Older installs have no UI marker. An existing VPN identity or an expired
     // server-confirmed Play subscription also proves a previous activation.
     final previousSubscription =
-        subscription?.provider == 'google_play' &&
+        subscription?.managedByLocalStore == true &&
         subscription?.expiresAt != null &&
         const {
           'expired',
@@ -169,6 +169,9 @@ extension GuestAccountsController on VpnAppController {
     _guestMessage = switch (error) {
       ApiFailure(code: 'account_login_required') => 'guest.loginRequired',
       ApiFailure(code: 'email_exists') => 'guest.emailExists',
+      PlayBillingException(code: 'cancelled')
+          when BillingStore.current == BillingStore.appStore =>
+        'billing.cancelled',
       NativeVpnException() => 'guest.secureStorageError',
       ApiFailure(statusCode: 503) => 'guest.serviceUnavailable',
       _ => fallback,
@@ -297,14 +300,16 @@ extension GuestAccountsController on VpnAppController {
     notifyListeners();
     try {
       if (isSignedIn) {
-        await _billing.restorePurchases();
+        await _billing.restorePurchases(userInitiated: true);
         if (!_guestCurrent(owner, operation)) return false;
         await refreshGuestAccount();
         _guestMessage = _billing.messageKey;
         return profile?.canUseVpn == true &&
             _billing.subscription?.hasAccess == true;
       }
-      final purchases = await _billing.queryRecoveryPurchases();
+      final purchases = await _billing.queryRecoveryPurchases(
+        userInitiated: true,
+      );
       if (!_guestCurrent(owner, operation)) return false;
       return await _recoverGuestPurchase(purchases, owner, operation);
     } on SessionOperationCancelled {
@@ -631,7 +636,7 @@ extension GuestAccountsController on VpnAppController {
         (!value.isGuest &&
             !value.profileRedacted &&
             value.canUseVpn &&
-            _billing.subscription?.provider != 'google_play')) {
+            _billing.subscription?.managedByLocalStore != true)) {
       _guestObservedAccess = null;
       return;
     }

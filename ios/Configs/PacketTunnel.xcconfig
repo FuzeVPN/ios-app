@@ -1,0 +1,27 @@
+// Read Flutter's version and build number without linking any Flutter product.
+#include "../Flutter/Generated.xcconfig"
+#include "Common.xcconfig"
+
+PRODUCT_BUNDLE_IDENTIFIER = $(FUZE_TUNNEL_BUNDLE_ID)
+PRODUCT_NAME = PacketTunnel
+PRODUCT_MODULE_NAME = FuzeTunnel
+CURRENT_PROJECT_VERSION = $(FLUTTER_BUILD_NUMBER)
+MARKETING_VERSION = $(FLUTTER_BUILD_NAME)
+INFOPLIST_FILE = PacketTunnel/Info.plist
+CODE_SIGN_ENTITLEMENTS = PacketTunnel/PacketTunnel.entitlements
+PROVISIONING_PROFILE_SPECIFIER = $(FUZE_TUNNEL_PROVISIONING_PROFILE)
+SKIP_INSTALL = YES
+APPLICATION_EXTENSION_API_ONLY = YES
+ENABLE_BITCODE = NO
+LD_RUNPATH_SEARCH_PATHS = $(inherited) @executable_path/Frameworks @executable_path/../../Frameworks
+SWIFT_OBJC_BRIDGING_HEADER = PacketTunnel/PacketTunnel-Bridging-Header.h
+
+// Do not merge arm64 device and simulator artifacts into the same archive.
+FUZE_NATIVE_ROOT = $(PROJECT_DIR)/../build/ios-native
+FUZE_SDK_DIR = $(FUZE_NATIVE_ROOT)/$(PLATFORM_NAME)
+HEADER_SEARCH_PATHS = $(inherited) "$(FUZE_NATIVE_ROOT)/include" "$(PROJECT_DIR)/engine/include" "$(FUZE_SDK_DIR)/include" "$(FUZE_SDK_DIR)/include/client"
+LIBRARY_SEARCH_PATHS = $(inherited) "$(FUZE_SDK_DIR)/lib"
+OTHER_LDFLAGS = $(inherited) -lfuzeengine -lfuzexkey -lssl -lcrypto -llz4 -lfmt -lc++
+CLANG_CXX_LANGUAGE_STANDARD = c++20
+CLANG_ENABLE_OBJC_ARC = YES
+GCC_PREPROCESSOR_DEFINITIONS = $(inherited) USE_OPENSSL=1 USE_ASIO=1 ASIO_STANDALONE=1 ASIO_NO_DEPRECATED=1 HAVE_LZ4=1 OPENVPN_CORE_API_VISIBILITY_HIDDEN=1 OPENVPN_CORE_GIT_VERSION=\"fuzevpn\"
