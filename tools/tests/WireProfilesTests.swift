@@ -101,7 +101,13 @@ struct WireProfilesTests {
               let awg = try invoke("getOrCreateAmneziaPublicKey", account) as? String else {
             preconditionFailure("Missing key")
         }
-        precondition(wg != awg && WireValue.key(wg) != nil && WireValue.key(awg) != nil)
+        precondition(WireValue.key(wg) != nil, "Invalid WireGuard public key encoding")
+        precondition(WireValue.key(awg) != nil, "Invalid AmneziaWG public key encoding")
+        precondition(wg != awg, "WireGuard and AmneziaWG must have separate identities")
+        let savedWG = try invoke("getOrCreateWireGuardPublicKey", account) as? String
+        let savedAWG = try invoke("getOrCreateAmneziaPublicKey", account) as? String
+        precondition(savedWG == wg, "WireGuard identity changed after reload")
+        precondition(savedAWG == awg, "AmneziaWG identity changed after reload")
         try profiles(wg: wg, awg: awg)
         try stealth()
         try connections()

@@ -24,6 +24,26 @@ env:
   GOTOOLCHAIN: local
 
 jobs:
+  swift:
+    name: Native Swift tests
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run native Swift tests
+        run: |
+          set -euo pipefail
+          status=0
+          for script in tools/tests/*.sh; do
+            echo "Running $script"
+            bash "$script" || status=1
+          done
+          exit "$status"
+
   build:
     name: Unsigned app and packet tunnel
     runs-on: macos-15
@@ -59,21 +79,12 @@ jobs:
       - name: Compile device Release and verify embedded extension
         run: bash tools/build-ios.sh
 
-      - name: Run native Swift tests
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
-        run: |
-          set -euo pipefail
-          status=0
-          for script in tools/tests/*.sh; do
-            echo "Running $script"
-            bash "$script" || status=1
-          done
-          exit "$status"
-
       - name: Vet and test Go with patched Xray
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: bash tools/build-engine.sh --test-only
 
       - name: Analyze and test Dart
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: |
           set -euo pipefail
           source .toolchain/env.sh
@@ -81,4 +92,5 @@ jobs:
           flutter test --no-pub --reporter expanded
 
       - name: Compile simulator Debug
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: bash tools/build-ios.sh --simulator
