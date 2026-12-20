@@ -1,6 +1,7 @@
 import CryptoKit
 import Darwin
 import Foundation
+import Security
 
 /// Only numeric hosts cross the engine boundary. Never ask a resolver to
 /// interpret an invalid literal or route part of a full-tunnel profile.
@@ -62,35 +63,41 @@ enum WireValue {
 /// The WireGuard and AmneziaWG slots never share a key. X25519 public keys
 /// and the provider's binding are always derived from the same private key.
 struct WireIdentity {
-    private let key: Curve25519.KeyAgreement.PrivateKey
+    let publicKey: String
+    let encoded: String
 
-    init() {
-        key = Curve25519.KeyAgreement.PrivateKey()
+    init() throws {
+        var scalar = Data(count: 32)
+        defer { scalar.resetBytes(in: 0..<scalar.count) }
+        let status = scalar.withUnsafeMutableBytes { (bytes: UnsafeMutableRawBufferPointer) in
+            guard let base = bytes.baseAddress else { return errSecParam }
+            return SecRandomCopyBytes(kSecRandomDefault, bytes.count, base)
+        }
+        guard status == errSecSuccess else { throw BridgeError("key_generation_failed") }
+        try self.init(scalar: &scalar)
     }
 
     init(reading value: String?) throws {
         guard let value else { throw BridgeError("wireguard_identity_unavailable") }
         guard var bytes = WireValue.key(value) else { throw BridgeError("wireguard_identity_invalid") }
         defer { bytes.resetBytes(in: 0..<bytes.count) }
-        guard let decoded = try? Curve25519.KeyAgreement.PrivateKey(rawRepresentation: bytes) else {
+        try self.init(scalar: &bytes)
+    }
+
+    // Derive both representations from one canonical WireGuard scalar before
+    // clearing the caller-owned buffer. Never mutate CryptoKit's key storage.
+    private init(scalar: inout Data) throws {
+        scalar[0] &= 248
+        scalar[31] = (scalar[31] & 127) | 64
+        guard let key = try? Curve25519.KeyAgreement.PrivateKey(rawRepresentation: scalar) else {
             throw BridgeError("wireguard_identity_invalid")
         }
-        key = decoded
+        publicKey = key.publicKey.rawRepresentation.base64EncodedString()
+        encoded = scalar.base64EncodedString()
     }
 
     static func slot(_ account: String, amnezia: Bool) -> SecureStore.Slot {
         amnezia ? StoreKeys.amneziaPrivateKey(account) : StoreKeys.wireGuardPrivateKey(account)
-    }
-
-    var publicKey: String { key.publicKey.rawRepresentation.base64EncodedString() }
-    // Export in WireGuard's canonical scalar form. X25519 already applies
-    // the same masks when deriving the public key in CryptoKit.
-    var encoded: String {
-        var scalar = key.rawRepresentation
-        defer { scalar.resetBytes(in: 0..<scalar.count) }
-        scalar[0] &= 248
-        scalar[31] = (scalar[31] & 127) | 64
-        return scalar.base64EncodedString()
     }
 
     func secret(account: String, device: String, recovery: [String: JSONValue]) -> JSONValue {

@@ -91,6 +91,10 @@ struct WireProfilesTests {
     }
 
     static func main() throws {
+        let identity = try WireIdentity()
+        let restored = try WireIdentity(reading: identity.encoded)
+        precondition(restored.publicKey == identity.publicKey, "Export changed the identity")
+        precondition(restored.encoded == identity.encoded, "Noncanonical scalar after reload")
         try store.commit {
             $0.write(StoreKeys.activeUser, "account")
             $0.write(StoreKeys.currentDevice("account"), "device")
@@ -119,7 +123,7 @@ struct WireProfilesTests {
         var plain: [String: Any] = target
         plain["public_key"] = wg
         plain["location_name"] = "Example"
-        plain["server_public_key"] = WireIdentity().publicKey
+        plain["server_public_key"] = try WireIdentity().publicKey
         plain["endpoint"] = endpoint
         plain["address"] = "10.0.0.2/32"
         plain["dns"] = ["10.0.0.1"]
@@ -141,7 +145,7 @@ struct WireProfilesTests {
         alternate["mtu"] = 1280
         alternate["parameters"] = [
             "S1": 16, "S2": 16, "S3": 16, "S4": 16, "H1": "1", "H2": "2", "H3": "3", "H4": "4",
-            "RandomTrailers": true, "DisableCookies": false, "HeaderProtectionKey": WireIdentity().publicKey
+            "RandomTrailers": true, "DisableCookies": false, "HeaderProtectionKey": try WireIdentity().publicKey
         ] as [String: Any]
         try invoke("cacheAmneziaProfile", alternate)
         alternate["mtu"] = 1280.0

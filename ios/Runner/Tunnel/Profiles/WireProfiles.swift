@@ -28,6 +28,17 @@ private extension SecureStore.Transaction {
         try WireIdentity(reading: read(WireIdentity.slot(account, amnezia: amnezia)))
     }
 
+    func newIdentity(_ account: String, amnezia: Bool) throws -> WireIdentity {
+        let identity = try WireIdentity()
+        let otherSlot = WireIdentity.slot(account, amnezia: !amnezia)
+        if let stored = read(otherSlot),
+           let other = try? WireIdentity(reading: stored),
+           other.publicKey == identity.publicKey {
+            throw BridgeError("key_generation_failed")
+        }
+        return identity
+    }
+
     mutating func entries(_ account: String) -> WireStealthEntries? {
         let slot = StoreKeys.stealthEntries(account)
         guard let sealed = read(slot) else { return nil }
@@ -172,7 +183,7 @@ final class WireProfiles: VpnMethodModule {
             if let value = transaction.read(slot) {
                 return try WireIdentity(reading: value).publicKey
             }
-            let key = WireIdentity()
+            let key = try transaction.newIdentity(account, amnezia: amnezia)
             transaction.write(slot, key.encoded)
             return key.publicKey
 
@@ -183,7 +194,7 @@ final class WireProfiles: VpnMethodModule {
             guard try transaction.identity(account, amnezia: false).publicKey == old else {
                 throw BridgeError.cancelled
             }
-            let replacement = WireIdentity()
+            let replacement = try transaction.newIdentity(account, amnezia: false)
             guard old != replacement.publicKey else { throw BridgeError("key_generation_failed") }
             transaction.removeProof(account, amnezia: false)
             transaction.remove(StoreKeys.preparedProfile(account, amnezia: false))
