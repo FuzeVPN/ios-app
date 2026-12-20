@@ -335,7 +335,7 @@ void main() {
   // io_api_http_proxy_untrusted_test.dart: the trust cannot be withdrawn.
   setUpAll(() {
     SecurityContext.defaultContext.setTrustedCertificatesBytes(
-      utf8.encode(syntheticCertificatePem),
+      utf8.encode(syntheticRootPem),
     );
   });
 

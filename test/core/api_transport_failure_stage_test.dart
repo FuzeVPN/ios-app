@@ -177,7 +177,7 @@ Future<Object?> _injectedFailure(
 void main() {
   setUpAll(() {
     SecurityContext.defaultContext.setTrustedCertificatesBytes(
-      utf8.encode(syntheticCertificatePem),
+      utf8.encode(syntheticRootPem),
     );
   });
 

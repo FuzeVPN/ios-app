@@ -136,9 +136,12 @@ sont rejouées au lancement.
 
 ## Contrôles de livraison
 
-Le workflow [iOS](../.github/workflows/ios.yml) compile sans certificat sur un
-runner macOS. Il vérifie aussi le projet, les dépendances et les tests. Pour répéter
-les contrôles après amorçage sur Mac, exécuter les commandes suivantes.
+Le workflow [iOS](../.github/workflows/ios.yml) compile sans certificat sur macOS.
+Les tests Swift s’exécutent en parallèle des compilations. Les tests Flutter
+marqués `golden` comparent chaque pixel sur Windows, la plateforme de référence
+des images Android. Le rendu des polices varie selon l’hôte. Tous les autres
+tests Flutter s’exécutent sur macOS. Pour répéter ces contrôles après amorçage
+sur Mac, exécuter les commandes suivantes.
 
 ```bash
 source .toolchain/env.sh
@@ -148,8 +151,17 @@ python3 -B tools/tests/test_openvpn_build.py
 for script in tools/tests/*.sh; do bash "$script" || exit 1; done
 bash tools/build-engine.sh --test-only
 flutter analyze --no-pub lib test
-flutter test --no-pub --reporter expanded
+flutter test --no-pub --reporter expanded --exclude-tags golden
 ```
+
+Sous Windows, avec la même révision de Flutter et les dépendances du fichier
+`pubspec.lock`, exécuter `flutter test --no-pub --reporter expanded --tags golden`.
+
+Les tests TLS utilisent leur propre autorité dans le processus de test.
+Avant le 1er mars 2029, renouveler ensemble l’autorité et le certificat serveur de
+[`synthetic_tls_fixture.dart`](../test/fixtures/api_transport/synthetic_tls_fixture.dart).
+Conserver les noms `localhost` et `127.0.0.1` et l’usage `serverAuth`. La clé de
+test est publique. Ne jamais installer cette autorité dans le trousseau système.
 
 Sur iPhone ou iPad signé, contrôler notamment les scénarios suivants.
 

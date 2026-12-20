@@ -10,7 +10,7 @@ import '../fixtures/api_transport/synthetic_tls_fixture.dart';
 void main() {
   setUpAll(() {
     SecurityContext.defaultContext.setTrustedCertificatesBytes(
-      utf8.encode(syntheticCertificatePem),
+      utf8.encode(syntheticRootPem),
     );
   });
 

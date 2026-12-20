@@ -24,6 +24,34 @@ env:
   GOTOOLCHAIN: local
 
 jobs:
+  goldens:
+    # Keep exact pixel comparisons on the host used for the reference PNGs.
+    name: Flutter golden tests
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify Flutter and compare reference images
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $version = (Get-Content -Raw .flutter-version).Trim()
+          $pins = Get-Content -Raw tools/flutter-pins.json | ConvertFrom-Json
+          $sdk = Join-Path $env:RUNNER_TEMP flutter
+          git -c credential.helper= clone --quiet --depth 1 --branch $version https://github.com/flutter/flutter.git $sdk
+          if ((git -C $sdk rev-parse HEAD) -ne $pins.frameworkRevision) {
+            throw 'Unexpected Flutter SDK revision'
+          }
+          $flutter = Join-Path $sdk 'bin/flutter.bat'
+          & $flutter precache --windows
+          & $flutter pub get --enforce-lockfile
+          & $flutter test --no-pub --reporter expanded --tags golden
+
   swift:
     name: Native Swift tests
     runs-on: macos-15
@@ -89,7 +117,7 @@ jobs:
           set -euo pipefail
           source .toolchain/env.sh
           flutter analyze --no-pub lib test
-          flutter test --no-pub --reporter expanded
+          flutter test --no-pub --reporter expanded --exclude-tags golden
 
       - name: Compile simulator Debug
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}

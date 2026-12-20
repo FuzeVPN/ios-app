@@ -331,7 +331,7 @@ void main() {
         );
         expect(ports, isEmpty);
         SecurityContext.defaultContext.setTrustedCertificatesBytes(
-          utf8.encode(syntheticCertificatePem),
+          utf8.encode(syntheticRootPem),
         );
         for (var attempt = 0; attempt < 2; attempt++) {
           await Future<void>.delayed(Duration.zero);

@@ -79,7 +79,7 @@ Future<T> _direct<T>(Future<T> Function() action) =>
 void main() {
   setUpAll(() {
     SecurityContext.defaultContext.setTrustedCertificatesBytes(
-      utf8.encode(syntheticCertificatePem),
+      utf8.encode(syntheticRootPem),
     );
   });
 
