@@ -17,6 +17,8 @@
     "session_cleanupFailed": "VPN зупинено, але видалення сеансу не підтверджено. Повторіть очищення.",
     "session_retryStop": "Повторити зупинення",
     "session_retryCleanup": "Повторити очищення",
+    "session_resetStorage": "Скинути локальні дані",
+    "session_resetStorageWarning": "Не вдалося прочитати дані зі сховища. Усі дані програми на цьому пристрої, зокрема ключі VPN і гостьовий доступ, буде видалено назавжди. Ваш обліковий запис і підписка збережуться.",
     "@@locale": "uk",
     "appTitle": "FuzeVPN",
     "startup": "Безпечна підготовка FuzeVPN…",
@@ -638,6 +640,10 @@
     "billing_manage": "Керувати підпискою",
     "billing_deleteAccountWarning": "Якщо у вас є підписка Google Play, видалення облікового запису FuzeVPN не скасовує її поновлення. Керуйте поновленням або скасуйте його окремо в Google Play.",
     "billing_deleteAccountContinue": "Перейти до запиту на видалення облікового запису",
+    "account_deletionConfirm": "Надіслати запит на остаточне видалення облікового запису та його даних? Після прийняття запиту ви вийдете з облікового запису.",
+    "account_deletionFailed": "Видалення облікового запису не підтверджено. Повторіть спробу пізніше.",
+    "account_deletionAccepted": "Ваш запит на видалення облікового запису прийнято.",
+    "billing_externalDeletionWarning": "Видалення облікового запису не скасовує підписку. Окремо скасуйте її поновлення в постачальника підписки.",
     "billing_refresh": "Оновити доступ",
     "billing_loadingPlans": "Завантаження планів…",
     "billing_unavailable": "Зараз немає доступних планів. Спробуйте пізніше.",
@@ -772,6 +778,7 @@
       }
     },
     "billing_trialTerms": "Автоматичне поновлення за вказаною ціною. Щоб уникнути списання, скасуйте підписку в Google Play до завершення пробного періоду.",
+    "billing_iosTrialTerms": "Автоматичне поновлення за вказаною ціною. Щоб уникнути списання, скасуйте підписку в App Store щонайменше за 24 години до завершення пробного періоду.",
     "billing_trialThenMonthly": "Потім {price} на місяць",
     "@billing_trialThenMonthly": {
       "description": "Exact localized recurring monthly price returned by Google Play.",

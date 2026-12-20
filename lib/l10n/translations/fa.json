@@ -17,6 +17,8 @@
     "session_cleanupFailed": "وی‌پی‌ان متوقف شده است، اما حذف نشست تأیید نشد. پاک‌سازی را دوباره انجام دهید.",
     "session_retryStop": "تلاش دوباره برای خاموش کردن",
     "session_retryCleanup": "تلاش دوباره برای پاک‌سازی",
+    "session_resetStorage": "بازنشانی داده‌های محلی",
+    "session_resetStorageWarning": "خواندن داده‌های ذخیره‌شده ممکن نیست. با این کار، داده‌های برنامه در این دستگاه، از جمله کلیدهای VPN و دسترسی مهمان، برای همیشه پاک می‌شوند. حسابتان حذف نمی‌شود و اشتراکتان هم لغو نمی‌شود.",
     "@@locale": "fa",
     "appTitle": "FuzeVPN",
     "startup": "در حال آماده‌سازی امن FuzeVPN…",
@@ -638,6 +640,10 @@
     "billing_manage": "مدیریت اشتراک",
     "billing_deleteAccountWarning": "اگر اشتراک Google Play دارید، حذف حساب FuzeVPN شما تمدید آن را لغو نمی‌کند. تمدید اشتراک را جداگانه در Google Play مدیریت یا لغو کنید.",
     "billing_deleteAccountContinue": "ادامه به درخواست حذف حساب",
+    "account_deletionConfirm": "آیا می‌خواهید درخواست حذف دائمی حساب و داده‌های آن را ثبت کنید؟ پس از پذیرش درخواست، از حساب خارج می‌شوید.",
+    "account_deletionFailed": "حذف حساب تأیید نشد. بعداً دوباره تلاش کنید.",
+    "account_deletionAccepted": "درخواست حذف حسابتان پذیرفته شد.",
+    "billing_externalDeletionWarning": "حذف حساب به اشتراک شما پایان نمی‌دهد. تمدید اشتراک را جداگانه از طریق ارائه‌دهندهٔ آن لغو کنید.",
     "billing_refresh": "تازه‌سازی دسترسی",
     "billing_loadingPlans": "در حال بارگیری طرح‌ها…",
     "billing_unavailable": "فعلاً طرحی موجود نیست. بعداً دوباره تلاش کنید.",
@@ -772,6 +778,7 @@
       }
     },
     "billing_trialTerms": "با قیمت اعلام‌شده به‌طور خودکار تمدید می‌شود. برای جلوگیری از برداشت وجه، پیش از پایان دورهٔ آزمایشی در Google Play لغو کنید.",
+    "billing_iosTrialTerms": "اشتراک با قیمت اعلام‌شده به‌طور خودکار تمدید می‌شود. برای جلوگیری از کسر هزینه، اشتراک را دست‌کم 24 ساعت پیش از پایان دورهٔ آزمایشی در App Store لغو کنید.",
     "billing_trialThenMonthly": "سپس {price} در ماه",
     "@billing_trialThenMonthly": {
       "description": "Exact localized recurring monthly price returned by Google Play.",

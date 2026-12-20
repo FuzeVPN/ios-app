@@ -65,6 +65,13 @@ class AppLocalizationsSo extends AppLocalizations {
   String get session_retryCleanup => 'Isku day nadiifinta mar kale';
 
   @override
+  String get session_resetStorage => 'Dib u deji xogta gudaha';
+
+  @override
+  String get session_resetStorageWarning =>
+      'Kaydka lama akhriyi karo. Tallaabadani waxay si joogto ah u tirtiri doontaa xogta abka ee qalabkan, oo ay ku jiraan furayaasha VPN iyo gelitaanka martida. Ma tirtirayso akoonkaaga mana joojinayso isdiiwaangelintaada.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2076,6 +2083,22 @@ class AppLocalizationsSo extends AppLocalizations {
       'Sii wad codsiga tirtirista akoonka';
 
   @override
+  String get account_deletionConfirm =>
+      'Ma doonaysaa inaad codsato in akoonkaaga iyo xogtiisa si joogto ah loo tirtiro? Marka codsiga la aqbalo waxaa lagaa saari doonaa akoonkaaga.';
+
+  @override
+  String get account_deletionFailed =>
+      'Tirtirista akoonka lama xaqiijin. Mar kale isku day goor dambe.';
+
+  @override
+  String get account_deletionAccepted =>
+      'Codsigaaga tirtirista akoonka waa la aqbalay.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'Tirtirista akoonku ma joojiso isdiiwaangelinta. Cusboonaysiinteeda si gooni ah uga jooji bixiyaha adeeggaaga.';
+
+  @override
   String get billing_refresh => 'Cusboonaysii gelitaanka';
 
   @override
@@ -2483,6 +2506,10 @@ class AppLocalizationsSo extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'Waxaa si toos ah loo cusboonaysiiyaa qiimaha la sheegay. Si aan lacag laguu qaadin, Google Play ku jooji ka hor inta tijaabadu dhammaanayso.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'Waxaa si toos ah loo cusboonaysiiyaa qiimaha la sheegay. Si aan lacag laguu qaadin, ku jooji App Store ugu yaraan 24 saacadood ka hor dhammaadka tijaabada.';
 
   @override
   String billing_trialThenMonthly(String price) {

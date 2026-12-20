@@ -64,6 +64,13 @@ class AppLocalizationsHu extends AppLocalizations {
   String get session_retryCleanup => 'Törlés újrapróbálása';
 
   @override
+  String get session_resetStorage => 'Helyi adatok alaphelyzetbe állítása';
+
+  @override
+  String get session_resetStorageWarning =>
+      'A tárhely adatai nem olvashatók. Ez a művelet véglegesen törli az alkalmazás összes adatát ezen az eszközön, beleértve a VPN-kulcsokat és a vendéghozzáférést is. A fiókja és az előfizetése megmarad.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2053,6 +2060,22 @@ class AppLocalizationsHu extends AppLocalizations {
   String get billing_deleteAccountContinue => 'Tovább a fióktörlési kérelemhez';
 
   @override
+  String get account_deletionConfirm =>
+      'Kéri a fiókja és a hozzá tartozó adatok végleges törlését? A kérelem elfogadása után kijelentkeztetjük.';
+
+  @override
+  String get account_deletionFailed =>
+      'A fiók törlését nem erősítették meg. Próbálja újra később.';
+
+  @override
+  String get account_deletionAccepted =>
+      'Elfogadtuk a fiókja törlésére vonatkozó kérelmét.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'A fiók törlésével az előfizetés nem szűnik meg. A megújítást külön mondja le a szolgáltatójánál.';
+
+  @override
   String get billing_refresh => 'Hozzáférés frissítése';
 
   @override
@@ -2454,6 +2477,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'Automatikusan megújul a feltüntetett áron. A terhelés elkerüléséhez mondja le az előfizetést a Google Play-ben a próbaidőszak vége előtt.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'Az előfizetés automatikusan megújul a feltüntetett áron. A terhelés elkerüléséhez legalább 24 órával a próbaidőszak vége előtt mondja le az előfizetést az App Store-ban.';
 
   @override
   String billing_trialThenMonthly(String price) {

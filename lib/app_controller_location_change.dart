@@ -54,7 +54,8 @@ extension VpnLocationChange on VpnAppController {
       openVpnRevocation == null &&
       !isLocationMigrationLocked &&
       (tunnelState.phase == VpnRuntimePhase.idle ||
-          tunnelState.phase == VpnRuntimePhase.error ||
+          (tunnelState.phase == VpnRuntimePhase.error &&
+              !needsStopConfirmation) ||
           tunnelState.phase == VpnRuntimePhase.connected ||
           tunnelState.isReconnecting);
 

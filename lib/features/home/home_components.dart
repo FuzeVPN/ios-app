@@ -87,7 +87,7 @@ class _StatusPresentation {
             ? 'status.connectingDetail'
             : 'status.unprotectedDetail',
       )
-    : state.isReconnecting
+    : state.isWireGuardRecovery
     ? (label: 'status.reconnecting', detail: 'status.reconnectingDetail')
     : (label: 'status.connecting', detail: 'status.connectingDetail');
 
@@ -107,6 +107,15 @@ _StatusPresentation _statusPresentation(
       detail: context.copy('status.preparingDetail'),
       icon: Icons.settings_suggest_outlined,
     ),
+    VpnRuntimePhase.connecting when state.isTunnelStatusUnknown =>
+      _StatusPresentation(
+        label: context.copy('diagnostics.running'),
+        detail: context.copy(
+          'diagnostics.checkResult',
+          arguments: const {'result': 'unknown'},
+        ),
+        icon: Icons.sync,
+      ),
     VpnRuntimePhase.connecting => _StatusPresentation(
       label: context.copy(_connectingStatusKeys(state).label),
       detail: context.copy(_connectingStatusKeys(state).detail),
@@ -243,18 +252,6 @@ bool _locationServesPreference(
 ) => preference == ProtocolPreference.stealth
     ? controller.isStealthLocation(location)
     : location.supports(preference.engine);
-
-/// [location] can serve the protocol in effect (see [_effectiveProtocol]).
-bool _locationServesEffectiveProtocol(
-  VpnAppController controller,
-  Location location,
-) {
-  final VpnProtocol protocol = _effectiveProtocol(controller);
-  final ProtocolPreference preference = controller.effectiveProtocolPreference;
-  return protocol == preference.engine
-      ? _locationServesPreference(controller, location, preference)
-      : location.supports(protocol);
-}
 
 String _themeLabel(BuildContext context, ThemeMode mode) => switch (mode) {
   ThemeMode.system => context.copy('theme.system'),

@@ -64,6 +64,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get session_retryCleanup => 'Retry cleanup';
 
   @override
+  String get session_resetStorage => 'Reset local data';
+
+  @override
+  String get session_resetStorageWarning =>
+      'The app cannot read its storage. This will permanently erase the app’s data on this device, including VPN keys and guest access. Your account will remain active and your subscription will not be cancelled.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2025,6 +2032,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'Continue to account deletion request';
 
   @override
+  String get account_deletionConfirm =>
+      'Do you want to request permanent deletion of your account and its data? You will be signed out once the request is accepted.';
+
+  @override
+  String get account_deletionFailed =>
+      'Account deletion could not be confirmed. Please try again later.';
+
+  @override
+  String get account_deletionAccepted =>
+      'Your account deletion request was accepted.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'Deleting your account does not cancel a subscription. Cancel renewal separately with your provider.';
+
+  @override
   String get billing_refresh => 'Refresh access';
 
   @override
@@ -2423,6 +2446,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'Automatically renews at the stated price. To avoid a charge, cancel in Google Play before the trial ends.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'Automatically renews at the stated price. To avoid a charge, cancel in the App Store at least 24 hours before the trial ends.';
 
   @override
   String billing_trialThenMonthly(String price) {

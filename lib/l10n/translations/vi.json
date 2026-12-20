@@ -17,6 +17,8 @@
     "session_cleanupFailed": "VPN đã dừng nhưng chưa xác nhận việc xóa phiên. Hãy thử dọn dẹp lại.",
     "session_retryStop": "Thử tắt lại",
     "session_retryCleanup": "Thử dọn dẹp lại",
+    "session_resetStorage": "Đặt lại dữ liệu trên thiết bị",
+    "session_resetStorageWarning": "Không thể đọc dữ liệu đã lưu. Thao tác này sẽ xóa vĩnh viễn dữ liệu ứng dụng trên thiết bị này, bao gồm cả khóa VPN và quyền truy cập với tư cách khách. Tài khoản của bạn sẽ không bị xóa và gói đăng ký sẽ không bị hủy.",
     "@@locale": "vi",
     "appTitle": "FuzeVPN",
     "startup": "Đang chuẩn bị FuzeVPN an toàn…",
@@ -638,6 +640,10 @@
     "billing_manage": "Quản lý gói đăng ký",
     "billing_deleteAccountWarning": "Nếu bạn có gói đăng ký qua Google Play, việc xóa tài khoản FuzeVPN sẽ không hủy việc gia hạn gói đăng ký đó. Hãy quản lý hoặc hủy gia hạn riêng trong Google Play.",
     "billing_deleteAccountContinue": "Tiếp tục đến yêu cầu xóa tài khoản",
+    "account_deletionConfirm": "Bạn có muốn yêu cầu xóa vĩnh viễn tài khoản và dữ liệu liên quan không? Bạn sẽ được đăng xuất sau khi yêu cầu được chấp nhận.",
+    "account_deletionFailed": "Không thể xác nhận yêu cầu xóa tài khoản. Vui lòng thử lại sau.",
+    "account_deletionAccepted": "Yêu cầu xóa tài khoản của bạn đã được chấp nhận.",
+    "billing_externalDeletionWarning": "Việc xóa tài khoản không chấm dứt gói đăng ký. Hãy hủy gia hạn riêng qua nhà cung cấp gói đăng ký.",
     "billing_refresh": "Làm mới quyền truy cập",
     "billing_loadingPlans": "Đang tải các gói…",
     "billing_unavailable": "Hiện chưa có gói nào. Vui lòng thử lại sau.",
@@ -772,6 +778,7 @@
       }
     },
     "billing_trialTerms": "Tự động gia hạn theo giá đã hiển thị. Để tránh bị tính phí, hãy hủy trên Google Play trước khi hết thời gian dùng thử.",
+    "billing_iosTrialTerms": "Gói đăng ký sẽ tự động gia hạn theo giá đã hiển thị. Để tránh bị tính phí, hãy hủy trên App Store ít nhất 24 giờ trước khi thời gian dùng thử kết thúc.",
     "billing_trialThenMonthly": "Sau đó {price} mỗi tháng",
     "@billing_trialThenMonthly": {
       "description": "Exact localized recurring monthly price returned by Google Play.",

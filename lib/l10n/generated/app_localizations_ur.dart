@@ -64,6 +64,13 @@ class AppLocalizationsUr extends AppLocalizations {
   String get session_retryCleanup => 'صفائی کے لیے دوبارہ کوشش کریں';
 
   @override
+  String get session_resetStorage => 'مقامی ڈیٹا ری سیٹ کریں';
+
+  @override
+  String get session_resetStorageWarning =>
+      'محفوظ شدہ ڈیٹا پڑھا نہیں جا سکتا۔ اس کارروائی سے اس ڈیوائس پر ایپ کا تمام ڈیٹا مستقل طور پر مٹ جائے گا، جس میں VPN کی کلیدیں اور بطور مہمان رسائی بھی شامل ہیں۔ آپ کا اکاؤنٹ حذف نہیں ہوگا اور نہ ہی آپ کی سبسکرپشن منسوخ ہوگی۔';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2036,6 +2043,22 @@ class AppLocalizationsUr extends AppLocalizations {
       'اکاؤنٹ حذف کرنے کی درخواست پر آگے بڑھیں';
 
   @override
+  String get account_deletionConfirm =>
+      'کیا آپ اپنا اکاؤنٹ اور اس کا ڈیٹا مستقل طور پر حذف کرنے کی درخواست کرنا چاہتے ہیں؟ درخواست قبول ہونے پر آپ کو سائن آؤٹ کر دیا جائے گا۔';
+
+  @override
+  String get account_deletionFailed =>
+      'اکاؤنٹ حذف ہونے کی تصدیق نہیں ہوئی۔ بعد میں دوبارہ کوشش کریں۔';
+
+  @override
+  String get account_deletionAccepted =>
+      'آپ کا اکاؤنٹ حذف کرنے کی درخواست قبول کر لی گئی ہے۔';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'اکاؤنٹ حذف کرنے سے سبسکرپشن ختم نہیں ہوتی۔ اس کی تجدید اپنے فراہم کنندہ کے ذریعے الگ سے منسوخ کریں۔';
+
+  @override
   String get billing_refresh => 'رسائی تازہ کریں';
 
   @override
@@ -2438,6 +2461,10 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'دکھائی گئی قیمت پر خودکار تجدید ہوتی ہے۔ رقم کٹنے سے بچنے کے لیے آزمائش ختم ہونے سے پہلے Google Play میں منسوخ کریں۔';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'سبسکرپشن کی تجدید درج کردہ قیمت پر خود بخود ہو جائے گی۔ رقم کٹنے سے بچنے کے لیے آزمائشی مدت ختم ہونے سے کم از کم 24 گھنٹے پہلے App Store میں سبسکرپشن منسوخ کریں۔';
 
   @override
   String billing_trialThenMonthly(String price) {

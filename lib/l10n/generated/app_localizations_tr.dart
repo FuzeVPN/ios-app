@@ -64,6 +64,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get session_retryCleanup => 'Temizlemeyi yeniden dene';
 
   @override
+  String get session_resetStorage => 'Yerel verileri sıfırla';
+
+  @override
+  String get session_resetStorageWarning =>
+      'Depolanan veriler okunamıyor. Bu işlem, VPN anahtarları ve misafir erişimi dahil olmak üzere bu cihazdaki uygulama verilerini kalıcı olarak siler. Hesabınız silinmez ve aboneliğiniz iptal edilmez.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2037,6 +2044,22 @@ class AppLocalizationsTr extends AppLocalizations {
   String get billing_deleteAccountContinue => 'Hesap silme talebine devam et';
 
   @override
+  String get account_deletionConfirm =>
+      'Hesabınızın ve verilerinin kalıcı olarak silinmesini talep etmek istiyor musunuz? Talebiniz kabul edildiğinde oturumunuz kapatılacak.';
+
+  @override
+  String get account_deletionFailed =>
+      'Hesabın silindiği doğrulanamadı. Daha sonra tekrar deneyin.';
+
+  @override
+  String get account_deletionAccepted =>
+      'Hesabınızı silme talebiniz kabul edildi.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'Hesabınızı silmek aboneliğinizi sonlandırmaz. Yenilemeyi abonelik sağlayıcınız üzerinden ayrıca iptal edin.';
+
+  @override
   String get billing_refresh => 'Erişimi yenile';
 
   @override
@@ -2438,6 +2461,10 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'Belirtilen fiyatla otomatik olarak yenilenir. Ücret alınmaması için deneme bitmeden Google Play’den iptal edin.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'Aboneliğiniz belirtilen ücret üzerinden otomatik olarak yenilenir. Ücret alınmasını önlemek için deneme süresi sona ermeden en az 24 saat önce App Store üzerinden aboneliğinizi iptal edin.';
 
   @override
   String billing_trialThenMonthly(String price) {

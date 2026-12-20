@@ -124,6 +124,18 @@ final class SessionLifecycle {
         }
     }
 
+    /// An ordinary retry never authorizes loss of unrelated local data.
+    func beginStorageReset(_ call: BridgeCall) throws {
+        try call.requireOnly(["confirmed"])
+        guard try call.bool("confirmed") else { throw BridgeError.invalidArguments }
+        try locked {
+            guard let failed = closed, !failed.inProgress, failed.stopError == nil,
+                  failed.storageError == "secure_storage_corrupt" else { throw BridgeError.cancelled }
+            // Preserve the causes of the failed purge, including guest opt-out.
+            beginEnd(.abandoned)
+        }
+    }
+
     func finish(stopError: String?, storageError: String?) -> SessionTermination {
         locked {
             var result = closed ?? SessionTermination()

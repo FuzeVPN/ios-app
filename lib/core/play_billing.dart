@@ -235,14 +235,26 @@ class PlayPurchase {
     required this.obfuscatedAccountId,
     required this.acknowledged,
     this.suspended = false,
+    this.storeKitTransactionId,
+    this.unfinishedOnly = false,
   });
   final String productId, purchaseToken, state;
   final String? obfuscatedAccountId;
   final bool acknowledged;
 
+  /// StoreKit can sign the same transaction again. This identifier is local
+  /// to reconciliation. The API still requires the complete signed evidence.
+  final String? storeKitTransactionId;
+
+  /// An unfinished transaction is not evidence of a current subscription.
+  final bool unfinishedOnly;
+
   /// Inactive purchase evidence can recover its owner, never grant VPN access.
   final bool suspended;
-  factory PlayPurchase.fromJson(Map<dynamic, dynamic> json) {
+  factory PlayPurchase.fromJson(
+    Map<dynamic, dynamic> json, {
+    bool unfinishedOnly = false,
+  }) {
     if (json['productId'] != 'premium' ||
         !const ['purchased', 'pending'].contains(json['state']) ||
         json['acknowledged'] is! bool ||
@@ -257,6 +269,14 @@ class PlayPurchase {
     if (owner != null && (owner is! String || !validBillingAccountId(owner))) {
       throw const FormatException('invalid_purchase_owner');
     }
+    final transactionId = BillingStore.current == BillingStore.appStore
+        ? json['transactionId']
+        : null;
+    if (transactionId != null &&
+        (transactionId is! String ||
+            !RegExp(r'^(0|[1-9][0-9]{0,19})$').hasMatch(transactionId))) {
+      throw const FormatException('invalid_transaction_id');
+    }
     return PlayPurchase(
       productId: 'premium',
       purchaseToken: _text(json, 'purchaseToken'),
@@ -264,6 +284,8 @@ class PlayPurchase {
       obfuscatedAccountId: owner as String?,
       acknowledged: json['acknowledged'] as bool,
       suspended: json['suspended'] as bool? ?? false,
+      storeKitTransactionId: transactionId as String?,
+      unfinishedOnly: unfinishedOnly,
     );
   }
 }
@@ -401,6 +423,7 @@ abstract interface class BillingSessionGateway {
 /// Sync may prompt for the Apple Account. Only a restore button may start it.
 abstract interface class StoreKitGateway implements PlayBillingGateway {
   Future<void> syncPurchases();
+  Future<List<PlayPurchase>> queryUnfinishedPurchases();
   Future<void> finishTransaction(String purchaseToken);
 }
 

@@ -17,6 +17,8 @@
     "session_cleanupFailed": "VPN akwụsịla, mana akwadoghị iwepụ oge ịbanye. Nwaa ihicha ọzọ.",
     "session_retryStop": "Nwaa ịkwụsị ọzọ",
     "session_retryCleanup": "Nwaa ihicha ọzọ",
+    "session_resetStorage": "Tọgharịa data dị na ngwaọrụ a",
+    "session_resetStorageWarning": "Enweghị ike ịgụ ebe nchekwa ahụ. Ihe a ga-ehichapụ data ngwa a dị na ngwaọrụ a kpamkpam, gụnyere igodo VPN na ikike ịbanye dị ka ọbịa. Ọ gaghị ehichapụ akaụntụ gị ma ọ bụ kagbuo ndebanye gị.",
     "@@locale": "ig",
     "appTitle": "FuzeVPN",
     "startup": "Na-akwadebe FuzeVPN n’ụzọ dị nchekwa…",
@@ -638,6 +640,10 @@
     "billing_manage": "Jikwaa ndebanye",
     "billing_deleteAccountWarning": "Ọ bụrụ na ị nwere ndebanye Google Play, ihichapụ akaụntụ FuzeVPN gị anaghị akagbu mmegharị ya. Jikwaa ma ọ bụ kagbuo mmegharị ahụ n’ụzọ dị iche na Google Play.",
     "billing_deleteAccountContinue": "Gaa n’ihu na arịrịọ ihichapụ akaụntụ",
+    "account_deletionConfirm": "Ị chọrọ ịrịọ ka e hichapụ akaụntụ gị na data ya kpamkpam? A ga-ewepụ gị na akaụntụ ahụ ozugbo a nabatara arịrịọ gị.",
+    "account_deletionFailed": "Ekwenyeghị na e hichapụrụ akaụntụ ahụ. Nwaa ọzọ ma emechaa.",
+    "account_deletionAccepted": "A nabatara arịrịọ gị ka e hichapụ akaụntụ gị.",
+    "billing_externalDeletionWarning": "Ihichapụ akaụntụ anaghị akagbu ndebanye. Kagbuo mmegharị ya iche site n’aka onye na-enye gị ọrụ.",
     "billing_refresh": "Melite inweta",
     "billing_loadingPlans": "Na-ebudata atụmatụ…",
     "billing_unavailable": "Enweghị atụmatụ dị ugbu a. Nwaa ọzọ mgbe e mesịrị.",
@@ -772,6 +778,7 @@
       }
     },
     "billing_trialTerms": "A na-emegharị ya akpaaka n’ọnụahịa e kwuru. Iji zere ịkwụ ụgwọ, kagbuo na Google Play tupu nnwale ahụ agwụ.",
+    "billing_iosTrialTerms": "A na-emegharị ya akpaaka n’ọnụahịa e kwuru. Iji zere ịkwụ ụgwọ, kagbuo na App Store opekata mpe awa 24 tupu nnwale ahụ agwụ.",
     "billing_trialThenMonthly": "Mgbe ahụ, {price} kwa ọnwa",
     "@billing_trialThenMonthly": {
       "description": "Exact localized recurring monthly price returned by Google Play.",

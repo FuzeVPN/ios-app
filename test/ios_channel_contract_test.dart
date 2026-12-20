@@ -21,11 +21,24 @@ class _NoRequests extends ApiHttpTransport {
 }
 
 void main() {
+  test('the iOS billing bridge handles every Flutter store request', () {
+    final calls = RegExp(r"_invoke\(\s*'(\w+)'")
+        .allMatches(_source('lib/play_billing_bridge.dart'))
+        .map((m) => m[1]!)
+        .toSet();
+    expect(calls, contains('queryUnfinishedPurchases'));
+    final bridge = _source('ios/Runner/Billing/BillingBridge.swift');
+    for (final name in calls) {
+      expect(bridge, contains('"$name"'));
+    }
+    expect(bridge, contains('try await StoreReceipt.unfinished()'));
+  });
+
   test('every VPN method called from Dart has exactly one iOS handler', () {
     final calls = RegExp(
       r"_(?:invoke(?:Session|Guest)?(?:<[^>]+>)?|(?:read|write)GuestCredential)\(\s*'(\w+)'",
     ).allMatches(_source('lib/native_vpn_bridge.dart')).map((m) => m[1]!).toSet();
-    expect(calls, hasLength(85));
+    expect(calls, hasLength(86));
     final handlers = <String>[];
     for (final module in [
       'Session/SessionModule',

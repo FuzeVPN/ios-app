@@ -6,6 +6,9 @@ valide, l’application peut afficher les prix mais elle ne lance aucun paiement
 Elle continue de lire les droits existants sur la route commune. Elle n’envoie
 jamais un justificatif Apple à une route Google Play.
 
+La [demande de suppression de compte](ACCOUNT_DELETION.md) dépend aussi
+d’une route à déployer. La suppression ne résilie pas un abonnement.
+
 ## Catalogue à créer dans App Store Connect
 
 L’app `com.fuzevpn.ios` utilise un seul groupe d’abonnements renouvelables.
@@ -102,6 +105,22 @@ avec le compte. Lier la chaîne de renouvellements par `originalTransactionId`
 et dédupliquer par environnement et `transactionId`. Ne jamais transférer de
 droits à un autre compte lors d’une restauration. Sans rattachement connu,
 refuser l’attribution automatique.
+
+### Transactions inachevées
+
+Une fois le compte et son contexte d’achat rétablis, le canal iOS
+`queryUnfinishedPurchases` relit `Transaction.unfinished`. Cette lecture est
+indépendante du catalogue des droits actifs fourni par `queryOwnedPurchases`.
+Un renouvellement plus récent ou une expiration ne dispensent pas de vérifier
+une ancienne transaction encore ouverte. Le champ `transactionId` circule
+entre Swift et Flutter sous forme de chaîne décimale. Le justificatif JWS
+reste le seul champ envoyé à la route de vérification.
+
+Pour tester la reprise en sandbox, interrompre l’app après la réponse
+`verified` et avant `finish()`, laisser passer un renouvellement, puis
+relancer l’app sur le même compte. Vérifier la finalisation de l’ancienne
+transaction et les droits de la période courante. Refaire le test sur un
+autre compte et vérifier que sa session ne finalise pas la transaction.
 
 ### Récupération d’un invité
 

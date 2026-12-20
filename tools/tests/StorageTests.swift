@@ -10,6 +10,7 @@ struct StorageTests {
     static func main() throws {
         try roundTrip()
         try purge()
+        try corruptStoreRecovery()
         try policies()
         print("Storage checks passed")
     }
@@ -85,6 +86,43 @@ struct StorageTests {
         transaction.clearSessionMaterial()
         for slot in retained { precondition(transaction.read(slot) == "fixture") }
         for slot in erased { precondition(transaction.read(slot) == nil) }
+    }
+
+    private static func corruptStoreRecovery() throws {
+        let key = SymmetricKey(size: .bits256)
+        let bytes = key.withUnsafeBytes { Data($0) }
+        var stored = Transaction()
+        stored.write(StoreKeys.activeUser, "one")
+        stored.write(StoreKeys.guestCredential, "keep")
+        let sealed = try stored.sealed(using: key)
+        let truncated = Data(sealed.prefix(8))
+
+        let failures: [(Data, Data?)] = [(truncated, bytes), (sealed, nil), (sealed, Data([1]))]
+        for (envelope, keyData) in failures {
+            try expect("secure_storage_corrupt") {
+                _ = try Transaction.open(envelope, resetCorruptStorage: false) { keyData }
+            }
+            let reset = try Transaction.open(envelope, resetCorruptStorage: true) { keyData }
+            precondition(reset.transaction.changed)
+            let writingKey = reset.key ?? SymmetricKey(size: .bits256)
+            let replacement = try reset.transaction.sealed(using: writingKey)
+            let reopened = try Transaction(opening: replacement, using: writingKey)
+            precondition(reopened.read(StoreKeys.activeUser) == nil)
+            precondition(reopened.read(StoreKeys.guestCredential) == nil)
+        }
+
+        // Even after consent, a temporarily unavailable key forbids replacement.
+        try expect("secure_storage_read_failed") {
+            _ = try Transaction.open(sealed, resetCorruptStorage: true) {
+                throw BridgeError("secure_storage_read_failed")
+            }
+        }
+        // If the original is readable again, only the session is purged.
+        var recovered = try Transaction.open(sealed, resetCorruptStorage: true) { bytes }
+        precondition(!recovered.transaction.changed)
+        recovered.transaction.clearSessionMaterial()
+        precondition(recovered.transaction.read(StoreKeys.activeUser) == nil)
+        precondition(recovered.transaction.read(StoreKeys.guestCredential) == "keep")
     }
 
     private static func policies() throws {

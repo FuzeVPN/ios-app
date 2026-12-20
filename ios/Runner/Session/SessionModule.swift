@@ -24,6 +24,7 @@ final class SessionModule: SessionAccess, VpnMethodModule {
             "storageWriteAccountSession": writeAccount,
             "storageReplaceGuestSession": replaceGuest,
             "storageClearSession": clearSession,
+            "storageResetCorruptStore": clearSession,
             "sessionUpgrade": renew,
             "sessionEnsureFresh": renew,
             "sessionLogout": logout
@@ -50,18 +51,18 @@ final class SessionModule: SessionAccess, VpnMethodModule {
     }
 
     private func writeAccount(_ call: BridgeCall, _ reply: BridgeReply) {
+        let received = ContinuousClock().now
         let ticket = lifecycle.ticket()
         worker.async { [self] in
             do {
-                let account = try call.accountId()
-                let payload = try StoragePolicies.nonblank(call.string("payload"))
+                let admission = try SessionAdmission(call, received: received)
                 let transition: UInt64? = try lifecycle.mutate(ticket) {
-                    if let previous = try store.read(StoreKeys.activeUser), previous != account {
+                    if let previous = try store.read(StoreKeys.activeUser), previous != admission.account {
                         return try lifecycle.beginSwitch(ticket)
                     }
                     let reopening = lifecycle.termination != nil
                     try lifecycle.activate(ticket) {
-                        try save(account, payload: payload, replacingGuest: false)
+                        try save(admission, replacingGuest: false)
                     }
                     if reopening { tunnel?.sessionTerminationChanged(nil) }
                     return nil
@@ -75,7 +76,7 @@ final class SessionModule: SessionAccess, VpnMethodModule {
                         do {
                             try lifecycle.finishSwitch(transition) {
                                 if let error { throw BridgeError(error) }
-                                try save(account, payload: payload, replacingGuest: false)
+                                try save(admission, replacingGuest: false)
                             }
                             reply.success(nil)
                         } catch { reply.failure(error) }
@@ -86,23 +87,23 @@ final class SessionModule: SessionAccess, VpnMethodModule {
     }
 
     private func replaceGuest(_ call: BridgeCall, _ reply: BridgeReply) {
+        let received = ContinuousClock().now
         let ticket = lifecycle.ticket()
         worker.async { [self] in
             do {
-                let account = try call.accountId()
-                let payload = try call.string("payload")
-                guard SessionGrant(.access, stored: payload) != nil else {
-                    throw BridgeError("system_vpn_resume_session_invalid")
-                }
+                let admission = try SessionAdmission(call, received: received)
                 try lifecycle.current(ticket) {
-                    try save(account, payload: payload, replacingGuest: true)
+                    try save(admission, replacingGuest: true)
                 }
                 reply.success(nil)
             } catch { reply.failure(error) }
         }
     }
 
-    private func save(_ account: String, payload: String, replacingGuest: Bool) throws {
+    private func save(_ admission: SessionAdmission, replacingGuest: Bool) throws {
+        let account = admission.account
+        let payload = admission.payload
+        var saved = false
         try store.commit { tx in
             let active = tx.read(StoreKeys.activeUser)
             let current = StoreKeys.accountSession(account)
@@ -114,6 +115,10 @@ final class SessionModule: SessionAccess, VpnMethodModule {
             if active == account, tx.read(refresh) != nil, let stored,
                history.keepPair(account, incoming: payload, stored: stored) {
                 return
+            }
+            // Stopping the previous tunnel may have used up the remaining lifetime.
+            if let deadline = admission.deadline, deadline <= ContinuousClock().now {
+                throw BridgeError("system_vpn_resume_session_invalid")
             }
             if let active, active != account {
                 tx.clearDeviceProfiles(active)
@@ -128,7 +133,9 @@ final class SessionModule: SessionAccess, VpnMethodModule {
             tx.write(current, payload)
             tx.write(StoreKeys.activeUser, account)
             tx.remove(StoreKeys.pendingSession)
+            saved = true
         }
+        if saved { history.remember(admission) }
     }
 
     private func renew(_ call: BridgeCall, _ reply: BridgeReply) {
@@ -182,26 +189,36 @@ final class SessionModule: SessionAccess, VpnMethodModule {
     }
 
     private func clearSession(_ call: BridgeCall, _ reply: BridgeReply) {
+        let reset = call.method == "storageResetCorruptStore"
+        endLock.lock()
         do {
-            let cause = try SessionEndCause(call)
-            endLock.lock()
-            lifecycle.beginEnd(cause)
-            let first = ending.isEmpty
-            ending.append(reply)
-            if first { tunnel?.sessionTerminationChanged(lifecycle.termination?.map) }
-            endLock.unlock()
-            guard first else { return }
-            stop { [self] error in
-                worker.async { self.settleEnd(stopError: error) }
+            if reset {
+                try lifecycle.beginStorageReset(call)
+            } else {
+                lifecycle.beginEnd(try SessionEndCause(call))
             }
-        } catch { reply.failure(error) }
+        } catch {
+            endLock.unlock()
+            reply.failure(error)
+            return
+        }
+        let first = ending.isEmpty
+        ending.append(reply)
+        if first { tunnel?.sessionTerminationChanged(lifecycle.termination?.map) }
+        endLock.unlock()
+        guard first else { return }
+        stop { [self] error in
+            worker.async { self.settleEnd(stopError: error, reset: reset) }
+        }
     }
 
-    private func settleEnd(stopError: String?) {
-        // Erase even after a stop failure. Keep the fence closed until both
-        // operations have succeeded and a subsequent login has been saved.
+    private func settleEnd(stopError: String?, reset: Bool) {
+        // A normal session purge still runs after a failed stop. Replacing the
+        // entire store requires a fresh stop confirmation after the dialog.
         let revoke = lifecycle.termination?.revokeGuestRecovery == true
-        var storageError = purge(revoke: revoke)
+        var storageError = reset && stopError != nil
+            ? "secure_storage_corrupt"
+            : purge(revoke: revoke, reset: reset)
         endLock.lock()
         if storageError == nil && !revoke && lifecycle.termination?.revokeGuestRecovery == true {
             storageError = purge(revoke: true)
@@ -215,9 +232,9 @@ final class SessionModule: SessionAccess, VpnMethodModule {
         for reply in replies { reply.success(result) }
     }
 
-    private func purge(revoke: Bool) -> String? {
+    private func purge(revoke: Bool, reset: Bool = false) -> String? {
         do {
-            try store.clearSessionMaterial(disableGuestAutoResume: revoke)
+            try store.clearSessionMaterial(disableGuestAutoResume: revoke, resetCorruptStorage: reset)
             return nil
         } catch {
             return (error as? BridgeError)?.code ?? "secure_storage_write_failed"

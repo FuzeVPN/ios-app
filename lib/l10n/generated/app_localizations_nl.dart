@@ -64,6 +64,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String get session_retryCleanup => 'Opschonen opnieuw proberen';
 
   @override
+  String get session_resetStorage => 'Lokale gegevens opnieuw instellen';
+
+  @override
+  String get session_resetStorageWarning =>
+      'De opgeslagen gegevens zijn onleesbaar. Hiermee verwijder je de appgegevens op dit apparaat definitief, inclusief de VPN-sleutels en de gasttoegang. Je account blijft bestaan en je abonnement wordt niet opgezegd.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2064,6 +2071,22 @@ class AppLocalizationsNl extends AppLocalizations {
       'Doorgaan naar het verzoek om accountverwijdering';
 
   @override
+  String get account_deletionConfirm =>
+      'Wil je vragen om je account en de bijbehorende gegevens definitief te verwijderen? Je wordt uitgelogd zodra je verzoek is geaccepteerd.';
+
+  @override
+  String get account_deletionFailed =>
+      'De verwijdering van je account is niet bevestigd. Probeer het later opnieuw.';
+
+  @override
+  String get account_deletionAccepted =>
+      'Je verzoek om je account te verwijderen is geaccepteerd.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'Als je je account verwijdert, loopt je abonnement door. Stop de verlenging apart bij je aanbieder.';
+
+  @override
   String get billing_refresh => 'Toegang vernieuwen';
 
   @override
@@ -2467,6 +2490,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'Wordt automatisch verlengd tegen de vermelde prijs. Zeg in Google Play op voordat de proefperiode eindigt om een afschrijving te voorkomen.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'Wordt automatisch verlengd tegen de vermelde prijs. Zeg je abonnement minstens 24 uur voor het einde van de proefperiode op in de App Store om een afschrijving te voorkomen.';
 
   @override
   String billing_trialThenMonthly(String price) {

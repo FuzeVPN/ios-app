@@ -17,6 +17,8 @@
     "session_cleanupFailed": "VPN telah dihentikan, tetapi penghapusan sesi belum disahkan. Cuba bersihkan lagi.",
     "session_retryStop": "Cuba tutup lagi",
     "session_retryCleanup": "Cuba bersihkan lagi",
+    "session_resetStorage": "Tetapkan semula data setempat",
+    "session_resetStorageWarning": "Storan tidak dapat dibaca. Tindakan ini akan memadamkan data aplikasi pada peranti ini secara kekal, termasuk kunci VPN dan akses tetamu. Akaun anda tidak akan dipadamkan dan langganan anda tidak akan dibatalkan.",
     "@@locale": "ms",
     "appTitle": "FuzeVPN",
     "startup": "Menyediakan FuzeVPN dengan selamat…",
@@ -638,6 +640,10 @@
     "billing_manage": "Urus langganan",
     "billing_deleteAccountWarning": "Jika anda mempunyai langganan Google Play, memadam akaun FuzeVPN anda tidak membatalkan pembaharuannya. Urus atau batalkan pembaharuan langganan secara berasingan dalam Google Play.",
     "billing_deleteAccountContinue": "Teruskan ke permohonan pemadaman akaun",
+    "account_deletionConfirm": "Adakah anda ingin memohon supaya akaun anda dan datanya dipadamkan secara kekal? Anda akan dilog keluar selepas permohonan diterima.",
+    "account_deletionFailed": "Pemadaman akaun belum disahkan. Cuba lagi kemudian.",
+    "account_deletionAccepted": "Permohonan anda untuk memadamkan akaun telah diterima.",
+    "billing_externalDeletionWarning": "Memadamkan akaun tidak membatalkan langganan. Batalkan pembaharuan langganan secara berasingan melalui penyedia perkhidmatan anda.",
     "billing_refresh": "Segarkan akses",
     "billing_loadingPlans": "Memuatkan pelan…",
     "billing_unavailable": "Tiada pelan tersedia sekarang. Cuba lagi kemudian.",
@@ -772,6 +778,7 @@
       }
     },
     "billing_trialTerms": "Diperbaharui secara automatik pada harga yang dinyatakan. Untuk mengelakkan caj, batalkan di Google Play sebelum percubaan tamat.",
+    "billing_iosTrialTerms": "Diperbaharui secara automatik pada harga yang dinyatakan. Untuk mengelakkan caj, batalkan dalam App Store sekurang-kurangnya 24 jam sebelum percubaan tamat.",
     "billing_trialThenMonthly": "Kemudian {price} sebulan",
     "@billing_trialThenMonthly": {
       "description": "Exact localized recurring monthly price returned by Google Play.",

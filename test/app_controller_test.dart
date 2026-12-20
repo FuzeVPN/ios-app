@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -3375,6 +3376,28 @@ void main() {
       });
     }
 
+    test('iOS keeps a pending migration on hold until WireGuard stops', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final h = await _heldMigrationHarness(
+        VpnRuntimeState.fromWire(const {
+          'status': 'error',
+          'protocol': 'wireguard',
+          'message_code': 'wireguard_stop_timeout',
+          'location_id': 'test-location',
+        }),
+      );
+      await h.controller.resumeLocationMigration();
+      expect(h.tunnel.disconnectCalls, 0);
+      expect(h.api.migrationPollCalls, isEmpty);
+      expect(h.controller.isLocationMigrationPending, isTrue);
+
+      await h.controller.requestUserDisconnect();
+      await pumpEventQueue();
+      expect(h.tunnel.disconnectCalls, 1);
+      _expectHeldMigrationFollowed(h);
+    });
+
     // A tunnel the restoration found running held the follow (B1). Once it
     // no longer runs (the tile's attempt failed, or a stop made outside the
     // app ended it), the follow starts by itself, once, and connects
@@ -4251,15 +4274,20 @@ void main() {
       final (h, tunnel) = await harness();
       await succeed(tunnel, 4);
       // A recovery of the same connection is not a new connection.
-      tunnel.emitState(
-        const VpnRuntimeState(
-          phase: VpnRuntimePhase.connecting,
-          protocol: VpnProtocol.openVpn,
-          messageCode: 'openvpn_reconnecting',
-        ),
-      );
-      tunnel.emitState(connected);
-      await pumpEventQueue();
+      for (final (protocol, code) in [
+        (VpnProtocol.openVpn, 'openvpn_reconnecting'),
+        (VpnProtocol.wireGuard, 'tunnel_status_unknown'),
+      ]) {
+        tunnel.emitState(
+          VpnRuntimeState(
+            phase: VpnRuntimePhase.connecting,
+            protocol: protocol,
+            messageCode: code,
+          ),
+        );
+        tunnel.emitState(connected);
+        await pumpEventQueue();
+      }
       await stop(h);
       expect(tunnel.reviewRequests, 0);
       expect(ReviewPromptState.decode(tunnel.reviewRecord).connections, 4);

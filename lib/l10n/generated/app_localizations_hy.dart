@@ -64,6 +64,13 @@ class AppLocalizationsHy extends AppLocalizations {
   String get session_retryCleanup => 'Նորից փորձել մաքրումը';
 
   @override
+  String get session_resetStorage => 'Զրոյացնել տեղային տվյալները';
+
+  @override
+  String get session_resetStorageWarning =>
+      'Պահված տվյալները հնարավոր չէ կարդալ։ Այս գործողությունն ընդմիշտ կջնջի այս սարքում պահված հավելվածի տվյալները, ներառյալ VPN-ի բանալիներն ու հյուրի կարգավիճակով մուտքի հնարավորությունը։ Ձեր հաշիվը չի ջնջվի, իսկ բաժանորդագրությունը չի չեղարկվի։';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2039,6 +2046,22 @@ class AppLocalizationsHy extends AppLocalizations {
   String get billing_deleteAccountContinue => 'Անցնել հաշվի ջնջման հայտին';
 
   @override
+  String get account_deletionConfirm =>
+      'Ցանկանո՞ւմ եք ձեր հաշիվն ու դրա տվյալներն ընդմիշտ ջնջելու հարցում ուղարկել։ Հարցումն ընդունելուց հետո դուք դուրս կգաք հաշվից։';
+
+  @override
+  String get account_deletionFailed =>
+      'Հաշվի ջնջումը չի հաստատվել։ Ավելի ուշ կրկին փորձեք։';
+
+  @override
+  String get account_deletionAccepted =>
+      'Ձեր հաշիվը ջնջելու հարցումն ընդունվել է։';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'Հաշիվը ջնջելը չի դադարեցնում բաժանորդագրությունը։ Դրա երկարաձգումն առանձին չեղարկեք ծառայություն մատուցողի միջոցով։';
+
+  @override
   String get billing_refresh => 'Թարմացնել հասանելիությունը';
 
   @override
@@ -2441,6 +2464,10 @@ class AppLocalizationsHy extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'Ավտոմատ երկարացվում է նշված գնով։ Վճարումից խուսափելու համար չեղարկեք Google Play-ում մինչև փորձաշրջանի ավարտը։';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'Բաժանորդագրությունն ավտոմատ երկարաձգվում է նշված գնով։ Գանձումից խուսափելու համար չեղարկեք բաժանորդագրությունը App Store-ում փորձաշրջանի ավարտից առնվազն 24 ժամ առաջ։';
 
   @override
   String billing_trialThenMonthly(String price) {

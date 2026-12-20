@@ -15,6 +15,8 @@
   "session_cleanupFailed": "หยุด VPN แล้ว แต่ยังยืนยันการลบเซสชันไม่ได้ ลองล้างข้อมูลอีกครั้ง",
   "session_retryStop": "ลองปิดอีกครั้ง",
   "session_retryCleanup": "ลองล้างข้อมูลอีกครั้ง",
+  "session_resetStorage": "รีเซ็ตข้อมูลในอุปกรณ์",
+  "session_resetStorageWarning": "ไม่สามารถอ่านข้อมูลที่จัดเก็บไว้ได้ การดำเนินการนี้จะลบข้อมูลแอปในอุปกรณ์นี้อย่างถาวร รวมถึงคีย์ VPN และสิทธิ์เข้าใช้งานในฐานะผู้เยี่ยมชม โดยจะไม่ลบบัญชีหรือยกเลิกการสมัครสมาชิกของคุณ",
   "@@locale": "th",
   "appTitle": "FuzeVPN",
   "startup": "กำลังเตรียม FuzeVPN อย่างปลอดภัย…",
@@ -636,6 +638,10 @@
   "billing_manage": "จัดการการสมัครใช้บริการ",
   "billing_deleteAccountWarning": "หากคุณสมัครใช้บริการผ่าน Google Play การลบบัญชี FuzeVPN จะไม่ยกเลิกการต่ออายุ โปรดจัดการหรือยกเลิกการต่ออายุแยกต่างหากใน Google Play",
   "billing_deleteAccountContinue": "ดำเนินการต่อเพื่อส่งคำขอลบบัญชี",
+  "account_deletionConfirm": "ต้องการส่งคำขอให้ลบบัญชีและข้อมูลในบัญชีของคุณอย่างถาวรหรือไม่ คุณจะออกจากระบบโดยอัตโนมัติเมื่อคำขอได้รับการยอมรับ",
+  "account_deletionFailed": "ไม่สามารถยืนยันคำขอลบบัญชีได้ โปรดลองอีกครั้งในภายหลัง",
+  "account_deletionAccepted": "ระบบได้รับคำขอลบบัญชีของคุณแล้ว",
+  "billing_externalDeletionWarning": "การลบบัญชีจะไม่ยกเลิกการสมัครสมาชิก โปรดยกเลิกการต่ออายุแยกต่างหากผ่านผู้ให้บริการของคุณ",
   "billing_refresh": "รีเฟรชสิทธิ์การเข้าถึง",
   "billing_loadingPlans": "กำลังโหลดแพ็กเกจ…",
   "billing_unavailable": "ขณะนี้ไม่มีแพ็กเกจที่พร้อมใช้งาน โปรดลองใหม่ภายหลัง",
@@ -770,6 +776,7 @@
     }
   },
   "billing_trialTerms": "ต่ออายุอัตโนมัติในราคาที่แสดง หากไม่ต้องการให้เรียกเก็บเงิน ให้ยกเลิกใน Google Play ก่อนสิ้นสุดช่วงทดลองใช้",
+  "billing_iosTrialTerms": "ระบบจะต่ออายุโดยอัตโนมัติในราคาที่แสดง หากไม่ต้องการให้เรียกเก็บเงิน โปรดยกเลิกใน App Store อย่างน้อย 24 ชั่วโมงก่อนสิ้นสุดช่วงทดลองใช้",
   "billing_trialThenMonthly": "จากนั้น {price} ต่อเดือน",
   "@billing_trialThenMonthly": {
     "description": "Exact localized recurring monthly price returned by Google Play.",

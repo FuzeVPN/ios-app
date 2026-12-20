@@ -64,6 +64,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get session_retryCleanup => 'Bereinigung wiederholen';
 
   @override
+  String get session_resetStorage => 'Lokale Daten zurücksetzen';
+
+  @override
+  String get session_resetStorageWarning =>
+      'Die gespeicherten Daten können nicht gelesen werden. Beim Zurücksetzen werden die App-Daten auf diesem Gerät einschließlich der VPN-Schlüssel und des Gastzugangs dauerhaft gelöscht. Ihr Konto bleibt bestehen und Ihr Abonnement wird nicht gekündigt.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2076,6 +2083,22 @@ class AppLocalizationsDe extends AppLocalizations {
       'Weiter zur Anfrage zur Kontolöschung';
 
   @override
+  String get account_deletionConfirm =>
+      'Möchten Sie die endgültige Löschung Ihres Kontos und der zugehörigen Daten beantragen? Sobald Ihr Antrag angenommen wurde, werden Sie abgemeldet.';
+
+  @override
+  String get account_deletionFailed =>
+      'Die Löschung Ihres Kontos wurde nicht bestätigt. Versuchen Sie es später erneut.';
+
+  @override
+  String get account_deletionAccepted =>
+      'Ihr Antrag auf Löschung des Kontos wurde angenommen.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'Das Löschen Ihres Kontos beendet Ihr Abonnement nicht. Deaktivieren Sie die Verlängerung separat bei Ihrem Anbieter.';
+
+  @override
   String get billing_refresh => 'Zugriff aktualisieren';
 
   @override
@@ -2478,6 +2501,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'Automatische Verlängerung zum angegebenen Preis. Kündige vor Ablauf des Tests in Google Play, um eine Abbuchung zu vermeiden.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'Automatische Verlängerung zum angegebenen Preis. Kündigen Sie das Abonnement mindestens 24 Stunden vor Ablauf des Testzeitraums im App Store, um eine Abbuchung zu vermeiden.';
 
   @override
   String billing_trialThenMonthly(String price) {

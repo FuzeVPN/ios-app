@@ -64,6 +64,13 @@ class AppLocalizationsKn extends AppLocalizations {
   String get session_retryCleanup => 'ಸ್ವಚ್ಛಗೊಳಿಸಲು ಮರುಪ್ರಯತ್ನಿಸಿ';
 
   @override
+  String get session_resetStorage => 'ಸ್ಥಳೀಯ ಡೇಟಾವನ್ನು ಮರುಹೊಂದಿಸಿ';
+
+  @override
+  String get session_resetStorageWarning =>
+      'ಸಂಗ್ರಹಣೆಯಲ್ಲಿರುವ ಡೇಟಾವನ್ನು ಓದಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ. ಈ ಕ್ರಿಯೆಯು VPN ಕೀಗಳು ಮತ್ತು ಅತಿಥಿಯಾಗಿ ಪಡೆದ ಪ್ರವೇಶ ಸೇರಿದಂತೆ ಈ ಸಾಧನದಲ್ಲಿರುವ ಆ್ಯಪ್‌ನ ಎಲ್ಲ ಡೇಟಾವನ್ನು ಶಾಶ್ವತವಾಗಿ ಅಳಿಸುತ್ತದೆ. ಇದರಿಂದ ನಿಮ್ಮ ಖಾತೆ ಅಳಿಸಲ್ಪಡುವುದಿಲ್ಲ ಮತ್ತು ನಿಮ್ಮ ಚಂದಾದಾರಿಕೆ ರದ್ದಾಗುವುದಿಲ್ಲ.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2032,6 +2039,22 @@ class AppLocalizationsKn extends AppLocalizations {
       'ಖಾತೆ ಅಳಿಸುವ ವಿನಂತಿಯನ್ನು ಮುಂದುವರಿಸಿ';
 
   @override
+  String get account_deletionConfirm =>
+      'ನಿಮ್ಮ ಖಾತೆ ಮತ್ತು ಅದರ ಡೇಟಾವನ್ನು ಶಾಶ್ವತವಾಗಿ ಅಳಿಸಲು ವಿನಂತಿಸಲು ಬಯಸುವಿರಾ? ವಿನಂತಿಯನ್ನು ಸ್ವೀಕರಿಸಿದ ನಂತರ ನೀವು ಸೈನ್ ಔಟ್ ಆಗುತ್ತೀರಿ.';
+
+  @override
+  String get account_deletionFailed =>
+      'ಖಾತೆಯನ್ನು ಅಳಿಸಿರುವುದು ದೃಢಪಟ್ಟಿಲ್ಲ. ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get account_deletionAccepted =>
+      'ನಿಮ್ಮ ಖಾತೆಯನ್ನು ಅಳಿಸುವ ವಿನಂತಿಯನ್ನು ಸ್ವೀಕರಿಸಲಾಗಿದೆ.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'ಖಾತೆಯನ್ನು ಅಳಿಸುವುದರಿಂದ ಚಂದಾದಾರಿಕೆ ಕೊನೆಗೊಳ್ಳುವುದಿಲ್ಲ. ನಿಮ್ಮ ಸೇವಾ ಪೂರೈಕೆದಾರರ ಮೂಲಕ ಚಂದಾದಾರಿಕೆಯ ನವೀಕರಣವನ್ನು ಪ್ರತ್ಯೇಕವಾಗಿ ರದ್ದುಗೊಳಿಸಿ.';
+
+  @override
   String get billing_refresh => 'ಪ್ರವೇಶವನ್ನು ರಿಫ್ರೆಶ್ ಮಾಡಿ';
 
   @override
@@ -2434,6 +2457,10 @@ class AppLocalizationsKn extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'ತಿಳಿಸಲಾದ ಬೆಲೆಯಲ್ಲಿ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ನವೀಕರಣಗೊಳ್ಳುತ್ತದೆ. ಶುಲ್ಕ ತಪ್ಪಿಸಲು, ಪ್ರಯೋಗ ಮುಗಿಯುವ ಮೊದಲು Google Play ನಲ್ಲಿ ರದ್ದುಮಾಡಿ.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'ತೋರಿಸಿರುವ ದರದಲ್ಲಿ ಚಂದಾದಾರಿಕೆ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ನವೀಕರಣಗೊಳ್ಳುತ್ತದೆ. ಶುಲ್ಕವನ್ನು ತಪ್ಪಿಸಲು ಪ್ರಾಯೋಗಿಕ ಅವಧಿ ಮುಗಿಯುವ ಕನಿಷ್ಠ 24 ಗಂಟೆಗಳ ಮೊದಲು App Store ನಲ್ಲಿ ಚಂದಾದಾರಿಕೆಯನ್ನು ರದ್ದುಗೊಳಿಸಿ.';
 
   @override
   String billing_trialThenMonthly(String price) {

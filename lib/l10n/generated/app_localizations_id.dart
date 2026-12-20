@@ -64,6 +64,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get session_retryCleanup => 'Coba hapus lagi';
 
   @override
+  String get session_resetStorage => 'Setel ulang data lokal';
+
+  @override
+  String get session_resetStorageWarning =>
+      'Penyimpanan tidak dapat dibaca. Tindakan ini akan menghapus data aplikasi di perangkat ini secara permanen, termasuk kunci VPN dan akses tamu. Akun Anda tidak akan dihapus dan langganan Anda tidak akan dibatalkan.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2035,6 +2042,22 @@ class AppLocalizationsId extends AppLocalizations {
       'Lanjutkan ke permintaan penghapusan akun';
 
   @override
+  String get account_deletionConfirm =>
+      'Apakah Anda ingin meminta penghapusan permanen akun Anda beserta datanya? Anda akan keluar dari akun setelah permintaan diterima.';
+
+  @override
+  String get account_deletionFailed =>
+      'Penghapusan akun belum dikonfirmasi. Coba lagi nanti.';
+
+  @override
+  String get account_deletionAccepted =>
+      'Permintaan penghapusan akun Anda telah diterima.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'Menghapus akun tidak membatalkan langganan. Batalkan perpanjangannya secara terpisah melalui penyedia layanan Anda.';
+
+  @override
   String get billing_refresh => 'Perbarui akses';
 
   @override
@@ -2436,6 +2459,10 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'Diperpanjang otomatis dengan harga yang tertera. Untuk menghindari tagihan, batalkan di Google Play sebelum uji coba berakhir.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'Diperpanjang otomatis dengan harga yang tertera. Untuk menghindari tagihan, batalkan di App Store setidaknya 24 jam sebelum uji coba berakhir.';
 
   @override
   String billing_trialThenMonthly(String price) {

@@ -17,6 +17,8 @@
     "session_cleanupFailed": "An dakatar da VPN, amma ba a tabbatar da share zaman shiga ba. Ku sake gwada tsaftacewa.",
     "session_retryStop": "Sake gwada rufewa",
     "session_retryCleanup": "Sake gwada tsaftacewa",
+    "session_resetStorage": "Sake saita bayanan cikin na’ura",
+    "session_resetStorageWarning": "Ba a iya karanta ma’ajiyar bayanai ba. Wannan mataki zai goge bayanan manhajar a wannan na’urar har abada, ciki har da maɓallan VPN da damar shiga a matsayin baƙo. Ba zai goge asusunku ko soke biyan kuɗinku ba.",
     "@@locale": "ha",
     "appTitle": "FuzeVPN",
     "startup": "Ana shirya FuzeVPN cikin tsaro…",
@@ -638,6 +640,10 @@
     "billing_manage": "Sarrafa biyan kuɗi",
     "billing_deleteAccountWarning": "Idan kuna da biyan kuɗin Google Play, goge asusun FuzeVPN ɗinku ba zai soke sabuntawarsa ba. Ku sarrafa ko ku soke sabuntawar daban a Google Play.",
     "billing_deleteAccountContinue": "Ci gaba zuwa buƙatar goge asusu",
+    "account_deletionConfirm": "Kuna son neman a goge asusunku da bayanansa har abada? Za a fitar da ku daga asusun da zarar an amince da buƙatar.",
+    "account_deletionFailed": "Ba a tabbatar da goge asusun ba. Ku sake gwadawa daga baya.",
+    "account_deletionAccepted": "An amince da buƙatarku ta goge asusun.",
+    "billing_externalDeletionWarning": "Goge asusun ba ya soke biyan kuɗi. Ku soke sabuntawarsa daban ta wurin mai ba ku sabis.",
     "billing_refresh": "Sabunta damar shiga",
     "billing_loadingPlans": "Ana ɗora tsare-tsare…",
     "billing_unavailable": "Babu tsare-tsare da ake samu yanzu. Ku sake gwadawa daga baya.",
@@ -772,6 +778,7 @@
       }
     },
     "billing_trialTerms": "Ana sabunta shi ta atomatik a farashin da aka bayyana. Don kauce wa caji, ku soke a Google Play kafin gwajin ya ƙare.",
+    "billing_iosTrialTerms": "Ana sabunta shi ta atomatik a farashin da aka bayyana. Don kauce wa caji, ku soke a App Store aƙalla sa’o’i 24 kafin gwajin ya ƙare.",
     "billing_trialThenMonthly": "Sannan {price} kowane wata",
     "@billing_trialThenMonthly": {
       "description": "Exact localized recurring monthly price returned by Google Play.",

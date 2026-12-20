@@ -63,6 +63,14 @@ class AppLocalizationsKk extends AppLocalizations {
   String get session_retryCleanup => 'Тазалауды қайталау';
 
   @override
+  String get session_resetStorage =>
+      'Жергілікті деректерді бастапқы күйге қайтару';
+
+  @override
+  String get session_resetStorageWarning =>
+      'Сақталған деректерді оқу мүмкін емес. Бұл әрекет осы құрылғыдағы қолданба деректерін, соның ішінде VPN кілттерін және қонақ ретінде кіру мүмкіндігін біржола жояды. Есептік жазбаңыз жойылмайды және жазылымыңыздан бас тартылмайды.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2033,6 +2041,22 @@ class AppLocalizationsKk extends AppLocalizations {
   String get billing_deleteAccountContinue => 'Аккаунтты жою сұрауына өту';
 
   @override
+  String get account_deletionConfirm =>
+      'Есептік жазбаңызды және оның деректерін біржола жоюға сұрау жібергіңіз келе ме? Сұрау қабылданғанда есептік жазбаңыздан шығасыз.';
+
+  @override
+  String get account_deletionFailed =>
+      'Есептік жазбаның жойылғаны расталмады. Кейінірек қайталап көріңіз.';
+
+  @override
+  String get account_deletionAccepted =>
+      'Есептік жазбаңызды жоюға жіберген сұрауыңыз қабылданды.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'Есептік жазбаны жою жазылымды тоқтатпайды. Жазылымды ұзартудан қызмет көрсетуші арқылы бөлек бас тартыңыз.';
+
+  @override
   String get billing_refresh => 'Қолжетімділікті жаңарту';
 
   @override
@@ -2435,6 +2459,10 @@ class AppLocalizationsKk extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'Көрсетілген бағамен автоматты түрде ұзартылады. Төлем алынбауы үшін сынақ мерзімі аяқталғанға дейін Google Play ішінде жазылымнан бас тартыңыз.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'Жазылым көрсетілген баға бойынша автоматты түрде ұзартылып отырады. Ақша алынбауы үшін сынақ мерзімі аяқталғанға дейін кемінде 24 сағат бұрын App Store арқылы жазылымнан бас тартыңыз.';
 
   @override
   String billing_trialThenMonthly(String price) {

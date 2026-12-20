@@ -64,6 +64,13 @@ class AppLocalizationsTe extends AppLocalizations {
   String get session_retryCleanup => 'మళ్లీ శుభ్రం చేయండి';
 
   @override
+  String get session_resetStorage => 'స్థానిక డేటాను రీసెట్ చేయండి';
+
+  @override
+  String get session_resetStorageWarning =>
+      'స్టోరేజ్‌లోని డేటాను చదవడం సాధ్యం కావడం లేదు. ఈ చర్యతో VPN కీలు, అతిథిగా యాక్సెస్‌తో సహా ఈ పరికరంలోని యాప్ డేటా మొత్తం శాశ్వతంగా తొలగించబడుతుంది. దీని వల్ల మీ ఖాతా తొలగించబడదు, మీ సబ్‌స్క్రిప్షన్ కూడా రద్దు కాదు.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2048,6 +2055,22 @@ class AppLocalizationsTe extends AppLocalizations {
       'ఖాతా తొలగింపు అభ్యర్థనకు వెళ్లండి';
 
   @override
+  String get account_deletionConfirm =>
+      'మీ ఖాతాను, దాని డేటాను శాశ్వతంగా తొలగించమని అభ్యర్థించాలనుకుంటున్నారా? అభ్యర్థన ఆమోదం పొందిన తర్వాత మీరు సైన్ అవుట్ అవుతారు.';
+
+  @override
+  String get account_deletionFailed =>
+      'ఖాతా తొలగింపు నిర్ధారణ కాలేదు. తర్వాత మళ్లీ ప్రయత్నించండి.';
+
+  @override
+  String get account_deletionAccepted =>
+      'మీ ఖాతాను తొలగించాలన్న అభ్యర్థన ఆమోదం పొందింది.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'ఖాతాను తొలగించినా సబ్‌స్క్రిప్షన్ ముగియదు. మీ సేవా ప్రదాత ద్వారా సబ్‌స్క్రిప్షన్ పునరుద్ధరణను విడిగా రద్దు చేయండి.';
+
+  @override
   String get billing_refresh => 'యాక్సెస్‌ను రిఫ్రెష్ చేయండి';
 
   @override
@@ -2453,6 +2476,10 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'పేర్కొన్న ధరకు స్వయంచాలకంగా పునరుద్ధరించబడుతుంది. ఛార్జ్ కాకుండా ఉండటానికి, ట్రయల్ ముగిసేలోపు Google Playలో రద్దు చేయండి.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'చూపిన ధరకు సబ్‌స్క్రిప్షన్ ఆటోమేటిక్‌గా పునరుద్ధరించబడుతుంది. ఛార్జీ పడకుండా ఉండటానికి ట్రయల్ ముగియడానికి కనీసం 24 గంటల ముందు App Store లో సబ్‌స్క్రిప్షన్‌ను రద్దు చేయండి.';
 
   @override
   String billing_trialThenMonthly(String price) {

@@ -15,6 +15,8 @@
   "session_cleanupFailed": "VPN je zaustavljen, ali uklanjanje sesije nije potvrđeno. Ponovite čišćenje.",
   "session_retryStop": "Ponovi zaustavljanje",
   "session_retryCleanup": "Ponovi čišćenje",
+  "session_resetStorage": "Poništi lokalne podatke",
+  "session_resetStorageWarning": "Nije moguće pročitati podatke iz pohrane. Ovom će se radnjom trajno izbrisati svi podaci aplikacije na ovom uređaju, uključujući ključeve za VPN i pristup za goste. Vaš se račun neće izbrisati niti će se pretplata otkazati.",
   "@@locale": "hr",
   "appTitle": "FuzeVPN",
   "startup": "Sigurna priprema aplikacije FuzeVPN…",
@@ -636,6 +638,10 @@
   "billing_manage": "Upravljaj pretplatom",
   "billing_deleteAccountWarning": "Ako imate pretplatu u Google Playu, brisanje računa FuzeVPN ne otkazuje njezinu obnovu. Obnovom možete upravljati ili je otkazati zasebno u Google Playu.",
   "billing_deleteAccountContinue": "Nastavi na zahtjev za brisanje računa",
+  "account_deletionConfirm": "Želite li zatražiti trajno brisanje računa i pripadajućih podataka? Nakon prihvaćanja zahtjeva odjavit ćemo vas.",
+  "account_deletionFailed": "Brisanje računa nije potvrđeno. Pokušajte ponovno kasnije.",
+  "account_deletionAccepted": "Vaš je zahtjev za brisanje računa prihvaćen.",
+  "billing_externalDeletionWarning": "Brisanjem računa ne otkazuje se pretplata. Njezinu obnovu otkažite zasebno kod pružatelja usluge.",
   "billing_refresh": "Osvježi pristup",
   "billing_loadingPlans": "Učitavanje paketa…",
   "billing_unavailable": "Trenutačno nema dostupnih paketa. Pokušajte ponovo kasnije.",
@@ -770,6 +776,7 @@
     }
   },
   "billing_trialTerms": "Pretplata se automatski obnavlja po navedenoj cijeni. Da biste izbjegli naplatu, otkažite je u Google Playu prije kraja probnog razdoblja.",
+  "billing_iosTrialTerms": "Pretplata se automatski obnavlja po navedenoj cijeni. Da biste izbjegli naplatu, otkažite je u trgovini App Store najmanje 24 sata prije kraja probnog razdoblja.",
   "billing_trialThenMonthly": "Zatim {price} mjesečno",
   "@billing_trialThenMonthly": {
     "description": "Exact localized recurring monthly price returned by Google Play.",

@@ -12,9 +12,20 @@ abstract final class PublicLinks {
       ? Uri.https('apps.apple.com', '/app/id$_appStoreId')
       : Uri.https('apps.apple.com', '/search', {'term': 'FuzeVPN'});
 
-  static Uri get subscriptions => PlatformFeatures.isIos
-      ? Uri.https('apps.apple.com', '/account/subscriptions')
-      : playSubscriptions;
+  static final Uri appStoreSubscriptions = Uri.https(
+    'apps.apple.com',
+    '/account/subscriptions',
+  );
+
+  static Uri get subscriptions =>
+      PlatformFeatures.isIos ? appStoreSubscriptions : playSubscriptions;
+
+  static Uri? subscriptionManager(String? provider) => switch (provider) {
+    'app_store' => appStoreSubscriptions,
+    'google_play' => playSubscriptions,
+    'sumup' => Uri.https('app.fuzevpn.com', '/login'),
+    _ => null,
+  };
 
   static final Uri playSubscriptions = Uri.https(
     'play.google.com',

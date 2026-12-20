@@ -64,6 +64,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get session_retryCleanup => 'Reintentar limpieza';
 
   @override
+  String get session_resetStorage => 'Restablecer los datos locales';
+
+  @override
+  String get session_resetStorageWarning =>
+      'No se pueden leer los datos almacenados. Esta acción borrará de forma permanente los datos de la app en este dispositivo, incluidas las claves de la VPN y el acceso como invitado. No se eliminará tu cuenta ni se cancelará tu suscripción.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2054,6 +2061,22 @@ class AppLocalizationsEs extends AppLocalizations {
       'Continuar a la solicitud de eliminación de la cuenta';
 
   @override
+  String get account_deletionConfirm =>
+      '¿Quieres solicitar la eliminación definitiva de tu cuenta y de sus datos? Tu sesión se cerrará cuando se acepte la solicitud.';
+
+  @override
+  String get account_deletionFailed =>
+      'No se ha confirmado la eliminación de tu cuenta. Vuelve a intentarlo más tarde.';
+
+  @override
+  String get account_deletionAccepted =>
+      'Se ha aceptado tu solicitud de eliminación de la cuenta.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'Eliminar tu cuenta no cancela tu suscripción. Cancela la renovación por separado a través de tu proveedor.';
+
+  @override
   String get billing_refresh => 'Actualizar acceso';
 
   @override
@@ -2458,6 +2481,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'Se renueva automáticamente al precio indicado. Para evitar un cobro, cancela en Google Play antes de que termine la prueba.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'Se renueva automáticamente al precio indicado. Para evitar un cobro, cancela la suscripción en el App Store al menos 24 horas antes de que termine la prueba.';
 
   @override
   String billing_trialThenMonthly(String price) {

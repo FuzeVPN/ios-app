@@ -64,6 +64,13 @@ class AppLocalizationsMl extends AppLocalizations {
   String get session_retryCleanup => 'വൃത്തിയാക്കാൻ വീണ്ടും ശ്രമിക്കുക';
 
   @override
+  String get session_resetStorage => 'പ്രാദേശിക ഡാറ്റ റീസെറ്റ് ചെയ്യുക';
+
+  @override
+  String get session_resetStorageWarning =>
+      'സ്റ്റോറേജിലുള്ള ഡാറ്റ വായിക്കാനാകുന്നില്ല. ഈ നടപടി VPN കീകളും അതിഥിയായുള്ള ആക്‌സസും ഉൾപ്പെടെ ഈ ഉപകരണത്തിലെ ആപ്പിന്റെ എല്ലാ ഡാറ്റയും ശാശ്വതമായി മായ്ക്കും. ഇതുവഴി നിങ്ങളുടെ അക്കൗണ്ട് ഇല്ലാതാകുകയോ സബ്‌സ്‌ക്രിപ്‌ഷൻ റദ്ദാകുകയോ ചെയ്യില്ല.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2051,6 +2058,22 @@ class AppLocalizationsMl extends AppLocalizations {
       'അക്കൗണ്ട് ഇല്ലാതാക്കാനുള്ള അഭ്യർത്ഥനയിലേക്ക് തുടരുക';
 
   @override
+  String get account_deletionConfirm =>
+      'നിങ്ങളുടെ അക്കൗണ്ടും അതിലെ ഡാറ്റയും ശാശ്വതമായി ഇല്ലാതാക്കാൻ അഭ്യർത്ഥിക്കണോ? അഭ്യർത്ഥന അംഗീകരിച്ച ശേഷം നിങ്ങൾ സൈൻ ഔട്ട് ചെയ്യപ്പെടും.';
+
+  @override
+  String get account_deletionFailed =>
+      'അക്കൗണ്ട് ഇല്ലാതാക്കിയതായി സ്ഥിരീകരിച്ചിട്ടില്ല. പിന്നീട് വീണ്ടും ശ്രമിക്കുക.';
+
+  @override
+  String get account_deletionAccepted =>
+      'നിങ്ങളുടെ അക്കൗണ്ട് ഇല്ലാതാക്കാനുള്ള അഭ്യർത്ഥന അംഗീകരിച്ചു.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'അക്കൗണ്ട് ഇല്ലാതാക്കുന്നതിലൂടെ സബ്‌സ്‌ക്രിപ്‌ഷൻ അവസാനിക്കില്ല. നിങ്ങളുടെ സേവന ദാതാവ് വഴി സബ്‌സ്‌ക്രിപ്‌ഷൻ പുതുക്കൽ പ്രത്യേകം റദ്ദാക്കുക.';
+
+  @override
   String get billing_refresh => 'ആക്‌സസ് പുതുക്കുക';
 
   @override
@@ -2455,6 +2478,10 @@ class AppLocalizationsMl extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'പറഞ്ഞിരിക്കുന്ന വിലയിൽ സ്വയമേവ പുതുക്കും. ചാർജ് ഒഴിവാക്കാൻ ട്രയൽ അവസാനിക്കുന്നതിന് മുമ്പ് Google Play-യിൽ റദ്ദാക്കുക.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'കാണിച്ചിരിക്കുന്ന നിരക്കിൽ സബ്‌സ്‌ക്രിപ്‌ഷൻ സ്വയമേവ പുതുക്കും. നിരക്ക് ഈടാക്കുന്നത് ഒഴിവാക്കാൻ ട്രയൽ അവസാനിക്കുന്നതിന് കുറഞ്ഞത് 24 മണിക്കൂർ മുമ്പ് App Store ൽ സബ്‌സ്‌ക്രിപ്‌ഷൻ റദ്ദാക്കുക.';
 
   @override
   String billing_trialThenMonthly(String price) {

@@ -16,8 +16,51 @@ final class SecureStore {
 struct TunnelTests {
     static func main() throws {
         try stateProjection()
+        connectionEvidence()
         try ipc()
         cancellation()
+    }
+
+    private static func connectionEvidence() {
+        func observe(_ sample: TunnelSessionStatus?, owner: TunnelOwner = .wireguard,
+                     systemConnected: Bool = true, online: Bool = true) -> TunnelObservation? {
+            TunnelObservation(sample, owner: owner, systemConnected: systemConnected, online: online)
+        }
+
+        // A path change just after the handshake can leave the engine up.
+        var sample = TunnelSessionStatus(
+            owner: .wireguard, phase: .tunnel, killSwitch: false, ipv4Only: false,
+            engineRunning: true, peerHealthy: false, connectInFlight: false,
+            relayPort: nil, recovering: true
+        )
+        precondition(observe(sample) == .wireGuardRecovery)
+        precondition(observe(sample, online: false) == .waitingForNetwork)
+        precondition(observe(sample, owner: .stealth) == nil)
+        sample.peerHealthy = true
+        precondition(observe(sample) == .wireGuardRecovery)
+
+        // A lost response must not carry the preceding recovery's claim.
+        precondition(observe(nil) == .checking)
+        precondition(observe(nil, owner: .openvpn) == .checking)
+        precondition(TunnelObservation.checking.rawValue == "tunnel_status_unknown")
+        sample.recovering = nil
+        precondition(observe(sample) == .connected)
+        precondition(observe(sample, systemConnected: false) == .checking)
+        sample.connectInFlight = true
+        precondition(observe(sample) == .checking)
+        sample.connectInFlight = false
+        sample.peerHealthy = nil
+        precondition(observe(sample) == .checking)
+        sample.peerHealthy = false
+        precondition(observe(sample) == .checking)
+        sample.engineRunning = false
+        precondition(observe(sample) == nil)
+        sample.phase = .standby
+        sample.owner = .stealth
+        precondition(observe(sample, owner: .stealth) == nil)
+        sample.recovering = true
+        sample.stealthRecoveryStalled = true
+        precondition(observe(sample, owner: .stealth) == .stealthStalled)
     }
 
     private static func stateProjection() throws {
@@ -61,6 +104,20 @@ struct TunnelTests {
         precondition(map["account_id"] == nil && map["device_id"] == nil)
         precondition(map["received_bytes"] as? Int == 5_000_000_000)
         precondition(map["latest_handshake"] as? Int == 1_755_123_456_799)
+        var reconnecting = state
+        reconnecting.owner = .openvpn
+        reconnecting.active?.owner = .openvpn
+        reconnecting.statistics?.owner = .openvpn
+        reconnecting.statistics?.peerHealthy = false
+        reconnecting.status = "connecting"
+        reconnecting.message = TunnelObservation.openVpnRecovery.rawValue
+        precondition(reconnecting.map["openvpn_interface_held"] == nil)
+        reconnecting.statistics?.recovering = true
+        precondition(reconnecting.map["openvpn_interface_held"] as? Bool == true)
+        reconnecting.message = TunnelObservation.checking.rawValue
+        reconnecting.statistics = nil
+        precondition(reconnecting.map["openvpn_interface_held"] == nil)
+        precondition(reconnecting.map["ip_families"] == nil)
         state.status = "error"
         state.message = "wireguard_stop_timeout"
         precondition(state.map["connected_at"] as? Int == record.connectedAt)

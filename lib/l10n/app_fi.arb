@@ -15,6 +15,8 @@
   "session_cleanupFailed": "VPN on pysäytetty, mutta istunnon poistoa ei ole vahvistettu. Yritä puhdistusta uudelleen.",
   "session_retryStop": "Yritä pysäytystä uudelleen",
   "session_retryCleanup": "Yritä puhdistusta uudelleen",
+  "session_resetStorage": "Nollaa paikalliset tiedot",
+  "session_resetStorageWarning": "Tallennettuja tietoja ei voi lukea. Tämä toiminto poistaa sovelluksen tiedot tältä laitteelta pysyvästi, mukaan lukien VPN-avaimet ja vieraskäyttöoikeuden. Tiliäsi ei poisteta eikä tilaustasi peruuteta.",
   "@@locale": "fi",
   "appTitle": "FuzeVPN",
   "startup": "FuzeVPN valmistellaan turvallisesti…",
@@ -636,6 +638,10 @@
   "billing_manage": "Hallitse tilausta",
   "billing_deleteAccountWarning": "Jos sinulla on Google Play -tilaus, FuzeVPN-tilin poistaminen ei peruuta sen uusiutumista. Hallitse uusiutumista tai peruuta se erikseen Google Playssa.",
   "billing_deleteAccountContinue": "Jatka tilin poistopyyntöön",
+  "account_deletionConfirm": "Haluatko pyytää tilisi ja siihen liittyvien tietojen pysyvää poistamista? Sinut kirjataan ulos, kun pyyntösi on hyväksytty.",
+  "account_deletionFailed": "Tilisi poistamista ei ole vahvistettu. Yritä myöhemmin uudelleen.",
+  "account_deletionAccepted": "Pyyntösi poistaa tili on hyväksytty.",
+  "billing_externalDeletionWarning": "Tilin poistaminen ei päätä tilausta. Peruuta tilauksen uusiutuminen erikseen palveluntarjoajasi kautta.",
   "billing_refresh": "Päivitä käyttöoikeus",
   "billing_loadingPlans": "Ladataan tilausvaihtoehtoja…",
   "billing_unavailable": "Tilausvaihtoehtoja ei ole saatavilla juuri nyt. Yritä myöhemmin uudelleen.",
@@ -770,6 +776,7 @@
     }
   },
   "billing_trialTerms": "Uusiutuu automaattisesti ilmoitettuun hintaan. Jos haluat välttää veloituksen, peruuta tilaus Google Playssa ennen kokeilun päättymistä.",
+  "billing_iosTrialTerms": "Uusiutuu automaattisesti ilmoitettuun hintaan. Jos haluat välttää veloituksen, peruuta tilaus App Storessa vähintään 24 tuntia ennen kokeilujakson päättymistä.",
   "billing_trialThenMonthly": "Sen jälkeen {price} kuukaudessa",
   "@billing_trialThenMonthly": {
     "description": "Exact localized recurring monthly price returned by Google Play.",

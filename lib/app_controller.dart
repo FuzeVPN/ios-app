@@ -32,6 +32,7 @@ import 'google_auth_controller.dart';
 import 'l10n/app_languages.dart';
 import 'native_vpn_bridge.dart';
 
+part 'app_controller_account_deletion.dart';
 part 'app_controller_ad_blocker.dart';
 part 'app_controller_amneziawg.dart';
 part 'app_controller_capacity.dart';
@@ -368,8 +369,8 @@ class VpnAppController extends ChangeNotifier {
   // The server owns the expiry of a session it delivered in this process; the
   // device clock is trusted only for a session read back from storage.
   AuthSession? _issuedSession;
-  // A delivered session the device clock already placed in the past: it is
-  // never renewed on that clock again, only after a 401 (C4-04).
+  // A delivered session the device clock already placed in the past.
+  // Only the issuing server's clock or a 401 can trigger its renewal.
   AuthSession? _clockAheadSession;
   // The native error already shown (and maybe dismissed since): each error
   // is shown once.
@@ -383,11 +384,14 @@ class VpnAppController extends ChangeNotifier {
   static const Duration _sessionWriteDrainLimit = Duration(seconds: 10);
   static const Duration _sessionClearLimit = Duration(seconds: 30);
 
-  bool _sessionLive(AuthSession session) =>
-      identical(session, _issuedSession) ||
-      // Native code renews its access: that access no longer dates its end.
-      _identityOf(session)!.renewal == _AccessRenewal.renewable ||
-      session.expiresAt.isAfter(DateTime.now());
+  bool _sessionLive(AuthSession session) {
+    // Native code renews its access: that access no longer dates its end.
+    if (_identityOf(session)!.renewal == _AccessRenewal.renewable) return true;
+    final serverNow = session.serverNow;
+    if (serverNow != null) return session.expiresAt.isAfter(serverNow);
+    return identical(session, _issuedSession) ||
+        session.expiresAt.isAfter(DateTime.now());
+  }
 
   // The identity of each session, shared by the renewals of its access token
   // (see _SessionIdentity).
@@ -1074,6 +1078,7 @@ class VpnAppController extends ChangeNotifier {
   bool isLoadingDevices = false;
   // The authentication attempt in flight, if any: its owner is the attempt.
   Object? _authenticationOwner;
+  Object? _deletionOwner;
   int _authenticationGeneration = 0;
   bool get _isAuthenticating => _authenticationOwner != null;
   bool get isAuthenticating =>
@@ -1116,9 +1121,16 @@ class VpnAppController extends ChangeNotifier {
   /// Opaque identity of the current session. A renewal of its access token
   /// keeps it; any other session, even with an equal token, has another one.
   Object? get sessionIdentity => _identityOf(_session);
+
+  /// NetworkExtension can retain a tunnel after a failed stop, for any
+  /// protocol. Keep the stop available until iOS reports its release.
+  bool get needsStopConfirmation =>
+      PlatformFeatures.isIos &&
+      tunnelState.phase == VpnRuntimePhase.error &&
+      !tunnelState.noTunnelLeft;
   bool get isTunnelActive =>
       tunnelState.phase != VpnRuntimePhase.idle &&
-      tunnelState.phase != VpnRuntimePhase.error;
+      (tunnelState.phase != VpnRuntimePhase.error || needsStopConfirmation);
   bool get isConnected => tunnelState.phase == VpnRuntimePhase.connected;
   bool get isDisconnecting => _disconnectsInFlight > 0;
   bool get isStartingLocationMigration =>
@@ -1919,6 +1931,7 @@ class VpnAppController extends ChangeNotifier {
   }
 
   Future<void> selectLocation(Location location) async {
+    if (needsStopConfirmation) return;
     _cancelLocationChange();
     await _selectLocation(location);
   }
@@ -1948,6 +1961,8 @@ class VpnAppController extends ChangeNotifier {
   Future<void> resumeLocationMigration() async {
     if (_accessDueForRenewal && !await _renewAccessForOperation()) return;
     if (!_sessionOperation.isCurrent ||
+        needsStopConfirmation ||
+        isDisconnecting ||
         isStartingLocationMigration ||
         isConnecting ||
         isChangingLocation ||
@@ -1992,11 +2007,15 @@ class VpnAppController extends ChangeNotifier {
 
   bool get _guestSessionNearExpiry =>
       profile?.isGuest == true &&
-      _session != null &&
-      !identical(_session, _clockAheadSession) &&
-      !_session!.expiresAt.isAfter(
-        DateTime.now().add(const Duration(minutes: 2)),
-      );
+      _guestExpiresWithin(const Duration(minutes: 2));
+
+  bool _guestExpiresWithin(Duration margin) {
+    final session = _session;
+    if (session == null) return false;
+    final now = session.serverNow;
+    if (now == null && identical(session, _clockAheadSession)) return false;
+    return !session.expiresAt.isAfter((now ?? DateTime.now()).add(margin));
+  }
 
   /// Returns true when a guest token rejected during this attempt was renewed
   /// by the attempt itself: the caller may then retry once with the new token.
@@ -2009,6 +2028,7 @@ class VpnAppController extends ChangeNotifier {
       return false;
     }
     if (_disconnectsInFlight > 0 ||
+        needsStopConfirmation ||
         isStartingLocationMigration ||
         (isChangingLocation &&
             !identical(locationChange, _locationChangeOperation))) {
@@ -2471,12 +2491,16 @@ class VpnAppController extends ChangeNotifier {
           operation.check();
           // A stop refused before it began (a newer command, a failed resume
           // write) leaves the tunnel running: only a reported stop ends it.
-          tunnelState = VpnRuntimeState(
-            phase: VpnRuntimePhase.error,
-            protocol: stoppingProtocol,
-            messageCode: error.code,
-            noTunnelLeft: _leavesNoTunnel(tunnelState),
-          );
+          // iOS may have already published the same failure with the
+          // retained tunnel's location, protocol and transport.
+          if (!needsStopConfirmation || tunnelState.messageCode != error.code) {
+            tunnelState = VpnRuntimeState(
+              phase: VpnRuntimePhase.error,
+              protocol: stoppingProtocol,
+              messageCode: error.code,
+              noTunnelLeft: _leavesNoTunnel(tunnelState),
+            );
+          }
           notice = _nativeNotice(error.code, protocol: stoppingProtocol);
         } catch (_) {
           operation.check();
@@ -2717,8 +2741,7 @@ class VpnAppController extends ChangeNotifier {
         authenticationGeneration == _authenticationGeneration &&
         identical(resumedOperation, _sessionOperation)) {
       if (profile?.isGuest == true || profile?.profileRedacted == true) {
-        if (_session?.expiresAt.isAfter(DateTime.now()) == false &&
-            !identical(_session, _clockAheadSession)) {
+        if (_guestExpiresWithin(Duration.zero)) {
           await _renewGuestSession();
         } else {
           await refreshGuestAccount();
@@ -3367,6 +3390,33 @@ class VpnAppController extends ChangeNotifier {
   Future<void> retrySessionTermination() =>
       _terminateSession(abandoned: _sessionAbandoned, retry: true);
 
+  bool get canResetCorruptStorage {
+    final result = sessionTermination;
+    final store = _sessionStore;
+    return !_disposed &&
+        _terminationTask == null &&
+        result != null &&
+        !result.inProgress &&
+        result.tunnelStopped &&
+        result.stopError == null &&
+        !result.sessionCleared &&
+        result.storageError == 'secure_storage_corrupt' &&
+        store is CorruptStorageRecoveryStore &&
+        (store as CorruptStorageRecoveryStore).supportsCorruptStorageReset;
+  }
+
+  /// A confirmation belongs only to the failed purge shown in its dialog.
+  Future<void> resetCorruptStorage(SessionTerminationResult expected) async {
+    if (!identical(expected, sessionTermination) || !canResetCorruptStorage) {
+      return;
+    }
+    await _terminateSession(
+      abandoned: _sessionAbandoned,
+      retry: true,
+      recovery: _sessionStore as CorruptStorageRecoveryStore,
+    );
+  }
+
   /// Ends the session for one of three causes. A voluntary end (the default)
   /// revokes automatic guest recovery. An expiry keeps it and shows the expiry
   /// notice. An abandoned automatic admission only erases what it may have
@@ -3376,6 +3426,7 @@ class VpnAppController extends ChangeNotifier {
     bool expired = false,
     bool abandoned = false,
     bool retry = false,
+    CorruptStorageRecoveryStore? recovery,
     Object? authenticationOwner,
   }) {
     if (authenticationOwner == null ||
@@ -3454,11 +3505,14 @@ class VpnAppController extends ChangeNotifier {
       sessionExpired: _sessionExpired,
     );
     notifyListeners();
-    unawaited(_finishSessionTermination(done));
+    unawaited(_finishSessionTermination(done, recovery));
     return done.future;
   }
 
-  Future<void> _finishSessionTermination(Completer<void> done) async {
+  Future<void> _finishSessionTermination(
+    Completer<void> done,
+    CorruptStorageRecoveryStore? recovery,
+  ) async {
     try {
       // Drain submitted writes, but never wait for pending API requests. A
       // stuck write cannot hold the end: native storage fences it by itself,
@@ -3471,7 +3525,9 @@ class VpnAppController extends ChangeNotifier {
         },
       );
       if (!drained) _sessionWrites = Future<void>.value();
-      final Future<SessionTerminationResult> clearing = _clearNativeSession();
+      final Future<SessionTerminationResult> clearing = _clearNativeSession(
+        recovery,
+      );
       final SessionTerminationResult result;
       try {
         result = await clearing.timeout(_sessionClearLimit);
@@ -3524,7 +3580,9 @@ class VpnAppController extends ChangeNotifier {
 
   /// Sends every cause of this end at once: native storage merges requests
   /// that join one end. A store without causes gets the legacy flag once.
-  Future<SessionTerminationResult> _clearNativeSession() async {
+  Future<SessionTerminationResult> _clearNativeSession(
+    CorruptStorageRecoveryStore? recovery,
+  ) async {
     // Never before native code has answered a logout: it reads and writes
     // down the refresh token that this end erases. It waits for neither the
     // server nor the tunnel mutex. A late answer still completes the end.
@@ -3534,6 +3592,12 @@ class VpnAppController extends ChangeNotifier {
       if (identical(_pendingNativeLogout, logout)) _pendingNativeLogout = null;
     }
     final SecureSessionStore store = _sessionStore;
+    if (recovery != null) {
+      // Native code retains the causes of the failed purge. Only this one
+      // explicitly confirmed request may replace an unreadable envelope.
+      _sentEndCauses.addAll(_requiredEndCauses);
+      return recovery.resetCorruptStorage();
+    }
     if (store is! SessionEndCauseStore) {
       _sentEndCauses.addAll(_requiredEndCauses);
       return store.clearSession(expired: _sessionExpired || _sessionAbandoned);
@@ -4904,14 +4968,13 @@ class VpnAppController extends ChangeNotifier {
     return target;
   }
 
-  /// No tunnel is left for [_stopActiveTunnelBeforeChange] to stop: idle, or
-  /// an error other than OpenVPN's. An OpenVPN engine whose stop failed can
-  /// stay retained in error, and native code refuses a new CSR while it is in
-  /// use: it is stopped first (A09-01).
+  /// An unconfirmed iOS stop can retain any engine. OpenVPN also requires
+  /// an explicit stop before creating another CSR after an error (A09-01).
   bool get _tunnelAlreadyStopped {
     final VpnRuntimePhase current = tunnelState.phase;
     return current == VpnRuntimePhase.idle ||
         (current == VpnRuntimePhase.error &&
+            !needsStopConfirmation &&
             tunnelState.protocol != VpnProtocol.openVpn);
   }
 
@@ -5191,7 +5254,9 @@ class VpnAppController extends ChangeNotifier {
         : null;
     return AppNotice(
       titleKey: 'notice.native.title',
-      messageKey: protocol == VpnProtocol.amneziaWg && code.contains('timeout')
+      messageKey:
+          protocol == VpnProtocol.amneziaWg &&
+              code.endsWith('_handshake_timeout')
           ? 'connection.amneziaTimeout'
           : wait == null
           ? 'notice.native.message'
@@ -5238,6 +5303,10 @@ class VpnAppController extends ChangeNotifier {
     'tun_plan_rejected' ||
     'tun_establish_exception' => 'tun_configuration_rejected',
     'connection_failed' => 'openvpn_connection_failed',
+    'openvpn_no_server_response' => 'openvpn_connection_timeout',
+    'openvpn_transport_failed' => 'transport_failed',
+    'openvpn_client_certificate_rejected' => 'tls_alert_bad_certificate',
+    'openvpn_tls_handshake_failed' => 'tls_handshake_failed',
     'openvpn_dynamic_challenge_required' ||
     'openvpn_proxy_credentials_required' => 'openvpn_credentials_required',
     'openvpn_relay_failed' => 'openvpn_proxy_failed',

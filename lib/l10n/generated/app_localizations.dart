@@ -330,6 +330,18 @@ abstract class AppLocalizations {
   /// **'Réessayer le nettoyage'**
   String get session_retryCleanup;
 
+  /// No description provided for @session_resetStorage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réinitialiser les données locales'**
+  String get session_resetStorage;
+
+  /// No description provided for @session_resetStorageWarning.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le stockage est illisible. Cette action effacera définitivement les données de l’app sur cet appareil, y compris les clés VPN et l’accès invité. Elle ne supprimera pas votre compte et n’annulera pas votre abonnement.'**
+  String get session_resetStorageWarning;
+
   /// No description provided for @appTitle.
   ///
   /// In fr, this message translates to:
@@ -2676,6 +2688,30 @@ abstract class AppLocalizations {
   /// **'Continuer vers la demande de suppression'**
   String get billing_deleteAccountContinue;
 
+  /// No description provided for @account_deletionConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voulez-vous demander la suppression définitive de votre compte et de ses données ? Vous serez déconnecté après acceptation de la demande.'**
+  String get account_deletionConfirm;
+
+  /// No description provided for @account_deletionFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'La suppression du compte n’a pas été confirmée. Réessayez plus tard.'**
+  String get account_deletionFailed;
+
+  /// No description provided for @account_deletionAccepted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre demande de suppression de compte a été acceptée.'**
+  String get account_deletionAccepted;
+
+  /// No description provided for @billing_externalDeletionWarning.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer le compte ne met pas fin à un abonnement. Annulez son renouvellement séparément auprès de votre fournisseur.'**
+  String get billing_externalDeletionWarning;
+
   /// No description provided for @billing_refresh.
   ///
   /// In fr, this message translates to:
@@ -3341,6 +3377,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Renouvellement automatique au tarif indiqué. Pour éviter un débit, annulez dans Google Play avant la fin de l’essai.'**
   String get billing_trialTerms;
+
+  /// No description provided for @billing_iosTrialTerms.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renouvellement automatique au tarif indiqué. Pour éviter un débit, annulez dans l’App Store au moins 24 h avant la fin de l’essai.'**
+  String get billing_iosTrialTerms;
 
   /// Exact localized recurring monthly price returned by Google Play.
   ///

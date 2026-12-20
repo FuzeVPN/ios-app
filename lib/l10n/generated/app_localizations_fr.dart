@@ -64,6 +64,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get session_retryCleanup => 'Réessayer le nettoyage';
 
   @override
+  String get session_resetStorage => 'Réinitialiser les données locales';
+
+  @override
+  String get session_resetStorageWarning =>
+      'Le stockage est illisible. Cette action effacera définitivement les données de l’app sur cet appareil, y compris les clés VPN et l’accès invité. Elle ne supprimera pas votre compte et n’annulera pas votre abonnement.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2052,6 +2059,22 @@ class AppLocalizationsFr extends AppLocalizations {
       'Continuer vers la demande de suppression';
 
   @override
+  String get account_deletionConfirm =>
+      'Voulez-vous demander la suppression définitive de votre compte et de ses données ? Vous serez déconnecté après acceptation de la demande.';
+
+  @override
+  String get account_deletionFailed =>
+      'La suppression du compte n’a pas été confirmée. Réessayez plus tard.';
+
+  @override
+  String get account_deletionAccepted =>
+      'Votre demande de suppression de compte a été acceptée.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'Supprimer le compte ne met pas fin à un abonnement. Annulez son renouvellement séparément auprès de votre fournisseur.';
+
+  @override
   String get billing_refresh => 'Actualiser l’accès';
 
   @override
@@ -2456,6 +2479,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'Renouvellement automatique au tarif indiqué. Pour éviter un débit, annulez dans Google Play avant la fin de l’essai.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'Renouvellement automatique au tarif indiqué. Pour éviter un débit, annulez dans l’App Store au moins 24 h avant la fin de l’essai.';
 
   @override
   String billing_trialThenMonthly(String price) {

@@ -65,6 +65,13 @@ class AppLocalizationsEl extends AppLocalizations {
   String get session_retryCleanup => 'Δοκιμή εκκαθάρισης ξανά';
 
   @override
+  String get session_resetStorage => 'Επαναφορά τοπικών δεδομένων';
+
+  @override
+  String get session_resetStorageWarning =>
+      'Δεν είναι δυνατή η ανάγνωση των αποθηκευμένων δεδομένων. Αυτή η ενέργεια θα διαγράψει οριστικά τα δεδομένα της εφαρμογής από αυτή τη συσκευή, συμπεριλαμβανομένων των κλειδιών VPN και της πρόσβασης επισκέπτη. Δεν θα διαγράψει τον λογαριασμό σας ούτε θα ακυρώσει τη συνδρομή σας.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2093,6 +2100,22 @@ class AppLocalizationsEl extends AppLocalizations {
       'Συνέχεια στο αίτημα διαγραφής λογαριασμού';
 
   @override
+  String get account_deletionConfirm =>
+      'Θέλετε να ζητήσετε την οριστική διαγραφή του λογαριασμού σας και των δεδομένων του; Θα αποσυνδεθείτε μόλις γίνει δεκτό το αίτημα.';
+
+  @override
+  String get account_deletionFailed =>
+      'Η διαγραφή του λογαριασμού δεν επιβεβαιώθηκε. Δοκιμάστε ξανά αργότερα.';
+
+  @override
+  String get account_deletionAccepted =>
+      'Το αίτημα διαγραφής του λογαριασμού σας έγινε δεκτό.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'Η διαγραφή του λογαριασμού δεν ακυρώνει τη συνδρομή. Ακυρώστε την ανανέωση ξεχωριστά μέσω του παρόχου σας.';
+
+  @override
   String get billing_refresh => 'Ανανέωση πρόσβασης';
 
   @override
@@ -2496,6 +2519,10 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'Αυτόματη ανανέωση στην αναγραφόμενη τιμή. Για να αποφύγεις χρέωση, ακύρωσε στο Google Play πριν λήξει η δοκιμή.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'Αυτόματη ανανέωση στην τιμή που αναγράφεται. Για να αποφύγετε χρέωση, ακυρώστε τη συνδρομή στο App Store τουλάχιστον 24 ώρες πριν από τη λήξη της δοκιμαστικής περιόδου.';
 
   @override
   String billing_trialThenMonthly(String price) {

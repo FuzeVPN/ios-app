@@ -17,6 +17,8 @@
     "session_cleanupFailed": "VPN නවත්වා ඇත, නමුත් සැසිය ඉවත් කිරීම තහවුරු වී නැත. පිරිසිදු කිරීම නැවත උත්සාහ කරන්න.",
     "session_retryStop": "නවත්වීම නැවත උත්සාහ කරන්න",
     "session_retryCleanup": "පිරිසිදු කිරීම නැවත උත්සාහ කරන්න",
+    "session_resetStorage": "දේශීය දත්ත යළි සකසන්න",
+    "session_resetStorageWarning": "ගබඩා කළ දත්ත කියවිය නොහැක. මෙම ක්‍රියාව මඟින් VPN යතුරු සහ ආගන්තුක ප්‍රවේශය ඇතුළුව මෙම උපාංගයේ යෙදුම් දත්ත ස්ථිරවම මැකෙනු ඇත. ඔබේ ගිණුම මැකීම හෝ දායකත්වය අවලංගු කිරීම සිදු නොවේ.",
     "@@locale": "si",
     "appTitle": "FuzeVPN",
     "startup": "FuzeVPN ආරක්ෂිතව සූදානම් කරමින්…",
@@ -638,6 +640,10 @@
     "billing_manage": "දායකත්වය කළමනාකරණය කරන්න",
     "billing_deleteAccountWarning": "ඔබට Google Play දායකත්වයක් ඇත්නම්, ඔබේ FuzeVPN ගිණුම මැකීමෙන් එහි නවීකරණය අවලංගු නොවේ. Google Play හි නවීකරණය වෙන වෙනම කළමනාකරණය කරන්න හෝ අවලංගු කරන්න.",
     "billing_deleteAccountContinue": "ගිණුම මැකීමේ ඉල්ලීම වෙත ඉදිරියට යන්න",
+    "account_deletionConfirm": "ඔබේ ගිණුම සහ එහි දත්ත ස්ථිරවම මකා දැමීමට ඉල්ලීමක් කිරීමට ඔබට අවශ්‍යද? ඉල්ලීම පිළිගත් පසු ඔබ ගිණුමෙන් ඉවත් කෙරෙනු ඇත.",
+    "account_deletionFailed": "ගිණුම මකා දැමීමේ ඉල්ලීම තහවුරු කළ නොහැකි විය. පසුව නැවත උත්සාහ කරන්න.",
+    "account_deletionAccepted": "ගිණුම මකා දැමීමේ ඔබේ ඉල්ලීම පිළිගෙන ඇත.",
+    "billing_externalDeletionWarning": "ගිණුම මකා දැමීමෙන් දායකත්වය අවසන් නොවේ. ඔබේ සේවා සපයන්නා හරහා දායකත්වය අලුත් කිරීම වෙනම අවලංගු කරන්න.",
     "billing_refresh": "ප්‍රවේශය නැවුම් කරන්න",
     "billing_loadingPlans": "සැලසුම් පූරණය වෙමින්…",
     "billing_unavailable": "දැනට සැලසුම් ලබා ගත නොහැක. පසුව නැවත උත්සාහ කරන්න.",
@@ -772,6 +778,7 @@
       }
     },
     "billing_trialTerms": "සඳහන් කළ මිලට ස්වයංක්‍රීයව නවීකරණය වේ. අය කිරීමෙන් වැළකීමට, අත්හදා බැලීම අවසන් වීමට පෙර Google Play හි අවලංගු කරන්න.",
+    "billing_iosTrialTerms": "පෙන්වා ඇති මිලට ස්වයංක්‍රීයව අලුත් වේ. ගාස්තු අය කිරීම වළක්වා ගැනීමට අත්හදා බැලීමේ කාලය අවසන් වීමට අවම වශයෙන් පැය 24 කට පෙර App Store හරහා දායකත්වය අවලංගු කරන්න.",
     "billing_trialThenMonthly": "ඉන්පසු මාසයකට {price}",
     "@billing_trialThenMonthly": {
       "description": "Exact localized recurring monthly price returned by Google Play.",

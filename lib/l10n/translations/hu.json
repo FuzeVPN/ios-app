@@ -17,6 +17,8 @@
     "session_cleanupFailed": "A VPN leállt, de a munkamenet törlését nem sikerült megerősíteni. Próbálja újra a törlést.",
     "session_retryStop": "Leállítás újrapróbálása",
     "session_retryCleanup": "Törlés újrapróbálása",
+    "session_resetStorage": "Helyi adatok alaphelyzetbe állítása",
+    "session_resetStorageWarning": "A tárhely adatai nem olvashatók. Ez a művelet véglegesen törli az alkalmazás összes adatát ezen az eszközön, beleértve a VPN-kulcsokat és a vendéghozzáférést is. A fiókja és az előfizetése megmarad.",
     "@@locale": "hu",
     "appTitle": "FuzeVPN",
     "startup": "A FuzeVPN biztonságos előkészítése…",
@@ -638,6 +640,10 @@
     "billing_manage": "Előfizetés kezelése",
     "billing_deleteAccountWarning": "Ha van Google Play-előfizetése, a FuzeVPN-fiók törlése nem szünteti meg annak megújulását. A megújulást külön kezelheti vagy mondhatja le a Google Play-ben.",
     "billing_deleteAccountContinue": "Tovább a fióktörlési kérelemhez",
+    "account_deletionConfirm": "Kéri a fiókja és a hozzá tartozó adatok végleges törlését? A kérelem elfogadása után kijelentkeztetjük.",
+    "account_deletionFailed": "A fiók törlését nem erősítették meg. Próbálja újra később.",
+    "account_deletionAccepted": "Elfogadtuk a fiókja törlésére vonatkozó kérelmét.",
+    "billing_externalDeletionWarning": "A fiók törlésével az előfizetés nem szűnik meg. A megújítást külön mondja le a szolgáltatójánál.",
     "billing_refresh": "Hozzáférés frissítése",
     "billing_loadingPlans": "Csomagok betöltése…",
     "billing_unavailable": "Jelenleg nincs elérhető csomag. Próbálja újra később.",
@@ -772,6 +778,7 @@
       }
     },
     "billing_trialTerms": "Automatikusan megújul a feltüntetett áron. A terhelés elkerüléséhez mondja le az előfizetést a Google Play-ben a próbaidőszak vége előtt.",
+    "billing_iosTrialTerms": "Az előfizetés automatikusan megújul a feltüntetett áron. A terhelés elkerüléséhez legalább 24 órával a próbaidőszak vége előtt mondja le az előfizetést az App Store-ban.",
     "billing_trialThenMonthly": "Ezt követően havonta {price}",
     "@billing_trialThenMonthly": {
       "description": "Exact localized recurring monthly price returned by Google Play.",

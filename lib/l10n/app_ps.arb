@@ -15,6 +15,8 @@
   "session_cleanupFailed": "VPN بند شوی دی، مګر د ناستې لرې کېدل تایید نشو. د پاکولو بیا هڅه وکړئ.",
   "session_retryStop": "د بندولو بیا هڅه",
   "session_retryCleanup": "د پاکولو بیا هڅه",
+  "session_resetStorage": "ځايي معلومات بیا تنظیم کړئ",
+  "session_resetStorageWarning": "زېرمه شوي معلومات نه لوستل کېږي. دا کار به په دې وسیله د اپلېکېشن معلومات د تل لپاره پاک کړي، چې د VPN کیلي او د مېلمه لاسرسی هم پکې شامل دي. ستاسو حساب به نه ړنګېږي او ګډون به مو نه لغوه کېږي.",
   "@@locale": "ps",
   "appTitle": "FuzeVPN",
   "startup": "FuzeVPN په خوندي ډول چمتو کېږي…",
@@ -636,6 +638,10 @@
   "billing_manage": "ګډون اداره کړئ",
   "billing_deleteAccountWarning": "که تاسو د Google Play ګډون لرئ، ستاسو د FuzeVPN حساب حذف کول د هغه تمدید نه لغوه کوي. تمدید په Google Play کې په جلا توګه اداره یا لغوه کړئ.",
   "billing_deleteAccountContinue": "د حساب د حذف غوښتنې ته دوام ورکړئ",
+  "account_deletionConfirm": "ایا غواړئ د خپل حساب او د هغه د معلوماتو د تل لپاره د ړنګولو غوښتنه وکړئ؟ کله چې غوښتنه ومنل شي، له حسابه به ووځئ.",
+  "account_deletionFailed": "د حساب ړنګېدل تایید نه شول. وروسته بیا هڅه وکړئ.",
+  "account_deletionAccepted": "ستاسو د حساب د ړنګولو غوښتنه ومنل شوه.",
+  "billing_externalDeletionWarning": "د حساب ړنګول ګډون نه ختموي. د ګډون نوي کول د خپل خدمت وړاندې کوونکي له لارې په جلا توګه لغوه کړئ.",
   "billing_refresh": "لاسرسی تازه کړئ",
   "billing_loadingPlans": "پلانونه بارول کېږي…",
   "billing_unavailable": "اوس مهال هېڅ پلان شتون نلري. وروسته بیا هڅه وکړئ.",
@@ -770,6 +776,7 @@
     }
   },
   "billing_trialTerms": "په ښودل شوې بیه په اتوماتیک ډول تمدیدېږي. د تادیې د مخنیوي لپاره، د ازموینې له پای مخکې په Google Play کې لغوه کړئ.",
+  "billing_iosTrialTerms": "ګډون په ښودل شوې بیه په اوتومات ډول نوي کېږي. د پیسو د ګرځولو د مخنیوي لپاره، د ازمایښتي مودې له پای ته رسېدو لږ تر لږه 24 ساعته مخکې په App Store کې ګډون لغوه کړئ.",
   "billing_trialThenMonthly": "بیا {price} په میاشت کې",
   "@billing_trialThenMonthly": {
     "description": "Exact localized recurring monthly price returned by Google Play.",

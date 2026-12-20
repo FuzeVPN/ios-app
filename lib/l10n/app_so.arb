@@ -15,6 +15,8 @@
   "session_cleanupFailed": "VPN-ka waa la joojiyay, laakiin ka saarista fadhiga lama xaqiijin. Isku day nadiifinta mar kale.",
   "session_retryStop": "Isku day joojinta mar kale",
   "session_retryCleanup": "Isku day nadiifinta mar kale",
+  "session_resetStorage": "Dib u deji xogta gudaha",
+  "session_resetStorageWarning": "Kaydka lama akhriyi karo. Tallaabadani waxay si joogto ah u tirtiri doontaa xogta abka ee qalabkan, oo ay ku jiraan furayaasha VPN iyo gelitaanka martida. Ma tirtirayso akoonkaaga mana joojinayso isdiiwaangelintaada.",
   "@@locale": "so",
   "appTitle": "FuzeVPN",
   "startup": "FuzeVPN si ammaan ah ayaa loo diyaarinayaa…",
@@ -636,6 +638,10 @@
   "billing_manage": "Maamul isdiiwaangelinta",
   "billing_deleteAccountWarning": "Haddii aad leedahay isdiiwaangelin Google Play ah, tirtirista akoonkaaga FuzeVPN ma joojinayso cusboonaysiinteeda. Cusboonaysiinta si gooni ah ugu maamul ama ku jooji Google Play.",
   "billing_deleteAccountContinue": "Sii wad codsiga tirtirista akoonka",
+  "account_deletionConfirm": "Ma doonaysaa inaad codsato in akoonkaaga iyo xogtiisa si joogto ah loo tirtiro? Marka codsiga la aqbalo waxaa lagaa saari doonaa akoonkaaga.",
+  "account_deletionFailed": "Tirtirista akoonka lama xaqiijin. Mar kale isku day goor dambe.",
+  "account_deletionAccepted": "Codsigaaga tirtirista akoonka waa la aqbalay.",
+  "billing_externalDeletionWarning": "Tirtirista akoonku ma joojiso isdiiwaangelinta. Cusboonaysiinteeda si gooni ah uga jooji bixiyaha adeeggaaga.",
   "billing_refresh": "Cusboonaysii gelitaanka",
   "billing_loadingPlans": "Qorshayaasha waa la soo rarayaa…",
   "billing_unavailable": "Hadda ma jiraan qorshayaal la heli karo. Mar dambe isku day.",
@@ -770,6 +776,7 @@
     }
   },
   "billing_trialTerms": "Waxaa si toos ah loo cusboonaysiiyaa qiimaha la sheegay. Si aan lacag laguu qaadin, Google Play ku jooji ka hor inta tijaabadu dhammaanayso.",
+  "billing_iosTrialTerms": "Waxaa si toos ah loo cusboonaysiiyaa qiimaha la sheegay. Si aan lacag laguu qaadin, ku jooji App Store ugu yaraan 24 saacadood ka hor dhammaadka tijaabada.",
   "billing_trialThenMonthly": "Kadibna {price} bil kasta",
   "@billing_trialThenMonthly": {
     "description": "Exact localized recurring monthly price returned by Google Play.",

@@ -65,6 +65,13 @@ class AppLocalizationsFi extends AppLocalizations {
   String get session_retryCleanup => 'Yritä puhdistusta uudelleen';
 
   @override
+  String get session_resetStorage => 'Nollaa paikalliset tiedot';
+
+  @override
+  String get session_resetStorageWarning =>
+      'Tallennettuja tietoja ei voi lukea. Tämä toiminto poistaa sovelluksen tiedot tältä laitteelta pysyvästi, mukaan lukien VPN-avaimet ja vieraskäyttöoikeuden. Tiliäsi ei poisteta eikä tilaustasi peruuteta.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2045,6 +2052,21 @@ class AppLocalizationsFi extends AppLocalizations {
   String get billing_deleteAccountContinue => 'Jatka tilin poistopyyntöön';
 
   @override
+  String get account_deletionConfirm =>
+      'Haluatko pyytää tilisi ja siihen liittyvien tietojen pysyvää poistamista? Sinut kirjataan ulos, kun pyyntösi on hyväksytty.';
+
+  @override
+  String get account_deletionFailed =>
+      'Tilisi poistamista ei ole vahvistettu. Yritä myöhemmin uudelleen.';
+
+  @override
+  String get account_deletionAccepted => 'Pyyntösi poistaa tili on hyväksytty.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'Tilin poistaminen ei päätä tilausta. Peruuta tilauksen uusiutuminen erikseen palveluntarjoajasi kautta.';
+
+  @override
   String get billing_refresh => 'Päivitä käyttöoikeus';
 
   @override
@@ -2447,6 +2469,10 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'Uusiutuu automaattisesti ilmoitettuun hintaan. Jos haluat välttää veloituksen, peruuta tilaus Google Playssa ennen kokeilun päättymistä.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'Uusiutuu automaattisesti ilmoitettuun hintaan. Jos haluat välttää veloituksen, peruuta tilaus App Storessa vähintään 24 tuntia ennen kokeilujakson päättymistä.';
 
   @override
   String billing_trialThenMonthly(String price) {

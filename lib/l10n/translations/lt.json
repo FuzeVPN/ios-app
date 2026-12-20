@@ -17,6 +17,8 @@
     "session_cleanupFailed": "VPN sustabdytas, tačiau sesijos pašalinimas nepatvirtintas. Bandykite išvalyti dar kartą.",
     "session_retryStop": "Bandyti sustabdyti dar kartą",
     "session_retryCleanup": "Bandyti išvalyti dar kartą",
+    "session_resetStorage": "Iš naujo nustatyti vietinius duomenis",
+    "session_resetStorageWarning": "Nepavyksta nuskaityti saugomų duomenų. Šis veiksmas visam laikui ištrins programėlės duomenis šiame įrenginyje, įskaitant VPN raktus ir svečio prieigą. Jūsų paskyra nebus ištrinta, o prenumerata nebus atšaukta.",
     "@@locale": "lt",
     "appTitle": "FuzeVPN",
     "startup": "Saugiai ruošiamas FuzeVPN…",
@@ -638,6 +640,10 @@
     "billing_manage": "Tvarkyti prenumeratą",
     "billing_deleteAccountWarning": "Jei turite Google Play prenumeratą, ištrynus FuzeVPN paskyrą, jos atnaujinimas nebus atšauktas. Atnaujinimą tvarkykite arba atšaukite atskirai Google Play.",
     "billing_deleteAccountContinue": "Pereiti prie paskyros ištrynimo prašymo",
+    "account_deletionConfirm": "Ar norite pateikti prašymą visam laikui ištrinti jūsų paskyrą ir jos duomenis? Priėmus prašymą būsite atjungti.",
+    "account_deletionFailed": "Paskyros ištrynimas nepatvirtintas. Bandykite dar kartą vėliau.",
+    "account_deletionAccepted": "Jūsų prašymas ištrinti paskyrą priimtas.",
+    "billing_externalDeletionWarning": "Ištrynus paskyrą prenumerata neatšaukiama. Jos pratęsimą atšaukite atskirai per savo paslaugų teikėją.",
     "billing_refresh": "Atnaujinti prieigą",
     "billing_loadingPlans": "Įkeliami planai…",
     "billing_unavailable": "Šiuo metu planai nepasiekiami. Bandykite vėliau.",
@@ -772,6 +778,7 @@
       }
     },
     "billing_trialTerms": "Prenumerata automatiškai atnaujinama nurodyta kaina. Kad išvengtumėte mokėjimo, atšaukite ją Google Play prieš pasibaigiant bandomajam laikotarpiui.",
+    "billing_iosTrialTerms": "Prenumerata automatiškai pratęsiama nurodyta kaina. Kad išvengtumėte mokesčio, atšaukite ją „App Store“ likus bent 24 valandoms iki bandomojo laikotarpio pabaigos.",
     "billing_trialThenMonthly": "Vėliau {price} per mėnesį",
     "@billing_trialThenMonthly": {
       "description": "Exact localized recurring monthly price returned by Google Play.",

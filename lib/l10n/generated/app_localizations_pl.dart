@@ -64,6 +64,13 @@ class AppLocalizationsPl extends AppLocalizations {
   String get session_retryCleanup => 'Spróbuj ponownie wyczyścić';
 
   @override
+  String get session_resetStorage => 'Zresetuj dane lokalne';
+
+  @override
+  String get session_resetStorageWarning =>
+      'Nie można odczytać danych z pamięci. Wszystkie dane aplikacji na tym urządzeniu, w tym klucze VPN i dostęp gościnny, zostaną trwale usunięte. Konto pozostanie aktywne, a subskrypcja nie zostanie anulowana.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2059,6 +2066,22 @@ class AppLocalizationsPl extends AppLocalizations {
       'Przejdź do wniosku o usunięcie konta';
 
   @override
+  String get account_deletionConfirm =>
+      'Czy chcesz wysłać prośbę o trwałe usunięcie konta i jego danych? Po przyjęciu prośby nastąpi wylogowanie.';
+
+  @override
+  String get account_deletionFailed =>
+      'Nie potwierdzono usunięcia konta. Spróbuj ponownie później.';
+
+  @override
+  String get account_deletionAccepted =>
+      'Twoja prośba o usunięcie konta została przyjęta.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'Usunięcie konta nie anuluje subskrypcji. Anuluj jej odnawianie osobno u dostawcy subskrypcji.';
+
+  @override
   String get billing_refresh => 'Odśwież dostęp';
 
   @override
@@ -2461,6 +2484,10 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'Automatyczne odnowienie po podanej cenie. Aby uniknąć opłaty, anuluj w Google Play przed końcem okresu próbnego.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'Automatyczne odnowienie po podanej cenie. Aby uniknąć opłaty, anuluj subskrypcję w App Store co najmniej 24 godziny przed końcem okresu próbnego.';
 
   @override
   String billing_trialThenMonthly(String price) {

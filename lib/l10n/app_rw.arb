@@ -15,6 +15,8 @@
   "session_cleanupFailed": "VPN yahagaritswe, ariko gukuraho igihe cyo kwinjira ntibyemejwe. Mwongere mugerageze gusukura.",
   "session_retryStop": "Kongera guhagarika",
   "session_retryCleanup": "Kongera gusukura",
+  "session_resetStorage": "Gusubiza amakuru ya porogaramu uko yari ameze mbere",
+  "session_resetStorageWarning": "Amakuru abitswe ntashobora gusomwa. Iki gikorwa kizasiba burundu amakuru ya porogaramu ari kuri iki gikoresho, harimo imfunguzo za VPN n’uburenganzira bwo kwinjira nk’umushyitsi. Ntikizasiba konti yanyu cyangwa ngo gihagarike ifatabuguzi ryanyu.",
   "@@locale": "rw",
   "appTitle": "FuzeVPN",
   "startup": "FuzeVPN irimo gutegurwa mu buryo butekanye…",
@@ -636,6 +638,10 @@
   "billing_manage": "Gucunga ifatabuguzi",
   "billing_deleteAccountWarning": "Niba mufite ifatabuguzi rya Google Play, iyo musibye konti yanyu ya FuzeVPN, ivugururwa ryaryo ntirihagarara. Mucunge cyangwa muhagarike ivugururwa ryaryo ukwaryo muri Google Play.",
   "billing_deleteAccountContinue": "Gukomeza gusaba gusiba konti",
+  "account_deletionConfirm": "Murashaka gusaba ko konti yanyu n’amakuru yayo bisibwa burundu? Muzasohorwa muri konti igihe ubusabe bwanyu buzaba bwemewe.",
+  "account_deletionFailed": "Gusiba konti ntibyemejwe. Mwongere mugerageze nyuma.",
+  "account_deletionAccepted": "Ubusabe bwanyu bwo gusiba konti bwemewe.",
+  "billing_externalDeletionWarning": "Gusiba konti ntibihagarika ifatabuguzi. Muhagarike ivugururwa ryaryo ukwaryo mubinyujije ku kigo kibaha serivisi.",
   "billing_refresh": "Kuvugurura uburenganzira",
   "billing_loadingPlans": "Irimo kuzana ubwoko bw’ifatabuguzi…",
   "billing_unavailable": "Nta bwoko bw’ifatabuguzi buboneka ubu. Mwongere mugerageze nyuma.",
@@ -770,6 +776,7 @@
     }
   },
   "billing_trialTerms": "Ifatabuguzi rivugururwa ryikora ku giciro cyavuzwe. Kugira ngo mwirinde kwishyuzwa, muhagarike muri Google Play mbere y’uko igeragezwa rirangira.",
+  "billing_iosTrialTerms": "Ifatabuguzi rivugururwa ryikora ku giciro cyavuzwe. Kugira ngo mwirinde kwishyuzwa, murihagarike muri App Store hasigaye nibura amasaha 24 ngo igeragezwa rirangire.",
   "billing_trialThenMonthly": "Hanyuma {price} buri kwezi",
   "@billing_trialThenMonthly": {
     "description": "Exact localized recurring monthly price returned by Google Play.",

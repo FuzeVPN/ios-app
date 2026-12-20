@@ -64,6 +64,13 @@ class AppLocalizationsOr extends AppLocalizations {
   String get session_retryCleanup => 'ପୁଣି ସଫା କରନ୍ତୁ';
 
   @override
+  String get session_resetStorage => 'ସ୍ଥାନୀୟ ଡାଟା ରିସେଟ୍ କରନ୍ତୁ';
+
+  @override
+  String get session_resetStorageWarning =>
+      'ଷ୍ଟୋରେଜ୍‌ରେ ଥିବା ଡାଟା ପଢ଼ି ହେଉନାହିଁ। ଏହି କାର୍ଯ୍ୟ ଦ୍ୱାରା VPN କୀ ଏବଂ ଅତିଥି ଭାବେ ମିଳିଥିବା ଆକ୍ସେସ୍ ସମେତ ଏହି ଡିଭାଇସ୍‌ରେ ଥିବା ଆପ୍‌ର ସମସ୍ତ ଡାଟା ସ୍ଥାୟୀ ଭାବେ ଲିଭିଯିବ। ଏହା ଦ୍ୱାରା ଆପଣଙ୍କ ଆକାଉଣ୍ଟ ଡିଲିଟ୍ ହେବ ନାହିଁ କିମ୍ବା ଆପଣଙ୍କ ସବସ୍କ୍ରିପ୍ସନ୍ ବାତିଲ୍ ହେବ ନାହିଁ।';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2044,6 +2051,22 @@ class AppLocalizationsOr extends AppLocalizations {
       'ଆକାଉଣ୍ଟ ଡିଲିଟ୍ ଅନୁରୋଧ ପାଇଁ ଜାରି ରଖନ୍ତୁ';
 
   @override
+  String get account_deletionConfirm =>
+      'ଆପଣ ନିଜ ଆକାଉଣ୍ଟ ଏବଂ ଏହାର ଡାଟା ସ୍ଥାୟୀ ଭାବେ ଡିଲିଟ୍ କରିବାକୁ ଅନୁରୋଧ କରିବାକୁ ଚାହୁଁଛନ୍ତି କି? ଅନୁରୋଧ ଗ୍ରହଣ ହେବା ପରେ ଆପଣ ସାଇନ୍ ଆଉଟ୍ ହୋଇଯିବେ।';
+
+  @override
+  String get account_deletionFailed =>
+      'ଆକାଉଣ୍ଟ ଡିଲିଟ୍ ହେବା ବିଷୟରେ ନିଶ୍ଚିତ ହୋଇପାରିଲା ନାହିଁ। ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।';
+
+  @override
+  String get account_deletionAccepted =>
+      'ଆପଣଙ୍କ ଆକାଉଣ୍ଟ ଡିଲିଟ୍ କରିବା ପାଇଁ ଅନୁରୋଧ ଗ୍ରହଣ କରାଯାଇଛି।';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'ଆକାଉଣ୍ଟ ଡିଲିଟ୍ କଲେ ସବସ୍କ୍ରିପ୍ସନ୍ ଶେଷ ହୁଏ ନାହିଁ। ଆପଣଙ୍କ ସେବା ପ୍ରଦାନକାରୀଙ୍କ ମାଧ୍ୟମରେ ସବସ୍କ୍ରିପ୍ସନ୍ ନବୀକରଣକୁ ଅଲଗା ଭାବେ ବାତିଲ୍ କରନ୍ତୁ।';
+
+  @override
   String get billing_refresh => 'ପ୍ରବେଶାଧିକାର ରିଫ୍ରେଶ୍ କରନ୍ତୁ';
 
   @override
@@ -2449,6 +2472,10 @@ class AppLocalizationsOr extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'ଘୋଷିତ ମୂଲ୍ୟରେ ସ୍ୱୟଂଚାଳିତ ଭାବେ ନବୀକରଣ ହେବ। ଚାର୍ଜ ଏଡ଼ାଇବାକୁ ଟ୍ରାଏଲ୍ ଶେଷ ହେବା ପୂର୍ବରୁ Google Playରେ ବାତିଲ କରନ୍ତୁ।';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'ଦେଖାଯାଇଥିବା ଦରରେ ଆପେଆପେ ନବୀକରଣ ହେବ। ଶୁଳ୍କ ଏଡ଼ାଇବା ପାଇଁ ଟ୍ରାଏଲ୍ ଶେଷ ହେବାର ଅତି କମରେ 24 ଘଣ୍ଟା ପୂର୍ବରୁ App Store ରେ ସବସ୍କ୍ରିପ୍ସନ୍ ବାତିଲ୍ କରନ୍ତୁ।';
 
   @override
   String billing_trialThenMonthly(String price) {

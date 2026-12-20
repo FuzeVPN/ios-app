@@ -15,6 +15,8 @@
   "session_cleanupFailed": "VPN ir apturēts, taču sesijas dzēšana nav apstiprināta. Mēģiniet tīrīšanu vēlreiz.",
   "session_retryStop": "Mēģināt apturēt vēlreiz",
   "session_retryCleanup": "Mēģināt tīrīšanu vēlreiz",
+  "session_resetStorage": "Atiestatīt vietējos datus",
+  "session_resetStorageWarning": "Saglabātos datus nevar nolasīt. Šī darbība neatgriezeniski izdzēsīs lietotnes datus šajā ierīcē, tostarp VPN atslēgas un viesa piekļuvi. Jūsu konts netiks dzēsts, un abonements netiks atcelts.",
   "@@locale": "lv",
   "appTitle": "FuzeVPN",
   "startup": "Notiek droša FuzeVPN sagatavošana…",
@@ -636,6 +638,10 @@
   "billing_manage": "Pārvaldīt abonementu",
   "billing_deleteAccountWarning": "Ja jums ir Google Play abonements, FuzeVPN konta dzēšana neatceļ tā automātisko atjaunošanu. Pārvaldiet vai atceliet atjaunošanu atsevišķi Google Play.",
   "billing_deleteAccountContinue": "Pāriet uz konta dzēšanas pieprasījumu",
+  "account_deletionConfirm": "Vai vēlaties pieprasīt neatgriezeniski dzēst savu kontu un tā datus? Pēc pieprasījuma pieņemšanas jūs tiksiet izrakstīts no konta.",
+  "account_deletionFailed": "Konta dzēšana netika apstiprināta. Vēlāk mēģiniet vēlreiz.",
+  "account_deletionAccepted": "Jūsu konta dzēšanas pieprasījums ir pieņemts.",
+  "billing_externalDeletionWarning": "Dzēšot kontu, abonements netiek atcelts. Atsevišķi atceliet tā atjaunošanu pie sava pakalpojumu sniedzēja.",
   "billing_refresh": "Atsvaidzināt piekļuvi",
   "billing_loadingPlans": "Ielādē plānus…",
   "billing_unavailable": "Pašlaik nav pieejams neviens plāns. Mēģiniet vēlāk.",
@@ -770,6 +776,7 @@
     }
   },
   "billing_trialTerms": "Automātiski atjaunojas par norādīto cenu. Lai izvairītos no maksas, atceliet to pakalpojumā Google Play, pirms beidzas izmēģinājums.",
+  "billing_iosTrialTerms": "Abonements tiek automātiski atjaunots par norādīto cenu. Lai izvairītos no maksas, atceliet abonementu veikalā App Store vismaz 24 stundas pirms izmēģinājuma perioda beigām.",
   "billing_trialThenMonthly": "Pēc tam {price} mēnesī",
   "@billing_trialThenMonthly": {
     "description": "Exact localized recurring monthly price returned by Google Play.",

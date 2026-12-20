@@ -64,6 +64,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String get session_retryCleanup => 'আবার পরিষ্কার করুন';
 
   @override
+  String get session_resetStorage => 'স্থানীয় ডেটা রিসেট করুন';
+
+  @override
+  String get session_resetStorageWarning =>
+      'স্টোরেজের ডেটা পড়া যাচ্ছে না। এই কাজটি করলে এই ডিভাইসে থাকা অ্যাপের সব ডেটা স্থায়ীভাবে মুছে যাবে, যার মধ্যে VPN কী এবং অতিথি হিসেবে অ্যাক্সেসও রয়েছে। এতে আপনার অ্যাকাউন্ট মুছে যাবে না এবং আপনার সাবস্ক্রিপশনও বাতিল হবে না।';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2045,6 +2052,22 @@ class AppLocalizationsBn extends AppLocalizations {
       'অ্যাকাউন্ট মুছে ফেলার অনুরোধে যান';
 
   @override
+  String get account_deletionConfirm =>
+      'আপনি কি আপনার অ্যাকাউন্ট এবং সেটির ডেটা স্থায়ীভাবে মুছে ফেলার অনুরোধ করতে চান? অনুরোধ গৃহীত হলে আপনি সাইন আউট হয়ে যাবেন।';
+
+  @override
+  String get account_deletionFailed =>
+      'অ্যাকাউন্ট মুছে ফেলার বিষয়টি নিশ্চিত করা যায়নি। পরে আবার চেষ্টা করুন।';
+
+  @override
+  String get account_deletionAccepted =>
+      'আপনার অ্যাকাউন্ট মুছে ফেলার অনুরোধ গৃহীত হয়েছে।';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'অ্যাকাউন্ট মুছে ফেললে সাবস্ক্রিপশন শেষ হয় না। আপনার পরিষেবা প্রদানকারীর মাধ্যমে আলাদাভাবে সাবস্ক্রিপশনের নবীকরণ বাতিল করুন।';
+
+  @override
   String get billing_refresh => 'অ্যাক্সেস রিফ্রেশ করুন';
 
   @override
@@ -2447,6 +2470,10 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'উল্লিখিত মূল্যে স্বয়ংক্রিয়ভাবে নবায়ন হবে। চার্জ এড়াতে ট্রায়াল শেষ হওয়ার আগে Google Play-তে বাতিল করুন।';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'দেখানো মূল্যে স্বয়ংক্রিয়ভাবে নবীকরণ হবে। চার্জ এড়াতে ট্রায়াল শেষ হওয়ার অন্তত 24 ঘণ্টা আগে App Store থেকে সাবস্ক্রিপশন বাতিল করুন।';
 
   @override
   String billing_trialThenMonthly(String price) {

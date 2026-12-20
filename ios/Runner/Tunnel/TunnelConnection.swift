@@ -115,8 +115,17 @@ extension TunnelModule {
             // NEVPNStatus.connected only attests that prepare completed.
             // connect's successful reply proves the peer. Confirm the same
             // engine still owns the provider before committing local state.
-            let proof = try client.status(timeout: 1.5)
-            guard proof.owner == stage.owner, proof.engineRunning, proof.phase == .tunnel else {
+            let proof: TunnelSessionStatus
+            do {
+                proof = try client.status(timeout: 1.5)
+            } catch let error as TunnelError where error.code == "broker_response_timeout" {
+                // Retry a delayed first sample without trusting a late reply
+                // or saving an association before ownership is confirmed.
+                guard !cancelled() else { throw BridgeError.cancelled }
+                publish(.checking, sample: nil)
+                proof = try client.status(timeout: 1.5)
+            }
+            guard let observation = observe(proof, owner: stage.owner) else {
                 throw BridgeError(stage.owner == .openvpn ?
                     "openvpn_connection_proof_missing" : "wireguard_handshake_timeout")
             }
@@ -134,11 +143,12 @@ extension TunnelModule {
                 try record.persist(in: store)
                 guard !cancelled() else { throw BridgeError.cancelled }
                 state.active = record
-                state.statistics = proof
                 lastSample = .now()
-                publish("connected")
+                publish(observation, sample: proof)
             }
-            if automatic { routes.observe(stage, success: true, before: before, after: paths.current) }
+            if automatic, observation == .connected {
+                routes.observe(stage, success: true, before: before, after: paths.current)
+            }
             scheduleCheck()
             return
         }

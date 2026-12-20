@@ -115,6 +115,9 @@ void main() {
         'guest.emailExists',
       ]) {
         final value = AppCopy.resolve(local, key);
+        if (key == 'billing.trialTerms') {
+          expect(value, contains('24'), reason: language.tag);
+        }
         expect(
           value,
           isNot(contains(oldNames)),

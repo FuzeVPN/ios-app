@@ -64,6 +64,13 @@ class AppLocalizationsSi extends AppLocalizations {
   String get session_retryCleanup => 'පිරිසිදු කිරීම නැවත උත්සාහ කරන්න';
 
   @override
+  String get session_resetStorage => 'දේශීය දත්ත යළි සකසන්න';
+
+  @override
+  String get session_resetStorageWarning =>
+      'ගබඩා කළ දත්ත කියවිය නොහැක. මෙම ක්‍රියාව මඟින් VPN යතුරු සහ ආගන්තුක ප්‍රවේශය ඇතුළුව මෙම උපාංගයේ යෙදුම් දත්ත ස්ථිරවම මැකෙනු ඇත. ඔබේ ගිණුම මැකීම හෝ දායකත්වය අවලංගු කිරීම සිදු නොවේ.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2038,6 +2045,22 @@ class AppLocalizationsSi extends AppLocalizations {
       'ගිණුම මැකීමේ ඉල්ලීම වෙත ඉදිරියට යන්න';
 
   @override
+  String get account_deletionConfirm =>
+      'ඔබේ ගිණුම සහ එහි දත්ත ස්ථිරවම මකා දැමීමට ඉල්ලීමක් කිරීමට ඔබට අවශ්‍යද? ඉල්ලීම පිළිගත් පසු ඔබ ගිණුමෙන් ඉවත් කෙරෙනු ඇත.';
+
+  @override
+  String get account_deletionFailed =>
+      'ගිණුම මකා දැමීමේ ඉල්ලීම තහවුරු කළ නොහැකි විය. පසුව නැවත උත්සාහ කරන්න.';
+
+  @override
+  String get account_deletionAccepted =>
+      'ගිණුම මකා දැමීමේ ඔබේ ඉල්ලීම පිළිගෙන ඇත.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'ගිණුම මකා දැමීමෙන් දායකත්වය අවසන් නොවේ. ඔබේ සේවා සපයන්නා හරහා දායකත්වය අලුත් කිරීම වෙනම අවලංගු කරන්න.';
+
+  @override
   String get billing_refresh => 'ප්‍රවේශය නැවුම් කරන්න';
 
   @override
@@ -2442,6 +2465,10 @@ class AppLocalizationsSi extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'සඳහන් කළ මිලට ස්වයංක්‍රීයව නවීකරණය වේ. අය කිරීමෙන් වැළකීමට, අත්හදා බැලීම අවසන් වීමට පෙර Google Play හි අවලංගු කරන්න.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'පෙන්වා ඇති මිලට ස්වයංක්‍රීයව අලුත් වේ. ගාස්තු අය කිරීම වළක්වා ගැනීමට අත්හදා බැලීමේ කාලය අවසන් වීමට අවම වශයෙන් පැය 24 කට පෙර App Store හරහා දායකත්වය අවලංගු කරන්න.';
 
   @override
   String billing_trialThenMonthly(String price) {

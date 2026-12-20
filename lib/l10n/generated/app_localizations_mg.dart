@@ -65,6 +65,14 @@ class AppLocalizationsMg extends AppLocalizations {
   String get session_retryCleanup => 'Andramo indray ny fanadiovana';
 
   @override
+  String get session_resetStorage =>
+      'Avereno amin’ny laoniny ny angona eto an-toerana';
+
+  @override
+  String get session_resetStorageWarning =>
+      'Tsy azo vakina ny fitahirizana. Hamafa tanteraka ny angon’ilay rindranasa amin’ity fitaovana ity io hetsika io, anisan’izany ny lakile VPN sy ny fahafahana miditra ho vahiny. Tsy hamafa ny kaontinareo na hanafoana ny famandrihanareo izany.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2071,6 +2079,22 @@ class AppLocalizationsMg extends AppLocalizations {
       'Hanohy amin’ny fangatahana famafana kaonty';
 
   @override
+  String get account_deletionConfirm =>
+      'Te hangataka ny hamafana tanteraka ny kaontinareo sy ny angona ao aminy ve ianareo? Havoaka amin’ny kaonty ianareo rehefa ekena ny fangatahana.';
+
+  @override
+  String get account_deletionFailed =>
+      'Tsy voamarina ny famafana ny kaonty. Andramo indray afaka kelikely.';
+
+  @override
+  String get account_deletionAccepted =>
+      'Nekena ny fangatahanareo hamafa ny kaonty.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'Tsy manafoana ny famandrihana ny famafana ny kaonty. Foano misaraka any amin’ny mpanome tolotra anareo ny fanavaozana azy.';
+
+  @override
   String get billing_refresh => 'Havaozy ny fidirana';
 
   @override
@@ -2477,6 +2501,10 @@ class AppLocalizationsMg extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'Havaozina ho azy amin’ny vidiny voalaza. Mba tsy hisy fandoavana, foano ao amin’ny Google Play alohan’ny fiafaran’ny fanandramana.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'Havaozina ho azy amin’ny vidiny voalaza. Mba tsy hisy fandoavana, foano ao amin’ny App Store 24 ora farafahakeliny alohan’ny fiafaran’ny fanandramana.';
 
   @override
   String billing_trialThenMonthly(String price) {

@@ -15,6 +15,8 @@
   "session_cleanupFailed": "VPN je zastavená, ale odstránenie relácie nebolo potvrdené. Skúste vyčistenie znova.",
   "session_retryStop": "Skúsiť vypnutie znova",
   "session_retryCleanup": "Skúsiť vyčistenie znova",
+  "session_resetStorage": "Obnoviť pôvodný stav miestnych údajov",
+  "session_resetStorageWarning": "Údaje z úložiska sa nedajú prečítať. Táto akcia natrvalo odstráni všetky údaje aplikácie v tomto zariadení vrátane kľúčov VPN a hosťovského prístupu. Váš účet ani predplatné sa nezrušia.",
   "@@locale": "sk",
   "appTitle": "FuzeVPN",
   "startup": "Bezpečne pripravujeme FuzeVPN…",
@@ -636,6 +638,10 @@
   "billing_manage": "Spravovať predplatné",
   "billing_deleteAccountWarning": "Ak máte predplatné cez Google Play, odstránenie účtu FuzeVPN jeho automatické obnovovanie nezruší. Obnovovanie spravujte alebo zrušte osobitne v Google Play.",
   "billing_deleteAccountContinue": "Pokračovať k žiadosti o odstránenie účtu",
+  "account_deletionConfirm": "Chcete požiadať o trvalé odstránenie účtu a jeho údajov? Po prijatí žiadosti vás odhlásime.",
+  "account_deletionFailed": "Odstránenie účtu nebolo potvrdené. Skúste to znova neskôr.",
+  "account_deletionAccepted": "Vaša žiadosť o odstránenie účtu bola prijatá.",
+  "billing_externalDeletionWarning": "Odstránením účtu sa predplatné nezruší. Jeho obnovovanie zrušte osobitne u poskytovateľa predplatného.",
   "billing_refresh": "Obnoviť prístup",
   "billing_loadingPlans": "Načítavanie plánov…",
   "billing_unavailable": "Momentálne nie sú k dispozícii žiadne plány. Skúste to neskôr.",
@@ -770,6 +776,7 @@
     }
   },
   "billing_trialTerms": "Automaticky sa obnovuje za uvedenú cenu. Ak sa chcete vyhnúť poplatku, zrušte predplatné v Google Play pred koncom skúšobnej verzie.",
+  "billing_iosTrialTerms": "Predplatné sa automaticky obnovuje za uvedenú cenu. Ak sa chcete vyhnúť poplatku, zrušte predplatné v obchode App Store aspoň 24 hodín pred koncom skúšobného obdobia.",
   "billing_trialThenMonthly": "Potom {price} mesačne",
   "@billing_trialThenMonthly": {
     "description": "Exact localized recurring monthly price returned by Google Play.",

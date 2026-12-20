@@ -15,6 +15,8 @@
   "session_cleanupFailed": "La VPN è arrestata, ma la rimozione della sessione non è confermata. Riprova a cancellare la sessione.",
   "session_retryStop": "Riprova ad arrestare",
   "session_retryCleanup": "Riprova a cancellare",
+  "session_resetStorage": "Reimposta i dati locali",
+  "session_resetStorageWarning": "Impossibile leggere i dati archiviati. Questa operazione eliminerà definitivamente i dati dell’app su questo dispositivo, comprese le chiavi VPN e l’accesso come ospite. Il tuo account non verrà eliminato e il tuo abbonamento non verrà annullato.",
   "@@locale": "it",
   "appTitle": "FuzeVPN",
   "startup": "Preparazione sicura di FuzeVPN…",
@@ -636,6 +638,10 @@
   "billing_manage": "Gestisci abbonamento",
   "billing_deleteAccountWarning": "Se hai un abbonamento Google Play, eliminare il tuo account FuzeVPN non ne annulla il rinnovo. Gestisci o annulla il rinnovo separatamente in Google Play.",
   "billing_deleteAccountContinue": "Continua alla richiesta di eliminazione dell'account",
+  "account_deletionConfirm": "Vuoi richiedere l’eliminazione definitiva del tuo account e dei relativi dati? La sessione terminerà quando la richiesta verrà accettata.",
+  "account_deletionFailed": "L’eliminazione dell’account non è stata confermata. Riprova più tardi.",
+  "account_deletionAccepted": "La tua richiesta di eliminazione dell’account è stata accettata.",
+  "billing_externalDeletionWarning": "L’eliminazione dell’account non annulla l’abbonamento. Annulla il rinnovo separatamente tramite il tuo fornitore.",
   "billing_refresh": "Aggiorna accesso",
   "billing_loadingPlans": "Caricamento dei piani…",
   "billing_unavailable": "Nessun piano disponibile al momento. Riprova più tardi.",
@@ -770,6 +776,7 @@
     }
   },
   "billing_trialTerms": "Rinnovo automatico al prezzo indicato. Per evitare un addebito, annulla su Google Play prima della fine della prova.",
+  "billing_iosTrialTerms": "Rinnovo automatico al prezzo indicato. Per evitare un addebito, annulla l’abbonamento nell’App Store almeno 24 ore prima della fine del periodo di prova.",
   "billing_trialThenMonthly": "Poi {price} al mese",
   "@billing_trialThenMonthly": {
     "description": "Exact localized recurring monthly price returned by Google Play.",

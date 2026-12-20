@@ -17,6 +17,8 @@
     "session_cleanupFailed": "VPN dayandırılıb, lakin sessiyanın silinməsi təsdiqlənməyib. Təmizləməni təkrarlayın.",
     "session_retryStop": "Dayandırmanı təkrarlayın",
     "session_retryCleanup": "Təmizləməni təkrarlayın",
+    "session_resetStorage": "Yerli məlumatları sıfırla",
+    "session_resetStorageWarning": "Yaddaşdakı məlumatları oxumaq olmur. Bu əməliyyat VPN açarları və qonaq kimi giriş imkanı daxil olmaqla bu cihazdakı tətbiq məlumatlarını həmişəlik siləcək. Hesabınız silinməyəcək və abunəliyiniz ləğv edilməyəcək.",
     "@@locale": "az",
     "appTitle": "FuzeVPN",
     "startup": "FuzeVPN təhlükəsiz şəkildə hazırlanır…",
@@ -638,6 +640,10 @@
     "billing_manage": "Abunəliyi idarə edin",
     "billing_deleteAccountWarning": "Google Play abunəliyiniz varsa, FuzeVPN hesabınızı silmək onun yenilənməsini ləğv etmir. Yenilənməni Google Play-də ayrıca idarə edin və ya ləğv edin.",
     "billing_deleteAccountContinue": "Hesabın silinməsi sorğusuna keçin",
+    "account_deletionConfirm": "Hesabınızın və onun məlumatlarının həmişəlik silinməsi üçün sorğu göndərmək istəyirsiniz? Sorğu qəbul edildikdən sonra hesabınızdan çıxacaqsınız.",
+    "account_deletionFailed": "Hesabın silindiyi təsdiqlənmədi. Daha sonra yenidən cəhd edin.",
+    "account_deletionAccepted": "Hesabınızın silinməsi ilə bağlı sorğunuz qəbul edildi.",
+    "billing_externalDeletionWarning": "Hesabın silinməsi abunəliyi dayandırmır. Abunəliyin yenilənməsini xidmət təminatçınız vasitəsilə ayrıca ləğv edin.",
     "billing_refresh": "Girişi yeniləyin",
     "billing_loadingPlans": "Tariflər yüklənir…",
     "billing_unavailable": "Hazırda heç bir tarif mövcud deyil. Daha sonra yenidən cəhd edin.",
@@ -772,6 +778,7 @@
       }
     },
     "billing_trialTerms": "Göstərilən qiymətlə avtomatik yenilənir. Ödəniş tutulmaması üçün sınaq müddəti bitməzdən əvvəl Google Play-də ləğv edin.",
+    "billing_iosTrialTerms": "Abunəlik göstərilən qiymətə avtomatik yenilənir. Ödəniş tutulmaması üçün sınaq müddəti bitməzdən ən azı 24 saat əvvəl App Store vasitəsilə abunəliyi ləğv edin.",
     "billing_trialThenMonthly": "Sonra ayda {price}",
     "@billing_trialThenMonthly": {
       "description": "Exact localized recurring monthly price returned by Google Play.",

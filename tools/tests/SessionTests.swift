@@ -34,7 +34,9 @@ struct SessionTests {
 
     static func main() async throws {
         try checkFence()
+        try checkStorageReset()
         try checkRecords()
+        try checkGuestAdmissionClock()
         try await checkReplayAndLogout()
         try await checkRefusals()
         print("Session checks passed")
@@ -69,6 +71,39 @@ struct SessionTests {
         precondition(!next.revokeGuestRecovery && !next.sessionExpired)
     }
 
+    static func checkStorageReset() throws {
+        let lifecycle = SessionLifecycle()
+        let method = "storageResetCorruptStore"
+        let confirmed = BridgeCall(method: method, arguments: ["confirmed": true])
+        func refused(_ call: BridgeCall, _ expected: String = "session_operation_cancelled") throws {
+            do {
+                try lifecycle.beginStorageReset(call)
+                preconditionFailure("Accepted an unsafe storage reset")
+            } catch let error as BridgeError {
+                precondition(error.code == expected)
+            }
+        }
+
+        try refused(confirmed)
+        lifecycle.beginEnd(.voluntary)
+        try refused(confirmed)
+        _ = lifecycle.finish(stopError: "tunnel_stop_timeout", storageError: "secure_storage_corrupt")
+        try refused(confirmed)
+        lifecycle.beginEnd(.abandoned)
+        _ = lifecycle.finish(stopError: nil, storageError: "secure_storage_read_failed")
+        try refused(confirmed)
+        lifecycle.beginEnd(.expired)
+        _ = lifecycle.finish(stopError: nil, storageError: "secure_storage_corrupt")
+        try refused(BridgeCall(method: method, arguments: nil), "invalid_arguments")
+        try refused(BridgeCall(method: method, arguments: ["confirmed": false]), "invalid_arguments")
+        try refused(BridgeCall(method: method, arguments: ["confirmed": 1]), "invalid_arguments")
+        try lifecycle.beginStorageReset(confirmed)
+        try refused(confirmed)
+        let done = lifecycle.finish(stopError: nil, storageError: nil)
+        precondition(done.complete && done.revokeGuestRecovery && done.sessionExpired)
+        try refused(confirmed)
+    }
+
     static func checkRecords() throws {
         precondition(SessionTimestamp("2024-03-01T00:59:59.999999999+01:00")?.dartValue ==
             "2024-02-29T23:59:59.999999Z")
@@ -93,6 +128,61 @@ struct SessionTests {
         let response = HTTPURLResponse(url: URL(string: "https://example.invalid/")!,
                                        statusCode: status, httpVersion: nil, headerFields: headers)!
         return RenewalResponse(response, body: Data(json.utf8))
+    }
+
+    static func checkGuestAdmissionClock() throws {
+        let history = SessionHistory()
+        let received = ContinuousClock().now
+        let payload = #"{"access_token":"guest","expires_at":"2023-01-01T00:01:00.001234Z"}"#
+        func admission(_ time: String?, user: String = account, replacement: Bool = false,
+                       at: ContinuousClock.Instant? = nil) throws -> SessionAdmission {
+            var args = ["account_id": user, "payload": payload]
+            args["server_time"] = time
+            let method = replacement ? "storageReplaceGuestSession" : "storageWriteAccountSession"
+            return try SessionAdmission(BridgeCall(method: method, arguments: args), received: at ?? received)
+        }
+
+        let reference = "2023-01-01T00:00:00.001233Z"
+        let fresh = try admission(reference)
+        let access = fresh.access
+        precondition(fresh.deadline == received.advanced(by: .seconds(60) + .microseconds(1)))
+        precondition(history.expired(account, access))
+        history.remember(fresh)
+        precondition(!history.expired(account, access))
+        precondition(history.expired(account, access, margin: .seconds(61)))
+        precondition(history.expired("other", access))
+        for changed in [payload.replacingOccurrences(of: "guest", with: "another"),
+                        payload.replacingOccurrences(of: "001234", with: "001235")] {
+            precondition(history.expired(account, SessionGrant(.access, stored: changed)!))
+        }
+
+        // A second binding without a date preserves the deadline. A stale
+        // reference for the same grant cannot extend it, even on replacement.
+        history.remember(try admission(nil))
+        precondition(!history.expired(account, access))
+        history.remember(try admission("2022-12-31T23:00:00Z", replacement: true))
+        precondition(history.expired(account, access, margin: .seconds(61)))
+        history.remember(try admission("2023-01-01T00:00:30Z", replacement: true))
+        precondition(history.expired(account, access, margin: .seconds(31)))
+        precondition((try? admission("malformed")) == nil)
+        precondition((try? admission(access.expiry.dartValue)) == nil)
+        precondition((try? admission("2023-01-01T00:02:00Z", replacement: true)) == nil)
+        precondition((try? admission(reference, at: received.advanced(by: .seconds(-61)))) == nil)
+
+        history.remember(try admission(reference, user: "other"))
+        precondition(history.expired(account, access))
+        precondition(!history.expired("other", access))
+        history.clear()
+        precondition(history.expired("other", access))
+        history.remember(try admission(nil))
+        precondition(history.expired(account, access))
+
+        // The native pair takes precedence over a stale Dart binding.
+        let response = reply(200, json: issued)
+        let refreshGrant = SessionGrant(.refresh, object: response.object!, issued: true)!
+        history.remember(account, previous: original, access: access, refresh: refreshGrant, response: response)
+        history.remember(try admission("2023-01-01T00:00:30Z"))
+        precondition(!history.expired(account, access, margin: .seconds(40)))
     }
 
     static func setup() throws -> SecureStore {

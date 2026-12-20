@@ -17,6 +17,8 @@
     "session_cleanupFailed": "VPN je ustavljen, vendar odstranitev seje ni potrjena. Ponovite čiščenje.",
     "session_retryStop": "Ponovi ustavitev",
     "session_retryCleanup": "Ponovi čiščenje",
+    "session_resetStorage": "Ponastavi lokalne podatke",
+    "session_resetStorageWarning": "Podatkov iz shrambe ni mogoče prebrati. S tem boste trajno izbrisali vse podatke aplikacije v tej napravi, vključno s ključi VPN in dostopom za goste. Vaš račun ne bo izbrisan in naročnina ne bo preklicana.",
     "@@locale": "sl",
     "appTitle": "FuzeVPN",
     "startup": "FuzeVPN se varno pripravlja…",
@@ -638,6 +640,10 @@
     "billing_manage": "Upravljaj naročnino",
     "billing_deleteAccountWarning": "Če imate naročnino Google Play, izbris računa FuzeVPN ne prekliče njenega podaljšanja. Podaljšanje upravljajte ali prekličite ločeno v Google Play.",
     "billing_deleteAccountContinue": "Nadaljuj na zahtevo za izbris računa",
+    "account_deletionConfirm": "Želite zahtevati trajni izbris računa in njegovih podatkov? Ko bo zahteva sprejeta, vas bomo odjavili.",
+    "account_deletionFailed": "Izbris računa ni potrjen. Poskusite znova pozneje.",
+    "account_deletionAccepted": "Vaša zahteva za izbris računa je sprejeta.",
+    "billing_externalDeletionWarning": "Z izbrisom računa ne prekličete naročnine. Njeno podaljšanje prekličite posebej pri svojem ponudniku.",
     "billing_refresh": "Osveži dostop",
     "billing_loadingPlans": "Nalaganje paketov…",
     "billing_unavailable": "Trenutno ni na voljo nobenega paketa. Poskusite znova pozneje.",
@@ -772,6 +778,7 @@
       }
     },
     "billing_trialTerms": "Samodejno se obnovi po navedeni ceni. Če se želite izogniti plačilu, prekličite v Google Play, preden se preizkus konča.",
+    "billing_iosTrialTerms": "Naročnina se samodejno podaljša po navedeni ceni. Če se želite izogniti plačilu, jo v trgovini App Store prekličite vsaj 24 ur pred koncem preizkusnega obdobja.",
     "billing_trialThenMonthly": "Nato {price} na mesec",
     "@billing_trialThenMonthly": {
       "description": "Exact localized recurring monthly price returned by Google Play.",

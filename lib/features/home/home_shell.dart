@@ -17,6 +17,7 @@ import '../../core/repositories.dart';
 import '../../core/smart_dns.dart';
 import '../../l10n/app_copy.dart';
 import '../../l10n/app_formats.dart';
+import '../../widgets/account_deletion_dialog.dart';
 import '../../widgets/country_flag.dart';
 import '../../widgets/external_link.dart';
 import '../../widgets/fuze_brand.dart';

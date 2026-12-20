@@ -39,6 +39,24 @@ final class SecureStore {
             } catch { throw BridgeError("secure_storage_corrupt") }
         }
 
+        /// Recheck both the key and the envelope under the store lock. A
+        /// readable store still gets only the usual, selective session purge.
+        static func open(_ data: Data, resetCorruptStorage: Bool, readKey: () throws -> Data?)
+            throws -> (transaction: Transaction, key: SymmetricKey?) {
+            // A failed Keychain query (e.g. before first unlock) must never be
+            // treated as a successful query for a missing or malformed key.
+            let bytes = try readKey()
+            let key: SymmetricKey? = bytes.flatMap { $0.count == 32 ? SymmetricKey(data: $0) : nil }
+            do {
+                guard let key else { throw BridgeError("secure_storage_corrupt") }
+                return (try Transaction(opening: data, using: key), key)
+            } catch let error as BridgeError where resetCorruptStorage && error.code == "secure_storage_corrupt" {
+                var fresh = Transaction()
+                fresh.changed = true // Commit an empty envelope even if no slots are removed.
+                return (fresh, key)
+            }
+        }
+
         func sealed(using key: SymmetricKey) throws -> Data {
             let failure = BridgeError("secure_storage_write_failed")
             guard !invalid else { throw failure }

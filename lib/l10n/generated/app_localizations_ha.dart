@@ -64,6 +64,13 @@ class AppLocalizationsHa extends AppLocalizations {
   String get session_retryCleanup => 'Sake gwada tsaftacewa';
 
   @override
+  String get session_resetStorage => 'Sake saita bayanan cikin na’ura';
+
+  @override
+  String get session_resetStorageWarning =>
+      'Ba a iya karanta ma’ajiyar bayanai ba. Wannan mataki zai goge bayanan manhajar a wannan na’urar har abada, ciki har da maɓallan VPN da damar shiga a matsayin baƙo. Ba zai goge asusunku ko soke biyan kuɗinku ba.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2040,6 +2047,22 @@ class AppLocalizationsHa extends AppLocalizations {
   String get billing_deleteAccountContinue => 'Ci gaba zuwa buƙatar goge asusu';
 
   @override
+  String get account_deletionConfirm =>
+      'Kuna son neman a goge asusunku da bayanansa har abada? Za a fitar da ku daga asusun da zarar an amince da buƙatar.';
+
+  @override
+  String get account_deletionFailed =>
+      'Ba a tabbatar da goge asusun ba. Ku sake gwadawa daga baya.';
+
+  @override
+  String get account_deletionAccepted =>
+      'An amince da buƙatarku ta goge asusun.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'Goge asusun ba ya soke biyan kuɗi. Ku soke sabuntawarsa daban ta wurin mai ba ku sabis.';
+
+  @override
   String get billing_refresh => 'Sabunta damar shiga';
 
   @override
@@ -2441,6 +2464,10 @@ class AppLocalizationsHa extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'Ana sabunta shi ta atomatik a farashin da aka bayyana. Don kauce wa caji, ku soke a Google Play kafin gwajin ya ƙare.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'Ana sabunta shi ta atomatik a farashin da aka bayyana. Don kauce wa caji, ku soke a App Store aƙalla sa’o’i 24 kafin gwajin ya ƙare.';
 
   @override
   String billing_trialThenMonthly(String price) {

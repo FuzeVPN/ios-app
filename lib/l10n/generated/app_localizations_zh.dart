@@ -60,6 +60,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get session_retryCleanup => '重试清理';
 
   @override
+  String get session_resetStorage => '重置本地数据';
+
+  @override
+  String get session_resetStorageWarning =>
+      '无法读取存储的数据。此操作将永久清除此设备上的所有应用数据，包括 VPN 密钥和访客访问凭据。你的账户不会被删除，订阅也不会被取消。';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -1787,6 +1794,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get billing_deleteAccountContinue => '继续申请删除账户';
 
   @override
+  String get account_deletionConfirm => '要申请永久删除你的账户及其数据吗？申请受理后，你将退出登录。';
+
+  @override
+  String get account_deletionFailed => '无法确认账户删除请求。请稍后重试。';
+
+  @override
+  String get account_deletionAccepted => '你的账户删除请求已受理。';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      '删除账户不会终止订阅。请另行联系订阅服务提供方取消自动续订。';
+
+  @override
   String get billing_refresh => '刷新访问权限';
 
   @override
@@ -2134,6 +2154,10 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       '按所示价格自动续订。如需避免扣款，请在试用结束前通过 Google Play 取消订阅。';
+
+  @override
+  String get billing_iosTrialTerms =>
+      '试用结束后将按所示价格自动续订。为避免扣费，请至少在试用期结束前 24 小时前往 App Store 取消订阅。';
 
   @override
   String billing_trialThenMonthly(String price) {
@@ -2253,6 +2277,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get session_retryCleanup => '重试清理';
 
   @override
+  String get session_resetStorage => '重置本地数据';
+
+  @override
+  String get session_resetStorageWarning =>
+      '无法读取存储的数据。此操作将永久清除此设备上的所有应用数据，包括 VPN 密钥和访客访问凭据。你的账户不会被删除，订阅也不会被取消。';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -3980,6 +4011,19 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get billing_deleteAccountContinue => '继续申请删除账户';
 
   @override
+  String get account_deletionConfirm => '要申请永久删除你的账户及其数据吗？申请受理后，你将退出登录。';
+
+  @override
+  String get account_deletionFailed => '无法确认账户删除请求。请稍后重试。';
+
+  @override
+  String get account_deletionAccepted => '你的账户删除请求已受理。';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      '删除账户不会终止订阅。请另行联系订阅服务提供方取消自动续订。';
+
+  @override
   String get billing_refresh => '刷新访问权限';
 
   @override
@@ -4329,6 +4373,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       '按所示价格自动续订。如需避免扣款，请在试用结束前通过 Google Play 取消订阅。';
 
   @override
+  String get billing_iosTrialTerms =>
+      '试用结束后将按所示价格自动续订。为避免扣费，请至少在试用期结束前 24 小时前往 App Store 取消订阅。';
+
+  @override
   String billing_trialThenMonthly(String price) {
     return '之后每月 $price';
   }
@@ -4444,6 +4492,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get session_retryCleanup => '重試清除';
+
+  @override
+  String get session_resetStorage => '重設本機資料';
+
+  @override
+  String get session_resetStorageWarning =>
+      '無法讀取儲存的資料。此操作會永久清除此裝置上的所有 App 資料，包括 VPN 金鑰和訪客存取憑證。你的帳號不會遭到刪除，訂閱也不會取消。';
 
   @override
   String get appTitle => 'FuzeVPN';
@@ -6181,6 +6236,18 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get billing_deleteAccountContinue => '繼續申請刪除帳戶';
 
   @override
+  String get account_deletionConfirm => '要申請永久刪除你的帳號及其資料嗎？申請受理後，你將登出。';
+
+  @override
+  String get account_deletionFailed => '無法確認帳號刪除申請。請稍後再試。';
+
+  @override
+  String get account_deletionAccepted => '你的帳號刪除申請已受理。';
+
+  @override
+  String get billing_externalDeletionWarning => '刪除帳號不會終止訂閱。請另行向訂閱服務提供者取消自動續訂。';
+
+  @override
   String get billing_refresh => '重新整理存取權限';
 
   @override
@@ -6527,6 +6594,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String get billing_trialTerms =>
       '按所示價格自動續訂。如需避免扣款，請在試用結束前透過 Google Play 取消訂閱。';
+
+  @override
+  String get billing_iosTrialTerms =>
+      '試用期結束後將依所示價格自動續訂。為避免扣款，請至少在試用期結束前 24 小時到 App Store 取消訂閱。';
 
   @override
   String billing_trialThenMonthly(String price) {

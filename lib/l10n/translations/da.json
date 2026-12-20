@@ -17,6 +17,8 @@
     "session_cleanupFailed": "VPN-forbindelsen er stoppet, men fjernelsen af sessionen er ikke bekræftet. Prøv at rydde op igen.",
     "session_retryStop": "Prøv at lukke ned igen",
     "session_retryCleanup": "Prøv at rydde op igen",
+    "session_resetStorage": "Nulstil lokale data",
+    "session_resetStorageWarning": "De gemte data kan ikke læses. Denne handling sletter appens data permanent på denne enhed, herunder VPN-nøgler og gæsteadgang. Din konto bliver ikke slettet, og dit abonnement bliver ikke opsagt.",
     "@@locale": "da",
     "appTitle": "FuzeVPN",
     "startup": "FuzeVPN klargøres sikkert…",
@@ -638,6 +640,10 @@
     "billing_manage": "Administrer abonnement",
     "billing_deleteAccountWarning": "Hvis du har et abonnement via Google Play, stopper sletning af din FuzeVPN-konto ikke fornyelsen. Administrer eller stop fornyelsen separat i Google Play.",
     "billing_deleteAccountContinue": "Fortsæt til anmodning om kontosletning",
+    "account_deletionConfirm": "Vil du anmode om at få din konto og de tilhørende data slettet permanent? Du bliver logget ud, når anmodningen er godkendt.",
+    "account_deletionFailed": "Sletningen af din konto er ikke blevet bekræftet. Prøv igen senere.",
+    "account_deletionAccepted": "Din anmodning om at få slettet din konto er blevet godkendt.",
+    "billing_externalDeletionWarning": "Dit abonnement ophører ikke, når du sletter kontoen. Stop fornyelsen separat hos din udbyder.",
     "billing_refresh": "Opdater adgang",
     "billing_loadingPlans": "Indlæser abonnementer…",
     "billing_unavailable": "Ingen abonnementer er tilgængelige lige nu. Prøv igen senere.",
@@ -772,6 +778,7 @@
       }
     },
     "billing_trialTerms": "Fornyes automatisk til den viste pris. Opsig i Google Play, før prøveperioden slutter, for at undgå en opkrævning.",
+    "billing_iosTrialTerms": "Fornyes automatisk til den viste pris. Opsig abonnementet i App Store mindst 24 timer før prøveperiodens udløb for at undgå en opkrævning.",
     "billing_trialThenMonthly": "Derefter {price} pr. måned",
     "@billing_trialThenMonthly": {
       "description": "Exact localized recurring monthly price returned by Google Play.",

@@ -1,5 +1,42 @@
 import Foundation
 
+/// The same evidence is required after the handshake and on every refresh.
+/// A nil result rejects a provider which no longer owns this tunnel. A missed
+/// reply only suspends the protection claim until the next sample.
+enum TunnelObservation: String {
+    case connected
+    case checking = "tunnel_status_unknown"
+    case waitingForNetwork = "wireguard_waiting_network"
+    case wireGuardRecovery = "wireguard_recovering"
+    case stealthStalled = "stealth_recovery_stalled"
+    case openVpnRecovery = "openvpn_reconnecting"
+
+    init?(_ sample: TunnelSessionStatus?, owner: TunnelOwner, systemConnected: Bool, online: Bool?) {
+        guard let sample else {
+            self = .checking
+            return
+        }
+        guard sample.owner == owner, owner != .none else { return nil }
+        // A proven relay may temporarily return to standby during recovery.
+        // Only the extension's explicit recovery flag confirms retained routes.
+        let held = sample.recovering == true
+        guard held || (sample.phase == .tunnel && sample.engineRunning) else { return nil }
+        if held && owner == .stealth && sample.stealthRecoveryStalled == true {
+            self = .stealthStalled
+        } else if owner.isWireGuardFamily && online == false {
+            self = .waitingForNetwork
+        } else if held {
+            self = owner == .openvpn ? .openVpnRecovery : .wireGuardRecovery
+        } else if owner == .openvpn && sample.peerHealthy == false {
+            self = .openVpnRecovery
+        } else if !systemConnected || online == false || sample.peerHealthy != true || sample.connectInFlight {
+            self = .checking
+        } else {
+            self = .connected
+        }
+    }
+}
+
 /// Only a proven tunnel is written to the encrypted store. The owner
 /// distinguishes a direct WireGuard tunnel from a stealth transport.
 struct ActiveTunnel: Codable {
@@ -51,7 +88,6 @@ struct TunnelState {
     var active: ActiveTunnel?
     var termination: [String: Any]?
     var revocation: [String: Any]?
-    var interfaceHeld: Bool?
     var statistics: TunnelSessionStatus?
 
     var map: [String: Any] {
@@ -76,8 +112,8 @@ struct TunnelState {
             if let count = statistics?.received, count >= 0 { result["received_bytes"] = count }
             if let count = statistics?.sent, count >= 0 { result["sent_bytes"] = count }
             if let time = statistics?.latestHandshake, time > 0 { result["latest_handshake"] = time }
-            if message == "openvpn_reconnecting", let interfaceHeld {
-                result["openvpn_interface_held"] = interfaceHeld
+            if message == TunnelObservation.openVpnRecovery.rawValue, statistics?.recovering == true {
+                result["openvpn_interface_held"] = true
             }
         }
         return result

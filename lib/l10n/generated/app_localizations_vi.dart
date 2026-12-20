@@ -64,6 +64,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get session_retryCleanup => 'Thử dọn dẹp lại';
 
   @override
+  String get session_resetStorage => 'Đặt lại dữ liệu trên thiết bị';
+
+  @override
+  String get session_resetStorageWarning =>
+      'Không thể đọc dữ liệu đã lưu. Thao tác này sẽ xóa vĩnh viễn dữ liệu ứng dụng trên thiết bị này, bao gồm cả khóa VPN và quyền truy cập với tư cách khách. Tài khoản của bạn sẽ không bị xóa và gói đăng ký sẽ không bị hủy.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -2023,6 +2030,22 @@ class AppLocalizationsVi extends AppLocalizations {
       'Tiếp tục đến yêu cầu xóa tài khoản';
 
   @override
+  String get account_deletionConfirm =>
+      'Bạn có muốn yêu cầu xóa vĩnh viễn tài khoản và dữ liệu liên quan không? Bạn sẽ được đăng xuất sau khi yêu cầu được chấp nhận.';
+
+  @override
+  String get account_deletionFailed =>
+      'Không thể xác nhận yêu cầu xóa tài khoản. Vui lòng thử lại sau.';
+
+  @override
+  String get account_deletionAccepted =>
+      'Yêu cầu xóa tài khoản của bạn đã được chấp nhận.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'Việc xóa tài khoản không chấm dứt gói đăng ký. Hãy hủy gia hạn riêng qua nhà cung cấp gói đăng ký.';
+
+  @override
   String get billing_refresh => 'Làm mới quyền truy cập';
 
   @override
@@ -2420,6 +2443,10 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'Tự động gia hạn theo giá đã hiển thị. Để tránh bị tính phí, hãy hủy trên Google Play trước khi hết thời gian dùng thử.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'Gói đăng ký sẽ tự động gia hạn theo giá đã hiển thị. Để tránh bị tính phí, hãy hủy trên App Store ít nhất 24 giờ trước khi thời gian dùng thử kết thúc.';
 
   @override
   String billing_trialThenMonthly(String price) {

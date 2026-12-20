@@ -17,6 +17,8 @@
     "session_cleanupFailed": "VPN jest zatrzymany, ale usunięcie sesji nie zostało potwierdzone. Spróbuj ponownie wyczyścić sesję.",
     "session_retryStop": "Spróbuj ponownie zatrzymać",
     "session_retryCleanup": "Spróbuj ponownie wyczyścić",
+    "session_resetStorage": "Zresetuj dane lokalne",
+    "session_resetStorageWarning": "Nie można odczytać danych z pamięci. Wszystkie dane aplikacji na tym urządzeniu, w tym klucze VPN i dostęp gościnny, zostaną trwale usunięte. Konto pozostanie aktywne, a subskrypcja nie zostanie anulowana.",
     "@@locale": "pl",
     "appTitle": "FuzeVPN",
     "startup": "Bezpieczne przygotowywanie FuzeVPN…",
@@ -638,6 +640,10 @@
     "billing_manage": "Zarządzaj subskrypcją",
     "billing_deleteAccountWarning": "Jeśli masz subskrypcję Google Play, usunięcie konta FuzeVPN nie anuluje jej odnawiania. Zarządzaj odnawianiem lub anuluj je osobno w Google Play.",
     "billing_deleteAccountContinue": "Przejdź do wniosku o usunięcie konta",
+    "account_deletionConfirm": "Czy chcesz wysłać prośbę o trwałe usunięcie konta i jego danych? Po przyjęciu prośby nastąpi wylogowanie.",
+    "account_deletionFailed": "Nie potwierdzono usunięcia konta. Spróbuj ponownie później.",
+    "account_deletionAccepted": "Twoja prośba o usunięcie konta została przyjęta.",
+    "billing_externalDeletionWarning": "Usunięcie konta nie anuluje subskrypcji. Anuluj jej odnawianie osobno u dostawcy subskrypcji.",
     "billing_refresh": "Odśwież dostęp",
     "billing_loadingPlans": "Ładowanie planów…",
     "billing_unavailable": "Obecnie nie ma dostępnych planów. Spróbuj później.",
@@ -772,6 +778,7 @@
       }
     },
     "billing_trialTerms": "Automatyczne odnowienie po podanej cenie. Aby uniknąć opłaty, anuluj w Google Play przed końcem okresu próbnego.",
+    "billing_iosTrialTerms": "Automatyczne odnowienie po podanej cenie. Aby uniknąć opłaty, anuluj subskrypcję w App Store co najmniej 24 godziny przed końcem okresu próbnego.",
     "billing_trialThenMonthly": "Następnie {price} miesięcznie",
     "@billing_trialThenMonthly": {
       "description": "Exact localized recurring monthly price returned by Google Play.",

@@ -129,17 +129,18 @@ class _LocationsPageState extends State<LocationsPage> {
 
   Location? _automaticTarget(List<Location> servers) {
     final controller = widget.controller;
+    // A fallback to AmneziaWG leaves Automatic selected. The next location
+    // starts with WireGuard again, even while the banner reports AmneziaWG.
+    final preference = _displayedProtocolPreference(controller);
     return chooseLocationServer(
       servers,
-      selectedProtocol: controller.selectedProtocol,
-      activeProtocol: controller.isTunnelActive
-          ? controller.tunnelState.protocol
-          : null,
+      selectedProtocol: preference.engine,
       activeLocationId: controller.isTunnelActive
           ? _currentLocationId(controller)
           : null,
       selectedLocationId: controller.selectedLocation?.id,
-      accepts: (server) => _locationServesEffectiveProtocol(controller, server),
+      accepts: (server) =>
+          _locationServesPreference(controller, server, preference),
     );
   }
 
@@ -1001,7 +1002,11 @@ class LocationRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final selected = _currentLocationId(controller) == location.id;
-    final compatible = _locationServesEffectiveProtocol(controller, location);
+    final compatible = _locationServesPreference(
+      controller,
+      location,
+      _displayedProtocolPreference(controller),
+    );
     final locked =
         !selectionEnabled || !controller.canChangeLocation || !compatible;
     final favorite = controller.isFavoriteLocation(location.id);

@@ -866,6 +866,8 @@ class LocationMigrationBanner extends StatelessWidget {
                     ),
                   ],
                   if (migration != null &&
+                      !controller.needsStopConfirmation &&
+                      !controller.isDisconnecting &&
                       !controller.isConnecting &&
                       !controller.isStartingLocationMigration &&
                       !controller.isChangingLocation) ...<Widget>[
@@ -1167,7 +1169,7 @@ enum _PrimaryVpnMode {
   /// The tunnel is stopping: disabled, with a progress indicator.
   stopping,
 
-  /// The tunnel is connected and can be stopped.
+  /// The tunnel is connected or a previous stop remains unconfirmed.
   disconnect,
 
   /// A location change or its migration is under way: disabled.
@@ -1186,6 +1188,7 @@ _PrimaryVpnMode _primaryVpnMode(VpnAppController controller) {
     return _PrimaryVpnMode.cancel;
   }
   if (controller.isConnected ||
+      controller.needsStopConfirmation ||
       controller.isDisconnecting ||
       phase == VpnRuntimePhase.disconnecting) {
     return controller.isDisconnecting || phase == VpnRuntimePhase.disconnecting
@@ -1268,7 +1271,11 @@ class PrimaryVpnAction extends StatelessWidget {
               : const Icon(Icons.power_settings_new, size: 26),
           label: Text(
             context.copy(
-              isStopping ? 'connection.disconnecting' : 'connection.disconnect',
+              isStopping
+                  ? 'connection.disconnecting'
+                  : controller.needsStopConfirmation
+                  ? 'session.retryStop'
+                  : 'connection.disconnect',
             ),
             textAlign: TextAlign.center,
           ),

@@ -64,6 +64,13 @@ class AppLocalizationsPs extends AppLocalizations {
   String get session_retryCleanup => 'د پاکولو بیا هڅه';
 
   @override
+  String get session_resetStorage => 'ځايي معلومات بیا تنظیم کړئ';
+
+  @override
+  String get session_resetStorageWarning =>
+      'زېرمه شوي معلومات نه لوستل کېږي. دا کار به په دې وسیله د اپلېکېشن معلومات د تل لپاره پاک کړي، چې د VPN کیلي او د مېلمه لاسرسی هم پکې شامل دي. ستاسو حساب به نه ړنګېږي او ګډون به مو نه لغوه کېږي.';
+
+  @override
   String get appTitle => 'FuzeVPN';
 
   @override
@@ -1997,6 +2004,22 @@ class AppLocalizationsPs extends AppLocalizations {
       'د حساب د حذف غوښتنې ته دوام ورکړئ';
 
   @override
+  String get account_deletionConfirm =>
+      'ایا غواړئ د خپل حساب او د هغه د معلوماتو د تل لپاره د ړنګولو غوښتنه وکړئ؟ کله چې غوښتنه ومنل شي، له حسابه به ووځئ.';
+
+  @override
+  String get account_deletionFailed =>
+      'د حساب ړنګېدل تایید نه شول. وروسته بیا هڅه وکړئ.';
+
+  @override
+  String get account_deletionAccepted =>
+      'ستاسو د حساب د ړنګولو غوښتنه ومنل شوه.';
+
+  @override
+  String get billing_externalDeletionWarning =>
+      'د حساب ړنګول ګډون نه ختموي. د ګډون نوي کول د خپل خدمت وړاندې کوونکي له لارې په جلا توګه لغوه کړئ.';
+
+  @override
   String get billing_refresh => 'لاسرسی تازه کړئ';
 
   @override
@@ -2390,6 +2413,10 @@ class AppLocalizationsPs extends AppLocalizations {
   @override
   String get billing_trialTerms =>
       'په ښودل شوې بیه په اتوماتیک ډول تمدیدېږي. د تادیې د مخنیوي لپاره، د ازموینې له پای مخکې په Google Play کې لغوه کړئ.';
+
+  @override
+  String get billing_iosTrialTerms =>
+      'ګډون په ښودل شوې بیه په اوتومات ډول نوي کېږي. د پیسو د ګرځولو د مخنیوي لپاره، د ازمایښتي مودې له پای ته رسېدو لږ تر لږه 24 ساعته مخکې په App Store کې ګډون لغوه کړئ.';
 
   @override
   String billing_trialThenMonthly(String price) {

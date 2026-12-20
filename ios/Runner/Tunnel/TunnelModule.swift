@@ -78,7 +78,6 @@ final class TunnelModule: VpnMethodModule, VpnStatePublisher, TunnelSessionHooks
         state.status = status
         state.message = message
         state.owner = owner ?? state.active?.owner ?? .none
-        if status != "connecting" { state.interfaceHeld = nil }
         snapshots.publish(state)
     }
 
@@ -229,7 +228,6 @@ final class TunnelModule: VpnMethodModule, VpnStatePublisher, TunnelSessionHooks
     func clearActive() {
         state.active = nil
         state.statistics = nil
-        state.interfaceHeld = nil
         lastSample = nil
         pendingStealthRefresh = nil
         try? store.remove(StoreKeys.activeTunnel)
