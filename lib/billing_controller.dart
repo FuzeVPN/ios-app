@@ -27,6 +27,9 @@ class _BillingVerificationRequest {
 
   /// Play state of the purchase whose verification started this request.
   final String purchaseState;
+  // StoreKit may publish an approval after the unfinished queue supplied
+  // the same transaction. Keep its live status alongside the original JWS.
+  PlayPurchase? liveUpdate;
   int? sequence;
   late final Future<BillingVerification> result;
 }
@@ -795,6 +798,12 @@ class BillingController extends ChangeNotifier {
       }
       final token = purchase.verificationKey;
       final processing = _processingPurchases.containsKey(token);
+      if (_storeKit != null && purchase.state == 'purchased') {
+        _verificationInFlight[token]?.liveUpdate = purchase;
+        if (_processingPurchases[token]?.unfinishedOnly == true) {
+          _processingPurchases[token] = purchase;
+        }
+      }
       // Even a duplicate confirms that Play still holds this purchase. Once
       // retries are spent, a fresh restore owns the next verification.
       if (!processing || _retryAttempts < _processingRetryDelays.length) {
@@ -861,7 +870,6 @@ class BillingController extends ChangeNotifier {
         throw const FormatException('invalid_verification');
       }
       if (result.purchaseStatus == 'verified') {
-        if (!purchase.unfinishedOnly) _deferred = false;
         _finishVerified(purchase);
       }
       final sequence = request.sequence!;
@@ -938,16 +946,23 @@ class BillingController extends ChangeNotifier {
         // A shared same-token waiter can resume after another token's result.
         // Keep its token bookkeeping without rolling back the common entitlement.
         final sequence = verification.sequence!;
-        // A historical transaction may need server verification and finish
-        // but cannot stand in for the purchase the user is making now.
+        // A live approval can join a historical read during verification.
+        // Its status matters to the UI, but verification and finish must
+        // still use the one original receipt sent to the server.
+        final update = purchase.unfinishedOnly ? verification.liveUpdate : null;
+        final evidence = update ?? purchase;
         final latestResult =
-            !purchase.unfinishedOnly && sequence >= _appliedEntitlementSequence;
+            !evidence.unfinishedOnly && sequence >= _appliedEntitlementSequence;
         if (result.purchaseStatus == 'verified') {
           _processingPurchases.remove(key);
           _unsettledTokens.remove(key);
+          if (purchase.unfinishedOnly && !result.subscription.hasAccess) {
+            continue;
+          }
+          if (!evidence.unfinishedOnly) _deferred = false;
           if (latestResult) {
             messageKey = result.subscription.hasAccess
-                ? restoring
+                ? restoring && update == null
                       ? 'billing.restored'
                       : 'billing.success'
                 : purchase.suspended
@@ -955,10 +970,10 @@ class BillingController extends ChangeNotifier {
                 : 'billing.inactive';
           }
         } else {
-          if (!purchase.unfinishedOnly) _unsettledTokens.add(key);
+          if (!evidence.unfinishedOnly) _unsettledTokens.add(key);
           if (result.purchaseStatus == 'processing') {
             _cancelProcessingTimer();
-            _processingPurchases[key] = purchase;
+            _processingPurchases[key] = evidence;
             final delay = result.retryAfter;
             _serverRetryDelay =
                 delay != null &&
@@ -978,7 +993,9 @@ class BillingController extends ChangeNotifier {
       } catch (_) {
         if (_current(revision)) {
           _processingPurchases.remove(key);
-          if (purchase.unfinishedOnly) continue;
+          if (purchase.unfinishedOnly && verification?.liveUpdate == null) {
+            continue;
+          }
           _unsettledTokens.add(key);
           final sequence = verification?.sequence;
           if (sequence == null || sequence >= _appliedEntitlementSequence) {

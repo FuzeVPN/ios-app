@@ -16,11 +16,10 @@ extension SecureStore {
         try commit { $0.remove(slot) }
     }
 
-    func clearSessionMaterial(disableGuestAutoResume: Bool, resetCorruptStorage: Bool = false) throws {
+    func clearSessionMaterial(guestCleanup: GuestSessionCleanup, resetCorruptStorage: Bool = false) throws {
         try withLock { directory in
             try update(in: directory, resetCorruptStorage: resetCorruptStorage) {
-                $0.clearSessionMaterial()
-                if disableGuestAutoResume { $0.remove(StoreKeys.guestAutoResume) }
+                $0.clearSessionMaterial(guestCleanup: guestCleanup)
             }
         }
     }

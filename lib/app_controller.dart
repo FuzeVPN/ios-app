@@ -365,6 +365,7 @@ class VpnAppController extends ChangeNotifier {
   // Whether one request of the end in progress is voluntary (it revokes guest
   // recovery), and the causes already sent: a later cause joins the same end.
   bool _terminationVoluntary = false;
+  bool _terminationDeletedGuest = false;
   final Set<SessionEndCause> _sentEndCauses = <SessionEndCause>{};
   // The server owns the expiry of a session it delivered in this process; the
   // device clock is trusted only for a session read back from storage.
@@ -3327,7 +3328,10 @@ class VpnAppController extends ChangeNotifier {
 
   Future<void> signOut() => _signOut();
 
-  Future<void> _signOut({Object? authenticationOwner}) async {
+  Future<void> _signOut({
+    Object? authenticationOwner,
+    bool deletedGuest = false,
+  }) async {
     // Local logout cannot depend on provider availability. Invalidate pending
     // Google admission immediately; private recovery tickets remain if offline.
     final googleCancellation = _googleAuth.hasPendingIntent
@@ -3337,6 +3341,7 @@ class VpnAppController extends ChangeNotifier {
     final Future<bool>? nativeLogout = _beginNativeLogout();
     final Future<void> ending = _terminateSession(
       authenticationOwner: authenticationOwner,
+      deletedGuest: deletedGuest,
     );
     unawaited(googleCancellation.then<void>((_) {}, onError: (Object _) {}));
     unawaited(_googleAuth.clearCredentialState());
@@ -3417,8 +3422,8 @@ class VpnAppController extends ChangeNotifier {
     );
   }
 
-  /// Ends the session for one of three causes. A voluntary end (the default)
-  /// revokes automatic guest recovery. An expiry keeps it and shows the expiry
+  /// A voluntary end revokes automatic guest recovery. Guest deletion also
+  /// removes the credentials. An expiry keeps recovery and shows the expiry
   /// notice. An abandoned automatic admission only erases what it may have
   /// committed: recovery, its message and any Retry-After delay are kept.
   /// Requests joining one end are merged, in Dart as in native storage.
@@ -3426,6 +3431,7 @@ class VpnAppController extends ChangeNotifier {
     bool expired = false,
     bool abandoned = false,
     bool retry = false,
+    bool deletedGuest = false,
     CorruptStorageRecoveryStore? recovery,
     Object? authenticationOwner,
   }) {
@@ -3435,6 +3441,7 @@ class VpnAppController extends ChangeNotifier {
     }
     _sessionExpired = _sessionExpired || expired;
     if (_terminationTask != null) {
+      _terminationDeletedGuest |= deletedGuest;
       // A voluntary request joining any end still revokes recovery. A retry
       // is never one: it only completes the end it joins.
       if (!retry && !abandoned && !expired) {
@@ -3446,6 +3453,7 @@ class VpnAppController extends ChangeNotifier {
       return _terminationTask!;
     }
     _sessionAbandoned = abandoned;
+    if (!retry) _terminationDeletedGuest = deletedGuest;
     if (!retry) _terminationVoluntary = !abandoned && !expired;
     // The voluntary end sent below revokes guest recovery itself, with the
     // session purge: no registered intent still waits for its opt-out.
@@ -3574,7 +3582,10 @@ class VpnAppController extends ChangeNotifier {
 
   List<SessionEndCause> get _requiredEndCauses => <SessionEndCause>[
     if (_sessionExpired) SessionEndCause.expired,
-    if (_terminationVoluntary) SessionEndCause.voluntary,
+    if (_terminationDeletedGuest)
+      SessionEndCause.deletedGuest
+    else if (_terminationVoluntary)
+      SessionEndCause.voluntary,
     if (!_sessionExpired && !_terminationVoluntary) SessionEndCause.abandoned,
   ];
 
@@ -3600,7 +3611,22 @@ class VpnAppController extends ChangeNotifier {
     }
     if (store is! SessionEndCauseStore) {
       _sentEndCauses.addAll(_requiredEndCauses);
-      return store.clearSession(expired: _sessionExpired || _sessionAbandoned);
+      final result = await store.clearSession(
+        expired: _sessionExpired || _sessionAbandoned,
+      );
+      if (_terminationDeletedGuest && result.sessionCleared) {
+        try {
+          await _guestStore?.clearGuestCredentials();
+        } catch (_) {
+          return SessionTerminationResult(
+            tunnelStopped: result.tunnelStopped,
+            stopError: result.stopError,
+            sessionCleared: false,
+            storageError: 'secure_storage_write_failed',
+          );
+        }
+      }
+      return result;
     }
     final List<SessionEndCause> causes = _requiredEndCauses;
     _sentEndCauses.addAll(causes);

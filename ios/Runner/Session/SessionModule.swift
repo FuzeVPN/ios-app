@@ -215,13 +215,14 @@ final class SessionModule: SessionAccess, VpnMethodModule {
     private func settleEnd(stopError: String?, reset: Bool) {
         // A normal session purge still runs after a failed stop. Replacing the
         // entire store requires a fresh stop confirmation after the dialog.
-        let revoke = lifecycle.termination?.revokeGuestRecovery == true
+        let cleanup = lifecycle.termination?.guestCleanup ?? .preserve
         var storageError = reset && stopError != nil
             ? "secure_storage_corrupt"
-            : purge(revoke: revoke, reset: reset)
+            : purge(guestCleanup: cleanup, reset: reset)
         endLock.lock()
-        if storageError == nil && !revoke && lifecycle.termination?.revokeGuestRecovery == true {
-            storageError = purge(revoke: true)
+        // A deletion can join while a voluntary purge is already writing.
+        if storageError == nil, let joined = lifecycle.termination?.guestCleanup, joined != cleanup {
+            storageError = purge(guestCleanup: joined)
         }
         history.clear()
         let result = lifecycle.finish(stopError: stopError, storageError: storageError).map
@@ -232,9 +233,9 @@ final class SessionModule: SessionAccess, VpnMethodModule {
         for reply in replies { reply.success(result) }
     }
 
-    private func purge(revoke: Bool, reset: Bool = false) -> String? {
+    private func purge(guestCleanup: GuestSessionCleanup, reset: Bool = false) -> String? {
         do {
-            try store.clearSessionMaterial(disableGuestAutoResume: revoke, resetCorruptStorage: reset)
+            try store.clearSessionMaterial(guestCleanup: guestCleanup, resetCorruptStorage: reset)
             return nil
         } catch {
             return (error as? BridgeError)?.code ?? "secure_storage_write_failed"

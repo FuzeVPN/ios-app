@@ -83,6 +83,20 @@ struct StorageTests {
         changed.clearDeviceProfiles("one")
         precondition(changed.read(StoreKeys.preparedProfile("one", amnezia: false)) == nil)
         precondition(changed.read(StoreKeys.preparedProfile("two", amnezia: true)) != nil)
+
+        var voluntary = transaction
+        voluntary.clearSessionMaterial(guestCleanup: .disableAutoResume)
+        precondition(voluntary.read(StoreKeys.guestCredential) == "fixture")
+        precondition(voluntary.read(StoreKeys.pendingGuestCredential) == "fixture")
+        precondition(voluntary.read(StoreKeys.guestAutoResume) == nil)
+        for slot in erased { precondition(voluntary.read(slot) == nil) }
+
+        var deleted = transaction
+        deleted.clearSessionMaterial(guestCleanup: .deleteCredentials)
+        let guest = [StoreKeys.guestCredential, StoreKeys.pendingGuestCredential, StoreKeys.guestAutoResume]
+        for slot in erased + guest { precondition(deleted.read(slot) == nil) }
+        for slot in retained where !guest.contains(slot) { precondition(deleted.read(slot) == "fixture") }
+
         transaction.clearSessionMaterial()
         for slot in retained { precondition(transaction.read(slot) == "fixture") }
         for slot in erased { precondition(transaction.read(slot) == nil) }

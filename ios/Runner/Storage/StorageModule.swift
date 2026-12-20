@@ -35,9 +35,7 @@ final class StorageModule: VpnMethodModule {
             "storageReadPendingGuestCredential": readCredential(pending: true),
             "storageWritePendingGuestCredential": writeCredential(pending: true),
             "storageClearGuestCredentials": mutation { _, transaction in
-                transaction.remove(StoreKeys.guestCredential)
-                transaction.remove(StoreKeys.pendingGuestCredential)
-                transaction.remove(StoreKeys.guestAutoResume)
+                transaction.clearGuestCredentials()
             },
             "storageReadGuestAutoResume": operation { _, _ in
                 try StoragePolicies.boolean(store.read(StoreKeys.guestAutoResume)) ?? false

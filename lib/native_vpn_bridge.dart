@@ -1728,7 +1728,8 @@ class NativeSecureStore
   @override
   Future<SessionTerminationResult> clearSessionFor(SessionEndCause cause) =>
       _store.clearStoredSession(
-        expired: cause != SessionEndCause.voluntary,
+        expired: cause == SessionEndCause.expired ||
+            cause == SessionEndCause.abandoned,
         cause: cause,
       );
 

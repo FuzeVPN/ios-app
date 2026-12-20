@@ -205,5 +205,53 @@ void main() {
       expect(storage.stored, isNull);
       expect(tunnel.connections, isEmpty);
     });
+
+    test(
+      'a destination can renew an expired foreground guest before stopping',
+      () async {
+        tunnel.state = connectedAt(frankfurt);
+        await controller.initialize();
+        api.now = _expiry;
+        expect(controller.canChangeLocation, isTrue);
+        storage.onReplace = () async {
+          expect(tunnel.disconnectCalls, 0);
+          expect(controller.isConnected, isTrue);
+        };
+        await controller.changeLocationAndConnect(paris);
+        await pumpEventQueue();
+        expect(storage.replacements, ['guest-2']);
+        expect(tunnel.disconnectCalls, 1);
+        expect(api.registered, [('guest-2', paris.id)]);
+        expect(tunnel.connections, [paris.id]);
+      },
+    );
+
+    for (final refused in [true, false]) {
+      test(
+        'a ${refused ? 'refused' : 'stale'} replacement keeps the old tunnel',
+        () async {
+          tunnel.state = connectedAt(frankfurt);
+          await controller.initialize();
+          api.now = _expiry;
+          if (refused) {
+            api.meScript['guest-2'] = [unauthorized];
+          } else {
+            storage.onReplace = () async {
+              api.now = _expiry.add(const Duration(hours: 1));
+            };
+          }
+          await controller.changeLocationAndConnect(paris);
+          await pumpEventQueue();
+          expect(api.createdCredentials, hasLength(2));
+          expect(storage.replacements, refused ? isEmpty : ['guest-2']);
+          expect(tunnel.disconnectCalls, 0);
+          expect(api.registered, isEmpty);
+          expect(tunnel.connections, isEmpty);
+          expect(controller.isConnected, isTrue);
+          expect(controller.tunnelState.locationId, frankfurt.id);
+          expect(controller.isChangingLocation, isFalse);
+        },
+      );
+    }
   });
 }

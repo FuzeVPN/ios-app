@@ -34,6 +34,7 @@ struct SessionTests {
 
     static func main() async throws {
         try checkFence()
+        try checkGuestDeletion()
         try checkStorageReset()
         try checkRecords()
         try checkGuestAdmissionClock()
@@ -69,6 +70,28 @@ struct SessionTests {
         lifecycle.beginEnd(.abandoned)
         let next = lifecycle.finish(stopError: nil, storageError: nil)
         precondition(!next.revokeGuestRecovery && !next.sessionExpired)
+    }
+
+    static func checkGuestDeletion() throws {
+        let lifecycle = SessionLifecycle()
+        let call = BridgeCall(method: "storageClearSession", arguments: ["reason": "deletedGuest"])
+        let deletion = try SessionEndCause(call)
+        precondition(deletion == .deletedGuest)
+        let end = lifecycle.beginEnd(.voluntary)
+        precondition(lifecycle.termination?.guestCleanup == .disableAutoResume)
+        precondition(lifecycle.beginEnd(deletion) == end)
+        precondition(lifecycle.beginEnd(.expired) == end)
+        let failed = lifecycle.finish(stopError: nil, storageError: "secure_storage_write_failed")
+        precondition(!failed.complete && failed.guestCleanup == .deleteCredentials)
+        precondition(failed.revokeGuestRecovery && failed.sessionExpired)
+        lifecycle.beginEnd(.voluntary)
+        let stoppedLate = lifecycle.finish(stopError: "tunnel_stop_timeout", storageError: nil)
+        precondition(!stoppedLate.complete && stoppedLate.guestCleanup == .deleteCredentials)
+        lifecycle.beginEnd(.abandoned)
+        let done = lifecycle.finish(stopError: nil, storageError: nil)
+        precondition(done.complete && done.guestCleanup == .deleteCredentials)
+        lifecycle.beginEnd(.voluntary)
+        precondition(lifecycle.termination?.guestCleanup == .disableAutoResume)
     }
 
     static func checkStorageReset() throws {

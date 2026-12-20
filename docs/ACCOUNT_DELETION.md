@@ -39,8 +39,14 @@ perd. Aucun identifiant de compte ne vient du corps de la requête.
 | 204 | La suppression est terminée. L’app indique l’acceptation de la demande. |
 | Autre statut, délai dépassé ou erreur réseau | L’app ne confirme aucune suppression et permet un nouvel essai. Les règles habituelles d’expiration de session restent applicables. |
 
-Après acceptation, le client efface les identifiants locaux de l’invité
-concerné, arrête le VPN et termine la session. Si l’arrêt ou le nettoyage
+Si un jeton invité a expiré, le client vérifie le nouveau jeton auprès de
+`/v1/me`. Il ne renvoie la demande qu’une fois, pour le même invité et
+après un refus explicite d’authentification.
+
+Après acceptation, le client demande l’arrêt du VPN et termine la session.
+La purge native `deletedGuest` retire les deux identifiants de récupération
+invité et la reprise automatique dans la même transaction que la session.
+Une déconnexion ordinaire conserve ces identifiants. Si l’arrêt ou le nettoyage
 échoue, l’écran de reprise reste disponible. Une réponse tardive ne doit pas
 fermer une nouvelle session. Le serveur doit révoquer les sessions et empêcher
 qu’un ancien identifiant invité recrée l’accès au compte supprimé.

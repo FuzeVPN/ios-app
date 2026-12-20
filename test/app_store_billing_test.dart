@@ -391,6 +391,55 @@ void main() {
     },
   );
 
+  test(
+    'a deferred approval joins the unfinished verification in flight',
+    () async {
+      await billing.loadPlans();
+      await billing.purchase(billing.plans.single);
+      stream.success({'type': 'pending', 'obfuscatedAccountId': _owner});
+      await pumpEventQueue();
+
+      // The approval arrives after the entitlement read, while the independent
+      // unfinished queue already has its signed proof.
+      unfinished.add(_receipt);
+      server.verification = Completer<void>();
+      final restore = billing.onAppResumed();
+      await pumpEventQueue();
+      expect(server.verifications, [_receipt['purchaseToken']]);
+      stream.success({
+        'type': 'purchases',
+        'purchases': [
+          {..._receipt, 'purchaseToken': 'header.approval.resigned'},
+        ],
+      });
+      await pumpEventQueue();
+      expect(finishes(), isEmpty);
+      expect(billing.hasUnsettledPurchase, isTrue);
+      expect(billing.subscription?.hasAccess, isFalse);
+      server.verification!.complete();
+      await restore;
+      expect(server.verifications, [_receipt['purchaseToken']]);
+      expect(finishes(), server.verifications);
+      expect(billing.subscription?.hasAccess, isTrue);
+      expect(billing.hasUnsettledPurchase, isFalse);
+      expect(billing.messageKey, 'billing.success');
+    },
+  );
+
+  test('an old unfinished period cannot clear a deferred checkout', () async {
+    await billing.loadPlans();
+    await billing.purchase(billing.plans.single);
+    stream.success({'type': 'pending', 'obfuscatedAccountId': _owner});
+    await pumpEventQueue();
+    unfinished.add(_past);
+    server.verifiedSubscriptions[_past['purchaseToken']! as String] = _inactive;
+    await billing.onAppResumed();
+    expect(finishes(), [_past['purchaseToken']]);
+    expect(billing.subscription?.hasAccess, isFalse);
+    expect(billing.hasUnsettledPurchase, isTrue);
+    expect(billing.messageKey, 'billing.pending');
+  });
+
   test('an update during replay does not verify or finish twice', () async {
     unfinished.add(_past);
     server.verification = Completer<void>();

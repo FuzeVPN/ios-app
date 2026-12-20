@@ -2,6 +2,7 @@ import Foundation
 
 enum SessionEndCause: String {
     case voluntary
+    case deletedGuest
     case expired
     case abandoned
 
@@ -20,8 +21,9 @@ struct SessionTermination {
     var storageError: String?
     var inProgress = true
     var sessionExpired = false
-    var revokeGuestRecovery = false
+    var guestCleanup: GuestSessionCleanup = .preserve
 
+    var revokeGuestRecovery: Bool { guestCleanup != .preserve }
     var complete: Bool { !inProgress && stopError == nil && storageError == nil }
 
     var map: [String: Any] {
@@ -116,9 +118,16 @@ final class SessionLifecycle {
             let previous = closed?.complete == true ? nil : closed
             if previous?.inProgress != true { epoch &+= 1 }
             switching = false
+            // A retry or a joining sign-out cannot weaken a guest deletion.
+            var guestCleanup = previous?.guestCleanup ?? .preserve
+            if cause == .deletedGuest {
+                guestCleanup = .deleteCredentials
+            } else if cause == .voluntary && guestCleanup == .preserve {
+                guestCleanup = .disableAutoResume
+            }
             closed = SessionTermination(
                 sessionExpired: cause == .expired || previous?.sessionExpired == true,
-                revokeGuestRecovery: cause == .voluntary || previous?.revokeGuestRecovery == true
+                guestCleanup: guestCleanup
             )
             return epoch
         }

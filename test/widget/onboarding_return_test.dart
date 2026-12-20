@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fuzevpn_ios/app.dart';
 import 'package:fuzevpn_ios/app_controller.dart';
+import 'package:fuzevpn_ios/core/api_exception.dart';
 import 'package:fuzevpn_ios/core/guest_accounts.dart';
 import 'package:fuzevpn_ios/core/models.dart';
 import 'package:fuzevpn_ios/core/play_billing.dart';
@@ -114,6 +115,55 @@ void main() {
       expect(find.byKey(const ValueKey('delete-account')), findsNothing);
     }, variant: ios);
   }
+
+  for (final sameGuest in [true, false]) {
+    testWidgets(
+      'iOS deletion renews a 401 only for the same guest ($sameGuest)',
+      (tester) async {
+        final h = await mountAccount(tester);
+        h.api.expiredToken = true;
+        h.api.renewedUser = sameGuest ? 'onboarding-guest' : 'other-guest';
+        await h.controller.requestAccountDeletion(
+          h.controller.sessionIdentity!,
+        );
+        await tester.pumpAndSettle();
+        expect(h.api.createdCredentials, ['saved-credential']);
+        expect(h.api.deletions, [
+          'onboarding-token',
+          if (sameGuest) 'renewed-token',
+        ]);
+        expect(h.controller.isSignedIn, !sameGuest);
+        expect(h.store.clearCalls, sameGuest ? 1 : 0);
+        expect(
+          h.controller.notice?.messageKey,
+          sameGuest ? 'account.deletionAccepted' : 'account.deletionFailed',
+        );
+      },
+      variant: ios,
+    );
+  }
+
+  testWidgets(
+    'iOS deletion retries a failed local cleanup without resending the request',
+    (tester) async {
+      final h = await mountAccount(tester);
+      h.store.pendingCredential = 'pending-credential';
+      h.store.failClearCredentials = true;
+      await h.controller.requestAccountDeletion(h.controller.sessionIdentity!);
+      await tester.pumpAndSettle();
+      expect(h.controller.sessionTermination?.sessionCleared, isFalse);
+      expect(h.store.credential, isNotNull);
+      h.store.failClearCredentials = false;
+      await h.controller.retrySessionTermination();
+      await tester.pumpAndSettle();
+      expect(h.api.deletions, ['onboarding-token']);
+      expect(h.controller.sessionTermination, isNull);
+      expect(h.store.credential, isNull);
+      expect(h.store.pendingCredential, isNull);
+      _expectWelcome(tester);
+    },
+    variant: ios,
+  );
 
   testWidgets('iOS deletion is bound to the confirmed session only', (
     tester,
@@ -523,11 +573,16 @@ class _Api extends Fake
   final deletions = <String>[];
   bool registered = false;
   bool refuseDeletion = false;
+  bool expiredToken = false;
+  String renewedUser = 'onboarding-guest';
   Completer<void>? deletionPending;
 
   @override
   Future<void> requestAccountDeletion(String token) async {
     deletions.add(token);
+    if (expiredToken && token == 'onboarding-token') {
+      throw const ApiException(statusCode: 401, errorCode: 'unauthorized');
+    }
     if (refuseDeletion) throw StateError('unavailable');
     await deletionPending?.future;
   }
@@ -546,7 +601,7 @@ class _Api extends Fake
   Future<UserProfile> me(String token) async => registered
       ? const UserProfile(userId: 'registered-user', emailVerified: true)
       : UserProfile(
-          userId: 'onboarding-guest',
+          userId: token == 'renewed-token' ? renewedUser : 'onboarding-guest',
           identityKind: 'guest',
           hasSessionCapabilities: true,
           profileRedacted: true,
@@ -575,10 +630,10 @@ class _Api extends Fake
     createdCredentials.add(guestCredential);
     return GuestSessionResult(
       session: AuthSession(
-        accessToken: 'onboarding-token',
+        accessToken: expiredToken ? 'renewed-token' : 'onboarding-token',
         expiresAt: DateTime.utc(2099),
       ),
-      userId: 'onboarding-guest',
+      userId: renewedUser,
     );
   }
 
@@ -602,7 +657,20 @@ class _Api extends Fake
 }
 
 class _Store extends Fake
-    implements SecureSessionStore, GuestCredentialStore, GuestOnboardingStore {
+    implements
+        SecureSessionStore,
+        GuestCredentialStore,
+        GuestOnboardingStore,
+        GuestSessionRenewalStore {
+  bool failClearCredentials = false;
+  @override
+  Future<void> replaceGuestSession(
+    AuthSession value, {
+    required String userId,
+  }) async {
+    session = value;
+  }
+
   AuthSession? session;
   String? credential, pendingCredential;
   bool autoResume = false;
@@ -649,6 +717,7 @@ class _Store extends Fake
 
   @override
   Future<void> clearGuestCredentials() async {
+    if (failClearCredentials) throw StateError('write failed');
     credential = pendingCredential = null;
     autoResume = false;
   }

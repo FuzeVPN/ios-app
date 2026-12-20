@@ -901,7 +901,11 @@ extension GuestAccountsController on VpnAppController {
     }
     bool ownedByOther(Object? current) =>
         current != null && !identical(current, owner);
-    if (isAuthenticating ||
+    final deletingOwnGuest =
+        owner != null &&
+        identical(owner, _deletionOwner) &&
+        _ownsAuthentication(owner);
+    if ((isAuthenticating && !deletingOwnGuest) ||
         _guestActionOwner != null ||
         ownedByOther(_connectionOwner) ||
         ownedByOther(_identityMutation) ||
