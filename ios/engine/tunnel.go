@@ -56,6 +56,13 @@ var runProbe = probeTunnel
 // handshake leaves the machine.
 var newTunnelBind = conn.NewStdNetBind
 
+// probeWindow bounds the AmneziaWG tunnel check to the provider's startup
+// window (AmneziaWgStartupWindow in WireGuardConnect.swift: 8 s for a fresh
+// handshake, then 15 s for traffic), with a margin. Only that window reads
+// its result: a check that never passed must not keep probing for the whole
+// session. Tests shorten it.
+var probeWindow = 25 * time.Second
+
 // tunnelStatus is the Go side of fuze_tunnel_status.
 type tunnelStatus struct {
 	lastHandshake int64  // Unix seconds, 0 before the first handshake
@@ -121,8 +128,9 @@ func openTunnel(config *tunnelConfig, fd int32, relay *stealthInstance) (*tunnel
 	}
 	if config.kind == kindAmneziaWG {
 		// The tunnel's IPv4 host and resolvers: a profile always carries
-		// that family, and the resolvers are IPv4 in both shapes.
-		ctx, cancel := context.WithCancel(context.Background())
+		// that family, and the resolvers are IPv4 in both shapes. The check
+		// ends at its first success, at stop, or after probeWindow.
+		ctx, cancel := context.WithTimeout(context.Background(), probeWindow)
 		t.probeCancel, t.probeDone = cancel, make(chan struct{})
 		addresses, resolvers := config.ipv4Addresses(), config.ipv4Resolvers()
 		go func() {

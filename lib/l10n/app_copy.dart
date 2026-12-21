@@ -173,8 +173,13 @@ abstract final class AppCopy {
       'billing.unavailable' => localizations.billing_unavailable,
       'billing.comingSoon' => localizations.billing_comingSoon,
       'billing.priceDisclosure' => localizations.billing_priceDisclosure,
-      'billing.renewalMonthly' => localizations.billing_renewalMonthly,
-      'billing.renewalYearly' => localizations.billing_renewalYearly,
+      // App Store terms name the 24-hour cancellation deadline.
+      'billing.renewalMonthly' => PlatformFeatures.isIos
+          ? localizations.billing_iosRenewalMonthly
+          : localizations.billing_renewalMonthly,
+      'billing.renewalYearly' => PlatformFeatures.isIos
+          ? localizations.billing_iosRenewalYearly
+          : localizations.billing_renewalYearly,
       'billing.active' => localizations.billing_active,
       'billing.accessUntil' => localizations.billing_accessUntil(
         arguments['date'] as String? ?? '',
@@ -196,6 +201,8 @@ abstract final class AppCopy {
       'billing.catalogError' => localizations.billing_catalogError,
       'billing.purchaseError' => localizations.billing_purchaseError,
       'billing.verificationError' => localizations.billing_verificationError,
+      'billing.testPurchaseRejected' =>
+        localizations.billing_testPurchaseRejected,
       'billing.restoreError' => localizations.billing_restoreError,
       'billing.managementError' => localizations.billing_managementError,
       'billing.storeUnavailable' => localizations.billing_storeUnavailable,

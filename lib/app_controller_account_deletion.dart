@@ -69,6 +69,83 @@ extension AccountDeletionController on VpnAppController {
     }
   }
 
+  /// Purges the local scope of an account the server deleted (or most likely
+  /// deleted): its WireGuard, AmneziaWG and OpenVPN identities and prepared
+  /// profiles, then its current device and that device's pending location
+  /// migration. Native code accepts these only while the account's session
+  /// is stored, and stops this account's tunnel, with confirmation, before
+  /// deleting its keys. The purge is therefore queued just before the end of
+  /// the session, which drains queued writes before clearing it, with the
+  /// account and device captured before the end resets them. That end then
+  /// carries [SessionEndCause.deletedAccount]: native code erases whatever
+  /// remains of the account's scope (location migrations of its other
+  /// devices, a guest onboarding marker, anything this purge failed to
+  /// remove) in the transaction that clears the session.
+  ///
+  /// Every step is attempted even when an earlier one fails. A refused
+  /// identity purge (another binding stored natively, a tunnel the identity
+  /// path could not stop) is retried once the device binding is cleared:
+  /// that clear stops the tunnel through the session-end path, and the retry
+  /// then expects no device. A failure never holds the end or replaces the
+  /// deletion notice: the end bounds its wait for queued writes, and native
+  /// code refuses the purge once the end has begun. It is not reported: the
+  /// session, and with it the account of any diagnostic, is already gone.
+  void _queueDeletedAccountPurge(String userId, String? deviceId) {
+    Future<bool> attempt(Future<void> Function() step) async {
+      try {
+        await step();
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    Future<void> purge() async {
+      // The captured device guards against a binding replaced meanwhile,
+      // as in the device revocations.
+      final bool identityCleared = await attempt(
+        () => _tunnel.clearAccountIdentity(
+          accountId: userId,
+          expectedDeviceId: deviceId,
+        ),
+      );
+      final Set<String> devices = <String>{if (deviceId != null) deviceId};
+      if (!identityCleared) {
+        // The binding stored natively may differ from the captured one: its
+        // pending location migration belongs to the deleted account too.
+        try {
+          final String? stored = await _sessionStore.readCurrentDeviceId(
+            userId: userId,
+          );
+          if (stored != null) devices.add(stored);
+        } catch (_) {
+          // The captured device is still purged.
+        }
+      }
+      final bool deviceCleared = await attempt(
+        () => _sessionStore.clearCurrentDeviceId(userId: userId),
+      );
+      if (!identityCleared && deviceCleared) {
+        await attempt(
+          () => _tunnel.clearAccountIdentity(
+            accountId: userId,
+            expectedDeviceId: null,
+          ),
+        );
+      }
+      for (final String device in devices) {
+        await attempt(
+          () => _sessionStore.clearLocationMigration(
+            userId: userId,
+            deviceId: device,
+          ),
+        );
+      }
+    }
+
+    _sessionWrites = _sessionWrites.then<void>((_) => purge());
+  }
+
   /// After an unanswered deletion request of this guest, any renewal whose
   /// stored credential the server refuses ends the session as that deletion
   /// would have: credentials purged, with the probable outcome shown. True
@@ -81,9 +158,13 @@ extension AccountDeletionController on VpnAppController {
       return false;
     }
     _ambiguousAccountDeletions[this] = null;
+    _queueDeletedAccountPurge(userId, currentDeviceId);
     // Started synchronously: the session operation is invalidated before the
     // caller of the renewal could end the session as an expiry.
-    final Future<void> ending = _signOut(deletedGuest: true);
+    final Future<void> ending = _signOut(
+      deletedGuest: true,
+      deletedAccount: true,
+    );
     unawaited(() async {
       await ending;
       if (_disposed || sessionIdentity != null) return;
@@ -187,9 +268,16 @@ extension AccountDeletionController on VpnAppController {
       }
       if (!current()) return;
       _ambiguousAccountDeletions[this] = null;
+      _queueDeletedAccountPurge(account.userId, currentDeviceId);
       // The voluntary end also fences pending session writes, stops the
-      // tunnel and revokes automatic recovery of this guest on restart.
-      await _signOut(authenticationOwner: owner, deletedGuest: account.isGuest);
+      // tunnel and revokes automatic recovery of this guest on restart. Its
+      // deletion cause makes native code erase the account's whole local
+      // scope with the session, even if the purge queued above failed.
+      await _signOut(
+        authenticationOwner: owner,
+        deletedGuest: account.isGuest,
+        deletedAccount: true,
+      );
       if (_ownsAuthentication(owner) && sessionIdentity == null) {
         notice = AppNotice(
           titleKey: 'settings.deleteAccount',

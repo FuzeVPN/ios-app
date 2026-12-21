@@ -2146,6 +2146,14 @@ class AppLocalizationsFil extends AppLocalizations {
       'Awtomatikong nagre-renew bawat taon maliban kung kakanselahin. Maaari mong kanselahin anumang oras sa mga subscription ng Google Play.';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'Awtomatikong nagre-renew bawat buwan maliban kung kakanselahin nang hindi bababa sa 24 na oras bago matapos ang kasalukuyang panahon. Maaari mong kanselahin anumang oras sa mga subscription ng App Store.';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'Awtomatikong nagre-renew bawat taon maliban kung kakanselahin nang hindi bababa sa 24 na oras bago matapos ang kasalukuyang panahon. Maaari mong kanselahin anumang oras sa mga subscription ng App Store.';
+
+  @override
   String get billing_active => 'Aktibo ang iyong Premium access';
 
   @override
@@ -2211,6 +2219,10 @@ class AppLocalizationsFil extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'Pansamantalang hindi available ang beripikasyon ng pagbili. Ibalik ang mga pagbili para subukan ulit.';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'Hindi tinatanggap ng FuzeVPN ang test purchase na ito, at hindi ito nagbibigay ng access sa Premium.';
 
   @override
   String get billing_restoreError =>

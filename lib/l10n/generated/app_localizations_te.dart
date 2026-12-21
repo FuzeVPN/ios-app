@@ -2100,6 +2100,14 @@ class AppLocalizationsTe extends AppLocalizations {
       'రద్దు చేయకపోతే ప్రతి సంవత్సరం స్వయంచాలకంగా పునరుద్ధరించబడుతుంది. Google Play సబ్‌స్క్రిప్షన్‌ల్లో ఎప్పుడైనా రద్దు చేయవచ్చు.';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'ప్రస్తుత వ్యవధి ముగియడానికి కనీసం 24 గంటల ముందు రద్దు చేయకపోతే ప్రతి నెలా స్వయంచాలకంగా పునరుద్ధరించబడుతుంది. App Store సబ్‌స్క్రిప్షన్‌ల్లో ఎప్పుడైనా రద్దు చేయవచ్చు.';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'ప్రస్తుత వ్యవధి ముగియడానికి కనీసం 24 గంటల ముందు రద్దు చేయకపోతే ప్రతి సంవత్సరం స్వయంచాలకంగా పునరుద్ధరించబడుతుంది. App Store సబ్‌స్క్రిప్షన్‌ల్లో ఎప్పుడైనా రద్దు చేయవచ్చు.';
+
+  @override
   String get billing_active => 'మీ ప్రీమియం యాక్సెస్ యాక్టివ్‌గా ఉంది';
 
   @override
@@ -2165,6 +2173,10 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'కొనుగోలు ధ్రువీకరణ తాత్కాలికంగా అందుబాటులో లేదు. మళ్లీ ప్రయత్నించడానికి కొనుగోళ్లను పునరుద్ధరించండి.';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'FuzeVPN ఈ టెస్ట్ కొనుగోలును అంగీకరించదు, దీని ద్వారా Premium యాక్సెస్ లభించదు.';
 
   @override
   String get billing_restoreError =>

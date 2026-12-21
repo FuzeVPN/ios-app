@@ -2103,6 +2103,14 @@ class AppLocalizationsMl extends AppLocalizations {
       'റദ്ദാക്കാത്തപക്ഷം എല്ലാ വർഷവും സ്വയമേവ പുതുക്കും. Google Play സബ്‌സ്‌ക്രിപ്‌ഷനുകളിൽ ഏത് സമയത്തും റദ്ദാക്കാം.';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'നിലവിലെ കാലയളവ് അവസാനിക്കുന്നതിന് കുറഞ്ഞത് 24 മണിക്കൂർ മുമ്പ് റദ്ദാക്കാത്തപക്ഷം എല്ലാ മാസവും സ്വയമേവ പുതുക്കും. App Store സബ്‌സ്‌ക്രിപ്‌ഷനുകളിൽ ഏത് സമയത്തും റദ്ദാക്കാം.';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'നിലവിലെ കാലയളവ് അവസാനിക്കുന്നതിന് കുറഞ്ഞത് 24 മണിക്കൂർ മുമ്പ് റദ്ദാക്കാത്തപക്ഷം എല്ലാ വർഷവും സ്വയമേവ പുതുക്കും. App Store സബ്‌സ്‌ക്രിപ്‌ഷനുകളിൽ ഏത് സമയത്തും റദ്ദാക്കാം.';
+
+  @override
   String get billing_active => 'നിങ്ങളുടെ പ്രീമിയം ആക്‌സസ് സജീവമാണ്';
 
   @override
@@ -2168,6 +2176,10 @@ class AppLocalizationsMl extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'വാങ്ങൽ സ്ഥിരീകരണം താൽക്കാലികമായി ലഭ്യമല്ല. വീണ്ടും ശ്രമിക്കാൻ വാങ്ങലുകൾ പുനഃസ്ഥാപിക്കുക.';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'FuzeVPN ഈ ടെസ്റ്റ് വാങ്ങൽ സ്വീകരിക്കുന്നില്ല, ഇത് Premium ആക്‌സസ് നൽകുന്നില്ല.';
 
   @override
   String get billing_restoreError =>

@@ -8,23 +8,39 @@ import NetworkExtension
 /// box, never a request, a bridge result, or the next connection's state.
 final class TunnelResponse<Value> {
     private let ready = DispatchSemaphore(value: 0)
+    private let lock = NSLock()
     private var result: Result<Value, Error>?
 
     func resolve(_ result: Result<Value, Error>) {
+        lock.lock()
         self.result = result
+        lock.unlock()
         ready.signal()
     }
 
-    func wait(seconds: TimeInterval, cancelled: () -> Bool = { false }) throws -> Value {
+    private var resolved: Result<Value, Error>? {
+        lock.lock()
+        defer { lock.unlock() }
+        return result
+    }
+
+    /// A nil duration waits for the reply or the cancellation only: a person's
+    /// decision in a system alert has no deadline of its own.
+    func wait(seconds: TimeInterval?, cancelled: () -> Bool = { false }) throws -> Value {
         dispatchPrecondition(condition: .notOnQueue(.main))
-        let deadline = DispatchTime.now() + seconds
+        let deadline = seconds.map { DispatchTime.now() + $0 }
         repeat {
             if cancelled() { throw BridgeError.cancelled }
-            let slice = min(deadline, .now() + .milliseconds(80))
-            if ready.wait(timeout: slice) == .success, let result = result {
+            let slice = DispatchTime.now() + .milliseconds(80)
+            if ready.wait(timeout: deadline.map { min($0, slice) } ?? slice) == .success,
+               let result = resolved {
                 return try result.get()
             }
-        } while DispatchTime.now() < deadline
+        } while deadline.map { DispatchTime.now() < $0 } ?? true
+        // A suspended process wakes up past its deadline. The reply may have
+        // arrived meanwhile, or just after the last slice: read it once more.
+        if cancelled() { throw BridgeError.cancelled }
+        if let result = resolved { return try result.get() }
         throw TunnelError("broker_response_timeout")
     }
 }

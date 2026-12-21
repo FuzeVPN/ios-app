@@ -45,6 +45,41 @@ final class PathObserver {
         }
     }
 
+    /// Rebind decisions of an engine whose sockets follow the default path
+    /// unbound (WireGuard family): `observed`, the path of the last rebind
+    /// decision, stands for the attachment they use. Not thread-safe.
+    struct RebindFilter {
+        private(set) var observed: State?
+
+        init() {}
+
+        /// The engine (re)opened its sockets on `path` (nil: none runs).
+        mutating func reset(_ path: State?) {
+            observed = path
+        }
+
+        /// Whether the engine must rebind for `path`. A wake rebinds only on
+        /// another attachment of a usable path, as OpenVPN reconnects, and
+        /// then remembers it: an offline wake waits for the observer's next
+        /// change. A path notification rebinds after any change of
+        /// attachment, including the loss or return of IPv4 support (NAT64
+        /// synthesis of an IPv4 endpoint), and always remembers the path. A
+        /// change of IPv6 support alone keeps the sockets, as on the same
+        /// network an IPv4 endpoint resolves the same way.
+        mutating func shouldRebind(_ path: State, wake: Bool) -> Bool {
+            let previous = observed
+            if wake {
+                let moved = path.requiresWakeReconnect(observed: previous,
+                                                       boundIndex: previous?.interfaceIndex ?? 0)
+                if moved { observed = path }
+                return moved
+            }
+            observed = path
+            guard let previous = previous else { return true }
+            return !previous.sameAttachment(as: path)
+        }
+    }
+
     private var monitor: NWPathMonitor?
     private let queue = DispatchQueue(label: "com.fuzevpn.ios.tunnel.path")
     private let lock = NSLock()

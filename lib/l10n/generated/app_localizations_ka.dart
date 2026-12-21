@@ -2096,6 +2096,14 @@ class AppLocalizationsKa extends AppLocalizations {
       'ავტომატურად ახლდება ყოველწლიურად, თუ არ გააუქმებთ. ნებისმიერ დროს შეგიძლიათ გააუქმოთ Google Play-ის გამოწერებში.';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'ავტომატურად ახლდება ყოველთვიურად, თუ არ გააუქმებთ მიმდინარე პერიოდის დასრულებამდე მინიმუმ 24 საათით ადრე. ნებისმიერ დროს შეგიძლიათ გააუქმოთ App Store-ის გამოწერებში.';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'ავტომატურად ახლდება ყოველწლიურად, თუ არ გააუქმებთ მიმდინარე პერიოდის დასრულებამდე მინიმუმ 24 საათით ადრე. ნებისმიერ დროს შეგიძლიათ გააუქმოთ App Store-ის გამოწერებში.';
+
+  @override
   String get billing_active => 'თქვენი Premium წვდომა აქტიურია';
 
   @override
@@ -2160,6 +2168,10 @@ class AppLocalizationsKa extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'შესყიდვის შემოწმება დროებით ხელმისაწვდომი არ არის. სცადეთ ხელახლა შესყიდვების აღდგენით.';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'FuzeVPN არ იღებს ამ სატესტო შესყიდვას და ის Premium-ზე წვდომას არ იძლევა.';
 
   @override
   String get billing_restoreError =>

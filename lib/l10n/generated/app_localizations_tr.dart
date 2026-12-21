@@ -2089,6 +2089,14 @@ class AppLocalizationsTr extends AppLocalizations {
       'İptal edilmezse her yıl otomatik yenilenir. Google Play aboneliklerinden istediğiniz zaman iptal edebilirsiniz.';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'Mevcut dönem sona ermeden en az 24 saat önce iptal edilmezse her ay otomatik yenilenir. App Store aboneliklerinden istediğiniz zaman iptal edebilirsiniz.';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'Mevcut dönem sona ermeden en az 24 saat önce iptal edilmezse her yıl otomatik yenilenir. App Store aboneliklerinden istediğiniz zaman iptal edebilirsiniz.';
+
+  @override
   String get billing_active => 'Premium erişiminiz etkin';
 
   @override
@@ -2153,6 +2161,10 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'Satın alma doğrulaması geçici olarak kullanılamıyor. Tekrar denemek için satın alımları geri yükleyin.';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'FuzeVPN bu test satın alımını kabul etmez ve bu satın alım Premium erişimi sağlamaz.';
 
   @override
   String get billing_restoreError =>

@@ -2096,6 +2096,14 @@ class AppLocalizationsOr extends AppLocalizations {
       'ବାତିଲ ନକରିଲେ ପ୍ରତି ବର୍ଷ ସ୍ୱୟଂଚାଳିତ ଭାବେ ନବୀକରଣ ହେବ। ଆପଣ ଯେକୌଣସି ସମୟରେ Google Play ସଦସ୍ୟତାରେ ବାତିଲ କରିପାରିବେ।';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'ବର୍ତ୍ତମାନ ଅବଧି ଶେଷ ହେବାର ଅତି କମରେ 24 ଘଣ୍ଟା ପୂର୍ବରୁ ବାତିଲ ନକରିଲେ ପ୍ରତି ମାସ ସ୍ୱୟଂଚାଳିତ ଭାବେ ନବୀକରଣ ହେବ। ଆପଣ ଯେକୌଣସି ସମୟରେ App Store ସଦସ୍ୟତାରେ ବାତିଲ କରିପାରିବେ।';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'ବର୍ତ୍ତମାନ ଅବଧି ଶେଷ ହେବାର ଅତି କମରେ 24 ଘଣ୍ଟା ପୂର୍ବରୁ ବାତିଲ ନକରିଲେ ପ୍ରତି ବର୍ଷ ସ୍ୱୟଂଚାଳିତ ଭାବେ ନବୀକରଣ ହେବ। ଆପଣ ଯେକୌଣସି ସମୟରେ App Store ସଦସ୍ୟତାରେ ବାତିଲ କରିପାରିବେ।';
+
+  @override
   String get billing_active => 'ଆପଣଙ୍କ Premium ପ୍ରବେଶାଧିକାର ସକ୍ରିୟ ଅଛି';
 
   @override
@@ -2161,6 +2169,10 @@ class AppLocalizationsOr extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'କ୍ରୟ ଯାଞ୍ଚ ଅସ୍ଥାୟୀ ଭାବେ ଉପଲବ୍ଧ ନାହିଁ। ପୁଣି ଚେଷ୍ଟା କରିବାକୁ କ୍ରୟ ପୁନଃସ୍ଥାପନ କରନ୍ତୁ।';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'FuzeVPN ଏହି ପରୀକ୍ଷା କ୍ରୟକୁ ଗ୍ରହଣ କରେ ନାହିଁ, ଏବଂ ଏହା Premium ଆକ୍ସେସ୍ ଦିଏ ନାହିଁ।';
 
   @override
   String get billing_restoreError =>

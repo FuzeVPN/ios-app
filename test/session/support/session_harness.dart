@@ -467,9 +467,13 @@ class SessionStore extends Fake
   Future<SessionTerminationResult> clearSession({bool expired = false}) =>
       _end(expired ? SessionEndCause.expired : SessionEndCause.voluntary, expired);
 
+  /// The legacy flag as the bridge sends it: a deletion is a voluntary end.
   @override
   Future<SessionTerminationResult> clearSessionFor(SessionEndCause cause) =>
-      _end(cause, cause != SessionEndCause.voluntary);
+      _end(
+        cause,
+        cause == SessionEndCause.expired || cause == SessionEndCause.abandoned,
+      );
 
   Future<SessionTerminationResult> _end(
     SessionEndCause cause,
@@ -497,7 +501,11 @@ class SessionStore extends Fake
       pending = null;
       activeUser = null;
       accountSessions.clear();
-      if (_endRequests.contains(SessionEndCause.voluntary)) autoResume = false;
+      // As natively, an account deletion is a voluntary end on its own.
+      if (_endRequests.contains(SessionEndCause.voluntary) ||
+          _endRequests.contains(SessionEndCause.deletedAccount)) {
+        autoResume = false;
+      }
       await tunnel.disconnect();
       return SessionTerminationResult(
         tunnelStopped: true,

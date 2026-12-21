@@ -2084,6 +2084,14 @@ class AppLocalizationsKn extends AppLocalizations {
       'ರದ್ದುಮಾಡದ ಹೊರತು ಪ್ರತಿ ವರ್ಷ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ನವೀಕರಣಗೊಳ್ಳುತ್ತದೆ. Google Play ಚಂದಾದಾರಿಕೆಗಳಲ್ಲಿ ನೀವು ಯಾವಾಗ ಬೇಕಾದರೂ ರದ್ದುಮಾಡಬಹುದು.';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'ಪ್ರಸ್ತುತ ಅವಧಿ ಮುಗಿಯುವ ಕನಿಷ್ಠ 24 ಗಂಟೆಗಳ ಮೊದಲು ರದ್ದುಮಾಡದ ಹೊರತು ಪ್ರತಿ ತಿಂಗಳು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ನವೀಕರಣಗೊಳ್ಳುತ್ತದೆ. App Store ಚಂದಾದಾರಿಕೆಗಳಲ್ಲಿ ನೀವು ಯಾವಾಗ ಬೇಕಾದರೂ ರದ್ದುಮಾಡಬಹುದು.';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'ಪ್ರಸ್ತುತ ಅವಧಿ ಮುಗಿಯುವ ಕನಿಷ್ಠ 24 ಗಂಟೆಗಳ ಮೊದಲು ರದ್ದುಮಾಡದ ಹೊರತು ಪ್ರತಿ ವರ್ಷ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ನವೀಕರಣಗೊಳ್ಳುತ್ತದೆ. App Store ಚಂದಾದಾರಿಕೆಗಳಲ್ಲಿ ನೀವು ಯಾವಾಗ ಬೇಕಾದರೂ ರದ್ದುಮಾಡಬಹುದು.';
+
+  @override
   String get billing_active => 'ನಿಮ್ಮ Premium ಪ್ರವೇಶ ಸಕ್ರಿಯವಾಗಿದೆ';
 
   @override
@@ -2149,6 +2157,10 @@ class AppLocalizationsKn extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'ಖರೀದಿ ಪರಿಶೀಲನೆ ತಾತ್ಕಾಲಿಕವಾಗಿ ಲಭ್ಯವಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಲು ಖರೀದಿಗಳನ್ನು ಮರುಸ್ಥಾಪಿಸಿ.';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'FuzeVPN ಈ ಪರೀಕ್ಷಾ ಖರೀದಿಯನ್ನು ಸ್ವೀಕರಿಸುವುದಿಲ್ಲ ಮತ್ತು ಇದು Premium ಪ್ರವೇಶವನ್ನು ನೀಡುವುದಿಲ್ಲ.';
 
   @override
   String get billing_restoreError =>

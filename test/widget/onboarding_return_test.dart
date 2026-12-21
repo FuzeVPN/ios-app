@@ -103,6 +103,8 @@ void main() {
       expect(h.controller.notice?.messageKey, 'account.deletionFailed');
       expect(h.store.session, isNotNull);
       expect(h.store.clearCalls, 0);
+      // AUDIT-IOS-3 04: a refused deletion keeps the account's local scope.
+      expect(h.store.events, isEmpty);
       if (!h.api.registered) expect(h.store.credential, isNotNull);
       h.api.refuseDeletion = false;
       await _tap(tester, 'delete-account');
@@ -114,8 +116,222 @@ void main() {
       expect(h.store.credential, isNull);
       expect(h.store.autoResume, isFalse);
       expect(h.store.session, isNull);
+      // The account's keys and device binding are purged before the end.
+      expect(h.store.events, _purgedThenEnded(_userOf(h)));
       _expectWelcome(tester);
       expect(find.byKey(const ValueKey('delete-account')), findsNothing);
+    }, variant: ios);
+  }
+
+  // AUDIT-IOS-3 04: the accepted deletion purges the whole local scope of
+  // the account (VPN identities, device binding, pending location
+  // migration) while its session still exists, then ends the session.
+  for (final registered in [false, true]) {
+    testWidgets('iOS accepted deletion purges the account identity and device '
+        '(registered: $registered)', (tester) async {
+      final h = await mountAccount(tester, registered: registered);
+      h.controller.currentDeviceId = 'deleted-device';
+      await h.controller.requestAccountDeletion(h.controller.sessionIdentity!);
+      await tester.pumpAndSettle();
+      expect(h.controller.notice?.messageKey, 'account.deletionAccepted');
+      expect(h.controller.isSignedIn, isFalse);
+      expect(h.controller.currentDeviceId, isNull);
+      expect(
+        h.store.events,
+        _purgedThenEnded(_userOf(h), deviceId: 'deleted-device'),
+      );
+    }, variant: ios);
+  }
+
+  // AUDIT-IOS-3 04: a bridge that receives end causes is also sent the
+  // account deletion: native code then erases the account's whole scope with
+  // its session. A refused deletion or a sign-out never sends it.
+  for (final registered in [false, true]) {
+    testWidgets('iOS accepted deletion sends the account deletion cause '
+        '(registered: $registered)', (tester) async {
+      final store = _CauseStore();
+      final h = await mountAccount(
+        tester,
+        registered: registered,
+        store: store,
+      );
+      h.api.refuseDeletion = true;
+      await h.controller.requestAccountDeletion(h.controller.sessionIdentity!);
+      await tester.pumpAndSettle();
+      expect(h.controller.notice?.messageKey, 'account.deletionFailed');
+      expect(h.controller.isSignedIn, isTrue);
+      expect(store.causes, isEmpty);
+      h.api.refuseDeletion = false;
+      await h.controller.requestAccountDeletion(h.controller.sessionIdentity!);
+      await tester.pumpAndSettle();
+      expect(h.controller.notice?.messageKey, 'account.deletionAccepted');
+      expect(h.controller.isSignedIn, isFalse);
+      expect(store.causes, [
+        SessionEndCause.deletedAccount,
+        registered ? SessionEndCause.voluntary : SessionEndCause.deletedGuest,
+      ]);
+      if (!registered) expect(store.credential, isNull);
+    }, variant: ios);
+  }
+
+  for (final registered in [false, true]) {
+    testWidgets('iOS sign-out never sends the account deletion cause '
+        '(registered: $registered)', (tester) async {
+      final store = _CauseStore();
+      final h = await mountAccount(
+        tester,
+        registered: registered,
+        store: store,
+      );
+      await h.controller.signOut();
+      await tester.pumpAndSettle();
+      expect(h.controller.isSignedIn, isFalse);
+      expect(store.causes, [SessionEndCause.voluntary]);
+    }, variant: ios);
+  }
+
+  for (final registered in [false, true]) {
+    testWidgets('iOS deletion probably processed sends the account deletion '
+        'cause (registered: $registered)', (tester) async {
+      final _SendsCauses store = registered
+          ? _CauseRenewingStore()
+          : _CauseStore();
+      final h = await mountAccount(
+        tester,
+        registered: registered,
+        store: store,
+      );
+      h.api.deletionFailure = const ApiNetworkException(stage: 'http');
+      await h.controller.requestAccountDeletion(h.controller.sessionIdentity!);
+      await tester.pumpAndSettle();
+      expect(h.controller.notice?.messageKey, 'account.deletionFailed');
+      expect(store.causes, isEmpty);
+      h.api.deletionFailure = null;
+      h.api.accountDeleted = true;
+      if (store is _CauseRenewingStore) {
+        store.refusal = SessionRenewalError.refreshExpired;
+      }
+      await h.controller.requestAccountDeletion(h.controller.sessionIdentity!);
+      await tester.pumpAndSettle();
+      expect(
+        h.controller.notice?.messageKey,
+        'account.deletionProbablyProcessed',
+      );
+      expect(h.controller.isSignedIn, isFalse);
+      expect(store.causes, [
+        SessionEndCause.deletedAccount,
+        registered ? SessionEndCause.voluntary : SessionEndCause.deletedGuest,
+      ]);
+    }, variant: ios);
+  }
+
+  // A guest renewal refused after a lost deletion answer ends the session as
+  // that deletion; without one it stays an expiry, which keeps the scope.
+  for (final lost in [true, false]) {
+    testWidgets('iOS guest refresh sends the account deletion cause only '
+        'after a lost deletion answer ($lost)', (tester) async {
+      final store = _CauseStore();
+      final h = await mountAccount(tester, store: store);
+      if (lost) {
+        h.api.deletionFailure = const ApiNetworkException(
+          code: 'network_timeout',
+        );
+        await h.controller.requestAccountDeletion(
+          h.controller.sessionIdentity!,
+        );
+        await tester.pumpAndSettle();
+        expect(store.causes, isEmpty);
+      }
+      h.api.accountDeleted = true;
+      await h.controller.refreshGuestAccount();
+      await tester.pumpAndSettle();
+      expect(h.controller.isSignedIn, isFalse);
+      if (lost) {
+        expect(store.causes, [
+          SessionEndCause.deletedAccount,
+          SessionEndCause.deletedGuest,
+        ]);
+      } else {
+        expect(store.causes, isNotEmpty);
+        expect(store.causes, isNot(contains(SessionEndCause.deletedAccount)));
+        expect(store.causes, isNot(contains(SessionEndCause.deletedGuest)));
+        expect(store.causes, isNot(contains(SessionEndCause.voluntary)));
+      }
+    }, variant: ios);
+  }
+
+  // A refused identity purge is retried once the device binding is cleared,
+  // with no expected device; a binding stored natively that differs from
+  // the captured one also loses its pending location migration.
+  for (final registered in [false, true]) {
+    testWidgets('iOS deletion retries a refused identity purge after clearing '
+        'the device (registered: $registered)', (tester) async {
+      final h = await mountAccount(tester, registered: registered);
+      h.controller.currentDeviceId = 'deleted-device';
+      h.store.storedDevice = 'stored-device';
+      h.tunnel.clearIdentityFailures = 1;
+      await h.controller.requestAccountDeletion(h.controller.sessionIdentity!);
+      await tester.pumpAndSettle();
+      expect(h.controller.notice?.messageKey, 'account.deletionAccepted');
+      expect(h.controller.isSignedIn, isFalse);
+      expect(h.store.events, [
+        'clearAccountIdentity:${_userOf(h)}:deleted-device',
+        'clearCurrentDeviceId:${_userOf(h)}',
+        'clearAccountIdentity:${_userOf(h)}:null',
+        'clearLocationMigration:${_userOf(h)}:deleted-device',
+        'clearLocationMigration:${_userOf(h)}:stored-device',
+        'clearSession',
+      ]);
+      expect(h.tunnel.clearIdentityFailures, 0);
+    }, variant: ios);
+  }
+
+  for (final registered in [false, true]) {
+    testWidgets('iOS deletion still ends the session when the local purge '
+        'fails (registered: $registered)', (tester) async {
+      final h = await mountAccount(tester, registered: registered);
+      h.controller.currentDeviceId = 'deleted-device';
+      h.tunnel.clearIdentityFailures = 2;
+      h.store.failClearDevice = true;
+      await h.controller.requestAccountDeletion(h.controller.sessionIdentity!);
+      await tester.pumpAndSettle();
+      expect(h.controller.notice?.messageKey, 'account.deletionAccepted');
+      expect(h.controller.isSignedIn, isFalse);
+      expect(h.controller.sessionTermination, isNull);
+      expect(h.store.session, isNull);
+      expect(h.store.clearCalls, 1);
+      // Without a cleared binding the identity purge is not retried, but the
+      // migration of the captured device is still removed.
+      expect(h.store.events, [
+        'clearAccountIdentity:${_userOf(h)}:deleted-device',
+        'clearCurrentDeviceId:${_userOf(h)}',
+        'clearLocationMigration:${_userOf(h)}:deleted-device',
+        'clearSession',
+      ]);
+      _expectWelcome(tester);
+    }, variant: ios);
+  }
+
+  for (final registered in [false, true]) {
+    testWidgets('iOS deletion ends the session when the retried identity '
+        'purge fails again (registered: $registered)', (tester) async {
+      final h = await mountAccount(tester, registered: registered);
+      h.controller.currentDeviceId = 'deleted-device';
+      h.tunnel.clearIdentityFailures = 2;
+      await h.controller.requestAccountDeletion(h.controller.sessionIdentity!);
+      await tester.pumpAndSettle();
+      expect(h.controller.notice?.messageKey, 'account.deletionAccepted');
+      expect(h.controller.isSignedIn, isFalse);
+      expect(h.controller.sessionTermination, isNull);
+      expect(h.store.clearCalls, 1);
+      expect(h.store.events, [
+        'clearAccountIdentity:${_userOf(h)}:deleted-device',
+        'clearCurrentDeviceId:${_userOf(h)}',
+        'clearAccountIdentity:${_userOf(h)}:null',
+        'clearLocationMigration:${_userOf(h)}:deleted-device',
+        'clearSession',
+      ]);
+      _expectWelcome(tester);
     }, variant: ios);
   }
 
@@ -137,6 +353,7 @@ void main() {
         ]);
         expect(h.controller.isSignedIn, !sameGuest);
         expect(h.store.clearCalls, sameGuest ? 1 : 0);
+        expect(_purges(h), sameGuest ? _purged('onboarding-guest') : isEmpty);
         expect(
           h.controller.notice?.messageKey,
           sameGuest ? 'account.deletionAccepted' : 'account.deletionFailed',
@@ -186,6 +403,7 @@ void main() {
       expect(h.store.credential, isNull);
       expect(h.store.autoResume, isFalse);
       expect(h.controller.guestMessageKey, isNull);
+      expect(h.store.events, _purgedThenEnded(_userOf(h)));
       _expectWelcome(tester);
     }, variant: ios);
   }
@@ -226,6 +444,7 @@ void main() {
       expect(h.controller.isSignedIn, isTrue);
       expect(h.store.clearCalls, 0);
       expect(h.store.credential, 'saved-credential');
+      expect(h.store.events, isEmpty);
     }, variant: ios);
   }
 
@@ -262,6 +481,7 @@ void main() {
       expect(h.controller.isSignedIn, isTrue);
       expect(h.store.clearCalls, 0);
       expect(h.store.session, isNotNull);
+      expect(h.store.events, isEmpty);
     }, variant: ios);
   }
 
@@ -295,6 +515,8 @@ void main() {
         );
         expect(h.store.credential, isNull);
         expect(h.store.autoResume, isFalse);
+        // AUDIT-IOS-3 04: the probable deletion purges the guest's scope too.
+        expect(h.store.events, _purgedThenEnded('onboarding-guest'));
         _expectWelcome(tester);
       } else {
         // Without a lost deletion answer this stays an expiry: recovery kept.
@@ -303,6 +525,7 @@ void main() {
           isNot('account.deletionProbablyProcessed'),
         );
         expect(h.store.credential, 'saved-credential');
+        expect(_purges(h), isEmpty);
       }
     }, variant: ios);
   }
@@ -324,6 +547,8 @@ void main() {
       expect(h.controller.sessionTermination, isNull);
       expect(h.store.credential, isNull);
       expect(h.store.pendingCredential, isNull);
+      // The retry completes the end without a second purge.
+      expect(_purges(h), _purged('onboarding-guest'));
       _expectWelcome(tester);
     },
     variant: ios,
@@ -347,6 +572,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(h.store.clearCalls, 1);
     expect(controller.notice, isNull);
+    // A late acceptance after a sign-out purges nothing.
+    expect(h.store.events, ['clearSession']);
   }, variant: ios);
 
   testWidgets('iOS deletion shows only the actual subscription manager', (
@@ -666,6 +893,26 @@ void main() {
   );
 }
 
+String _userOf(_Harness h) =>
+    h.api.registered ? 'registered-user' : 'onboarding-guest';
+
+/// The local purge of a deleted account, as recorded by the doubles.
+List<String> _purged(String userId, {String? deviceId}) => [
+  'clearAccountIdentity:$userId:$deviceId',
+  'clearCurrentDeviceId:$userId',
+  if (deviceId != null) 'clearLocationMigration:$userId:$deviceId',
+];
+
+List<String> _purgedThenEnded(String userId, {String? deviceId}) => [
+  ..._purged(userId, deviceId: deviceId),
+  'clearSession',
+];
+
+List<String> _purges(_Harness h) => [
+  for (final event in h.store.events)
+    if (event != 'clearSession') event,
+];
+
 void _expectWelcome(WidgetTester tester) {
   expect(find.byType(WelcomePage), findsOneWidget);
   expect(find.byType(HomeShell), findsNothing);
@@ -705,17 +952,19 @@ Future<void> _checkout(WidgetTester tester, _Harness h) async {
 
 class _Harness {
   _Harness({_Store? store}) : store = store ?? _Store() {
+    tunnel = _Tunnel(this.store.events);
     controller = _newController();
   }
   final api = _Api();
   final _Store store;
+  late final _Tunnel tunnel;
   final gateway = _Gateway();
   late VpnAppController controller;
   VpnAppController _newController() => VpnAppController(
     api: api,
     sessionStore: store,
     preferences: _Preferences(),
-    tunnel: _Tunnel(),
+    tunnel: tunnel,
     billingApi: api,
     billingGateway: gateway,
   );
@@ -852,6 +1101,8 @@ class _Store extends Fake
         GuestOnboardingStore,
         GuestSessionRenewalStore {
   bool failClearCredentials = false;
+  // Local purges and session ends, in their order.
+  final events = <String>[];
   @override
   Future<void> replaceGuestSession(
     AuthSession value, {
@@ -880,8 +1131,26 @@ class _Store extends Fake
     session = value;
   }
 
+  /// The device binding native code holds, read by a refused purge.
+  String? storedDevice;
+  bool failClearDevice = false;
   @override
-  Future<String?> readCurrentDeviceId({required String userId}) async => null;
+  Future<String?> readCurrentDeviceId({required String userId}) async =>
+      storedDevice;
+  @override
+  Future<void> clearCurrentDeviceId({required String userId}) async {
+    events.add('clearCurrentDeviceId:$userId');
+    if (failClearDevice) throw StateError('write failed');
+  }
+
+  @override
+  Future<void> clearLocationMigration({
+    required String userId,
+    required String deviceId,
+  }) async {
+    events.add('clearLocationMigration:$userId:$deviceId');
+  }
+
   @override
   Future<String?> readGuestCredential() async => credential;
   @override
@@ -914,6 +1183,7 @@ class _Store extends Fake
   @override
   Future<SessionTerminationResult> clearSession({bool expired = false}) async {
     clearCalls++;
+    events.add('clearSession');
     session = null;
     return SessionTerminationResult(
       tunnelStopped: true,
@@ -959,6 +1229,25 @@ class _RenewingStore extends _Store implements SessionRenewalStore {
       false;
 }
 
+/// A bridge that receives the cause of each end request, as native code
+/// does: a guest deletion also removes the guest credentials.
+mixin _SendsCauses on _Store implements SessionEndCauseStore {
+  final causes = <SessionEndCause>[];
+
+  @override
+  Future<SessionTerminationResult> clearSessionFor(
+    SessionEndCause cause,
+  ) async {
+    causes.add(cause);
+    if (cause == SessionEndCause.deletedGuest) await clearGuestCredentials();
+    return clearSession(expired: cause == SessionEndCause.expired);
+  }
+}
+
+class _CauseStore extends _Store with _SendsCauses {}
+
+class _CauseRenewingStore extends _RenewingStore with _SendsCauses {}
+
 class _Preferences extends Fake implements AppPreferenceStore {
   @override
   Future<String?> readThemeMode() async => 'light';
@@ -978,8 +1267,24 @@ class _Preferences extends Fake implements AppPreferenceStore {
 }
 
 class _Tunnel extends Fake implements VpnTunnelGateway {
+  _Tunnel(this.events);
+  final List<String> events;
+  /// The number of identity purges still refused.
+  int clearIdentityFailures = 0;
   @override
   Stream<VpnRuntimeState> get states => const Stream.empty();
+  @override
+  Future<void> clearAccountIdentity({
+    required String accountId,
+    required String? expectedDeviceId,
+  }) async {
+    events.add('clearAccountIdentity:$accountId:$expectedDeviceId');
+    if (clearIdentityFailures > 0) {
+      clearIdentityFailures--;
+      throw const NativeVpnException('tunnel_stop_failed');
+    }
+  }
+
   @override
   Future<VpnRuntimeState> getState() async =>
       const VpnRuntimeState(phase: VpnRuntimePhase.idle);

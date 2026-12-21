@@ -2092,6 +2092,14 @@ class AppLocalizationsHy extends AppLocalizations {
       'Ավտոմատ երկարացվում է ամեն տարի, քանի դեռ չեք չեղարկել։ Կարող եք ցանկացած պահի չեղարկել Google Play-ի բաժանորդագրություններում։';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'Ավտոմատ երկարացվում է ամեն ամիս, եթե այն չչեղարկեք ընթացիկ ժամանակահատվածի ավարտից առնվազն 24 ժամ առաջ։ Կարող եք ցանկացած պահի չեղարկել App Store-ի բաժանորդագրություններում։';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'Ավտոմատ երկարացվում է ամեն տարի, եթե այն չչեղարկեք ընթացիկ ժամանակահատվածի ավարտից առնվազն 24 ժամ առաջ։ Կարող եք ցանկացած պահի չեղարկել App Store-ի բաժանորդագրություններում։';
+
+  @override
   String get billing_active => 'Ձեր Premium հասանելիությունն ակտիվ է';
 
   @override
@@ -2156,6 +2164,10 @@ class AppLocalizationsHy extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'Գնման ստուգումը ժամանակավորապես հասանելի չէ։ Նորից փորձելու համար վերականգնեք գնումները։';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'FuzeVPN-ը չի ընդունում այս փորձնական գնումը, և այն Premium հասանելիություն չի տալիս։';
 
   @override
   String get billing_restoreError =>

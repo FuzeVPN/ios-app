@@ -15,11 +15,11 @@ pour les conditions du code original et la disponibilité des sources.
 | Modèles iOS issus de Flutter | 3.47.8 | [BSD-3-Clause](licenses/Flutter-BSD-3-Clause.txt), Copyright 2014 The Flutter Authors |
 | intl, crypto, qr | 0.20.3, 3.0.7, 4.0.1 | BSD-3-Clause |
 | url_launcher, url_launcher_ios, url_launcher_platform_interface | 6.3.2, 6.4.1, 2.3.2 | BSD-3-Clause |
-| Go, bibliothèque standard et runtime | 1.27.4 | [BSD-3-Clause](assets/licenses/GO.txt) et [notices complémentaires](licenses/fuzeengine-NOTICES.txt) |
+| Go, bibliothèque standard et runtime | 1.27.5 | [BSD-3-Clause](assets/licenses/GO.txt) et [notices complémentaires](licenses/fuzeengine-NOTICES.txt) |
 | amneziawg-go | [v3.1.20260814](https://github.com/amnezia-vpn/amneziawg-go/tree/1b86b2ae0e493e7ea93f8c1a0f0cb6735b1551f1) | [MIT](assets/licenses/AMNEZIAWG-GO.txt), WireGuard et AmneziaWG 3.1 |
 | Éléments adaptés d’amneziawg-windows | `ios/engine/tunnel.go` et `stats.go` | MIT, Copyright (C) 2019-2021 WireGuard LLC. All Rights Reserved. |
 | Xray-core | [26.11.9](https://github.com/XTLS/Xray-core/tree/676eaf66f8f05d4d558ee7a74b4736623d3feeb9) | MPL-2.0, [correctif iOS](ios/engine/xray-ios.patch) pour le mode Furtif |
-| OpenVPN 3 Core | [3.11.8](https://github.com/OpenVPN/openvpn3/tree/566cd3a5e9edaa835911468dc1e6c4cae2af143e) | [Option MPL-2.0](licenses/OpenVPN3-NOTICES.txt) |
+| OpenVPN 3 Core | [3.12_git (`master`, commit 566cd3a5, fusion de `release/3.11.8`)](https://github.com/OpenVPN/openvpn3/tree/566cd3a5e9edaa835911468dc1e6c4cae2af143e) | [Option MPL-2.0](licenses/OpenVPN3-NOTICES.txt) |
 | OpenSSL | 3.5.10 | Apache-2.0 |
 | Asio | 1.36.0 | BSL-1.0, Copyright (c) 2003-2025 Christopher M. Kohlhoff |
 | fmt | 12.2.0 | MIT, Copyright (c) 2012 - present, Victor Zverovich and {fmt} contributors |
@@ -39,6 +39,19 @@ d’OpenSSL, `asio/COPYING` et `asio/LICENSE_1_0.txt` d’Asio, `LICENSE` de fmt
 et `lib/LICENSE` de LZ4. Les archives de référence, leurs versions et leurs
 empreintes SHA-512 figurent dans [tools/openvpn-pins.json](tools/openvpn-pins.json).
 Les sources du pont natif sont dans [ios/PacketTunnel/OpenVPN](ios/PacketTunnel/OpenVPN/).
+
+Le Core compilé n’est pas la version publiée 3.11.8 : c’est le commit
+`566cd3a5e9edaa835911468dc1e6c4cae2af143e` de la branche `master`, « Merge
+release/3.11.8 into master », qui s’annonce `3.12_git:master`. Il est conservé
+parce qu’il contient déjà les correctifs de sécurité de `release/3.11.8`, dont
+celui de CVE-2026-106017, et qu’il se compile avec Asio 1.36.0, la version
+revue, alors que le tag `release/3.11.8` épingle Asio 1.24.0. Seuls `client`,
+`openvpn` et les fichiers de licence de l’archive sont extraits : les correctifs
+Asio du répertoire `deps` d’OpenVPN 3, dont celui pour NAT64 sur Apple, ne sont
+pas appliqués et `ASIO_APPLE_NAT64` n’est pas défini. Pour le suivi des
+vulnérabilités, considérer les avis de sécurité de `master` **et** ceux de la
+ligne 3.11.x : un correctif publié sur l’une n’est pas forcément présent dans
+ce commit.
 
 ### Modules de libfuzeengine.a
 
@@ -65,7 +78,7 @@ architectures Go `arm64` et `amd64`.
 | `github.com/pires/go-proxyproto` | v0.16.0 | Apache-2.0 |
 | `github.com/yuin/gopher-lua` / `github.com/molecule-man/go-brrr` / `lukechampine.com/blake3` | v1.1.2 / v1.2.0 / v1.4.1 | MIT |
 | `go4.org/netipx` | v0.0.0-20231129151722-fdeea329fbba | BSD-3-Clause |
-| `golang.org/x/crypto` / `net` / `sys` / `text` / `sync` | v0.58.0 / v0.62.0 / v0.49.0 / v0.43.0 / v0.24.0 | BSD-3-Clause |
+| `golang.org/x/crypto` / `net` / `sys` / `text` / `sync` | v0.60.0 / v0.64.0 / v0.50.0 / v0.44.0 / v0.25.0 | BSD-3-Clause |
 | `golang.org/x/exp` / `golang.org/x/crypto/x509roots/fallback` | v0.0.0-20240506185415-9bf2ced13842 / v0.0.0-20261020153306-9f2b28d4331a | BSD-3-Clause |
 
 Le [correctif Xray-core](ios/engine/xray-ios.patch) s’applique à quatre fichiers

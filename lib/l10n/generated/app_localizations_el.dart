@@ -2145,6 +2145,14 @@ class AppLocalizationsEl extends AppLocalizations {
       'Ανανεώνεται αυτόματα κάθε έτος, εκτός αν ακυρωθεί. Μπορείτε να ακυρώσετε οποτεδήποτε στις συνδρομές του Google Play.';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'Ανανεώνεται αυτόματα κάθε μήνα, εκτός αν ακυρωθεί τουλάχιστον 24 ώρες πριν από τη λήξη της τρέχουσας περιόδου. Μπορείτε να ακυρώσετε οποτεδήποτε στις συνδρομές του App Store.';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'Ανανεώνεται αυτόματα κάθε έτος, εκτός αν ακυρωθεί τουλάχιστον 24 ώρες πριν από τη λήξη της τρέχουσας περιόδου. Μπορείτε να ακυρώσετε οποτεδήποτε στις συνδρομές του App Store.';
+
+  @override
   String get billing_active => 'Η πρόσβαση Premium είναι ενεργή';
 
   @override
@@ -2210,6 +2218,10 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'Η επαλήθευση αγοράς είναι προσωρινά μη διαθέσιμη. Επαναφέρετε τις αγορές για να δοκιμάσετε ξανά.';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'Αυτή η δοκιμαστική αγορά δεν γίνεται δεκτή από το FuzeVPN και δεν παρέχει πρόσβαση στο Premium.';
 
   @override
   String get billing_restoreError =>

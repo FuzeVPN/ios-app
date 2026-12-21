@@ -314,8 +314,14 @@ porte dans ses 32 derniers bits (préfixe NAT64 de /96, RFC 6052). Les formes
 refusées. Toute autre réponse laisse l'adresse précédente.
 
 - WireGuard et AmneziaWG : le moteur Go (`ios/engine/nat64.go`) synthétise
-  l'endpoint IPv4 au démarrage, puis de nouveau à chaque changement de chemin
-  et au réveil, avant de relier ses sockets. Le pair et l'autorisation d'envoi
+  l'endpoint IPv4 au démarrage, puis de nouveau à chaque changement de
+  rattachement (interface, disponibilité, prise en charge d'IPv4, passerelles)
+  et au réveil si ce rattachement a changé pendant la veille, avant de relier
+  ses sockets. Un réveil sur le même réseau ne relie rien et envoie seulement
+  une sollicitation dans le tunnel ; un changement qui ne touche que la prise en
+  charge d'IPv6 ne relie rien non plus, ce qui préserve les connexions REALITY
+  du Furtif. La sonde HTTPS et DNS du moteur AmneziaWG est bornée à 25 s après
+  le démarrage. Le pair et l'autorisation d'envoi
   du moteur passent alors à la nouvelle adresse. Un endpoint IPv6 natif de
   WireGuard n'est jamais résolu de nouveau. `profile.go` accepte aussi pour
   AmneziaWG une IPv6 synthétisée sur le port 51821 dont l'IPv4 portée est
@@ -328,6 +334,47 @@ Les sockets du fournisseur n'entrent pas dans son tunnel. L'adresse
 synthétisée n'a donc besoin d'aucune route d'exclusion : la route IPv6 par
 défaut du tunnel ne crée pas de boucle. Le contrôle sur un iPhone relié au
 partage Internet NAT64 de macOS reste à faire pour les quatre protocoles.
+
+### Connexion interrompue par le passage en arrière-plan sur iOS
+
+La connexion, sa préparation et l'arrêt demandent à iOS le délai
+d'exécution en arrière-plan (`beginBackgroundTask`, sur le fil principal).
+À l'expiration de ce délai, la tâche est rendue proprement et iOS peut
+suspendre l'app. L'extension, elle, poursuit la connexion. Trois mécanismes
+évitent alors de couper un tunnel qui fonctionne :
+
+- l'attente d'une réponse de l'extension relit le résultat une dernière fois
+  après l'échéance : une réponse arrivée pendant la suspension compte ;
+- si `connect` reste sans réponse dans le délai, l'app interroge l'extension
+  avant d'arrêter quoi que ce soit. Elle adopte le tunnel seulement si le
+  rapport de l'extension en est la preuve pour le même moteur : phase tunnel,
+  moteur actif, pair sain, aucune connexion ni reprise en cours ;
+- avant chaque `connect`, un marqueur chiffré « connexion en cours, non
+  prouvée » (`fuzevpn.vpn.pending_tunnel` : compte, appareil, lieu, moteur)
+  est enregistré. Il est effacé à la preuve, à tout arrêt (même expiré), à la
+  fin du tunnel et avec les autres clés de session. Si l'app a été tuée
+  entre-temps, le relancement qui trouve un fournisseur actif sans
+  enregistrement prouvé l'adopte seulement avec ce marqueur, pour le compte
+  et l'appareil toujours liés, et sur la même preuve de l'extension. Le
+  marqueur porte l'heure du début de la tentative. Pendant 120 s (préparation
+  20 s et `connect` 80 s), une connexion qui peut encore aboutir n'est pas
+  coupée : rapport de l'extension manquant, `connect` encore en cours, statut
+  système `connecting` ou `reasserting`, moteur de la même tentative actif mais
+  pas encore prouvé. L'app observe de nouveau chaque seconde, sans rien
+  publier, jusqu'à la preuve. Au-delà, ou pour un fournisseur en attente sans
+  connexion, un autre moteur ou un moteur arrêté, le fournisseur est arrêté
+  comme avant. Une adoption OpenVPN au relancement retire le dernier profil
+  WireGuard validé, comme le fait sa preuve ; le retrait de l'ancienne
+  identité attend la preuve suivante. Une adoption WireGuard n'enregistre pas
+  le profil adopté comme dernier profil validé : la prochaine connexion
+  prouvée le fera.
+
+L'enregistrement de la configuration VPN (`saveToPreferences`) d'une
+configuration nouvelle affiche l'alerte système « Ajouter des configurations
+VPN ». Cette attente n'a pas d'échéance : seule une nouvelle commande
+(connexion, déconnexion, préparation) ou la fin de la session l'annule. La
+réactivation d'une configuration existante désactivée, par exemple après
+l'activation d'un autre VPN, garde la borne précédente de 120 s.
 
 ### Déplacement et révocation
 
@@ -1599,7 +1646,10 @@ la session (voir [Mode furtif et protocole Automatique](#mode-furtif-et-protocol
 
 La déconnexion du compte retire le jeton et conserve l'identité chiffrée du
 compte pour retrouver le même appareil ; une révocation réussie efface les
-secrets concernés. Le manifeste désactive la sauvegarde de l'application et le
+secrets concernés. Sur iOS, une suppression de compte acceptée ou
+probablement traitée termine au contraire la session avec la cause
+`deletedAccount`, qui efface toute la portée du compte dans la transaction de
+fin de session (voir [Suppression de compte](ACCOUNT_DELETION.md#purge-locale-du-compte)). Le manifeste désactive la sauvegarde de l'application et le
 trafic en clair. Une politique de build vérifie les permissions du manifeste
 fusionné avant l'empaquetage.
 

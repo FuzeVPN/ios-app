@@ -115,8 +115,14 @@ void main() {
         'guest.emailExists',
       ]) {
         final value = AppCopy.resolve(local, key);
-        if (key == 'billing.trialTerms') {
-          expect(value, contains('24'), reason: language.tag);
+        // AUDIT-IOS-3 07: with or without a trial, the App Store terms name
+        // the 24-hour cancellation deadline.
+        if (const {
+          'billing.trialTerms',
+          'billing.renewalMonthly',
+          'billing.renewalYearly',
+        }.contains(key)) {
+          expect(value, contains('24'), reason: '${language.tag} $key');
         }
         expect(
           value,
@@ -159,6 +165,57 @@ void main() {
     expect(
       AppCopy.resolve(fr, 'locations.changeActive', arguments: {'name': name}),
       contains(name),
+    );
+  });
+
+  // AUDIT-IOS-3 07: the iOS renewal terms replace the Google Play ones only
+  // on iOS. The test purchase refusal names neither Android nor Google Play.
+  test('renewal terms and test purchase refusal depend on the OS', () {
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    final oldNames = RegExp('Android|Google[ -]Play');
+    for (final language in AppLanguages.all) {
+      final local = lookupAppLocalizations(language.locale);
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      final monthly = AppCopy.resolve(local, 'billing.renewalMonthly');
+      final yearly = AppCopy.resolve(local, 'billing.renewalYearly');
+      expect(monthly, local.billing_iosRenewalMonthly, reason: language.tag);
+      expect(yearly, local.billing_iosRenewalYearly, reason: language.tag);
+      expect(monthly, isNot(yearly), reason: language.tag);
+      final refusal = AppCopy.resolve(local, 'billing.testPurchaseRejected');
+      expect(refusal, local.billing_testPurchaseRejected, reason: language.tag);
+      expect(refusal, contains('FuzeVPN'), reason: language.tag);
+      expect(refusal, isNot(contains(oldNames)), reason: language.tag);
+
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      expect(
+        AppCopy.resolve(local, 'billing.renewalMonthly'),
+        local.billing_renewalMonthly,
+        reason: language.tag,
+      );
+      expect(
+        AppCopy.resolve(local, 'billing.renewalYearly'),
+        local.billing_renewalYearly,
+        reason: language.tag,
+      );
+    }
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    expect(
+      AppCopy.resolve(
+        lookupAppLocalizations(const Locale('en')),
+        'billing.renewalMonthly',
+      ),
+      'Renews automatically every month unless cancelled at least 24 hours '
+      'before the end of the current period. You can cancel anytime in your '
+      'App Store subscriptions.',
+    );
+    expect(
+      AppCopy.resolve(
+        lookupAppLocalizations(const Locale('fr')),
+        'billing.renewalYearly',
+      ),
+      'Renouvellement automatique chaque année, sauf résiliation au moins '
+      '24 h avant la fin de la période en cours. Vous pouvez résilier à tout '
+      'moment dans les abonnements de l’App Store.',
     );
   });
 

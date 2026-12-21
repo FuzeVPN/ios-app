@@ -2043,6 +2043,14 @@ class AppLocalizationsIg extends AppLocalizations {
       'A na-emegharị ya akpaaka kwa afọ, belụsọ ma e kagbuo ya. Ị nwere ike ịkagbu ya mgbe ọ bụla na ndebanye Google Play.';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'A na-emegharị ya akpaaka kwa ọnwa, belụsọ ma e kagbuo ya opekata mpe awa 24 tupu oge a na-aga ugbu a agwụ. Ị nwere ike ịkagbu ya mgbe ọ bụla na ndebanye App Store.';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'A na-emegharị ya akpaaka kwa afọ, belụsọ ma e kagbuo ya opekata mpe awa 24 tupu oge a na-aga ugbu a agwụ. Ị nwere ike ịkagbu ya mgbe ọ bụla na ndebanye App Store.';
+
+  @override
   String get billing_active => 'Inweta Premium gị na-arụ ọrụ';
 
   @override
@@ -2105,6 +2113,10 @@ class AppLocalizationsIg extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'Nyocha nzụta adịghị dị nwa oge. Weghachi ihe ị zụtara iji nwaa ọzọ.';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'FuzeVPN anaghị anabata ịzụta nnwale a, ọ naghịkwa enye ohere Premium.';
 
   @override
   String get billing_restoreError =>

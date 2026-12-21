@@ -1,10 +1,11 @@
 OpenVPN 3 Core and dependencies in FuzeVPN for iOS
 
-FuzeVPN uses OpenVPN 3 Core 3.11.8 under the Mozilla Public License 2.0.
+FuzeVPN uses OpenVPN 3 Core 3.12_git (master branch, commit 566cd3a5,
+merge of release/3.11.8) under the Mozilla Public License 2.0.
 Source including all licensing options and the original notices
 https://github.com/OpenVPN/openvpn3/tree/566cd3a5e9edaa835911468dc1e6c4cae2af143e
 
-==== openvpn3-3.11.8 / LICENSE.md
+==== openvpn3-3.12_git / LICENSE.md
 
 OpenVPN 3 is distributed under
 [GNU Affero General Public License version 3](LICENSES/AGPL-3.0-only.txt)
@@ -26,7 +27,7 @@ Note that this special permission is only needed for OpenSSL versions
 older than OpenSSL 3.0 as OpenSSL 3.0 uses the Apache 2.0 license
 instead.
 
-==== openvpn3-3.11.8 / LICENSES/MPL-2.0.txt
+==== openvpn3-3.12_git / LICENSES/MPL-2.0.txt
 
 Mozilla Public License Version 2.0
 ==================================

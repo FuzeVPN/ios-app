@@ -70,6 +70,15 @@ final class TunnelManager {
         target.isEnabled = true
     }
 
+    /// Saving a new configuration shows the system's "Add VPN Configurations"
+    /// alert. A person's decision has no deadline: only a superseding command
+    /// or the end of the session cancels that wait. Re-enabling an existing
+    /// configuration, which authorize reaches only once it is disabled, keeps
+    /// the previous generous bound.
+    static func saveTimeout(existing: Bool) -> TimeInterval? {
+        existing ? 120 : nil
+    }
+
     /// Called only after Flutter has obtained disclosure consent. Reload after
     /// every save, including a retry after Settings made the configuration stale.
     func authorize(cancelled: () -> Bool) throws -> Bool {
@@ -77,6 +86,7 @@ final class TunnelManager {
             if authorized { return true }
             guard !cancelled() else { throw BridgeError.cancelled }
             let target = manager ?? NETunnelProviderManager()
+            let timeout = Self.saveTimeout(existing: manager != nil)
             try configure(target)
             loaded = false
             let saved = TunnelResponse<Bool>()
@@ -85,7 +95,7 @@ final class TunnelManager {
                 else { saved.resolve(.success(true)) }
             }
             do {
-                _ = try saved.wait(seconds: 120, cancelled: cancelled)
+                _ = try saved.wait(seconds: timeout, cancelled: cancelled)
             } catch let error as BridgeError {
                 throw error
             } catch {

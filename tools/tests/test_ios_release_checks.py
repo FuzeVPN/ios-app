@@ -1,0 +1,277 @@
+# SPDX-License-Identifier: MPL-2.0
+"""Release toolchain checks of the iOS build (third audit, points 09 to 11).
+
+- Release, signed and archive builds refuse an Xcode older than 26 or an
+  iPhoneOS SDK older than 26.0, and the CI selects Xcode 26 explicitly.
+- go.mod's toolchain line, the notices and the docs follow the pinned Go
+  release; govulncheck runs on a schedule, not on every push.
+- The OpenVPN 3 Core inventory names the pinned master commit, not 3.11.8,
+  and gives the real reason for keeping it.
+"""
+
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[2]
+IOS_SH = ROOT / "tools/lib/ios.sh"
+BASH = shutil.which("bash")
+
+
+def read(relative):
+    return (ROOT / relative).read_text(encoding="utf-8")
+
+
+def bash(script, *args):
+    """Runs script after sourcing tools/lib/ios.sh; returns (status, stderr)."""
+    result = subprocess.run(
+        [BASH, "-c", 'source "$0"\n' + script, IOS_SH.as_posix(), *args],
+        capture_output=True, text=True, timeout=60,
+    )
+    return result.returncode, result.stderr
+
+
+@unittest.skipUnless(BASH, "bash is required")
+class XcodeVersionTests(unittest.TestCase):
+    def at_least(self, version, minimum):
+        status, _ = bash('fuze_version_at_least "$1" "$2"', version, minimum)
+        return status == 0
+
+    def test_dotted_versions_compare_numerically(self):
+        self.assertTrue(self.at_least("26", "26"))
+        self.assertTrue(self.at_least("26.0", "26"))
+        self.assertTrue(self.at_least("26.0.1", "26.0"))
+        self.assertTrue(self.at_least("26.10", "26.9"))
+        self.assertTrue(self.at_least("27.0", "26.0"))
+        self.assertFalse(self.at_least("16.4", "26"))
+        self.assertFalse(self.at_least("25.9.9", "26.0"))
+        self.assertFalse(self.at_least("9", "26"))
+        self.assertFalse(self.at_least("", "26"))
+        self.assertFalse(self.at_least("26.x", "26"))
+
+    def app_store_check(self, xcode_output, sdk):
+        # Shell functions shadow the real tools, so the check runs anywhere.
+        script = (
+            'XCODE_OUTPUT="$1" SDK_VERSION="$2"\n'
+            'xcodebuild() { printf "%s\\n" "$XCODE_OUTPUT"; }\n'
+            'xcrun() { [[ -n "$SDK_VERSION" ]] || return 1; printf "%s\\n" "$SDK_VERSION"; }\n'
+            'fuze_check_app_store_xcode'
+        )
+        return bash(script, xcode_output, sdk)
+
+    def test_app_store_check_accepts_xcode_26_with_ios_26_sdk(self):
+        for xcode, sdk in (("Xcode 26.6\nBuild version 17F113", "26.5"),
+                           ("Xcode 26.0.1\nBuild version 17A400", "26.0"),
+                           ("Xcode 27.0\nBuild version 18A1", "27.0")):
+            with self.subTest(xcode=xcode, sdk=sdk):
+                status, error = self.app_store_check(xcode, sdk)
+                self.assertEqual(0, status, error)
+
+    def test_app_store_check_refuses_older_xcode_or_sdk(self):
+        cases = (
+            ("Xcode 16.4\nBuild version 16F6", "18.5", "Xcode 16.4 is too old"),
+            ("Xcode 26.6\nBuild version 17F113", "18.5", "SDK 18.5 is too old"),
+            ("Xcode 26.6\nBuild version 17F113", "", "no iPhoneOS SDK"),
+            ("xcodebuild: error: tool requires Xcode", "26.5", "could not read the Xcode version"),
+        )
+        for xcode, sdk, message in cases:
+            with self.subTest(xcode=xcode, sdk=sdk):
+                status, error = self.app_store_check(xcode, sdk)
+                self.assertNotEqual(0, status)
+                self.assertIn(message, error)
+
+    def test_release_mode_runs_the_app_store_check(self):
+        text = read("tools/lib/ios.sh")
+        self.assertIn("FUZE_MIN_XCODE=26\n", text)
+        self.assertIn("FUZE_MIN_IPHONEOS_SDK=26.0\n", text)
+        body = text.split("fuze_check_xcode() {", 1)[1].split("\n}\n", 1)[0]
+        self.assertRegex(body, r"release\) fuze_check_app_store_xcode ;;")
+
+
+class BuildScriptTests(unittest.TestCase):
+    def test_device_release_and_signed_builds_require_xcode_26(self):
+        text = read("tools/build-ios.sh")
+        cases = text.split('case "$*" in', 1)[1].split("esac", 1)[0]
+        self.assertIn('"") args+=(--release --no-codesign) ;;', cases)
+        self.assertIn("--signed) args+=(--release --codesign) ;;", cases)
+        self.assertIn("--simulator) sdk=iphonesimulator;", cases)
+        after = text.split("esac", 1)[1]
+        self.assertRegex(after, r'if \[\[ "\$sdk" == iphoneos \]\]; then\n\s+fuze_check_xcode release\n')
+        # The check happens before any Flutter or native work.
+        self.assertLess(after.index("fuze_check_xcode release"), after.index("fuze_verify_flutter"))
+        self.assertLess(after.index("fuze_check_xcode release"), after.index("build-native.sh"))
+
+    def test_xcode_release_and_archive_build_phase_requires_xcode_26(self):
+        # tools/tests/test_check_source_url.py runs this phase with stubs.
+        text = read("tools/build-native.sh")
+        self.assertIn('if [[ "$*" == --from-xcode && "${ACTION:-}" == install '
+                      '&& "${PLATFORM_NAME:-}" == iphoneos ]]; then\n  xcode_archive=1\n', text)
+        self.assertIn('if [[ "$xcode_archive" == 1 || ( "$*" == --from-xcode && "${CONFIGURATION:-}" == Release '
+                      '&& "${PLATFORM_NAME:-}" == iphoneos ) ]]; then\n  fuze_check_xcode release\n', text)
+
+
+class WorkflowTests(unittest.TestCase):
+    def setUp(self):
+        self.workflow = read(".github/workflows/ios.yml")
+
+    def test_macos_jobs_select_xcode_26(self):
+        self.assertNotIn("macos-15", self.workflow)
+        selected = re.search(r"(?m)^  FUZE_XCODE: (\S+)$", self.workflow)
+        self.assertIsNotNone(selected)
+        self.assertRegex(selected.group(1), r"^/Applications/Xcode_26(\.[0-9]+)*\.app$")
+        for name in ("swift", "build"):
+            with self.subTest(job=name):
+                job = self.workflow.split("\n  %s:\n" % name, 1)[1]
+                job = re.split(r"\n  [a-z]+:\n", job, maxsplit=1)[0]
+                self.assertIn("runs-on: macos-26\n", job)
+                select = job.index("sudo xcode-select --switch \"$FUZE_XCODE/Contents/Developer\"")
+                self.assertLess(job.index("Check out source"), select)
+                self.assertIn("fuze_check_app_store_xcode", job[select:])
+                first_build = min(job.index(marker) for marker in ("tools/tests/*.sh", "bootstrap-ios.sh")
+                                  if marker in job)
+                self.assertLess(job.index("fuze_check_app_store_xcode"), first_build)
+
+    def test_govulncheck_runs_weekly_and_on_demand_only(self):
+        self.assertIn("  schedule:\n    - cron: '17 5 * * 1'\n", self.workflow)
+        self.assertIn("group: ios-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}",
+                      self.workflow)
+        job = self.workflow.split("\n  govulncheck:\n", 1)[1]
+        self.assertIn("    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'\n", job)
+        self.assertIn("runs-on: macos-26\n", job)
+        self.assertIn("run: bash tools/govulncheck-engine.sh\n", job)
+        self.assertLess(job.index("xcode-select --switch"), job.index("govulncheck-engine.sh"))
+        # The scheduled run does not rebuild everything.
+        for name in ("goldens", "swift", "build"):
+            with self.subTest(job=name):
+                other = self.workflow.split("\n  %s:\n" % name, 1)[1]
+                other = re.split(r"\n  [a-z]+:\n", other, maxsplit=1)[0]
+                self.assertIn("    if: github.event_name != 'schedule'\n", other)
+
+    def test_source_url_check_is_not_run_on_every_push(self):
+        self.assertNotIn("tools/check_source_url.py", self.workflow)
+        self.assertIn("tools/tests/test_check_source_url.py", self.workflow)
+        self.assertIn("tools/tests/test_ios_release_checks.py", self.workflow)
+
+
+class GoToolchainTests(unittest.TestCase):
+    def setUp(self):
+        self.pins = json.loads(read("tools/dependency-pins.json"))["go"]
+        self.version = self.pins["version"]
+
+    def test_pins_describe_one_go_release(self):
+        self.assertRegex(self.version, r"^[0-9]+\.[0-9]+\.[0-9]+$")
+        self.assertEqual(".toolchain/go" + self.version, self.pins["goroot"])
+        for arch, pin in self.pins["darwin"].items():
+            with self.subTest(arch=arch):
+                name = "go%s.darwin-%s.tar.gz" % (self.version, arch)
+                self.assertEqual(name, pin["name"])
+                self.assertEqual("https://go.dev/dl/" + name, pin["url"])
+                self.assertEqual("SHA256", pin["algorithm"])
+                self.assertRegex(pin["sha256"], r"^[0-9a-f]{64}$")
+                self.assertEqual(pin["sha256"], pin["hash"])
+
+    def test_go_mod_toolchain_follows_the_pin(self):
+        text = read("ios/engine/go.mod")
+        self.assertRegex(text, r"(?m)^toolchain go%s$" % re.escape(self.version))
+        language = re.search(r"(?m)^go ([0-9.]+)$", text).group(1)
+        as_tuple = lambda value: tuple(int(part) for part in value.split("."))
+        self.assertLessEqual(as_tuple(language), as_tuple(self.version))
+
+    def test_build_engine_checks_go_mod_against_the_pin(self):
+        text = read("tools/build-engine.sh")
+        self.assertIn('module.get("Toolchain") != "go" + go_version', text)
+
+    def test_govulncheck_uses_the_pins(self):
+        pin = json.loads(read("tools/dependency-pins.json"))["govulncheck"]
+        self.assertEqual("golang.org/x/vuln/cmd/govulncheck", pin["package"])
+        self.assertRegex(pin["version"], r"^v[0-9]+\.[0-9]+\.[0-9]+$")
+        script = read("tools/govulncheck-engine.sh")
+        self.assertIn('package="$(fuze_pin govulncheck.package)"', script)
+        self.assertIn('version="$(fuze_pin govulncheck.version)"', script)
+        self.assertIn('"$go" install "$package@$version"', script)
+        self.assertIn("export GOSUMDB=sum.golang.org GONOPROXY=none GONOSUMDB=none", script)
+        # go list must resolve to the pinned compiler, for the iOS device target.
+        self.assertIn('export PATH="$(dirname "$go"):$PATH"', script)
+        self.assertIn("GOOS=ios GOARCH=arm64 CGO_ENABLED=1", script)
+        self.assertTrue(script.rstrip().endswith('"$tools/govulncheck" ./...'))
+        self.assertIn("tools/govulncheck-engine.sh", read("docs/IOS.md"))
+
+    def test_engine_notice_names_the_pinned_go(self):
+        # Shown on the Licences screen for libfuzeengine.a.
+        notice = read("licenses/fuzeengine-NOTICES.txt")
+        self.assertEqual({self.version}, set(re.findall(r"\bGo ([0-9]+\.[0-9]+\.[0-9]+)\b", notice)))
+
+    def test_ios_documents_name_the_pinned_go(self):
+        go = re.compile(r"\bGo ([0-9]+\.[0-9]+\.[0-9]+)\b")
+        self.assertEqual({self.version}, set(go.findall(read("docs/IOS.md"))))
+        self.assertLessEqual(set(go.findall(read("THIRD_PARTY_NOTICES.md"))), {self.version})
+        rows = [line for line in read("THIRD_PARTY_NOTICES.md").splitlines()
+                if line.startswith("| Go, bibliothèque standard et runtime |")]
+        self.assertEqual(1, len(rows))
+        self.assertTrue(rows[0].startswith("| Go, bibliothèque standard et runtime | %s |" % self.version))
+
+
+class OpenVpnInventoryTests(unittest.TestCase):
+    def setUp(self):
+        self.pin = json.loads(read("tools/openvpn-pins.json"))["openvpn3"]
+
+    def test_pin_names_the_master_commit(self):
+        self.assertEqual("3.12_git", self.pin["version"])
+        self.assertEqual("master", self.pin["branch"])
+        self.assertRegex(self.pin["commit"], r"^[0-9a-f]{40}$")
+        self.assertTrue(self.pin["url"].endswith("/" + self.pin["commit"]))
+        self.assertIn("release/3.11.8", self.pin["description"])
+        self.assertIn("3.11.x", self.pin["description"])
+        self.assertIn("CVE-2026-106017", self.pin["description"])
+
+    def test_no_document_claims_an_apple_nat64_asio_fix(self):
+        # tools/lib/openvpn.py extracts only client/, openvpn/ and the license
+        # files of the Core archive: the Asio patches under deps/ (Apple NAT64
+        # included) are never applied, and nothing defines ASIO_APPLE_NAT64.
+        extract = read("tools/lib/openvpn.py")
+        self.assertIn('"client", "openvpn", "LICENSE.md", "LICENSES"', extract)
+        claim = re.compile(r"(?i)NAT64 Asio|Asio NAT64|carries the Apple NAT64|embarque le correctif")
+        for name in ("tools/openvpn-pins.json", "THIRD_PARTY_NOTICES.md", "docs/IOS.md",
+                     "licenses/OpenVPN3-NOTICES.txt", "LICENSING.md"):
+            with self.subTest(document=name):
+                text = " ".join(read(name).split())
+                self.assertIsNone(claim.search(text))
+        self.assertIn("(Apple NAT64 included) are not applied and ASIO_APPLE_NAT64 is not defined",
+                      self.pin["description"])
+        for name in ("THIRD_PARTY_NOTICES.md", "docs/IOS.md"):
+            with self.subTest(document=name):
+                text = " ".join(read(name).split())
+                self.assertIn("dont celui pour NAT64 sur Apple, ne sont pas appliqués", text)
+                self.assertIn("CVE-2026-106017", text)
+        # The Core's preprocessor definitions: no ASIO_APPLE_NAT64 among them.
+        for name in ("ios/Configs/PacketTunnel.xcconfig", "ios/Runner.xcodeproj/project.pbxproj",
+                     "tools/xcode/generate_project.py", "tools/lib/openvpn.py", "tools/build-openvpn.sh"):
+            with self.subTest(source=name):
+                self.assertNotIn("ASIO_APPLE_NAT64", read(name))
+        self.assertIn("USE_ASIO=1 ASIO_STANDALONE=1", read("ios/Configs/PacketTunnel.xcconfig"))
+
+    def test_inventories_do_not_present_the_core_as_3_11_8(self):
+        commit, short = self.pin["commit"], self.pin["commit"][:8]
+        notice = read("licenses/OpenVPN3-NOTICES.txt")
+        self.assertIn("OpenVPN 3 Core 3.12_git (master branch, commit %s," % short, notice)
+        self.assertIn("/tree/" + commit, notice)
+        self.assertNotRegex(notice, r"openvpn3-3\.11|Core 3\.11")
+        rows = [line for line in read("THIRD_PARTY_NOTICES.md").splitlines()
+                if line.startswith("| OpenVPN 3 Core |")]
+        self.assertEqual(1, len(rows))
+        self.assertIn("3.12_git (`master`, commit %s" % short, rows[0])
+        self.assertIn("/tree/" + commit, rows[0])
+        for name in ("THIRD_PARTY_NOTICES.md", "docs/IOS.md"):
+            with self.subTest(document=name):
+                text = " ".join(read(name).split())
+                self.assertFalse("Core 3.11.8" in text, "Core presented as 3.11.8")
+                self.assertIn("master", text)
+                self.assertRegex(text, r"`master` \*\*et\*\* ceux de la ligne 3\.11\.x|`master` et de la ligne 3\.11\.x")
+
+
+if __name__ == "__main__":
+    unittest.main()

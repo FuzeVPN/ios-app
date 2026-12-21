@@ -10,6 +10,7 @@ struct PacketTunnelTests {
         standbyAndTunnel()
         validateServer()
         pathAttachment()
+        engineRebind()
         try recoveryCandidates()
         try ipc()
     }
@@ -117,6 +118,70 @@ struct PacketTunnelTests {
         precondition(PathObserver.gatewaySignature([v4, other]) == ["10.0.0.1", "192.168.1.1"])
         precondition(PathObserver.gatewaySignature([v6]) == ["fe800000000000000000000000000001"])
         precondition(PathObserver.gatewaySignature([]).isEmpty)
+    }
+
+    /// WireGuard family: a wake or a minor update on the same network keeps
+    /// the engine's sockets (and Stealth's REALITY connections).
+    private static func engineRebind() {
+        var home = PathObserver.State(satisfied: true, supportsIPv6: false, interfaceIndex: 4, interfaceName: "en0")
+        home.supportsIPv4 = true
+        home.gateways = ["192.168.1.1"]
+        var dualStack = home
+        dualStack.supportsIPv6 = true
+        var office = home
+        office.gateways = ["10.20.0.1"]
+        var cellular = home
+        cellular.interfaceIndex = 7
+        cellular.interfaceName = "pdp_ip0"
+        cellular.gateways = []
+        var offline = home
+        offline.satisfied = false
+        var nat64 = home
+        nat64.supportsIPv4 = false
+        nat64.supportsIPv6 = true
+        nat64.gateways = ["fe800000000000000000000000000001"]
+
+        var filter = PathObserver.RebindFilter()
+        filter.reset(home)
+        // Wake on the same network, also with IPv6 support gained: no rebind.
+        precondition(!filter.shouldRebind(home, wake: true))
+        precondition(!filter.shouldRebind(dualStack, wake: true))
+        precondition(filter.observed == home)
+        // A minor update (IPv6 support alone) is no new attachment either.
+        precondition(!filter.shouldRebind(dualStack, wake: false))
+        precondition(filter.observed == dualStack)
+        precondition(!filter.shouldRebind(home, wake: false))
+        // Another network on the same interface, or another interface.
+        precondition(filter.shouldRebind(office, wake: true))
+        precondition(filter.observed == office)
+        precondition(!filter.shouldRebind(office, wake: true))
+        precondition(filter.shouldRebind(cellular, wake: false))
+        precondition(!filter.shouldRebind(cellular, wake: true))
+        // The loss or return of IPv4 support moves an IPv4 endpoint through
+        // NAT64 synthesis: always a rebind.
+        filter.reset(home)
+        precondition(filter.shouldRebind(nat64, wake: false))
+        precondition(filter.shouldRebind(home, wake: true))
+        filter.reset(home)
+        precondition(filter.shouldRebind(nat64, wake: true))
+        precondition(filter.shouldRebind(home, wake: false))
+        // An offline wake waits for the observer: the path coming back is
+        // then delivered as a change, and the network loss itself too.
+        filter.reset(home)
+        precondition(!filter.shouldRebind(offline, wake: true))
+        precondition(filter.observed == home)
+        precondition(filter.shouldRebind(offline, wake: false))
+        precondition(!filter.shouldRebind(offline, wake: true))
+        precondition(filter.shouldRebind(home, wake: false))
+        filter.reset(home)
+        precondition(filter.shouldRebind(offline, wake: false))
+        precondition(filter.shouldRebind(home, wake: true))
+        // Without a recorded start path, a usable path rebinds as before.
+        filter.reset(nil)
+        precondition(filter.shouldRebind(home, wake: true) && filter.observed == home)
+        filter.reset(nil)
+        precondition(!filter.shouldRebind(offline, wake: true) && filter.observed == nil)
+        precondition(filter.shouldRebind(home, wake: false))
     }
 
     private static func recoveryCandidates() throws {

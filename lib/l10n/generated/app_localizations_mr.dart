@@ -2085,6 +2085,14 @@ class AppLocalizationsMr extends AppLocalizations {
       'रद्द न केल्यास दर वर्षी आपोआप नूतनीकरण होते. तुम्ही Google Play मधील सदस्यतांमध्ये कधीही रद्द करू शकता.';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'सध्याचा कालावधी संपण्याच्या किमान 24 तास आधी रद्द न केल्यास दर महिन्याला आपोआप नूतनीकरण होते. तुम्ही App Store मधील सदस्यतांमध्ये कधीही रद्द करू शकता.';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'सध्याचा कालावधी संपण्याच्या किमान 24 तास आधी रद्द न केल्यास दर वर्षी आपोआप नूतनीकरण होते. तुम्ही App Store मधील सदस्यतांमध्ये कधीही रद्द करू शकता.';
+
+  @override
   String get billing_active => 'तुमचा Premium प्रवेश सक्रिय आहे';
 
   @override
@@ -2150,6 +2158,10 @@ class AppLocalizationsMr extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'खरेदीची पडताळणी तात्पुरती उपलब्ध नाही. पुन्हा प्रयत्न करण्यासाठी खरेदी पुनर्संचयित करा.';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'FuzeVPN ही चाचणी खरेदी स्वीकारत नाही आणि तिच्यामुळे Premium प्रवेश मिळत नाही.';
 
   @override
   String get billing_restoreError =>

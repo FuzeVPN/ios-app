@@ -2078,6 +2078,14 @@ class AppLocalizationsPa extends AppLocalizations {
       'ਜਦੋਂ ਤੱਕ ਰੱਦ ਨਾ ਕੀਤੀ ਜਾਵੇ, ਇਹ ਹਰ ਸਾਲ ਆਪਣੇ-ਆਪ ਨਵਿਆਈ ਜਾਂਦੀ ਹੈ। ਤੁਸੀਂ Google Play ਦੀਆਂ ਸਬਸਕ੍ਰਿਪਸ਼ਨਾਂ ਵਿੱਚ ਕਦੇ ਵੀ ਰੱਦ ਕਰ ਸਕਦੇ ਹੋ।';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'ਜਦੋਂ ਤੱਕ ਮੌਜੂਦਾ ਮਿਆਦ ਖ਼ਤਮ ਹੋਣ ਤੋਂ ਘੱਟੋ-ਘੱਟ 24 ਘੰਟੇ ਪਹਿਲਾਂ ਰੱਦ ਨਾ ਕੀਤੀ ਜਾਵੇ, ਇਹ ਹਰ ਮਹੀਨੇ ਆਪਣੇ-ਆਪ ਨਵਿਆਈ ਜਾਂਦੀ ਹੈ। ਤੁਸੀਂ App Store ਦੀਆਂ ਸਬਸਕ੍ਰਿਪਸ਼ਨਾਂ ਵਿੱਚ ਕਦੇ ਵੀ ਰੱਦ ਕਰ ਸਕਦੇ ਹੋ।';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'ਜਦੋਂ ਤੱਕ ਮੌਜੂਦਾ ਮਿਆਦ ਖ਼ਤਮ ਹੋਣ ਤੋਂ ਘੱਟੋ-ਘੱਟ 24 ਘੰਟੇ ਪਹਿਲਾਂ ਰੱਦ ਨਾ ਕੀਤੀ ਜਾਵੇ, ਇਹ ਹਰ ਸਾਲ ਆਪਣੇ-ਆਪ ਨਵਿਆਈ ਜਾਂਦੀ ਹੈ। ਤੁਸੀਂ App Store ਦੀਆਂ ਸਬਸਕ੍ਰਿਪਸ਼ਨਾਂ ਵਿੱਚ ਕਦੇ ਵੀ ਰੱਦ ਕਰ ਸਕਦੇ ਹੋ।';
+
+  @override
   String get billing_active => 'ਤੁਹਾਡੀ Premium ਪਹੁੰਚ ਸਰਗਰਮ ਹੈ';
 
   @override
@@ -2142,6 +2150,10 @@ class AppLocalizationsPa extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'ਖ਼ਰੀਦ ਦੀ ਪੁਸ਼ਟੀ ਇਸ ਵੇਲੇ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰਨ ਲਈ ਖ਼ਰੀਦਾਂ ਬਹਾਲ ਕਰੋ।';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'FuzeVPN ਇਸ ਟੈਸਟ ਖ਼ਰੀਦ ਨੂੰ ਸਵੀਕਾਰ ਨਹੀਂ ਕਰਦਾ, ਅਤੇ ਇਹ Premium ਪਹੁੰਚ ਨਹੀਂ ਦਿੰਦੀ।';
 
   @override
   String get billing_restoreError =>

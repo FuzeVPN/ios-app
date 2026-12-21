@@ -1941,6 +1941,14 @@ class AppLocalizationsKo extends AppLocalizations {
       '취소하지 않으면 매년 자동 갱신됩니다. Google Play 구독에서 언제든지 취소할 수 있습니다.';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      '현재 기간 종료 최소 24시간 전에 취소하지 않으면 매월 자동 갱신됩니다. App Store 구독에서 언제든지 취소할 수 있습니다.';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      '현재 기간 종료 최소 24시간 전에 취소하지 않으면 매년 자동 갱신됩니다. App Store 구독에서 언제든지 취소할 수 있습니다.';
+
+  @override
   String get billing_active => 'Premium 이용 권한이 활성화되어 있습니다';
 
   @override
@@ -1998,6 +2006,10 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get billing_verificationError =>
       '구매 확인을 일시적으로 사용할 수 없습니다. 구매를 복원하여 다시 시도하세요.';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      '이 테스트 구매는 FuzeVPN에서 허용되지 않으며 Premium 이용 권한이 부여되지 않습니다.';
 
   @override
   String get billing_restoreError => '구매를 복원할 수 없습니다. 다시 시도하세요.';

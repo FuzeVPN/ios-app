@@ -2124,6 +2124,14 @@ class AppLocalizationsMg extends AppLocalizations {
       'Havaozina ho azy isan-taona raha tsy nofoanana. Afaka manafoana amin’ny fotoana rehetra ianareo ao amin’ny famandrihana Google Play.';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'Havaozina ho azy isam-bolana raha tsy nofoanana 24 ora farafahakeliny alohan’ny fiafaran’ny vanim-potoana ankehitriny. Afaka manafoana amin’ny fotoana rehetra ianareo ao amin’ny famandrihana App Store.';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'Havaozina ho azy isan-taona raha tsy nofoanana 24 ora farafahakeliny alohan’ny fiafaran’ny vanim-potoana ankehitriny. Afaka manafoana amin’ny fotoana rehetra ianareo ao amin’ny famandrihana App Store.';
+
+  @override
   String get billing_active => 'Mavitrika ny fidirana Premium';
 
   @override
@@ -2189,6 +2197,10 @@ class AppLocalizationsMg extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'Tsy azo ampiasaina vonjimaika ny fanamarinana ny fividianana. Tsindrio ny “Hamerina ny fividianana” mba hanandrana indray.';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'Tsy ekena amin’ny FuzeVPN io fividianana andrana io, ary tsy manome fidirana Premium izy.';
 
   @override
   String get billing_restoreError =>

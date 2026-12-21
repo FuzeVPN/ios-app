@@ -2105,6 +2105,14 @@ class AppLocalizationsSw extends AppLocalizations {
       'Husasishwa kiotomatiki kila mwaka isipokuwa ikighairiwa. Unaweza kughairi wakati wowote katika usajili wa Google Play.';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'Husasishwa kiotomatiki kila mwezi isipokuwa ikighairiwa angalau saa 24 kabla ya kipindi cha sasa kuisha. Unaweza kughairi wakati wowote katika usajili wa App Store.';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'Husasishwa kiotomatiki kila mwaka isipokuwa ikighairiwa angalau saa 24 kabla ya kipindi cha sasa kuisha. Unaweza kughairi wakati wowote katika usajili wa App Store.';
+
+  @override
   String get billing_active => 'Ufikiaji wako wa Premium unatumika';
 
   @override
@@ -2167,6 +2175,10 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'Uthibitishaji wa ununuzi haupatikani kwa muda. Rejesha manunuzi ili ujaribu tena.';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'FuzeVPN haikubali ununuzi huu wa majaribio, na haitoi ufikiaji wa Premium.';
 
   @override
   String get billing_restoreError =>

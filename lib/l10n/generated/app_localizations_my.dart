@@ -2106,6 +2106,14 @@ class AppLocalizationsMy extends AppLocalizations {
       'ပယ်ဖျက်တော့မည် မဟုတ်လျှင် နှစ်စဉ် အလိုအလျောက် သက်တမ်းတိုးပါမည်။ Google Play စာရင်းသွင်းမှုများတွင် အချိန်မရွေး ပယ်ဖျက်နိုင်ပါသည်။';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'လက်ရှိကာလ မကုန်ဆုံးမီ အနည်းဆုံး 24 နာရီ ကြိုတင်၍ ပယ်ဖျက်ခြင်း မပြုလျှင် လစဉ် အလိုအလျောက် သက်တမ်းတိုးပါမည်။ App Store စာရင်းသွင်းမှုများတွင် အချိန်မရွေး ပယ်ဖျက်နိုင်ပါသည်။';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'လက်ရှိကာလ မကုန်ဆုံးမီ အနည်းဆုံး 24 နာရီ ကြိုတင်၍ ပယ်ဖျက်ခြင်း မပြုလျှင် နှစ်စဉ် အလိုအလျောက် သက်တမ်းတိုးပါမည်။ App Store စာရင်းသွင်းမှုများတွင် အချိန်မရွေး ပယ်ဖျက်နိုင်ပါသည်။';
+
+  @override
   String get billing_active => 'သင့် Premium အသုံးပြုခွင့် အသက်ဝင်နေသည်';
 
   @override
@@ -2169,6 +2177,10 @@ class AppLocalizationsMy extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'ဝယ်ယူမှု အတည်ပြုခြင်း ယာယီ မရရှိနိုင်ပါ။ ထပ်ကြိုးစားရန် ဝယ်ယူမှုများကို ပြန်လည်ရယူပါ။';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'FuzeVPN သည် ဤစမ်းသပ်ဝယ်ယူမှုကို လက်မခံပါ။ ၎င်းသည် Premium အသုံးပြုခွင့်ကိုလည်း မပေးပါ။';
 
   @override
   String get billing_restoreError =>

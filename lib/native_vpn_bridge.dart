@@ -1728,6 +1728,7 @@ class NativeSecureStore
       _store.clearStoredSession(expired: expired);
 
   /// The legacy flag keeps an older bridge's behaviour: true unless voluntary.
+  /// Both deletion causes are voluntary ends for it.
   @override
   Future<SessionTerminationResult> clearSessionFor(SessionEndCause cause) =>
       _store.clearStoredSession(

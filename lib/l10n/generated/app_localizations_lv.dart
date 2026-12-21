@@ -2099,6 +2099,14 @@ class AppLocalizationsLv extends AppLocalizations {
       'Automātiski atjaunojas katru gadu, ja vien to neatceļat. Jebkurā laikā varat atcelt Google Play sadaļā Abonementi.';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'Automātiski atjaunojas katru mēnesi, ja vien to neatceļat vismaz 24 stundas pirms pašreizējā perioda beigām. Jebkurā laikā varat atcelt App Store sadaļā Abonementi.';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'Automātiski atjaunojas katru gadu, ja vien to neatceļat vismaz 24 stundas pirms pašreizējā perioda beigām. Jebkurā laikā varat atcelt App Store sadaļā Abonementi.';
+
+  @override
   String get billing_active => 'Jūsu Premium piekļuve ir aktīva';
 
   @override
@@ -2162,6 +2170,10 @@ class AppLocalizationsLv extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'Pirkuma pārbaude īslaicīgi nav pieejama. Lai mēģinātu vēlreiz, atjaunojiet pirkumus.';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'FuzeVPN nepieņem šo testa pirkumu, un tas nepiešķir piekļuvi Premium.';
 
   @override
   String get billing_restoreError =>

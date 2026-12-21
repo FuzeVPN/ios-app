@@ -2058,6 +2058,14 @@ class AppLocalizationsLo extends AppLocalizations {
       'ຕໍ່ອາຍຸອັດຕະໂນມັດທຸກປີ ເວັ້ນເສຍແຕ່ທ່ານຈະຍົກເລີກ. ທ່ານສາມາດຍົກເລີກໄດ້ທຸກເວລາໃນການສະໝັກໃຊ້ງານ Google Play.';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'ຕໍ່ອາຍຸອັດຕະໂນມັດທຸກເດືອນ ເວັ້ນເສຍແຕ່ທ່ານຈະຍົກເລີກຢ່າງໜ້ອຍ 24 ຊົ່ວໂມງກ່ອນໝົດໄລຍະປັດຈຸບັນ. ທ່ານສາມາດຍົກເລີກໄດ້ທຸກເວລາໃນການສະໝັກໃຊ້ງານ App Store.';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'ຕໍ່ອາຍຸອັດຕະໂນມັດທຸກປີ ເວັ້ນເສຍແຕ່ທ່ານຈະຍົກເລີກຢ່າງໜ້ອຍ 24 ຊົ່ວໂມງກ່ອນໝົດໄລຍະປັດຈຸບັນ. ທ່ານສາມາດຍົກເລີກໄດ້ທຸກເວລາໃນການສະໝັກໃຊ້ງານ App Store.';
+
+  @override
   String get billing_active => 'ການເຂົ້າເຖິງ Premium ຂອງທ່ານເປີດໃຊ້ງານແລ້ວ';
 
   @override
@@ -2121,6 +2129,10 @@ class AppLocalizationsLo extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'ການກວດສອບການຊື້ບໍ່ພ້ອມໃຊ້ງານຊົ່ວຄາວ. ກະລຸນາກູ້ຄືນການຊື້ເພື່ອລອງໃໝ່.';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'FuzeVPN ບໍ່ຮັບການຊື້ທົດລອງນີ້ ແລະ ມັນບໍ່ໃຫ້ສິດເຂົ້າໃຊ້ Premium.';
 
   @override
   String get billing_restoreError => 'ບໍ່ສາມາດກູ້ຄືນການຊື້ໄດ້. ກະລຸນາລອງໃໝ່.';

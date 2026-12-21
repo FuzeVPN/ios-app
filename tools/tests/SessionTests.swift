@@ -21,6 +21,12 @@ extension SecureStore {
         try action(&staging)
         Self.data = staging
     }
+
+    func accountScopes() -> [String] {
+        Self.lock.lock()
+        defer { Self.lock.unlock() }
+        return Self.data.accountScopes()
+    }
 }
 
 @main
@@ -35,6 +41,7 @@ struct SessionTests {
     static func main() async throws {
         try checkFence()
         try checkGuestDeletion()
+        try checkAccountDeletion()
         try checkStorageReset()
         try checkRecords()
         try checkGuestAdmissionClock()
@@ -93,6 +100,118 @@ struct SessionTests {
         precondition(done.complete && done.guestCleanup == .deleteCredentials)
         lifecycle.beginEnd(.voluntary)
         precondition(lifecycle.termination?.guestCleanup == .disableAutoResume)
+    }
+
+    /// AUDIT-IOS-3 04: an accepted deletion purges the account's whole scope.
+    static func checkAccountDeletion() throws {
+        let call = BridgeCall(method: "storageClearSession", arguments: ["reason": "deletedAccount"])
+        let deletion = try SessionEndCause(call)
+        precondition(deletion == .deletedAccount)
+        do {
+            _ = try SessionEndCause(BridgeCall(method: "storageClearSession", arguments: ["reason": "deleted"]))
+            preconditionFailure("Accepted an unknown end cause")
+        } catch let error as BridgeError {
+            precondition(error.code == "invalid_arguments")
+        }
+
+        let lifecycle = SessionLifecycle()
+        // A sign-out or an expiry keeps the scope.
+        lifecycle.beginEnd(.voluntary)
+        lifecycle.beginEnd(.expired)
+        precondition(lifecycle.termination?.purgeAccountScope == false)
+        _ = lifecycle.finish(stopError: nil, storageError: nil)
+        // A registered deletion: the voluntary end, joined by its deletion.
+        let end = lifecycle.beginEnd(.voluntary)
+        precondition(lifecycle.beginEnd(deletion) == end)
+        precondition(lifecycle.termination?.purgeAccountScope == true)
+        precondition(lifecycle.termination?.guestCleanup == .disableAutoResume)
+        lifecycle.recordEndedAccount(account)
+        lifecycle.recordEndedAccount(nil)
+        // Neither a retry nor a joining end weakens it before it completes.
+        let failed = lifecycle.finish(stopError: nil, storageError: "secure_storage_write_failed")
+        precondition(!failed.complete && failed.purgeAccountScope && failed.endedAccount == account)
+        lifecycle.beginEnd(.abandoned)
+        lifecycle.beginEnd(.voluntary)
+        precondition(lifecycle.termination?.purgeAccountScope == true)
+        precondition(lifecycle.termination?.endedAccount == account)
+        let done = lifecycle.finish(stopError: nil, storageError: nil)
+        precondition(done.complete && done.purgeAccountScope)
+        lifecycle.beginEnd(.voluntary)
+        precondition(lifecycle.termination?.purgeAccountScope == false)
+        precondition(lifecycle.termination?.endedAccount == nil)
+        _ = lifecycle.finish(stopError: nil, storageError: nil)
+        // A guest deletion is an account deletion too.
+        lifecycle.beginEnd(.deletedGuest)
+        precondition(lifecycle.termination?.purgeAccountScope == true)
+        precondition(lifecycle.termination?.guestCleanup == .deleteCredentials)
+        _ = lifecycle.finish(stopError: nil, storageError: nil)
+        // Sent first, the account deletion alone is a voluntary end.
+        lifecycle.beginEnd(deletion)
+        precondition(lifecycle.termination?.purgeAccountScope == true)
+        precondition(lifecycle.termination?.guestCleanup == .disableAutoResume)
+        _ = lifecycle.finish(stopError: nil, storageError: nil)
+
+        // The purges of SessionModule.settleEnd, through the same lifecycle
+        // functions: the scope goes only after a confirmed stop.
+        let store = try setup()
+        func settle(_ ending: SessionLifecycle, stopped: Bool) throws {
+            let first = ending.termination!
+            try ending.purgeSession(first, in: store, stopped: stopped)
+            if let joined = ending.joinedPurge(after: first) {
+                try ending.purgeSession(joined, in: store, stopped: stopped)
+            }
+        }
+        func bind() throws {
+            try store.commit { tx in
+                tx.write(StoreKeys.activeUser, account)
+                tx.write(StoreKeys.currentDevice(account), "phone")
+            }
+        }
+        let scope = [SecureStore.accountScope(account)]
+
+        // As Dart sends it: the deletion opens the end, its voluntary cause
+        // joins it, or starts a later end once this one has completed.
+        try bind()
+        let sent = SessionLifecycle()
+        sent.beginEnd(.deletedAccount)
+        sent.beginEnd(.voluntary)
+        try settle(sent, stopped: true)
+        precondition(store.accountScopes().isEmpty && store.value(StoreKeys.activeUser) == nil)
+        precondition(sent.finish(stopError: nil, storageError: nil).complete)
+        try bind()
+        let late = SessionLifecycle()
+        late.beginEnd(.deletedAccount)
+        try settle(late, stopped: true)
+        _ = late.finish(stopError: nil, storageError: nil)
+        late.beginEnd(.voluntary)
+        try settle(late, stopped: true)
+        precondition(store.accountScopes().isEmpty)
+
+        // A deletion joining once a voluntary purge has erased the pointer
+        // uses the recorded account; an unconfirmed stop keeps the scope
+        // until the retry of the end.
+        try bind()
+        let ending = SessionLifecycle()
+        ending.beginEnd(.voluntary)
+        try ending.purgeSession(ending.termination!, in: store, stopped: true)
+        precondition(store.accountScopes() == scope && store.value(StoreKeys.activeUser) == nil)
+        let first = ending.termination!
+        ending.beginEnd(.deletedAccount)
+        let joined = ending.joinedPurge(after: first)
+        precondition(joined?.purgeAccountScope == true && joined?.endedAccount == account)
+        try ending.purgeSession(joined!, in: store, stopped: false)
+        precondition(store.accountScopes() == scope)
+        _ = ending.finish(stopError: "tunnel_stop_timeout", storageError: nil)
+        ending.beginEnd(.voluntary)
+        try settle(ending, stopped: true)
+        precondition(store.accountScopes().isEmpty && store.value(StoreKeys.currentDevice(account)) == nil)
+        // A sign-out keeps the scope.
+        try bind()
+        let signOut = SessionLifecycle()
+        signOut.beginEnd(.voluntary)
+        try settle(signOut, stopped: true)
+        precondition(store.accountScopes() == scope)
+        try store.commit { $0.removeAccountKeys(account, prefix: "") }
     }
 
     static func checkStorageReset() throws {

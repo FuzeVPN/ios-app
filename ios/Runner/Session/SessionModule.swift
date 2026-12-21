@@ -123,6 +123,7 @@ final class SessionModule: SessionAccess, VpnMethodModule {
             if let active, active != account {
                 tx.clearDeviceProfiles(active)
                 tx.remove(StoreKeys.activeTunnel)
+                tx.remove(StoreKeys.pendingTunnel)
                 tx.remove(StoreKeys.automaticDiagnostics)
             }
             if stored != payload || replacingGuest {
@@ -215,14 +216,16 @@ final class SessionModule: SessionAccess, VpnMethodModule {
     private func settleEnd(stopError: String?, reset: Bool) {
         // A normal session purge still runs after a failed stop. Replacing the
         // entire store requires a fresh stop confirmation after the dialog.
-        let cleanup = lifecycle.termination?.guestCleanup ?? .preserve
-        var storageError = reset && stopError != nil
+        let first = lifecycle.termination ?? SessionTermination()
+        let stopped = stopError == nil
+        var storageError = reset && !stopped
             ? "secure_storage_corrupt"
-            : purge(guestCleanup: cleanup, reset: reset)
+            : purge(first, stopped: stopped, reset: reset)
         endLock.lock()
-        // A deletion can join while a voluntary purge is already writing.
-        if storageError == nil, let joined = lifecycle.termination?.guestCleanup, joined != cleanup {
-            storageError = purge(guestCleanup: joined)
+        // A deletion can join while a voluntary purge is already writing. The
+        // account that purge ended is recorded: its pointer is already gone.
+        if storageError == nil, let joined = lifecycle.joinedPurge(after: first) {
+            storageError = purge(joined, stopped: stopped)
         }
         history.clear()
         let result = lifecycle.finish(stopError: stopError, storageError: storageError).map
@@ -233,9 +236,17 @@ final class SessionModule: SessionAccess, VpnMethodModule {
         for reply in replies { reply.success(result) }
     }
 
-    private func purge(guestCleanup: GuestSessionCleanup, reset: Bool = false) -> String? {
+    /// A deleted account's scope, keys included, goes only once its tunnel is
+    /// confirmed stopped; a retry of the incomplete end still knows the account.
+    private func purge(_ termination: SessionTermination, stopped: Bool, reset: Bool = false) -> String? {
         do {
-            try store.clearSessionMaterial(guestCleanup: guestCleanup, resetCorruptStorage: reset)
+            do {
+                try lifecycle.purgeSession(termination, in: store, stopped: stopped)
+            } catch let error as BridgeError where reset && error.code == "secure_storage_corrupt" {
+                // Only a confirmed reset replaces an unreadable envelope, and
+                // every account scope with it. A readable one was purged above.
+                try store.clearSessionMaterial(guestCleanup: termination.guestCleanup, resetCorruptStorage: true)
+            }
             return nil
         } catch {
             return (error as? BridgeError)?.code ?? "secure_storage_write_failed"

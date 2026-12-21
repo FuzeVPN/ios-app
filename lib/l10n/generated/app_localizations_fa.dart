@@ -2058,6 +2058,14 @@ class AppLocalizationsFa extends AppLocalizations {
       'در صورت لغو نکردن، هر سال خودکار تمدید می‌شود. می‌توانید هر زمان از بخش اشتراک‌های Google Play لغو کنید.';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'اگر دست‌کم 24 ساعت پیش از پایان دورهٔ فعلی لغو نشود، هر ماه خودکار تمدید می‌شود. می‌توانید هر زمان از بخش اشتراک‌های App Store لغو کنید.';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'اگر دست‌کم 24 ساعت پیش از پایان دورهٔ فعلی لغو نشود، هر سال خودکار تمدید می‌شود. می‌توانید هر زمان از بخش اشتراک‌های App Store لغو کنید.';
+
+  @override
   String get billing_active => 'دسترسی Premium شما فعال است';
 
   @override
@@ -2120,6 +2128,10 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'تأیید خرید موقتاً در دسترس نیست. برای تلاش دوباره، خریدها را بازیابی کنید.';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'FuzeVPN این خرید آزمایشی را نمی‌پذیرد و این خرید دسترسی Premium نمی‌دهد.';
 
   @override
   String get billing_restoreError =>

@@ -593,16 +593,19 @@ void main() {
       'tunnel_stopped': true,
       'session_cleared': true,
     };
-    for (final (cause, legacyFlag) in <(SessionEndCause, bool)>[
-      (SessionEndCause.voluntary, false),
-      (SessionEndCause.expired, true),
-      (SessionEndCause.abandoned, true),
+    // The reasons are pinned: native code refuses any other one.
+    for (final (cause, reason, legacyFlag) in <(SessionEndCause, String, bool)>[
+      (SessionEndCause.voluntary, 'voluntary', false),
+      (SessionEndCause.expired, 'expired', true),
+      (SessionEndCause.abandoned, 'abandoned', true),
+      (SessionEndCause.deletedGuest, 'deletedGuest', false),
+      (SessionEndCause.deletedAccount, 'deletedAccount', false),
     ]) {
       expect((await store.clearSessionFor(cause)).isComplete, isTrue);
       expect(calls.last.method, 'storageClearSession');
       expect(calls.last.arguments, <String, Object>{
         'session_expired': legacyFlag,
-        'reason': cause.name,
+        'reason': reason,
       });
     }
     // The legacy entry point is unchanged: no reason, only the flag.

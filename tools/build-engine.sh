@@ -159,6 +159,13 @@ for name, version in {**expected["require"], **expected["indirect"]}.items():
         sys.exit("go.mod mismatch for " + name)
 if versions.get(pins["xray"]["module"]) != pins["xray"]["version"]:
     sys.exit("Xray version mismatch")
+# go.mod records the pinned compiler as its toolchain; its go line is the
+# minimum language version and must not require a newer compiler.
+go_version = pins["go"]["version"]
+if module.get("Toolchain") != "go" + go_version:
+    sys.exit("go.mod toolchain must be go" + go_version)
+if tuple(map(int, module["Go"].split("."))) > tuple(map(int, go_version.split("."))):
+    sys.exit("go.mod go line is newer than Go " + go_version)
 PY
 
 xray_zip="$("$go" mod download -json "$xray_module@$xray_version" | /usr/bin/python3 -I -c '

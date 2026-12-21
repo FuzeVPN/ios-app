@@ -2116,6 +2116,14 @@ class AppLocalizationsRw extends AppLocalizations {
       'Ifatabuguzi rivugururwa ryikora buri mwaka, keretse ryahagaritswe. Mushobora guhagarika igihe cyose mu mafatabuguzi ya Google Play.';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'Ifatabuguzi rivugururwa ryikora buri kwezi, keretse rihagaritswe hasigaye nibura amasaha 24 ngo igihe kiriho kirangire. Mushobora guhagarika igihe cyose mu mafatabuguzi ya App Store.';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'Ifatabuguzi rivugururwa ryikora buri mwaka, keretse rihagaritswe hasigaye nibura amasaha 24 ngo igihe kiriho kirangire. Mushobora guhagarika igihe cyose mu mafatabuguzi ya App Store.';
+
+  @override
   String get billing_active => 'Uburenganzira bwanyu bwa Premium burakora';
 
   @override
@@ -2181,6 +2189,10 @@ class AppLocalizationsRw extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'Kugenzura ukugura ntibiboneka by’agateganyo. Musubizeho ibyaguzwe kugira ngo mwongere mugerageze.';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'FuzeVPN ntiyemera iri gura ry’igerageza, kandi ntiritanga uburenganzira bwo gukoresha Premium.';
 
   @override
   String get billing_restoreError =>

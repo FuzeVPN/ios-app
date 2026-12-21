@@ -2760,6 +2760,18 @@ abstract class AppLocalizations {
   /// **'Renouvellement automatique chaque année, sauf résiliation. Vous pouvez résilier à tout moment dans les abonnements Google Play.'**
   String get billing_renewalYearly;
 
+  /// No description provided for @billing_iosRenewalMonthly.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renouvellement automatique chaque mois, sauf résiliation au moins 24 h avant la fin de la période en cours. Vous pouvez résilier à tout moment dans les abonnements de l’App Store.'**
+  String get billing_iosRenewalMonthly;
+
+  /// No description provided for @billing_iosRenewalYearly.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renouvellement automatique chaque année, sauf résiliation au moins 24 h avant la fin de la période en cours. Vous pouvez résilier à tout moment dans les abonnements de l’App Store.'**
+  String get billing_iosRenewalYearly;
+
   /// No description provided for @billing_active.
   ///
   /// In fr, this message translates to:
@@ -2867,6 +2879,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'La vérification de l’achat est temporairement indisponible. Restaurez les achats pour réessayer.'**
   String get billing_verificationError;
+
+  /// No description provided for @billing_testPurchaseRejected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cet achat de test n’est pas accepté par FuzeVPN et ne donne pas accès à Premium.'**
+  String get billing_testPurchaseRejected;
 
   /// No description provided for @billing_restoreError.
   ///

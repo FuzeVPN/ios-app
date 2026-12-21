@@ -2049,6 +2049,14 @@ class AppLocalizationsPs extends AppLocalizations {
       'که لغوه نه شي، هر کال په اتوماتیک ډول تمدیدېږي. تاسو کولای شئ هر وخت د Google Play په ګډونونو کې دا لغوه کړئ.';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'که د اوسنۍ مودې له پای ته رسېدو لږ تر لږه 24 ساعته مخکې لغوه نه شي، هره میاشت په اتوماتیک ډول تمدیدېږي. تاسو کولای شئ هر وخت د App Store په ګډونونو کې دا لغوه کړئ.';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'که د اوسنۍ مودې له پای ته رسېدو لږ تر لږه 24 ساعته مخکې لغوه نه شي، هر کال په اتوماتیک ډول تمدیدېږي. تاسو کولای شئ هر وخت د App Store په ګډونونو کې دا لغوه کړئ.';
+
+  @override
   String get billing_active => 'ستاسو د Premium لاسرسی فعال دی';
 
   @override
@@ -2109,6 +2117,10 @@ class AppLocalizationsPs extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'د پیرود تایید د لنډ وخت لپاره شتون نلري. د بیا هڅې لپاره پیرودنې بېرته راوړئ.';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'FuzeVPN دا ازمایښتي پېرود نه مني، او دا Premium ته لاسرسی نه ورکوي.';
 
   @override
   String get billing_restoreError => 'پیرودنې بېرته راوړل نشوې. بیا هڅه وکړئ.';

@@ -2102,6 +2102,14 @@ class AppLocalizationsSv extends AppLocalizations {
       'Förnyas automatiskt varje år om du inte säger upp det. Du kan säga upp när som helst i Google Play-abonnemang.';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'Förnyas automatiskt varje månad om du inte säger upp det minst 24 timmar innan den aktuella perioden tar slut. Du kan säga upp när som helst i App Store-abonnemang.';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'Förnyas automatiskt varje år om du inte säger upp det minst 24 timmar innan den aktuella perioden tar slut. Du kan säga upp när som helst i App Store-abonnemang.';
+
+  @override
   String get billing_active => 'Din Premium-åtkomst är aktiv';
 
   @override
@@ -2166,6 +2174,10 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'Köpverifiering är tillfälligt otillgänglig. Återställ köp för att försöka igen.';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'FuzeVPN godtar inte det här testköpet, och det ger ingen åtkomst till Premium.';
 
   @override
   String get billing_restoreError =>

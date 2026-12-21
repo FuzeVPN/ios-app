@@ -37,8 +37,18 @@ class SessionOperationCancelled implements Exception {
 /// are merged there: it is an expiry if one of them is (the only cause that
 /// publishes the expiry), and automatic guest recovery is revoked as soon as
 /// one of them is voluntary. An abandoned automatic admission revokes nothing.
-/// An accepted guest deletion also removes both guest credentials.
-enum SessionEndCause { voluntary, expired, abandoned, deletedGuest }
+/// An accepted guest deletion also removes both guest credentials. An
+/// accepted (or most likely processed) deletion of any account also removes
+/// that account's whole local scope: it is a voluntary end on its own, sent
+/// first, before the voluntary or guest-deletion cause of the same end. A
+/// retry or a joining request never weakens either deletion.
+enum SessionEndCause {
+  voluntary,
+  expired,
+  abandoned,
+  deletedGuest,
+  deletedAccount,
+}
 
 /// A success means both the native worker and the persisted session are gone.
 class SessionTerminationResult {

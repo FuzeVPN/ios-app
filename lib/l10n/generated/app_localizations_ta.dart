@@ -2119,6 +2119,14 @@ class AppLocalizationsTa extends AppLocalizations {
       'ரத்துசெய்யப்படாவிட்டால் ஒவ்வொரு ஆண்டும் தானாகப் புதுப்பிக்கப்படும். Google Play சந்தாக்களில் எப்போது வேண்டுமானாலும் ரத்துசெய்யலாம்.';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'தற்போதைய காலம் முடிவதற்குக் குறைந்தது 24 மணிநேரம் முன்னதாக ரத்துசெய்யப்படாவிட்டால் ஒவ்வொரு மாதமும் தானாகப் புதுப்பிக்கப்படும். App Store சந்தாக்களில் எப்போது வேண்டுமானாலும் ரத்துசெய்யலாம்.';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'தற்போதைய காலம் முடிவதற்குக் குறைந்தது 24 மணிநேரம் முன்னதாக ரத்துசெய்யப்படாவிட்டால் ஒவ்வொரு ஆண்டும் தானாகப் புதுப்பிக்கப்படும். App Store சந்தாக்களில் எப்போது வேண்டுமானாலும் ரத்துசெய்யலாம்.';
+
+  @override
   String get billing_active => 'உங்கள் Premium அணுகல் செயலில் உள்ளது';
 
   @override
@@ -2184,6 +2192,10 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'வாங்குதல் சரிபார்ப்பு தற்காலிகமாகக் கிடைக்கவில்லை. மீண்டும் முயல, வாங்கியவற்றை மீட்டெடுக்கவும்.';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'இந்தச் சோதனை வாங்குதலை FuzeVPN ஏற்காது, இது Premium அணுகலையும் வழங்காது.';
 
   @override
   String get billing_restoreError =>

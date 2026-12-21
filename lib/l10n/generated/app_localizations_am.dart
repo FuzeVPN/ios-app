@@ -1989,6 +1989,14 @@ class AppLocalizationsAm extends AppLocalizations {
       'ካልተሰረዘ በስተቀር በየዓመቱ በራስ-ሰር ይታደሳል። በማንኛውም ጊዜ በGoogle Play የደንበኝነት ምዝገባዎች ውስጥ መሰረዝ ይችላሉ።';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'የአሁኑ የክፍያ ጊዜ ከማለቁ ቢያንስ 24 ሰዓታት በፊት ካልተሰረዘ በስተቀር በየወሩ በራስ-ሰር ይታደሳል። በማንኛውም ጊዜ በApp Store የደንበኝነት ምዝገባዎች ውስጥ መሰረዝ ይችላሉ።';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'የአሁኑ የክፍያ ጊዜ ከማለቁ ቢያንስ 24 ሰዓታት በፊት ካልተሰረዘ በስተቀር በየዓመቱ በራስ-ሰር ይታደሳል። በማንኛውም ጊዜ በApp Store የደንበኝነት ምዝገባዎች ውስጥ መሰረዝ ይችላሉ።';
+
+  @override
   String get billing_active => 'የእርስዎ Premium መዳረሻ ንቁ ነው';
 
   @override
@@ -2050,6 +2058,10 @@ class AppLocalizationsAm extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'የግዢ ማረጋገጫ ለጊዜው አይገኝም። እንደገና ለመሞከር ግዢዎችን ወደነበረበት ይመልሱ።';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'ይህ የሙከራ ግዢ በFuzeVPN ተቀባይነት የለውም፤ የPremium መዳረሻም አይሰጥም።';
 
   @override
   String get billing_restoreError => 'ግዢዎችን ወደነበረበት መመለስ አልተቻለም። እንደገና ይሞክሩ።';

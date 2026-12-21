@@ -2114,6 +2114,14 @@ class AppLocalizationsBg extends AppLocalizations {
       'Подновява се автоматично всяка година, освен ако не бъде отменен. Можете да го отмените по всяко време от абонаментите си в Google Play.';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'Подновява се автоматично всеки месец, освен ако не бъде отменен поне 24 часа преди края на текущия период. Можете да го отмените по всяко време от абонаментите си в App Store.';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'Подновява се автоматично всяка година, освен ако не бъде отменен поне 24 часа преди края на текущия период. Можете да го отмените по всяко време от абонаментите си в App Store.';
+
+  @override
   String get billing_active => 'Вашият достъп до Premium е активен';
 
   @override
@@ -2179,6 +2187,10 @@ class AppLocalizationsBg extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'Проверката на покупката е временно недостъпна. Възстановете покупките, за да опитате отново.';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'Тази тестова покупка не се приема от FuzeVPN и не дава достъп до Premium.';
 
   @override
   String get billing_restoreError =>

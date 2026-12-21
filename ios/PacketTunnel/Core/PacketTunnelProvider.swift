@@ -75,7 +75,8 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
             sessionOwner: { [unowned self] in self.currentOwner },
             sessionPhase: { [unowned self] in self.currentPhase },
             isOpenVpnRunning: { [unowned self] in self.openVpn.isEngineRunning },
-            stopOpenVpn: { [unowned self] in self.stopController(self.openVpn) }
+            stopOpenVpn: { [unowned self] in self.stopController(self.openVpn) },
+            currentPath: { [unowned self] in self.pathObserver.current }
         ))
     }
 
@@ -364,8 +365,10 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
         stateLock.unlock()
         pathObserver.start { [weak self] _, _ in
             guard let self = self, !self.isStopping else { return }
-            for controller in self.controllers { controller.defaultPathDidChange() }
-            self.recoverPath()
+            self.openVpn.defaultPathDidChange()
+            // A change of IPv6 support alone keeps the WireGuard family's
+            // sockets and Stealth's connections: no rebind, no recovery.
+            if self.wireGuard.pathDidChange(wake: false) { self.recoverPath() }
             self.clearApiAddresses()
         }
         workQueue.async { [weak self] in
@@ -437,8 +440,10 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
 
     override func wake() {
         clearApiAddresses()
-        for controller in controllers { controller.systemDidWake() }
-        recoverPath()
+        openVpn.systemDidWake()
+        // A wake on the same network keeps the WireGuard family's sockets
+        // and Stealth's REALITY connections: no rebind, no recovery.
+        if wireGuard.pathDidChange(wake: true) { recoverPath() }
     }
 
     // MARK: App messages

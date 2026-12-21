@@ -2090,6 +2090,14 @@ class AppLocalizationsSi extends AppLocalizations {
       'අවලංගු නොකළහොත් සෑම වසරකම ස්වයංක්‍රීයව නවීකරණය වේ. Google Play දායකත්වයන් තුළ ඕනෑම වේලාවක අවලංගු කළ හැක.';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'වත්මන් කාලය අවසන් වීමට අවම වශයෙන් පැය 24 කට පෙර අවලංගු නොකළහොත් සෑම මාසයකම ස්වයංක්‍රීයව නවීකරණය වේ. App Store දායකත්වයන් තුළ ඕනෑම වේලාවක අවලංගු කළ හැක.';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'වත්මන් කාලය අවසන් වීමට අවම වශයෙන් පැය 24 කට පෙර අවලංගු නොකළහොත් සෑම වසරකම ස්වයංක්‍රීයව නවීකරණය වේ. App Store දායකත්වයන් තුළ ඕනෑම වේලාවක අවලංගු කළ හැක.';
+
+  @override
   String get billing_active => 'ඔබේ Premium ප්‍රවේශය සක්‍රියයි';
 
   @override
@@ -2155,6 +2163,10 @@ class AppLocalizationsSi extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'මිලදී ගැනීම් සත්‍යාපනය තාවකාලිකව ලබා ගත නොහැක. නැවත උත්සාහ කිරීමට මිලදී ගැනීම් ප්‍රතිසාධනය කරන්න.';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'FuzeVPN මෙම පරීක්ෂණ මිලදී ගැනීම පිළිගන්නේ නැති අතර, එය Premium ප්‍රවේශය ලබා නොදේ.';
 
   @override
   String get billing_restoreError =>

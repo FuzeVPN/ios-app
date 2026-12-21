@@ -2093,6 +2093,14 @@ class AppLocalizationsDa extends AppLocalizations {
       'Fornyes automatisk hvert år, medmindre det opsiges. Du kan opsige når som helst under Google Play-abonnementer.';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'Fornyes automatisk hver måned, medmindre det opsiges mindst 24 timer før udløbet af den aktuelle periode. Du kan opsige når som helst under App Store-abonnementer.';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'Fornyes automatisk hvert år, medmindre det opsiges mindst 24 timer før udløbet af den aktuelle periode. Du kan opsige når som helst under App Store-abonnementer.';
+
+  @override
   String get billing_active => 'Din Premium-adgang er aktiv';
 
   @override
@@ -2157,6 +2165,10 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'Bekræftelse af køb er midlertidigt utilgængelig. Gendan køb for at prøve igen.';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'FuzeVPN accepterer ikke dette testkøb, og det giver ikke adgang til Premium.';
 
   @override
   String get billing_restoreError => 'Kunne ikke gendanne køb. Prøv igen.';

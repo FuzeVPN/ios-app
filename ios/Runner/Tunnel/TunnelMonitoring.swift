@@ -55,6 +55,10 @@ extension TunnelModule {
             } else if (initial || reload), (try? store.read(StoreKeys.activeTunnel)) != nil {
                 // App termination can interrupt the last confirmed stop.
                 try? store.remove(StoreKeys.activeTunnel)
+                ActiveTunnel.clearPending(in: store)
+            } else if (initial || reload), (try? store.read(StoreKeys.pendingTunnel)) != nil {
+                // The interrupted connection ended without this process.
+                ActiveTunnel.clearPending(in: store)
             }
             return
         }
@@ -63,9 +67,10 @@ extension TunnelModule {
         guard session.lifecycle.isCurrent(ticket) else { return }
         if state.active == nil {
             // Recover only an association saved after proof. If the protected
-            // file is temporarily inaccessible, wait for the next observation.
+            // file is temporarily inaccessible, or an interrupted connection
+            // is still settling, wait for the next observation.
             do {
-                guard let record = try ActiveTunnel.read(from: store),
+                guard let record = try ActiveTunnel.read(from: store) ?? adoptPending(ticket: ticket),
                       try accountStillBound(record) else {
                     try stop(interrupt: true)
                     return
@@ -116,6 +121,39 @@ extension TunnelModule {
         }
     }
 
+    /// The app was suspended or terminated between connect and its proof,
+    /// while the extension carried on with the connection. Adopt that
+    /// provider only from this installation's own marker, for the account and
+    /// device still bound here, on the extension's proof of a working tunnel.
+    /// While the attempt may still complete, wait; anything else is stopped
+    /// as before. An adopted OpenVPN tunnel retires the last WireGuard
+    /// profile as its proof would; the old identity generation waits for the
+    /// next proof.
+    private func adoptPending(ticket: UInt64) throws -> ActiveTunnel? {
+        guard let marker = try ActiveTunnel.readPending(from: store) else { return nil }
+        let bound = try store.snapshot { transaction in
+            marker.bound(activeUser: transaction.read(StoreKeys.activeUser),
+                         device: transaction.read(StoreKeys.currentDevice(marker.accountId)))
+        }
+        guard bound else { return nil }
+        let system = manager.status
+        let sample = try? manager.client?.status(timeout: 1.5)
+        switch marker.adoption(by: sample, systemConnected: system == .connected,
+                               systemSettling: system == .connecting || system == .reasserting) {
+        case .adopt(let record):
+            return try session.lifecycle.current(ticket) {
+                try record.persist(in: store)
+                ActiveTunnel.clearPending(in: store)
+                if record.owner == .openvpn { try? store.remove(StoreKeys.quickTileProfile) }
+                return record
+            }
+        case .wait:
+            throw PendingTunnelUnsettled()
+        case .reject:
+            return nil
+        }
+    }
+
     private func accountStillBound(_ record: ActiveTunnel) throws -> Bool {
         try store.snapshot { transaction in
             transaction.read(StoreKeys.activeUser) == record.accountId &&
@@ -134,3 +172,6 @@ extension TunnelModule {
         else { publish("connecting", observation.rawValue) }
     }
 }
+
+/// Not a BridgeError: refresh waits for the next observation without stopping.
+private struct PendingTunnelUnsettled: Error {}

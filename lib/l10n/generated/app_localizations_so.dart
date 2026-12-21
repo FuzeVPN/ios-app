@@ -2129,6 +2129,14 @@ class AppLocalizationsSo extends AppLocalizations {
       'Waxaa si toos ah loo cusboonaysiiyaa sannad kasta ilaa la joojiyo. Goor kasta waxaad ka joojin kartaa isdiiwaangelinnada Google Play.';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'Waxaa si toos ah loo cusboonaysiiyaa bil kasta ilaa la joojiyo ugu yaraan 24 saacadood ka hor dhammaadka muddada hadda socota. Goor kasta waxaad ka joojin kartaa isdiiwaangelinnada App Store.';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'Waxaa si toos ah loo cusboonaysiiyaa sannad kasta ilaa la joojiyo ugu yaraan 24 saacadood ka hor dhammaadka muddada hadda socota. Goor kasta waxaad ka joojin kartaa isdiiwaangelinnada App Store.';
+
+  @override
   String get billing_active => 'Gelitaankaaga Premium wuu firfircoon yahay';
 
   @override
@@ -2194,6 +2202,10 @@ class AppLocalizationsSo extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'Xaqiijinta iibsiga si ku meel gaar ah looma heli karo. Soo celi iibsiyada si aad mar kale isku daydo.';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'FuzeVPN ma aqbalo iibkan tijaabada ah, mana bixiyo helitaanka Premium.';
 
   @override
   String get billing_restoreError =>
