@@ -1,8 +1,11 @@
 // SmartDNS reaches the API in IPv4 only (the service reads the public IPv4
 // of the request). On an IPv6-only network with NAT64, the synthesized
-// addresses are such a route; without any, the host name is used so that the
-// service answers that IPv4 is required instead of a network error. The
-// addresses are tried with a stagger, not one after the other.
+// addresses are such a route. The API publishes native AAAA records, so a
+// DNS64 synthesizes none for it (RFC 6147 §5.1.1): the client discovers the
+// NAT64 prefix (RFC 7050) and embeds the A records itself (RFC 6052). Without
+// any such route, the host name is used so that the service answers that IPv4
+// is required instead of a network error. The addresses are tried with a
+// stagger, not one after the other.
 import 'dart:async';
 import 'dart:io';
 
@@ -72,9 +75,14 @@ class _Connections {
   }
 }
 
+/// A resolver: [addresses] answers an unspecified query for [_host]; a query
+/// for one family gets the addresses of that family, or [aRecords] for IPv4
+/// when given (a system resolver may leave A records out of an unspecified
+/// query on a network without IPv4). An empty answer fails like the system.
 ApiAddressLookup _lookup(
   List<String> addresses, {
   List<String>? ipv4onlyArpa,
+  List<String>? aRecords,
   List<String>? queries,
 }) =>
     (String host, {InternetAddressType type = InternetAddressType.any}) async {
@@ -86,8 +94,35 @@ ApiAddressLookup _lookup(
         return ipv4onlyArpa.map(InternetAddress.new).toList();
       }
       expect(host, _host);
-      return addresses.map(InternetAddress.new).toList();
+      final List<InternetAddress> answer;
+      if (type == InternetAddressType.IPv4) {
+        answer = (aRecords ?? addresses)
+            .map(InternetAddress.new)
+            .where((InternetAddress a) => a.type == InternetAddressType.IPv4)
+            .toList();
+      } else if (type == InternetAddressType.IPv6) {
+        answer = addresses
+            .map(InternetAddress.new)
+            .where((InternetAddress a) => a.type == InternetAddressType.IPv6)
+            .toList();
+      } else {
+        answer = addresses.map(InternetAddress.new).toList();
+      }
+      if (answer.isEmpty) {
+        throw SocketException('Failed host lookup: $host');
+      }
+      return answer;
     };
+
+/// [address] as the system formats an address built from its bytes, which
+/// is how a synthesized address reaches the connection.
+String _canonical(String address) =>
+    InternetAddress.fromRawAddress(InternetAddress(address).rawAddress).address;
+
+/// A native IPv6 address of the API (documentation prefix 3fff::/20): it
+/// lies in none of the NAT64 prefixes below.
+const String _native1 = '3fff::1';
+const String _native2 = '3fff::2';
 
 Future<String> _connect(
   _Connections connections,
@@ -95,6 +130,7 @@ Future<String> _connect(
   String host = _host,
   int firstAddress = 0,
   Duration stagger = _stagger,
+  Duration synthesizedBound = apiSynthesizedAddressBound,
   void Function(void Function() cancel)? register,
 }) => connectApiIpv4Route<String>(
   host,
@@ -104,26 +140,283 @@ Future<String> _connect(
   lookup: lookup,
   firstAddress: firstAddress,
   stagger: stagger,
+  synthesizedBound: synthesizedBound,
 );
 
 void main() {
   group('IPv4 route of SmartDNS on an IPv6-only network', () {
-    test('resolves both families and keeps well-known NAT64 addresses, '
-        'never a native IPv6 one', () async {
+    test('keeps the well-known NAT64 addresses a DNS64 synthesizes for a '
+        'name without AAAA records, from a query for both families', () async {
       final connections = _Connections()
         ..outcomes['64:ff9b::5133:45a0'] = 'nat64';
       final queries = <String>[];
       final String connection = await _connect(
         connections,
-        _lookup(<String>[
-          '2001:db8::1',
-          '64:ff9b::5133:45a0',
-        ], queries: queries),
+        _lookup(<String>['64:ff9b::5133:45a0'], queries: queries),
       );
       expect(connection, 'nat64');
       expect(connections.started, <String>['64:ff9b::5133:45a0']);
       // AF_UNSPEC: a DNS64 network answers with synthesized AAAA records.
       expect(queries, <String>['$_host ${InternetAddressType.any.name}']);
+    });
+
+    test('a host with native AAAA records only: the A records are embedded '
+        'in the discovered prefix (RFC 7050, RFC 6052)', () async {
+      // The network's DNS64 synthesizes nothing for a name with AAAA records.
+      final String synthesized = _canonical('64:ff9b::c633:6407');
+      final connections = _Connections()..outcomes[synthesized] = 'nat64';
+      final queries = <String>[];
+      final String connection = await _connect(
+        connections,
+        _lookup(
+          <String>[_native1, _native2],
+          aRecords: <String>['198.51.100.7', '198.51.100.8'],
+          ipv4onlyArpa: <String>['64:ff9b::c000:aa'],
+          queries: queries,
+        ),
+      );
+      expect(connection, 'nat64');
+      expect(connections.started, <String>[synthesized]);
+      expect(connections.started, isNot(contains(_native1)));
+      expect(queries, <String>[
+        '$_host ${InternetAddressType.any.name}',
+        'ipv4only.arpa ${InternetAddressType.IPv6.name}',
+        '$_host ${InternetAddressType.IPv4.name}',
+      ]);
+    });
+
+    test('A records refused for lack of an IPv4 route are tried again '
+        'through the discovered prefix before the host name', () async {
+      final String synthesized = _canonical('64:ff9b::c633:6407');
+      final connections = _Connections()
+        ..outcomes['198.51.100.7'] = _osFailure(_unreachable)
+        ..outcomes['198.51.100.8'] = _osFailure(_unreachable)
+        ..outcomes[synthesized] = 'nat64'
+        ..outcomes[_host] = 'by-name';
+      final queries = <String>[];
+      final String connection = await _connect(
+        connections,
+        _lookup(
+          <String>[_native1, '198.51.100.7', _native2, '198.51.100.8'],
+          ipv4onlyArpa: <String>['64:ff9b::c000:aa'],
+          queries: queries,
+        ),
+      );
+      expect(connection, 'nat64');
+      expect(connections.started, <String>[
+        '198.51.100.7',
+        '198.51.100.8',
+        synthesized,
+      ]);
+      // The A records of the first answer are used as they are.
+      expect(queries, <String>[
+        '$_host ${InternetAddressType.any.name}',
+        'ipv4only.arpa ${InternetAddressType.IPv6.name}',
+      ]);
+    });
+
+    test('synthesized addresses keep the stagger and the rotation of the '
+        'alternate opening', () async {
+      final String first = _canonical('64:ff9b::c633:6407');
+      final String second = _canonical('64:ff9b::c633:6408');
+      final connections = _Connections()..outcomes[first] = 'first';
+      final String connection = await _connect(
+        connections,
+        _lookup(
+          <String>[_native1],
+          aRecords: <String>['198.51.100.7', '198.51.100.8'],
+          ipv4onlyArpa: <String>['64:ff9b::c000:aa'],
+        ),
+        firstAddress: 1,
+      );
+      expect(connection, 'first');
+      // The second synthesized address starts first and stays pending; the
+      // next one starts after the stagger without cancelling it.
+      expect(connections.started, <String>[second, first]);
+      expect(connections.cancelled, <String>[second]);
+    });
+
+    test('embeds an IPv4 address in every prefix length of RFC 6052', () async {
+      // RFC 6052 §2.4: 192.0.2.33 behind each example prefix, and the
+      // address the DNS64 of such a network gives for ipv4only.arpa.
+      const List<({String arpa, String expected})> cases =
+          <({String arpa, String expected})>[
+            (arpa: '2001:db8:c000:aa::', expected: '2001:db8:c000:221::'),
+            (arpa: '2001:db8:1c0:0:aa::', expected: '2001:db8:1c0:2:21::'),
+            (
+              arpa: '2001:db8:122:c000:0:aa00::',
+              expected: '2001:db8:122:c000:2:2100::',
+            ),
+            (
+              arpa: '2001:db8:122:3c0:0:aa::',
+              expected: '2001:db8:122:3c0:0:221::',
+            ),
+            (
+              arpa: '2001:db8:122:344:c0:0:aa00:0',
+              expected: '2001:db8:122:344:c0:2:2100:0',
+            ),
+            (
+              arpa: '2001:db8:122:344::c000:aa',
+              expected: '2001:db8:122:344::c000:221',
+            ),
+          ];
+      for (final (:String arpa, :String expected) in cases) {
+        final String synthesized = _canonical(expected);
+        final connections = _Connections()..outcomes[synthesized] = 'nat64';
+        final String connection = await _connect(
+          connections,
+          _lookup(
+            <String>[_native1],
+            aRecords: <String>['192.0.2.33'],
+            ipv4onlyArpa: <String>[arpa],
+          ),
+        );
+        expect(connection, 'nat64', reason: expected);
+        expect(connections.started, <String>[synthesized], reason: expected);
+        // Bits 64 to 71 (the u octet) stay zero.
+        expect(InternetAddress(synthesized).rawAddress[8], 0, reason: expected);
+      }
+    });
+
+    test('without a discovered prefix, native AAAA records go through the '
+        'host name and the A records are not asked for', () async {
+      final connections = _Connections()..outcomes[_host] = 'by-name';
+      final queries = <String>[];
+      final String connection = await _connect(
+        connections,
+        _lookup(
+          <String>[_native1, _native2],
+          aRecords: <String>['198.51.100.7'],
+          queries: queries,
+        ),
+      );
+      expect(connection, 'by-name');
+      expect(connections.started, <String>[_host]);
+      expect(queries, <String>[
+        '$_host ${InternetAddressType.any.name}',
+        'ipv4only.arpa ${InternetAddressType.IPv6.name}',
+      ]);
+    });
+
+    test('a discovered prefix without any A record of the host goes through '
+        'the host name', () async {
+      final connections = _Connections()..outcomes[_host] = 'by-name';
+      final String connection = await _connect(
+        connections,
+        _lookup(
+          <String>[_native1],
+          aRecords: const <String>[],
+          ipv4onlyArpa: <String>['64:ff9b::c000:aa'],
+        ),
+      );
+      expect(connection, 'by-name');
+      expect(connections.started, <String>[_host]);
+    });
+
+    test('synthesized addresses refused for lack of a route too fall back to '
+        'the host name', () async {
+      final String synthesized = _canonical('64:ff9b::c633:6407');
+      final connections = _Connections()
+        ..outcomes[synthesized] = _osFailure(_unreachable)
+        ..outcomes[_host] = 'by-name';
+      final String connection = await _connect(
+        connections,
+        _lookup(
+          <String>[_native1],
+          aRecords: <String>['198.51.100.7'],
+          ipv4onlyArpa: <String>['64:ff9b::c000:aa'],
+        ),
+      );
+      expect(connection, 'by-name');
+      expect(connections.started, <String>[synthesized, _host]);
+    });
+
+    test('synthesized addresses that fail otherwise, behind a prefix '
+        'without a working gateway, fall back to the host name', () async {
+      final String synthesized = _canonical('64:ff9b::c633:6407');
+      final connections = _Connections()
+        ..outcomes[synthesized] = _osFailure(9999)
+        ..outcomes[_host] = 'by-name';
+      final String connection = await _connect(
+        connections,
+        _lookup(
+          <String>[_native1],
+          aRecords: <String>['198.51.100.7'],
+          ipv4onlyArpa: <String>['64:ff9b::c000:aa'],
+        ),
+      );
+      expect(connection, 'by-name');
+      expect(connections.started, <String>[synthesized, _host]);
+    });
+
+    test('synthesized addresses still pending after their bound are '
+        'cancelled and the host name is used', () async {
+      final String first = _canonical('64:ff9b::c633:6407');
+      final String second = _canonical('64:ff9b::c633:6408');
+      final connections = _Connections()..outcomes[_host] = 'by-name';
+      final String connection = await _connect(
+        connections,
+        _lookup(
+          <String>[_native1],
+          aRecords: <String>['198.51.100.7', '198.51.100.8'],
+          ipv4onlyArpa: <String>['64:ff9b::c000:aa'],
+        ),
+        synthesizedBound: _stagger * 4,
+      ).timeout(const Duration(seconds: 5));
+      expect(connection, 'by-name');
+      expect(connections.started, <String>[first, second, _host]);
+      expect(connections.cancelled, unorderedEquals(<String>[first, second]));
+    });
+
+    test('a cancellation during the synthesized attempts never falls back '
+        'to the host name', () async {
+      final String synthesized = _canonical('64:ff9b::c633:6407');
+      final connections = _Connections()..outcomes[_host] = 'by-name';
+      void Function()? cancel;
+      final Future<String> connection = _connect(
+        connections,
+        _lookup(
+          <String>[_native1],
+          aRecords: <String>['198.51.100.7'],
+          ipv4onlyArpa: <String>['64:ff9b::c000:aa'],
+        ),
+        register: (void Function() value) => cancel = value,
+      );
+      await connections.waitStarted(synthesized);
+      cancel!();
+      await expectLater(
+        connection,
+        throwsA(
+          isA<SocketException>().having(
+            (SocketException e) => e.message,
+            'message',
+            'API socket opening cancelled',
+          ),
+        ),
+      );
+      expect(connections.started, <String>[synthesized]);
+      expect(connections.cancelled, <String>[synthesized]);
+    });
+
+    test('TLS verifies the host name whatever address is reached', () {
+      final String source = File(
+        'lib/core/api_socket_open.dart',
+      ).readAsStringSync();
+      // The IPv4-only route connects to the address itself...
+      expect(
+        source,
+        contains('await RawSocket.startConnect(target, uri.port)'),
+      );
+      // ...and the handshake (SNI and certificate) uses the host of the URI.
+      expect(
+        source,
+        matches(
+          RegExp(
+            r'RawSecureSocket\.secure\(\s*value,\s*'
+            r'subscription: subscription,\s*host: uri\.host,\s*\)',
+          ),
+        ),
+      );
     });
 
     test('recognizes a network-specific NAT64 prefix found through '
@@ -133,7 +426,8 @@ void main() {
       final String connection = await _connect(
         connections,
         _lookup(
-          <String>['2001:db8::1', '2001:db8:1:2:51:3345:a000:0'],
+          // A DNS64 answer for a name without AAAA records (RFC 6147).
+          <String>['2001:db8:1:2:51:3345:a000:0'],
           // 192.0.0.170 behind the /64 prefix 2001:db8:1:2::/64.
           ipv4onlyArpa: <String>['2001:db8:1:2:c0:0:aa00:0'],
         ),

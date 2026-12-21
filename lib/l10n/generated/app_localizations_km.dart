@@ -2076,6 +2076,14 @@ class AppLocalizationsKm extends AppLocalizations {
       'ការជាវនឹងបន្តដោយស្វ័យប្រវត្តិរាល់ឆ្នាំ លុះត្រាតែបោះបង់។ អ្នកអាចបោះបង់បានគ្រប់ពេលនៅក្នុងការជាវ Google Play។';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'ការជាវនឹងបន្តដោយស្វ័យប្រវត្តិរាល់ខែ លុះត្រាតែបោះបង់យ៉ាងហោចណាស់ 24 ម៉ោងមុនពេលផុតរយៈពេលបច្ចុប្បន្ន។ អ្នកអាចបោះបង់បានគ្រប់ពេលនៅក្នុងការជាវ App Store។';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'ការជាវនឹងបន្តដោយស្វ័យប្រវត្តិរាល់ឆ្នាំ លុះត្រាតែបោះបង់យ៉ាងហោចណាស់ 24 ម៉ោងមុនពេលផុតរយៈពេលបច្ចុប្បន្ន។ អ្នកអាចបោះបង់បានគ្រប់ពេលនៅក្នុងការជាវ App Store។';
+
+  @override
   String get billing_active => 'ការចូលប្រើ Premium របស់អ្នកកំពុងដំណើរការ';
 
   @override
@@ -2141,6 +2149,10 @@ class AppLocalizationsKm extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'ការផ្ទៀងផ្ទាត់ការទិញមិនអាចប្រើបានជាបណ្តោះអាសន្នទេ។ សូមស្តារការទិញ ដើម្បីព្យាយាមម្តងទៀត។';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'FuzeVPN មិនទទួលយកការទិញសាកល្បងនេះទេ ហើយវាមិនផ្តល់សិទ្ធិប្រើ Premium ទេ។';
 
   @override
   String get billing_restoreError =>

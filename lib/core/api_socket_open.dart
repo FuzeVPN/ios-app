@@ -288,6 +288,10 @@ Future<ConnectionTask<Socket>> openApiSocketWithProxyConfiguration(
 /// previous attempt is still pending.
 const Duration apiAddressStagger = Duration(milliseconds: 250);
 
+/// Time left to the addresses an IPv4-only route synthesizes from a
+/// discovered NAT64 prefix before it goes through the host name.
+const Duration apiSynthesizedAddressBound = Duration(seconds: 5);
+
 /// Resolves a host name: [InternetAddress.lookup] outside tests.
 typedef ApiAddressLookup =
     Future<List<InternetAddress>> Function(
@@ -309,10 +313,18 @@ typedef ApiPendingConnection<T> = ({
 /// previous attempt, or as soon as it fails, without cancelling it; the first
 /// connection established is kept and the others are closed with [discard].
 ///
-/// Without such an address, or when every IPv4 attempt is refused for lack
-/// of an IPv4 route (an IPv6-only network), the connection goes through the
-/// host name: the service then reads an IPv6 source and answers that
-/// SmartDNS requires IPv4. A literal [host] is used as given.
+/// When no such address is usable, either because the host publishes native
+/// IPv6 addresses (a DNS64 then synthesizes none, RFC 6147 §5.1.1) or because
+/// every IPv4 attempt is refused for lack of an IPv4 route, the NAT64 prefixes
+/// of the network are discovered (RFC 7050). The IPv4 addresses of [host] are
+/// then embedded in each prefix (RFC 6052 §2.2) and tried the same way. TLS
+/// still verifies [host] itself, whatever address the connection reaches.
+///
+/// Without any of these, or when they all fail too, whatever the error, or
+/// none connects within [synthesizedBound] (an IPv6-only network without a
+/// working NAT64), the connection goes through the host name: the service
+/// then reads an IPv6 source and answers that SmartDNS requires IPv4. A
+/// literal [host] is used as given.
 ///
 /// [start] opens one connection to an [InternetAddress] or a host name;
 /// [register] receives the cancellation of the whole route at once;
@@ -327,59 +339,146 @@ Future<T> connectApiIpv4Route<T>(
   ApiAddressLookup lookup = InternetAddress.lookup,
   int firstAddress = 0,
   Duration stagger = apiAddressStagger,
+  Duration synthesizedBound = apiSynthesizedAddressBound,
 }) async {
   final race = _ApiConnectionRace<T>(start, discard, stagger);
   register(race.cancel);
   final InternetAddress? literal = InternetAddress.tryParse(host);
-  final List<InternetAddress> candidates;
   if (literal != null) {
     if (!_reachesIpv4(literal, const <_Nat64Prefix>[_wellKnownNat64])) {
       throw const SocketException('No IPv4 address');
     }
-    candidates = <InternetAddress>[literal];
-  } else {
-    candidates = await _ipv4Candidates(host, lookup);
+    race.checkCancelled();
+    resolved?.call();
+    return race.run(<Object>[literal]);
   }
+
+  // Tries [addresses] in turn; `null` when they all failed for lack of a
+  // route, so that the next way of reaching the host is tried. Addresses the
+  // client synthesized itself fall back on any failure, and after [bound]:
+  // a discovered prefix may have no working gateway behind it.
+  Future<({T connection})?> tryAddresses(
+    List<InternetAddress> addresses, {
+    Duration? bound,
+  }) async {
+    resolved?.call();
+    final int first = firstAddress % addresses.length;
+    final Timer? deadline = bound == null ? null : Timer(bound, race.abandon);
+    try {
+      return (
+        connection: await race.run(<Object>[
+          ...addresses.skip(first),
+          ...addresses.take(first),
+        ]),
+      );
+    } on SocketException catch (error) {
+      race.checkCancelled();
+      if (bound == null && !_noIpv4Route(error)) rethrow;
+      return null;
+    } finally {
+      deadline?.cancel();
+    }
+  }
+
+  final resolution = _ApiIpv4Resolution(host, lookup);
+  final List<InternetAddress> candidates = await resolution.candidates();
   race.checkCancelled();
   if (candidates.isNotEmpty) {
-    resolved?.call();
-    final int first = firstAddress % candidates.length;
-    try {
-      return await race.run(<Object>[
-        ...candidates.skip(first),
-        ...candidates.take(first),
-      ]);
-    } on SocketException catch (error) {
-      if (literal != null || !_noIpv4Route(error)) rethrow;
+    final ({T connection})? reached = await tryAddresses(candidates);
+    if (reached != null) return reached.connection;
+  }
+  // When an address NAT64 already translates failed for lack of a route,
+  // another synthesized address would fail the same way.
+  if (!candidates.any((address) => address.type == InternetAddressType.IPv6)) {
+    final List<InternetAddress> synthesized = await resolution.synthesized();
+    race.checkCancelled();
+    if (synthesized.isNotEmpty) {
+      final ({T connection})? reached = await tryAddresses(
+        synthesized,
+        bound: synthesizedBound,
+      );
+      if (reached != null) return reached.connection;
     }
   }
   return race.run(<Object>[host]);
 }
 
-/// The addresses of [host] that reach it in IPv4, in the resolver's order.
-/// A network-specific NAT64 prefix is looked for only when no address
-/// qualifies otherwise; a native IPv6 address never does.
-Future<List<InternetAddress>> _ipv4Candidates(
-  String host,
-  ApiAddressLookup lookup,
-) async {
-  final List<InternetAddress> addresses = await lookup(
-    host,
-    type: InternetAddressType.any,
-  );
-  var prefixes = const <_Nat64Prefix>[_wellKnownNat64];
-  var candidates = addresses
-      .where((address) => _reachesIpv4(address, prefixes))
-      .toList(growable: false);
-  if (candidates.isEmpty &&
-      addresses.any((address) => address.type == InternetAddressType.IPv6)) {
-    prefixes = await _discoveredNat64Prefixes(lookup);
-    candidates = addresses
+/// Resolution of the host of an IPv4-only route; the NAT64 prefixes of the
+/// network are discovered at most once.
+final class _ApiIpv4Resolution {
+  _ApiIpv4Resolution(this.host, this.lookup);
+
+  final String host;
+  final ApiAddressLookup lookup;
+  List<InternetAddress> _addresses = const <InternetAddress>[];
+  Future<List<_Nat64Prefix>>? _discovery;
+
+  Future<List<_Nat64Prefix>> _prefixes() =>
+      _discovery ??= _discoveredNat64Prefixes(lookup);
+
+  /// The addresses of [host] that reach it in IPv4, in the resolver's order.
+  /// A network-specific NAT64 prefix is looked for only when no address
+  /// qualifies otherwise; a native IPv6 address never does.
+  Future<List<InternetAddress>> candidates() async {
+    final List<InternetAddress> addresses = _addresses = await lookup(
+      host,
+      type: InternetAddressType.any,
+    );
+    var prefixes = const <_Nat64Prefix>[_wellKnownNat64];
+    var kept = addresses
         .where((address) => _reachesIpv4(address, prefixes))
         .toList(growable: false);
+    if (kept.isEmpty &&
+        addresses.any((address) => address.type == InternetAddressType.IPv6)) {
+      prefixes = await _prefixes();
+      kept = addresses
+          .where((address) => _reachesIpv4(address, prefixes))
+          .toList(growable: false);
+    }
+    return kept;
   }
-  return candidates;
+
+  /// The IPv4 addresses of [host] embedded in each NAT64 prefix of the
+  /// network (RFC 6052 §2.2), by prefix then in the resolver's order. None
+  /// when the network has no NAT64 prefix or the host no IPv4 address.
+  Future<List<InternetAddress>> synthesized() async {
+    final List<_Nat64Prefix> prefixes = await _prefixes();
+    if (prefixes.isEmpty) return const <InternetAddress>[];
+    var ipv4 = _addresses
+        .where((address) => address.type == InternetAddressType.IPv4)
+        .toList(growable: false);
+    if (ipv4.isEmpty) {
+      // The system resolver may leave A records out of an unspecified query
+      // on a network without IPv4; ask for them explicitly.
+      try {
+        ipv4 = (await lookup(
+          host,
+          type: InternetAddressType.IPv4,
+        ).timeout(_nat64LookupTimeout))
+            .where((address) => address.type == InternetAddressType.IPv4)
+            .toList(growable: false);
+      } on IOException {
+        return const <InternetAddress>[];
+      } on TimeoutException {
+        return const <InternetAddress>[];
+      }
+    }
+    final seen = <String>{};
+    final synthesized = <InternetAddress>[];
+    for (final prefix in prefixes) {
+      for (final address in ipv4) {
+        final InternetAddress? embedded = prefix.synthesize(address);
+        if (embedded != null && seen.add(embedded.address)) {
+          synthesized.add(embedded);
+        }
+      }
+    }
+    return synthesized;
+  }
 }
+
+/// Bound on a lookup made only to reach NAT64.
+const Duration _nat64LookupTimeout = Duration(seconds: 2);
 
 /// A NAT64 prefix (RFC 6052): its leading bytes and its length in bits.
 final class _Nat64Prefix {
@@ -395,6 +494,28 @@ final class _Nat64Prefix {
     }
     // Bits 64 to 71 are zero in a synthesized address (RFC 6052 §2.2).
     return length == 96 || raw[8] == 0;
+  }
+
+  /// The IPv4-embedded IPv6 address of [ipv4] (RFC 6052 §2.2): the prefix,
+  /// then the IPv4 bytes around bits 64 to 71, which stay zero, and a zero
+  /// suffix. `null` for an address that is not IPv4 or an unknown length.
+  InternetAddress? synthesize(InternetAddress ipv4) {
+    final List<int>? positions = _nat64Ipv4Bytes[length];
+    final Uint8List source = ipv4.rawAddress;
+    if (positions == null ||
+        ipv4.type != InternetAddressType.IPv4 ||
+        source.length != 4 ||
+        bytes.length != length ~/ 8) {
+      return null;
+    }
+    final raw = Uint8List(16)..setRange(0, bytes.length, bytes);
+    for (var index = 0; index < 4; index++) {
+      raw[positions[index]] = source[index];
+    }
+    return InternetAddress.fromRawAddress(
+      raw,
+      type: InternetAddressType.IPv6,
+    );
   }
 }
 
@@ -429,7 +550,7 @@ Future<List<_Nat64Prefix>> _discoveredNat64Prefixes(
     synthesized = await lookup(
       'ipv4only.arpa',
       type: InternetAddressType.IPv6,
-    ).timeout(const Duration(seconds: 2));
+    ).timeout(_nat64LookupTimeout);
   } on IOException {
     return const <_Nat64Prefix>[];
   } on TimeoutException {
@@ -494,6 +615,17 @@ class _ApiConnectionRace<T> {
         const SocketException('API socket opening cancelled'),
       );
     }
+  }
+
+  /// Ends the current [run] with a failure: its pending attempts are
+  /// cancelled, no further one starts and a late connection is discarded.
+  void abandon() {
+    final Completer<T>? result = _result;
+    if (result == null || result.isCompleted) return;
+    result.completeError(
+      const SocketException('API address attempts timed out'),
+    );
+    _cancelPending();
   }
 
   void _cancelPending() {

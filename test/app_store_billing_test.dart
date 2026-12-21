@@ -585,6 +585,11 @@ void main() {
     expect(billing.playCheckoutBlock, PlayCheckoutBlock.existingReceipt);
     expect(billing.canManagePlaySubscription, isTrue);
     expect(billing.purchaseAllowed, isFalse);
+    await billing.refreshSubscriptionIfStale();
+    expect(
+      billing.playCheckoutBlockedMessageKey,
+      BillingController.playExistingReceiptMessageKey,
+    );
 
     // Another 409 keeps the retryable verification error.
     server.verificationError = 'app_store_purchase_unsupported';
@@ -593,6 +598,67 @@ void main() {
     expect(billing.messageKey, 'billing.verificationError');
     expect(billing.hasUnsettledPurchase, isTrue);
     expect(finishes(), isEmpty);
+  });
+
+  // AUDIT-IOS-3 08: the server refuses only local Xcode test transactions.
+  // The refusal is final and explained: the transaction is neither finished
+  // nor left as a pending payment, and a restore sends it again.
+  test('a refused test purchase is explained, never pending', () async {
+    await billing.loadPlans();
+    await billing.purchase(billing.plans.single);
+    server.verificationError = 'app_store_test_purchase_not_allowed';
+    stream.success({
+      'type': 'purchases',
+      'purchases': [_receipt],
+    });
+    await pumpEventQueue();
+    expect(server.verifications, [_receipt['purchaseToken']]);
+    expect(finishes(), isEmpty);
+    expect(
+      billing.messageKey,
+      BillingController.testPurchaseRejectedMessageKey,
+    );
+    expect(billing.hasUnsettledPurchase, isFalse);
+    expect(billing.subscription?.hasAccess, isNot(isTrue));
+    expect(billing.playCheckoutBlock, PlayCheckoutBlock.existingReceipt);
+    expect(billing.canManagePlaySubscription, isTrue);
+    expect(billing.purchaseAllowed, isFalse);
+    // A later visit clears the message: the card keeps the same reason,
+    // never the one of a subscription of another account.
+    await billing.refreshSubscriptionIfStale();
+    expect(billing.messageKey, isNull);
+    expect(
+      billing.playCheckoutBlockedMessageKey,
+      BillingController.testPurchaseRejectedMessageKey,
+    );
+
+    // A restore verifies it again and keeps the same final refusal.
+    receipts.add(_receipt);
+    await billing.restorePurchases();
+    expect(server.verifications, hasLength(2));
+    expect(
+      billing.messageKey,
+      BillingController.testPurchaseRejectedMessageKey,
+    );
+    expect(billing.hasUnsettledPurchase, isFalse);
+    expect(billing.purchaseAllowed, isFalse);
+    expect(finishes(), isEmpty);
+    await billing.refreshSubscription();
+    expect(billing.messageKey, isNull);
+    expect(
+      billing.playCheckoutBlockedMessageKey,
+      BillingController.testPurchaseRejectedMessageKey,
+    );
+
+    // Once the server accepts the transaction (a Sandbox purchase from the
+    // App Review, for instance), it grants access and only then is finished.
+    server.verificationError = null;
+    await billing.restorePurchases();
+    await pumpEventQueue();
+    expect(billing.subscription!.hasAccess, isTrue);
+    expect(finishes(), [_receipt['purchaseToken']]);
+    expect(billing.hasUnsettledPurchase, isFalse);
+    expect(billing.playCheckoutBlockedMessageKey, isNull);
   });
 
   // AUDIT-IOS-2 10: the StoreKit sheet only makes the app inactive. Its

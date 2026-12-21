@@ -2087,6 +2087,14 @@ class AppLocalizationsCs extends AppLocalizations {
       'Automatické obnovení každý rok, pokud předplatné nezrušíte. Zrušit jej můžete kdykoli v předplatných Google Play.';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'Automatické obnovení každý měsíc, pokud předplatné nezrušíte alespoň 24 hodin před koncem aktuálního období. Zrušit jej můžete kdykoli v předplatných App Store.';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'Automatické obnovení každý rok, pokud předplatné nezrušíte alespoň 24 hodin před koncem aktuálního období. Zrušit jej můžete kdykoli v předplatných App Store.';
+
+  @override
   String get billing_active => 'Váš přístup Premium je aktivní';
 
   @override
@@ -2150,6 +2158,10 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'Ověření nákupu je dočasně nedostupné. Obnovte nákupy a zkuste to znovu.';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'Tento testovací nákup FuzeVPN nepřijímá a neposkytuje přístup k Premium.';
 
   @override
   String get billing_restoreError => 'Nákupy nelze obnovit. Zkuste to znovu.';

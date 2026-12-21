@@ -2090,6 +2090,14 @@ class AppLocalizationsEt extends AppLocalizations {
       'Uueneb automaatselt igal aastal, kui seda ei tühistata. Saad tellimuse igal ajal tühistada Google Play tellimuste jaotises.';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'Uueneb automaatselt iga kuu, kui seda ei tühistata vähemalt 24 tundi enne praeguse perioodi lõppu. Saad tellimuse igal ajal tühistada App Store’i tellimuste jaotises.';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'Uueneb automaatselt igal aastal, kui seda ei tühistata vähemalt 24 tundi enne praeguse perioodi lõppu. Saad tellimuse igal ajal tühistada App Store’i tellimuste jaotises.';
+
+  @override
   String get billing_active => 'Sinu Premium-juurdepääs on aktiivne';
 
   @override
@@ -2155,6 +2163,10 @@ class AppLocalizationsEt extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'Ostu kontrollimine pole ajutiselt saadaval. Uuesti proovimiseks taasta ostud.';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'FuzeVPN ei aktsepteeri seda testostu ja see ei anna Premiumi juurdepääsu.';
 
   @override
   String get billing_restoreError =>

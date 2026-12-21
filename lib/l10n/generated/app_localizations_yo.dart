@@ -2066,6 +2066,14 @@ class AppLocalizationsYo extends AppLocalizations {
       'Ó máa ń sọdọ̀tun fúnra rẹ̀ lọdọọdún àyàfi tí a bá fagilé. Ẹ lè fagilé nígbàkigbà nínú àwọn ìforúkọsílẹ̀ Google Play.';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'Ó máa ń sọdọ̀tun fúnra rẹ̀ lóṣooṣù àyàfi tí a bá fagilé ó kéré tán wákàtí 24 kí àkókò tó ń lọ lọ́wọ́ tó parí. Ẹ lè fagilé nígbàkigbà nínú àwọn ìforúkọsílẹ̀ App Store.';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'Ó máa ń sọdọ̀tun fúnra rẹ̀ lọdọọdún àyàfi tí a bá fagilé ó kéré tán wákàtí 24 kí àkókò tó ń lọ lọ́wọ́ tó parí. Ẹ lè fagilé nígbàkigbà nínú àwọn ìforúkọsílẹ̀ App Store.';
+
+  @override
   String get billing_active => 'Àǹfààní Premium yín ń ṣiṣẹ́';
 
   @override
@@ -2129,6 +2137,10 @@ class AppLocalizationsYo extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'Ìjẹ́rìísí rírà kò sí fún ìgbà díẹ̀. Ẹ mú àwọn ohun tí ẹ rà padà láti tún gbìyànjú.';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'FuzeVPN kò gba ìrajà ìdánwò yìí, kò sì fún yín ní ààyè sí Premium.';
 
   @override
   String get billing_restoreError =>

@@ -2088,6 +2088,14 @@ class AppLocalizationsLt extends AppLocalizations {
       'Prenumerata automatiškai atnaujinama kas metus, nebent ją atšauksite. Galite ją bet kada atšaukti Google Play prenumeratų skiltyje.';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'Prenumerata automatiškai atnaujinama kas mėnesį, nebent ją atšauksite likus bent 24 valandoms iki dabartinio laikotarpio pabaigos. Galite ją bet kada atšaukti „App Store“ prenumeratų skiltyje.';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'Prenumerata automatiškai atnaujinama kas metus, nebent ją atšauksite likus bent 24 valandoms iki dabartinio laikotarpio pabaigos. Galite ją bet kada atšaukti „App Store“ prenumeratų skiltyje.';
+
+  @override
   String get billing_active => 'Jūsų Premium prieiga aktyvi';
 
   @override
@@ -2152,6 +2160,10 @@ class AppLocalizationsLt extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'Pirkimo patikra laikinai nepasiekiama. Norėdami bandyti dar kartą, atkurkite pirkinius.';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'FuzeVPN nepriima šio bandomojo pirkimo, todėl jis nesuteikia prieigos prie Premium.';
 
   @override
   String get billing_restoreError =>

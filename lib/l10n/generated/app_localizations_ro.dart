@@ -2124,6 +2124,14 @@ class AppLocalizationsRo extends AppLocalizations {
       'Se reînnoiește automat în fiecare an, dacă nu este anulat. Poți anula oricând din abonamentele Google Play.';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'Se reînnoiește automat în fiecare lună, dacă nu este anulat cu cel puțin 24 de ore înainte de sfârșitul perioadei curente. Poți anula oricând din abonamentele App Store.';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'Se reînnoiește automat în fiecare an, dacă nu este anulat cu cel puțin 24 de ore înainte de sfârșitul perioadei curente. Poți anula oricând din abonamentele App Store.';
+
+  @override
   String get billing_active => 'Accesul tău Premium este activ';
 
   @override
@@ -2189,6 +2197,10 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'Verificarea achiziției este temporar indisponibilă. Restabilește achizițiile pentru a reîncerca.';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'FuzeVPN nu acceptă această achiziție de test, iar aceasta nu oferă acces Premium.';
 
   @override
   String get billing_restoreError =>

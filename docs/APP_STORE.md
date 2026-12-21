@@ -121,6 +121,47 @@ en attente. Elle affiche ce même message, bloque un nouvel achat et propose
 la gestion de l’abonnement. Une restauration ultérieure renvoie la
 transaction au serveur.
 
+### Transactions Sandbox et Xcode
+
+L’App Review achète avec des comptes Sandbox, dans la build de production qui
+appelle le serveur de production, avec ou sans compte FuzeVPN. Ce serveur
+**doit** donc accepter une transaction dont le champ `environment` du JWS vaut
+`Sandbox`, sur les deux routes qui reçoivent un JWS :
+`POST /v1/billing/providers/app-store/purchases/verify` (avec session) et
+`POST /v1/auth/guest/app-store/restore` (parcours invité). Il la vérifie
+comme une transaction `Production` : signature Apple, identifiant d’app
+(`bundleId`), produit et groupe, `appAccountToken` et correspondance avec le
+compte. Les appels à l’App Store Server API qui la concernent visent
+l’environnement Sandbox (`https://api.storekit-sandbox.itunes.apple.com`) et
+non la production (`https://api.storekit.itunes.apple.com`). Choisir
+l’environnement d’après le champ `environment` du JWS dont la signature a été
+vérifiée. Une transaction Sandbox validée accorde les droits Premium au compte
+qui l’a payée, puis le client la finalise comme une transaction réelle.
+Enregistrer l’environnement avec chaque transaction pour tenir ces achats de
+test à l’écart des achats réels (rapports, chiffre d’affaires). Les achats
+TestFlight relèvent aussi de l’environnement Sandbox.
+
+Le code HTTP 409 `app_store_test_purchase_not_allowed` est **réservé** aux
+transactions de l’environnement `Xcode`, c’est-à-dire aux tests StoreKit
+locaux. Leur JWS est signé par le certificat local d’Xcode, et non par Apple :
+elles n’accordent jamais de droits. Leur signature échoue donc toujours à la
+vérification de la chaîne de certificats Apple, et la règle précédente ne
+peut pas s’appliquer. Règle explicite : si la chaîne de certificats du JWS
+n’est pas celle d’Apple **et** que sa charge utile, lue sans vérification,
+porte `environment` = `Xcode`, répondre HTTP 409
+`app_store_test_purchase_not_allowed`. Cette valeur non vérifiée ne sert qu’à
+choisir ce code d’erreur : ne jamais lire d’autre champ pour décider, ni
+accorder de droits, ni enregistrer la transaction. Tout autre échec de
+signature reste en HTTP 400 `app_store_purchase_invalid`. Ne jamais répondre
+`app_store_test_purchase_not_allowed` pour une transaction `Sandbox` ou
+`Production`. Sur la route avec session, le client traite ce refus comme
+définitif : il ne finalise pas la transaction et ne la présente pas comme un
+paiement en attente. Il affiche `billing.testPurchaseRejected`, bloque un
+nouvel achat et propose la gestion de l’abonnement, comme pour
+`app_store_account_mismatch`. Une restauration ultérieure renvoie la
+transaction au serveur. La route invitée applique les mêmes règles ; son
+client affiche aussi `billing.testPurchaseRejected`, sans accorder de droits.
+
 ### Transactions inachevées
 
 Une fois le compte et son contexte d’achat rétablis, le canal iOS
@@ -167,11 +208,13 @@ Il n’appelle `finishTransaction` qu’après adoption de la session vérifiée
 Employer le format commun `{"error":"code_stable"}`. Les erreurs ne doivent
 contenir aucune copie du reçu ou du contexte d’achat.
 
-| HTTP | Code proposé |
-|---|---|
-| 400 | `app_store_purchase_invalid` |
-| 409 | `app_store_account_mismatch`, `app_store_purchase_unsupported` ou `app_store_test_purchase_not_allowed` |
-| 503 | `app_store_unavailable` |
+| HTTP | Code proposé | Emploi et traitement du client |
+|---|---|---|
+| 400 | `app_store_purchase_invalid` | Justificatif illisible ou invalide, y compris toute signature invalide hors du cas `Xcode` ci-dessous. |
+| 409 | `app_store_account_mismatch` | Chaîne liée à un autre compte FuzeVPN. Refus définitif, sans finalisation. |
+| 409 | `app_store_purchase_unsupported` | Transaction que le service ne prend pas en charge. Le client la garde non réglée et affiche `billing.verificationError`. |
+| 409 | `app_store_test_purchase_not_allowed` | Uniquement pour une transaction de l’environnement `Xcode` (chaîne de certificats non Apple et charge utile `environment` = `Xcode`), jamais pour `Sandbox` ni `Production`. Sur les deux routes. Refus définitif, sans finalisation. |
+| 503 | `app_store_unavailable` | Indisponibilité temporaire. |
 
 ## Cycle de vie et validation
 
@@ -207,3 +250,16 @@ même compte Apple, puis vérifier que B reçoit les droits, que la transaction
 est finalisée et que A ne les retrouve pas. Vérifier aussi qu’un compte B ne
 peut pas payer tant que l’abonnement de A est actif, et qu’il voit le message
 de blocage.
+
+Avant soumission, reproduire aussi l’achat de l’App Review : avec un compte
+Sandbox, acheter dans une build de production qui appelle le serveur de
+production. Vérifier que la transaction `Sandbox` est acceptée, qu’elle
+accorde les droits et qu’elle est finalisée, sans réponse
+`app_store_test_purchase_not_allowed`. Refaire cet achat Sandbox en mode
+invité, sans compte FuzeVPN, sur la même build et le même serveur : l’app crée
+la session invitée puis fait vérifier la transaction par `purchases/verify`.
+Réinstaller ensuite l’app et restaurer en mode invité : la route
+`POST /v1/auth/guest/app-store/restore` doit accepter la transaction
+`Sandbox` et rendre la session invitée avec les droits. Vérifier enfin
+qu’une transaction locale Xcode reçoit ce refus et que l’app l’affiche, sans
+paiement en attente.

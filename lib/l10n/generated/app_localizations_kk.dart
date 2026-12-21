@@ -2086,6 +2086,14 @@ class AppLocalizationsKk extends AppLocalizations {
       'Бас тартылмаса, жыл сайын автоматты түрде ұзартылады. Жазылымнан Google Play ішінде кез келген уақытта бас тарта аласыз.';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'Ағымдағы кезең аяқталғанға дейін кемінде 24 сағат бұрын бас тартылмаса, ай сайын автоматты түрде ұзартылады. Жазылымнан App Store ішінде кез келген уақытта бас тарта аласыз.';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'Ағымдағы кезең аяқталғанға дейін кемінде 24 сағат бұрын бас тартылмаса, жыл сайын автоматты түрде ұзартылады. Жазылымнан App Store ішінде кез келген уақытта бас тарта аласыз.';
+
+  @override
   String get billing_active => 'Premium қолжетімділігіңіз белсенді';
 
   @override
@@ -2151,6 +2159,10 @@ class AppLocalizationsKk extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'Сатып алуды тексеру уақытша қолжетімсіз. Қайталап көру үшін сатып алуларды қалпына келтіріңіз.';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'FuzeVPN бұл сынақ сатып алуын қабылдамайды және ол Premium қолжетімділігін бермейді.';
 
   @override
   String get billing_restoreError =>

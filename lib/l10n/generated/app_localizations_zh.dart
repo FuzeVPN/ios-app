@@ -1832,6 +1832,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get billing_renewalYearly => '除非取消，否则每年自动续订。您可以随时在 Google Play 订阅中取消。';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      '除非在当前周期结束前至少 24 小时取消，否则每月自动续订。您可以随时在 App Store 订阅中取消。';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      '除非在当前周期结束前至少 24 小时取消，否则每年自动续订。您可以随时在 App Store 订阅中取消。';
+
+  @override
   String get billing_active => '您的 Premium 访问权限已生效';
 
   @override
@@ -1888,6 +1896,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get billing_verificationError => '购买验证暂时不可用。请恢复购买以重试。';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'FuzeVPN 不接受此测试购买，该购买不会开通 Premium。';
 
   @override
   String get billing_restoreError => '无法恢复购买。请重试。';
@@ -4052,6 +4064,14 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get billing_renewalYearly => '除非取消，否则每年自动续订。您可以随时在 Google Play 订阅中取消。';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      '除非在当前周期结束前至少 24 小时取消，否则每月自动续订。您可以随时在 App Store 订阅中取消。';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      '除非在当前周期结束前至少 24 小时取消，否则每年自动续订。您可以随时在 App Store 订阅中取消。';
+
+  @override
   String get billing_active => '您的 Premium 访问权限已生效';
 
   @override
@@ -4108,6 +4128,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get billing_verificationError => '购买验证暂时不可用。请恢复购买以重试。';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'FuzeVPN 不接受此测试购买，该购买不会开通 Premium。';
 
   @override
   String get billing_restoreError => '无法恢复购买。请重试。';
@@ -6279,6 +6303,14 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get billing_renewalYearly => '除非取消，否則每年自動續訂。您可以隨時在 Google Play 訂閱中取消。';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      '除非在目前週期結束前至少 24 小時取消，否則每月自動續訂。您可以隨時在 App Store 訂閱中取消。';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      '除非在目前週期結束前至少 24 小時取消，否則每年自動續訂。您可以隨時在 App Store 訂閱中取消。';
+
+  @override
   String get billing_active => '您的 Premium 存取權限已生效';
 
   @override
@@ -6335,6 +6367,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get billing_verificationError => '購買驗證暫時無法使用。請還原購買以重試。';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'FuzeVPN 不接受此測試購買，此購買不會開通 Premium。';
 
   @override
   String get billing_restoreError => '無法還原購買。請重試。';

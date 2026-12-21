@@ -2088,6 +2088,14 @@ class AppLocalizationsUr extends AppLocalizations {
       'منسوخ نہ کرنے پر ہر سال خودکار تجدید ہوگی۔ Google Play کی رکنیتوں میں کسی بھی وقت منسوخ کر سکتے ہیں۔';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'موجودہ مدت ختم ہونے سے کم از کم 24 گھنٹے پہلے منسوخ نہ کرنے پر ہر ماہ خودکار تجدید ہوگی۔ App Store کی رکنیتوں میں کسی بھی وقت منسوخ کر سکتے ہیں۔';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'موجودہ مدت ختم ہونے سے کم از کم 24 گھنٹے پہلے منسوخ نہ کرنے پر ہر سال خودکار تجدید ہوگی۔ App Store کی رکنیتوں میں کسی بھی وقت منسوخ کر سکتے ہیں۔';
+
+  @override
   String get billing_active => 'آپ کی Premium رسائی فعال ہے';
 
   @override
@@ -2152,6 +2160,10 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'خریداری کی تصدیق عارضی طور پر دستیاب نہیں۔ دوبارہ کوشش کے لیے خریداریاں بحال کریں۔';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'FuzeVPN یہ آزمائشی خریداری قبول نہیں کرتا، اور اس سے Premium تک رسائی نہیں ملتی۔';
 
   @override
   String get billing_restoreError =>

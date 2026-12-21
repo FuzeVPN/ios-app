@@ -49,6 +49,8 @@ struct ActiveTunnel: Codable {
     var automatic: Bool?
     var stealthEndpoint: String?
     var connectedAt: Int?
+    /// Set only in the unproven marker: when its connect attempt began.
+    var pendingSince: Int?
 
     init(_ stage: TunnelStage) {
         accountId = stage.accountId
@@ -72,6 +74,88 @@ struct ActiveTunnel: Codable {
     func persist(in store: SecureStore) throws {
         let data = try JSONEncoder().encode(self)
         try store.write(StoreKeys.activeTunnel, String(decoding: data, as: UTF8.self))
+    }
+
+    // MARK: Unproven connection marker
+
+    /// Written before each connect request and removed on every end: proof,
+    /// failure, cancellation, stop or session purge. It proves nothing by
+    /// itself. It only lets a relaunch adopt a provider whose connection
+    /// completed while this process was suspended or terminated.
+    func persistPending(in store: SecureStore, at time: Int = TunnelState.now) throws {
+        var marker = self
+        marker.connectedAt = nil
+        marker.pendingSince = time
+        let data = try JSONEncoder().encode(marker)
+        try store.write(StoreKeys.pendingTunnel, String(decoding: data, as: UTF8.self))
+    }
+
+    /// A malformed marker is treated as absent: the provider is then stopped
+    /// as before. A storage failure is thrown so the caller can wait.
+    static func readPending(from store: SecureStore) throws -> ActiveTunnel? {
+        guard let text = try store.read(StoreKeys.pendingTunnel) else { return nil }
+        guard let marker = try? JSONDecoder().decode(Self.self, from: Data(text.utf8)),
+              marker.owner != .none, marker.connectedAt == nil else { return nil }
+        return marker
+    }
+
+    static func clearPending(in store: SecureStore) {
+        try? store.remove(StoreKeys.pendingTunnel)
+    }
+
+    /// The marker belongs to the account and device still bound here.
+    func bound(activeUser: String?, device: String?) -> Bool {
+        activeUser == accountId && device == deviceId
+    }
+
+    /// The proven record for a marker, only when the extension itself reports
+    /// the same engine in the tunnel phase with a healthy peer.
+    func adopted(by sample: TunnelSessionStatus?, at time: Int = TunnelState.now) -> ActiveTunnel? {
+        guard let sample, sample.provesConnection(for: owner) else { return nil }
+        var record = self
+        record.connectedAt = time
+        record.pendingSince = nil
+        return record
+    }
+
+    /// prepare (20 s) and connect (80 s) bound the attempt the marker records.
+    static let pendingGrace = 120_000
+
+    /// The process which sent connect is gone, so nothing else can still be
+    /// under way. While the attempt's own deadlines have not passed, a reply
+    /// that is missing, a connect still in flight, a system status that is
+    /// still settling, or a running engine of the same owner not yet proven
+    /// waits for the next observation instead of stopping the provider.
+    func adoption(by sample: TunnelSessionStatus?, systemConnected: Bool, systemSettling: Bool,
+                  now: Int = TunnelState.now) -> PendingAdoption {
+        if systemConnected, let record = adopted(by: sample, at: now) { return .adopt(record) }
+        guard let since = pendingSince, since <= now, now - since < Self.pendingGrace,
+              systemConnected || systemSettling else { return .reject }
+        guard let sample else { return .wait }
+        if sample.connectInFlight || sample.phase == .connecting {
+            return sample.owner == owner || sample.owner == .none ? .wait : .reject
+        }
+        return sample.owner == owner && sample.phase == .tunnel && sample.engineRunning ? .wait : .reject
+    }
+}
+
+/// What a relaunch does with a running provider found with only an
+/// unproven marker.
+enum PendingAdoption {
+    case adopt(ActiveTunnel)
+    /// The attempt may still complete: observe again, stop nothing.
+    case wait
+    /// Stop the provider as for any unrecorded tunnel.
+    case reject
+}
+
+extension TunnelSessionStatus {
+    /// Without connect's own reply, only the extension's report proves the
+    /// peer: the requested engine runs in the tunnel phase, its peer is
+    /// healthy, and no connect or recovery is still under way.
+    func provesConnection(for expected: TunnelOwner) -> Bool {
+        expected != .none && owner == expected && phase == .tunnel && engineRunning &&
+            peerHealthy == true && !connectInFlight && recovering != true
     }
 }
 

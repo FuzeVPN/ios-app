@@ -2102,6 +2102,14 @@ class AppLocalizationsAz extends AppLocalizations {
       'Ləğv edilmədiyi təqdirdə hər il avtomatik yenilənir. İstənilən vaxt Google Play abunəliklərində ləğv edə bilərsiniz.';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'Cari dövrün bitməsinə ən azı 24 saat qalmış ləğv edilmədiyi təqdirdə hər ay avtomatik yenilənir. İstənilən vaxt App Store abunəliklərində ləğv edə bilərsiniz.';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'Cari dövrün bitməsinə ən azı 24 saat qalmış ləğv edilmədiyi təqdirdə hər il avtomatik yenilənir. İstənilən vaxt App Store abunəliklərində ləğv edə bilərsiniz.';
+
+  @override
   String get billing_active => 'Premium girişiniz aktivdir';
 
   @override
@@ -2167,6 +2175,10 @@ class AppLocalizationsAz extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'Alışın yoxlanılması müvəqqəti olaraq əlçatan deyil. Yenidən cəhd etmək üçün alışları bərpa edin.';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'Bu test alışı FuzeVPN tərəfindən qəbul edilmir və Premium girişi vermir.';
 
   @override
   String get billing_restoreError =>

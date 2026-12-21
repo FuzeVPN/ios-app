@@ -5,7 +5,9 @@ extension TunnelModule {
     func connect(_ call: BridgeCall, _ reply: BridgeReply) {
         let epoch = commands.supersede()
         let ticket = session.lifecycle.ticket()
+        let activity = TunnelBackgroundActivity("FuzeVPN tunnel connection")
         queue.async {
+            defer { activity.end() }
             let cancelled = { self.commands.current != epoch || !self.session.lifecycle.isCurrent(ticket) }
             var started = false
             var owner: TunnelOwner = call.method == "connectOpenVpn" ? .openvpn :
@@ -83,10 +85,27 @@ extension TunnelModule {
             try session.requireCurrent(accountId: stage.accountId, deviceId: stage.deviceId)
             state.active = ActiveTunnel(stage)
             publish("connecting")
+            // If this process is suspended or terminated before the proof, a
+            // relaunch may adopt only this attempt, and only once proven.
+            var marker = ActiveTunnel(stage)
+            marker.automatic = automatic
+            try session.lifecycle.current(ticket) {
+                try? marker.persistPending(in: store)
+                return
+            }
             try manager.prepare(stage.prepare, cancelled: cancelled)
             guard let client = manager.client else { throw TunnelError("broker_unavailable") }
+            var late: TunnelSessionStatus?
             do {
                 try client.send(stage.connect, timeout: 80, cancelled: cancelled)
+            } catch let error as TunnelError where error.code == "broker_response_timeout" {
+                // A suspended process can miss connect's reply although the
+                // extension connected. Ask before stopping anything, and adopt
+                // the tunnel only on the extension's own proof for this owner.
+                guard !cancelled() else { throw BridgeError.cancelled }
+                guard let sample = try? client.status(timeout: 1.5), !cancelled(),
+                      sample.provesConnection(for: stage.owner) else { throw error }
+                late = sample
             } catch let error as TunnelError {
                 // Transport loss or a timeout on the IPC itself does not
                 // establish that an engine stopped. Only advance on an
@@ -116,14 +135,18 @@ extension TunnelModule {
             // connect's successful reply proves the peer. Confirm the same
             // engine still owns the provider before committing local state.
             let proof: TunnelSessionStatus
-            do {
-                proof = try client.status(timeout: 1.5)
-            } catch let error as TunnelError where error.code == "broker_response_timeout" {
-                // Retry a delayed first sample without trusting a late reply
-                // or saving an association before ownership is confirmed.
-                guard !cancelled() else { throw BridgeError.cancelled }
-                publish(.checking, sample: nil)
-                proof = try client.status(timeout: 1.5)
+            if let late {
+                proof = late
+            } else {
+                do {
+                    proof = try client.status(timeout: 1.5)
+                } catch let error as TunnelError where error.code == "broker_response_timeout" {
+                    // Retry a delayed first sample without trusting a late reply
+                    // or saving an association before ownership is confirmed.
+                    guard !cancelled() else { throw BridgeError.cancelled }
+                    publish(.checking, sample: nil)
+                    proof = try client.status(timeout: 1.5)
+                }
             }
             guard let observation = observe(proof, owner: stage.owner) else {
                 throw BridgeError(stage.owner == .openvpn ?
@@ -141,6 +164,7 @@ extension TunnelModule {
                 record.connectedAt = TunnelState.now
                 record.automatic = automatic
                 try record.persist(in: store)
+                ActiveTunnel.clearPending(in: store)
                 guard !cancelled() else { throw BridgeError.cancelled }
                 state.active = record
                 lastSample = .now()

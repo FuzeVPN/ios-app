@@ -6,9 +6,19 @@ Les documents Android conservés dans le dépôt concernent la version d’origi
 
 ## Première compilation sur Mac
 
-Utiliser un Mac avec Xcode complet, ses SDK iPhoneOS et Simulator, la licence Xcode
-acceptée et les composants de première ouverture installés. Prévoir Git, le Python 3
-de Xcode, Bash, Perl, Make, curl et shasum. Lancer les commandes à la racine du dépôt.
+Utiliser un Mac avec Xcode complet en version 26 ou ultérieure, ses SDK iPhoneOS et
+Simulator, la licence Xcode acceptée et les composants de première ouverture
+installés. Prévoir Git, le Python 3 de Xcode, Bash, Perl, Make, curl et shasum.
+Lancer les commandes à la racine du dépôt.
+
+Depuis le 28 avril 2026, App Store Connect n’accepte que les builds produites avec
+Xcode 26 et le SDK iOS 26 ou ultérieurs. `tools/build-ios.sh` en Release, avec ou
+sans `--signed`, et la phase de build Xcode en Release ou en Archive pour
+appareil refusent donc un `xcodebuild` antérieur à 26 ou un SDK `iphoneos`
+antérieur à 26.0, avec un message qui indique la version trouvée. Les builds
+Debug et Profile hors archive (simulateur ou appareil, depuis Xcode ou
+`tools/build-native.sh`) et `tools/build-ios.sh --simulator` acceptent encore un
+Xcode plus ancien.
 
 ```bash
 xcode-select -p
@@ -23,12 +33,14 @@ bash tools/build-ios.sh
 bash tools/build-ios.sh --simulator
 ```
 
-Si plusieurs versions de Xcode coexistent, sélectionner la bonne dans le terminal
-avec `export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`. Le premier
+Si plusieurs versions de Xcode coexistent, sélectionner une version 26 dans le
+terminal, par exemple avec
+`export DEVELOPER_DIR=/Applications/Xcode_26.6.app/Contents/Developer`. Le premier
 amorçage a besoin du réseau. Les versions et empreintes de Flutter 3.47.8,
-Go 1.27.4 et des dépendances natives figurent dans `.flutter-version` et
-`tools/*-pins.json`. Le script installe les outils dans `.toolchain/` et utilise
-le verrouillage de `pubspec.lock`. Pour réutiliser les caches déjà alimentés,
+Go 1.27.5 et des dépendances natives figurent dans `.flutter-version` et
+`tools/*-pins.json`. La ligne `toolchain` de `ios/engine/go.mod` reprend la version
+de Go épinglée, et `tools/build-engine.sh` refuse tout autre compilateur. Le script
+installe les outils dans `.toolchain/` et utilise le verrouillage de `pubspec.lock`. Pour réutiliser les caches déjà alimentés,
 exécuter `bash tools/bootstrap-ios.sh --offline`. Dans un nouveau terminal, recharger
 `source .toolchain/env.sh`.
 
@@ -36,7 +48,7 @@ exécuter `bash tools/bootstrap-ios.sh --offline`. Dans un nouveau terminal, rec
 |---|---|
 | `bash tools/build-ios.sh` | Release sans signature dans `build/ios/iphoneos/Runner.app` |
 | `bash tools/build-ios.sh --simulator` | Debug dans `build/ios/iphonesimulator/Runner.app` |
-| `bash tools/build-ios.sh --signed` | Release avec les paramètres locaux de signature |
+| `bash tools/build-ios.sh --signed` | Release avec les paramètres locaux de signature, pour un appareil de développement |
 | `bash tools/build-native.sh` | Bibliothèques pour les deux SDK |
 | `bash tools/build-native.sh iphoneos` | Bibliothèques arm64 pour appareil |
 
@@ -106,19 +118,43 @@ transactions après la vérification serveur.
 
 Pour l’ouverture de la fiche de mise à jour, définir la variable d’environnement
 `FUZE_APP_STORE_ID` avec l’identifiant numérique de l’app avant la compilation.
-Sans cette valeur, le lien lance une recherche FuzeVPN sur l’App Store. Confirmer
-aussi l’adresse du dépôt dans les notices avant publication.
+Sans cette valeur, le lien lance une recherche FuzeVPN sur l’App Store.
+
+### Sources MPL
+
+L’écran « Licences des composants » renvoie vers
+`https://github.com/FuzeVPN/ios-app/tree/v<version>`, où `<version>` est la
+version de `pubspec.yaml` sans numéro de build. Avant toute archive destinée à
+la distribution, rendre le dépôt public et pousser le tag `v<version>` sur le
+commit compilé ([LICENSING.md](../LICENSING.md)). Pour une archive pour appareil
+(Archive de Xcode, `xcodebuild archive` ou `flutter build ipa`, c’est-à-dire
+`ACTION=install`), la phase « Build native engines » lance d’abord
+`python3 tools/check_source_url.py --require-head`. Elle échoue si cette adresse
+ne répond pas 200 à une requête sans authentification ni redirection, si un
+fichier suivi par Git a une modification non commitée, ou si le tag local ou
+celui du dépôt public ne désigne pas `HEAD`. Sans option, le script ne contrôle
+que l’adresse ; `--print-url` l’affiche sans requête. La CI ne le lance pas à
+chaque poussée tant que le dépôt reste privé. Les builds de développement,
+`bash tools/build-ios.sh --signed` compris, ne sont pas concernées. Pour une
+archive qui ne sera jamais envoyée à App Store Connect, par exemple une
+installation ad hoc interne avant publication, lancer l’archive en ligne de
+commande avec `FUZE_SKIP_SOURCE_URL_CHECK=1` : la phase affiche alors un
+avertissement. Cette variable est interdite pour toute archive soumise.
 
 Les requêtes SmartDNS doivent arriver en IPv4, car le service lit l’adresse
 publique d’origine. Le client résout le nom de l’API pour les deux familles. Il
 garde les adresses IPv4 et les adresses IPv6 synthétisées par NAT64 : préfixe
 `64:ff9b::/96` ou préfixe découvert par `ipv4only.arpa` (RFC 7050). Les adresses
 sont essayées toutes les 250 ms sans abandonner l’essai précédent. La tentative
-parallèle commence par une autre adresse. Sans route IPv4, la requête passe par
-le nom d’hôte : le service répond alors que SmartDNS exige IPv4, et la page
-l’indique au lieu d’une erreur réseau. Un DNS64 ne synthétise pas d’adresse
-quand le nom publie déjà une adresse IPv6 : si l’API a un enregistrement AAAA,
-un réseau IPv6 seul avec NAT64 aboutit aussi à l’état « IPv4 requise ».
+parallèle commence par une autre adresse. Sans route IPv4, le client essaie
+d’abord les adresses NAT64 décrites ci-dessous, puis passe par le nom d’hôte : le
+service répond alors que SmartDNS exige IPv4, et la page l’indique au lieu d’une
+erreur réseau. Un DNS64 ne synthétise pas d’adresse
+quand le nom publie déjà une adresse IPv6, ce qui est le cas de l’API. Si aucune
+adresse ne convient, ou si les adresses IPv4 échouent faute de route, le client
+découvre le préfixe NAT64 par `ipv4only.arpa`, demande les adresses IPv4 de l’API
+et construit lui-même les adresses IPv6 (RFC 6052, préfixes /32 à /96). Si elles
+échouent ou ne répondent pas en 5 s, la requête passe par le nom d’hôte.
 
 Les diagnostics locaux et leur export passent par le schéma v1. Le client indique
 `platform=ios` et `os_family=ios` sur `POST /v1/diagnostics`. Vérifier ces deux valeurs
@@ -146,8 +182,16 @@ sont rejouées au lancement.
   nœud si disponible, puis les entrées Furtif valides. Une preuve de connexion est
   requise avant d’afficher l’état connecté. Les routes de veille couvrent les deux
   familles IP entre essais. Le client ne configure pas le démarrage à la demande.
-- OpenVPN est manuel. `tools/build-openvpn.sh` prépare Core 3.11.8, OpenSSL, Asio,
-  LZ4 et fmt. Xcode compile l’adaptateur Objective-C++ et Core dans PacketTunnel.
+- OpenVPN est manuel. `tools/build-openvpn.sh` prépare Core 3.12_git (`master`,
+  commit `566cd3a5`, fusion de `release/3.11.8`), OpenSSL, Asio, LZ4 et fmt. Ce
+  commit, qui s’annonce `3.12_git:master`, n’est pas la version publiée 3.11.8 :
+  il est conservé parce qu’il contient déjà les correctifs de sécurité de
+  `release/3.11.8` (CVE-2026-106017) et se compile avec Asio 1.36.0, alors que
+  ce tag épingle Asio 1.24.0. Les correctifs Asio du répertoire `deps`
+  d’OpenVPN 3, dont celui pour NAT64 sur Apple, ne sont pas appliqués et
+  `ASIO_APPLE_NAT64` n’est pas défini. Suivre les avis de sécurité de `master`
+  et de la ligne 3.11.x. Xcode compile l’adaptateur Objective-C++ et Core dans
+  PacketTunnel.
   La clé P-256 est stockée chiffrée puis fournie en mémoire à Core selon le modèle
   macOS. Le CSR porte le nom `FuzeVPN iOS`. Le renouvellement du certificat passe
   par le flux applicatif existant. Une reprise réseau du fournisseur réutilise le
@@ -155,7 +199,10 @@ sont rejouées au lancement.
 
 ## Contrôles de livraison
 
-Le workflow [iOS](../.github/workflows/ios.yml) compile sans certificat sur macOS.
+Le workflow [iOS](../.github/workflows/ios.yml) compile sans certificat sur l’image
+`macos-26` de GitHub Actions. Les tâches de compilation et de tests Swift
+sélectionnent explicitement `/Applications/Xcode_26.6.app` et échouent si
+`xcodebuild` ou le SDK `iphoneos` est antérieur à 26.
 Les tests Swift s’exécutent en parallèle des compilations. Les tests Flutter
 marqués `golden` comparent chaque pixel sur Windows, la plateforme de référence
 des images Android. Le rendu des polices varie selon l’hôte. Tous les autres
@@ -167,6 +214,8 @@ source .toolchain/env.sh
 python3 tools/xcode/generate_project.py --check
 python3 tools/xcode/validate_project.py
 python3 -B tools/tests/test_openvpn_build.py
+python3 -B tools/tests/test_ios_release_checks.py
+python3 -B tools/tests/test_check_source_url.py
 for script in tools/tests/*.sh; do bash "$script" || exit 1; done
 bash tools/build-engine.sh --test-only
 flutter analyze --no-pub lib test
@@ -175,6 +224,17 @@ flutter test --no-pub --reporter expanded --exclude-tags golden
 
 Sous Windows, avec la même révision de Flutter et les dépendances du fichier
 `pubspec.lock`, exécuter `flutter test --no-pub --reporter expanded --tags golden`.
+
+### Vulnérabilités du moteur Go
+
+`bash tools/govulncheck-engine.sh` analyse `ios/engine` pour la cible iOS arm64
+avec le Go épinglé et la version de `govulncheck` fixée dans
+`tools/dependency-pins.json`. La commande `go` contrôle chaque module téléchargé
+auprès de `sum.golang.org`. Le résultat dépend de la base `vuln.go.dev` du jour :
+ce contrôle ne bloque donc pas les poussées. La tâche « Go vulnerability scan »
+du workflow iOS l’exécute chaque lundi et sur lancement manuel. Le relancer avant
+chaque soumission ; le code de sortie 3 signale une vulnérabilité atteinte par le
+moteur, à corriger en montant le Go ou le module concerné.
 
 Les tests TLS utilisent leur propre autorité dans le processus de test.
 Avant le 1er mars 2029, renouveler ensemble l’autorité et le certificat serveur de
@@ -191,24 +251,37 @@ Sur iPhone ou iPad signé, contrôler notamment les scénarios suivants.
    sans rouvrir la fenêtre d’information déjà acceptée.
 2. Chaque protocole, résolution DNS, IPv4 seul, double pile et réseau IPv6 seul
    avec NAT64 (partage Internet du Mac). Sur ce dernier, ouvrir la page SmartDNS
-   VPN coupé : elle doit afficher l’état du compte, ou « IPv4 requise » si
-   l’API publie une adresse IPv6, sans erreur réseau. Bloquer les ports
+   VPN coupé : elle doit afficher l’état du compte (adresses NAT64 construites
+   à partir des adresses IPv4 de l’API), sans erreur réseau ; « IPv4 requise »
+   seulement sur un réseau IPv6 seul sans NAT64 fonctionnel. Bloquer les ports
    directs sur un réseau de test pour contrôler l’ordre Automatique et le passage
    en Furtif. Vérifier l’absence de trafic hors tunnel pendant la transition.
 3. Veille, réveil, passage Wi-Fi vers cellulaire, perte complète du réseau,
    récupération Furtif et consommation mémoire de l’extension sous charge. En
    OpenVPN, couper le réseau pendant 60 s puis le rétablir : le tunnel doit se
-   reconnecter sans action de l’utilisateur.
-4. CSR, activation, renouvellement, rejet d’un certificat révoqué et suppression
+   reconnecter sans action de l’utilisateur. En Furtif, verrouiller puis
+   réveiller l’iPhone sur le même Wi-Fi : aucun état de reprise ni nouvelle
+   connexion REALITY.
+4. Se connecter puis passer aussitôt deux minutes dans une autre app : au
+   retour, le tunnel est toujours actif et l’accueil affiche « Connecté ».
+   Recommencer en balayant l’app pendant la poignée de main OpenVPN ou Furtif,
+   puis en la rouvrant avant et après la fin de la connexion : le tunnel est
+   repris, et arrêté seulement si la tentative a échoué. À la première
+   connexion, laisser l’alerte « Ajouter des configurations VPN » ouverte plus
+   de deux minutes, puis toucher Autoriser : la connexion démarre.
+5. CSR, activation, renouvellement, rejet d’un certificat révoqué et suppression
    d’identité. Contrôler le nom du CSR auprès du signataire.
-5. Authentification, invité, renouvellement de session interrompu, déconnexion hors
+6. Authentification, invité, renouvellement de session interrompu, déconnexion hors
    ligne et reprise après déverrouillage. Contrôler le navigateur OAuth et Turnstile.
-6. Achats sandbox, essai, paiement différé, restauration explicite, renouvellement,
+7. Achats sandbox, essai, paiement différé, restauration explicite, renouvellement,
    changement de compte, refus serveur et gestion des abonnements.
-7. Affichage, masquage des réglages Android et export d’un rapport sans identifiant
+8. Affichage, masquage des réglages Android et export d’un rapport sans identifiant
    de compte, adresse, secret ou profil.
 
-Avant soumission, vérifier les déclarations de confidentialité et de chiffrement
+Avant soumission, exécuter `python3 tools/check_source_url.py --require-head`
+sur le commit tagué (l’archive le refait) et `govulncheck` sur le moteur Go
+(voir « Vulnérabilités du moteur Go »). Vérifier ensuite les déclarations de
+confidentialité et de chiffrement
 des deux produits avec les traitements réels. L’inscription envoie le nom, le
 téléphone et l’adresse postale, liés au compte. Le manifeste de Runner les
 déclare (`Name`, `PhoneNumber`, `PhysicalAddress`, sans suivi, pour le

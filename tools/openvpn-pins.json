@@ -1,6 +1,9 @@
 {
   "openvpn3": {
-    "version": "3.11.8",
+    "version": "3.12_git",
+    "branch": "master",
+    "commit": "566cd3a5e9edaa835911468dc1e6c4cae2af143e",
+    "description": "OpenVPN 3 Core 3.12_git (master, commit 566cd3a5, merge of release/3.11.8). Kept because it already contains the release/3.11.8 security fixes (CVE-2026-106017) and builds with the reviewed Asio 1.36.0, while the release/3.11.8 tag pins Asio 1.24.0. Only client/, openvpn/ and the license files are extracted: the upstream Asio patches under deps/ (Apple NAT64 included) are not applied and ASIO_APPLE_NAT64 is not defined. Track security advisories for both master and 3.11.x.",
     "url": "https://codeload.github.com/OpenVPN/openvpn3/tar.gz/566cd3a5e9edaa835911468dc1e6c4cae2af143e",
     "sha512": "7515cd47ebdb80f0c172642c39f34a0da81f3f402e2a3bfe5dfb2f4d850a8a879ded2940e778a57c9163a57d2832745eacc6201f5f062c88940814234e441a75"
   },

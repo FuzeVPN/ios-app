@@ -2089,6 +2089,14 @@ class AppLocalizationsSr extends AppLocalizations {
       'Обнавља се аутоматски сваке године, осим ако се не откаже. Можете да је откажете у било ком тренутку у Google Play претплатама.';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'Обнавља се аутоматски сваког месеца, осим ако се не откаже најмање 24 сата пре истека текућег периода. Можете да је откажете у било ком тренутку у App Store претплатама.';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'Обнавља се аутоматски сваке године, осим ако се не откаже најмање 24 сата пре истека текућег периода. Можете да је откажете у било ком тренутку у App Store претплатама.';
+
+  @override
   String get billing_active => 'Ваш Premium приступ је активан';
 
   @override
@@ -2153,6 +2161,10 @@ class AppLocalizationsSr extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'Провера куповине је привремено недоступна. Вратите куповине да бисте покушали поново.';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'FuzeVPN не прихвата ову пробну куповину и она не даје приступ услузи Premium.';
 
   @override
   String get billing_restoreError =>

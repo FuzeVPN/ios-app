@@ -185,6 +185,10 @@ class BillingController extends ChangeNotifier {
   _BillingOperation? _operation;
   bool _eventWorking = false;
   final Set<String> _unsettledTokens = {};
+  // The message of the server's final refusal of each transaction that
+  // blocks checkout (AUDIT-IOS-3 08), until a verification or a store read
+  // settles it: the card keeps the reason once the message is cleared.
+  final Map<String, String> _storeRefusals = {};
   final Map<String, PlayPurchase> _processingPurchases = {};
   // Only one restore can run at a time. While it reads Play, callbacks for
   // this account can supply newer evidence, independently for each token.
@@ -217,6 +221,7 @@ class BillingController extends ChangeNotifier {
 
   static const playPaymentIssueMessageKey = 'billing.playOnHold';
   static const playExistingReceiptMessageKey = 'billing.playReceiptUnlinked';
+  static const testPurchaseRejectedMessageKey = 'billing.testPurchaseRejected';
 
   String? get messageKey => _messageKey;
   set messageKey(String? value) {
@@ -286,8 +291,23 @@ class BillingController extends ChangeNotifier {
   String? get playCheckoutBlockedMessageKey => switch (playCheckoutBlock) {
     PlayCheckoutBlock.none => null,
     PlayCheckoutBlock.paymentIssue => playPaymentIssueMessageKey,
-    PlayCheckoutBlock.existingReceipt => playExistingReceiptMessageKey,
+    PlayCheckoutBlock.existingReceipt => _existingReceiptMessageKey,
   };
+
+  /// A refused test transaction is not a subscription of another account:
+  /// it keeps its own reason, unless a receipt of another owner was seen.
+  String get _existingReceiptMessageKey {
+    final receipts = _playReceipts;
+    final testOnly =
+        _storeRefusals.isNotEmpty &&
+        _storeRefusals.values.every(
+          (key) => key == testPurchaseRejectedMessageKey,
+        ) &&
+        !(receipts is _LinkedReceipt && receipts.foreign);
+    return testOnly
+        ? testPurchaseRejectedMessageKey
+        : playExistingReceiptMessageKey;
+  }
 
   /// Play management resolves a hold or shows the receipt that blocks
   /// checkout, even without access.
@@ -336,6 +356,7 @@ class BillingController extends ChangeNotifier {
     _restoreUpdates = null;
     _storeKitRead = null;
     _unsettledTokens.clear();
+    _storeRefusals.clear();
     _deferred = false;
     _playReceipts = const _UnknownReceipts();
     _activated = false;
@@ -400,6 +421,7 @@ class BillingController extends ChangeNotifier {
     subscription = recovered;
     _restoreUpdates?[purchase.verificationKey] = purchase;
     _storeKitRead?.add(purchase.verificationKey);
+    _storeRefusals.remove(purchase.verificationKey);
     _rememberLinkedReceipt(suspended: purchase.suspended, foreign: false);
     _activated = true;
     if (purchaseStatus == 'verified') _finishVerified(purchase);
@@ -972,6 +994,8 @@ class BillingController extends ChangeNotifier {
         final evidence = update ?? purchase;
         final latestResult =
             !evidence.unfinishedOnly && sequence >= _appliedEntitlementSequence;
+        // Any server result replaces a previous final refusal.
+        _storeRefusals.remove(key);
         if (result.purchaseStatus == 'verified') {
           _processingPurchases.remove(key);
           _unsettledTokens.remove(key);
@@ -1020,24 +1044,26 @@ class BillingController extends ChangeNotifier {
           if (purchase.unfinishedOnly && verification?.liveUpdate == null) {
             continue;
           }
-          // The server binds this store chain to another FuzeVPN account: no
-          // retry settles it here. It blocks checkout with an explanation and
-          // the store's management; a later restore verifies it again.
-          final mismatch = _storeAccountMismatch(error);
-          if (mismatch) {
+          // The server binds this store chain to another FuzeVPN account, or
+          // refuses a local Xcode test transaction (AUDIT-IOS-3 08): no retry
+          // settles it here. It is never finished nor shown as pending. It
+          // blocks checkout with an explanation and the store's management;
+          // a later restore verifies it again.
+          final refusal = _storeRefusalMessageKey(error);
+          if (refusal != null) {
             _unsettledTokens.remove(key);
+            _storeRefusals[key] = refusal;
             _playReceipts = const _UnlinkedReceipts();
           } else {
             _unsettledTokens.add(key);
+            _storeRefusals.remove(key);
           }
           final sequence = verification?.sequence;
           if (sequence == null || sequence >= _appliedEntitlementSequence) {
             if (sequence != null) {
               _appliedEntitlementSequence = sequence;
             }
-            messageKey = mismatch
-                ? playExistingReceiptMessageKey
-                : 'billing.verificationError';
+            messageKey = refusal ?? 'billing.verificationError';
           }
         }
       } finally {
@@ -1049,10 +1075,16 @@ class BillingController extends ChangeNotifier {
     _scheduleProcessingRetry(revision);
   }
 
-  static bool _storeAccountMismatch(Object error) =>
-      error is ApiFailure &&
-      error.statusCode == 409 &&
-      error.code == 'app_store_account_mismatch';
+  /// The message of a definitive App Store verification refusal, or null for
+  /// a failure that a later verification may settle.
+  static String? _storeRefusalMessageKey(Object error) {
+    if (error is! ApiFailure || error.statusCode != 409) return null;
+    return switch (error.code) {
+      'app_store_account_mismatch' => playExistingReceiptMessageKey,
+      'app_store_test_purchase_not_allowed' => testPurchaseRejectedMessageKey,
+      _ => null,
+    };
+  }
 
   Future<void> restorePurchases({bool userInitiated = false}) =>
       _restorePurchases(userInitiated: userInitiated, announce: true);
@@ -1120,10 +1152,12 @@ class BillingController extends ChangeNotifier {
         _retryAttempts = 0;
         _serverRetryDelay = null;
       }
-      _unsettledTokens.retainAll([
+      final readKeys = {
         ...owned.map((p) => p.verificationKey),
         ...updates.keys,
-      ]);
+      };
+      _unsettledTokens.retainAll(readKeys);
+      _storeRefusals.removeWhere((token, _) => !readKeys.contains(token));
       if (owned.isEmpty && updates.isEmpty) {
         // A declined approval has no transaction update. Let an explicit
         // sync with no receipt dismiss the pending indication.
@@ -1307,6 +1341,7 @@ class BillingController extends ChangeNotifier {
     _verificationInFlight.clear();
     _processingPurchases.clear();
     _unsettledTokens.clear();
+    _storeRefusals.clear();
     super.dispose();
   }
 }

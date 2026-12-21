@@ -29,6 +29,8 @@ struct WireGuardServices {
     let isOpenVpnRunning: () -> Bool
     /// Stops the OpenVPN engine, keeping the session; returns once stopped.
     let stopOpenVpn: () -> Bool
+    /// The provider's physical path (PathObserver.current).
+    let currentPath: () -> PathObserver.State
 }
 
 /// Bounded wait for an asynchronous completion.
@@ -98,6 +100,8 @@ final class WireGuardController: EngineController {
     var amneziaWgCache: AmneziaWgCache?
     var runtimeTimer: DispatchSourceTimer?
     var tunnelAddressing: TunnelAddressing?
+    /// Path of the engine's last rebind decision (set at its start).
+    var pathFilter = PathObserver.RebindFilter()
 
     private lazy var stealthAvailable: Bool = {
         guard let version = Bundle.main.object(forInfoDictionaryKey: "FuzeStealthEngineVersion") as? String,
@@ -176,19 +180,46 @@ final class WireGuardController: EngineController {
 
     func systemWillSleep(completion: @escaping () -> Void) {
         // The session survives sleep (disconnectOnSleep is false); the engine
-        // rebinds its sockets on wake.
+        // rebinds its sockets on wake only when the attachment changed.
         completion()
     }
 
     func systemDidWake() {
-        defaultPathDidChange()
+        pathDidChange(wake: true)
     }
 
     func defaultPathDidChange() {
+        pathDidChange(wake: false)
+    }
+
+    /// Rebinds the running engine (FuzeEngine.pathChanged: NAT64 endpoint,
+    /// BindUpdate, keepalives) when the physical attachment changed since
+    /// its last rebind decision. A rebind closes Stealth's REALITY
+    /// connections, so a wake or a minor path update on the same network
+    /// keeps them; it still solicits tunnel traffic, so a mapping or a
+    /// connection lost during sleep shows in the peer counters soon. Returns
+    /// whether the provider must (re)start the recovery: after a rebind, or
+    /// always when no engine runs (a pending recovery then restarts its
+    /// attempts, as before).
+    @discardableResult
+    func pathDidChange(wake: Bool) -> Bool {
+        // The path is read under the lock: a wake and a path notification
+        // racing with it decide in the order of the paths they read, so
+        // the filter never ends on an older path.
         lock.lock()
+        let path = services.currentPath()
         let handle = tunnelHandle
+        let moved = pathFilter.shouldRebind(path, wake: wake)
         lock.unlock()
-        if handle >= 0 { FuzeEngine.pathChanged(handle) }
+        guard handle >= 0 else { return true }
+        if moved {
+            FuzeEngine.pathChanged(handle)
+        } else if wake && path.satisfied {
+            // No BindUpdate: one DNS question through the tunnel (bounded
+            // to one second, off the caller's thread).
+            runtimeQueue.async { FuzeEngine.solicit(handle) }
+        }
+        return moved
     }
 
     func diagnosticSnapshot() -> [String: JSONValue] {
@@ -262,6 +293,7 @@ final class WireGuardController: EngineController {
         lastStatus = nil
         runtimeTimer = nil
         tunnelAddressing = nil
+        pathFilter.reset(nil)
         generation &+= 1
         if result.tunnel >= 0 || result.relay >= 0 {
             cleanupState = "completed"

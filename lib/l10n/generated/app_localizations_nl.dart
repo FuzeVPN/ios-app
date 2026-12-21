@@ -2116,6 +2116,14 @@ class AppLocalizationsNl extends AppLocalizations {
       'Wordt elk jaar automatisch verlengd, tenzij opgezegd. Je kunt op elk moment opzeggen via Google Play-abonnementen.';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'Wordt elke maand automatisch verlengd, tenzij je minstens 24 uur voor het einde van de huidige periode opzegt. Je kunt op elk moment opzeggen via App Store-abonnementen.';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'Wordt elk jaar automatisch verlengd, tenzij je minstens 24 uur voor het einde van de huidige periode opzegt. Je kunt op elk moment opzeggen via App Store-abonnementen.';
+
+  @override
   String get billing_active => 'Je Premium-toegang is actief';
 
   @override
@@ -2181,6 +2189,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'Aankoopverificatie is tijdelijk niet beschikbaar. Herstel aankopen om het opnieuw te proberen.';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'FuzeVPN accepteert deze testaankoop niet en deze geeft geen toegang tot Premium.';
 
   @override
   String get billing_restoreError =>

@@ -1931,6 +1931,14 @@ class AppLocalizationsJa extends AppLocalizations {
       '解約しない限り毎年自動更新されます。Google Playの定期購入からいつでも解約できます。';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      '現在の期間が終了する 24 時間以上前に解約しない限り、毎月自動更新されます。App Store の定期購入からいつでも解約できます。';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      '現在の期間が終了する 24 時間以上前に解約しない限り、毎年自動更新されます。App Store の定期購入からいつでも解約できます。';
+
+  @override
   String get billing_active => 'Premiumアクセスは有効です';
 
   @override
@@ -1988,6 +1996,10 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get billing_verificationError =>
       '購入の確認は一時的に利用できません。購入を復元してもう一度お試しください。';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'このテスト購入は FuzeVPN では受け付けられず、Premium は有効になりません。';
 
   @override
   String get billing_restoreError => '購入を復元できませんでした。もう一度お試しください。';

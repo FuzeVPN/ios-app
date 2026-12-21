@@ -20,6 +20,7 @@ enum StoreKeys {
     static let guestAutoResume = global("fuzevpn.guest.auto_resume")
     static let googlePendingAuthentication = global("fuzevpn.google.pending_authentication")
     static let activeTunnel = global("fuzevpn.vpn.active_tunnel")
+    static let pendingTunnel = global("fuzevpn.vpn.pending_tunnel")
     static let quickTileProfile = global("fuzevpn.vpn.quick_tile.last_validated_profile")
     static let systemVpnResume = global("fuzevpn.vpn.system_resume")
 
@@ -52,8 +53,9 @@ enum StoreKeys {
     }
 
     static func currentDevice(_ accountId: String) -> Slot { account(accountId, "fuzevpn.device.current") }
+    static let locationMigrationPrefix = "fuzevpn.device.location_migration."
     static func locationMigration(_ accountId: String, deviceId: String) -> Slot {
-        account(accountId, "fuzevpn.device.location_migration." + deviceId)
+        account(accountId, locationMigrationPrefix + deviceId)
     }
 
     static func amneziaPrivateKey(_ accountId: String) -> Slot { account(accountId, amneziaKey) }
@@ -65,8 +67,8 @@ enum StoreKeys {
 
     static let sessionKeys = [
         pendingSession.key, activeUser.key, quickTileProfile.key, systemVpnResume.key,
-        automaticDiagnostics.key, activeTunnel.key, accessKey, refreshKey, renewalKey,
-        verificationKey, stealthKey, wireGuardProfileKey, amneziaProfileKey,
+        automaticDiagnostics.key, activeTunnel.key, pendingTunnel.key, accessKey, refreshKey,
+        renewalKey, verificationKey, stealthKey, wireGuardProfileKey, amneziaProfileKey,
     ]
 }
 
@@ -78,7 +80,16 @@ enum GuestSessionCleanup {
 
 extension SecureStore.Transaction {
     /// Even a missing active-user pointer must not leave a grant in another account.
-    mutating func clearSessionMaterial(guestCleanup: GuestSessionCleanup = .preserve) {
+    /// The account of a deleted session (`purgeAccountScope`) also loses its whole
+    /// scope. Returns the account whose session this purge ended: the active
+    /// user, or `endedAccount` once an earlier purge of the same end has erased
+    /// that pointer.
+    @discardableResult
+    mutating func clearSessionMaterial(guestCleanup: GuestSessionCleanup = .preserve,
+                                       purgeAccountScope: Bool = false,
+                                       endedAccount: String? = nil) -> String? {
+        // Read before the active-user pointer is erased with the session keys.
+        let account = read(StoreKeys.activeUser) ?? endedAccount
         for key in StoreKeys.sessionKeys {
             removeEverywhere(key: key)
         }
@@ -88,6 +99,12 @@ extension SecureStore.Transaction {
         case .disableAutoResume: remove(StoreKeys.guestAutoResume)
         case .deleteCredentials: clearGuestCredentials()
         }
+        if let account, purgeAccountScope {
+            // A deleted account never returns: its keys, device binding, location
+            // migrations of every device and guest onboarding marker are orphaned.
+            removeAccountKeys(account, prefix: "")
+        }
+        return account
     }
 
     mutating func clearGuestCredentials() {

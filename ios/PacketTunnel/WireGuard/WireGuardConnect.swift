@@ -405,6 +405,9 @@ extension WireGuardController {
             serverPublicKey: configuration.serverPublicKey, endpoint: candidate,
             allowedIps: configuration.engineAllowedIps, keepalive: keepalive)
         let startBegan = MonotonicClock.nowMs()
+        // Read before the start: a change racing with it makes the next
+        // decision rebind.
+        let startPath = services.currentPath()
         let handle = FuzeEngine.startWireGuard(fileDescriptor: descriptor, profile: &profile)
         serviceStartMs = MonotonicClock.nowMs() &- startBegan
         if handle < 0 {
@@ -416,6 +419,7 @@ extension WireGuardController {
         lock.lock()
         tunnelHandle = handle
         activeKind = owner
+        pathFilter.reset(startPath)
         lock.unlock()
 
         // The utun was found before the start: the adapter is open.
@@ -643,6 +647,7 @@ extension WireGuardController {
         var profile = EngineProfile.amneziaWg(privateKey: secret.privateKey, configuration: configuration,
                                               ipv4Only: ipv4Only)
         let startedAt = WireGuardController.unixSeconds()
+        let startPath = services.currentPath()
         let handle = FuzeEngine.startAmneziaWg(fileDescriptor: descriptor, profile: &profile)
         if handle < 0 {
             TunnelLog.wireguard.error("amneziawg start_failed \(FuzeCode.name(handle), privacy: .public)")
@@ -656,6 +661,7 @@ extension WireGuardController {
         lock.lock()
         tunnelHandle = handle
         activeKind = .amneziawg
+        pathFilter.reset(startPath)
         diagnosticPhase = "handshake"
         lock.unlock()
 

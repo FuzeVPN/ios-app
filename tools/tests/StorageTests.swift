@@ -77,7 +77,7 @@ struct StorageTests {
             StoreKeys.verificationNeeded("two"), StoreKeys.global(StoreKeys.legacyVerificationPrefix + "one"),
             StoreKeys.preparedProfile("one", amnezia: false), StoreKeys.preparedProfile("two", amnezia: true),
             StoreKeys.stealthEntries("two"), StoreKeys.automaticDiagnostics, StoreKeys.activeTunnel,
-            StoreKeys.systemVpnResume, StoreKeys.quickTileProfile,
+            StoreKeys.systemVpnResume, StoreKeys.quickTileProfile, StoreKeys.pendingTunnel,
         ]
         for slot in retained + erased { transaction.write(slot, "fixture") }
         var changed = transaction
@@ -97,6 +97,71 @@ struct StorageTests {
         let guest = [StoreKeys.guestCredential, StoreKeys.pendingGuestCredential, StoreKeys.guestAutoResume]
         for slot in erased + guest { precondition(deleted.read(slot) == nil) }
         for slot in retained where !guest.contains(slot) { precondition(deleted.read(slot) == "fixture") }
+
+        // AUDIT-IOS-3 04: a deleted account, registered or guest, loses its
+        // whole scope in the session purge; another account keeps its own.
+        var scopes = Transaction()
+        let deletedResidue = [
+            StoreKeys.currentDevice("gone"), StoreKeys.wireGuardPrivateKey("gone"),
+            StoreKeys.amneziaPrivateKey("gone"), StoreKeys.guestOnboardingCompleted("gone"),
+            StoreKeys.locationMigration("gone", deviceId: "phone"),
+            StoreKeys.locationMigration("gone", deviceId: "older"),
+        ]
+        let otherAccount = [
+            StoreKeys.currentDevice("other"), StoreKeys.guestOnboardingCompleted("other"),
+            StoreKeys.locationMigration("other", deviceId: "phone"),
+        ]
+        for slot in deletedResidue + otherAccount { scopes.write(slot, "fixture") }
+        scopes.write(StoreKeys.accountSession("gone"), "fixture")
+        scopes.write(StoreKeys.activeUser, "gone")
+        let gone = SecureStore.accountScope("gone")
+        let other = SecureStore.accountScope("other")
+        precondition(scopes.accountScopes() == [gone, other].sorted())
+
+        // A sign-out or an expiry keeps the scope of the account it ends.
+        for cleanup in [GuestSessionCleanup.preserve, .disableAutoResume] {
+            var ordinary = scopes
+            precondition(ordinary.clearSessionMaterial(guestCleanup: cleanup) == "gone")
+            precondition(ordinary.read(StoreKeys.activeUser) == nil)
+            precondition(ordinary.read(StoreKeys.accountSession("gone")) == nil)
+            precondition(ordinary.accountScopes() == [gone, other].sorted())
+            for slot in deletedResidue + otherAccount { precondition(ordinary.read(slot) == "fixture") }
+        }
+
+        // A registered account ends with a voluntary cause and its deletion,
+        // a guest with its own deletion: both purge the scope.
+        for cleanup in [GuestSessionCleanup.disableAutoResume, .deleteCredentials] {
+            var deletedAccount = scopes
+            deletedAccount.write(StoreKeys.guestCredential, "fixture")
+            let endedHere = deletedAccount.clearSessionMaterial(guestCleanup: cleanup, purgeAccountScope: true)
+            precondition(endedHere == "gone")
+            precondition(deletedAccount.accountScopes() == [other])
+            for slot in deletedResidue { precondition(deletedAccount.read(slot) == nil) }
+            for slot in otherAccount { precondition(deletedAccount.read(slot) == "fixture") }
+            precondition(deletedAccount.read(StoreKeys.activeUser) == nil)
+            // Only a guest deletion also removes the global guest credentials.
+            let guestKept = deletedAccount.read(StoreKeys.guestCredential) == "fixture"
+            precondition(guestKept == (cleanup != .deleteCredentials))
+        }
+        // Before its tunnel is confirmed stopped, a deleted guest loses only
+        // its credentials: the scope waits for the retry of that end.
+        var unstopped = scopes
+        unstopped.clearSessionMaterial(guestCleanup: .deleteCredentials)
+        precondition(unstopped.accountScopes() == [gone, other].sorted())
+
+        // A deletion joining an end whose purge already erased the pointer
+        // still reaches the account that purge recorded, and only that one.
+        var joined = scopes
+        let ended = joined.clearSessionMaterial(guestCleanup: .disableAutoResume)
+        var unnamed = joined
+        unnamed.clearSessionMaterial(guestCleanup: .disableAutoResume, purgeAccountScope: true)
+        precondition(unnamed.accountScopes() == [gone, other].sorted())
+        joined.clearSessionMaterial(guestCleanup: .disableAutoResume, purgeAccountScope: true, endedAccount: ended)
+        precondition(joined.accountScopes() == [other])
+        // The pointer, when present, names the account: never a stale record.
+        var current = scopes
+        current.clearSessionMaterial(purgeAccountScope: true, endedAccount: "other")
+        precondition(current.accountScopes() == [other])
 
         transaction.clearSessionMaterial()
         for slot in retained { precondition(transaction.read(slot) == "fixture") }

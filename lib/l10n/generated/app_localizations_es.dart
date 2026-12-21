@@ -2106,6 +2106,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Se renueva automáticamente cada año, salvo cancelación. Puedes cancelar en cualquier momento en las suscripciones de Google Play.';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'Se renueva automáticamente cada mes, salvo que se cancele al menos 24 horas antes de que termine el periodo actual. Puedes cancelar en cualquier momento en las suscripciones del App Store.';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'Se renueva automáticamente cada año, salvo que se cancele al menos 24 horas antes de que termine el periodo actual. Puedes cancelar en cualquier momento en las suscripciones del App Store.';
+
+  @override
   String get billing_active => 'Tu acceso Premium está activo';
 
   @override
@@ -2171,6 +2179,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'La verificación de la compra no está disponible temporalmente. Restaura las compras para reintentarlo.';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'FuzeVPN no acepta esta compra de prueba y no da acceso a Premium.';
 
   @override
   String get billing_restoreError =>

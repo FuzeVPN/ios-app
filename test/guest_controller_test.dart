@@ -1912,6 +1912,24 @@ void main() {
     },
   );
 
+  test('an Xcode test transaction refused on restore says so', () async {
+    final h = _Harness();
+    addTearDown(h.close);
+    h.store.credential = _credential;
+    h.gateway.owned = <PlayPurchase>[_purchase];
+    h.api.onRestore = (_, _) async {
+      throw const ApiException(
+        statusCode: 409,
+        errorCode: 'app_store_test_purchase_not_allowed',
+      );
+    };
+    await h.controller.initialize();
+    expect(await h.controller.restoreGuestPurchases(), isFalse);
+    expect(h.store.sessionWrites, isEmpty);
+    expect(h.controller.profile, isNull);
+    expect(h.controller.guestMessageKey, 'billing.testPurchaseRejected');
+  });
+
   testWidgets(
     'a restore 503 keeps the credential pair and retries the same owner after its delay',
     (tester) async {

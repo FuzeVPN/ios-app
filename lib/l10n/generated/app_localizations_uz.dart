@@ -2114,6 +2114,14 @@ class AppLocalizationsUz extends AppLocalizations {
       'Bekor qilinmasa, har yili avtomatik yangilanadi. Istalgan vaqtda Google Play obunalarida bekor qilishingiz mumkin.';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'Joriy davr tugashidan kamida 24 soat oldin bekor qilinmasa, har oy avtomatik yangilanadi. Istalgan vaqtda App Store obunalarida bekor qilishingiz mumkin.';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'Joriy davr tugashidan kamida 24 soat oldin bekor qilinmasa, har yili avtomatik yangilanadi. Istalgan vaqtda App Store obunalarida bekor qilishingiz mumkin.';
+
+  @override
   String get billing_active => 'Premium kirish huquqingiz faol';
 
   @override
@@ -2179,6 +2187,10 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'Xaridni tekshirish vaqtincha mavjud emas. Qayta urinish uchun xaridlarni tiklang.';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'FuzeVPN bu sinov xaridini qabul qilmaydi, u Premium imkoniyatlarini ochmaydi.';
 
   @override
   String get billing_restoreError =>

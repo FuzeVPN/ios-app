@@ -2093,6 +2093,14 @@ class AppLocalizationsHa extends AppLocalizations {
       'Ana sabunta shi ta atomatik kowace shekara sai dai idan an soke shi. Kuna iya soke a kowane lokaci a cikin biyan kuɗin Google Play.';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'Ana sabunta shi ta atomatik kowane wata sai dai idan an soke shi aƙalla sa’o’i 24 kafin lokacin da ake ciki ya ƙare. Kuna iya soke a kowane lokaci a cikin biyan kuɗin App Store.';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'Ana sabunta shi ta atomatik kowace shekara sai dai idan an soke shi aƙalla sa’o’i 24 kafin lokacin da ake ciki ya ƙare. Kuna iya soke a kowane lokaci a cikin biyan kuɗin App Store.';
+
+  @override
   String get billing_active => 'Damar shiga Premium ɗinku tana aiki';
 
   @override
@@ -2157,6 +2165,10 @@ class AppLocalizationsHa extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'Tabbatar da sayayya ba ya samuwa na ɗan lokaci. Ku dawo da sayayya don sake gwadawa.';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'FuzeVPN ba ya karɓar wannan sayan gwaji, kuma ba ya ba da damar shiga Premium.';
 
   @override
   String get billing_restoreError =>

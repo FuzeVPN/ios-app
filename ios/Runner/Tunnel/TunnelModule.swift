@@ -98,7 +98,9 @@ final class TunnelModule: VpnMethodModule, VpnStatePublisher, TunnelSessionHooks
     private func prepareRequest(_ call: BridgeCall, _ reply: BridgeReply) {
         let epoch = commands.supersede()
         let ticket = session.lifecycle.ticket()
+        let activity = TunnelBackgroundActivity("FuzeVPN tunnel preparation")
         queue.async {
+            defer { activity.end() }
             do {
                 guard epoch == self.commands.current else { throw BridgeError.cancelled }
                 try self.session.lifecycle.check(ticket)
@@ -208,6 +210,11 @@ final class TunnelModule: VpnMethodModule, VpnStatePublisher, TunnelSessionHooks
     }
 
     func stop(interrupt: Bool = false) throws {
+        let activity = TunnelBackgroundActivity("FuzeVPN tunnel stop")
+        defer { activity.end() }
+        // A stop withdraws any unproven connection, even if it times out:
+        // a relaunch must never adopt a tunnel the person asked to stop.
+        ActiveTunnel.clearPending(in: store)
         if let result = session.lifecycle.termination, result.inProgress {
             state.termination = result.map
             state.revocation = nil
@@ -233,5 +240,39 @@ final class TunnelModule: VpnMethodModule, VpnStatePublisher, TunnelSessionHooks
         lastSample = nil
         pendingStealthRefresh = nil
         try? store.remove(StoreKeys.activeTunnel)
+        ActiveTunnel.clearPending(in: store)
+    }
+}
+
+/// Asks iOS for its grace period when the person leaves the app during a
+/// connect, preparation or stop, so the tunnel queue is not frozen halfway.
+/// Registration and release are confined to the main queue, in order. The
+/// expiration handler releases the task before iOS suspends the process; a
+/// connection then left unproven is recovered from its marker on relaunch.
+final class TunnelBackgroundActivity {
+    // Main queue only.
+    private var identifier = UIBackgroundTaskIdentifier.invalid
+    private var ended = false
+
+    init(_ name: String) {
+        DispatchQueue.main.async { [self] in
+            guard !ended else { return }
+            identifier = UIApplication.shared.beginBackgroundTask(withName: name) { [self] in
+                finish()
+            }
+        }
+    }
+
+    /// Safe from any queue and more than once.
+    func end() {
+        DispatchQueue.main.async { [self] in finish() }
+    }
+
+    private func finish() {
+        ended = true
+        guard identifier != .invalid else { return }
+        let task = identifier
+        identifier = .invalid
+        UIApplication.shared.endBackgroundTask(task)
     }
 }

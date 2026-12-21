@@ -2076,6 +2076,14 @@ class AppLocalizationsNe extends AppLocalizations {
       'रद्द नगरेसम्म हरेक वर्ष स्वतः नवीकरण हुन्छ। Google Play का सदस्यताहरूमा जुनसुकै बेला रद्द गर्न सक्नुहुन्छ।';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'हालको अवधि सकिनुभन्दा कम्तीमा 24 घण्टा अगाडि रद्द नगरेसम्म हरेक महिना स्वतः नवीकरण हुन्छ। App Store का सदस्यताहरूमा जुनसुकै बेला रद्द गर्न सक्नुहुन्छ।';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'हालको अवधि सकिनुभन्दा कम्तीमा 24 घण्टा अगाडि रद्द नगरेसम्म हरेक वर्ष स्वतः नवीकरण हुन्छ। App Store का सदस्यताहरूमा जुनसुकै बेला रद्द गर्न सक्नुहुन्छ।';
+
+  @override
   String get billing_active => 'तपाईंको Premium पहुँच सक्रिय छ';
 
   @override
@@ -2141,6 +2149,10 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'खरिद प्रमाणीकरण अस्थायी रूपमा उपलब्ध छैन। फेरि प्रयास गर्न खरिदहरू पुनर्स्थापित गर्नुहोस्।';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'FuzeVPN ले यो परीक्षण खरिद स्वीकार गर्दैन, र यसले Premium पहुँच दिँदैन।';
 
   @override
   String get billing_restoreError =>

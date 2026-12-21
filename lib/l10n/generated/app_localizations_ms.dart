@@ -2093,6 +2093,14 @@ class AppLocalizationsMs extends AppLocalizations {
       'Diperbaharui secara automatik setiap tahun kecuali dibatalkan. Anda boleh membatalkan pada bila-bila masa dalam langganan Google Play.';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'Diperbaharui secara automatik setiap bulan kecuali dibatalkan sekurang-kurangnya 24 jam sebelum tempoh semasa tamat. Anda boleh membatalkan pada bila-bila masa dalam langganan App Store.';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'Diperbaharui secara automatik setiap tahun kecuali dibatalkan sekurang-kurangnya 24 jam sebelum tempoh semasa tamat. Anda boleh membatalkan pada bila-bila masa dalam langganan App Store.';
+
+  @override
   String get billing_active => 'Akses Premium anda aktif';
 
   @override
@@ -2157,6 +2165,10 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'Pengesahan pembelian tidak tersedia buat sementara waktu. Pulihkan pembelian untuk mencuba lagi.';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'FuzeVPN tidak menerima pembelian ujian ini, dan pembelian ini tidak memberikan akses Premium.';
 
   @override
   String get billing_restoreError =>

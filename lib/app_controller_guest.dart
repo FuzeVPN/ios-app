@@ -177,6 +177,8 @@ extension GuestAccountsController on VpnAppController {
           when BillingStore.current == BillingStore.appStore =>
         'billing.cancelled',
       NativeVpnException() => 'guest.secureStorageError',
+      ApiFailure(statusCode: 409, code: 'app_store_test_purchase_not_allowed') =>
+        'billing.testPurchaseRejected',
       ApiFailure(statusCode: 503) => 'guest.serviceUnavailable',
       _ => fallback,
     };

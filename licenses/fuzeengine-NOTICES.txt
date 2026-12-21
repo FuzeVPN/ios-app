@@ -1,4 +1,4 @@
-libfuzeengine.a includes amneziawg-go v3.1.20260814, Xray-core 26.11.9 (676eaf66f8f0) and the Go 1.27.4 runtime.
+libfuzeengine.a includes amneziawg-go v3.1.20260814, Xray-core 26.11.9 (676eaf66f8f0) and the Go 1.27.5 runtime.
 The FuzeVPN changes to Xray-core are in ios/engine/xray-ios.patch in the application source.
 Parts of the engine tunnel code in tunnel.go and stats.go are adapted from amneziawg-windows.
 Copyright (C) 2019-2021 WireGuard LLC. All Rights Reserved.
@@ -208,7 +208,7 @@ of their module, above, name. Each comment is printed as it appears in the file.
 refers to a licence that is not printed with its module, that licence follows the comments
 that refer to it.
 
-==== Go 1.27.4 / runtime/memmove_amd64.s
+==== Go 1.27.5 / runtime/memmove_amd64.s
 
 // Derived from Inferno's libkern/memmove-386.s (adapted for amd64)
 // https://bitbucket.org/inferno-os/inferno-os/src/master/libkern/memmove-386.s
@@ -235,7 +235,7 @@ that refer to it.
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 // THE SOFTWARE.
 
-==== Go 1.27.4 / math/atan.go
+==== Go 1.27.5 / math/atan.go
 
 // The original C code, the long comment, and the constants below were
 // from http://netlib.sandia.gov/cephes/cmath/atan.c, available from
@@ -280,7 +280,7 @@ that refer to it.
 //   Stephen L. Moshier
 //   moshier@na-net.ornl.gov
 
-==== Go 1.27.4 / math/gamma.go
+==== Go 1.27.5 / math/gamma.go
 
 // The original C code, the long comment, and the constants
 // below are from http://netlib.sandia.gov/cephes/cprob/gamma.c.
@@ -341,7 +341,7 @@ that refer to it.
 //   Stephen L. Moshier
 //   moshier@na-net.ornl.gov
 
-==== Go 1.27.4 / math/sin.go
+==== Go 1.27.5 / math/sin.go
 
 // The original C code, the long comment, and the constants
 // below were from http://netlib.sandia.gov/cephes/cmath/sin.c,
@@ -424,7 +424,7 @@ that refer to it.
 //   Stephen L. Moshier
 //   moshier@na-net.ornl.gov
 
-==== Go 1.27.4 / math/tan.go
+==== Go 1.27.5 / math/tan.go
 
 // The original C code, the long comment, and the constants
 // below were from http://netlib.sandia.gov/cephes/cmath/sin.c,
@@ -477,7 +477,7 @@ that refer to it.
 //   Stephen L. Moshier
 //   moshier@na-net.ornl.gov
 
-==== Go 1.27.4 / math/tanh.go
+==== Go 1.27.5 / math/tanh.go
 
 // The original C code, the long comment, and the constants
 // below were from http://netlib.sandia.gov/cephes/cmath/sin.c,
@@ -529,7 +529,7 @@ that refer to it.
 //   moshier@na-net.ornl.gov
 //
 
-==== Go 1.27.4 / math/acosh.go
+==== Go 1.27.5 / math/acosh.go
 
 // The original C code, the long comment, and the constants
 // below are from FreeBSD's /usr/src/lib/msun/src/e_acosh.c
@@ -560,7 +560,7 @@ that refer to it.
 //	acosh(NaN) is NaN without signal.
 //
 
-==== Go 1.27.4 / math/asinh.go
+==== Go 1.27.5 / math/asinh.go
 
 // The original C code, the long comment, and the constants
 // below are from FreeBSD's /usr/src/lib/msun/src/s_asinh.c
@@ -588,7 +588,7 @@ that refer to it.
 //	         := sign(x)*log1p(|x| + x**2/(1 + sqrt(1+x**2)))
 //
 
-==== Go 1.27.4 / math/atanh.go
+==== Go 1.27.5 / math/atanh.go
 
 // The original C code, the long comment, and the constants
 // below are from FreeBSD's /usr/src/lib/msun/src/e_atanh.c
@@ -622,7 +622,7 @@ that refer to it.
 //	atanh(+-1) is +-INF with signal.
 //
 
-==== Go 1.27.4 / math/cbrt.go
+==== Go 1.27.5 / math/cbrt.go
 
 // The go code is a modified version of the original C code from
 // http://www.netlib.org/fdlibm/s_cbrt.c and came with this notice.
@@ -636,7 +636,7 @@ that refer to it.
 // is preserved.
 // ====================================================
 
-==== Go 1.27.4 / math/erf.go
+==== Go 1.27.5 / math/erf.go
 
 // The original C code and the long comment below are
 // from FreeBSD's /usr/src/lib/msun/src/s_erf.c and
@@ -746,7 +746,7 @@ that refer to it.
 //              erfc(0) = 1, erfc(inf) = 0, erfc(-inf) = 2,
 //              erfc/erf(NaN) is NaN
 
-==== Go 1.27.4 / math/exp.go
+==== Go 1.27.5 / math/exp.go
 
 // The original C code, the long comment, and the constants
 // below are from FreeBSD's /usr/src/lib/msun/src/e_exp.c
@@ -824,7 +824,7 @@ that refer to it.
 // compiler will convert from decimal to binary accurately enough
 // to produce the hexadecimal values shown.
 
-==== Go 1.27.4 / math/expm1.go
+==== Go 1.27.5 / math/expm1.go
 
 // The original C code, the long comment, and the constants
 // below are from FreeBSD's /usr/src/lib/msun/src/s_expm1.c
@@ -935,7 +935,7 @@ that refer to it.
 // to produce the hexadecimal values shown.
 //
 
-==== Go 1.27.4 / math/j0.go
+==== Go 1.27.5 / math/j0.go
 
 // The original C code and the long comment below are
 // from FreeBSD's /usr/src/lib/msun/src/e_j0.c and
@@ -996,7 +996,7 @@ that refer to it.
 //      3. Special cases: y0(0)=-inf, y0(x<0)=NaN, y0(inf)=0.
 //
 
-==== Go 1.27.4 / math/j1.go
+==== Go 1.27.5 / math/j1.go
 
 // The original C code and the long comment below are
 // from FreeBSD's /usr/src/lib/msun/src/e_j1.c and
@@ -1056,7 +1056,7 @@ that refer to it.
 //         where x1 = x-3*pi/4. It is better to compute sin(x1),cos(x1)
 //         by method mentioned above.
 
-==== Go 1.27.4 / math/jn.go
+==== Go 1.27.5 / math/jn.go
 
 // The original C code and the long comment below are
 // from FreeBSD's /usr/src/lib/msun/src/e_jn.c and
@@ -1095,7 +1095,7 @@ that refer to it.
 //      that forward recursion is used for all
 //      values of n>1.
 
-==== Go 1.27.4 / math/lgamma.go
+==== Go 1.27.5 / math/lgamma.go
 
 // The original C code and the long comment below are
 // from FreeBSD's /usr/src/lib/msun/src/e_lgamma_r.c and
@@ -1177,7 +1177,7 @@ that refer to it.
 //
 //
 
-==== Go 1.27.4 / math/log.go
+==== Go 1.27.5 / math/log.go
 
 // The original C code, the long comment, and the constants
 // below are from FreeBSD's /usr/src/lib/msun/src/e_log.c
@@ -1241,7 +1241,7 @@ that refer to it.
 // compiler will convert from decimal to binary accurately enough
 // to produce the hexadecimal values shown.
 
-==== Go 1.27.4 / math/log1p.go
+==== Go 1.27.5 / math/log1p.go
 
 // The original C code, the long comment, and the constants
 // below are from FreeBSD's /usr/src/lib/msun/src/s_log1p.c
@@ -1322,7 +1322,7 @@ that refer to it.
 //
 //       See HP-15C Advanced Functions Handbook, p.193.
 
-==== Go 1.27.4 / math/remainder.go
+==== Go 1.27.5 / math/remainder.go
 
 // The original C code and the comment below are from
 // FreeBSD's /usr/src/lib/msun/src/e_remainder.c and came
@@ -1346,7 +1346,7 @@ that refer to it.
 // Method :
 //      Based on Mod() returning  x - [x/y]chopped * y  exactly.
 
-==== Go 1.27.4 / math/sqrt.go
+==== Go 1.27.5 / math/sqrt.go
 
 // The original C code and the long comment below are
 // from FreeBSD's /usr/src/lib/msun/src/e_sqrt.c and
@@ -1426,7 +1426,7 @@ that refer to it.
 // Notes:  Rounding mode detection omitted. The constants "mask", "shift",
 // and "bias" are found in src/math/bits.go
 
-==== Go 1.27.4 / crypto/internal/fips140/edwards25519/scalar.go
+==== Go 1.27.5 / crypto/internal/fips140/edwards25519/scalar.go
 
 // The field implementation in scalar_fiat.go is generated by the fiat-crypto
 // project (https://github.com/mit-plv/fiat-crypto) at version v0.0.9 (23d2dbc)
@@ -1456,7 +1456,7 @@ that refer to it.
 //     SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //
 
-==== Go 1.27.4 / crypto/internal/fips140/nistec/p256_ordinv.go
+==== Go 1.27.5 / crypto/internal/fips140/nistec/p256_ordinv.go
 
 // The code below was generated by Fiat Cryptography v0.1.6-63-g92ee794c2, and
 // then manually formatted and optimized.
@@ -1652,7 +1652,7 @@ SOFTWARE.
 
 Go and these linked modules adapt code from other projects, whose licences follow.
 
-==== Go 1.27.4: mFastLog2 in compress/flate/token.go follows the C function mFast_Log2 of a Stack Overflow answer by Louis Geoffroy (https://stackoverflow.com/a/28730362, 2015), contributed under CC BY-SA 3.0, with other coefficients
+==== Go 1.27.5: mFastLog2 in compress/flate/token.go follows the C function mFast_Log2 of a Stack Overflow answer by Louis Geoffroy (https://stackoverflow.com/a/28730362, 2015), contributed under CC BY-SA 3.0, with other coefficients
 
 Licence: Creative Commons Attribution-ShareAlike 3.0 Unported
 
@@ -2016,7 +2016,7 @@ Creative Commons Notice
 
     Creative Commons may be contacted at https://creativecommons.org/.
 
-==== Go 1.27.4: crypto/internal/fips140/bigmod/nat.go (extendedGCD) is ported from BoringSSL's bn_mod_inverse_consttime in crypto/fipsmodule/bn/gcd_extra.cc.inc at 5813c2c (Copyright (c) 2018, Google Inc.), whose comments it keeps
+==== Go 1.27.5: crypto/internal/fips140/bigmod/nat.go (extendedGCD) is ported from BoringSSL's bn_mod_inverse_consttime in crypto/fipsmodule/bn/gcd_extra.cc.inc at 5813c2c (Copyright (c) 2018, Google Inc.), whose comments it keeps
 
 Licence: BoringSSL (Google Inc.), ISC
 
@@ -2034,7 +2034,7 @@ Licence: BoringSSL (Google Inc.), ISC
  * OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN
  * CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
 
-==== Go 1.27.4: the numbered derivation in the comments of extendedGCD in crypto/internal/fips140/bigmod/nat.go comes from fiat-crypto pull request 333 (src/Arithmetic/BinaryExtendedGCD.v by David Benjamin, commit b661ce6, later merged as 259dfc7)
+==== Go 1.27.5: the numbered derivation in the comments of extendedGCD in crypto/internal/fips140/bigmod/nat.go comes from fiat-crypto pull request 333 (src/Arithmetic/BinaryExtendedGCD.v by David Benjamin, commit b661ce6, later merged as 259dfc7)
 
 Licence: fiat-crypto (the fiat-crypto authors), MIT
 
@@ -2060,7 +2060,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-==== Go 1.27.4: crypto/internal/fips140/edwards25519/scalar.go (nonAdjacentForm) is adapted from curve25519-dalek (src/scalar.rs at f630041), whose comments it keeps
+==== Go 1.27.5: crypto/internal/fips140/edwards25519/scalar.go (nonAdjacentForm) is adapted from curve25519-dalek (src/scalar.rs at f630041), whose comments it keeps
 
 Licence: curve25519-dalek, BSD-3-Clause
 
@@ -2093,7 +2093,7 @@ LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
 NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-==== Go 1.27.4: crypto/internal/fips140/nistec/p224_sqrt.go (p224SqrtCandidate) is adapted from Thomas Pornin's ecGFp5 (rust/src/field.rs at 82325b9), whose pseudocode comments it keeps
+==== Go 1.27.5: crypto/internal/fips140/nistec/p224_sqrt.go (p224SqrtCandidate) is adapted from Thomas Pornin's ecGFp5 (rust/src/field.rs at 82325b9), whose pseudocode comments it keeps
 
 Licence: ecGFp5 (Thomas Pornin), MIT
 
@@ -2119,7 +2119,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-==== Go 1.27.4: internal/runtime/maps is adapted from github.com/cockroachdb/swiss (c161743, Copyright 2024 The Cockroach Authors), some of whose comments come from Abseil's absl/container/internal/raw_hash_set.h (Copyright 2018 The Abseil Authors); both are under the Apache License 2.0 and have no NOTICE file
+==== Go 1.27.5: internal/runtime/maps is adapted from github.com/cockroachdb/swiss (c161743, Copyright 2024 The Cockroach Authors), some of whose comments come from Abseil's absl/container/internal/raw_hash_set.h (Copyright 2018 The Abseil Authors); both are under the Apache License 2.0 and have no NOTICE file
 
 Licence: Apache License 2.0 (cockroachdb/swiss and Abseil)
 
@@ -2325,7 +2325,7 @@ Apache License
    See the License for the specific language governing permissions and
    limitations under the License.
 
-==== Go 1.27.4: sort/zsortfunc.go, sort/zsortinterface.go, slices/zsortanyfunc.go and slices/zsortordered.go (pdqsort) translate Stjepan Glavina's Rust pdqsort (pdqsort crate 1.0.3, the sort of Rust's core::slice), with its constants and comments; it is offered under MIT or Apache-2.0, and MIT applies here
+==== Go 1.27.5: sort/zsortfunc.go, sort/zsortinterface.go, slices/zsortanyfunc.go and slices/zsortordered.go (pdqsort) translate Stjepan Glavina's Rust pdqsort (pdqsort crate 1.0.3, the sort of Rust's core::slice), with its constants and comments; it is offered under MIT or Apache-2.0, and MIT applies here
 
 Licence: pdqsort (Stjepan Glavina, The Rust Project Developers), MIT
 
@@ -2355,7 +2355,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-==== Go 1.27.4: vendor/golang.org/x/text/unicode/bidi is a port of the Unicode Bidi reference implementation (BidiReferenceJava: (C) Copyright IBM Corp. 1999, Google Inc. 2013, ASMUS, Inc. 2013, Deepak Jois 2016, distributed under the Unicode terms of use); the tables of unicode, vendor/golang.org/x/text/unicode and vendor/golang.org/x/net/idna are generated from the Unicode Character Database
+==== Go 1.27.5: vendor/golang.org/x/text/unicode/bidi is a port of the Unicode Bidi reference implementation (BidiReferenceJava: (C) Copyright IBM Corp. 1999, Google Inc. 2013, ASMUS, Inc. 2013, Deepak Jois 2016, distributed under the Unicode terms of use); the tables of unicode, vendor/golang.org/x/text/unicode and vendor/golang.org/x/net/idna are generated from the Unicode Character Database
 
 Licence: Unicode License v3
 

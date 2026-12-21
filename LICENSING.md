@@ -42,14 +42,28 @@ et que son adresse correspond bien à celle du binaire.
 
 Pour chaque version publiée, placer le tag `v<version>` sur le commit exact de
 la compilation et rendre les sources correspondantes accessibles depuis ce
-tag. Conserver les fichiers couverts par la MPL sous MPL-2.0, avec leurs
+tag. L’écran Licences renvoie vers
+`https://github.com/FuzeVPN/ios-app/tree/v<version>`, `<version>` étant celle de
+`pubspec.yaml` sans numéro de build. Toute archive pour appareil (Archive de
+Xcode, `xcodebuild archive` ou `flutter build ipa`) lance d’abord
+`python3 tools/check_source_url.py --require-head`
+([tools/check_source_url.py](tools/check_source_url.py)). L’archive est refusée
+si cette adresse ne répond pas 200 sans authentification ni redirection, si un
+fichier suivi par Git a une modification non commitée, ou si le tag local ou
+celui du dépôt public ne désigne pas le commit compilé. Pousser le tag et rendre
+le dépôt public avant l’archive. `FUZE_SKIP_SOURCE_URL_CHECK=1` désactive ce
+contrôle pour une archive qui ne sera jamais envoyée à App Store Connect ni
+diffusée hors de l’équipe ; il est interdit pour toute autre archive. Ce contrôle n’est pas
+lancé à chaque poussée de la CI tant que le dépôt reste privé.
+Conserver les fichiers couverts par la MPL sous MPL-2.0, avec leurs
 modifications, notices, instructions et versions de compilation. Prévoir dans
 la distribution de sources les éléments suivants.
 
 - Le code de l’application et de son extension.
 - Le code d’OpenVPN 3 Core effectivement compilé, avec son fichier `LICENSE.md`
-  et son répertoire `LICENSES`. La révision amont et les dépendances sont
-  identifiées par [tools/openvpn-pins.json](tools/openvpn-pins.json).
+  et son répertoire `LICENSES` : 3.12_git, commit `566cd3a5` de `master` (fusion
+  de `release/3.11.8`), et non la version publiée 3.11.8. La révision amont et
+  les dépendances sont identifiées par [tools/openvpn-pins.json](tools/openvpn-pins.json).
 - Les versions épinglées des composants MPL du moteur Go, y compris les quatre
   fichiers modifiés de Xray-core tels qu’ils ont été compilés. Conserver le
   [correctif](ios/engine/xray-ios.patch), les [empreintes attendues](tools/dependency-pins.json),

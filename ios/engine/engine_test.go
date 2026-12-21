@@ -159,6 +159,44 @@ func TestTunnelReportsSelfStop(t *testing.T) {
 	tunnelStop(handle)
 }
 
+// An AmneziaWG check that never passes ends with the startup window, while
+// the tunnel keeps running: it does not probe for the whole session.
+func TestTunnelProbeEndsWithTheStartupWindow(t *testing.T) {
+	ended := make(chan error, 1)
+	useTestDevices(t, loopbackIndex(t), func(ctx context.Context) bool {
+		<-ctx.Done()
+		ended <- ctx.Err()
+		return false
+	})
+	previous := probeWindow
+	probeWindow = 50 * time.Millisecond
+	t.Cleanup(func() { probeWindow = previous })
+	logs := recordLogs(t)
+	handle := tunnelStart(kindAmneziaWG, 7, []byte(awgFixture))
+	if handle < 0 {
+		t.Fatal(handle)
+	}
+	select {
+	case err := <-ended:
+		if err != context.DeadlineExceeded {
+			t.Fatalf("the check ended with %v, want the window deadline", err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("the check outlived its startup window")
+	}
+	status, code := tunnelStatusGet(handle)
+	if code != codeOK || status.stoppedCode != 0 || status.probePassed != 0 || logs.has(logProbePassed) {
+		t.Fatalf("unexpected status after the window %+v (%d)", status, code)
+	}
+	if tunnelPathChanged(handle) != codeOK {
+		t.Fatal("the tunnel stopped with its check")
+	}
+	tunnelStop(handle)
+	if _, code := tunnelStatusGet(handle); code != codeUnknownHandle {
+		t.Fatal("a stopped handle is still known")
+	}
+}
+
 // fuze_stop_all overtakes a start in progress: the start stops what it
 // opened and reports engine_stopped. A concurrent start is busy meanwhile.
 func TestStopAllOvertakesAStart(t *testing.T) {

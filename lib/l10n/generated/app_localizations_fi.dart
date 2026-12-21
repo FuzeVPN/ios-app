@@ -2096,6 +2096,14 @@ class AppLocalizationsFi extends AppLocalizations {
       'Uusiutuu automaattisesti joka vuosi, ellei sitä peruuteta. Voit peruuttaa milloin tahansa Google Play -tilauksissa.';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'Uusiutuu automaattisesti joka kuukausi, ellei sitä peruuteta vähintään 24 tuntia ennen nykyisen jakson päättymistä. Voit peruuttaa milloin tahansa App Store -tilauksissa.';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'Uusiutuu automaattisesti joka vuosi, ellei sitä peruuteta vähintään 24 tuntia ennen nykyisen jakson päättymistä. Voit peruuttaa milloin tahansa App Store -tilauksissa.';
+
+  @override
   String get billing_active => 'Premium-käyttöoikeutesi on aktiivinen';
 
   @override
@@ -2160,6 +2168,10 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'Oston vahvistaminen ei ole tilapäisesti käytettävissä. Yritä uudelleen palauttamalla ostokset.';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'FuzeVPN ei hyväksy tätä testiostoa, eikä se anna Premium-käyttöoikeutta.';
 
   @override
   String get billing_restoreError =>

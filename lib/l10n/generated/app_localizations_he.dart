@@ -2021,6 +2021,14 @@ class AppLocalizationsHe extends AppLocalizations {
       'מתחדש אוטומטית מדי שנה, אלא אם מבטלים. אפשר לבטל בכל עת במנויים של Google Play.';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'מתחדש אוטומטית מדי חודש, אלא אם מבטלים לפחות 24 שעות לפני סיום התקופה הנוכחית. אפשר לבטל בכל עת במנויים של App Store.';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'מתחדש אוטומטית מדי שנה, אלא אם מבטלים לפחות 24 שעות לפני סיום התקופה הנוכחית. אפשר לבטל בכל עת במנויים של App Store.';
+
+  @override
   String get billing_active => 'הגישה שלך ל-Premium פעילה';
 
   @override
@@ -2079,6 +2087,10 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'אימות הרכישה אינו זמין כרגע. שחזר רכישות כדי לנסות שוב.';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'רכישת הבדיקה הזו אינה מתקבלת ב־FuzeVPN ואינה מעניקה גישה ל־Premium.';
 
   @override
   String get billing_restoreError => 'לא ניתן לשחזר רכישות. נסה שוב.';

@@ -2105,6 +2105,14 @@ class AppLocalizationsHu extends AppLocalizations {
       'Évente automatikusan megújul, amíg le nem mondja. Bármikor lemondhatja a Google Play Előfizetések menüpontjában.';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'Havonta automatikusan megújul, hacsak legalább 24 órával az aktuális időszak vége előtt le nem mondja. Bármikor lemondhatja az App Store Előfizetések menüpontjában.';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'Évente automatikusan megújul, hacsak legalább 24 órával az aktuális időszak vége előtt le nem mondja. Bármikor lemondhatja az App Store Előfizetések menüpontjában.';
+
+  @override
   String get billing_active => 'A Premium-hozzáférése aktív';
 
   @override
@@ -2169,6 +2177,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'A vásárlás ellenőrzése átmenetileg nem érhető el. Az újrapróbálkozáshoz állítsa vissza a vásárlásokat.';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'A FuzeVPN nem fogadja el ezt a tesztvásárlást, és az nem ad Premium-hozzáférést.';
 
   @override
   String get billing_restoreError =>

@@ -2075,6 +2075,14 @@ class AppLocalizationsVi extends AppLocalizations {
       'Tự động gia hạn mỗi năm nếu không hủy. Bạn có thể hủy bất kỳ lúc nào trong mục gói đăng ký Google Play.';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'Tự động gia hạn mỗi tháng nếu không hủy ít nhất 24 giờ trước khi kỳ hiện tại kết thúc. Bạn có thể hủy bất kỳ lúc nào trong mục gói đăng ký App Store.';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'Tự động gia hạn mỗi năm nếu không hủy ít nhất 24 giờ trước khi kỳ hiện tại kết thúc. Bạn có thể hủy bất kỳ lúc nào trong mục gói đăng ký App Store.';
+
+  @override
   String get billing_active => 'Quyền truy cập Premium đang hoạt động';
 
   @override
@@ -2139,6 +2147,10 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'Tạm thời không thể xác minh giao dịch mua. Khôi phục giao dịch mua để thử lại.';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'FuzeVPN không chấp nhận giao dịch mua thử nghiệm này, và giao dịch này không mở quyền truy cập Premium.';
 
   @override
   String get billing_restoreError =>

@@ -366,6 +366,7 @@ class VpnAppController extends ChangeNotifier {
   // recovery), and the causes already sent: a later cause joins the same end.
   bool _terminationVoluntary = false;
   bool _terminationDeletedGuest = false;
+  bool _terminationDeletedAccount = false;
   final Set<SessionEndCause> _sentEndCauses = <SessionEndCause>{};
   // The server owns the expiry of a session it delivered in this process; the
   // device clock is trusted only for a session read back from storage.
@@ -3331,6 +3332,7 @@ class VpnAppController extends ChangeNotifier {
   Future<void> _signOut({
     Object? authenticationOwner,
     bool deletedGuest = false,
+    bool deletedAccount = false,
   }) async {
     // Local logout cannot depend on provider availability. Invalidate pending
     // Google admission immediately; private recovery tickets remain if offline.
@@ -3342,6 +3344,7 @@ class VpnAppController extends ChangeNotifier {
     final Future<void> ending = _terminateSession(
       authenticationOwner: authenticationOwner,
       deletedGuest: deletedGuest,
+      deletedAccount: deletedAccount,
     );
     unawaited(googleCancellation.then<void>((_) {}, onError: (Object _) {}));
     unawaited(_googleAuth.clearCredentialState());
@@ -3423,7 +3426,8 @@ class VpnAppController extends ChangeNotifier {
   }
 
   /// A voluntary end revokes automatic guest recovery. Guest deletion also
-  /// removes the credentials. An expiry keeps recovery and shows the expiry
+  /// removes the credentials, and any account deletion the account's whole
+  /// local scope. An expiry keeps recovery and shows the expiry
   /// notice. An abandoned automatic admission only erases what it may have
   /// committed: recovery, its message and any Retry-After delay are kept.
   /// Requests joining one end are merged, in Dart as in native storage.
@@ -3432,6 +3436,7 @@ class VpnAppController extends ChangeNotifier {
     bool abandoned = false,
     bool retry = false,
     bool deletedGuest = false,
+    bool deletedAccount = false,
     CorruptStorageRecoveryStore? recovery,
     Object? authenticationOwner,
   }) {
@@ -3442,6 +3447,7 @@ class VpnAppController extends ChangeNotifier {
     _sessionExpired = _sessionExpired || expired;
     if (_terminationTask != null) {
       _terminationDeletedGuest |= deletedGuest;
+      _terminationDeletedAccount |= deletedAccount;
       // A voluntary request joining any end still revokes recovery. A retry
       // is never one: it only completes the end it joins.
       if (!retry && !abandoned && !expired) {
@@ -3454,6 +3460,7 @@ class VpnAppController extends ChangeNotifier {
     }
     _sessionAbandoned = abandoned;
     if (!retry) _terminationDeletedGuest = deletedGuest;
+    if (!retry) _terminationDeletedAccount = deletedAccount;
     if (!retry) _terminationVoluntary = !abandoned && !expired;
     // The voluntary end sent below revokes guest recovery itself, with the
     // session purge: no registered intent still waits for its opt-out.
@@ -3580,7 +3587,11 @@ class VpnAppController extends ChangeNotifier {
     }
   }
 
+  /// An account deletion comes first: native code treats it as a voluntary
+  /// end on its own, and an end completed before it arrived would no longer
+  /// know the account whose scope it erases.
   List<SessionEndCause> get _requiredEndCauses => <SessionEndCause>[
+    if (_terminationDeletedAccount) SessionEndCause.deletedAccount,
     if (_sessionExpired) SessionEndCause.expired,
     if (_terminationDeletedGuest)
       SessionEndCause.deletedGuest

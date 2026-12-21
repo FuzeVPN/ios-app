@@ -2097,6 +2097,14 @@ class AppLocalizationsBn extends AppLocalizations {
       'বাতিল না করলে প্রতি বছর স্বয়ংক্রিয়ভাবে নবায়ন হবে। যেকোনো সময় Google Play-এর সাবস্ক্রিপশন থেকে বাতিল করতে পারবেন।';
 
   @override
+  String get billing_iosRenewalMonthly =>
+      'বর্তমান মেয়াদ শেষ হওয়ার অন্তত 24 ঘণ্টা আগে বাতিল না করলে প্রতি মাসে স্বয়ংক্রিয়ভাবে নবায়ন হবে। যেকোনো সময় App Store-এর সাবস্ক্রিপশন থেকে বাতিল করতে পারবেন।';
+
+  @override
+  String get billing_iosRenewalYearly =>
+      'বর্তমান মেয়াদ শেষ হওয়ার অন্তত 24 ঘণ্টা আগে বাতিল না করলে প্রতি বছর স্বয়ংক্রিয়ভাবে নবায়ন হবে। যেকোনো সময় App Store-এর সাবস্ক্রিপশন থেকে বাতিল করতে পারবেন।';
+
+  @override
   String get billing_active => 'আপনার Premium অ্যাক্সেস সক্রিয় আছে';
 
   @override
@@ -2162,6 +2170,10 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get billing_verificationError =>
       'কেনাকাটা যাচাইকরণ সাময়িকভাবে উপলব্ধ নেই। আবার চেষ্টা করতে কেনাকাটা পুনরুদ্ধার করুন।';
+
+  @override
+  String get billing_testPurchaseRejected =>
+      'FuzeVPN এই টেস্ট কেনাকাটা গ্রহণ করে না, এবং এটি Premium অ্যাক্সেস দেয় না।';
 
   @override
   String get billing_restoreError =>

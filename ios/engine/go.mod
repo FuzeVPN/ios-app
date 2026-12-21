@@ -2,6 +2,8 @@ module fuzevpn/ios/engine
 
 go 1.27.4
 
+toolchain go1.27.5
+
 require (
 	github.com/amnezia-vpn/amneziawg-go/v3 v3.1.20260814
 	github.com/xtls/xray-core v1.260327.1-0.20261109052709-676eaf66f8f0

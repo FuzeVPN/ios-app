@@ -57,7 +57,7 @@ typedef struct {
   int64_t last_handshake_unix_sec;  // 0 = no handshake yet (Unix seconds)
   uint64_t rx_bytes;                // received from the configured peer only
   uint64_t tx_bytes;                // sent to the configured peer only
-  int32_t probe_passed;             // AmneziaWG: 1 once the tunnel check passed (sticky); WireGuard: 0
+  int32_t probe_passed;             // AmneziaWG: 1 once the tunnel check passed (sticky; checked for 25 s from the start); WireGuard: 0
   int32_t stopped_code;             // 0 while running, else FUZE_E_ENGINE_STOPPED
 } fuze_tunnel_status;
 
@@ -84,7 +84,7 @@ typedef void (*fuze_log_fn)(void *context, int32_t level, const char *code);
 void fuze_set_logger(void *context, fuze_log_fn fn);
 
 // Returns a JSON object, to be released with fuze_free:
-// {"engine":"fuzeengine","go":"go1.27.4","amneziawg":"3.1.20260814",
+// {"engine":"fuzeengine","go":"go1.27.5","amneziawg":"3.1.20260814",
 //  "awgProtocols":["3.1"],"xray":"26.11.9"}
 // "xray" is null when this build does not carry the verified Xray-core
 // (Stealth then refuses to start).

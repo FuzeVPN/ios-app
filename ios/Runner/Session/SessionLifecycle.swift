@@ -3,6 +3,7 @@ import Foundation
 enum SessionEndCause: String {
     case voluntary
     case deletedGuest
+    case deletedAccount
     case expired
     case abandoned
 
@@ -22,6 +23,10 @@ struct SessionTermination {
     var inProgress = true
     var sessionExpired = false
     var guestCleanup: GuestSessionCleanup = .preserve
+    /// The ended account was deleted: its whole local scope goes with the session.
+    var purgeAccountScope = false
+    /// The account whose session a purge of this end has already erased.
+    var endedAccount: String?
 
     var revokeGuestRecovery: Bool { guestCleanup != .preserve }
     var complete: Bool { !inProgress && stopError == nil && storageError == nil }
@@ -119,17 +124,59 @@ final class SessionLifecycle {
             if previous?.inProgress != true { epoch &+= 1 }
             switching = false
             // A retry or a joining sign-out cannot weaken a guest deletion.
+            // An account deletion is a voluntary end on its own: it is sent
+            // first, before a voluntary cause that may never join its end.
             var guestCleanup = previous?.guestCleanup ?? .preserve
             if cause == .deletedGuest {
                 guestCleanup = .deleteCredentials
-            } else if cause == .voluntary && guestCleanup == .preserve {
+            } else if (cause == .voluntary || cause == .deletedAccount) && guestCleanup == .preserve {
                 guestCleanup = .disableAutoResume
             }
+            // Nor an account deletion, which a guest deletion also is.
+            let purgeAccountScope = previous?.purgeAccountScope == true
+                || cause == .deletedAccount || cause == .deletedGuest
             closed = SessionTermination(
                 sessionExpired: cause == .expired || previous?.sessionExpired == true,
-                guestCleanup: guestCleanup
+                guestCleanup: guestCleanup,
+                purgeAccountScope: purgeAccountScope,
+                endedAccount: previous?.endedAccount
             )
             return epoch
+        }
+    }
+
+    /// Kept for a purge that joins or retries this end once the active-user
+    /// pointer is gone. A completed end never passes it to the next one.
+    func recordEndedAccount(_ account: String?) {
+        locked {
+            guard let account else { return }
+            closed?.endedAccount = account
+        }
+    }
+
+    /// The session purge of this end, in one transaction. A deleted account's
+    /// scope, keys included, goes only once its tunnel is confirmed stopped;
+    /// the account this purge ended is kept for a joining or retried purge.
+    func purgeSession(_ termination: SessionTermination, in store: SecureStore, stopped: Bool) throws {
+        var ended: String?
+        try store.commit { tx in
+            ended = tx.clearSessionMaterial(
+                guestCleanup: termination.guestCleanup,
+                purgeAccountScope: termination.purgeAccountScope && stopped,
+                endedAccount: termination.endedAccount
+            )
+        }
+        recordEndedAccount(ended)
+    }
+
+    /// A request that joined while the first purge was writing, and changed
+    /// what the purge erases, needs a second one.
+    func joinedPurge(after first: SessionTermination) -> SessionTermination? {
+        locked {
+            guard let joined = closed,
+                  joined.guestCleanup != first.guestCleanup
+                    || joined.purgeAccountScope != first.purgeAccountScope else { return nil }
+            return joined
         }
     }
 
