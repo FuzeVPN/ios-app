@@ -26,7 +26,7 @@ and the GNU Lesser General Public License version 3 and GNU General Public Licen
 version 3, are in the individual entries on the application's licences page.
 The additional notices of linked source files and adapted code follow.
 
-==== golang.org/x/crypto@v0.58.0 / PATENTS
+==== golang.org/x/crypto@v0.60.0 / PATENTS
 
 Additional IP Rights Grant (Patents)
 
@@ -76,7 +76,7 @@ infringement, or inducement of patent infringement, then any patent
 rights granted to you under this License for this implementation of Go
 shall terminate as of the date such litigation is filed.
 
-==== golang.org/x/net@v0.62.0 / PATENTS
+==== golang.org/x/net@v0.64.0 / PATENTS
 
 Additional IP Rights Grant (Patents)
 
@@ -101,7 +101,7 @@ infringement, or inducement of patent infringement, then any patent
 rights granted to you under this License for this implementation of Go
 shall terminate as of the date such litigation is filed.
 
-==== golang.org/x/sync@v0.24.0 / PATENTS
+==== golang.org/x/sync@v0.25.0 / PATENTS
 
 Additional IP Rights Grant (Patents)
 
@@ -126,7 +126,7 @@ infringement, or inducement of patent infringement, then any patent
 rights granted to you under this License for this implementation of Go
 shall terminate as of the date such litigation is filed.
 
-==== golang.org/x/sys@v0.49.0 / PATENTS
+==== golang.org/x/sys@v0.50.0 / PATENTS
 
 Additional IP Rights Grant (Patents)
 
@@ -151,7 +151,7 @@ infringement, or inducement of patent infringement, then any patent
 rights granted to you under this License for this implementation of Go
 shall terminate as of the date such litigation is filed.
 
-==== golang.org/x/text@v0.43.0 / PATENTS
+==== golang.org/x/text@v0.44.0 / PATENTS
 
 Additional IP Rights Grant (Patents)
 
@@ -2972,10 +2972,10 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
   This Source Code Form is "Incompatible With Secondary Licenses", as
   defined by the Mozilla Public License, v. 2.0.
 
-==== golang.org/x/net@v0.62.0: the tables of idna are generated from the Unicode Character Database (UTS #46 data)
+==== golang.org/x/net@v0.64.0: the tables of idna are generated from the Unicode Character Database (UTS #46 data)
 
 Licence: Unicode License v3, printed above.
 
-==== golang.org/x/text@v0.43.0: unicode/bidi is a port of the Unicode Bidi reference implementation (BidiReferenceJava: (C) Copyright IBM Corp. 1999, Google Inc. 2013, ASMUS, Inc. 2013, Deepak Jois 2016, distributed under the Unicode terms of use); the tables of unicode/bidi and unicode/norm are generated from the Unicode Character Database
+==== golang.org/x/text@v0.44.0: unicode/bidi is a port of the Unicode Bidi reference implementation (BidiReferenceJava: (C) Copyright IBM Corp. 1999, Google Inc. 2013, ASMUS, Inc. 2013, Deepak Jois 2016, distributed under the Unicode terms of use); the tables of unicode/bidi and unicode/norm are generated from the Unicode Character Database
 
 Licence: Unicode License v3, printed above.

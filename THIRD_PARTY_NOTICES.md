@@ -78,7 +78,7 @@ architectures Go `arm64` et `amd64`.
 | `github.com/pires/go-proxyproto` | v0.16.0 | Apache-2.0 |
 | `github.com/yuin/gopher-lua` / `github.com/molecule-man/go-brrr` / `lukechampine.com/blake3` | v1.1.2 / v1.2.0 / v1.4.1 | MIT |
 | `go4.org/netipx` | v0.0.0-20231129151722-fdeea329fbba | BSD-3-Clause |
-| `golang.org/x/crypto` / `net` / `sys` / `text` / `sync` | v0.58.0 / v0.62.0 / v0.49.0 / v0.43.0 / v0.24.0 | BSD-3-Clause |
+| `golang.org/x/crypto` / `net` / `sys` / `text` / `sync` | v0.60.0 / v0.64.0 / v0.50.0 / v0.44.0 / v0.25.0 | BSD-3-Clause |
 | `golang.org/x/exp` / `golang.org/x/crypto/x509roots/fallback` | v0.0.0-20240506185415-9bf2ced13842 / v0.0.0-20261020153306-9f2b28d4331a | BSD-3-Clause |
 
 Le [correctif Xray-core](ios/engine/xray-ios.patch) s’applique à quatre fichiers
