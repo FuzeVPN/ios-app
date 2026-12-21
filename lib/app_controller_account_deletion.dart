@@ -157,15 +157,44 @@ extension AccountDeletionController on VpnAppController {
         sessionTermination != null) {
       return false;
     }
+    unawaited(_endProbablyDeleted(userId, guest: true));
+    return true;
+  }
+
+  /// After an unanswered deletion request of this registered account, a
+  /// renewal native code refused for its session (session_unauthorized,
+  /// session_refresh_expired: the server revoked it with the account) ends
+  /// that session as the deletion would have, as in the deletion dialog:
+  /// the account's scope purged, with the probable outcome shown. A 401
+  /// without that refusal (a classic session, a renewal unavailable for the
+  /// moment) is no such evidence. Returns the end when it started; null
+  /// leaves the caller's expiry.
+  Future<void>? _endRegisteredProbablyDeleted() {
+    final UserProfile? user = profile;
+    if (user == null ||
+        user.isGuest ||
+        _identityOf(_session)?.refused != true ||
+        _ambiguousAccountDeletions[this] !=
+            (userId: user.userId, guest: false) ||
+        sessionTermination != null) {
+      return null;
+    }
+    return _endProbablyDeleted(user.userId, guest: false);
+  }
+
+  /// Ends the session of [userId] as an accepted deletion would: purge of
+  /// the account's scope, then an end with the deletion causes, and the
+  /// probable outcome once it is complete.
+  Future<void> _endProbablyDeleted(String userId, {required bool guest}) {
     _ambiguousAccountDeletions[this] = null;
     _queueDeletedAccountPurge(userId, currentDeviceId);
     // Started synchronously: the session operation is invalidated before the
     // caller of the renewal could end the session as an expiry.
     final Future<void> ending = _signOut(
-      deletedGuest: true,
+      deletedGuest: guest,
       deletedAccount: true,
     );
-    unawaited(() async {
+    return () async {
       await ending;
       if (_disposed || sessionIdentity != null) return;
       notice = const AppNotice(
@@ -173,8 +202,7 @@ extension AccountDeletionController on VpnAppController {
         messageKey: 'account.deletionProbablyProcessed',
       );
       notifyListeners();
-    }());
-    return true;
+    }();
   }
 
   /// Bind confirmation to the account that opened the dialog. A response

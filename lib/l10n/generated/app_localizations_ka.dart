@@ -1124,6 +1124,7 @@ class AppLocalizationsKa extends AppLocalizations {
           'სხვა ანგარიშის გვირაბი ჯერ კიდევ აქტიურია',
       'tunnel_already_active': 'ნატიური გვირაბი უკვე აქტიურია',
       'tunnel_stop_timeout': '$protocol-ის გათიშვა არ დადასტურდა',
+      'tunnel_stop_failed': 'VPN-ის სესია ჯერ კიდევ აქტიურია',
       'tunnel_disconnected': '$protocol შეწყდა',
       'native_bridge_unavailable': 'Android-ის ხიდი მიუწვდომელია',
       'native_operation_failed': 'Android-ის ოპერაცია შეწყდა',
@@ -1330,6 +1331,8 @@ class AppLocalizationsKa extends AppLocalizations {
           'Android აცნობებს, რომ წინა VPN სესია ჯერ კიდევ იყენებს ინტერფეისს.',
       'tunnel_stop_timeout':
           '$protocol-ის ძრავამ დადგენილ დროში ვერ დაადასტურა VPN ინტერფეისის გათავისუფლება.',
+      'tunnel_stop_failed':
+          'ახალ კავშირამდე წინა გვირაბი სრულად უნდა გაითიშოს.',
       'tunnel_disconnected':
           'ნატიურმა ძრავამ აცნობა, რომ გვირაბი დაწყების შემდეგ მოულოდნელად დასრულდა.',
       'native_bridge_unavailable':

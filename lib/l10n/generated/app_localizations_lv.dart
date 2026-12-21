@@ -1124,6 +1124,7 @@ class AppLocalizationsLv extends AppLocalizations {
           'Cita konta tunelis joprojām ir aktīvs',
       'tunnel_already_active': 'Natīvais tunelis jau ir aktīvs',
       'tunnel_stop_timeout': '$protocol apturēšana nav apstiprināta',
+      'tunnel_stop_failed': 'VPN sesija joprojām aktīva',
       'tunnel_disconnected': '$protocol pārtraukts',
       'native_bridge_unavailable': 'Android tilts nav pieejams',
       'native_operation_failed': 'Android darbība pārtraukta',
@@ -1330,6 +1331,8 @@ class AppLocalizationsLv extends AppLocalizations {
           'Android ziņo, ka iepriekšējā VPN sesija joprojām izmanto saskarni.',
       'tunnel_stop_timeout':
           '$protocol dzinējs noteiktajā laikā neapstiprināja VPN saskarnes atbrīvošanu.',
+      'tunnel_stop_failed':
+          'Pirms jaunā savienojuma iepriekšējais tunelis ir pilnībā jāaptur.',
       'tunnel_disconnected':
           'Natīvais dzinējs ziņoja, ka tunelis pēc palaišanas negaidīti beidza darbību.',
       'native_bridge_unavailable':

@@ -1119,6 +1119,7 @@ class AppLocalizationsSi extends AppLocalizations {
           'වෙනත් ගිණුමක ටනලය තවමත් ක්‍රියාකාරී වේ',
       'tunnel_already_active': 'නේටිව් ටනලය දැනටමත් ක්‍රියාකාරී වේ',
       'tunnel_stop_timeout': '$protocol නැවතීම තහවුරු නොවීය',
+      'tunnel_stop_failed': 'VPN සැසිය තවමත් ක්‍රියාකාරී වේ',
       'tunnel_disconnected': '$protocol බාධාවට පත් විය',
       'native_bridge_unavailable': 'Android පාලම ලබා ගත නොහැක',
       'native_operation_failed': 'Android මෙහෙයුම බාධාවට පත් විය',
@@ -1323,6 +1324,8 @@ class AppLocalizationsSi extends AppLocalizations {
           'පෙර VPN සැසියක් තවමත් අතුරුමුහුණත භාවිත කරන බව Android වාර්තා කරයි.',
       'tunnel_stop_timeout':
           'නියමිත කාලය තුළ VPN අතුරුමුහුණත නිදහස් කිරීම $protocol එන්ජිම තහවුරු කළේ නැත.',
+      'tunnel_stop_failed':
+          'නව සම්බන්ධතාවට පෙර පැරණි ටනලය සම්පූර්ණයෙන් නැවතිය යුතුයි.',
       'tunnel_disconnected':
           'ආරම්භ වීමෙන් පසු ටනලය අනපේක්ෂිතව අවසන් වූ බව නේටිව් එන්ජිම වාර්තා කළේය.',
       'native_bridge_unavailable':

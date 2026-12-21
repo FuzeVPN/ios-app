@@ -1113,6 +1113,7 @@ class AppLocalizationsMr extends AppLocalizations {
           'दुसऱ्या खात्याचा टनेल अजूनही सक्रिय आहे',
       'tunnel_already_active': 'नेटिव्ह टनेल आधीच सक्रिय आहे',
       'tunnel_stop_timeout': '$protocol थांबण्याची पुष्टी झाली नाही',
+      'tunnel_stop_failed': 'VPN सत्र अजूनही सक्रिय आहे',
       'tunnel_disconnected': '$protocol मध्ये व्यत्यय आला',
       'native_bridge_unavailable': 'Android ब्रिज उपलब्ध नाही',
       'native_operation_failed': 'Android क्रियेमध्ये व्यत्यय आला',
@@ -1317,6 +1318,8 @@ class AppLocalizationsMr extends AppLocalizations {
           'मागील VPN सत्र अजूनही इंटरफेस वापरत असल्याचे Android ने कळवले आहे.',
       'tunnel_stop_timeout':
           'ठरलेल्या वेळेत $protocol इंजिनने VPN इंटरफेस मोकळा झाल्याची पुष्टी केली नाही.',
+      'tunnel_stop_failed':
+          'नवीन कनेक्शनपूर्वी आधीचा टनेल पूर्णपणे थांबवणे आवश्यक आहे.',
       'tunnel_disconnected':
           'सुरू झाल्यानंतर टनेल अनपेक्षितपणे बंद झाल्याचे नेटिव्ह इंजिनने कळवले.',
       'native_bridge_unavailable':

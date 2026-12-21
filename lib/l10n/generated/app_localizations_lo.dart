@@ -1100,6 +1100,7 @@ class AppLocalizationsLo extends AppLocalizations {
       'tunnel_active_for_another_account': 'ອຸໂມງຂອງບັນຊີອື່ນຍັງເຮັດວຽກຢູ່',
       'tunnel_already_active': 'ອຸໂມງເນທີຟເຮັດວຽກຢູ່ແລ້ວ',
       'tunnel_stop_timeout': 'ການຢຸດ $protocol ຍັງບໍ່ໄດ້ຮັບການຢືນຢັນ',
+      'tunnel_stop_failed': 'ເຊດຊັນ VPN ຍັງເຮັດວຽກຢູ່',
       'tunnel_disconnected': '$protocol ຖືກຂັດຂວາງ',
       'native_bridge_unavailable': 'ຂົວເຊື່ອມຕໍ່ຂອງ Android ບໍ່ພ້ອມໃຊ້ງານ',
       'native_operation_failed': 'ການດຳເນີນການຂອງ Android ຖືກຂັດຂວາງ',
@@ -1299,6 +1300,7 @@ class AppLocalizationsLo extends AppLocalizations {
           'Android ລາຍງານວ່າເຊດຊັນ VPN ກ່ອນໜ້ານີ້ຍັງໃຊ້ອິນເຕີເຟດຢູ່.',
       'tunnel_stop_timeout':
           'ເຄື່ອງຈັກ $protocol ບໍ່ໄດ້ຢືນຢັນການປ່ອຍອິນເຕີເຟດ VPN ພາຍໃນເວລາທີ່ກຳນົດ.',
+      'tunnel_stop_failed': 'ອຸໂມງກ່ອນໜ້າຕ້ອງຢຸດໃຫ້ສົມບູນກ່ອນການເຊື່ອມຕໍ່ໃໝ່.',
       'tunnel_disconnected':
           'ເຄື່ອງຈັກເນທີຟລາຍງານວ່າອຸໂມງສິ້ນສຸດລົງຢ່າງບໍ່ຄາດຄິດຫຼັງຈາກເລີ່ມແລ້ວ.',
       'native_bridge_unavailable':

@@ -1121,6 +1121,7 @@ class AppLocalizationsTr extends AppLocalizations {
           'Başka bir hesabın tüneli hâlâ etkin',
       'tunnel_already_active': 'Yerel tünel zaten etkin',
       'tunnel_stop_timeout': '$protocol durdurulamadı',
+      'tunnel_stop_failed': 'VPN oturumu hâlâ etkin',
       'tunnel_disconnected': '$protocol kesintiye uğradı',
       'native_bridge_unavailable': 'Android köprüsü kullanılamıyor',
       'native_operation_failed': 'Android işlemi kesintiye uğradı',
@@ -1325,6 +1326,8 @@ class AppLocalizationsTr extends AppLocalizations {
           'Android, önceki bir VPN oturumunun hâlâ arayüzü kullandığını bildiriyor.',
       'tunnel_stop_timeout':
           '$protocol altyapısı, VPN arayüzünün süre sınırı içinde serbest bırakıldığını doğrulamadı.',
+      'tunnel_stop_failed':
+          'Yeni bağlantıdan önce önceki tünel tamamen durdurulmalıdır.',
       'tunnel_disconnected':
           'Yerel altyapı, tünelin başladıktan sonra beklenmedik şekilde sona erdiğini bildirdi.',
       'native_bridge_unavailable':

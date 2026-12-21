@@ -1112,6 +1112,7 @@ class AppLocalizationsKn extends AppLocalizations {
           'ಇನ್ನೊಂದು ಖಾತೆಯ ಟನಲ್ ಇನ್ನೂ ಸಕ್ರಿಯವಾಗಿದೆ',
       'tunnel_already_active': 'ನೇಟಿವ್ ಟನಲ್ ಈಗಾಗಲೇ ಸಕ್ರಿಯವಾಗಿದೆ',
       'tunnel_stop_timeout': '$protocol ನಿಲುಗಡೆ ದೃಢೀಕರಿಸಲಾಗಿಲ್ಲ',
+      'tunnel_stop_failed': 'VPN ಸೆಷನ್ ಇನ್ನೂ ಸಕ್ರಿಯವಾಗಿದೆ',
       'tunnel_disconnected': '$protocol ಅಡಚಣೆಯಾಗಿದೆ',
       'native_bridge_unavailable': 'Android ಬ್ರಿಡ್ಜ್ ಲಭ್ಯವಿಲ್ಲ',
       'native_operation_failed': 'Android ಕಾರ್ಯಾಚರಣೆ ಅಡಚಣೆಯಾಗಿದೆ',
@@ -1313,6 +1314,8 @@ class AppLocalizationsKn extends AppLocalizations {
           'ಹಿಂದಿನ VPN ಸೆಷನ್ ಇನ್ನೂ ಇಂಟರ್ಫೇಸ್ ಅನ್ನು ಬಳಸುತ್ತಿದೆ ಎಂದು Android ತಿಳಿಸಿದೆ.',
       'tunnel_stop_timeout':
           'ನಿಗದಿತ ಸಮಯದೊಳಗೆ VPN ಇಂಟರ್ಫೇಸ್ ಬಿಡುಗಡೆಯನ್ನು $protocol ಎಂಜಿನ್ ದೃಢೀಕರಿಸಲಿಲ್ಲ.',
+      'tunnel_stop_failed':
+          'ಹೊಸ ಸಂಪರ್ಕಕ್ಕೆ ಮೊದಲು ಹಿಂದಿನ ಟನಲ್ ಸಂಪೂರ್ಣವಾಗಿ ನಿಲ್ಲಬೇಕು.',
       'tunnel_disconnected':
           'ಪ್ರಾರಂಭವಾದ ನಂತರ ಟನಲ್ ಅನಿರೀಕ್ಷಿತವಾಗಿ ಕೊನೆಗೊಂಡಿದೆ ಎಂದು ನೇಟಿವ್ ಎಂಜಿನ್ ವರದಿ ಮಾಡಿದೆ.',
       'native_bridge_unavailable':

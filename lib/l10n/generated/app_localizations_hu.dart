@@ -1131,6 +1131,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'tunnel_active_for_another_account': 'Egy másik fiók alagútja még aktív',
       'tunnel_already_active': 'A natív alagút már aktív',
       'tunnel_stop_timeout': 'A(z) $protocol leállítása nincs megerősítve',
+      'tunnel_stop_failed': 'A VPN-munkamenet még aktív',
       'tunnel_disconnected': 'A(z) $protocol megszakadt',
       'native_bridge_unavailable': 'Az Android-híd nem érhető el',
       'native_operation_failed': 'Az Android-művelet megszakadt',
@@ -1338,6 +1339,8 @@ class AppLocalizationsHu extends AppLocalizations {
           'Az Android jelzi, hogy egy korábbi VPN-munkamenet még használja az interfészt.',
       'tunnel_stop_timeout':
           'A(z) $protocol-motor nem erősítette meg a VPN-interfész felszabadítását a megadott időn belül.',
+      'tunnel_stop_failed':
+          'Az új csatlakozás előtt az előző alagutat teljesen le kell állítani.',
       'tunnel_disconnected':
           'A natív motor jelezte, hogy az alagút az indítás után váratlanul megszakadt.',
       'native_bridge_unavailable':

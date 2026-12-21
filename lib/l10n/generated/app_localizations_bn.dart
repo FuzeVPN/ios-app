@@ -1123,6 +1123,7 @@ class AppLocalizationsBn extends AppLocalizations {
           'অন্য অ্যাকাউন্টের টানেল এখনও সক্রিয়',
       'tunnel_already_active': 'নেটিভ টানেল ইতিমধ্যে সক্রিয়',
       'tunnel_stop_timeout': '$protocol বন্ধ নিশ্চিত হয়নি',
+      'tunnel_stop_failed': 'VPN সেশন এখনও সক্রিয়',
       'tunnel_disconnected': '$protocol বাধাগ্রস্ত হয়েছে',
       'native_bridge_unavailable': 'Android ব্রিজ উপলব্ধ নেই',
       'native_operation_failed': 'Android অপারেশন বাধাগ্রস্ত হয়েছে',
@@ -1328,6 +1329,8 @@ class AppLocalizationsBn extends AppLocalizations {
           'Android জানাচ্ছে যে একটি আগের VPN সেশন এখনও ইন্টারফেসটি ব্যবহার করছে।',
       'tunnel_stop_timeout':
           'নির্ধারিত সময়ের মধ্যে $protocol ইঞ্জিন VPN ইন্টারফেস মুক্ত করার বিষয়টি নিশ্চিত করেনি।',
+      'tunnel_stop_failed':
+          'নতুন সংযোগের আগে পূর্ববর্তী টানেলটি সম্পূর্ণভাবে বন্ধ করা প্রয়োজন।',
       'tunnel_disconnected':
           'শুরু হওয়ার পর টানেল অপ্রত্যাশিতভাবে শেষ হয়ে গেছে বলে নেটিভ ইঞ্জিন জানিয়েছে।',
       'native_bridge_unavailable':

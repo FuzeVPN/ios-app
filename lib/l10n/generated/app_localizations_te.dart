@@ -1123,6 +1123,7 @@ class AppLocalizationsTe extends AppLocalizations {
           'మరో ఖాతా టన్నెల్ ఇంకా యాక్టివ్‌గా ఉంది',
       'tunnel_already_active': 'నేటివ్ టన్నెల్ ఇప్పటికే యాక్టివ్‌గా ఉంది',
       'tunnel_stop_timeout': '$protocol ఆపివేత నిర్ధారణ కాలేదు',
+      'tunnel_stop_failed': 'VPN సెషన్ ఇంకా యాక్టివ్‌గా ఉంది',
       'tunnel_disconnected': '$protocolకు అంతరాయం కలిగింది',
       'native_bridge_unavailable': 'Android బ్రిడ్జ్ అందుబాటులో లేదు',
       'native_operation_failed': 'Android ఆపరేషన్‌కు అంతరాయం కలిగింది',
@@ -1328,6 +1329,8 @@ class AppLocalizationsTe extends AppLocalizations {
           'మునుపటి VPN సెషన్ ఇంకా ఇంటర్‌ఫేస్‌ను ఉపయోగిస్తోందని Android తెలియజేస్తోంది.',
       'tunnel_stop_timeout':
           'నిర్ణీత సమయంలోగా VPN ఇంటర్‌ఫేస్ విడుదలను $protocol ఇంజిన్ నిర్ధారించలేదు.',
+      'tunnel_stop_failed':
+          'కొత్త కనెక్షన్‌కు ముందు మునుపటి టన్నెల్ పూర్తిగా ఆగిపోవాలి.',
       'tunnel_disconnected':
           'ప్రారంభమైన తర్వాత టన్నెల్ అనుకోకుండా ముగిసిందని నేటివ్ ఇంజిన్ తెలియజేసింది.',
       'native_bridge_unavailable':

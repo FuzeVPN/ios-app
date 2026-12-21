@@ -1141,6 +1141,7 @@ class AppLocalizationsSq extends AppLocalizations {
           'Tuneli i një llogarie tjetër është ende aktiv',
       'tunnel_already_active': 'Tuneli nativ është tashmë aktiv',
       'tunnel_stop_timeout': 'Ndalimi i $protocol nuk u konfirmua',
+      'tunnel_stop_failed': 'Sesioni VPN është ende aktiv',
       'tunnel_disconnected': '$protocol u ndërpre',
       'native_bridge_unavailable': 'Ura Android nuk disponohet',
       'native_operation_failed': 'Veprimi Android u ndërpre',
@@ -1345,6 +1346,8 @@ class AppLocalizationsSq extends AppLocalizations {
           'Android raporton se një sesion i mëparshëm VPN po e përdor ende ndërfaqen.',
       'tunnel_stop_timeout':
           'Motori $protocol nuk konfirmoi lirimin e ndërfaqes VPN brenda kohës së caktuar.',
+      'tunnel_stop_failed':
+          'Tuneli i mëparshëm duhet të ndalet plotësisht përpara lidhjes së re.',
       'tunnel_disconnected':
           'Motori nativ raportoi se tuneli u mbyll papritur pas nisjes.',
       'native_bridge_unavailable':

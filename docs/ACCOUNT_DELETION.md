@@ -65,14 +65,27 @@ probablement déjà été traitée. Sans échec ambigu préalable, le même refu
 reste un échec. Une réponse explicite autre que 401, 429 ou 5xx efface la
 mémoire de l’échec ambigu.
 
-Pour un invité, la même déduction vaut hors de la boîte de suppression :
+La même déduction vaut hors de la boîte de suppression. Pour un invité,
 après un échec ambigu, toute requête dont le 401 déclenche un renouvellement
 refusé de cette façon (retour au premier plan, liste des appareils,
 connexion) termine la session avec les causes `deletedAccount` et
 `deletedGuest` et le même message, au lieu d’une expiration qui garderait
-les identifiants. La mémoire ne survit pas à un redémarrage de l’app : après
-un redémarrage, la session révoquée expire comme avant et les identifiants
-invités restent dans le trousseau. Une route d’état de la demande, ou un délai de grâce pendant
+les identifiants. Pour un inscrit, après un échec ambigu de ce compte, un
+renouvellement de sa session que le code natif refuse
+(`session_unauthorized` ou `session_refresh_expired`) termine de même la
+session avec les causes `deletedAccount` puis `voluntary` et le même
+message, au lieu d’une expiration qui garderait la portée du compte. Cela
+vaut pour le renouvellement forcé après un 401 (`_handleSessionFailure`,
+quelle que soit la requête), pour celui du retour au premier plan, pour
+celui qui précède une opération (`_renewAccessForOperation`), pour la
+conversion de la session et pour la restauration d’un accès expiré. Comme
+dans la boîte, une session classique ou un renouvellement qui rend le même
+jeton laissent l’expiration en l’état, un renouvellement momentanément
+impossible garde la session, et le même refus sans échec ambigu préalable
+reste une expiration. La mémoire ne survit pas à un redémarrage de l’app :
+après un redémarrage, la session révoquée expire comme avant, les
+identifiants invités restent dans le trousseau et la portée du compte reste
+en place. Une route d’état de la demande, ou un délai de grâce pendant
 lequel la session révoquée peut encore répéter la demande, rendrait cette
 déduction inutile.
 
@@ -91,9 +104,9 @@ qu’un ancien identifiant invité recrée l’accès au compte supprimé.
 ## Purge locale du compte
 
 Une suppression acceptée, ou probablement traitée (y compris quand un
-renouvellement refusé après un échec ambigu termine la session d’un invité),
-purge aussi les données locales du compte (portée `account_<hash>`), qu’il
-soit inscrit ou invité ; la fin de session la complète (voir plus bas). Le
+renouvellement refusé après un échec ambigu termine la session d’un invité
+ou d’un inscrit), purge aussi les données locales du compte (portée
+`account_<hash>`), qu’il soit inscrit ou invité ; la fin de session la complète (voir plus bas). Le
 compte et l’appareil courant sont relevés avant la fin de session, qui les efface de la mémoire.
 La purge passe par les mêmes appels que la révocation de l’appareil courant :
 

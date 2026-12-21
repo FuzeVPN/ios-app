@@ -317,8 +317,12 @@ refusées. Toute autre réponse laisse l'adresse précédente.
   l'endpoint IPv4 au démarrage, puis de nouveau à chaque changement de
   rattachement (interface, disponibilité, prise en charge d'IPv4, passerelles)
   et au réveil si ce rattachement a changé pendant la veille, avant de relier
-  ses sockets. Un réveil sur le même réseau ne relie rien et envoie seulement
-  une sollicitation dans le tunnel ; un changement qui ne touche que la prise en
+  ses sockets. Un réveil sur le même réseau ne relie rien d’emblée et envoie
+  une sollicitation dans le tunnel. Si du trafic est parti et qu’aucun octet
+  ni aucune poignée de main ne revient dans les 6 s qui suivent l’envoi,
+  l’extension relie ses sockets comme après un changement de réseau et relance
+  la reprise (journal « wireguard wake_unanswered »), sauf si une reprise est
+  déjà en cours ; un changement qui ne touche que la prise en
   charge d'IPv6 ne relie rien non plus, ce qui préserve les connexions REALITY
   du Furtif. La sonde HTTPS et DNS du moteur AmneziaWG est bornée à 25 s après
   le démarrage. Le pair et l'autorisation d'envoi
@@ -346,28 +350,40 @@ suspendre l'app. L'extension, elle, poursuit la connexion. Trois mécanismes
 - l'attente d'une réponse de l'extension relit le résultat une dernière fois
   après l'échéance : une réponse arrivée pendant la suspension compte ;
 - si `connect` reste sans réponse dans le délai, l'app interroge l'extension
-  avant d'arrêter quoi que ce soit. Elle adopte le tunnel seulement si le
-  rapport de l'extension en est la preuve pour le même moteur : phase tunnel,
-  moteur actif, pair sain, aucune connexion ni reprise en cours ;
+  (deux échantillons) avant d'arrêter quoi que ce soit. Elle adopte le tunnel
+  si le rapport de l'extension prouve que le même moteur a terminé son
+  `connect` : phase tunnel, moteur actif et aucune connexion en cours, ou
+  reprise en cours (que l'extension n'arme qu'après un `connect` réussi), même
+  si le pair n'est pas encore sain ou si OpenVPN se reconnecte. L'observation
+  habituelle publie ensuite Connecté, Vérification ou Reconnexion ;
 - avant chaque `connect`, un marqueur chiffré « connexion en cours, non
   prouvée » (`fuzevpn.vpn.pending_tunnel` : compte, appareil, lieu, moteur)
   est enregistré. Il est effacé à la preuve, à tout arrêt (même expiré), à la
   fin du tunnel et avec les autres clés de session. Si l'app a été tuée
   entre-temps, le relancement qui trouve un fournisseur actif sans
   enregistrement prouvé l'adopte seulement avec ce marqueur, pour le compte
-  et l'appareil toujours liés, et sur la même preuve de l'extension. Le
-  marqueur porte l'heure du début de la tentative. Pendant 120 s (préparation
-  20 s et `connect` 80 s), une connexion qui peut encore aboutir n'est pas
-  coupée : rapport de l'extension manquant, `connect` encore en cours, statut
-  système `connecting` ou `reasserting`, moteur de la même tentative actif mais
-  pas encore prouvé. L'app observe de nouveau chaque seconde, sans rien
-  publier, jusqu'à la preuve. Au-delà, ou pour un fournisseur en attente sans
-  connexion, un autre moteur ou un moteur arrêté, le fournisseur est arrêté
-  comme avant. Une adoption OpenVPN au relancement retire le dernier profil
-  WireGuard validé, comme le fait sa preuve ; le retrait de l'ancienne
-  identité attend la preuve suivante. Une adoption WireGuard n'enregistre pas
-  le profil adopté comme dernier profil validé : la prochaine connexion
-  prouvée le fera.
+  et l'appareil toujours liés, et sur la même preuve de l'extension, à tout
+  moment. Une adoption faite alors que le système est encore en connexion
+  publie Vérification. Un rapport manquant fait attendre, sans échéance,
+  comme pour un tunnel enregistré. Un `connect` encore en cours du même moteur
+  fait attendre pendant 120 s à partir du début de la tentative (préparation
+  20 s et `connect` 80 s), puis il est arrêté, comme l'aurait fait l'app
+  d'origine. Pendant l'attente, l'app publie « connecting /
+  tunnel_status_unknown » avec le lieu et le protocole du marqueur, sans
+  enregistrement actif : Flutter propose l'arrêt, et cet arrêt efface le
+  marqueur. Un arrêt expiré de cette tentative garde le lieu et n'est pas
+  relancé à chaque observation : il attend l'arrêt suivant ou la fin du
+  fournisseur, comme pour un tunnel prouvé. Un fournisseur en veille sans
+  connexion en cours, un autre moteur ou un moteur arrêté sont arrêtés comme
+  avant. Pendant cette attente, les appels d'identité traitent la tentative
+  comme un tunnel prouvé : arrêt préalable avant toute suppression d'une
+  identité utilisée, `openvpn_identity_in_use` pour un nouveau CSR de la même
+  identité OpenVPN. `tunnel_stop_failed` est réservé à un fournisseur inconnu
+  que l'app n'a pas pu arrêter. Une adoption OpenVPN au relancement retire le
+  dernier profil WireGuard validé, comme le fait sa preuve ; le retrait de
+  l'ancienne identité attend la preuve suivante. Une adoption WireGuard
+  n'enregistre pas le profil adopté comme dernier profil validé : la prochaine
+  connexion prouvée le fera.
 
 L'enregistrement de la configuration VPN (`saveToPreferences`) d'une
 configuration nouvelle affiche l'alerte système « Ajouter des configurations

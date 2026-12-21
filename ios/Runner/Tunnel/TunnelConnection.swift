@@ -38,7 +38,7 @@ extension TunnelModule {
                     guard !stages.isEmpty else { throw BridgeError("cached_profile_unavailable") }
                 }
                 guard !cancelled() else { throw BridgeError.cancelled }
-                if self.manager.running || self.state.active != nil {
+                if self.manager.running || self.state.active != nil || self.state.pending != nil {
                     try self.stop()
                 }
                 guard !cancelled() else { throw BridgeError.cancelled }
@@ -101,10 +101,18 @@ extension TunnelModule {
             } catch let error as TunnelError where error.code == "broker_response_timeout" {
                 // A suspended process can miss connect's reply although the
                 // extension connected. Ask before stopping anything, and adopt
-                // the tunnel only on the extension's own proof for this owner.
+                // the tunnel only on the extension's own report that this
+                // owner completed its connect, as a relaunch would: observe
+                // below then tells a healthy peer from a recovering one.
                 guard !cancelled() else { throw BridgeError.cancelled }
-                guard let sample = try? client.status(timeout: 1.5), !cancelled(),
-                      sample.provesConnection(for: stage.owner) else { throw error }
+                var reply = try? client.status(timeout: 1.5)
+                if reply == nil, !cancelled() {
+                    // Ask a missed first sample again, as after connect's reply.
+                    publish(.checking, sample: nil)
+                    reply = try? client.status(timeout: 1.5)
+                }
+                guard let sample = reply, !cancelled(),
+                      sample.completesConnect(for: stage.owner) else { throw error }
                 late = sample
             } catch let error as TunnelError {
                 // Transport loss or a timeout on the IPC itself does not

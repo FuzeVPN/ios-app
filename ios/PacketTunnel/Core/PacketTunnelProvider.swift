@@ -76,7 +76,9 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
             sessionPhase: { [unowned self] in self.currentPhase },
             isOpenVpnRunning: { [unowned self] in self.openVpn.isEngineRunning },
             stopOpenVpn: { [unowned self] in self.stopController(self.openVpn) },
-            currentPath: { [unowned self] in self.pathObserver.current }
+            currentPath: { [unowned self] in self.pathObserver.current },
+            recoverPath: { [unowned self] in self.recoverPath() },
+            isRecovering: { [unowned self] in self.isRecovering }
         ))
     }
 
@@ -92,6 +94,12 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
         stateLock.lock()
         defer { stateLock.unlock() }
         return phase
+    }
+
+    var isRecovering: Bool {
+        stateLock.lock()
+        defer { stateLock.unlock() }
+        return recoveringOwner != nil
     }
 
     func setOwner(_ newOwner: TunnelOwner) {
@@ -442,7 +450,8 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
         clearApiAddresses()
         openVpn.systemDidWake()
         // A wake on the same network keeps the WireGuard family's sockets
-        // and Stealth's REALITY connections: no rebind, no recovery.
+        // and Stealth's REALITY connections: no rebind, no recovery, unless
+        // the solicitation it sends stays unanswered (WireGuardWakeCheck).
         if wireGuard.pathDidChange(wake: true) { recoverPath() }
     }
 

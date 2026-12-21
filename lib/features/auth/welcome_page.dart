@@ -238,6 +238,19 @@ class WelcomePage extends StatelessWidget {
           GuestActionMessage(messageKey: controller.guestMessageKey!),
           const SizedBox(height: 16),
         ],
+        if (controller.canManageUnlinkedGuestReceipt) ...[
+          OutlinedButton(
+            key: const ValueKey('welcome-manage-subscription'),
+            onPressed: busy
+                ? null
+                : controller.openUnlinkedGuestReceiptManagement,
+            child: Text(
+              context.copy('billing.manage'),
+              textAlign: TextAlign.center,
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
         if (!device.amazon) ...[
           FilledButton(
             key: const ValueKey('welcome-start'),

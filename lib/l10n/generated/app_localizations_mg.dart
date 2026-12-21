@@ -1146,6 +1146,7 @@ class AppLocalizationsMg extends AppLocalizations {
           'Mbola mandeha ny tunnel an’ny kaonty hafa',
       'tunnel_already_active': 'Efa mandeha ny tunnel anatiny',
       'tunnel_stop_timeout': 'Tsy voamarina ny fampiatoana ny $protocol',
+      'tunnel_stop_failed': 'Mbola mandeha ny fidirana VPN',
       'tunnel_disconnected': 'Voatapaka ny $protocol',
       'native_bridge_unavailable': 'Tsy azo ampiasaina ny tetezana Android',
       'native_operation_failed': 'Voatapaka ny asa Android',
@@ -1353,6 +1354,8 @@ class AppLocalizationsMg extends AppLocalizations {
           'Milaza ny Android fa mbola mampiasa ny interface ny fidirana VPN teo aloha.',
       'tunnel_stop_timeout':
           'Tsy nanamarina ny fanafahana ny interface VPN tao anatin’ny fe-potoana voafetra ny motera $protocol.',
+      'tunnel_stop_failed':
+          'Tsy maintsy ampiatoina tanteraka ny tunnel teo aloha alohan’ny fifandraisana vaovao.',
       'tunnel_disconnected':
           'Nilaza ny motera anatiny fa niafara tampoka ny tunnel taorian’ny fanombohana.',
       'native_bridge_unavailable':

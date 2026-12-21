@@ -1139,6 +1139,7 @@ class AppLocalizationsTa extends AppLocalizations {
       'tunnel_already_active':
           'நேட்டிவ் சுரங்கப்பாதை ஏற்கனவே இயக்கத்தில் உள்ளது',
       'tunnel_stop_timeout': '$protocol நிறுத்தம் உறுதிப்படுத்தப்படவில்லை',
+      'tunnel_stop_failed': 'VPN அமர்வு இன்னும் இயக்கத்தில் உள்ளது',
       'tunnel_disconnected': '$protocol இணைப்பு தடைபட்டது',
       'native_bridge_unavailable': 'Android பாலம் கிடைக்கவில்லை',
       'native_operation_failed': 'Android செயல்பாடு தடைபட்டது',
@@ -1347,6 +1348,8 @@ class AppLocalizationsTa extends AppLocalizations {
           'முந்தைய VPN அமர்வு இன்னும் இடைமுகத்தைப் பயன்படுத்துவதாக Android தெரிவிக்கிறது.',
       'tunnel_stop_timeout':
           '$protocol என்ஜின் நேர வரம்பிற்குள் VPN இடைமுகத்தின் விடுவிப்பை உறுதிப்படுத்தவில்லை.',
+      'tunnel_stop_failed':
+          'புதிய இணைப்புக்கு முன், முந்தைய சுரங்கப்பாதை முழுமையாக நிறுத்தப்பட வேண்டும்.',
       'tunnel_disconnected':
           'தொடங்கிய பிறகு சுரங்கப்பாதை எதிர்பாராதவிதமாக முடிவடைந்ததாக நேட்டிவ் என்ஜின் தெரிவித்தது.',
       'native_bridge_unavailable':

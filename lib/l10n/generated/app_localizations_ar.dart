@@ -1096,6 +1096,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'tunnel_active_for_another_account': 'لا يزال نفق حساب آخر نشطًا',
       'tunnel_already_active': 'النفق الأصلي نشط بالفعل',
       'tunnel_stop_timeout': 'لم يُؤكَّد إيقاف $protocol',
+      'tunnel_stop_failed': 'لا تزال جلسة VPN نشطة',
       'tunnel_disconnected': 'انقطع $protocol',
       'native_bridge_unavailable': 'جسر Android غير متاح',
       'native_operation_failed': 'انقطعت عملية Android',
@@ -1285,6 +1286,8 @@ class AppLocalizationsAr extends AppLocalizations {
           'يفيد Android بأن جلسة VPN سابقة لا تزال تستخدم الواجهة.',
       'tunnel_stop_timeout':
           'لم يؤكد محرك $protocol تحرير واجهة VPN ضمن المهلة المحددة.',
+      'tunnel_stop_failed':
+          'يجب إيقاف النفق السابق بالكامل قبل الاتصال الجديد.',
       'tunnel_disconnected':
           'أفاد المحرك الأصلي بأن النفق انتهى بشكل غير متوقع بعد تشغيله.',
       'native_bridge_unavailable':

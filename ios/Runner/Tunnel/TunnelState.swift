@@ -109,9 +109,10 @@ struct ActiveTunnel: Codable {
     }
 
     /// The proven record for a marker, only when the extension itself reports
-    /// the same engine in the tunnel phase with a healthy peer.
+    /// that the same engine completed its connect. Its peer may be unhealthy
+    /// or recovering: refresh then observes it as any proven record.
     func adopted(by sample: TunnelSessionStatus?, at time: Int = TunnelState.now) -> ActiveTunnel? {
-        guard let sample, sample.provesConnection(for: owner) else { return nil }
+        guard let sample, sample.completesConnect(for: owner) else { return nil }
         var record = self
         record.connectedAt = time
         record.pendingSince = nil
@@ -122,21 +123,49 @@ struct ActiveTunnel: Codable {
     static let pendingGrace = 120_000
 
     /// The process which sent connect is gone, so nothing else can still be
-    /// under way. While the attempt's own deadlines have not passed, a reply
-    /// that is missing, a connect still in flight, a system status that is
-    /// still settling, or a running engine of the same owner not yet proven
-    /// waits for the next observation instead of stopping the provider.
+    /// under way. A completed connect of the same engine adopts the provider
+    /// at any time. A missing reply waits like a missed sample of a proven
+    /// record. A connect still in flight waits while the attempt's own
+    /// deadlines have not passed: past them, the process which sent it would
+    /// have stopped the provider too. A stopped engine, another owner's
+    /// engine, or a standby with nothing in flight is stopped.
     func adoption(by sample: TunnelSessionStatus?, systemConnected: Bool, systemSettling: Bool,
                   now: Int = TunnelState.now) -> PendingAdoption {
-        if systemConnected, let record = adopted(by: sample, at: now) { return .adopt(record) }
-        guard let since = pendingSince, since <= now, now - since < Self.pendingGrace,
-              systemConnected || systemSettling else { return .reject }
+        guard systemConnected || systemSettling else { return .reject }
         guard let sample else { return .wait }
-        if sample.connectInFlight || sample.phase == .connecting {
-            return sample.owner == owner || sample.owner == .none ? .wait : .reject
-        }
-        return sample.owner == owner && sample.phase == .tunnel && sample.engineRunning ? .wait : .reject
+        if let record = adopted(by: sample, at: now) { return .adopt(record) }
+        guard sample.owner == owner || sample.owner == .none,
+              sample.connectInFlight || sample.phase == .connecting,
+              let since = pendingSince, since <= now, now - since < Self.pendingGrace else { return .reject }
+        return .wait
     }
+
+    /// What an identity call does about this tunnel, proven or still waited
+    /// for after a relaunch: its engine may use the keys the call replaces
+    /// or deletes.
+    func identityAction(_ method: String, accountId: String, deviceId: String?) -> IdentityTunnelAction {
+        switch method {
+        case "clearAccountIdentity":
+            return self.accountId == accountId ? .stopFirst : .proceed
+        case "clearAmneziaIdentity":
+            return self.accountId == accountId && owner == .amneziawg ? .stopFirst : .proceed
+        case "getOrCreateOpenVpnCsr", "clearOpenVpnIdentity", "cleanRevokedOpenVpnIdentity":
+            guard owner == .openvpn, self.accountId == accountId, self.deviceId == deviceId else {
+                return .proceed
+            }
+            return method == "getOrCreateOpenVpnCsr" ? .openVpnIdentityInUse : .stopFirst
+        default:
+            return .proceed
+        }
+    }
+}
+
+/// An identity call never rotates or deletes keys under a running engine.
+enum IdentityTunnelAction {
+    case proceed
+    case stopFirst
+    /// A new CSR is refused while that engine may use the current identity.
+    case openVpnIdentityInUse
 }
 
 /// What a relaunch does with a running provider found with only an
@@ -150,12 +179,14 @@ enum PendingAdoption {
 }
 
 extension TunnelSessionStatus {
-    /// Without connect's own reply, only the extension's report proves the
-    /// peer: the requested engine runs in the tunnel phase, its peer is
-    /// healthy, and no connect or recovery is still under way.
-    func provesConnection(for expected: TunnelOwner) -> Bool {
-        expected != .none && owner == expected && phase == .tunnel && engineRunning &&
-            peerHealthy == true && !connectInFlight && recovering != true
+    /// Without connect's own reply, only the extension's report proves that
+    /// the requested engine completed its connect: it left that connect in
+    /// the tunnel phase, or it repairs the path of a connection, which the
+    /// extension arms only after a successful connect. A peer not healthy
+    /// yet, or an OpenVPN reconnection, does not undo that proof.
+    func completesConnect(for expected: TunnelOwner) -> Bool {
+        guard expected != .none, owner == expected else { return false }
+        return recovering == true || (phase == .tunnel && engineRunning && !connectInFlight)
     }
 }
 
@@ -170,6 +201,9 @@ struct TunnelState {
     var message: String?
     var owner: TunnelOwner = .none
     var active: ActiveTunnel?
+    /// The unproven marker a relaunch is still waiting for. Never saved as
+    /// the active record: it only lets Flutter show and stop that attempt.
+    var pending: ActiveTunnel?
     var termination: [String: Any]?
     var revocation: [String: Any]?
     var statistics: TunnelSessionStatus?
@@ -199,11 +233,70 @@ struct TunnelState {
             if message == TunnelObservation.openVpnRecovery.rawValue, statistics?.recovering == true {
                 result["openvpn_interface_held"] = true
             }
+        } else if let pending {
+            result["location_id"] = pending.locationId
+            result["location_name"] = pending.locationName
         }
         return result
     }
 
     static var now: Int { Int(Date().timeIntervalSince1970 * 1000) }
+
+    /// A relaunch found a provider still running an unproven attempt of
+    /// this account and device. Until the extension proves or ends it, show
+    /// a connection under way with its location and engine, so that Flutter
+    /// offers a stop. False when that state is already shown.
+    mutating func showPending(_ marker: ActiveTunnel) -> Bool {
+        let code = TunnelObservation.checking.rawValue
+        if active == nil, status == "connecting", message == code, owner == marker.owner,
+           pending?.locationId == marker.locationId, pending?.pendingSince == marker.pendingSince {
+            return false
+        }
+        pending = marker
+        statistics = nil
+        status = "connecting"
+        message = code
+        owner = marker.owner
+        return true
+    }
+
+    /// The engine a stop request addresses: the proven record's, or that of
+    /// the attempt still waited for. Like the record, that attempt is kept
+    /// until the stop is confirmed.
+    var stopOwner: TunnelOwner { active?.owner ?? pending?.owner ?? owner }
+
+    /// Without an explicit owner, a state keeps the engine of the proven
+    /// record or of the attempt still waited for.
+    mutating func update(_ status: String, _ message: String?, owner: TunnelOwner?) {
+        self.status = status
+        self.message = message
+        self.owner = owner ?? active?.owner ?? pending?.owner ?? .none
+    }
+
+    /// A relaunch restored a proven record or adopted the attempt it waited
+    /// for: only the record is shown from now on.
+    mutating func recover(_ record: ActiveTunnel) {
+        active = record
+        pending = nil
+    }
+
+    /// A failed stop of a proven record, or of the attempt still waited
+    /// for, waits for the next stop or for the provider's own end instead of
+    /// being repeated on every observation.
+    var awaitsNextStop: Bool {
+        (active != nil || pending != nil) && status == "error" && message?.contains("stop_") == true
+    }
+
+    /// The provider is gone, after a confirmed stop or on its own: neither
+    /// the proven record nor the attempt still waited for is kept, here or
+    /// in the store.
+    mutating func clearTunnel(in store: SecureStore) {
+        active = nil
+        pending = nil
+        statistics = nil
+        try? store.remove(StoreKeys.activeTunnel)
+        ActiveTunnel.clearPending(in: store)
+    }
 
     /// The provider ended without a stop from this process: from Settings,
     /// after another app's VPN took over, on its own failure, or as the late

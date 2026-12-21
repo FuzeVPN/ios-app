@@ -1119,6 +1119,7 @@ class AppLocalizationsEt extends AppLocalizations {
           'Teise konto tunnel on veel aktiivne',
       'tunnel_already_active': 'Natiivne tunnel on juba aktiivne',
       'tunnel_stop_timeout': '$protocol: peatamine pole kinnitatud',
+      'tunnel_stop_failed': 'VPN-i seanss on veel aktiivne',
       'tunnel_disconnected': '$protocol katkes',
       'native_bridge_unavailable': 'Androidi sild pole saadaval',
       'native_operation_failed': 'Androidi toiming katkes',
@@ -1325,6 +1326,8 @@ class AppLocalizationsEt extends AppLocalizations {
           'Android teatab, et eelmine VPN-i seanss kasutab liidest veel.',
       'tunnel_stop_timeout':
           '$protocol-mootor ei kinnitanud ettenähtud aja jooksul VPN-liidese vabastamist.',
+      'tunnel_stop_failed':
+          'Eelmine tunnel tuleb enne uut ühendust täielikult peatada.',
       'tunnel_disconnected':
           'Natiivne mootor teatas, et tunnel lõppes pärast käivitamist ootamatult.',
       'native_bridge_unavailable':

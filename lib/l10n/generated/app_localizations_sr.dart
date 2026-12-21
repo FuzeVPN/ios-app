@@ -1114,6 +1114,7 @@ class AppLocalizationsSr extends AppLocalizations {
           'Тунел другог налога је и даље активан',
       'tunnel_already_active': 'Нативни тунел је већ активан',
       'tunnel_stop_timeout': '$protocol: заустављање није потврђено',
+      'tunnel_stop_failed': 'VPN сесија је и даље активна',
       'tunnel_disconnected': '$protocol је прекинут',
       'native_bridge_unavailable': 'Android мост није доступан',
       'native_operation_failed': 'Android операција је прекинута',
@@ -1317,6 +1318,8 @@ class AppLocalizationsSr extends AppLocalizations {
           'Android пријављује да претходна VPN сесија и даље користи интерфејс.',
       'tunnel_stop_timeout':
           '$protocol мотор није потврдио ослобађање VPN интерфејса у предвиђеном року.',
+      'tunnel_stop_failed':
+          'Претходни тунел мора да буде потпуно заустављен пре нове везе.',
       'tunnel_disconnected':
           'Нативни мотор је пријавио да се тунел неочекивано завршио након покретања.',
       'native_bridge_unavailable':

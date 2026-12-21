@@ -1118,6 +1118,7 @@ class AppLocalizationsHy extends AppLocalizations {
       'tunnel_active_for_another_account': 'Մեկ այլ հաշվի թունելը դեռ ակտիվ է',
       'tunnel_already_active': 'Թունելն արդեն ակտիվ է',
       'tunnel_stop_timeout': '$protocol-ի դադարեցումը չի հաստատվել',
+      'tunnel_stop_failed': 'VPN սեսիան դեռ ակտիվ է',
       'tunnel_disconnected': '$protocol ընդհատվել է',
       'native_bridge_unavailable': 'Android-ի կամուրջը հասանելի չէ',
       'native_operation_failed': 'Android-ի գործողությունն ընդհատվել է',
@@ -1323,6 +1324,8 @@ class AppLocalizationsHy extends AppLocalizations {
           'Android-ը հայտնում է, որ VPN-ի նախորդ սեսիան դեռ օգտագործում է միջերեսը։',
       'tunnel_stop_timeout':
           '$protocol շարժիչը սահմանված ժամանակում չհաստատեց VPN միջերեսի ազատումը։',
+      'tunnel_stop_failed':
+          'Նոր կապը միացնելուց առաջ նախորդ թունելը պետք է լրիվ դադարեցվի։',
       'tunnel_disconnected':
           'Համակարգային շարժիչը հայտնեց, որ թունելը մեկնարկից հետո անսպասելիորեն ավարտվեց։',
       'native_bridge_unavailable':

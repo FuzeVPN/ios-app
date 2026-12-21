@@ -1138,6 +1138,7 @@ class AppLocalizationsBg extends AppLocalizations {
           'Тунелът на друг акаунт все още е активен',
       'tunnel_already_active': 'Нативният тунел вече е активен',
       'tunnel_stop_timeout': 'Спирането на $protocol не е потвърдено',
+      'tunnel_stop_failed': 'Сесията на VPN все още е активна',
       'tunnel_disconnected': 'Връзката $protocol е прекъсната',
       'native_bridge_unavailable': 'Мостът към Android не е наличен',
       'native_operation_failed': 'Операцията в Android е прекъсната',
@@ -1347,6 +1348,8 @@ class AppLocalizationsBg extends AppLocalizations {
           'Android съобщава, че предишна VPN сесия все още използва интерфейса.',
       'tunnel_stop_timeout':
           'Ядрото на $protocol не потвърди освобождаването на VPN интерфейса в рамките на допустимото време.',
+      'tunnel_stop_failed':
+          'Предишният тунел трябва да бъде напълно спрян, преди да се установи новата връзка.',
       'tunnel_disconnected':
           'Нативното ядро съобщи, че тунелът приключи неочаквано след стартирането.',
       'native_bridge_unavailable':

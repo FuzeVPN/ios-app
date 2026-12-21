@@ -11,6 +11,7 @@ struct PacketTunnelTests {
         validateServer()
         pathAttachment()
         engineRebind()
+        wakeCheck()
         try recoveryCandidates()
         try ipc()
     }
@@ -182,6 +183,125 @@ struct PacketTunnelTests {
         filter.reset(nil)
         precondition(!filter.shouldRebind(offline, wake: true) && filter.observed == nil)
         precondition(filter.shouldRebind(home, wake: false))
+    }
+
+    /// A wake on the same network solicits the tunnel: counters left still
+    /// for the whole window rebind, any reception or handshake cancels.
+    private static func wakeCheck() {
+        let window = WireGuardWakeCheck.windowMs
+        precondition(window >= 5_000 && window <= 10_000)
+        let asleep = WireGuardPeerStats(tx: 1_000, rx: 2_000, handshake: 1_800_000_000)
+        var sent = asleep
+        sent.tx += 148
+        var check = WireGuardWakeCheck()
+        precondition(check.observe(sent, nowMs: 0) == .idle)
+
+        // Frozen counters: waiting, then a rebind at the deadline, once.
+        var token = check.pathEvent(wake: true, moved: false, satisfied: true)
+        precondition(token != nil && !check.isArmed)
+        precondition(check.arm(token!, stats: asleep, nowMs: 100))
+        precondition(!check.arm(token!, stats: sent, nowMs: 200))
+        precondition(check.observe(asleep, nowMs: 1_100) == .waiting)
+        precondition(check.observe(sent, nowMs: 100 + window - 1) == .waiting)
+        precondition(check.observe(sent, nowMs: 100 + window) == .unanswered)
+        precondition(!check.isArmed && check.observe(sent, nowMs: 100 + 2 * window) == .idle)
+
+        // A reception, or a new handshake, cancels the rebind.
+        token = check.pathEvent(wake: true, moved: false, satisfied: true)
+        precondition(check.arm(token!, stats: asleep, nowMs: 0))
+        var answered = sent
+        answered.rx += 92
+        precondition(check.observe(answered, nowMs: 900) == .answered)
+        precondition(check.observe(sent, nowMs: window) == .idle)
+        token = check.pathEvent(wake: true, moved: false, satisfied: true)
+        precondition(check.arm(token!, stats: asleep, nowMs: 0))
+        var handshake = sent
+        handshake.handshake += 3
+        precondition(check.observe(handshake, nowMs: 2_000) == .answered && !check.isArmed)
+
+        // The window counts from the send (`arm` after the solicitation):
+        // the answer to an initiation retransmitted after REKEY_TIMEOUT
+        // (5 s, plus up to 333 ms of jitter) still cancels the rebind.
+        token = check.pathEvent(wake: true, moved: false, satisfied: true)
+        precondition(check.arm(token!, stats: asleep, nowMs: 1_000))
+        precondition(check.observe(sent, nowMs: 1_000 + 5_333) == .waiting)
+        var retransmitted = sent
+        retransmitted.tx += 148
+        retransmitted.handshake += 6
+        precondition(check.observe(retransmitted, nowMs: 1_000 + 5_333 + 300) == .answered)
+
+        // Nothing sent (failed solicitation): no evidence, no rebind.
+        token = check.pathEvent(wake: true, moved: false, satisfied: true)
+        precondition(check.arm(token!, stats: asleep, nowMs: 0))
+        precondition(check.observe(asleep, nowMs: window) == .idle && !check.isArmed)
+
+        // A newer wake replaces the window and the pending baseline.
+        let first = check.pathEvent(wake: true, moved: false, satisfied: true)!
+        let second = check.pathEvent(wake: true, moved: false, satisfied: true)!
+        precondition(first != second && !check.arm(first, stats: asleep, nowMs: 0))
+        precondition(check.arm(second, stats: asleep, nowMs: 3_000))
+        precondition(check.observe(sent, nowMs: window) == .waiting)
+        let third = check.pathEvent(wake: true, moved: false, satisfied: true)!
+        precondition(!check.isArmed && check.arm(third, stats: sent, nowMs: 4_000))
+        precondition(check.observe(sent, nowMs: 3_000 + window) == .waiting)
+        var later = sent
+        later.tx += 148
+        precondition(check.observe(later, nowMs: 4_000 + window) == .unanswered)
+
+        // A minor update on the same attachment keeps the window; a real
+        // change of network or an offline wake ends it (the rebind and the
+        // recovery of the path change take over, as before).
+        token = check.pathEvent(wake: true, moved: false, satisfied: true)
+        precondition(check.arm(token!, stats: asleep, nowMs: 0))
+        precondition(check.pathEvent(wake: false, moved: false, satisfied: true) == nil && check.isArmed)
+        precondition(check.pathEvent(wake: false, moved: true, satisfied: true) == nil && !check.isArmed)
+        precondition(check.observe(sent, nowMs: window) == .idle)
+        token = check.pathEvent(wake: true, moved: false, satisfied: true)
+        precondition(check.arm(token!, stats: asleep, nowMs: 0))
+        precondition(check.pathEvent(wake: true, moved: true, satisfied: true) == nil && !check.isArmed)
+        token = check.pathEvent(wake: true, moved: false, satisfied: true)
+        precondition(check.arm(token!, stats: asleep, nowMs: 0))
+        precondition(check.pathEvent(wake: true, moved: false, satisfied: false) == nil && !check.isArmed)
+        // Path notifications never start a check.
+        precondition(check.pathEvent(wake: false, moved: false, satisfied: true) == nil && !check.isArmed)
+
+        // Sleep or a stopped tunnel cancels the window and a baseline still
+        // on its way (the sample is read off the wake's thread).
+        token = check.pathEvent(wake: true, moved: false, satisfied: true)
+        precondition(check.arm(token!, stats: asleep, nowMs: 0))
+        check.cancel()
+        precondition(!check.isArmed && check.observe(sent, nowMs: window) == .idle)
+        token = check.pathEvent(wake: true, moved: false, satisfied: true)
+        check.cancel()
+        precondition(!check.arm(token!, stats: asleep, nowMs: 0))
+        precondition(check.observe(sent, nowMs: window) == .idle)
+
+        // With the rebind filter: same-network wake (check), then a real
+        // change of network (rebind, check over).
+        var home = PathObserver.State(satisfied: true, supportsIPv6: false, interfaceIndex: 4, interfaceName: "en0")
+        home.supportsIPv4 = true
+        home.gateways = ["192.168.1.1"]
+        var cellular = home
+        cellular.interfaceIndex = 7
+        cellular.interfaceName = "pdp_ip0"
+        cellular.gateways = []
+        var filter = PathObserver.RebindFilter()
+        filter.reset(home)
+        var moved = filter.shouldRebind(home, wake: true)
+        token = check.pathEvent(wake: true, moved: moved, satisfied: home.satisfied)
+        precondition(!moved && token != nil && check.arm(token!, stats: asleep, nowMs: 0))
+        moved = filter.shouldRebind(cellular, wake: false)
+        precondition(moved && check.pathEvent(wake: false, moved: moved, satisfied: true) == nil)
+        precondition(check.observe(sent, nowMs: window) == .idle)
+        // A wake on another network rebinds at once, without a check.
+        moved = filter.shouldRebind(home, wake: true)
+        precondition(moved && check.pathEvent(wake: true, moved: moved, satisfied: true) == nil)
+        precondition(!check.isArmed)
+
+        // Peer health still waits 240 s of unanswered traffic on its own.
+        var health = WireGuardPeerHealth()
+        precondition(health.observe(asleep, nowMs: 0))
+        precondition(health.observe(sent, nowMs: window))
     }
 
     private static func recoveryCandidates() throws {

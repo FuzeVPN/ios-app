@@ -1105,6 +1105,7 @@ class AppLocalizationsFa extends AppLocalizations {
       'tunnel_active_for_another_account': 'تونل حساب دیگری همچنان فعال است',
       'tunnel_already_active': 'تونل محلی از قبل فعال است',
       'tunnel_stop_timeout': 'توقف $protocol تأیید نشد',
+      'tunnel_stop_failed': 'نشست VPN همچنان فعال است',
       'tunnel_disconnected': '$protocol قطع شد',
       'native_bridge_unavailable': 'پل Android در دسترس نیست',
       'native_operation_failed': 'عملیات Android قطع شد',
@@ -1302,6 +1303,8 @@ class AppLocalizationsFa extends AppLocalizations {
           'Android گزارش می‌دهد که نشست قبلی وی‌پی‌ان همچنان از رابط استفاده می‌کند.',
       'tunnel_stop_timeout':
           'موتور $protocol آزادسازی رابط وی‌پی‌ان را در مهلت مقرر تأیید نکرد.',
+      'tunnel_stop_failed':
+          'پیش از اتصال جدید، تونل قبلی باید کاملاً متوقف شود.',
       'tunnel_disconnected':
           'موتور محلی گزارش داد که تونل پس از شروع، به‌طور غیرمنتظره پایان یافت.',
       'native_bridge_unavailable':

@@ -1109,6 +1109,7 @@ class AppLocalizationsYo extends AppLocalizations {
           'Ọ̀nà ìsopọ̀ ààbò àkántì mìíràn ṣì ń ṣiṣẹ́',
       'tunnel_already_active': 'Ọ̀nà ìsopọ̀ ààbò ti ń ṣiṣẹ́ tẹ́lẹ̀',
       'tunnel_stop_timeout': 'A kò jẹ́rìí sí ìdúró $protocol',
+      'tunnel_stop_failed': 'Ìgbà ìwọlé VPN ṣì ń ṣiṣẹ́',
       'tunnel_disconnected': '$protocol ti dáwọ́ dúró',
       'native_bridge_unavailable': 'Afárá Android kò sí',
       'native_operation_failed': 'Iṣẹ́ Android dáwọ́ dúró',
@@ -1304,6 +1305,8 @@ class AppLocalizationsYo extends AppLocalizations {
           'Android sọ pé ìgbà ìwọlé VPN tó ṣáájú ṣì ń lo atọ́kun náà.',
       'tunnel_stop_timeout':
           'Ẹ́ńjìnnì $protocol kò jẹ́rìí sí ìtúsílẹ̀ atọ́kun VPN láàárín àkókò tí a fi lélẹ̀.',
+      'tunnel_stop_failed':
+          'Ọ̀nà ìsopọ̀ tó wà tẹ́lẹ̀ gbọ́dọ̀ dúró pátápátá kí àsopọ̀ tuntun tó lè bẹ̀rẹ̀.',
       'tunnel_disconnected':
           'Ẹ́ńjìnnì ẹ̀rọ sọ pé ọ̀nà ìsopọ̀ ààbò ti parí lójijì lẹ́yìn tí ó bẹ̀rẹ̀.',
       'native_bridge_unavailable':

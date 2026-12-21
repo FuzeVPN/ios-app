@@ -1148,6 +1148,7 @@ class AppLocalizationsSo extends AppLocalizations {
       'tunnel_already_active':
           'Tunnel-ka asalka ah horeba wuu firfircoon yahay',
       'tunnel_stop_timeout': 'Joojinta $protocol lama xaqiijin',
+      'tunnel_stop_failed': 'Fadhiga VPN weli waa firfircoon yahay',
       'tunnel_disconnected': '$protocol wuu go’ay',
       'native_bridge_unavailable': 'Buundada Android lama heli karo',
       'native_operation_failed': 'Hawsha Android waa go’day',
@@ -1358,6 +1359,8 @@ class AppLocalizationsSo extends AppLocalizations {
           'Android wuxuu sheegayaa in fadhi VPN oo hore uu weli isticmaalayo interface-ka.',
       'tunnel_stop_timeout':
           'Mishiinka $protocol ma xaqiijin inuu sii daayay interface-ka VPN muddada loo cayimay gudaheeda.',
+      'tunnel_stop_failed':
+          'Tunnel-kii hore waa in si buuxda loo joojiyaa ka hor xidhiidhka cusub.',
       'tunnel_disconnected':
           'Mishiinka asalka ah wuxuu sheegay in tunnel-ku si lama filaan ah u dhammaaday kadib bilaabistiisa.',
       'native_bridge_unavailable':

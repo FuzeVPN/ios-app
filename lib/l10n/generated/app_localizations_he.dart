@@ -1079,6 +1079,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'tunnel_active_for_another_account': 'המנהרה של חשבון אחר עדיין פעילה',
       'tunnel_already_active': 'המנהרה המקומית כבר פעילה',
       'tunnel_stop_timeout': 'עצירת $protocol לא אושרה',
+      'tunnel_stop_failed': 'ההפעלה של VPN עדיין פעילה',
       'tunnel_disconnected': '$protocol הופסק',
       'native_bridge_unavailable': 'הגשר ל-Android אינו זמין',
       'native_operation_failed': 'פעולת Android הופסקה',
@@ -1267,6 +1268,7 @@ class AppLocalizationsHe extends AppLocalizations {
           'Android מדווח שהפעלת VPN קודמת עדיין משתמשת בממשק.',
       'tunnel_stop_timeout':
           'מנוע $protocol לא אישר את שחרור ממשק ה-VPN בתוך פרק הזמן המותר.',
+      'tunnel_stop_failed': 'יש לעצור לגמרי את המנהרה הקודמת לפני החיבור החדש.',
       'tunnel_disconnected':
           'המנוע המקומי דיווח שהמנהרה הסתיימה באופן בלתי צפוי לאחר ההפעלה.',
       'native_bridge_unavailable':

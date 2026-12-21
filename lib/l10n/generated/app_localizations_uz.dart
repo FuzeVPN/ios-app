@@ -1138,6 +1138,7 @@ class AppLocalizationsUz extends AppLocalizations {
       'tunnel_active_for_another_account': 'Boshqa hisobning tunneli hali faol',
       'tunnel_already_active': 'Ichki tunnel allaqachon faol',
       'tunnel_stop_timeout': '$protocol toʻxtatilishi tasdiqlanmadi',
+      'tunnel_stop_failed': 'VPN seansi hali faol',
       'tunnel_disconnected': '$protocol uzildi',
       'native_bridge_unavailable': 'Android koʻprigi mavjud emas',
       'native_operation_failed': 'Android amali uzildi',
@@ -1343,6 +1344,8 @@ class AppLocalizationsUz extends AppLocalizations {
           'Android oldingi VPN seansi hali interfeysdan foydalanayotganini xabar qiladi.',
       'tunnel_stop_timeout':
           '$protocol dvigateli belgilangan vaqt ichida VPN interfeysini boʻshatganini tasdiqlamadi.',
+      'tunnel_stop_failed':
+          'Yangi ulanishdan oldin avvalgi tunnel butunlay toʻxtatilishi kerak.',
       'tunnel_disconnected':
           'Ichki dvigatel ishga tushgandan soʻng tunnel kutilmaganda tugaganini xabar qildi.',
       'native_bridge_unavailable':

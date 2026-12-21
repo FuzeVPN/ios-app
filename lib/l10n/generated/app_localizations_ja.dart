@@ -1051,6 +1051,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'tunnel_active_for_another_account': '別のアカウントのトンネルがまだアクティブです',
       'tunnel_already_active': 'ネイティブトンネルはすでにアクティブです',
       'tunnel_stop_timeout': '$protocolの停止を確認できません',
+      'tunnel_stop_failed': 'VPNセッションがまだアクティブです',
       'tunnel_disconnected': '$protocolが中断されました',
       'native_bridge_unavailable': 'Androidブリッジを利用できません',
       'native_operation_failed': 'Android操作が中断されました',
@@ -1208,6 +1209,7 @@ class AppLocalizationsJa extends AppLocalizations {
           'この接続の前に、別のアカウントに属するトンネルを停止する必要があります。',
       'tunnel_already_active': 'Androidによると、以前のVPNセッションがまだインターフェースを使用しています。',
       'tunnel_stop_timeout': '$protocolエンジンは制限時間内にVPNインターフェースの解放を確認しませんでした。',
+      'tunnel_stop_failed': '新しい接続を開始する前に、以前のトンネルを完全に停止する必要があります。',
       'tunnel_disconnected': 'ネイティブエンジンが、開始後にトンネルが予期せず終了したと報告しました。',
       'native_bridge_unavailable':
           'アプリはAndroid VPNサービスにアクセスできません。アプリを閉じて再度開き、もう一度試してください。',

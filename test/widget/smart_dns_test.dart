@@ -560,6 +560,40 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    // AUDIT-IOS-4 10: on iOS, an error whose stop is not confirmed may keep
+    // the tunnel. Its address is not offered, and it is read again once the
+    // stop is confirmed.
+    testWidgets('arrêt non confirmé sur iOS : rien à autoriser, puis relu', (
+      tester,
+    ) async {
+      final h = await _account(
+        tunnel: VpnRuntimeState(
+          phase: VpnRuntimePhase.error,
+          protocol: VpnProtocol.openVpn,
+          messageCode: 'openvpn_stop_timeout',
+          locationId: frankfurt.id,
+        ),
+      );
+      expect(h.controller.needsStopConfirmation, isTrue, reason: observe(h));
+      h.api.smartDnsCallerIp = '203.0.113.9';
+      await _showPage(tester, h);
+      expect(find.byKey(const ValueKey('smart-dns-vpn-on')), findsOneWidget);
+      expect(_currentIp, findsNothing);
+      expect(_authorize, findsNothing);
+      expect(find.text('203.0.113.9'), findsNothing);
+
+      h.api.smartDnsCallerIp = _home;
+      h.tunnel.emit(_idle);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('smart-dns-vpn-on')), findsNothing);
+      expect(
+        find.descendant(of: _currentIp, matching: find.text(_home)),
+        findsOneWidget,
+      );
+      expect(tester.widget<FilledButton>(_authorize).onPressed, isNotNull);
+      expect(tester.takeException(), isNull);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
     const refusals = <(int, String, String)>[
       (409, 'smartdns_ip_is_vpn', _vpnOn),
       (

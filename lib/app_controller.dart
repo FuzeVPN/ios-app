@@ -334,6 +334,23 @@ class VpnAppController extends ChangeNotifier {
       _beginGuestPurchase(plan);
   Future<bool> restoreGuestPurchases() => _restoreGuestPurchases();
 
+  /// Without an account, the only receipt found carries no account token (an
+  /// offer code redeemed in the App Store): no guest is recovered from it,
+  /// and only the store's management shows or ends that subscription.
+  bool get canManageUnlinkedGuestReceipt =>
+      !_disposed &&
+      !isSignedIn &&
+      !isGuestActionBusy &&
+      _guestMessage == BillingController.playExistingReceiptMessageKey &&
+      _billing.supportsPlay;
+
+  Future<void> openUnlinkedGuestReceiptManagement() async {
+    if (!canManageUnlinkedGuestReceipt) return;
+    if (await _billing.openStoreManagement() || _disposed) return;
+    _guestMessage = 'billing.managementError';
+    notifyListeners();
+  }
+
   /// [onCredentialsAccepted]: as for [signIn], once the account holds these
   /// credentials, before the profile that removes the form is published.
   Future<bool> claimGuestAccount({
@@ -506,8 +523,9 @@ class VpnAppController extends ChangeNotifier {
   }
 
   /// Lifetime of this device's stored OpenVPN certificate, for display only:
-  /// whether a connection renews it is decided again at that connection, and
-  /// by the native reconnections. Null without a stored certificate.
+  /// whether a connection renews it is decided again at that connection, by
+  /// the native reconnections, and for a running tunnel by
+  /// [_renewDueOpenVpnCertificate]. Null without a stored certificate.
   OpenVpnCertificateStatus? openVpnCertificate;
   int _certificateReads = 0;
 
@@ -574,6 +592,87 @@ class VpnAppController extends ChangeNotifier {
       }
     }
     return device != null || location.supports(VpnProtocol.openVpn);
+  }
+
+  // The last automatic renewal: its account and device, the certificate it
+  // started from, and when.
+  ({String scope, DateTime notAfter, DateTime started})? _automaticRenewal;
+
+  /// An OpenVPN session lives in the extension, which has neither the
+  /// session nor the API: nothing there renews its certificate, and Core
+  /// keeps the profile it started with. The server refuses that certificate
+  /// once expired, at the next TLS negotiation (an hour at most), and the
+  /// tunnel ends. At startup and at each return to the foreground, a
+  /// connected OpenVPN tunnel whose certificate expires within seven days,
+  /// or has expired, is therefore renewed and reconnected at the device's
+  /// location by [_renewOpenVpnProfile]: from a settled state only, with its
+  /// owner, its cancellation by a stop and its single attempt. The tunnel is
+  /// briefly down meanwhile. The API is reached (access, device list,
+  /// address families) before the tunnel stops: a refusal there leaves it
+  /// running, with a notice, and so does an app hidden before the stop. A
+  /// refusal after the stop (activation refused, network lost) leaves the
+  /// tunnel stopped with its notice: once a renewal is prepared, native code
+  /// no longer starts the previous certificate. A tunnel left running
+  /// without the app until its certificate expires still ends.
+  ///
+  /// Attempts are spaced. The same certificate is tried once an hour at
+  /// most, so that a refusal's notice is not repeated at each return. A
+  /// certificate obtained since the last attempt is renewed again only once
+  /// expired or past half its lifetime, counted from that attempt: short
+  /// certificates, due as soon as issued, do not stop the tunnel at each
+  /// return. A Retry-After of the API is waited for silently.
+  Future<void> _renewDueOpenVpnCertificate() async {
+    bool connected() =>
+        tunnelState.phase == VpnRuntimePhase.connected &&
+        tunnelState.protocol == VpnProtocol.openVpn;
+    if (_disposed || _appInBackground || !connected()) return;
+    final SessionOperation operation = _sessionOperation;
+    final String? account = profile?.userId;
+    final String? device = currentDeviceId;
+    if (account == null || device == null) return;
+    // Read again: the phase shown may date from before the app was hidden,
+    // and only this answer carries a deadline of the API.
+    await _refreshOpenVpnCertificate();
+    final OpenVpnCertificateStatus certificate;
+    try {
+      certificate = await _tunnel.getOpenVpnCertificateStatus(
+        accountId: account,
+        deviceId: device,
+      );
+    } catch (_) {
+      return;
+    }
+    final DateTime? notAfter = certificate.notAfter;
+    if (_disposed ||
+        _appInBackground ||
+        !operation.isCurrent ||
+        notAfter == null ||
+        certificate.retryAfterSeconds != null ||
+        (certificate.phase != OpenVpnCertificatePhase.expiring &&
+            certificate.phase != OpenVpnCertificatePhase.expired) ||
+        profile?.userId != account ||
+        currentDeviceId != device ||
+        !connected() ||
+        !isSignedIn ||
+        sessionTermination != null ||
+        _disconnectsInFlight > 0 ||
+        !canRenewOpenVpnCertificate) {
+      return;
+    }
+    final String scope = '$account/$device';
+    final DateTime now = DateTime.now();
+    final ({String scope, DateTime notAfter, DateTime started})? last =
+        _automaticRenewal;
+    if (last != null && last.scope == scope) {
+      if (notAfter == last.notAfter) {
+        if (now.difference(last.started) < const Duration(hours: 1)) return;
+      } else if (certificate.phase != OpenVpnCertificatePhase.expired &&
+          notAfter.difference(now) * 2 > notAfter.difference(last.started)) {
+        return;
+      }
+    }
+    _automaticRenewal = (scope: scope, notAfter: notAfter, started: now);
+    await _renewOpenVpnProfile(automatic: true);
   }
 
   _MigrationContext? _migrationContext;
@@ -1325,6 +1424,8 @@ class VpnAppController extends ChangeNotifier {
       if (operation.isCurrent) {
         isInitializing = false;
         notifyListeners();
+        // A tunnel the app finds running may hold a certificate due.
+        unawaited(_renewDueOpenVpnCertificate());
       }
     }
   }
@@ -2771,6 +2872,8 @@ class VpnAppController extends ChangeNotifier {
     // A newer pause or resume owns Play while the tunnel/profile reads wait.
     if (!_disposed && lifecycleRevision == _lifecycleRevision) {
       unawaited(_billing.onAppResumed());
+      // After the session's access was refreshed above.
+      unawaited(_renewDueOpenVpnCertificate());
     }
     await refreshSystemProtection();
     _syncDiagnosticSession();
@@ -3116,7 +3219,14 @@ class VpnAppController extends ChangeNotifier {
     notice = null;
   }
 
-  Future<void> renewOpenVpnProfile() => ConnectionTiming.run(
+  Future<void> renewOpenVpnProfile() => _renewOpenVpnProfile();
+
+  /// [automatic]: started by [_renewDueOpenVpnCertificate], not by the user.
+  /// It keeps the notice it finds unless it ends with one of its own, and
+  /// leaves the tunnel running if the app is hidden before the stop.
+  Future<void> _renewOpenVpnProfile({
+    bool automatic = false,
+  }) => ConnectionTiming.run(
     'renewal',
     () async {
       final SessionOperation operation = _sessionOperation;
@@ -3141,7 +3251,8 @@ class VpnAppController extends ChangeNotifier {
         _tunnelAttemptOwner = owner;
         final networkAttempt = _networkAttempt();
         String? renewalLocationId;
-        notice = null;
+        final AppNotice? keptNotice = automatic ? notice : null;
+        if (!automatic) notice = null;
         notifyListeners();
         try {
           // A manual renewal can reconnect the tunnel. A stop while the
@@ -3199,6 +3310,12 @@ class VpnAppController extends ChangeNotifier {
                 !offered.supports(VpnProtocol.openVpn),
           )) {
             throw const _ControllerFailure('protocol_unavailable_at_location');
+          }
+          // Nothing keeps a hidden app running between the stop and the
+          // reconnection: an automatic renewal waits for the next return.
+          if (automatic && _appInBackground) {
+            _automaticRenewal = null;
+            return;
           }
           await _stopActiveTunnelBeforeChange();
           operation.check();
@@ -3289,6 +3406,8 @@ class VpnAppController extends ChangeNotifier {
           );
         } finally {
           if (operation.isCurrent && identical(owner, _connectionOwner)) {
+            // The stop cleared the notice an automatic renewal found.
+            if (keptNotice != null) notice ??= keptNotice;
             _releaseConnectionWork();
             notifyListeners();
           }
@@ -5325,8 +5444,15 @@ class VpnAppController extends ChangeNotifier {
     'profile_invalid_certificate' ||
     'profile_invalid_ca' ||
     'profile_invalid_tls_crypt_v2' ||
-    'profile_invalid_identity_alias' => 'openvpn_profile_rejected',
+    'profile_invalid_identity_alias' ||
+    // iOS: a profile, tls-crypt key or client option Core refused.
+    'openvpn_profile_crypto_failed' ||
+    'openvpn_client_config_failed' => 'openvpn_profile_rejected',
     'openvpn_certificate_identity_mismatch' ||
+    // iOS: the private key does not match the certificate, or Core cannot
+    // load it.
+    'openvpn_local_identity_mismatch' ||
+    'openvpn_local_identity_failed' ||
     'openvpn_certificate_expiry_mismatch' ||
     'openvpn_migration_certificate_mismatch' ||
     'openvpn_identity_unavailable' ||
@@ -5338,8 +5464,18 @@ class VpnAppController extends ChangeNotifier {
     'tun_failed' ||
     'tun_establish_failed' ||
     'tun_plan_rejected' ||
-    'tun_establish_exception' => 'tun_configuration_rejected',
+    'tun_establish_exception' ||
+    // iOS: the tunnel settings were refused or did not match the
+    // activation's addresses and routes.
+    'openvpn_network_configuration_failed' => 'tun_configuration_rejected',
+    'openvpn_dns_configuration_failed' => 'tun_dns_missing',
+    // iOS: the packet bridge, or Core's own interface, could not be opened.
+    'openvpn_adapter_failed' => 'tun_interface_create_failed',
+    'openvpn_certificate_validation_failed' => 'certificate_validation_failed',
     'connection_failed' => 'openvpn_connection_failed',
+    // iOS: a stalled Core, stopped by the extension before or after its
+    // connection, without a more specific terminal event.
+    'openvpn_core_stalled' => 'openvpn_core_status_error',
     'openvpn_no_server_response' => 'openvpn_connection_timeout',
     'openvpn_transport_failed' => 'transport_failed',
     'openvpn_client_certificate_rejected' => 'tls_alert_bad_certificate',
@@ -5424,7 +5560,9 @@ class VpnAppController extends ChangeNotifier {
   /// session, its tunnel and a notice, and aborts the caller; a later request
   /// renews it. Without [allowGuestRenewal] (the retry after a renewal, whose
   /// new token is refused too) nothing is renewed again: the session is kept
-  /// with the same notice instead of looping.
+  /// with the same notice instead of looping. A registered session ends as
+  /// an expiry, or as its deletion after an unanswered deletion request
+  /// ([_endRefusedSession]).
   Future<bool> _handleSessionFailure(
     ApiFailure error,
     SessionOperation operation, {
@@ -5452,9 +5590,16 @@ class VpnAppController extends ChangeNotifier {
           operation.check();
       }
     }
-    await _terminateSession(expired: true);
+    await _endRefusedSession();
     return false;
   }
+
+  /// The end of the current session once its access is refused: an expiry,
+  /// unless its renewal refused after an unanswered deletion request of this
+  /// registered account tells that the deletion was most likely processed
+  /// ([_endRegisteredProbablyDeleted]).
+  Future<void> _endRefusedSession() =>
+      _endRegisteredProbablyDeleted() ?? _terminateSession(expired: true);
 
   /// One request to native code about the access of [identity]'s session
   /// ([upgrade]: converts it first; [force]: renews it whatever the device
@@ -5505,6 +5650,7 @@ class VpnAppController extends ChangeNotifier {
           case SessionRenewalError.unauthorized ||
               SessionRenewalError.refreshExpired:
             if (upgrade) identity.upgradeSettled = true;
+            identity.refused = true;
             return (_Freshness.refused, null);
           case SessionRenewalError.invalid when upgrade:
             // A malformed conversion is a client defect, which native code
@@ -5605,7 +5751,7 @@ class VpnAppController extends ChangeNotifier {
         if (await _refreshAccess(identity, upgrade: true) ==
                 _Freshness.refused &&
             identical(_identityOf(_session), identity)) {
-          await _terminateSession(expired: true);
+          await _endRefusedSession();
         }
       } finally {
         identity.upgrading = false;
@@ -5625,7 +5771,7 @@ class VpnAppController extends ChangeNotifier {
     }
     if (await _refreshAccess(identity) == _Freshness.refused &&
         identical(_identityOf(_session), identity)) {
-      await _terminateSession(expired: true);
+      await _endRefusedSession();
     }
   }
 
@@ -5652,7 +5798,7 @@ class VpnAppController extends ChangeNotifier {
     final outcome = await _refreshAccess(identity);
     if (_disposed || !identical(_identityOf(_session), identity)) return false;
     if (outcome != _Freshness.refused) return true;
-    await _terminateSession(expired: true);
+    await _endRefusedSession();
     return false;
   }
 
@@ -5679,7 +5825,7 @@ class VpnAppController extends ChangeNotifier {
       _noticeRenewalUnavailable();
       return false;
     }
-    await _terminateSession(expired: true);
+    await _endRefusedSession();
     return false;
   }
 
@@ -6133,6 +6279,9 @@ class _SessionIdentity {
   // ask it again. A temporary failure leaves it owed.
   bool upgradeSettled = false;
   bool upgrading = false;
+  // Native code refused to renew this session (session_unauthorized,
+  // session_refresh_expired): its end follows.
+  bool refused = false;
 }
 
 /// How a request to native code about the current access ended.
@@ -6143,7 +6292,8 @@ enum _Freshness {
   /// A temporary failure: the local session is kept.
   unavailable,
 
-  /// The session can no longer be renewed: it ends as an expiry.
+  /// The session can no longer be renewed: it ends as an expiry, or as a
+  /// deletion most likely processed ([VpnAppController._endRefusedSession]).
   refused,
 
   /// Nothing renews it here (no native owner, a stale request, a defect):

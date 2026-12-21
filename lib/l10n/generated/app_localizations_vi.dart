@@ -1109,6 +1109,7 @@ class AppLocalizationsVi extends AppLocalizations {
           'Đường hầm của tài khoản khác vẫn đang hoạt động',
       'tunnel_already_active': 'Đường hầm gốc đã hoạt động',
       'tunnel_stop_timeout': 'Chưa xác nhận $protocol đã dừng',
+      'tunnel_stop_failed': 'Phiên VPN vẫn đang hoạt động',
       'tunnel_disconnected': '$protocol bị gián đoạn',
       'native_bridge_unavailable': 'Cầu nối Android không khả dụng',
       'native_operation_failed': 'Thao tác Android bị gián đoạn',
@@ -1311,6 +1312,8 @@ class AppLocalizationsVi extends AppLocalizations {
           'Android báo một phiên VPN trước đó vẫn đang sử dụng giao diện.',
       'tunnel_stop_timeout':
           'Công cụ $protocol không xác nhận giải phóng giao diện VPN trong thời hạn.',
+      'tunnel_stop_failed':
+          'Phải dừng hoàn toàn đường hầm trước đó trước khi tạo kết nối mới.',
       'tunnel_disconnected':
           'Công cụ gốc báo đường hầm kết thúc bất ngờ sau khi khởi động.',
       'native_bridge_unavailable':

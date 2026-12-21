@@ -1287,6 +1287,19 @@ class BillingController extends ChangeNotifier {
     }
   }
 
+  /// The store's management without an account: an anonymous guest's only
+  /// receipt carries no account token, so no account can recover or manage
+  /// it here. False when the store could not open it.
+  Future<bool> openStoreManagement() async {
+    if (_disposed || isBusy || !supportsPlay) return false;
+    try {
+      await _gateway.openSubscriptionManagement();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<void> onAppResumed() async {
     syncAccount();
     _foreground = true;

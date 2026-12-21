@@ -1127,6 +1127,7 @@ class AppLocalizationsFi extends AppLocalizations {
           'Toisen tilin tunneli on yhä aktiivinen',
       'tunnel_already_active': 'Natiivitunneli on jo aktiivinen',
       'tunnel_stop_timeout': '$protocol-pysäytystä ei vahvistettu',
+      'tunnel_stop_failed': 'VPN-istunto on yhä aktiivinen',
       'tunnel_disconnected': '$protocol-yhteys keskeytyi',
       'native_bridge_unavailable': 'Android-silta ei ole käytettävissä',
       'native_operation_failed': 'Android-toiminto keskeytyi',
@@ -1330,6 +1331,8 @@ class AppLocalizationsFi extends AppLocalizations {
           'Android ilmoittaa, että edellinen VPN-istunto käyttää yhä verkkoliitäntää.',
       'tunnel_stop_timeout':
           '$protocol-moottori ei vahvistanut VPN-verkkoliitännän vapautumista määräajassa.',
+      'tunnel_stop_failed':
+          'Edellinen tunneli on pysäytettävä kokonaan ennen uuden yhteyden muodostamista.',
       'tunnel_disconnected':
           'Natiivimoottori ilmoitti, että tunneli päättyi odottamatta käynnistyksen jälkeen.',
       'native_bridge_unavailable':

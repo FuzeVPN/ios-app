@@ -1125,6 +1125,7 @@ class AppLocalizationsHa extends AppLocalizations {
           'Rami na wani asusu har yanzu yana aiki',
       'tunnel_already_active': 'Rami na asali yana aiki tuni',
       'tunnel_stop_timeout': 'Ba a tabbatar da dakatar da $protocol ba',
+      'tunnel_stop_failed': 'Zaman VPN har yanzu yana aiki',
       'tunnel_disconnected': '$protocol ya katse',
       'native_bridge_unavailable': 'Gadar Android ba ta samuwa',
       'native_operation_failed': 'Aikin Android ya katse',
@@ -1328,6 +1329,8 @@ class AppLocalizationsHa extends AppLocalizations {
           'Android ta bayyana cewa zaman VPN na baya har yanzu yana amfani da mahaɗar.',
       'tunnel_stop_timeout':
           'Injin $protocol bai tabbatar da sakin mahaɗar VPN cikin lokacin da aka ƙayyade ba.',
+      'tunnel_stop_failed':
+          'Dole ne a dakatar da ramin da ya gabata gaba ɗaya kafin sabon haɗi.',
       'tunnel_disconnected':
           'Injin na asali ya bayyana cewa ramin ya ƙare ba zato ba tsammani bayan an fara shi.',
       'native_bridge_unavailable':

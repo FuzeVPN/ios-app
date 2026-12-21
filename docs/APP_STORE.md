@@ -25,6 +25,38 @@ l’éligibilité à l’essai, utilise ses prix localisés et vérifie l’offr
 avant de lancer la feuille de paiement. Le service reçoit uniquement la preuve
 de transaction. Il détermine le produit et les droits associés côté serveur.
 
+### Partage familial et codes d’offre interdits
+
+**Ne jamais activer le partage familial** sur `com.fuzevpn.premium.monthly`
+ni sur `com.fuzevpn.premium.yearly`. Dans App Store Connect, ce réglage est
+irréversible : une fois activé, il ne se désactive plus pour le produit. Une
+transaction partagée en famille (`ownershipType` = `familyShared`) relève de
+l’achat d’un autre membre et n’est rattachée à aucun compte FuzeVPN du
+bénéficiaire. Le client iOS l’écarte : il ne l’envoie ni à la vérification,
+ni à la restauration, ni à la récupération invitée, et ne s’en sert pas pour
+refuser l’achat du bénéficiaire. Celui-ci peut donc s’abonner lui-même, mais
+le partage ne lui donne aucun droit. Quand StoreKit la livre par
+`Transaction.updates`, l’app la finalise sans la transmettre à Flutter, pour
+qu’elle ne revienne pas à chaque lancement.
+
+Ce traitement est vérifié par `tools/tests/storekit.sh` sur les champs de la
+transaction (`StoreReceipt.isEvidence` et `StoreReceipt.isFamilyShared`).
+Une `Transaction` ne se construit pas hors de StoreKit : le passage d’une
+vraie transaction partagée par `owned()`, `finish()` et `Transaction.updates`
+n’est pas exercé. Il demanderait le partage familial actif sur un produit, ce
+qui est interdit sur les deux produits de production.
+
+**Ne créer aucun code d’offre**, ni aucune autre offre que l’essai gratuit
+décrit ci-dessus, tant que l’app ne les gère pas. Un code utilisé dans l’App
+Store produit une transaction sans `appAccountToken` : le service ne peut la
+rattacher à aucun compte et l’abonné paierait sans accès. L’app ne l’envoie
+pas à la vérification et refuse tout nouvel achat de ce compte Apple avec le
+code `account_mismatch`. Elle affiche `billing.playReceiptUnlinked` (« ce
+compte de l’App Store détient déjà un abonnement Fuze Premium qui n’est pas
+actif pour ce compte FuzeVPN ») et propose la gestion de l’abonnement. Prendre
+en charge les codes d’offre demanderait une feuille d’échange dans l’app et un
+rattachement côté serveur, qui restent à concevoir.
+
 ## Requêtes et réponses
 
 L’origine de production est `https://api.fuzevpn.com/`. Les échanges utilisent
@@ -115,6 +147,8 @@ jamais transférée. Avant tout paiement, l’app relit les abonnements actifs d
 groupe. Si l’un d’eux porte un autre `appAccountToken`, ou aucun, elle refuse
 l’achat avec le code `account_mismatch` et affiche
 `billing.playReceiptUnlinked`, avec l’accès à la gestion des abonnements.
+Un abonnement partagé en famille n’est pas un achat du compte Apple : il
+n’entre pas dans ce contrôle et ne bloque aucun achat.
 Si la vérification répond tout de même HTTP 409 `app_store_account_mismatch`,
 l’app ne finalise pas la transaction et ne la présente pas comme un paiement
 en attente. Elle affiche ce même message, bloque un nouvel achat et propose
@@ -250,6 +284,14 @@ même compte Apple, puis vérifier que B reçoit les droits, que la transaction
 est finalisée et que A ne les retrouve pas. Vérifier aussi qu’un compte B ne
 peut pas payer tant que l’abonnement de A est actif, et qu’il voit le message
 de blocage.
+
+Avant soumission, vérifier dans App Store Connect que le partage familial
+est désactivé sur `com.fuzevpn.premium.monthly` et sur
+`com.fuzevpn.premium.yearly`, et qu’aucun code d’offre ni aucune offre autre
+que l’essai gratuit de 14 jours n’existe pour ces produits (voir
+[Partage familial et codes d’offre interdits](#partage-familial-et-codes-doffre-interdits)).
+Le partage familial activé par erreur ne peut pas être retiré : ne pas
+soumettre, et prévoir sa prise en charge côté service avant toute publication.
 
 Avant soumission, reproduire aussi l’achat de l’App Review : avec un compte
 Sandbox, acheter dans une build de production qui appelle le serveur de

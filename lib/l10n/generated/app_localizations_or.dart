@@ -1123,6 +1123,7 @@ class AppLocalizationsOr extends AppLocalizations {
           'ଅନ୍ୟ ଆକାଉଣ୍ଟର ଟନେଲ ଏବେ ବି ସକ୍ରିୟ ଅଛି',
       'tunnel_already_active': 'ନେଟିଭ୍ ଟନେଲ ପୂର୍ବରୁ ସକ୍ରିୟ ଅଛି',
       'tunnel_stop_timeout': '$protocol ବନ୍ଦ ନିଶ୍ଚିତ ହୋଇନାହିଁ',
+      'tunnel_stop_failed': 'VPN ସେସନ୍ ଏବେ ବି ସକ୍ରିୟ ଅଛି',
       'tunnel_disconnected': '$protocol ବାଧା ପଡ଼ିଛି',
       'native_bridge_unavailable': 'Android ବ୍ରିଜ୍ ଉପଲବ୍ଧ ନାହିଁ',
       'native_operation_failed': 'Android କାର୍ଯ୍ୟ ବାଧା ପଡ଼ିଛି',
@@ -1326,6 +1327,8 @@ class AppLocalizationsOr extends AppLocalizations {
           'Android ଜଣାଉଛି ଯେ ପୂର୍ବ VPN ସେସନ୍ ଏବେ ବି ଇଣ୍ଟରଫେସ୍ ବ୍ୟବହାର କରୁଛି।',
       'tunnel_stop_timeout':
           'ନିର୍ଦ୍ଧାରିତ ସମୟ ସୀମା ମଧ୍ୟରେ $protocol ଇଞ୍ଜିନ୍ VPN ଇଣ୍ଟରଫେସ୍ ମୁକ୍ତ ହୋଇଥିବା ନିଶ୍ଚିତ କରିନାହିଁ।',
+      'tunnel_stop_failed':
+          'ନୂଆ ସଂଯୋଗ ପୂର୍ବରୁ ପୂର୍ବ ଟନେଲ ସମ୍ପୂର୍ଣ୍ଣ ଭାବେ ବନ୍ଦ ହେବା ଆବଶ୍ୟକ।',
       'tunnel_disconnected':
           'ଆରମ୍ଭ ପରେ ଟନେଲ ଅପ୍ରତ୍ୟାଶିତ ଭାବେ ଶେଷ ହୋଇଥିବା ନେଟିଭ୍ ଇଞ୍ଜିନ୍ ଜଣାଇଛି।',
       'native_bridge_unavailable':

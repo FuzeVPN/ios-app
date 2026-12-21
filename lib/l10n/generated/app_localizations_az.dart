@@ -1124,6 +1124,7 @@ class AppLocalizationsAz extends AppLocalizations {
       'tunnel_already_active': 'Daxili tunel artıq aktivdir',
       'tunnel_stop_timeout':
           '$protocol bağlantısının dayandırılması təsdiqlənmədi',
+      'tunnel_stop_failed': 'VPN sessiyası hələ aktivdir',
       'tunnel_disconnected': '$protocol bağlantısı pozuldu',
       'native_bridge_unavailable': 'Android körpüsü əlçatan deyil',
       'native_operation_failed': 'Android əməliyyatı kəsildi',
@@ -1332,6 +1333,8 @@ class AppLocalizationsAz extends AppLocalizations {
           'Android əvvəlki VPN sessiyasının hələ də interfeysdən istifadə etdiyini bildirir.',
       'tunnel_stop_timeout':
           '$protocol mühərriki VPN interfeysinin azad edilməsini vaxt limitində təsdiqləmədi.',
+      'tunnel_stop_failed':
+          'Yeni bağlantıdan əvvəl əvvəlki tunel tamamilə dayandırılmalıdır.',
       'tunnel_disconnected':
           'Daxili mühərrik tunelin işə düşdükdən sonra gözlənilmədən dayandığını bildirdi.',
       'native_bridge_unavailable':

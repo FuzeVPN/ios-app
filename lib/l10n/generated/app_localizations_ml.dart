@@ -1126,6 +1126,7 @@ class AppLocalizationsMl extends AppLocalizations {
           'മറ്റൊരു അക്കൗണ്ടിന്റെ ടണൽ ഇപ്പോഴും സജീവമാണ്',
       'tunnel_already_active': 'നേറ്റീവ് ടണൽ ഇതിനകം സജീവമാണ്',
       'tunnel_stop_timeout': '$protocol നിർത്തൽ സ്ഥിരീകരിച്ചില്ല',
+      'tunnel_stop_failed': 'VPN സെഷൻ ഇപ്പോഴും സജീവമാണ്',
       'tunnel_disconnected': '$protocol തടസ്സപ്പെട്ടു',
       'native_bridge_unavailable': 'Android ബ്രിഡ്ജ് ലഭ്യമല്ല',
       'native_operation_failed': 'Android പ്രവർത്തനം തടസ്സപ്പെട്ടു',
@@ -1328,6 +1329,8 @@ class AppLocalizationsMl extends AppLocalizations {
           'മുമ്പത്തെ VPN സെഷൻ ഇപ്പോഴും ഇന്റർഫേസ് ഉപയോഗിക്കുന്നതായി Android അറിയിക്കുന്നു.',
       'tunnel_stop_timeout':
           'നിശ്ചിത സമയപരിധിക്കുള്ളിൽ VPN ഇന്റർഫേസ് റിലീസ് ചെയ്തതായി $protocol എഞ്ചിൻ സ്ഥിരീകരിച്ചില്ല.',
+      'tunnel_stop_failed':
+          'മുൻ ടണൽ പൂർണ്ണമായി നിർത്തിയ ശേഷമേ പുതിയ കണക്ഷൻ സാധ്യമാകൂ.',
       'tunnel_disconnected':
           'ആരംഭിച്ചതിന് ശേഷം ടണൽ അപ്രതീക്ഷിതമായി അവസാനിച്ചതായി നേറ്റീവ് എഞ്ചിൻ അറിയിച്ചു.',
       'native_bridge_unavailable':

@@ -540,6 +540,31 @@ void main() {
     expect(operations(), isNot(contains('finishTransaction')));
   });
 
+  // AUDIT-IOS-4 11: an offer code redeemed in the App Store yields a purchase
+  // without an account token. It is never verified or finished for this
+  // account; the checkout refusal it causes is explained and can be managed.
+  // Family-shared subscriptions never reach Flutter (StoreReceipt.isEvidence).
+  test('a tokenless purchase is explained, never verified', () async {
+    final tokenless = Map<String, Object>.of(_receipt)
+      ..remove('obfuscatedAccountId');
+    await billing.loadPlans();
+    stream.success({
+      'type': 'purchases',
+      'purchases': [tokenless],
+    });
+    await pumpEventQueue();
+    expect(server.verifications, isEmpty);
+    receipts.add(tokenless);
+    await billing.restorePurchases(userInitiated: true);
+    expect(server.verifications, isEmpty);
+    expect(finishes(), isEmpty);
+    expect(billing.messageKey, BillingController.playExistingReceiptMessageKey);
+    expect(billing.playCheckoutBlock, PlayCheckoutBlock.existingReceipt);
+    expect(billing.purchaseAllowed, isFalse);
+    expect(billing.canManagePlaySubscription, isTrue);
+    expect(billing.hasUnsettledPurchase, isFalse);
+  });
+
   test('only a local store hold opens StoreKit management', () async {
     for (final provider in ['app_store', 'google_play', 'sumup']) {
       server.subscription = {

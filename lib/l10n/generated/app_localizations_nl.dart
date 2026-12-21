@@ -1141,6 +1141,7 @@ class AppLocalizationsNl extends AppLocalizations {
           'Tunnel van een ander account nog actief',
       'tunnel_already_active': 'Native tunnel al actief',
       'tunnel_stop_timeout': 'Stoppen van $protocol niet bevestigd',
+      'tunnel_stop_failed': 'VPN-sessie nog actief',
       'tunnel_disconnected': '$protocol onderbroken',
       'native_bridge_unavailable': 'Android-bridge niet beschikbaar',
       'native_operation_failed': 'Android-bewerking onderbroken',
@@ -1347,6 +1348,8 @@ class AppLocalizationsNl extends AppLocalizations {
           'Android meldt dat een vorige VPN-sessie de interface nog gebruikt.',
       'tunnel_stop_timeout':
           'De $protocol-engine heeft niet binnen de tijdslimiet bevestigd dat de VPN-interface is vrijgegeven.',
+      'tunnel_stop_failed':
+          'De vorige tunnel moet volledig zijn gestopt voordat de nieuwe verbinding wordt gemaakt.',
       'tunnel_disconnected':
           'De native engine meldde dat de tunnel na het starten onverwacht is beëindigd.',
       'native_bridge_unavailable':

@@ -1165,6 +1165,7 @@ class AppLocalizationsFil extends AppLocalizations {
           'Aktibo pa ang tunnel ng ibang account',
       'tunnel_already_active': 'Aktibo na ang native tunnel',
       'tunnel_stop_timeout': 'Hindi nakumpirma ang paghinto ng $protocol',
+      'tunnel_stop_failed': 'Aktibo pa rin ang session ng VPN',
       'tunnel_disconnected': 'Naantala ang $protocol',
       'native_bridge_unavailable': 'Hindi magagamit ang Android bridge',
       'native_operation_failed': 'Naantala ang operasyon ng Android',
@@ -1373,6 +1374,8 @@ class AppLocalizationsFil extends AppLocalizations {
           'Iniulat ng Android na ginagamit pa rin ng dating session ng VPN ang interface.',
       'tunnel_stop_timeout':
           'Hindi nakumpirma ng $protocol engine ang pag-release ng interface ng VPN sa itinakdang oras.',
+      'tunnel_stop_failed':
+          'Dapat lubusang mahinto ang dating tunnel bago ang bagong koneksyon.',
       'tunnel_disconnected':
           'Iniulat ng native engine na hindi inaasahang natapos ang tunnel matapos simulan.',
       'native_bridge_unavailable':

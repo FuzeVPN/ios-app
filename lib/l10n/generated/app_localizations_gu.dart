@@ -1103,6 +1103,7 @@ class AppLocalizationsGu extends AppLocalizations {
       'tunnel_active_for_another_account': 'બીજા એકાઉન્ટની ટનલ હજી સક્રિય છે',
       'tunnel_already_active': 'નેટિવ ટનલ પહેલેથી સક્રિય છે',
       'tunnel_stop_timeout': '$protocol બંધ થવાની પુષ્ટિ થઈ નથી',
+      'tunnel_stop_failed': 'VPN સેશન હજી ચાલુ છે',
       'tunnel_disconnected': '$protocol ખોરવાયું',
       'native_bridge_unavailable': 'Android બ્રિજ ઉપલબ્ધ નથી',
       'native_operation_failed': 'Android કામગીરી ખોરવાઈ',
@@ -1305,6 +1306,8 @@ class AppLocalizationsGu extends AppLocalizations {
           'Android જણાવે છે કે અગાઉનું VPN સેશન હજી ઇન્ટરફેસ વાપરી રહ્યું છે.',
       'tunnel_stop_timeout':
           'નિર્ધારિત સમયમર્યાદામાં $protocol એન્જિને VPN ઇન્ટરફેસ છોડ્યાની પુષ્ટિ કરી નથી.',
+      'tunnel_stop_failed':
+          'નવું કનેક્શન શરૂ કરતાં પહેલાં અગાઉની ટનલ સંપૂર્ણપણે બંધ થવી જોઈએ.',
       'tunnel_disconnected':
           'શરૂ થયા પછી ટનલ અણધારી રીતે બંધ થઈ હોવાની જાણ નેટિવ એન્જિને કરી.',
       'native_bridge_unavailable':

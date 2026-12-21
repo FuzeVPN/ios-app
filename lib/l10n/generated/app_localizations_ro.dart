@@ -1143,6 +1143,7 @@ class AppLocalizationsRo extends AppLocalizations {
       'tunnel_active_for_another_account': 'Tunelul altui cont este încă activ',
       'tunnel_already_active': 'Tunelul nativ este deja activ',
       'tunnel_stop_timeout': 'Oprirea $protocol nu este confirmată',
+      'tunnel_stop_failed': 'Sesiunea VPN este încă activă',
       'tunnel_disconnected': '$protocol a fost întrerupt',
       'native_bridge_unavailable': 'Puntea Android nu este disponibilă',
       'native_operation_failed': 'Operațiunea Android a fost întreruptă',
@@ -1350,6 +1351,8 @@ class AppLocalizationsRo extends AppLocalizations {
           'Android raportează că o sesiune VPN anterioară folosește încă interfața.',
       'tunnel_stop_timeout':
           'Motorul $protocol nu a confirmat eliberarea interfeței VPN în limita de timp.',
+      'tunnel_stop_failed':
+          'Tunelul anterior trebuie oprit complet înainte de noua conexiune.',
       'tunnel_disconnected':
           'Motorul nativ a raportat că tunelul s-a încheiat neașteptat după pornire.',
       'native_bridge_unavailable':

@@ -55,6 +55,13 @@ final class BillingBridge {
         updates = Task { [weak self] in
             for await result in Transaction.updates {
                 guard !Task.isCancelled else { return }
+                // A family member's shared subscription belongs to no account
+                // here and is never published. Finishing it stops StoreKit from
+                // delivering it again at every launch.
+                if case .verified(let transaction) = result, StoreReceipt.isFamilyShared(transaction) {
+                    await transaction.finish()
+                    continue
+                }
                 guard let receipt = StoreReceipt(result) else { continue }
                 // An approval on another device can arrive after the ownership
                 // read but before a newly selected price has been revalidated.
@@ -200,7 +207,8 @@ final class BillingBridge {
 
     private func launch(_ selection: PremiumSelection, id: UUID) async throws {
         // StoreKit keeps one renewal chain per group. An active chain owned by
-        // another account token is refused here with its own explanation.
+        // another account token is refused here with its own explanation. A
+        // family-shared subscription is not read as owned and blocks nothing.
         let owners = try await StoreReceipt.owned().map { $0.transaction.appAccountToken }
         if let block = BillingFailure.checkoutBlock(owners: owners, buyer: selection.owner) { throw block }
         try Task.checkCancellation()

@@ -1143,6 +1143,7 @@ class AppLocalizationsRw extends AppLocalizations {
       'tunnel_active_for_another_account': 'Umuyoboro w’indi konti uracyakora',
       'tunnel_already_active': 'Umuyoboro kavukire usanzwe ukora',
       'tunnel_stop_timeout': 'Guhagarika $protocol ntibyemejwe',
+      'tunnel_stop_failed': 'VPN iracyakora',
       'tunnel_disconnected': 'Ihuza rya $protocol ryacitse',
       'native_bridge_unavailable': 'Ikiraro cya Android ntikiboneka',
       'native_operation_failed': 'Igikorwa cya Android cyahagaritswe',
@@ -1348,6 +1349,8 @@ class AppLocalizationsRw extends AppLocalizations {
           'Android ivuga ko igihe cyo kwinjira cya VPN cyabanje kiracyakoresha interfase.',
       'tunnel_stop_timeout':
           'Moteri ya $protocol ntiyemeje ko interfase ya VPN yarekuwe mu gihe cyagenwe.',
+      'tunnel_stop_failed':
+          'Umuyoboro wabanje ugomba guhagarikwa burundu mbere y’ihuza rishya.',
       'tunnel_disconnected':
           'Moteri kavukire yavuze ko umuyoboro warangiye mu buryo butunguranye nyuma yo gutangira.',
       'native_bridge_unavailable':

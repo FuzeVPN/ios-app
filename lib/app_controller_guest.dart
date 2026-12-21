@@ -358,6 +358,14 @@ extension GuestAccountsController on VpnAppController {
       return false;
     }
     final purchase = purchases.single;
+    // A receipt without an account token (an offer code redeemed in the
+    // store) belongs to no guest: the service would refuse it, and asking
+    // for the account used to buy it would mislead. Its management is
+    // offered instead (canManageUnlinkedGuestReceipt).
+    if (purchase.obfuscatedAccountId == null) {
+      _guestMessage = BillingController.playExistingReceiptMessageKey;
+      return false;
+    }
     var pending = await store.readPendingGuestCredential();
     if (!_guestCurrent(owner, operation)) return false;
     if (pending == null) {

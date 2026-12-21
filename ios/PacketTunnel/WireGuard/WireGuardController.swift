@@ -31,6 +31,16 @@ struct WireGuardServices {
     let stopOpenVpn: () -> Bool
     /// The provider's physical path (PathObserver.current).
     let currentPath: () -> PathObserver.State
+    /// Restarts the provider's recovery observation (non-blocking).
+    let recoverPath: () -> Void
+    /// Whether a recovery observation is in progress (WireGuardRecovery).
+    let isRecovering: () -> Bool
+}
+
+extension WireGuardPeerStats {
+    init(_ status: EngineStatus) {
+        self.init(tx: status.txBytes, rx: status.rxBytes, handshake: status.handshake)
+    }
 }
 
 /// Bounded wait for an asynchronous completion.
@@ -102,6 +112,8 @@ final class WireGuardController: EngineController {
     var tunnelAddressing: TunnelAddressing?
     /// Path of the engine's last rebind decision (set at its start).
     var pathFilter = PathObserver.RebindFilter()
+    /// Answer to the solicitation of a wake on the same attachment.
+    var wakeCheck = WireGuardWakeCheck()
 
     private lazy var stealthAvailable: Bool = {
         guard let version = Bundle.main.object(forInfoDictionaryKey: "FuzeStealthEngineVersion") as? String,
@@ -180,7 +192,11 @@ final class WireGuardController: EngineController {
 
     func systemWillSleep(completion: @escaping () -> Void) {
         // The session survives sleep (disconnectOnSleep is false); the engine
-        // rebinds its sockets on wake only when the attachment changed.
+        // rebinds its sockets on wake only when the attachment changed. A
+        // window still open would expire with the sleep (continuous clock).
+        lock.lock()
+        wakeCheck.cancel()
+        lock.unlock()
         completion()
     }
 
@@ -196,11 +212,12 @@ final class WireGuardController: EngineController {
     /// BindUpdate, keepalives) when the physical attachment changed since
     /// its last rebind decision. A rebind closes Stealth's REALITY
     /// connections, so a wake or a minor path update on the same network
-    /// keeps them; it still solicits tunnel traffic, so a mapping or a
-    /// connection lost during sleep shows in the peer counters soon. Returns
-    /// whether the provider must (re)start the recovery: after a rebind, or
-    /// always when no engine runs (a pending recovery then restarts its
-    /// attempts, as before).
+    /// keeps them. Such a wake solicits tunnel traffic instead and watches
+    /// the counters: a mapping or a connection lost during sleep leaves them
+    /// still, and the runtime then rebinds once the window of
+    /// WireGuardWakeCheck is over. Returns whether the provider must
+    /// (re)start the recovery now: after a rebind, or always when no engine
+    /// runs (a pending recovery then restarts its attempts, as before).
     @discardableResult
     func pathDidChange(wake: Bool) -> Bool {
         // The path is read under the lock: a wake and a path notification
@@ -209,17 +226,40 @@ final class WireGuardController: EngineController {
         lock.lock()
         let path = services.currentPath()
         let handle = tunnelHandle
+        let expected = generation
         let moved = pathFilter.shouldRebind(path, wake: wake)
+        let token = handle >= 0 ? wakeCheck.pathEvent(wake: wake, moved: moved, satisfied: path.satisfied) : nil
         lock.unlock()
         guard handle >= 0 else { return true }
         if moved {
             FuzeEngine.pathChanged(handle)
-        } else if wake && path.satisfied {
-            // No BindUpdate: one DNS question through the tunnel (bounded
-            // to one second, off the caller's thread).
-            runtimeQueue.async { FuzeEngine.solicit(handle) }
+        } else if let token = token {
+            // No BindUpdate yet: one DNS question through the tunnel
+            // (bounded to one second, off the caller's thread).
+            runtimeQueue.async { [weak self] in
+                self?.solicitAfterWake(handle, generation: expected, token: token)
+            }
         }
         return moved
+    }
+
+    /// Reads the counters the solicitation must move, solicits, then opens
+    /// the window of the wake check for an established peer: the window
+    /// counts from the send, which can take up to one second. A recovery in
+    /// progress already watches the counters and keeps its own escalation.
+    private func solicitAfterWake(_ handle: Int32, generation expected: UInt64, token: UInt64) {
+        var baseline: WireGuardPeerStats?
+        if !services.isRecovering(), case .success(let sample) = FuzeEngine.status(handle),
+           sample.stoppedCode == FuzeCode.ok {
+            baseline = WireGuardPeerStats(sample)
+        }
+        FuzeEngine.solicit(handle)
+        guard let stats = baseline else { return }
+        lock.lock()
+        if generation == expected && tunnelHandle == handle && activePeer.isActive {
+            wakeCheck.arm(token, stats: stats, nowMs: MonotonicClock.nowMs())
+        }
+        lock.unlock()
     }
 
     func diagnosticSnapshot() -> [String: JSONValue] {
@@ -294,6 +334,7 @@ final class WireGuardController: EngineController {
         runtimeTimer = nil
         tunnelAddressing = nil
         pathFilter.reset(nil)
+        wakeCheck.cancel()
         generation &+= 1
         if result.tunnel >= 0 || result.relay >= 0 {
             cleanupState = "completed"
@@ -346,10 +387,27 @@ final class WireGuardController: EngineController {
             let now = MonotonicClock.nowMs()
             lastStatus = sample
             lastStatusAt = now
-            let healthy = activePeer.observe(WireGuardPeerStats(sample), nowMs: now)
+            let stats = WireGuardPeerStats(sample)
+            let healthy = activePeer.observe(stats, nowMs: now)
             peerHealthy = healthy
+            // A wake left the counters still: rebind as after a change of
+            // network, on a usable path (else the observer's next change).
+            var rebind = false
+            if wakeCheck.observe(stats, nowMs: now) == .unanswered {
+                let path = services.currentPath()
+                if path.satisfied {
+                    pathFilter.reset(path)
+                    rebind = true
+                }
+            }
             lock.unlock()
             host.updatePeerHealth(healthy)
+            // A recovery started meanwhile (stalled peer) keeps its attempts.
+            if rebind && !services.isRecovering() {
+                TunnelLog.wireguard.notice("wireguard wake_unanswered")
+                FuzeEngine.pathChanged(handle)
+                services.recoverPath()
+            }
             return
         }
         // The engine (or the Stealth relay) stopped without being asked to.

@@ -1120,6 +1120,7 @@ class AppLocalizationsMs extends AppLocalizations {
       'tunnel_active_for_another_account': 'Terowong akaun lain masih aktif',
       'tunnel_already_active': 'Terowong asli sudah aktif',
       'tunnel_stop_timeout': 'Pemberhentian $protocol belum disahkan',
+      'tunnel_stop_failed': 'Sesi VPN masih aktif',
       'tunnel_disconnected': '$protocol terganggu',
       'native_bridge_unavailable': 'Jambatan Android tidak tersedia',
       'native_operation_failed': 'Operasi Android terganggu',
@@ -1327,6 +1328,8 @@ class AppLocalizationsMs extends AppLocalizations {
           'Android melaporkan bahawa sesi VPN sebelumnya masih menggunakan antara muka.',
       'tunnel_stop_timeout':
           'Enjin $protocol tidak mengesahkan pelepasan antara muka VPN dalam had masa.',
+      'tunnel_stop_failed':
+          'Terowong sebelumnya mesti dihentikan sepenuhnya sebelum sambungan baharu dibuat.',
       'tunnel_disconnected':
           'Enjin asli melaporkan bahawa terowong berakhir tanpa dijangka selepas dimulakan.',
       'native_bridge_unavailable':

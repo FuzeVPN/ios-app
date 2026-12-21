@@ -1065,6 +1065,7 @@ class AppLocalizationsAm extends AppLocalizations {
       'tunnel_active_for_another_account': 'የሌላ መለያ ቱነል አሁንም ንቁ ነው',
       'tunnel_already_active': 'ቤተኛ ቱነል አስቀድሞ ንቁ ነው',
       'tunnel_stop_timeout': 'የ$protocol ማቆም አልተረጋገጠም',
+      'tunnel_stop_failed': 'የVPN ክፍለ ጊዜ አሁንም ንቁ ነው',
       'tunnel_disconnected': 'የ$protocol ግንኙነት ተቋርጧል',
       'native_bridge_unavailable': 'የAndroid ድልድይ አይገኝም',
       'native_operation_failed': 'የAndroid ስራ ተቋርጧል',
@@ -1252,6 +1253,7 @@ class AppLocalizationsAm extends AppLocalizations {
           'Android ቀዳሚው የVPN ክፍለ ጊዜ አሁንም በይነገጹን እየተጠቀመ መሆኑን ይገልጻል።',
       'tunnel_stop_timeout':
           'የ$protocol ሞተር በተቀመጠው ጊዜ ውስጥ የVPN በይነገጹን መልቀቅ አላረጋገጠም።',
+      'tunnel_stop_failed': 'ከአዲሱ ግንኙነት በፊት ቀደም ያለው ቱነል ሙሉ በሙሉ መቆም አለበት።',
       'tunnel_disconnected': 'ቤተኛው ሞተር ቱነሉ ከጀመረ በኋላ ባልተጠበቀ ሁኔታ መቋረጡን ገልጿል።',
       'native_bridge_unavailable':
           'መተግበሪያው የAndroid VPN አገልግሎትን ማግኘት አይችልም። መተግበሪያውን ዘግተው እንደገና ይክፈቱ፤ ከዚያም እንደገና ይሞክሩ።',

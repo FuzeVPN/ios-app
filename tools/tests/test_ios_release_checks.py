@@ -7,19 +7,31 @@
   release; govulncheck runs on a schedule, not on every push.
 - The OpenVPN 3 Core inventory names the pinned master commit, not 3.11.8,
   and gives the real reason for keeping it.
+
+Fourth audit, point 13: the export compliance procedure is documented, and
+the Runner's non-exempt encryption without ITSEncryptionExportComplianceCode
+gives a warning, or an error for a delivery that requires the code.
 """
 
+import contextlib
+import io
 import json
 from pathlib import Path
+import plistlib
 import re
 import shutil
 import subprocess
+import sys
+import tempfile
 import unittest
+from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[2]
 IOS_SH = ROOT / "tools/lib/ios.sh"
 BASH = shutil.which("bash")
+sys.path.insert(0, str(ROOT / "tools/xcode"))
+import validate_project  # noqa: E402
 
 
 def read(relative):
@@ -271,6 +283,164 @@ class OpenVpnInventoryTests(unittest.TestCase):
                 self.assertFalse("Core 3.11.8" in text, "Core presented as 3.11.8")
                 self.assertIn("master", text)
                 self.assertRegex(text, r"`master` \*\*et\*\* ceux de la ligne 3\.11\.x|`master` et de la ligne 3\.11\.x")
+
+
+class ExportComplianceTests(unittest.TestCase):
+    NAME = "ios/Runner/Info.plist"
+
+    def run_check(self, plist, require=False):
+        error = io.StringIO()
+        with contextlib.redirect_stderr(error):
+            result = validate_project.check_export_compliance(plist, self.NAME, require)
+        return result, error.getvalue()
+
+    def test_missing_code_warns_without_failing(self):
+        result, error = self.run_check({"ITSAppUsesNonExemptEncryption": True})
+        self.assertIn("has no valid ITSEncryptionExportComplianceCode", result)
+        self.assertEqual("warning: " + result + "\n", error)
+        for code in ("", " ", "$(FUZE_EXPORT_CODE)", 12, None):
+            with self.subTest(code=code):
+                result, _ = self.run_check({"ITSAppUsesNonExemptEncryption": True,
+                                            "ITSEncryptionExportComplianceCode": code})
+                self.assertIsNotNone(result)
+
+    def test_missing_code_fails_when_the_delivery_requires_it(self):
+        with self.assertRaisesRegex(SystemExit, "^error: ios/Runner/Info.plist has no valid "
+                                                "ITSEncryptionExportComplianceCode"):
+            self.run_check({"ITSAppUsesNonExemptEncryption": True}, require=True)
+
+    def test_assigned_code_passes(self):
+        plist = {"ITSAppUsesNonExemptEncryption": True,
+                 "ITSEncryptionExportComplianceCode": "0a1b2c3d-4e5f-6789-abcd-ef0123456789"}
+        for require in (False, True):
+            with self.subTest(require=require):
+                self.assertEqual((None, ""), self.run_check(plist, require))
+
+    def test_the_encryption_declaration_cannot_be_dropped(self):
+        # OpenSSL, OpenVPN 3 and the Go engine are not iOS encryption: declaring
+        # none would skip the questions, it never passes.
+        for plist in ({}, {"ITSAppUsesNonExemptEncryption": False},
+                      {"ITSAppUsesNonExemptEncryption": "YES"},
+                      {"ITSAppUsesNonExemptEncryption": False, "ITSEncryptionExportComplianceCode": "x"}):
+            with self.subTest(plist=plist):
+                with self.assertRaisesRegex(SystemExit, "must declare ITSAppUsesNonExemptEncryption true"):
+                    self.run_check(plist)
+
+    def test_runner_info_plist(self):
+        with (ROOT / self.NAME).open("rb") as stream:
+            plist = plistlib.load(stream)
+        self.assertIs(True, plist["ITSAppUsesNonExemptEncryption"])
+        error = io.StringIO()
+        with contextlib.redirect_stderr(error):
+            self.assertEqual(0, validate_project.main(["--export-compliance"]))
+        if "ITSEncryptionExportComplianceCode" in plist:
+            self.assertEqual("", error.getvalue())
+            self.assertEqual(0, validate_project.main(["--export-compliance",
+                                                       "--require-export-compliance"]))
+        else:
+            # The code is assigned by App Store Connect: until then, CI only warns.
+            self.assertIn("warning: ios/Runner/Info.plist has no valid", error.getvalue())
+            with self.assertRaises(SystemExit):
+                validate_project.main(["--export-compliance", "--require-export-compliance"])
+        with contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaisesRegex(SystemExit, "does not take --bundle"):
+                validate_project.main(["--export-compliance", "--bundle", "Runner.app"])
+
+    def make_bundle(self, folder, code=None):
+        """An unsigned Runner.app with binary Info.plists, as Xcode writes them."""
+        app = Path(folder) / "Runner.app"
+        extension = app / "PlugIns/PacketTunnel.appex"
+        common = {"FuzeAppGroup": "group." + validate_project.APP_ID,
+                  "FuzeTunnelBundleIdentifier": validate_project.TUNNEL_ID,
+                  "MinimumOSVersion": "16.0", "CFBundleShortVersionString": "1.4.0",
+                  "CFBundleVersion": "80400", "DTPlatformName": "iphoneos"}
+        runner = dict(common, CFBundleIdentifier=validate_project.APP_ID, CFBundleExecutable="Runner",
+                      FuzeKeychainAccessGroup="ABCDE12345." + validate_project.APP_ID,
+                      ITSAppUsesNonExemptEncryption=True)
+        if code is not None:
+            runner["ITSEncryptionExportComplianceCode"] = code
+        tunnel = dict(common, CFBundleIdentifier=validate_project.TUNNEL_ID,
+                      CFBundleExecutable="PacketTunnel",
+                      NSExtension={"NSExtensionPointIdentifier": validate_project.EXTENSION_POINT,
+                                   "NSExtensionPrincipalClass": "FuzeTunnel.PacketTunnelProvider"})
+        for bundle, info in ((app, runner), (extension, tunnel)):
+            bundle.mkdir(parents=True, exist_ok=True)
+            (bundle / "Info.plist").write_bytes(plistlib.dumps(info, fmt=plistlib.FMT_BINARY))
+            (bundle / "PrivacyInfo.xcprivacy").write_bytes(plistlib.dumps({}, fmt=plistlib.FMT_BINARY))
+            (bundle / info["CFBundleExecutable"]).write_bytes(b"")
+        for name in ("App", "Flutter"):
+            framework = app / f"Frameworks/{name}.framework"
+            framework.mkdir(parents=True)
+            (framework / name).write_bytes(b"")
+        return app
+
+    def check_bundle(self, app, require=False):
+        error = io.StringIO()
+        # lipo is the only tool an unsigned bundle needs.
+        with mock.patch.object(validate_project.subprocess, "check_output",
+                               return_value="arm64\n") as lipo, \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(error):
+            validate_project.check_bundle(app, require)
+        self.assertEqual(2, lipo.call_count)
+        return error.getvalue()
+
+    def test_compiled_bundle_is_checked(self):
+        with tempfile.TemporaryDirectory() as folder:
+            app = self.make_bundle(folder)
+            self.assertTrue((app / "Info.plist").read_bytes().startswith(b"bplist00"))
+            error = self.check_bundle(app)
+            self.assertIn(f"warning: {app}/Info.plist has no valid ITSEncryptionExportComplianceCode",
+                          error)
+            with self.assertRaisesRegex(SystemExit, "has no valid ITSEncryptionExportComplianceCode"):
+                self.check_bundle(app, require=True)
+        with tempfile.TemporaryDirectory() as folder:
+            app = self.make_bundle(folder, code="0a1b2c3d-4e5f-6789-abcd-ef0123456789")
+            for require in (False, True):
+                with self.subTest(require=require):
+                    self.assertEqual("", self.check_bundle(app, require))
+        with tempfile.TemporaryDirectory() as folder:
+            app = self.make_bundle(folder)
+            info = plistlib.loads((app / "Info.plist").read_bytes())
+            del info["ITSAppUsesNonExemptEncryption"]
+            (app / "Info.plist").write_bytes(plistlib.dumps(info, fmt=plistlib.FMT_BINARY))
+            with self.assertRaisesRegex(SystemExit, "must declare ITSAppUsesNonExemptEncryption true"):
+                self.check_bundle(app)
+
+    def test_source_and_bundle_checks_include_it(self):
+        text = read("tools/xcode/validate_project.py")
+        self.assertIn('check_export_compliance(plist, "ios/Runner/Info.plist", require_export_compliance)',
+                      text)
+        self.assertIn('check_export_compliance(data, f"{folder}/Info.plist", require_export_compliance)',
+                      text)
+
+    def test_device_archive_runs_it_before_building(self):
+        # tools/tests/test_check_source_url.py runs this phase with stubs.
+        text = read("tools/build-native.sh")
+        archive = text.split('if [[ "$xcode_archive" == 1 ]]; then\n', 1)[1]
+        check = archive.index('/usr/bin/python3 -I "$FUZE_ROOT/tools/xcode/validate_project.py" '
+                              '"${compliance[@]}"')
+        self.assertLess(check, archive.index("FUZE_SKIP_SOURCE_URL_CHECK"))
+        self.assertLess(check, archive.index("bash tools/build-engine.sh"))
+        self.assertIn('if [[ "${FUZE_REQUIRE_EXPORT_COMPLIANCE:-}" == 1 ]]; then\n'
+                      '    compliance+=(--require-export-compliance)\n', archive)
+        # The CI does not require the code yet.
+        self.assertNotIn("FUZE_REQUIRE_EXPORT_COMPLIANCE", read(".github/workflows/ios.yml"))
+
+    def test_procedure_is_documented(self):
+        text = read("docs/IOS.md")
+        section = text.split("### Conformité d’export du chiffrement\n", 1)[1].split("\n#", 1)[0]
+        flat = " ".join(section.split())
+        for needle in ("ITSAppUsesNonExemptEncryption", "ITSEncryptionExportComplianceCode",
+                       "Missing Compliance", "ANSSI", "déclaration de fourniture d’un moyen de "
+                       "cryptologie", "récépissé", "OpenSSL", "OpenVPN 3", "TLS et REALITY",
+                       "FUZE_REQUIRE_EXPORT_COMPLIANCE", "validate_project.py --export-compliance"):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, flat)
+        # No promised ANSSI delay.
+        self.assertIsNone(re.search(r"\b[0-9]+ ?(jours?|semaines?|mois)\b", flat))
+        # The checklist before submission points to it.
+        self.assertIn("Suivre la procédure de « Conformité d’export du chiffrement »",
+                      " ".join(text.split()))
 
 
 if __name__ == "__main__":

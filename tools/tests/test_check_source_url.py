@@ -1,10 +1,16 @@
 # SPDX-License-Identifier: MPL-2.0
-"""tools/check_source_url.py: the MPL-2.0 source link must be public (audit 3, point 12).
+"""tools/check_source_url.py: the MPL-2.0 source link must be public.
+
+Third iOS audit, point 12: the linked tag exists publicly on the built commit.
+Fourth iOS audit, point 12: every distributed build has its own tag,
+ios-v<version>-<build>, named after the version and build number Xcode embeds,
+and a published tag never moves.
 
 No test makes a network request: curl is replaced by a recorder, and the
 git tests use local repositories only.
 """
 
+import io
 import os
 from pathlib import Path
 import re
@@ -14,6 +20,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -46,7 +53,8 @@ class FakeTools:
 
     def __init__(self, status="200", head=HEAD, local_tag=HEAD, remote=None, changes=""):
         self.status, self.head, self.local_tag, self.changes = status, head, local_tag, changes
-        self.remote = ("%s\trefs/tags/v1.4.0\n%s\trefs/tags/v1.4.0^{}\n%s\trefs/tags/v1.4.0x\n"
+        self.remote = ("%s\trefs/tags/ios-v1.4.0-12\n%s\trefs/tags/ios-v1.4.0-12^{}\n"
+                       "%s\trefs/tags/ios-v1.4.0-123\n"
                        % (TAG_OBJECT, HEAD, OTHER)) if remote is None else remote
         self.commands = []
 
@@ -69,10 +77,10 @@ class FakeTools:
         raise AssertionError("unexpected command %r" % command)
 
 
-def published_root(folder):
+def published_root(folder, version="1.4.0+12"):
     root = Path(folder)
-    (root / "lib/widgets").mkdir(parents=True)
-    (root / "pubspec.yaml").write_text("name: app\nversion: 1.4.0+12\n", encoding="utf-8")
+    (root / "lib/widgets").mkdir(parents=True, exist_ok=True)
+    (root / "pubspec.yaml").write_text("name: app\nversion: %s\n" % version, encoding="utf-8")
     (root / "lib/widgets/third_party_notices.dart").write_text(
         "String get sourceCodeRepository => PlatformFeatures.isIos\n"
         "    ? 'https://github.com/Example/ios'\n"
@@ -81,9 +89,11 @@ def published_root(folder):
 
 
 class RequireHeadTests(unittest.TestCase):
-    def run_main(self, tools):
+    def run_main(self, tools, *arguments):
         with tempfile.TemporaryDirectory() as folder:
-            return check_source_url.main(["--require-head"], run=tools, root=published_root(folder))
+            with mock.patch("sys.stdout", new_callable=io.StringIO):
+                return check_source_url.main(["--require-head", *arguments], run=tools,
+                                             root=published_root(folder))
 
     def test_tag_on_the_clean_head_passes(self):
         tools = FakeTools()
@@ -95,26 +105,48 @@ class RequireHeadTests(unittest.TestCase):
         self.assertEqual(["git", "-c", "credential.helper=", "ls-remote", "--tags",
                           "https://github.com/Example/ios"], ls_remote)
         self.assertEqual("0", tools.environment["GIT_TERMINAL_PROMPT"])
-        self.assertIn("refs/tags/v1.4.0^{commit}", tools.commands[2][0])
+        self.assertIn("refs/tags/ios-v1.4.0-12^{commit}", tools.commands[2][0])
+        curl = [command for command, _ in tools.commands if command[0] == "curl"][0]
+        self.assertEqual("https://github.com/Example/ios/tree/ios-v1.4.0-12", curl[-1])
 
     def test_lightweight_public_tag_passes(self):
-        self.assertEqual(0, self.run_main(FakeTools(remote="%s\trefs/tags/v1.4.0\n" % HEAD)))
+        self.assertEqual(0, self.run_main(FakeTools(remote="%s\trefs/tags/ios-v1.4.0-12\n" % HEAD)))
+
+    def test_build_from_xcode_names_the_tag(self):
+        tools = FakeTools(remote="%s\trefs/tags/ios-v1.4.0-13\n" % HEAD)
+        self.assertEqual(0, self.run_main(tools, "--build-name", "1.4.0", "--build-number", "13"))
+        self.assertIn("refs/tags/ios-v1.4.0-13^{commit}", tools.commands[2][0])
+        curl = [command for command, _ in tools.commands if command[0] == "curl"][0]
+        self.assertEqual("https://github.com/Example/ios/tree/ios-v1.4.0-13", curl[-1])
 
     def test_mismatches_fail(self):
         cases = (
             (FakeTools(changes=" M lib/app.dart\n"), "uncommitted changes to tracked files \\(lib/app.dart\\)"),
-            (FakeTools(local_tag=None), "no local tag v1.4.0"),
-            (FakeTools(local_tag=OTHER), "tag v1.4.0 names %s, not HEAD" % OTHER),
-            (FakeTools(remote=""), "has no tag v1.4.0"),
-            (FakeTools(remote="%s\trefs/tags/v1.4.0x\n" % HEAD), "has no tag v1.4.0"),
-            (FakeTools(remote="%s\trefs/tags/v1.4.0\n%s\trefs/tags/v1.4.0^{}\n" % (TAG_OBJECT, OTHER)),
-             "names %s, not HEAD" % OTHER),
+            (FakeTools(local_tag=None), "no local tag ios-v1.4.0-12"),
+            (FakeTools(local_tag=OTHER), "tag ios-v1.4.0-12 names %s, not HEAD" % OTHER),
+            (FakeTools(remote=""), "has no tag ios-v1.4.0-12"),
+            (FakeTools(remote="%s\trefs/tags/ios-v1.4.0-123\n" % HEAD), "has no tag ios-v1.4.0-12"),
+            (FakeTools(remote="%s\trefs/tags/v1.4.0\n" % HEAD), "has no tag ios-v1.4.0-12"),
+            (FakeTools(remote="%s\trefs/tags/ios-v1.4.0-12\n%s\trefs/tags/ios-v1.4.0-12^{}\n"
+                       % (TAG_OBJECT, OTHER)), "names %s, not HEAD" % OTHER),
             (FakeTools(head="not-a-commit"), "could not resolve HEAD"),
         )
         for tools, message in cases:
             with self.subTest(message=message):
                 with self.assertRaisesRegex(SystemExit, message):
                     self.run_main(tools)
+
+    def test_a_tag_on_another_commit_is_never_to_be_moved(self):
+        published = FakeTools(remote="%s\trefs/tags/ios-v1.4.0-12\n" % OTHER)
+        for tools in (FakeTools(local_tag=OTHER), published):
+            with self.subTest(local=tools.local_tag):
+                with self.assertRaises(SystemExit) as raised:
+                    self.run_main(tools)
+                message = str(raised.exception.code)
+                self.assertIn("A published tag never moves", message)
+                self.assertIn("new build number", message)
+                for advice in (" -f", "--force", "delete", "move the tag", "push --tags"):
+                    self.assertNotIn(advice, message)
 
     def test_private_repository_fails_before_listing_tags(self):
         tools = FakeTools(status="404")
@@ -126,12 +158,81 @@ class RequireHeadTests(unittest.TestCase):
     def test_without_the_option_git_is_not_used(self):
         tools = FakeTools()
         with tempfile.TemporaryDirectory() as folder:
-            self.assertEqual(0, check_source_url.main([], run=tools, root=published_root(folder)))
+            with mock.patch("sys.stdout", new_callable=io.StringIO):
+                self.assertEqual(0, check_source_url.main([], run=tools, root=published_root(folder)))
         self.assertEqual(["curl"], [command[0] for command, _ in tools.commands])
 
     def test_print_url_excludes_require_head(self):
-        with self.assertRaises(SystemExit):
-            check_source_url.main(["--print-url", "--require-head"], run=FakeTools())
+        with mock.patch("sys.stderr", new_callable=io.StringIO):
+            with self.assertRaises(SystemExit):
+                check_source_url.main(["--print-url", "--require-head"], run=FakeTools())
+
+
+class BuildIdentityTests(unittest.TestCase):
+    """Version and build number: from Xcode when passed, else pubspec.yaml."""
+
+    def url(self, *arguments, version="1.4.0+12"):
+        with tempfile.TemporaryDirectory() as folder:
+            root = published_root(folder, version)
+            with mock.patch("sys.stdout", new_callable=io.StringIO) as output:
+                self.assertEqual(0, check_source_url.main(["--print-url", *arguments],
+                                                          run=FakeTools(), root=root))
+            return output.getvalue().strip()
+
+    def test_pubspec_is_the_fallback_outside_xcode(self):
+        self.assertEqual("https://github.com/Example/ios/tree/ios-v1.4.0-12", self.url())
+
+    def test_two_builds_of_one_version_have_two_tags(self):
+        first = self.url("--build-name", "1.4.0", "--build-number", "80400")
+        second = self.url("--build-name", "1.4.0", "--build-number", "80401")
+        self.assertEqual("https://github.com/Example/ios/tree/ios-v1.4.0-80400", first)
+        self.assertEqual("https://github.com/Example/ios/tree/ios-v1.4.0-80401", second)
+        # The build number alone may differ from pubspec.yaml.
+        self.assertEqual("https://github.com/Example/ios/tree/ios-v1.4.0-80401",
+                         self.url("--build-number", "80401", version="1.4.0+80400"))
+
+    def test_build_number_is_written_as_the_app_shows_it(self):
+        # CFBundleVersion "080400" is read as the integer 80400.
+        self.assertEqual("https://github.com/Example/ios/tree/ios-v1.4.0-80400",
+                         self.url("--build-number", "080400"))
+
+    def test_a_different_build_name_needs_an_acknowledgement(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = published_root(folder)
+            with self.assertRaisesRegex(SystemExit, "build name 1.4.1 differs from version 1.4.0 "
+                                        "of pubspec.yaml.*FUZE_ALLOW_BUILD_NAME_OVERRIDE=1"):
+                check_source_url.main(["--print-url", "--build-name", "1.4.1"], root=root)
+        with mock.patch("sys.stderr", new_callable=io.StringIO) as error:
+            url = self.url("--build-name", "1.4.1", "--build-number", "3",
+                           "--allow-build-name-override")
+        # The tag is the one of the version the app shows, not pubspec.yaml's.
+        self.assertEqual("https://github.com/Example/ios/tree/ios-v1.4.1-3", url)
+        self.assertIn("warning: build name 1.4.1 overrides version 1.4.0", error.getvalue())
+
+    def test_values_the_page_cannot_link_are_refused(self):
+        cases = (
+            (["--build-name", "1.4"], "build name '1.4' is not a version"),
+            (["--build-name", "1.4.0-beta"], "is not a version"),
+            (["--build-name", "01.4.0"], "is not a version"),
+            (["--build-name", "1.4.0.1"], "is not a version"),
+            (["--build-number", "1.2"], "build number '1.2' is not an integer"),
+            (["--build-number", ""], "is not an integer"),
+            (["--build-number", "2147483648"], "is not an integer build number up to 2147483647"),
+        )
+        for arguments, message in cases:
+            with self.subTest(arguments=arguments):
+                with tempfile.TemporaryDirectory() as folder:
+                    with self.assertRaisesRegex(SystemExit, message):
+                        check_source_url.main(["--print-url", *arguments],
+                                              root=published_root(folder))
+
+    def test_a_build_number_is_required(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = published_root(folder, "1.4.0")
+            with self.assertRaisesRegex(SystemExit, "no build number"):
+                check_source_url.main(["--print-url"], root=root)
+        self.assertEqual("https://github.com/Example/ios/tree/ios-v1.4.0-7",
+                         self.url("--build-number", "7", version="1.4.0"))
 
 
 @unittest.skipUnless(GIT, "git is required")
@@ -165,30 +266,97 @@ class RealGitTests(unittest.TestCase):
             check_source_url.require_public_tag(str(public), "v1.4.1", self.head, subprocess.run, self.work)
 
     def test_stale_tag_dirty_tree_and_missing_tag_fail(self):
-        with self.assertRaisesRegex(SystemExit, "no local tag v1.4.0"):
-            check_source_url.clean_head("v1.4.0", subprocess.run, self.work)
-        self.git(self.work, "tag", "v1.4.0")
+        with self.assertRaisesRegex(SystemExit, "no local tag ios-v1.4.0-1"):
+            check_source_url.clean_head("ios-v1.4.0-1", subprocess.run, self.work)
+        self.git(self.work, "tag", "ios-v1.4.0-1")
         (self.work / "file.txt").write_text("two\n", encoding="utf-8")
         with self.assertRaisesRegex(SystemExit, "uncommitted changes to tracked files \\(file.txt\\)"):
-            check_source_url.clean_head("v1.4.0", subprocess.run, self.work)
+            check_source_url.clean_head("ios-v1.4.0-1", subprocess.run, self.work)
         self.git(self.work, "commit", "-q", "-am", "two")
-        with self.assertRaisesRegex(SystemExit, "tag v1.4.0 names %s, not HEAD" % self.head):
-            check_source_url.clean_head("v1.4.0", subprocess.run, self.work)
+        with self.assertRaisesRegex(SystemExit, "tag ios-v1.4.0-1 names %s, not HEAD" % self.head):
+            check_source_url.clean_head("ios-v1.4.0-1", subprocess.run, self.work)
         # Untracked files (build outputs) do not count as changes.
-        self.git(self.work, "tag", "-f", "v1.4.0")
+        self.git(self.work, "tag", "ios-v1.4.0-2")
         (self.work / "untracked.txt").write_text("x\n", encoding="utf-8")
-        check_source_url.clean_head("v1.4.0", subprocess.run, self.work)
+        check_source_url.clean_head("ios-v1.4.0-2", subprocess.run, self.work)
+
+    def test_two_successive_builds_of_one_version(self):
+        """A first build, then a second one of the same version after a fix:
+        each passes with its own tag, and the first tag stays where it was."""
+        published_root(self.work, "1.4.0+80400")
+        self.git(self.work, "add", "-A")
+        self.git(self.work, "commit", "-q", "-m", "1.4.0")
+        public = Path(self.folder.name) / "public.git"
+        self.git(self.folder.name, "init", "-q", "--bare", str(public))
+
+        def tools(command, **options):
+            # GitHub answers 200, and the public tag listing is the bare repository.
+            if command[0] == "curl":
+                return subprocess.CompletedProcess(command, 0, "200", "")
+            if command[3:5] == ["ls-remote", "--tags"]:
+                command = command[:-1] + [str(public)]
+            return subprocess.run(command, **options)
+
+        def archive(number):
+            with mock.patch("sys.stdout", new_callable=io.StringIO):
+                return check_source_url.main(
+                    ["--require-head", "--build-name", "1.4.0", "--build-number", number],
+                    run=tools, root=self.work)
+
+        first = self.git(self.work, "rev-parse", "HEAD")
+        self.git(self.work, "tag", "-a", "ios-v1.4.0-80400", "-m", "1.4.0 (80400)")
+        self.git(self.work, "push", "-q", str(public), "refs/tags/ios-v1.4.0-80400")
+        self.assertEqual(0, archive("80400"))
+
+        # The fix after an App Review rejection: a new commit, the next number.
+        (self.work / "file.txt").write_text("fixed\n", encoding="utf-8")
+        self.git(self.work, "commit", "-q", "-am", "fix")
+        second = self.git(self.work, "rev-parse", "HEAD")
+        with self.assertRaisesRegex(SystemExit, "A published tag never moves"):
+            archive("80400")
+        with self.assertRaisesRegex(SystemExit, "no local tag ios-v1.4.0-80401"):
+            archive("80401")
+        self.git(self.work, "tag", "-a", "ios-v1.4.0-80401", "-m", "1.4.0 (80401)")
+        with self.assertRaisesRegex(SystemExit, "has no tag ios-v1.4.0-80401: push it"):
+            archive("80401")
+        self.git(self.work, "push", "-q", str(public), "refs/tags/ios-v1.4.0-80401")
+        self.assertEqual(0, archive("80401"))
+
+        # The first build still links to its own, unmoved sources.
+        for repository in (self.work, public):
+            with self.subTest(repository=str(repository)):
+                self.assertEqual(first, self.git(repository, "rev-parse", "ios-v1.4.0-80400^{commit}"))
+                self.assertEqual(second, self.git(repository, "rev-parse", "ios-v1.4.0-80401^{commit}"))
 
 
 class SourceUrlTests(unittest.TestCase):
     def test_url_matches_the_license_page_of_this_build(self):
         pubspec = (ROOT / "pubspec.yaml").read_text(encoding="utf-8")
-        version = re.search(r"(?m)^version:\s*([0-9.]+)\+", pubspec).group(1)
-        self.assertEqual("https://github.com/FuzeVPN/ios-app/tree/v" + version,
+        version, build = re.search(r"(?m)^version:\s*([0-9.]+)\+([0-9]+)", pubspec).groups()
+        self.assertEqual("https://github.com/FuzeVPN/ios-app/tree/ios-v%s-%s" % (version, build),
                          check_source_url.source_url())
-        # The page builds '$sourceCodeRepository/tree/v<version>'.
+        # The page links installedSourceCodeUrl('<version> (<build>)'), which
+        # names the same tag as tag_name.
         page = (ROOT / "lib/features/home/account_page.dart").read_text(encoding="utf-8")
-        self.assertIn("'$sourceCodeRepository/tree/v${version.split(' ').first}'", page)
+        self.assertIn("installedSourceCodeUrl(version)", page)
+        self.assertNotIn("/tree/v", page)
+        notices = (ROOT / "lib/widgets/third_party_notices.dart").read_text(encoding="utf-8")
+        self.assertIn("String sourceCodeTag(String version, int build) => 'ios-v$version-$build';",
+                      notices)
+        self.assertIn("'$sourceCodeRepository/tree/${sourceCodeTag(version, build)}'", notices)
+        self.assertEqual("ios-v1.4.0-80400", check_source_url.tag_name("1.4.0", "80400"))
+
+    def test_page_and_script_accept_the_same_versions(self):
+        notices = (ROOT / "lib/widgets/third_party_notices.dart").read_text(encoding="utf-8")
+        dart = re.compile(re.search(r"_taggedVersion = RegExp\(\s*r'([^']+)'", notices).group(1))
+        for value in ("1.4.0", "0.0.0", "10.20.30", "99999.0.1", "1.4", "1.4.0.1", "01.4.0",
+                      "1.04.0", "100000.0.0", "1.4.0-beta", "1.4.0+1", "v1.4.0", ""):
+            with self.subTest(version=value):
+                self.assertEqual(bool(dart.fullmatch(value)),
+                                 bool(check_source_url.BUILD_NAME.fullmatch(value)))
+        # A git ref and a GitHub /tree/ path segment, with nothing to encode.
+        self.assertRegex(check_source_url.tag_name("99999.0.1", "2147483647"),
+                         r"^ios-v[0-9.]+-[0-9]+$")
 
     def test_url_follows_pubspec_and_repository(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -199,7 +367,7 @@ class SourceUrlTests(unittest.TestCase):
                 "String get sourceCodeRepository => PlatformFeatures.isIos\n"
                 "    ? 'https://github.com/Example/ios'\n"
                 "    : 'https://github.com/Example/android';\n", encoding="utf-8")
-            self.assertEqual("https://github.com/Example/ios/tree/v2.3.4",
+            self.assertEqual("https://github.com/Example/ios/tree/ios-v2.3.4-90",
                              check_source_url.source_url(root))
 
     def test_missing_version_or_repository_is_an_error(self):
@@ -243,11 +411,13 @@ class SourceUrlTests(unittest.TestCase):
     def test_main_fails_on_a_private_repository(self):
         with self.assertRaisesRegex(SystemExit, "answered HTTP 404"):
             check_source_url.main([], run=Recorder("404"))
-        self.assertEqual(0, check_source_url.main([], run=Recorder("200")))
+        with mock.patch("sys.stdout", new_callable=io.StringIO):
+            self.assertEqual(0, check_source_url.main([], run=Recorder("200")))
 
     def test_print_url_makes_no_request(self):
         run = Recorder()
-        self.assertEqual(0, check_source_url.main(["--print-url"], run=run))
+        with mock.patch("sys.stdout", new_callable=io.StringIO):
+            self.assertEqual(0, check_source_url.main(["--print-url"], run=run))
         self.assertEqual([], run.commands)
 
 
@@ -258,8 +428,11 @@ fuze_check_xcode() { echo "xcode ${1:-default}" >> "$FUZE_ROOT/log"; }
 """
 STUB_TOOL = """#!/usr/bin/env bash
 echo "$(basename "$0") $*" >> "$(dirname "$0")/../log"
-exit "${STUB_STATUS:-0}"
+if [[ -n "${STUB_FAIL:-}" && "$*" == *"$STUB_FAIL"* ]]; then exit 1; fi
 """
+XCODE_VERSION = {"FLUTTER_BUILD_NAME": "1.4.0", "FLUTTER_BUILD_NUMBER": "80400"}
+VERSION_SETTINGS = ("FLUTTER_BUILD_NAME", "FLUTTER_BUILD_NUMBER", "MARKETING_VERSION",
+                    "CURRENT_PROJECT_VERSION")
 
 
 @unittest.skipUnless(BASH, "bash is required")
@@ -272,7 +445,7 @@ class ArchivePhaseTests(unittest.TestCase):
             (root / "tools/lib").mkdir(parents=True)
             script = (ROOT / "tools/build-native.sh").read_text(encoding="utf-8")
             # /usr/bin/python3 is absolute: point the copy at a recorder instead.
-            self.assertEqual(1, script.count("/usr/bin/python3 -I "))
+            self.assertEqual(2, script.count("/usr/bin/python3 -I "))
             script = script.replace("/usr/bin/python3 -I ", '"$FUZE_ROOT/tools/python3" -I ')
             (root / "tools/build-native.sh").write_text(script, encoding="utf-8", newline="\n")
             (root / "tools/lib/ios.sh").write_text(STUB_LIB, encoding="utf-8", newline="\n")
@@ -281,35 +454,79 @@ class ArchivePhaseTests(unittest.TestCase):
                 tool.write_text(STUB_TOOL, encoding="utf-8", newline="\n")
                 tool.chmod(tool.stat().st_mode | stat.S_IXUSR)
             env = {key: value for key, value in os.environ.items()
-                   if key not in ("ACTION", "CONFIGURATION", "PLATFORM_NAME",
-                                  "FUZE_SKIP_SOURCE_URL_CHECK", "STUB_STATUS")}
+                   if key not in ("ACTION", "CONFIGURATION", "PLATFORM_NAME", "STUB_FAIL",
+                                  "FUZE_SKIP_SOURCE_URL_CHECK", "FUZE_ALLOW_BUILD_NAME_OVERRIDE",
+                                  "FUZE_REQUIRE_EXPORT_COMPLIANCE") + VERSION_SETTINGS}
             env.update(ARCHS="arm64", **environment)
             result = subprocess.run([BASH, "tools/build-native.sh", "--from-xcode"], cwd=str(root),
                                     env=env, capture_output=True, text=True, timeout=60)
             log = (root / "log").read_text(encoding="utf-8").splitlines() if (root / "log").exists() else []
             return result, [line.replace(str(root), "ROOT") for line in log]
 
+    def archive(self, **environment):
+        settings = dict(XCODE_VERSION, ACTION="install", CONFIGURATION="Release", PLATFORM_NAME="iphoneos")
+        settings.update(environment)
+        return self.run_phase(**settings)
+
     def test_device_archive_checks_the_sources_before_building(self):
         for configuration in ("Release", "Profile"):
             with self.subTest(configuration=configuration):
-                result, log = self.run_phase(ACTION="install", CONFIGURATION=configuration,
-                                             PLATFORM_NAME="iphoneos")
+                result, log = self.archive(CONFIGURATION=configuration)
                 self.assertEqual(0, result.returncode, result.stderr)
                 self.assertEqual("xcode release", log[0])
-                self.assertRegex(log[1], r"^python3 -I \S*/tools/check_source_url\.py --require-head$")
-                self.assertEqual(["build-engine.sh", "build-openvpn.sh"], [line.split()[0] for line in log[2:]])
+                self.assertRegex(log[1], r"^python3 -I \S*/tools/xcode/validate_project\.py "
+                                         r"--export-compliance$")
+                # The tag of the version and build number Xcode embeds.
+                self.assertRegex(log[2], r"^python3 -I \S*/tools/check_source_url\.py --require-head "
+                                         r"--build-name 1\.4\.0 --build-number 80400$")
+                self.assertEqual(["build-engine.sh", "build-openvpn.sh"], [line.split()[0] for line in log[3:]])
+
+    def test_marketing_version_is_the_fallback(self):
+        result, log = self.run_phase(ACTION="install", CONFIGURATION="Release", PLATFORM_NAME="iphoneos",
+                                     MARKETING_VERSION="1.4.1", CURRENT_PROJECT_VERSION="80401")
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertTrue(log[2].endswith("--require-head --build-name 1.4.1 --build-number 80401"), log)
+        # FLUTTER_BUILD_* win: Info.plist reads them.
+        result, log = self.archive(MARKETING_VERSION="9.9.9", CURRENT_PROJECT_VERSION="9")
+        self.assertTrue(log[2].endswith("--build-name 1.4.0 --build-number 80400"), log)
+
+    def test_archive_without_a_version_fails_before_building(self):
+        result, log = self.run_phase(ACTION="install", CONFIGURATION="Release", PLATFORM_NAME="iphoneos",
+                                     FLUTTER_BUILD_NAME="1.4.0")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("Xcode did not set FLUTTER_BUILD_NAME and FLUTTER_BUILD_NUMBER", result.stderr)
+        self.assertNotIn("check_source_url", " ".join(log))
+        self.assertNotIn("build-engine.sh", " ".join(log))
+
+    def test_build_name_override_is_passed_only_when_set(self):
+        result, log = self.archive(FUZE_ALLOW_BUILD_NAME_OVERRIDE="1")
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertTrue(log[2].endswith("--build-number 80400 --allow-build-name-override"), log)
+        result, log = self.archive(FUZE_ALLOW_BUILD_NAME_OVERRIDE="yes")
+        self.assertNotIn("--allow-build-name-override", " ".join(log))
 
     def test_failed_source_check_stops_the_archive(self):
-        result, log = self.run_phase(ACTION="install", CONFIGURATION="Release",
-                                     PLATFORM_NAME="iphoneos", STUB_STATUS="1")
+        result, log = self.archive(STUB_FAIL="check_source_url")
+        self.assertNotEqual(0, result.returncode)
+        self.assertEqual(3, len(log), log)
+        self.assertIn("check_source_url.py", log[-1])
+
+    def test_export_compliance_warns_unless_the_delivery_requires_it(self):
+        result, log = self.archive(FUZE_REQUIRE_EXPORT_COMPLIANCE="1")
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertTrue(log[1].endswith("validate_project.py --export-compliance "
+                                        "--require-export-compliance"), log)
+        result, log = self.archive(STUB_FAIL="--require-export-compliance",
+                                   FUZE_REQUIRE_EXPORT_COMPLIANCE="1")
         self.assertNotEqual(0, result.returncode)
         self.assertEqual(2, len(log), log)
 
     def test_override_skips_the_check_with_a_warning(self):
-        result, log = self.run_phase(ACTION="install", CONFIGURATION="Release",
-                                     PLATFORM_NAME="iphoneos", FUZE_SKIP_SOURCE_URL_CHECK="1")
+        result, log = self.archive(FUZE_SKIP_SOURCE_URL_CHECK="1")
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertNotIn("check_source_url", " ".join(log))
+        # The export compliance check still runs.
+        self.assertIn("validate_project.py --export-compliance", " ".join(log))
         self.assertIn("warning: FUZE_SKIP_SOURCE_URL_CHECK=1: do not upload this archive", result.stderr)
 
     def test_builds_that_are_not_device_archives_do_not_query_github(self):
@@ -325,14 +542,17 @@ class ArchivePhaseTests(unittest.TestCase):
                 self.assertEqual(0, result.returncode, result.stderr)
                 self.assertEqual(xcode, log[0])
                 self.assertNotIn("check_source_url", " ".join(log))
+                self.assertNotIn("validate_project", " ".join(log))
 
 
 class ReleasePathTests(unittest.TestCase):
     def test_archive_phase_runs_the_check_before_building(self):
         text = (ROOT / "tools/build-native.sh").read_text(encoding="utf-8")
         self.assertIn('"${ACTION:-}" == install && "${PLATFORM_NAME:-}" == iphoneos', text)
-        check = text.index('/usr/bin/python3 -I "$FUZE_ROOT/tools/check_source_url.py" --require-head')
+        check = text.index('/usr/bin/python3 -I "$FUZE_ROOT/tools/check_source_url.py" "${source_check[@]}"')
         self.assertLess(check, text.index("bash tools/build-engine.sh"))
+        self.assertIn('source_check=(--require-head --build-name "$build_name" '
+                      '--build-number "$build_number")', text)
         # The Xcode build phase calls this script for every build, Archive included.
         generator = (ROOT / "tools/xcode/generate_project.py").read_text(encoding="utf-8")
         self.assertIn('/bin/bash "$PROJECT_DIR/../tools/build-native.sh" --from-xcode', generator)
@@ -346,9 +566,24 @@ class ReleasePathTests(unittest.TestCase):
             with self.subTest(document=name):
                 text = " ".join((ROOT / name).read_text(encoding="utf-8").split())
                 self.assertIn("check_source_url.py", text)
-                self.assertIn("tree/v<version>", text)
+                self.assertIn("tree/ios-v<version>-<build>", text)
+                self.assertNotIn("tree/v<version>", text)
                 self.assertIn("--require-head", text)
                 self.assertIn("FUZE_SKIP_SOURCE_URL_CHECK", text)
+                self.assertIn("FUZE_ALLOW_BUILD_NAME_OVERRIDE", text)
+                self.assertIn("FLUTTER_BUILD_NUMBER", text)
+                self.assertIn("Un tag publié ne se déplace jamais", text)
+                # A manual check names the delivered build: pubspec.yaml may
+                # name another one when the build number came from the command line.
+                self.assertIn("--build-name <version> --build-number <build>", text)
+        text = " ".join((ROOT / "docs/IOS.md").read_text(encoding="utf-8").split())
+        checklist = text.split("Avant soumission, exécuter", 1)[1].split("Exécuter aussi", 1)[0]
+        self.assertIn("`python3 tools/check_source_url.py --require-head --build-name <version> "
+                      "--build-number <build>`", checklist)
+        self.assertIn("--allow-build-name-override", checklist)
+        # The archive fails when either value is missing, not only both.
+        self.assertIn("ne fournit pas la version ou le numéro de build", text)
+        self.assertNotIn("ni l’un ni l’autre", text)
 
 
 if __name__ == "__main__":

@@ -1116,6 +1116,7 @@ class AppLocalizationsId extends AppLocalizations {
       'tunnel_active_for_another_account': 'Tunnel akun lain masih aktif',
       'tunnel_already_active': 'Tunnel asli sudah aktif',
       'tunnel_stop_timeout': 'Penghentian $protocol belum dikonfirmasi',
+      'tunnel_stop_failed': 'Sesi VPN masih aktif',
       'tunnel_disconnected': '$protocol terputus',
       'native_bridge_unavailable': 'Bridge Android tidak tersedia',
       'native_operation_failed': 'Operasi Android terputus',
@@ -1320,6 +1321,8 @@ class AppLocalizationsId extends AppLocalizations {
           'Android melaporkan bahwa sesi VPN sebelumnya masih menggunakan antarmuka.',
       'tunnel_stop_timeout':
           'Mesin $protocol tidak mengonfirmasi pelepasan antarmuka VPN dalam batas waktu.',
+      'tunnel_stop_failed':
+          'Tunnel sebelumnya harus dihentikan sepenuhnya sebelum koneksi baru dibuat.',
       'tunnel_disconnected':
           'Mesin asli melaporkan bahwa tunnel berakhir secara tak terduga setelah dimulai.',
       'native_bridge_unavailable':

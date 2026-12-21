@@ -1125,6 +1125,7 @@ class AppLocalizationsSv extends AppLocalizations {
           'Ett annat kontos tunnel är fortfarande aktiv',
       'tunnel_already_active': 'En inbyggd tunnel är redan aktiv',
       'tunnel_stop_timeout': '$protocol-avstängningen bekräftades inte',
+      'tunnel_stop_failed': 'VPN-sessionen är fortfarande aktiv',
       'tunnel_disconnected': '$protocol avbröts',
       'native_bridge_unavailable': 'Android-bryggan är inte tillgänglig',
       'native_operation_failed': 'Android-åtgärden avbröts',
@@ -1331,6 +1332,8 @@ class AppLocalizationsSv extends AppLocalizations {
           'Android rapporterar att en tidigare VPN-session fortfarande använder gränssnittet.',
       'tunnel_stop_timeout':
           '$protocol-motorn bekräftade inte att VPN-gränssnittet släpptes inom tidsgränsen.',
+      'tunnel_stop_failed':
+          'Den tidigare tunneln måste vara helt avstängd innan den nya anslutningen kan startas.',
       'tunnel_disconnected':
           'Den inbyggda motorn rapporterade att tunneln avslutades oväntat efter starten.',
       'native_bridge_unavailable':

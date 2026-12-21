@@ -1053,6 +1053,7 @@ class AppLocalizationsKo extends AppLocalizations {
       'tunnel_active_for_another_account': '다른 계정의 터널이 아직 활성 상태',
       'tunnel_already_active': '네이티브 터널이 이미 활성 상태',
       'tunnel_stop_timeout': '$protocol 중지가 확인되지 않음',
+      'tunnel_stop_failed': 'VPN 세션이 아직 활성 상태',
       'tunnel_disconnected': '$protocol 중단됨',
       'native_bridge_unavailable': 'Android 브리지를 사용할 수 없음',
       'native_operation_failed': 'Android 작업 중단됨',
@@ -1220,6 +1221,7 @@ class AppLocalizationsKo extends AppLocalizations {
           '이 연결을 시작하려면 다른 계정에 속한 터널을 중지해야 합니다.',
       'tunnel_already_active': 'Android에서 이전 VPN 세션이 아직 인터페이스를 사용 중이라고 보고했습니다.',
       'tunnel_stop_timeout': '$protocol 엔진이 제한 시간 내에 VPN 인터페이스 해제를 확인하지 않았습니다.',
+      'tunnel_stop_failed': '새 연결을 시작하기 전에 이전 터널을 완전히 중지해야 합니다.',
       'tunnel_disconnected': '네이티브 엔진에서 시작 후 터널이 예기치 않게 종료되었다고 보고했습니다.',
       'native_bridge_unavailable':
           '앱이 Android VPN 서비스에 접근할 수 없습니다. 앱을 닫았다가 다시 열고 시도하세요.',

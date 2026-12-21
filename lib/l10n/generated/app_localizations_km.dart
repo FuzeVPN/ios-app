@@ -1111,6 +1111,7 @@ class AppLocalizationsKm extends AppLocalizations {
       'tunnel_active_for_another_account': 'ផ្លូវតុនែលរបស់គណនីផ្សេងនៅតែសកម្ម',
       'tunnel_already_active': 'ផ្លូវតុនែលដើមកំពុងសកម្មរួចហើយ',
       'tunnel_stop_timeout': 'ការបញ្ឈប់ $protocol មិនបានបញ្ជាក់',
+      'tunnel_stop_failed': 'វគ្គ VPN នៅតែដំណើរការ',
       'tunnel_disconnected': '$protocol ត្រូវបានរំខាន',
       'native_bridge_unavailable': 'ស្ពាន Android មិនអាចប្រើបាន',
       'native_operation_failed': 'ប្រតិបត្តិការ Android ត្រូវបានរំខាន',
@@ -1314,6 +1315,8 @@ class AppLocalizationsKm extends AppLocalizations {
           'Android រាយការណ៍ថាវគ្គ VPN មុននៅតែកំពុងប្រើចំណុចប្រទាក់។',
       'tunnel_stop_timeout':
           'ម៉ាស៊ីន $protocol មិនបានបញ្ជាក់ការដោះលែងចំណុចប្រទាក់ VPN ក្នុងរយៈពេលកំណត់ឡើយ។',
+      'tunnel_stop_failed':
+          'ផ្លូវតុនែលមុនត្រូវតែបញ្ឈប់ឱ្យបានពេញលេញ មុនពេលភ្ជាប់ថ្មី។',
       'tunnel_disconnected':
           'ម៉ាស៊ីនដើមបានរាយការណ៍ថាផ្លូវតុនែលបានបញ្ចប់ដោយមិនរំពឹងទុក បន្ទាប់ពីចាប់ផ្តើម។',
       'native_bridge_unavailable':

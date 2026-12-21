@@ -1120,6 +1120,7 @@ class AppLocalizationsKk extends AppLocalizations {
           'Басқа аккаунттың туннелі әлі белсенді',
       'tunnel_already_active': 'Туннель қазірдің өзінде белсенді',
       'tunnel_stop_timeout': '$protocol тоқтатылуы расталмады',
+      'tunnel_stop_failed': 'VPN сеансы әлі белсенді',
       'tunnel_disconnected': '$protocol үзілді',
       'native_bridge_unavailable': 'Android көпірі қолжетімсіз',
       'native_operation_failed': 'Android операциясы үзілді',
@@ -1324,6 +1325,8 @@ class AppLocalizationsKk extends AppLocalizations {
           'Android алдыңғы VPN сеансы әлі интерфейсті пайдаланып тұрғанын хабарлайды.',
       'tunnel_stop_timeout':
           '$protocol қозғалтқышы белгіленген уақыт ішінде VPN интерфейсінің босатылғанын растаған жоқ.',
+      'tunnel_stop_failed':
+          'Жаңа қосылымға дейін алдыңғы туннель толық тоқтатылуы керек.',
       'tunnel_disconnected':
           'Жергілікті қозғалтқыш туннельдің іске қосылғаннан кейін күтпеген жерден аяқталғанын хабарлады.',
       'native_bridge_unavailable':

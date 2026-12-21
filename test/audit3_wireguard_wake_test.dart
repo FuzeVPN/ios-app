@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 String _source(String path) => File(path).readAsStringSync();
 
 void main() {
-  test('the WireGuard family rebinds on wake only after a change of network', () {
+  test('the WireGuard family rebinds on wake after a change of network or an unanswered solicitation', () {
     final provider = _source(
       'ios/PacketTunnel/Core/PacketTunnelProvider.swift',
     );
@@ -44,19 +44,88 @@ void main() {
     expect(decided, greaterThan(read));
     expect(unlocked, greaterThan(decided));
     expect(decision, contains('FuzeEngine.pathChanged(handle)'));
-    // A same-network wake solicits tunnel traffic without a rebind.
-    expect(decision, contains('} else if wake && path.satisfied {'));
+    // A same-network wake solicits tunnel traffic without a rebind, and
+    // starts the wake check under the same lock.
+    final event = decision.indexOf(
+      'wakeCheck.pathEvent(wake: wake, moved: moved, satisfied: path.satisfied)',
+    );
+    expect(event, greaterThan(decided));
+    expect(unlocked, greaterThan(event));
+    expect(decision, contains('} else if let token = token {'));
     expect(
       decision,
-      contains('runtimeQueue.async { FuzeEngine.solicit(handle) }'),
+      contains(
+        'self?.solicitAfterWake(handle, generation: expected, token: token)',
+      ),
     );
+    expect(controller, isNot(contains('shows in the peer counters soon')));
+    // The counters are read before the solicitation leaves; the window
+    // opens once it was sent, and never during a recovery in progress.
+    final solicitStart = controller.indexOf('private func solicitAfterWake(');
+    expect(solicitStart, greaterThanOrEqualTo(0));
+    final solicitation = controller.substring(
+      solicitStart,
+      controller.indexOf('\n    }\n', solicitStart),
+    );
+    final recovering = solicitation.indexOf('!services.isRecovering()');
+    final sampled = solicitation.indexOf('FuzeEngine.status(handle)');
+    final sent = solicitation.indexOf('FuzeEngine.solicit(handle)');
+    final armed = solicitation.indexOf('wakeCheck.arm(token');
+    expect(recovering, greaterThanOrEqualTo(0));
+    expect(sampled, greaterThan(recovering));
+    expect(sent, greaterThan(sampled));
+    expect(armed, greaterThan(sent));
+    expect(solicitation, contains('activePeer.isActive'));
+    expect(
+      _source('ios/PacketTunnel/WireGuard/WireGuardPeerHealth.swift'),
+      contains('static let windowMs: UInt64 = 6_000'),
+    );
+    // Counters left still for the whole window rebind and restart the
+    // recovery; sleep and every stop cancel the window.
+    final tickStart = controller.indexOf('private func runtimeTick()');
+    expect(tickStart, greaterThanOrEqualTo(0));
+    final tick = controller.substring(
+      tickStart,
+      controller.indexOf('\n    }\n', tickStart),
+    );
+    expect(
+      tick,
+      contains('if wakeCheck.observe(stats, nowMs: now) == .unanswered {'),
+    );
+    expect(tick, contains('if rebind && !services.isRecovering() {'));
+    expect(tick, contains('FuzeEngine.pathChanged(handle)'));
+    expect(tick, contains('services.recoverPath()'));
+    final sleepStart = controller.indexOf('func systemWillSleep(');
+    final sleep = controller.substring(
+      sleepStart,
+      controller.indexOf('\n    }\n', sleepStart),
+    );
+    expect(sleep, contains('wakeCheck.cancel()'));
+    final takeStart = controller.indexOf('private func takeEnginesLocked()');
+    final take = controller.substring(
+      takeStart,
+      controller.indexOf('\n    }\n', takeStart),
+    );
+    expect(take, contains('wakeCheck.cancel()'));
+    expect(
+      provider,
+      contains('recoverPath: { [unowned self] in self.recoverPath() }'),
+    );
+    expect(
+      provider,
+      contains('isRecovering: { [unowned self] in self.isRecovering }'),
+    );
+    expect(provider, contains('return recoveringOwner != nil'));
     final connect = _source(
       'ios/PacketTunnel/WireGuard/WireGuardConnect.swift',
     );
     expect('pathFilter.reset(startPath)'.allMatches(connect).length, 2);
+    final tests = _source('tools/tests/PacketTunnelTests.swift');
+    expect(tests, contains('engineRebind()'));
+    expect(tests, contains('wakeCheck()'));
     expect(
-      _source('tools/tests/PacketTunnelTests.swift'),
-      contains('engineRebind()'),
+      _source('tools/tests/packet-tunnel.sh'),
+      contains('WireGuardPeerHealth}.swift'),
     );
   });
 

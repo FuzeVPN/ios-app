@@ -1115,6 +1115,7 @@ class AppLocalizationsLt extends AppLocalizations {
       'tunnel_active_for_another_account': 'Kitos paskyros tunelis dar aktyvus',
       'tunnel_already_active': 'Vietinis tunelis jau aktyvus',
       'tunnel_stop_timeout': '$protocol sustabdymas nepatvirtintas',
+      'tunnel_stop_failed': 'VPN sesija dar aktyvi',
       'tunnel_disconnected': '$protocol ryšys nutrūko',
       'native_bridge_unavailable': 'Android tiltas nepasiekiamas',
       'native_operation_failed': 'Android veiksmas nutrūko',
@@ -1317,6 +1318,8 @@ class AppLocalizationsLt extends AppLocalizations {
           'Android praneša, kad ankstesnė VPN sesija vis dar naudoja sąsają.',
       'tunnel_stop_timeout':
           '$protocol variklis per nustatytą laiką nepatvirtino VPN sąsajos atlaisvinimo.',
+      'tunnel_stop_failed':
+          'Prieš naują ryšį ankstesnis tunelis turi būti visiškai sustabdytas.',
       'tunnel_disconnected':
           'Vietinis variklis pranešė, kad tunelis netikėtai nutrūko po paleidimo.',
       'native_bridge_unavailable':

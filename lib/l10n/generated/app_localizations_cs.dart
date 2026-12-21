@@ -1118,6 +1118,7 @@ class AppLocalizationsCs extends AppLocalizations {
       'tunnel_active_for_another_account': 'Tunel jiného účtu je stále aktivní',
       'tunnel_already_active': 'Nativní tunel je již aktivní',
       'tunnel_stop_timeout': 'Zastavení $protocol nebylo potvrzeno',
+      'tunnel_stop_failed': 'Relace VPN je stále aktivní',
       'tunnel_disconnected': '$protocol bylo přerušeno',
       'native_bridge_unavailable': 'Most Androidu není k dispozici',
       'native_operation_failed': 'Operace Androidu byla přerušena',
@@ -1316,6 +1317,8 @@ class AppLocalizationsCs extends AppLocalizations {
           'Android hlásí, že rozhraní stále používá předchozí relace VPN.',
       'tunnel_stop_timeout':
           'Modul $protocol v časovém limitu nepotvrdil uvolnění rozhraní VPN.',
+      'tunnel_stop_failed':
+          'Předchozí tunel musí být před novým připojením zcela zastaven.',
       'tunnel_disconnected':
           'Nativní modul oznámil, že tunel se po spuštění neočekávaně ukončil.',
       'native_bridge_unavailable':

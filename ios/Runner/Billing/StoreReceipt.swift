@@ -2,6 +2,20 @@ import CryptoKit
 import Foundation
 import StoreKit
 
+/// The transaction fields that decide whether a receipt is evidence. Every
+/// receipt is filtered through them, so the rules can be checked with plain
+/// values: a `Transaction` cannot be built outside StoreKit.
+protocol StoreEvidence {
+    var productType: Product.ProductType { get }
+    var productID: String { get }
+    var revocationDate: Date? { get }
+    var isUpgraded: Bool { get }
+    var ownershipType: Transaction.OwnershipType { get }
+    var appAccountToken: UUID? { get }
+}
+
+extension Transaction: StoreEvidence {}
+
 /// Local evidence for server verification. No entitlement is granted here.
 struct StoreReceipt {
     struct Identity: Hashable {
@@ -17,13 +31,27 @@ struct StoreReceipt {
 
     init?(_ result: VerificationResult<Transaction>, suspended: Bool = false, includeUpgraded: Bool = false) {
         guard case .verified(let transaction) = result,
-              transaction.productType == .autoRenewable,
-              PremiumDuration.productIDs.contains(transaction.productID),
-              transaction.revocationDate == nil,
-              includeUpgraded || !transaction.isUpgraded else { return nil }
+              Self.isEvidence(transaction, includeUpgraded: includeUpgraded) else { return nil }
         self.transaction = transaction
         self.jws = result.jwsRepresentation
         self.suspended = suspended
+    }
+
+    /// Only a purchase made with this Apple Account can belong to a FuzeVPN
+    /// account. A family-shared transaction is another member's purchase,
+    /// with that member's account token or none: it is never sent for
+    /// verification or recovery and never refuses a checkout, since Apple
+    /// lets a family member buy their own subscription.
+    static func isEvidence<T: StoreEvidence>(_ transaction: T, includeUpgraded: Bool) -> Bool {
+        transaction.ownershipType == .purchased && transaction.productType == .autoRenewable
+            && PremiumDuration.productIDs.contains(transaction.productID)
+            && transaction.revocationDate == nil && (includeUpgraded || !transaction.isUpgraded)
+    }
+
+    /// A premium subscription shared by a family member. It is no evidence
+    /// here; finishing it only stops StoreKit from delivering it again.
+    static func isFamilyShared<T: StoreEvidence>(_ transaction: T) -> Bool {
+        transaction.ownershipType == .familyShared && PremiumDuration.productIDs.contains(transaction.productID)
     }
 
     var identity: Identity {

@@ -1163,6 +1163,7 @@ class AppLocalizationsEl extends AppLocalizations {
           'Η σήραγγα άλλου λογαριασμού είναι ακόμη ενεργή',
       'tunnel_already_active': 'Η εγγενής σήραγγα είναι ήδη ενεργή',
       'tunnel_stop_timeout': 'Ο τερματισμός του $protocol δεν επιβεβαιώθηκε',
+      'tunnel_stop_failed': 'Η συνεδρία VPN παραμένει ενεργή',
       'tunnel_disconnected': 'Το $protocol διακόπηκε',
       'native_bridge_unavailable': 'Η γέφυρα Android δεν είναι διαθέσιμη',
       'native_operation_failed': 'Η λειτουργία Android διακόπηκε',
@@ -1373,6 +1374,8 @@ class AppLocalizationsEl extends AppLocalizations {
           'Το Android αναφέρει ότι μια προηγούμενη συνεδρία VPN εξακολουθεί να χρησιμοποιεί τη διεπαφή.',
       'tunnel_stop_timeout':
           'Η μηχανή $protocol δεν επιβεβαίωσε την αποδέσμευση της διεπαφής VPN εντός του χρονικού ορίου.',
+      'tunnel_stop_failed':
+          'Η προηγούμενη σήραγγα πρέπει να σταματήσει πλήρως πριν από τη νέα σύνδεση.',
       'tunnel_disconnected':
           'Η εγγενής μηχανή ανέφερε ότι η σήραγγα τερματίστηκε απροσδόκητα μετά την εκκίνηση.',
       'native_bridge_unavailable':

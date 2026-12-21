@@ -1122,6 +1122,7 @@ class AppLocalizationsUr extends AppLocalizations {
           'دوسرے اکاؤنٹ کا ٹَنل اب بھی فعال ہے',
       'tunnel_already_active': 'مقامی ٹَنل پہلے ہی فعال ہے',
       'tunnel_stop_timeout': '$protocol کے رکنے کی تصدیق نہیں ہوئی',
+      'tunnel_stop_failed': 'VPN سیشن اب بھی فعال ہے',
       'tunnel_disconnected': '$protocol میں خلل پڑا',
       'native_bridge_unavailable': 'Android برج دستیاب نہیں ہے',
       'native_operation_failed': 'Android کارروائی میں خلل پڑا',
@@ -1322,6 +1323,8 @@ class AppLocalizationsUr extends AppLocalizations {
           'Android کے مطابق پچھلا VPN سیشن اب بھی انٹرفیس استعمال کر رہا ہے۔',
       'tunnel_stop_timeout':
           '$protocol انجن نے مقررہ وقت میں VPN انٹرفیس جاری کرنے کی تصدیق نہیں کی۔',
+      'tunnel_stop_failed':
+          'نیا کنکشن شروع کرنے سے پہلے پچھلا ٹَنل مکمل طور پر رکنا ضروری ہے۔',
       'tunnel_disconnected':
           'مقامی انجن نے بتایا کہ شروع ہونے کے بعد ٹَنل غیر متوقع طور پر ختم ہو گیا۔',
       'native_bridge_unavailable':

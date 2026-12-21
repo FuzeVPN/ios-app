@@ -1106,6 +1106,7 @@ class AppLocalizationsPa extends AppLocalizations {
       'tunnel_active_for_another_account': 'ਹੋਰ ਖਾਤੇ ਦੀ ਟਨਲ ਅਜੇ ਸਰਗਰਮ ਹੈ',
       'tunnel_already_active': 'ਨੇਟਿਵ ਟਨਲ ਪਹਿਲਾਂ ਹੀ ਸਰਗਰਮ ਹੈ',
       'tunnel_stop_timeout': '$protocol ਬੰਦ ਹੋਣ ਦੀ ਪੁਸ਼ਟੀ ਨਹੀਂ ਹੋਈ',
+      'tunnel_stop_failed': 'VPN ਸੈਸ਼ਨ ਅਜੇ ਸਰਗਰਮ ਹੈ',
       'tunnel_disconnected': '$protocol ਵਿੱਚ ਵਿਘਨ ਪਿਆ',
       'native_bridge_unavailable': 'Android ਬ੍ਰਿਜ ਉਪਲਬਧ ਨਹੀਂ',
       'native_operation_failed': 'Android ਕਾਰਵਾਈ ਰੁਕ ਗਈ',
@@ -1309,6 +1310,8 @@ class AppLocalizationsPa extends AppLocalizations {
           'Android ਦੱਸਦਾ ਹੈ ਕਿ ਪਿਛਲਾ VPN ਸੈਸ਼ਨ ਅਜੇ ਵੀ ਇੰਟਰਫ਼ੇਸ ਵਰਤ ਰਿਹਾ ਹੈ।',
       'tunnel_stop_timeout':
           '$protocol ਇੰਜਣ ਨੇ ਸਮਾਂ ਸੀਮਾ ਵਿੱਚ VPN ਇੰਟਰਫ਼ੇਸ ਛੱਡਣ ਦੀ ਪੁਸ਼ਟੀ ਨਹੀਂ ਕੀਤੀ।',
+      'tunnel_stop_failed':
+          'ਨਵਾਂ ਕਨੈਕਸ਼ਨ ਸ਼ੁਰੂ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਪਿਛਲੀ ਟਨਲ ਪੂਰੀ ਤਰ੍ਹਾਂ ਬੰਦ ਹੋਣੀ ਚਾਹੀਦੀ ਹੈ।',
       'tunnel_disconnected':
           'ਸ਼ੁਰੂ ਹੋਣ ਤੋਂ ਬਾਅਦ ਨੇਟਿਵ ਇੰਜਣ ਨੇ ਦੱਸਿਆ ਕਿ ਟਨਲ ਅਚਾਨਕ ਖ਼ਤਮ ਹੋ ਗਈ।',
       'native_bridge_unavailable':

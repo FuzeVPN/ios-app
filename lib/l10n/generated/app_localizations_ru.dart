@@ -1136,6 +1136,7 @@ class AppLocalizationsRu extends AppLocalizations {
           'Туннель другой учётной записи всё ещё активен',
       'tunnel_already_active': 'Нативный туннель уже активен',
       'tunnel_stop_timeout': 'Остановка $protocol не подтверждена',
+      'tunnel_stop_failed': 'Сессия VPN всё ещё активна',
       'tunnel_disconnected': '$protocol прерван',
       'native_bridge_unavailable': 'Мост Android недоступен',
       'native_operation_failed': 'Операция Android прервана',
@@ -1337,6 +1338,8 @@ class AppLocalizationsRu extends AppLocalizations {
           'Android сообщает, что предыдущая сессия VPN всё ещё использует интерфейс.',
       'tunnel_stop_timeout':
           'Ядро $protocol не подтвердило освобождение интерфейса VPN в течение установленного времени.',
+      'tunnel_stop_failed':
+          'Перед новым подключением предыдущий туннель необходимо полностью остановить.',
       'tunnel_disconnected':
           'Нативное ядро сообщило, что после запуска туннель неожиданно завершился.',
       'native_bridge_unavailable':

@@ -66,7 +66,8 @@ void main() {
       end: '} catch let error as TunnelError {',
     );
     expect(timeout, contains('client.status(timeout: 1.5)'));
-    expect(timeout, contains('sample.provesConnection(for: stage.owner)'));
+    // The same evidence as a relaunch: a completed connect of this owner.
+    expect(timeout, contains('sample.completesConnect(for: stage.owner)'));
     expect(timeout, contains('late = sample'));
     // The marker precedes the provider start and the connect request.
     final marker = connection.indexOf('marker.persistPending(in: store)');
@@ -82,7 +83,7 @@ void main() {
     );
   });
 
-  test('a relaunch adopts only a proven provider with its own marker', () {
+  test('a relaunch adopts only a completed connect with its own marker', () {
     final monitoring = _source('$tunnel/TunnelMonitoring.swift');
     expect(
       monitoring,
@@ -101,11 +102,16 @@ void main() {
     );
     // A connection still settling waits for the next observation: refresh
     // stops the provider only on a BridgeError or a rejected marker.
-    expect(adopt, contains('case .wait:\n            throw PendingTunnelUnsettled()'));
+    expect(
+      adopt,
+      contains(
+        'case .wait:\n            throw PendingTunnelUnsettled(marker: marker)',
+      ),
+    );
     expect(adopt, contains('case .reject:\n            return nil'));
     expect(
       monitoring,
-      contains('private struct PendingTunnelUnsettled: Error {}'),
+      contains('private struct PendingTunnelUnsettled: Error {'),
     );
     final state = _source('$tunnel/TunnelState.swift');
     final adoption = _body(state, 'func adoption(by sample: TunnelSessionStatus?');
@@ -113,7 +119,11 @@ void main() {
     expect(state, contains('marker.pendingSince = time'));
     final module = _source('$tunnel/TunnelModule.swift');
     final clear = _body(module, 'func clearActive() {');
-    expect(clear, contains('ActiveTunnel.clearPending(in: store)'));
+    expect(clear, contains('state.clearTunnel(in: store)'));
+    expect(
+      _body(state, 'mutating func clearTunnel(in store: SecureStore) {'),
+      contains('ActiveTunnel.clearPending(in: store)'),
+    );
     final keys = _source('ios/Runner/Storage/StoreKeys.swift');
     expect(
       keys,

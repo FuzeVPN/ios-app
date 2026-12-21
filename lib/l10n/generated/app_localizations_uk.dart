@@ -1131,6 +1131,7 @@ class AppLocalizationsUk extends AppLocalizations {
           'Тунель іншого облікового запису все ще активний',
       'tunnel_already_active': 'Власний тунель уже активний',
       'tunnel_stop_timeout': 'Зупинення $protocol не підтверджено',
+      'tunnel_stop_failed': 'Сеанс VPN усе ще активний',
       'tunnel_disconnected': '$protocol перервано',
       'native_bridge_unavailable': 'Міст Android недоступний',
       'native_operation_failed': 'Операцію Android перервано',
@@ -1332,6 +1333,8 @@ class AppLocalizationsUk extends AppLocalizations {
           'Android повідомляє, що попередній сеанс VPN усе ще використовує інтерфейс.',
       'tunnel_stop_timeout':
           'Механізм $protocol не підтвердив звільнення інтерфейсу VPN у встановлений час.',
+      'tunnel_stop_failed':
+          'Попередній тунель потрібно повністю зупинити перед новим підключенням.',
       'tunnel_disconnected':
           'Власний механізм повідомив, що тунель несподівано завершився після запуску.',
       'native_bridge_unavailable':

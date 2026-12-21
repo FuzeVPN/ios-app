@@ -1092,6 +1092,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'tunnel_active_for_another_account': 'د بل حساب تونل لا فعال دی',
       'tunnel_already_active': 'بومي تونل لا دمخه فعال دی',
       'tunnel_stop_timeout': 'د $protocol ودرېدل تایید نشو',
+      'tunnel_stop_failed': 'د VPN ناسته لا فعاله ده',
       'tunnel_disconnected': '$protocol ګډوډ شو',
       'native_bridge_unavailable': 'د Android پل شتون نلري',
       'native_operation_failed': 'د Android عملیه ګډوډه شوه',
@@ -1288,6 +1289,8 @@ class AppLocalizationsPs extends AppLocalizations {
           'Android راپور ورکوي چې پخوانۍ VPN ناسته لا هم انټرفېس کاروي.',
       'tunnel_stop_timeout':
           'د $protocol انجن په ټاکلې موده کې د VPN د انټرفېس خوشې کېدل تایید نه کړ.',
+      'tunnel_stop_failed':
+          'پخوانی تونل باید له نوي اتصال مخکې په بشپړه توګه بند شي.',
       'tunnel_disconnected':
           'بومي انجن راپور ورکړ چې تونل له پیل وروسته په ناڅاپي ډول پای ته ورسېد.',
       'native_bridge_unavailable':

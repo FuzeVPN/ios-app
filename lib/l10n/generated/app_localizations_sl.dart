@@ -1128,6 +1128,7 @@ class AppLocalizationsSl extends AppLocalizations {
           'Tunel drugega računa je še vedno aktiven',
       'tunnel_already_active': 'Nativni tunel je že aktiven',
       'tunnel_stop_timeout': 'Ustavitev $protocol ni potrjena',
+      'tunnel_stop_failed': 'Seja VPN je še vedno aktivna',
       'tunnel_disconnected': '$protocol je bil prekinjen',
       'native_bridge_unavailable': 'Most za Android ni na voljo',
       'native_operation_failed': 'Operacija v Androidu je bila prekinjena',
@@ -1333,6 +1334,8 @@ class AppLocalizationsSl extends AppLocalizations {
           'Android poroča, da prejšnja seja VPN-ja še vedno uporablja vmesnik.',
       'tunnel_stop_timeout':
           'Pogon $protocol v dovoljenem času ni potrdil sprostitve vmesnika VPN.',
+      'tunnel_stop_failed':
+          'Prejšnji tunel mora biti pred novo povezavo popolnoma ustavljen.',
       'tunnel_disconnected':
           'Nativni pogon je sporočil, da se je tunel po zagonu nepričakovano končal.',
       'native_bridge_unavailable':

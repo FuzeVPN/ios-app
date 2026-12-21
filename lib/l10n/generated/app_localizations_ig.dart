@@ -1096,6 +1096,7 @@ class AppLocalizationsIg extends AppLocalizations {
           'Tunnel nke akaụntụ ọzọ ka na-arụ ọrụ',
       'tunnel_already_active': 'Tunnel nke injin na-arụlarị ọrụ',
       'tunnel_stop_timeout': 'Akwadoghị ịkwụsị $protocol',
+      'tunnel_stop_failed': 'Oge njikọ VPN ka na-arụ ọrụ',
       'tunnel_disconnected': '$protocol kwụsịrị',
       'native_bridge_unavailable': 'Ihe njikọ Android adịghị dị',
       'native_operation_failed': 'Ọrụ Android kwụsịrị',
@@ -1288,6 +1289,8 @@ class AppLocalizationsIg extends AppLocalizations {
           'Android kọrọ na oge njikọ VPN gara aga ka na-eji ọdụ netwọkụ ahụ.',
       'tunnel_stop_timeout':
           'Injin $protocol akwadoghị ịhapụ ọdụ netwọkụ VPN n’ime oge e kpebiri.',
+      'tunnel_stop_failed':
+          'A ghaghị ịkwụsị tunnel nke gara aga kpamkpam tupu njikọ ọhụrụ.',
       'tunnel_disconnected':
           'Injin ahụ kọrọ na tunnel kwụsịrị n’enweghị atụmanya mgbe ọ malitechara.',
       'native_bridge_unavailable':

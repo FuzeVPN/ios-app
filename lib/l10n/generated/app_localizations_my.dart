@@ -1136,6 +1136,7 @@ class AppLocalizationsMy extends AppLocalizations {
           'အခြားအကောင့်၏ တန်နယ် ဆက်လက်အသုံးပြုနေဆဲ',
       'tunnel_already_active': 'အတွင်းပိုင်း တန်နယ် ဖွင့်ပြီးသား ဖြစ်သည်',
       'tunnel_stop_timeout': '$protocol ရပ်တန့်မှု အတည်မပြုရပါ',
+      'tunnel_stop_failed': 'VPN ဆက်ရှင် ဆက်လက်အသုံးပြုနေဆဲ',
       'tunnel_disconnected': '$protocol ချိတ်ဆက်မှု ပြတ်တောက်သွားသည်',
       'native_bridge_unavailable': 'Android ဆက်သွယ်ရေးတံတား မရနိုင်ပါ',
       'native_operation_failed': 'Android လုပ်ဆောင်ချက် ရပ်ဆိုင်းသွားသည်',
@@ -1342,6 +1343,8 @@ class AppLocalizationsMy extends AppLocalizations {
           'ယခင် VPN ဆက်ရှင်က အင်တာဖေ့စ်ကို ဆက်လက်အသုံးပြုနေဆဲ ဖြစ်ကြောင်း Android က အစီရင်ခံပါသည်။',
       'tunnel_stop_timeout':
           '$protocol အင်ဂျင်က သတ်မှတ်ချိန်အတွင်း VPN အင်တာဖေ့စ် လွှတ်ပေးခြင်းကို အတည်မပြုနိုင်ပါ။',
+      'tunnel_stop_failed':
+          'ချိတ်ဆက်မှုအသစ် မစတင်မီ ယခင် တန်နယ်ကို အပြည့်အဝ ရပ်တန့်ရပါမည်။',
       'tunnel_disconnected':
           'စတင်ပြီးနောက် တန်နယ် မမျှော်လင့်ဘဲ ပြီးဆုံးသွားကြောင်း အတွင်းပိုင်း အင်ဂျင်က အစီရင်ခံပါသည်။',
       'native_bridge_unavailable':

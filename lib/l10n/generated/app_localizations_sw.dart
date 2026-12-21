@@ -1131,6 +1131,7 @@ class AppLocalizationsSw extends AppLocalizations {
           'Handaki la akaunti nyingine bado linatumika',
       'tunnel_already_active': 'Handaki asilia tayari linatumika',
       'tunnel_stop_timeout': 'Kusimamisha $protocol hakujathibitishwa',
+      'tunnel_stop_failed': 'Kipindi cha VPN bado kinatumika',
       'tunnel_disconnected': '$protocol imekatizwa',
       'native_bridge_unavailable': 'Daraja la Android halipatikani',
       'native_operation_failed': 'Operesheni ya Android imekatizwa',
@@ -1337,6 +1338,8 @@ class AppLocalizationsSw extends AppLocalizations {
           'Android inaripoti kwamba kipindi kilichotangulia cha VPN bado kinatumia kiolesura.',
       'tunnel_stop_timeout':
           'Injini ya $protocol haikuthibitisha kuachilia kiolesura cha VPN ndani ya muda uliowekwa.',
+      'tunnel_stop_failed':
+          'Handaki lililotangulia lazima lisimamishwe kikamilifu kabla ya muunganisho mpya.',
       'tunnel_disconnected':
           'Injini asilia imeripoti kwamba handaki limeisha ghafla baada ya kuanza.',
       'native_bridge_unavailable':

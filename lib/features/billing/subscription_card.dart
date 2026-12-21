@@ -450,12 +450,18 @@ class _SubscriptionPaywallPageState extends State<SubscriptionPaywallPage> {
                             if (billing.supportsPlay &&
                                 ((hasAccess &&
                                         _managedHere(billing.subscription)) ||
-                                    billing.playCheckoutBlocked))
+                                    billing.playCheckoutBlocked ||
+                                    controller.canManageUnlinkedGuestReceipt))
                               OutlinedButton(
                                 key: const ValueKey(
                                   'subscription-paywall-manage',
                                 ),
-                                onPressed: busy ? null : billing.openManagement,
+                                onPressed: busy
+                                    ? null
+                                    : controller.canManageUnlinkedGuestReceipt
+                                    ? controller
+                                          .openUnlinkedGuestReceiptManagement
+                                    : billing.openManagement,
                                 child: Text(
                                   context.copy('billing.manage'),
                                   textAlign: TextAlign.center,

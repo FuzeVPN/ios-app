@@ -24,9 +24,11 @@ struct TunnelTests {
         unrequestedEnd()
         lateReply()
         permissionWait()
-        lateConnectProof()
+        connectCompletion()
         try relaunchAdoption()
         try relaunchWait()
+        try relaunchShowsPending()
+        identityActions()
     }
 
     private static func run(_ body: @escaping () -> Void) {
@@ -110,35 +112,53 @@ struct TunnelTests {
         }
     }
 
-    /// Without connect's reply, only the extension's report of the same
-    /// engine in the tunnel phase with a healthy peer adopts the tunnel.
-    private static func lateConnectProof() {
+    /// Without connect's reply, only the extension's report that the same
+    /// engine completed its connect adopts the tunnel: a connect left in the
+    /// tunnel phase, or a recovery, which only a successful connect arms.
+    private static func connectCompletion() {
         for owner in [TunnelOwner.wireguard, .amneziawg, .stealth, .openvpn] {
-            precondition(proven(owner).provesConnection(for: owner))
+            precondition(proven(owner).completesConnect(for: owner))
             for other in TunnelOwner.allCases where other != owner {
-                precondition(!proven(owner).provesConnection(for: other))
+                precondition(!proven(owner).completesConnect(for: other))
             }
         }
-        precondition(!proven(.none).provesConnection(for: .none))
+        precondition(!proven(.none).completesConnect(for: .none))
         var sample = proven(.wireguard)
         sample.phase = .connecting
-        precondition(!sample.provesConnection(for: .wireguard))
+        precondition(!sample.completesConnect(for: .wireguard))
         sample.phase = .standby
-        precondition(!sample.provesConnection(for: .wireguard))
+        precondition(!sample.completesConnect(for: .wireguard))
         sample = proven(.wireguard)
         sample.engineRunning = false
-        precondition(!sample.provesConnection(for: .wireguard))
-        sample = proven(.wireguard)
-        sample.peerHealthy = nil
-        precondition(!sample.provesConnection(for: .wireguard))
-        sample.peerHealthy = false
-        precondition(!sample.provesConnection(for: .wireguard))
+        precondition(!sample.completesConnect(for: .wireguard))
         sample = proven(.wireguard)
         sample.connectInFlight = true
-        precondition(!sample.provesConnection(for: .wireguard))
+        precondition(!sample.completesConnect(for: .wireguard))
+
+        // A peer not healthy yet, or an OpenVPN reconnection, still follows
+        // a completed connect.
         sample = proven(.wireguard)
+        sample.peerHealthy = nil
+        precondition(sample.completesConnect(for: .wireguard))
+        sample.peerHealthy = false
+        precondition(sample.completesConnect(for: .wireguard))
+        sample = proven(.openvpn)
+        sample.peerHealthy = nil
+        precondition(sample.completesConnect(for: .openvpn))
+
+        // A recovery holds the routes of a proven connection, also while a
+        // stealth relay is rebuilt in standby or a candidate is replayed.
+        sample = proven(.stealth)
         sample.recovering = true
-        precondition(!sample.provesConnection(for: .wireguard))
+        sample.peerHealthy = false
+        precondition(sample.completesConnect(for: .stealth))
+        sample.phase = .standby
+        sample.engineRunning = false
+        sample.connectInFlight = true
+        precondition(sample.completesConnect(for: .stealth))
+        precondition(!sample.completesConnect(for: .wireguard))
+        sample.recovering = nil
+        precondition(!sample.completesConnect(for: .stealth))
     }
 
     /// A relaunch adopts a running provider only from its own unproven
@@ -176,9 +196,13 @@ struct TunnelTests {
         var standby = proven(.openvpn)
         standby.phase = .standby
         precondition(pending.adopted(by: standby) == nil)
+        var inFlight = proven(.openvpn)
+        inFlight.connectInFlight = true
+        precondition(pending.adopted(by: inFlight) == nil)
+        // An OpenVPN reconnection after the connect: refresh observes it.
         var unhealthy = proven(.openvpn)
         unhealthy.peerHealthy = false
-        precondition(pending.adopted(by: unhealthy) == nil)
+        precondition(pending.adopted(by: unhealthy, at: 7)?.connectedAt == 7)
         guard let record = pending.adopted(by: proven(.openvpn), at: 1_755_123_456_789) else {
             preconditionFailure("A proven provider was not adopted")
         }
@@ -200,23 +224,30 @@ struct TunnelTests {
         precondition(provenRecord == nil)
     }
 
-    /// A relaunch during the connection waits while the attempt may still
-    /// complete, within its own deadlines, and stops the provider otherwise.
-    private static func relaunchWait() throws {
-        let stage = TunnelStage(
+    private static func stage(_ owner: TunnelOwner) -> TunnelStage {
+        let family = owner == .openvpn ? "openvpn" : "wireguard"
+        return TunnelStage(
             accountId: "account", deviceId: "device", locationId: "paris", locationName: "Paris",
-            ipFamilies: ["ipv4"], owner: .openvpn,
-            prepare: TunnelRequest(method: "openvpn.prepareConnection"),
-            connect: TunnelRequest(method: "openvpn.connect", secret: .string("fixture-only"))
+            ipFamilies: ["ipv4"], owner: owner,
+            prepare: TunnelRequest(method: family + ".prepareConnection"),
+            connect: TunnelRequest(method: family + ".connect", secret: .string("fixture-only"))
         )
+    }
+
+    /// A relaunch adopts an attempt whose connect completed, even while its
+    /// peer recovers, waits on a missing reply or a connect still in flight
+    /// within its deadlines, and stops the provider otherwise.
+    private static func relaunchWait() throws {
         let store = SecureStore()
         let started = 1_755_123_400_000
-        try ActiveTunnel(stage).persistPending(in: store, at: started)
+        try ActiveTunnel(stage(.openvpn)).persistPending(in: store, at: started)
         guard let marker = try ActiveTunnel.readPending(from: store) else {
             preconditionFailure("The marker was not saved")
         }
         let soon = started + 5_000
         let late = started + ActiveTunnel.pendingGrace
+        // The swipe-then-reopen case: three minutes later.
+        let reopened = started + 180_000
         func outcome(_ sample: TunnelSessionStatus?, connected: Bool = true, settling: Bool = false,
                      now: Int? = nil, of pending: ActiveTunnel? = nil) -> String {
             let time = now ?? soon
@@ -224,6 +255,7 @@ struct TunnelTests {
             switch subject.adoption(by: sample, systemConnected: connected, systemSettling: settling, now: time) {
             case .adopt(let record):
                 precondition(record.connectedAt == time && record.pendingSince == nil)
+                precondition(record.owner == subject.owner && record.locationId == subject.locationId)
                 return "adopt"
             case .wait:
                 return "wait"
@@ -232,47 +264,78 @@ struct TunnelTests {
             }
         }
 
-        // Proof adopts at any time, but only once the system reports connected.
+        // A completed connect adopts at any time while the provider runs;
+        // observe then publishes checking until the system reports connected.
         precondition(outcome(proven(.openvpn)) == "adopt")
         precondition(outcome(proven(.openvpn), now: late + 60_000) == "adopt")
-        precondition(outcome(proven(.openvpn), connected: false, settling: true) == "wait")
-        precondition(outcome(proven(.openvpn), connected: false, settling: true, now: late) == "reject")
+        precondition(outcome(proven(.openvpn), connected: false, settling: true) == "adopt")
+        precondition(outcome(proven(.openvpn), connected: false, settling: true, now: late) == "adopt")
         precondition(outcome(proven(.openvpn), connected: false) == "reject")
 
-        // A missing reply waits like a missed sample, within the deadlines.
+        // The engine of this attempt runs, its peer not healthy yet or
+        // reconnecting: a proven record would only be observed.
+        var sample = proven(.openvpn)
+        sample.peerHealthy = nil
+        precondition(outcome(sample) == "adopt")
+        precondition(outcome(sample, now: reopened) == "adopt")
+        sample.peerHealthy = false
+        precondition(outcome(sample, now: reopened) == "adopt")
+        guard case .adopt(let reconnecting) = marker.adoption(
+            by: sample, systemConnected: true, systemSettling: false, now: reopened
+        ) else { preconditionFailure("An OpenVPN reconnection was not adopted") }
+        precondition(TunnelObservation(sample, owner: reconnecting.owner, systemConnected: true,
+                                       online: true) == .openVpnRecovery)
+
+        // A recovery of a stealth tunnel after the deadlines, also while its
+        // relay is rebuilt in standby or the network is gone.
+        try ActiveTunnel(stage(.stealth)).persistPending(in: store, at: started)
+        guard let stealth = try ActiveTunnel.readPending(from: store) else {
+            preconditionFailure("The marker was not saved")
+        }
+        sample = proven(.stealth)
+        sample.recovering = true
+        sample.peerHealthy = false
+        precondition(outcome(sample, now: reopened, of: stealth) == "adopt")
+        sample.phase = .standby
+        sample.engineRunning = false
+        sample.connectInFlight = true
+        precondition(outcome(sample, now: reopened, of: stealth) == "adopt")
+        precondition(TunnelObservation(sample, owner: .stealth, systemConnected: true,
+                                       online: false) == .waitingForNetwork)
+        precondition(TunnelObservation(sample, owner: .stealth, systemConnected: true,
+                                       online: true) == .wireGuardRecovery)
+        // Another engine's recovery is never this attempt's.
+        precondition(outcome(sample, now: reopened) == "reject")
+
+        // A missing reply waits like a missed sample of a proven record,
+        // also past the deadlines, while the provider runs.
         precondition(outcome(nil) == "wait")
         precondition(outcome(nil, connected: false, settling: true) == "wait")
-        precondition(outcome(nil, now: late - 1) == "wait")
-        precondition(outcome(nil, now: late) == "reject")
-        precondition(outcome(nil, now: started - 1) == "reject")
+        precondition(outcome(nil, now: late) == "wait")
+        precondition(outcome(nil, now: reopened) == "wait")
+        precondition(outcome(nil, now: started - 1) == "wait")
         precondition(outcome(nil, connected: false) == "reject")
+        precondition(outcome(nil, connected: false, now: reopened) == "reject")
 
-        // connect is still under way for this attempt.
-        var sample = proven(.openvpn)
+        // connect is still under way for this attempt, within its deadlines.
+        sample = proven(.openvpn)
         sample.phase = .connecting
         sample.engineRunning = false
         sample.peerHealthy = nil
         sample.connectInFlight = true
         precondition(outcome(sample) == "wait")
+        precondition(outcome(sample, now: late - 1) == "wait")
         precondition(outcome(sample, now: late) == "reject")
+        precondition(outcome(sample, now: started - 1) == "reject")
         sample.owner = .none
         precondition(outcome(sample) == "wait")
         sample.owner = .wireguard
         precondition(outcome(sample) == "reject")
+        // Its engine is up, connect's reply not sent yet.
         sample = proven(.openvpn)
         sample.connectInFlight = true
         precondition(outcome(sample) == "wait")
-
-        // The engine of this attempt runs but is not proven yet.
-        sample = proven(.openvpn)
-        sample.peerHealthy = nil
-        precondition(outcome(sample) == "wait")
-        sample.peerHealthy = false
-        precondition(outcome(sample) == "wait")
         precondition(outcome(sample, now: late) == "reject")
-        sample = proven(.openvpn)
-        sample.recovering = true
-        precondition(outcome(sample) == "wait")
 
         // Nothing left to complete: an abandoned standby, a stopped engine,
         // or another engine.
@@ -287,12 +350,155 @@ struct TunnelTests {
         sample.engineRunning = false
         precondition(outcome(sample) == "reject")
         precondition(outcome(proven(.wireguard)) == "reject")
+        precondition(outcome(proven(.wireguard), now: reopened) == "reject")
 
-        // A marker without its start time is never waited for.
+        // A marker without its start time never waits for a connect in
+        // flight, but its completed connect is still adopted.
         var undated = marker
         undated.pendingSince = nil
-        precondition(outcome(nil, of: undated) == "reject")
+        sample = proven(.openvpn)
+        sample.connectInFlight = true
+        precondition(outcome(sample, of: undated) == "reject")
+        precondition(outcome(nil, of: undated) == "wait")
         precondition(outcome(proven(.openvpn), of: undated) == "adopt")
+    }
+
+    /// While a relaunch waits, the attempt is shown as a connection under
+    /// way with its location and engine, never saved as the active record.
+    /// A stop withdraws the marker and addresses that attempt's engine; a
+    /// failed stop keeps the location so Flutter cannot infer that no
+    /// tunnel is left, and is not repeated on every observation.
+    private static func relaunchShowsPending() throws {
+        let store = SecureStore()
+        let started = 1_755_123_400_000
+        try ActiveTunnel(stage(.openvpn)).persistPending(in: store, at: started)
+        guard let marker = try ActiveTunnel.readPending(from: store) else {
+            preconditionFailure("The marker was not saved")
+        }
+        precondition(marker.bound(activeUser: "account", device: "device"))
+        var sample = proven(.openvpn)
+        sample.phase = .standby
+        sample.engineRunning = false
+        sample.peerHealthy = nil
+        sample.connectInFlight = true
+        guard case .wait = marker.adoption(by: sample, systemConnected: true, systemSettling: false,
+                                           now: started + 10_000) else {
+            preconditionFailure("A connect in flight did not wait")
+        }
+
+        var state = TunnelState()
+        precondition(state.map["status"] as? String == "idle")
+        precondition(state.showPending(marker))
+        precondition(!state.showPending(marker), "The same wait is published once")
+        var map = state.map
+        precondition(map["status"] as? String == "connecting")
+        precondition(map["message_code"] as? String == TunnelObservation.checking.rawValue)
+        precondition(map["protocol"] as? String == "openvpn")
+        precondition(map["location_id"] as? String == "paris")
+        precondition(map["location_name"] as? String == "Paris")
+        precondition(map["connected_at"] == nil && map["ip_families"] == nil)
+        precondition(map["account_id"] == nil && map["device_id"] == nil)
+        precondition(state.active == nil)
+        let saved = try ActiveTunnel.read(from: store)
+        precondition(saved == nil, "A wait saved an active record")
+        precondition(state.stopOwner == .openvpn)
+
+        // stop withdraws the marker first, then addresses the attempt's
+        // engine; a timed-out stop keeps the attempt shown.
+        ActiveTunnel.clearPending(in: store)
+        let withdrawn = try ActiveTunnel.readPending(from: store)
+        precondition(withdrawn == nil)
+        let owner = state.stopOwner
+        state.update("disconnecting", nil, owner: nil)
+        precondition(state.owner == .openvpn && state.map["location_id"] as? String == "paris")
+        precondition(!state.awaitsNextStop)
+        state.update("error", "openvpn_stop_timeout", owner: owner)
+        map = state.map
+        precondition(map["location_id"] as? String == "paris" && map["protocol"] as? String == "openvpn")
+        // Refresh then waits for the next stop instead of repeating it.
+        precondition(state.awaitsNextStop)
+
+        // The confirmed stop, or the provider's own end, clears the attempt
+        // and any marker left (clearActive).
+        try ActiveTunnel(stage(.openvpn)).persistPending(in: store, at: started)
+        state.clearTunnel(in: store)
+        let cleared = try ActiveTunnel.readPending(from: store)
+        precondition(cleared == nil)
+        precondition(state.pending == nil && state.active == nil && !state.awaitsNextStop)
+        state.update("idle", nil, owner: nil)
+        precondition(state.owner == .none)
+        map = state.map
+        precondition(map["location_id"] == nil && map["location_name"] == nil && map["protocol"] == nil)
+        // A provider this process knows nothing of is stopped again.
+        state.update("error", "tunnel_stop_failed", owner: .wireguard)
+        precondition(!state.awaitsNextStop)
+
+        // A stealth attempt keeps its transport; a later attempt is shown anew.
+        try ActiveTunnel(stage(.stealth)).persistPending(in: store, at: started + 1)
+        guard let stealth = try ActiveTunnel.readPending(from: store) else {
+            preconditionFailure("The marker was not saved")
+        }
+        precondition(state.showPending(stealth))
+        precondition(state.map["protocol"] as? String == "wireguard")
+        precondition(state.map["transport"] as? String == "stealth")
+        precondition(state.stopOwner == .stealth)
+        precondition(state.showPending(marker), "Another attempt was not shown")
+        precondition(state.stopOwner == .openvpn)
+
+        // Adoption replaces the attempt with the proven record.
+        guard let record = marker.adopted(by: proven(.openvpn), at: started + 20_000) else {
+            preconditionFailure("A completed connect was not adopted")
+        }
+        state.recover(record)
+        precondition(state.pending == nil && state.stopOwner == .openvpn)
+        state.update("connected", nil, owner: nil)
+        precondition(state.owner == .openvpn)
+        map = state.map
+        precondition(map["connected_at"] as? Int == started + 20_000)
+        precondition(map["ip_families"] as? [String] == ["ipv4"])
+
+        // A timed-out stop of the record waits likewise; its confirmed stop
+        // removes the saved record.
+        try record.persist(in: store)
+        state.statistics = proven(.openvpn)
+        state.update("error", "openvpn_stop_timeout", owner: state.stopOwner)
+        precondition(state.awaitsNextStop)
+        state.clearTunnel(in: store)
+        let gone = try ActiveTunnel.read(from: store)
+        precondition(gone == nil && state.statistics == nil && !state.awaitsNextStop)
+    }
+
+    /// An identity call treats the attempt still waited for as the proven
+    /// record: stop first before deleting what its engine may use, and a
+    /// dedicated code instead of tunnel_stop_failed for a new CSR.
+    private static func identityActions() {
+        let openvpn = ActiveTunnel(stage(.openvpn))
+        let amnezia = ActiveTunnel(stage(.amneziawg))
+        let wireguard = ActiveTunnel(stage(.wireguard))
+        func action(_ tunnel: ActiveTunnel, _ method: String, account: String = "account",
+                    device: String? = "device") -> IdentityTunnelAction {
+            tunnel.identityAction(method, accountId: account, deviceId: device)
+        }
+        for tunnel in [openvpn, amnezia, wireguard] {
+            precondition(action(tunnel, "clearAccountIdentity", device: nil) == .stopFirst)
+            precondition(action(tunnel, "clearAccountIdentity", account: "other", device: nil) == .proceed)
+            precondition(action(tunnel, "renewRevokedWireGuardKey") == .proceed)
+        }
+        precondition(action(amnezia, "clearAmneziaIdentity", device: nil) == .stopFirst)
+        precondition(action(amnezia, "clearAmneziaIdentity", account: "other", device: nil) == .proceed)
+        precondition(action(wireguard, "clearAmneziaIdentity", device: nil) == .proceed)
+        precondition(action(openvpn, "clearAmneziaIdentity", device: nil) == .proceed)
+
+        precondition(action(openvpn, "getOrCreateOpenVpnCsr") == .openVpnIdentityInUse)
+        precondition(action(openvpn, "clearOpenVpnIdentity") == .stopFirst)
+        precondition(action(openvpn, "cleanRevokedOpenVpnIdentity") == .stopFirst)
+        for method in ["getOrCreateOpenVpnCsr", "clearOpenVpnIdentity", "cleanRevokedOpenVpnIdentity"] {
+            precondition(action(openvpn, method, account: "other") == .proceed)
+            precondition(action(openvpn, method, device: "other") == .proceed)
+            precondition(action(openvpn, method, device: nil) == .proceed)
+            precondition(action(wireguard, method) == .proceed)
+            precondition(action(amnezia, method) == .proceed)
+        }
     }
 
     /// A stop from Settings, or the late end of a timed-out stop, is no

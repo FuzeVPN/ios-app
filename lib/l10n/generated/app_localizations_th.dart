@@ -1107,6 +1107,7 @@ class AppLocalizationsTh extends AppLocalizations {
       'tunnel_active_for_another_account': 'อุโมงค์ของบัญชีอื่นยังทำงานอยู่',
       'tunnel_already_active': 'อุโมงค์ภายในเครื่องทำงานอยู่แล้ว',
       'tunnel_stop_timeout': 'ยังยืนยันการหยุด $protocol ไม่ได้',
+      'tunnel_stop_failed': 'เซสชัน VPN ยังทำงานอยู่',
       'tunnel_disconnected': '$protocol ถูกขัดจังหวะ',
       'native_bridge_unavailable': 'บริดจ์ Android ไม่พร้อมใช้งาน',
       'native_operation_failed': 'การดำเนินการ Android ถูกขัดจังหวะ',
@@ -1307,6 +1308,8 @@ class AppLocalizationsTh extends AppLocalizations {
           'Android รายงานว่าเซสชัน VPN ก่อนหน้ายังใช้อินเทอร์เฟซอยู่',
       'tunnel_stop_timeout':
           'เอ็นจิน $protocol ไม่ยืนยันการปล่อยอินเทอร์เฟซ VPN ภายในเวลาที่กำหนด',
+      'tunnel_stop_failed':
+          'ต้องหยุดอุโมงค์ก่อนหน้าให้สมบูรณ์ก่อนเริ่มการเชื่อมต่อใหม่',
       'tunnel_disconnected':
           'เอ็นจินภายในเครื่องรายงานว่าอุโมงค์จบลงโดยไม่คาดคิดหลังเริ่มทำงาน',
       'native_bridge_unavailable':

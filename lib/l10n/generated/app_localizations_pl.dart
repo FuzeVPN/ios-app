@@ -1127,6 +1127,7 @@ class AppLocalizationsPl extends AppLocalizations {
           'Tunel innego konta jest nadal aktywny',
       'tunnel_already_active': 'Natywny tunel jest już aktywny',
       'tunnel_stop_timeout': 'Nie potwierdzono zatrzymania $protocol',
+      'tunnel_stop_failed': 'Sesja VPN nadal trwa',
       'tunnel_disconnected': '$protocol przerwany',
       'native_bridge_unavailable': 'Most systemu Android niedostępny',
       'native_operation_failed': 'Operacja systemu Android przerwana',
@@ -1331,6 +1332,8 @@ class AppLocalizationsPl extends AppLocalizations {
           'Android zgłasza, że poprzednia sesja VPN nadal używa interfejsu.',
       'tunnel_stop_timeout':
           'Silnik $protocol nie potwierdził zwolnienia interfejsu VPN w wyznaczonym czasie.',
+      'tunnel_stop_failed':
+          'Poprzedni tunel musi zostać całkowicie zatrzymany przed nawiązaniem nowego połączenia.',
       'tunnel_disconnected':
           'Natywny silnik zgłosił nieoczekiwane zakończenie tunelu po uruchomieniu.',
       'native_bridge_unavailable':

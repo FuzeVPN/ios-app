@@ -78,10 +78,10 @@ extension VpnSmartDns on VpnAppController {
   SmartDnsFailure? get smartDnsFailure => _smartDns?.failure;
 
   /// A tunnel is up or on its way: a request may leave through a server of
-  /// the service, whose address is not the home's.
-  bool get smartDnsThroughVpn =>
-      tunnelState.phase != VpnRuntimePhase.idle &&
-      tunnelState.phase != VpnRuntimePhase.error;
+  /// the service, whose address is not the home's. On iOS, an error whose
+  /// stop is not confirmed may keep the tunnel ([needsStopConfirmation]):
+  /// a state read meanwhile is read again once its stop is confirmed.
+  bool get smartDnsThroughVpn => isTunnelActive;
 
   /// The address an authorization would save, read outside the VPN; null
   /// while it is not known.

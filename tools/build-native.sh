@@ -18,14 +18,33 @@ else
   fuze_check_xcode
 fi
 cd "$FUZE_ROOT"
-# The license page links to <repository>/tree/v<version>: an archive may only
-# be distributed once those MPL-2.0 sources are public and the tag names this
-# exact commit. The override is for archives never uploaded to App Store Connect.
 if [[ "$xcode_archive" == 1 ]]; then
+  # Without ITSEncryptionExportComplianceCode, App Store Connect asks the export
+  # compliance questions for every upload: a warning, or an error when the
+  # delivery sets FUZE_REQUIRE_EXPORT_COMPLIANCE=1 (docs/IOS.md).
+  compliance=(--export-compliance)
+  if [[ "${FUZE_REQUIRE_EXPORT_COMPLIANCE:-}" == 1 ]]; then
+    compliance+=(--require-export-compliance)
+  fi
+  /usr/bin/python3 -I "$FUZE_ROOT/tools/xcode/validate_project.py" "${compliance[@]}"
+  # The license page links to <repository>/tree/ios-v<version>-<build>: an
+  # archive may only be distributed once those MPL-2.0 sources are public and
+  # the tag names this exact commit. The override is for archives never
+  # uploaded to App Store Connect.
   if [[ "${FUZE_SKIP_SOURCE_URL_CHECK:-}" == 1 ]]; then
     printf 'warning: FUZE_SKIP_SOURCE_URL_CHECK=1: do not upload this archive to App Store Connect\n' >&2
   else
-    /usr/bin/python3 -I "$FUZE_ROOT/tools/check_source_url.py" --require-head
+    # Info.plist takes CFBundleShortVersionString and CFBundleVersion from
+    # these settings: the check names the tag of the values the app shows.
+    build_name="${FLUTTER_BUILD_NAME:-${MARKETING_VERSION:-}}"
+    build_number="${FLUTTER_BUILD_NUMBER:-${CURRENT_PROJECT_VERSION:-}}"
+    [[ -n "$build_name" && -n "$build_number" ]] ||
+      fuze_die "Xcode did not set FLUTTER_BUILD_NAME and FLUTTER_BUILD_NUMBER"
+    source_check=(--require-head --build-name "$build_name" --build-number "$build_number")
+    if [[ "${FUZE_ALLOW_BUILD_NAME_OVERRIDE:-}" == 1 ]]; then
+      source_check+=(--allow-build-name-override)
+    fi
+    /usr/bin/python3 -I "$FUZE_ROOT/tools/check_source_url.py" "${source_check[@]}"
   fi
 fi
 args=(--output "$FUZE_ROOT/build/ios-native")
