@@ -43,6 +43,14 @@ final class PathObserver {
             guard let observed = observed else { return false }
             return !observed.sameAttachment(as: self)
         }
+
+        /// Once a session is committed, the transport socket opened on
+        /// `socketPath` must move: the network changed while the session was
+        /// negotiated. An offline path waits for the observer's next change.
+        func requiresReconnect(socketPath: State?) -> Bool {
+            guard let socketPath = socketPath else { return false }
+            return requiresWakeReconnect(observed: socketPath, boundIndex: socketPath.interfaceIndex)
+        }
     }
 
     /// Rebind decisions of an engine whose sockets follow the default path

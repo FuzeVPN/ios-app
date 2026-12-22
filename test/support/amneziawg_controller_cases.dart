@@ -71,6 +71,26 @@ mixin _AmneziaApiSupport on _FakeApi implements AmneziaApiRepository {
     );
   }
 
+  @override
+  Future<DeviceConfiguration> registerDevice({
+    required String token,
+    required String name,
+    required String publicKey,
+    required String locationId,
+    bool requestIpv6 = false,
+  }) async {
+    final configuration = await super.registerDevice(
+      token: token,
+      name: name,
+      publicKey: publicKey,
+      locationId: locationId,
+      requestIpv6: requestIpv6,
+    );
+    profiles.add(VpnProtocol.wireGuard);
+    updateDevices();
+    return configuration;
+  }
+
   AmneziaProfile _enrol(bool requestIpv6) {
     _throwIf(enrolmentFailure);
     profiles.add(VpnProtocol.amneziaWg);
@@ -209,6 +229,19 @@ mixin _AmneziaTunnelSupport on _FakeTunnel implements AmneziaNativeGateway {
     clearedAmnezia.add((accountId, deviceId));
     amneziaKey = base64Encode(List<int>.filled(32, 11));
   }
+
+  @override
+  Future<void> clearAccountIdentity({
+    required String accountId,
+    required String? expectedDeviceId,
+  }) async {
+    await super.clearAccountIdentity(
+      accountId: accountId,
+      expectedDeviceId: expectedDeviceId,
+    );
+    wireGuardPublicKey = 'replaced-wireguard-public-key-only';
+    amneziaKey = base64Encode(List<int>.filled(32, 12));
+  }
 }
 
 typedef _AmneziaHarness = ({
@@ -219,7 +252,11 @@ typedef _AmneziaHarness = ({
   _FakePreferences preferences,
 });
 
-Location _amneziaLocation({bool dualStack = false, bool compatible = true}) {
+Location _amneziaLocation({
+  bool dualStack = false,
+  bool compatible = true,
+  bool wireGuard = true,
+}) {
   // Advertise opposite IP families to detect accidental use of the legacy
   // location capability when asking for an AmneziaWG profile.
   return Location.fromJson({
@@ -227,7 +264,10 @@ Location _amneziaLocation({bool dualStack = false, bool compatible = true}) {
     'city': _frankfurt.city,
     'country_code': _frankfurt.countryCode,
     'display_name': _frankfurt.displayName,
-    'supported_protocols': ['wireguard', 'openvpn', 'amneziawg'],
+    'supported_protocols': [
+      if (wireGuard) ...['wireguard', 'openvpn'],
+      'amneziawg',
+    ],
     'supported_ip_families': ['ipv4', if (!dualStack) 'ipv6'],
     'protocol_capabilities': {
       'amneziawg': {
@@ -243,17 +283,20 @@ Future<_AmneziaHarness> _amneziaHarness({
   ProtocolPreference preference = ProtocolPreference.amneziaWg,
   bool dualStack = false,
   bool compatible = true,
+  bool wireGuard = true,
   bool guest = false,
   Future<void> Function(Duration)? delay,
 }) async {
   final location = _amneziaLocation(
     dualStack: dualStack,
     compatible: compatible,
+    wireGuard: wireGuard,
   );
   final api = _AmneziaApi()
     ..profilesByToken['session-a'] = guest
         ? const UserProfile(userId: 'user-a', identityKind: 'guest')
         : _profile('user-a')
+    ..deviceConfiguration = _wireGuardConfigurationFor('device-current')
     ..locationsResult = [location, _frankfurt02]
     ..profiles.addAll(profiles)
     ..updateDevices();
@@ -326,10 +369,12 @@ void amneziaControllerTests() {
       expect(h.tunnel.wireGuardConnections, isEmpty);
     });
 
-    test('explicit selection creates a first dual-stack device', () async {
+    test('a location without WireGuard creates a first dual-stack device '
+        'directly', () async {
       final h = await _amneziaHarness(
         preference: ProtocolPreference.automatic,
         dualStack: true,
+        wireGuard: false,
       );
       await h.controller.selectProtocolPreference(ProtocolPreference.amneziaWg);
       expect(h.preferences.selectedProtocol, 'amneziawg');
@@ -350,6 +395,29 @@ void amneziaControllerTests() {
       h.tunnel.emitConnected(awg);
       await pumpEventQueue();
       expect(h.controller.isConnected, isTrue);
+    });
+
+    test('explicit selection registers a first device with its WireGuard key '
+        'and attaches a dual-stack profile to it', () async {
+      final h = await _amneziaHarness(
+        preference: ProtocolPreference.automatic,
+        dualStack: true,
+      );
+      await h.controller.selectProtocolPreference(ProtocolPreference.amneziaWg);
+      await h.controller.connect();
+      expect(
+        h.api.registerDeviceCalls.single.publicKey,
+        h.tunnel.wireGuardPublicKey,
+      );
+      // Each protocol asks for the IP families of its own capability.
+      expect(h.api.ipRequests, [('registerDevice', false)]);
+      expect(h.api.attachedAmnezia, [
+        ('session-a', 'device-current', h.tunnel.amneziaKey, true),
+      ]);
+      expect(h.api.createdAmnezia, isEmpty);
+      expect(h.store.deviceIds['user-a'], 'device-current');
+      expect(h.tunnel.amneziaConnections.single.$2.dualStack, isTrue);
+      expect(h.tunnel.wireGuardConnections, isEmpty);
     });
 
     for (final guest in [false, true]) {
@@ -383,16 +451,18 @@ void amneziaControllerTests() {
           errorCode: 'device_identity_revoked',
         );
         await h.controller.connect();
-        expect(h.api.createdAmnezia.single.$3, previousKey);
-        expect(h.api.attachedAmnezia, isEmpty);
+        expect(h.api.registerDeviceCalls, hasLength(1));
+        expect(h.api.attachedAmnezia.single.$3, previousKey);
         expect(h.controller.amneziaRenewalRequired, isTrue);
         expect(h.store.deviceIds['user-a'], 'device-current');
         expect(h.tunnel.clearedAmnezia, isEmpty);
         expect(h.tunnel.clearedAccountIds, isEmpty);
         h.api.enrolmentFailure = null;
         await h.controller.confirmAmneziaRenewal();
-        expect(h.api.createdAmnezia, hasLength(2));
-        expect(h.api.createdAmnezia.last.$3, isNot(previousKey));
+        expect(h.api.registerDeviceCalls, hasLength(1));
+        expect(h.api.createdAmnezia, isEmpty);
+        expect(h.api.attachedAmnezia, hasLength(2));
+        expect(h.api.attachedAmnezia.last.$3, isNot(previousKey));
         expect(h.api.revokedAmnezia, isEmpty);
         expect(h.api.revokeDeviceIds, isEmpty);
         expect(h.tunnel.amneziaConnections, hasLength(1));
@@ -438,7 +508,8 @@ void amneziaControllerTests() {
         if (cancel) await h.controller.cancelConnectionAttempt();
         release.complete();
         await connecting;
-        expect(h.api.createdAmnezia, hasLength(1));
+        expect(h.api.registerDeviceCalls, hasLength(1));
+        expect(h.api.attachedAmnezia, hasLength(1));
         expect(h.api.readAmnezia, [if (!cancel) binding]);
         expect(h.tunnel.amneziaConnections, hasLength(cancel ? 0 : 1));
         if (!cancel) {
@@ -474,14 +545,10 @@ void amneziaControllerTests() {
         expect(h.tunnel.amneziaConnections, isEmpty);
         h.api.enrolmentResult = null;
         await h.controller.connect();
-        expect(h.api.createdAmnezia, hasLength(1));
+        expect(h.api.registerDeviceCalls, hasLength(1));
         expect(h.api.attachedAmnezia, [
-          (
-            'session-a',
-            'device-current',
-            h.api.createdAmnezia.single.$3,
-            false,
-          ),
+          for (var tap = 0; tap < 2; tap++)
+            ('session-a', 'device-current', h.tunnel.amneziaKey, false),
         ]);
         expect(h.tunnel.amneziaConnections, hasLength(1));
       },

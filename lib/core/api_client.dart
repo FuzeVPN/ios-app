@@ -79,47 +79,63 @@ class ApiHttpResponse {
 abstract class ApiHttpTransport {
   Future<ApiHttpResponse> send(ApiHttpRequest request);
 
+  /// See [ApiConnectionReuse].
+  void dropIdleConnections() {}
+
   void close() {}
 }
 
 /// Dart IO transport used on Android. No third-party HTTP library is required.
 class IoApiHttpTransport extends ApiHttpTransport {
-  /// The owned default client uses cancellable sockets with platform TLS and
-  /// environment proxy routing. An injected client keeps its factory, proxy and
-  /// trust settings; its connector must provide cancellation of pending TLS.
+  /// The owned clients use cancellable sockets with platform TLS and
+  /// environment proxy routing. An injected client keeps its factory, proxy,
+  /// trust settings and connections; its connector must provide cancellation
+  /// of pending TLS.
   IoApiHttpTransport({
     HttpClient? client,
     this.requestTimeout = const Duration(seconds: 20),
     HedgedHttpOpen? opener,
-  }) : _ownsClient = client == null,
-       _client = client ?? (HttpClient()..connectionFactory = openApiSocket),
+  }) : _injectedClient = client,
        _opener = opener ?? const HedgedHttpOpen() {
     // Also bound the IO client's TCP wait. The owned socket factory closes a
     // retained raw socket when TLS is still pending; connectionTimeout alone
     // cannot reliably cancel that phase in the SDK.
-    final Duration? existingTimeout = _client.connectionTimeout;
-    if (existingTimeout == null || existingTimeout > requestTimeout) {
-      _client.connectionTimeout = requestTimeout;
+    if (client != null) {
+      final Duration? existingTimeout = client.connectionTimeout;
+      if (existingTimeout == null || existingTimeout > requestTimeout) {
+        client.connectionTimeout = requestTimeout;
+      }
     }
   }
 
   static const int _maximumResponseBytes = 1024 * 1024;
 
-  final HttpClient _client;
-  final bool _ownsClient;
-  final Map<String, HttpClient> _ownedHttpsClients = {};
+  final HttpClient? _injectedClient;
+  final Map<String, HttpClient> _ownedClients = {};
+  // The clients [dropIdleConnections] last replaced, for [close] only: their
+  // requests in flight end where they started.
+  List<HttpClient> _replacedClients = const [];
   var _closed = false;
   final HedgedHttpOpen _opener;
   final Duration requestTimeout;
 
   HttpClient _clientFor(Uri uri, {required bool ipv4Only}) {
     if (_closed) throw const HttpException('API transport closed');
-    if (!_ownsClient || uri.scheme != 'https') return _client;
+    final HttpClient? injected = _injectedClient;
+    if (injected != null) return injected;
+    if (uri.scheme != 'https') {
+      return _ownedClients.putIfAbsent(
+        uri.scheme,
+        () => HttpClient()
+          ..connectionFactory = openApiSocket
+          ..connectionTimeout = requestTimeout,
+      );
+    }
     final configuration = HttpClient.findProxyFromEnvironment(uri);
     // IPv4-only requests have their own client: a kept-alive connection of
     // the other one may be an IPv6 connection.
     final key = ipv4Only ? 'ipv4 $configuration' : configuration;
-    return _ownedHttpsClients.putIfAbsent(key, () {
+    return _ownedClients.putIfAbsent(key, () {
       // The raw factory performs the configured proxy route and CONNECT.
       // Disabling the SDK's second CONNECT does not bypass the network proxy.
       return HttpClient()
@@ -345,14 +361,28 @@ class IoApiHttpTransport extends ApiHttpTransport {
     }
   }
 
+  /// The next request uses a new client, so it can never take a connection of
+  /// the previous ones. Without idle time, those close at once when idle, and
+  /// as soon as their request in flight ends otherwise.
+  @override
+  void dropIdleConnections() {
+    if (_ownedClients.isEmpty) return;
+    _replacedClients = _ownedClients.values.toList();
+    _ownedClients.clear();
+    for (final client in _replacedClients) {
+      client.idleTimeout = Duration.zero;
+    }
+  }
+
   @override
   void close() {
     _closed = true;
-    _client.close(force: true);
-    for (final client in _ownedHttpsClients.values) {
+    _injectedClient?.close(force: true);
+    for (final client in [..._ownedClients.values, ..._replacedClients]) {
       client.close(force: true);
     }
-    _ownedHttpsClients.clear();
+    _ownedClients.clear();
+    _replacedClients = const [];
   }
 }
 
@@ -368,7 +398,8 @@ class ApiClient
         GoogleAuthApiRepository,
         DnsFilterApiRepository,
         SmartDnsApiRepository,
-        StealthApiRepository {
+        StealthApiRepository,
+        ApiConnectionReuse {
   ApiClient({Uri? baseUri, ApiHttpTransport? transport})
     : baseUri = _normalizedBaseUri(baseUri ?? productionBaseUri),
       _transport = transport ?? IoApiHttpTransport();
@@ -377,6 +408,9 @@ class ApiClient
 
   final Uri baseUri;
   final ApiHttpTransport _transport;
+
+  @override
+  void dropIdleConnections() => _transport.dropIdleConnections();
 
   @override
   Future<void> requestAccountDeletion(String token) async {

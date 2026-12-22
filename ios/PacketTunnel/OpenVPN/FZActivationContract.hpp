@@ -193,6 +193,17 @@ inline bool TransportHostText(const std::string &address, std::string *host) {
     return true;
 }
 
+// Transport directives of the generated client profile. `proto udp` keeps
+// both families: Core resolves the IPv4 literal on every connection, which
+// yields the NAT64 address on an IPv6-only network. When getaddrinfo()
+// returns a scope for that address (TransportHostText), the kernel reports
+// each reply without it, and Core would drop them all as sent by another
+// host. `float` only disables that comparison: the socket stays connected to
+// this endpoint, and tls-crypt-v2 authenticates the control channel.
+inline std::string TransportDirectives(const std::string &endpoint) {
+    return "proto udp\nremote " + endpoint + " 1194\nfloat\nnobind\n";
+}
+
 // The transport reaches the authorized IPv4 endpoint, either directly or,
 // on an IPv6-only network, through the IPv6 address NAT64 synthesized for
 // it. Core resolves the literal itself on every (re)connection with the

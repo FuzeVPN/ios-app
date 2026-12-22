@@ -22,11 +22,14 @@ struct TunnelTests {
         try ipc()
         cancellation()
         unrequestedEnd()
+        stopDuringConnect()
         lateReply()
         permissionWait()
         connectCompletion()
+        try automaticMoves()
         try relaunchAdoption()
         try relaunchWait()
+        try automaticFallback()
         try relaunchShowsPending()
         identityActions()
     }
@@ -159,6 +162,67 @@ struct TunnelTests {
         precondition(!sample.completesConnect(for: .wireguard))
         sample.recovering = nil
         precondition(!sample.completesConnect(for: .stealth))
+    }
+
+    /// Automatic leaves a frozen protocol inside the extension, also while
+    /// this process is suspended or gone: the record follows the engine that
+    /// replaced the one it connected, and nothing else does.
+    private static func automaticMoves() throws {
+        let stage = TunnelStage(
+            accountId: "account", deviceId: "device", locationId: "paris", locationName: "Paris",
+            ipFamilies: ["ipv4", "ipv6"], owner: .wireguard,
+            prepare: TunnelRequest(method: "wireguard.prepareConnection"),
+            connect: TunnelRequest(method: "wireguard.connect")
+        )
+        var record = ActiveTunnel(stage)
+        record.automatic = true
+        record.stealthEndpoint = "192.0.2.3:51820"
+        record.connectedAt = 7
+        precondition(!record.follow(proven(.wireguard)) && !record.follow(proven(.amneziawg)))
+
+        // The first connect of this process is still proven by the new engine.
+        var sample = proven(.amneziawg)
+        sample.ipv4Only = true
+        sample.replacedOwner = .wireguard
+        precondition(sample.completesConnect(for: .amneziawg) && !sample.completesConnect(for: .wireguard))
+        precondition(TunnelObservation(sample, owner: .wireguard, systemConnected: true, online: true) == .connected)
+        precondition(TunnelObservation(sample, owner: .stealth, systemConnected: true, online: true) == nil)
+        var marker = ActiveTunnel(stage)
+        marker.automatic = true
+        marker.stealthEndpoint = "192.0.2.3:51820"
+        guard let adopted = marker.adopted(by: sample, at: 9) else {
+            preconditionFailure("A tunnel moved by Automatic was not adopted")
+        }
+        precondition(adopted.owner == .amneziawg && adopted.connectedAt == 9)
+        precondition(adopted.ipFamilies == ["ipv4"] && adopted.stealthEndpoint == marker.stealthEndpoint)
+        marker.automatic = false
+        precondition(marker.adopted(by: sample, at: 9) == nil)
+
+        precondition(record.follow(sample))
+        precondition(record.owner == .amneziawg && record.ipFamilies == ["ipv4"])
+        precondition(record.connectedAt == 7 && !record.follow(sample))
+        // It freezes in turn: Stealth, whose entries relay to that endpoint.
+        sample = proven(.stealth)
+        sample.replacedOwner = .wireguard
+        precondition(record.follow(sample) && record.owner == .stealth)
+        precondition(record.ipFamilies == ["ipv4", "ipv6"] && record.stealthEndpoint == "192.0.2.3:51820")
+        // The first protocol works again, or its entries expired.
+        sample = proven(.wireguard)
+        sample.replacedOwner = .wireguard
+        precondition(record.follow(sample) && record.owner == .wireguard)
+
+        // An attempt under way, a protocol chosen by the user, or another
+        // family's engine never moves the record.
+        sample = proven(.amneziawg)
+        sample.replacedOwner = .wireguard
+        sample.connectInFlight = true
+        precondition(!record.follow(sample))
+        sample.connectInFlight = false
+        sample.owner = .openvpn
+        precondition(!record.follow(sample))
+        sample.owner = .amneziawg
+        record.automatic = false
+        precondition(!record.follow(sample) && record.owner == .wireguard)
     }
 
     /// A relaunch adopts a running provider only from its own unproven
@@ -363,6 +427,85 @@ struct TunnelTests {
         precondition(outcome(proven(.openvpn), of: undated) == "adopt")
     }
 
+    /// Once its entries expire, the extension rebuilds an Automatic Stealth
+    /// tunnel as direct WireGuard: that engine proves the same attempt, for a
+    /// relaunch and for a reply read after a suspension. Nothing else does.
+    private static func automaticFallback() throws {
+        let store = SecureStore()
+        let started = 1_755_123_400_000
+        // Fifteen days later: the entries of the attempt have expired.
+        let reopened = started + 15 * 86_400_000
+        func marker(_ owner: TunnelOwner, automatic: Bool) throws -> ActiveTunnel {
+            var attempt = ActiveTunnel(stage(owner))
+            attempt.automatic = automatic
+            attempt.stealthEndpoint = owner == .stealth ? "192.0.2.1:51820" : nil
+            try attempt.persistPending(in: store, at: started)
+            guard let pending = try ActiveTunnel.readPending(from: store) else {
+                preconditionFailure("The marker was not saved")
+            }
+            return pending
+        }
+        func outcome(_ pending: ActiveTunnel, _ sample: TunnelSessionStatus) -> String {
+            switch pending.adoption(by: sample, systemConnected: true, systemSettling: false, now: reopened) {
+            case .adopt(let record):
+                precondition(record.connectedAt == reopened && record.pendingSince == nil)
+                precondition(record.automatic == pending.automatic)
+                precondition(record.stealthEndpoint == pending.stealthEndpoint)
+                return "adopt " + record.owner.rawValue
+            case .wait:
+                return "wait"
+            case .reject:
+                return "reject"
+            }
+        }
+        let automatic = try marker(.stealth, automatic: true)
+        let manual = try marker(.stealth, automatic: false)
+        let direct = try marker(.wireguard, automatic: true)
+        let openvpn = try marker(.openvpn, automatic: false)
+        // WireGuardRecovery names the engine it replaced on its own.
+        func moved(_ engine: TunnelOwner, from previous: TunnelOwner) -> TunnelSessionStatus {
+            var sample = proven(engine)
+            sample.replacedOwner = previous
+            return sample
+        }
+        let rebuilt = moved(.wireguard, from: .stealth)
+
+        precondition(outcome(automatic, rebuilt) == "adopt wireguard")
+        precondition(outcome(automatic, proven(.stealth)) == "adopt stealth")
+        precondition(outcome(direct, moved(.stealth, from: .wireguard)) == "adopt stealth")
+        var recovering = rebuilt
+        recovering.recovering = true
+        recovering.peerHealthy = false
+        precondition(outcome(automatic, recovering) == "adopt wireguard")
+        // Stealth chosen by hand never falls back; no other engine qualifies.
+        precondition(outcome(manual, rebuilt) == "reject")
+        precondition(outcome(automatic, proven(.wireguard)) == "reject")
+        precondition(outcome(automatic, moved(.openvpn, from: .stealth)) == "reject")
+        precondition(outcome(automatic, proven(.amneziawg)) == "reject")
+        precondition(outcome(direct, proven(.stealth)) == "reject")
+        precondition(outcome(openvpn, proven(.wireguard)) == "reject")
+        // Neither a standby nor a connect still in flight proves WireGuard.
+        var standby = rebuilt
+        standby.phase = .standby
+        standby.engineRunning = false
+        standby.peerHealthy = nil
+        precondition(outcome(automatic, standby) == "reject")
+        var inFlight = rebuilt
+        inFlight.connectInFlight = true
+        precondition(outcome(automatic, inFlight) == "reject")
+
+        // connect's reply: the stage in use, of the same plan, is then proven.
+        let plan = [stage(.wireguard), stage(.amneziawg), stage(.stealth)]
+        precondition(automatic.provenStage(plan[2], of: plan, by: rebuilt).owner == .wireguard)
+        precondition(direct.provenStage(plan[0], of: plan, by: moved(.stealth, from: .wireguard)).owner == .stealth)
+        precondition(automatic.provenStage(plan[2], of: plan, by: proven(.stealth)).owner == .stealth)
+        precondition(automatic.provenStage(plan[2], of: plan, by: standby).owner == .stealth)
+        precondition(manual.provenStage(plan[2], of: plan, by: rebuilt).owner == .stealth)
+        precondition(automatic.provenStage(plan[2], of: [plan[2]], by: rebuilt).owner == .stealth)
+        precondition(openvpn.provenStage(stage(.openvpn), of: [], by: proven(.openvpn)).owner == .openvpn)
+        ActiveTunnel.clearPending(in: store)
+    }
+
     /// While a relaunch waits, the attempt is shown as a connection under
     /// way with its location and engine, never saved as the active record.
     /// A stop withdraws the marker and addresses that attempt's engine; a
@@ -470,14 +613,15 @@ struct TunnelTests {
 
     /// An identity call treats the attempt still waited for as the proven
     /// record: stop first before deleting what its engine may use, and a
-    /// dedicated code instead of tunnel_stop_failed for a new CSR.
+    /// dedicated code instead of tunnel_stop_failed for a new CSR. Only the
+    /// CSR of a renewal is prepared beside a running engine.
     private static func identityActions() {
         let openvpn = ActiveTunnel(stage(.openvpn))
         let amnezia = ActiveTunnel(stage(.amneziawg))
         let wireguard = ActiveTunnel(stage(.wireguard))
         func action(_ tunnel: ActiveTunnel, _ method: String, account: String = "account",
-                    device: String? = "device") -> IdentityTunnelAction {
-            tunnel.identityAction(method, accountId: account, deviceId: device)
+                    device: String? = "device", renewal: Bool = false) -> IdentityTunnelAction {
+            tunnel.identityAction(method, accountId: account, deviceId: device, renewal: renewal)
         }
         for tunnel in [openvpn, amnezia, wireguard] {
             precondition(action(tunnel, "clearAccountIdentity", device: nil) == .stopFirst)
@@ -492,6 +636,9 @@ struct TunnelTests {
         precondition(action(openvpn, "getOrCreateOpenVpnCsr") == .openVpnIdentityInUse)
         precondition(action(openvpn, "clearOpenVpnIdentity") == .stopFirst)
         precondition(action(openvpn, "cleanRevokedOpenVpnIdentity") == .stopFirst)
+        precondition(action(openvpn, "getOrCreateOpenVpnCsr", renewal: true) == .proceed)
+        precondition(action(openvpn, "clearOpenVpnIdentity", renewal: true) == .stopFirst)
+        precondition(action(openvpn, "cleanRevokedOpenVpnIdentity", renewal: true) == .stopFirst)
         for method in ["getOrCreateOpenVpnCsr", "clearOpenVpnIdentity", "cleanRevokedOpenVpnIdentity"] {
             precondition(action(openvpn, method, account: "other") == .proceed)
             precondition(action(openvpn, method, device: "other") == .proceed)
@@ -514,15 +661,68 @@ struct TunnelTests {
         precondition(result.status == "error" && result.message == "mapped_tunnel_failure")
         result = end(.system)
         precondition(result.status == "error" && result.message == "tunnel_disconnected")
-        for cause in [TunnelDisconnectCause.none, .system, .provider(TunnelError("tunnel_failure"))] {
+        // This process saw the tunnel end: no answer is still a failure.
+        result = end(.unanswered)
+        precondition(result.status == "error" && result.message == "tunnel_disconnected")
+        // A standby abandoned by the extension is no failure to show.
+        result = end(.provider(TunnelError("connection_cancelled")))
+        precondition(result.status == "idle" && result.message == nil)
+        for cause in [TunnelDisconnectCause.none, .system, .unanswered, .provider(TunnelError("tunnel_failure"))] {
             result = end(authorized: false, cause)
             precondition(result.status == "error" && result.message == "tun_permission_revoked")
         }
         // Without a loaded configuration nothing proves a clean stop.
         let manager = TunnelManager()
         precondition(manager.lastDisconnectCause() == .system)
-        precondition(manager.lastDisconnectError() == nil)
         precondition(!manager.authorized)
+
+        // A relaunch which finds the provider gone tells the same causes, but
+        // stays idle when the system does not answer.
+        func unseen(authorized: Bool = true, _ cause: TunnelDisconnectCause) -> String? {
+            TunnelState.unseenEnd(authorized: authorized, cause: cause) { "mapped_" + $0.code }
+        }
+        precondition(unseen(.none) == nil)
+        precondition(unseen(.unanswered) == nil)
+        precondition(unseen(.provider(TunnelError("connection_cancelled"))) == nil)
+        precondition(unseen(.system) == "tunnel_disconnected")
+        precondition(unseen(.provider(TunnelError("openvpn_certificate_expired")))
+            == "mapped_openvpn_certificate_expired")
+        for cause in [TunnelDisconnectCause.none, .system, .unanswered] {
+            precondition(unseen(authorized: false, cause) == "tun_permission_revoked")
+        }
+    }
+
+    /// A stop from Settings while a connection starts is a cancellation, not
+    /// a failure of the engine; every other end stays an error.
+    private static func stopDuringConnect() {
+        // The provider ended before it was ready.
+        let failure = TunnelError("openvpn_profile_rejected")
+        precondition(TunnelDisconnectCause.provider(failure).startError(begun: true) == failure)
+        precondition(TunnelDisconnectCause.none.startError(begun: true).code == "connection_cancelled")
+        precondition(TunnelDisconnectCause.none.startError(begun: false).code == "network_protection_failed")
+        for cause in [TunnelDisconnectCause.system, .unanswered] {
+            precondition(cause.startError(begun: true).code == "network_protection_failed")
+        }
+        // Or it left without answering connect.
+        for code in ["broker_unavailable", "broker_response_timeout"] {
+            precondition(TunnelState.lostProvider(TunnelError(code), systemConnected: false))
+            precondition(!TunnelState.lostProvider(TunnelError(code), systemConnected: true))
+        }
+        precondition(!TunnelState.lostProvider(TunnelError("tunnel_handshake_timeout"), systemConnected: false))
+        precondition(!TunnelState.lostProvider(BridgeError.cancelled, systemConnected: false))
+
+        // Another app's VPN ends the attempt the same way, but disables the
+        // configuration: that is told, whatever the attempt ended on.
+        func told(_ failure: BridgeError, stoppedOutside: Bool = false, authorized: Bool = true) -> String {
+            TunnelState.startFailure(failure, stoppedOutside: stoppedOutside, authorized: authorized).code
+        }
+        let timeout = BridgeError("wireguard_handshake_timeout")
+        precondition(told(timeout) == "wireguard_handshake_timeout")
+        precondition(told(timeout, stoppedOutside: true) == "session_operation_cancelled")
+        precondition(told(.cancelled) == "session_operation_cancelled")
+        precondition(told(timeout, authorized: false) == "tun_permission_revoked")
+        precondition(told(timeout, stoppedOutside: true, authorized: false) == "tun_permission_revoked")
+        precondition(told(.cancelled, authorized: false) == "tun_permission_revoked")
     }
 
     private static func connectionEvidence() {
@@ -651,6 +851,17 @@ struct TunnelTests {
         precondition(!result.ok && result.error?.code == failure.code && result.id == call.id)
         let remoteError = TunnelError(nsError: failure.nsError)
         precondition(remoteError?.code == failure.code)
+        // The numeric code alone still names the end of a session.
+        precondition(Set(TunnelError.numericCodes.values).count == TunnelError.numericCodes.count)
+        let bare = NSError(domain: TunnelIPC.errorDomain,
+                           code: TunnelError.numericCode(for: "openvpn_certificate_expired"))
+        precondition(TunnelError(nsError: bare)?.code == "openvpn_certificate_expired")
+        // A stop overtakes the failure of the request it interrupted.
+        let interrupted = TunnelReply.failure(call.id, TunnelError("network_protection_failed"))
+        let stopped = interrupted.answered(stopping: true)
+        precondition(!stopped.ok && stopped.id == call.id && stopped.error?.code == "connection_cancelled")
+        precondition(interrupted.answered(stopping: false).error?.code == "network_protection_failed")
+        precondition(TunnelReply.success(call.id).answered(stopping: true).ok)
         let oversized = String(repeating: "x", count: TunnelIPC.maximumMessageBytes)
         do {
             _ = try TunnelRequest(method: "test", args: .string(oversized)).encoded()

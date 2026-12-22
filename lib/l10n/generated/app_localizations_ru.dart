@@ -644,6 +644,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get action_copy => 'Копировать';
 
   @override
+  String get action_copied => 'Скопировано';
+
+  @override
+  String get action_copyFailed => 'Не удалось скопировать';
+
+  @override
   String get action_update => 'Обновить';
 
   @override
@@ -843,7 +849,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'location_migration_slow':
           'Сервер всё ещё подготавливает перемещение в $target. Через несколько минут нажмите «Продолжить».',
       'location_migration_conflict':
-          'Состояние устройства изменилось на сервере. Обновите список устройств, затем продолжите изменение.',
+          'Обновите список устройств, затем снова попробуйте изменить локацию.',
       'location_migration_verification_failed':
           'Сервер не подтвердил новую локацию. Предыдущая локальная идентичность сохранена.',
       'location_migration_device_changed':
@@ -948,15 +954,13 @@ class AppLocalizationsRu extends AppLocalizations {
           'Сейчас мы не можем подтвердить доступность этой локации. Выберите другую локацию или повторите попытку позже.',
       'target_unavailable': 'Этот сервер временно недоступен.',
       'not_found': 'Этот элемент больше недоступен в вашей учётной записи.',
-      'invalid_openvpn_csr':
-          'Создайте новую идентичность OpenVPN и повторите попытку.',
+      'invalid_openvpn_csr': 'Выберите «Автоматически» или WireGuard.',
       'openvpn_profile_exists':
           'Для этого устройства уже существует профиль OpenVPN.',
       'openvpn_profile_revoked': 'Обновите профиль OpenVPN, чтобы продолжить.',
       'openvpn_operation_pending':
           'Изменение всё ещё распространяется. Повторите попытку позже.',
-      'openvpn_operation_terminal':
-          'Создайте новую идентичность OpenVPN и повторите попытку.',
+      'openvpn_operation_terminal': 'Выберите «Автоматически» или WireGuard.',
       'openvpn_address_unavailable':
           'В настоящее время адрес OpenVPN недоступен.',
       'openvpn_profile_conflict':

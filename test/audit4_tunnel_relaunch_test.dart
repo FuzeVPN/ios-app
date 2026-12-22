@@ -4,7 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fuzevpn_ios/core/models.dart';
 import 'package:fuzevpn_ios/core/repositories.dart';
 
-String _source(String path) => File(path).readAsStringSync();
+// Some sources are committed with CRLF, on every platform.
+String _source(String path) =>
+    File(path).readAsStringSync().replaceAll('\r\n', '\n');
 
 String _body(String source, String start, {String end = '\n    }\n'}) {
   final index = source.indexOf(start);
@@ -61,11 +63,11 @@ void main() {
         2,
       );
       expect(timeout, contains('publish(.checking, sample: nil)'));
-      expect(timeout, contains('sample.completesConnect(for: stage.owner)'));
+      expect(timeout, contains('marker.completedOwner(sample) != nil'));
       // The commit below still observes the sample before saving anything.
       expect(
         connection,
-        contains('guard let observation = observe(proof, owner: stage.owner)'),
+        contains('guard let observation = observe(proof, owner: proven.owner)'),
       );
     });
   });

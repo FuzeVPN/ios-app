@@ -3100,7 +3100,7 @@ void main() {
               'de',
             }.contains(language.locale.languageCode)
             ? language.locale.languageCode
-            : 'fr';
+            : 'en';
         expect(opened, [
           'https://fuzevpn.com/$publicLanguage/privacy.html#rights-deletion',
         ]);
@@ -3470,6 +3470,7 @@ void main() {
             );
 
         harness.api.migrationResult = harness.store.migrations.values.single;
+        harness.api.enrolledLocation = _frankfurt;
         await harness.controller.initialize();
         await tester.pump();
         await harness.controller.setLocale(const Locale('fr'));
@@ -3560,6 +3561,7 @@ void main() {
               status: LocationMigrationStatus.draining,
             );
         harness.api.migrationResult = harness.store.migrations.values.single;
+        harness.api.enrolledLocation = _frankfurt;
         harness.tunnel.initialState = const VpnRuntimeState(
           phase: VpnRuntimePhase.connected,
           protocol: VpnProtocol.openVpn,

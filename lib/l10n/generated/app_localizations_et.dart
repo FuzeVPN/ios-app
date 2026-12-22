@@ -641,6 +641,12 @@ class AppLocalizationsEt extends AppLocalizations {
   String get action_copy => 'Kopeeri';
 
   @override
+  String get action_copied => 'Kopeeritud';
+
+  @override
+  String get action_copyFailed => 'Kopeerimine ei õnnestunud';
+
+  @override
   String get action_update => 'Uuenda';
 
   @override
@@ -836,7 +842,7 @@ class AppLocalizationsEt extends AppLocalizations {
       'location_migration_slow':
           'Server valmistab üleminekut asukohta $target endiselt ette. Mõne hetke pärast kasuta nuppu „Jätka asukoha muutmist“.',
       'location_migration_conflict':
-          'Seadme olek muutus serveris. Värskenda seadmeid ja jätka seejärel asukoha muutmist.',
+          'Värskenda seadmeid ja proovi asukoha muutmist uuesti.',
       'location_migration_verification_failed':
           'Server ei kinnitanud uut asukohta. Eelmine kohalik identiteet jäeti alles.',
       'location_migration_device_changed':
@@ -936,14 +942,13 @@ class AppLocalizationsEt extends AppLocalizations {
           'Praegu ei saa kinnitada, kas see asukoht on saadaval. Vali teine asukoht või proovi hiljem uuesti.',
       'target_unavailable': 'See server on ajutiselt kättesaamatu.',
       'not_found': 'See üksus ei ole enam sinu kontol saadaval.',
-      'invalid_openvpn_csr': 'Loo uus OpenVPN-i identiteet ja proovi uuesti.',
+      'invalid_openvpn_csr': 'Vali Automaatne või WireGuard.',
       'openvpn_profile_exists':
           'Selle seadme jaoks on OpenVPN-i profiil juba olemas.',
       'openvpn_profile_revoked': 'Jätkamiseks uuenda OpenVPN-i profiili.',
       'openvpn_operation_pending':
           'Muudatus on veel rakendumas. Proovi hiljem uuesti.',
-      'openvpn_operation_terminal':
-          'Loo uus OpenVPN-i identiteet ja proovi uuesti.',
+      'openvpn_operation_terminal': 'Vali Automaatne või WireGuard.',
       'openvpn_address_unavailable':
           'Praegu pole ühtegi OpenVPN-i aadressi saadaval.',
       'openvpn_profile_conflict':

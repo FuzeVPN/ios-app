@@ -604,6 +604,9 @@ Widget _app(
 );
 
 class _UiController extends ChangeNotifier implements VpnAppController {
+  @override
+  bool get canManageUnlinkedGuestReceipt => false;
+
   final login = Completer<bool>();
   final registration = Completer<bool>();
   @override

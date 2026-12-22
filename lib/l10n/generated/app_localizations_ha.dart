@@ -639,6 +639,12 @@ class AppLocalizationsHa extends AppLocalizations {
   String get action_copy => 'Kwafa';
 
   @override
+  String get action_copied => 'An kwafa';
+
+  @override
+  String get action_copyFailed => 'Ba a iya kwafa ba';
+
+  @override
   String get action_update => 'Sabunta';
 
   @override
@@ -833,7 +839,7 @@ class AppLocalizationsHa extends AppLocalizations {
       'location_migration_slow':
           'Sabar har yanzu tana shirya canji zuwa $target. Ku ci gaba da canjin bayan ɗan lokaci.',
       'location_migration_conflict':
-          'Yanayin na’urar ya canza a sabar. Ku sabunta na’urori, sannan ku ci gaba da canjin.',
+          'Ku sabunta na’urori, sannan ku sake gwada canjin wuri.',
       'location_migration_verification_failed':
           'Sabar ba ta tabbatar da sabon wurin ba. An ajiye tsohuwar shaidar gida.',
       'location_migration_device_changed':
@@ -935,16 +941,14 @@ class AppLocalizationsHa extends AppLocalizations {
           'Ba za mu iya tabbatar da cewa wannan wuri yana samuwa a yanzu ba. Ku zaɓi wani wuri ko ku sake gwadawa daga baya.',
       'target_unavailable': 'Wannan sabar ba ta samuwa na ɗan lokaci.',
       'not_found': 'Wannan abu ba ya ƙara samuwa a asusunku.',
-      'invalid_openvpn_csr':
-          'Ku ƙirƙiri sabuwar shaidar OpenVPN, sannan ku sake gwadawa.',
+      'invalid_openvpn_csr': 'Ku zaɓi Atomatik ko WireGuard.',
       'openvpn_profile_exists':
           'Akwai bayanin martabar OpenVPN na wannan na’ura.',
       'openvpn_profile_revoked':
           'Ku sabunta bayanin martabar OpenVPN don ci gaba.',
       'openvpn_operation_pending':
           'Canjin yana ci gaba da yaɗuwa. Ku sake gwadawa daga baya.',
-      'openvpn_operation_terminal':
-          'Ku ƙirƙiri sabuwar shaidar OpenVPN, sannan ku sake gwadawa.',
+      'openvpn_operation_terminal': 'Ku zaɓi Atomatik ko WireGuard.',
       'openvpn_address_unavailable':
           'Babu adireshin OpenVPN da ke samuwa a yanzu.',
       'openvpn_profile_conflict':

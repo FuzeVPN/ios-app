@@ -40,7 +40,11 @@ amorçage a besoin du réseau. Les versions et empreintes de Flutter 3.47.8,
 Go 1.27.5 et des dépendances natives figurent dans `.flutter-version` et
 `tools/*-pins.json`. La ligne `toolchain` de `ios/engine/go.mod` reprend la version
 de Go épinglée, et `tools/build-engine.sh` refuse tout autre compilateur. Le script
-installe les outils dans `.toolchain/` et utilise le verrouillage de `pubspec.lock`. Pour réutiliser les caches déjà alimentés,
+installe les outils dans `.toolchain/` et utilise le verrouillage de `pubspec.lock`.
+Il lance `flutter pub get`, qui réécrit `analysis_options.yaml` et
+`lib/l10n/generated` : la copie versionnée doit être exactement cette sortie, en
+LF. La CI échoue si un fichier suivi change à cette étape, car une archive exige
+un arbre propre. Pour réutiliser les caches déjà alimentés,
 exécuter `bash tools/bootstrap-ios.sh --offline`. Dans un nouveau terminal, recharger
 `source .toolchain/env.sh`.
 
@@ -244,6 +248,30 @@ sont rejouées au lancement.
   nœud si disponible, puis les entrées Furtif valides. Une preuve de connexion est
   requise avant d’afficher l’état connecté. Les routes de veille couvrent les deux
   familles IP entre essais. Le client ne configure pas le démarrage à la demande.
+- Certains réseaux laissent passer la poignée de main et quelques paquets, puis
+  bloquent le reste. Pendant les premières secondes d’un tunnel WireGuard,
+  AmneziaWG ou Furtif, l’extension suit donc les données reçues, sans compter les
+  poignées de main (`WireGuardInitialWatch`). Elle envoie une question DNS au
+  début, puis après 5 et 10 s. Un serveur sain répond à toute donnée en 10 s au
+  plus : des envois restés 15 s sans réponse indiquent un blocage. Un tunnel au
+  repos n’est jamais jugé figé. Un changement de réseau termine ce suivi, une
+  veille de l’iPhone le fait repartir de zéro.
+  - En Automatique, l’app joint les étapes suivantes au message de connexion.
+    L’extension les garde scellées en mémoire. Elle passe seule à l’étape
+    suivante, même app suspendue ou fermée. En Furtif, elle passe à l’entrée
+    suivante. Quand tout est figé, elle recommence avec un délai croissant,
+    de 5 à 60 s. L’app affiche ensuite le protocole annoncé par l’extension.
+  - L’app retient les protocoles directs figés. La connexion Automatique
+    suivante les saute, sur ce réseau et pendant 24 h. Cette mémoire n’est pas
+    enregistrée. Un blocage survenu pendant que l’app est suspendue ou fermée
+    n’est retenu que si elle est rouverte avant la déconnexion ou le changement
+    de réseau.
+  - Un protocole figé n’est plus sauté dès que ses données passent de nouveau :
+    elles reprennent avant que l’extension le quitte, ou elle y revient et le
+    serveur répond pendant les premières secondes. Une poignée de main seule ne
+    suffit pas. La dernière option n’est jamais retirée.
+  - Un protocole direct choisi à la main n’a pas de suite. L’accueil affiche
+    Reconnexion. L’extension garde les routes et attend de nouvelles données.
 - OpenVPN est manuel. `tools/build-openvpn.sh` prépare Core 3.12_git (`master`,
   commit `566cd3a5`, fusion de `release/3.11.8`), OpenSSL, Asio, LZ4 et fmt. Ce
   commit, qui s’annonce `3.12_git:master`, n’est pas la version publiée 3.11.8 :
@@ -257,7 +285,14 @@ sont rejouées au lancement.
   (`ios/PacketTunnel/OpenVPN/FZActivationContract.hpp`) retire ce suffixe
   décimal avant `inet_pton`. Il refuse toujours les adresses link-local,
   multicast et `::/80`, ainsi que celles qui ne portent pas l’IPv4 du point
-  d’accès dans leurs 32 derniers bits. `tools/tests/openvpn.sh` le vérifie.
+  d’accès dans leurs 32 derniers bits. Ce retrait ne concerne que le contrôle
+  de l’adresse : la socket garde la portée. Core compare aussi l’expéditeur de
+  chaque réponse à l’adresse du serveur, portée comprise, alors que le système
+  annonce les réponses sans portée : il les rejetterait toutes. Le profil
+  généré contient donc `float`, qui désactive cette seule comparaison. La
+  socket reste connectée au point d’accès, le système écarte donc les autres
+  expéditeurs, et tls-crypt-v2 authentifie le canal de contrôle.
+  `tools/tests/openvpn.sh` vérifie ces deux règles.
   Suivre les avis de sécurité de `master` et de la ligne 3.11.x. Xcode compile
   l’adaptateur Objective-C++ et Core dans PacketTunnel.
   La clé P-256 est stockée chiffrée puis fournie en mémoire à Core selon le modèle
@@ -269,14 +304,35 @@ sont rejouées au lancement.
   profil reçu au démarrage. L’application le renouvelle de façon transparente,
   à la connexion et, pour un tunnel OpenVPN connecté, au démarrage de l’app et
   à chaque retour au premier plan, quand le certificat expire dans 7 jours ou
-  moins ou a expiré (même fenêtre que l’API et qu’Android). Le parcours est
-  celui du renouvellement existant : accès, liste des appareils et familles
-  d’adresses vérifiés avant l’arrêt (un refus ou une app de nouveau masquée
-  laissent le tunnel actif), arrêt du tunnel, nouvelle CSR, renouvellement,
-  puis reconnexion au même lieu. Le tunnel est brièvement coupé. Un refus après
-  l’arrêt (activation refusée, réseau perdu) laisse le tunnel arrêté avec un
-  message : une fois la CSR de renouvellement préparée, l’ancien certificat ne
-  peut plus être utilisé. Le même certificat est retenté au plus une fois par
+  moins ou a expiré (même fenêtre que l’API et qu’Android). Le nouveau
+  certificat est obtenu à travers le tunnel, avant de l’arrêter : accès, liste
+  des appareils et familles d’adresses vérifiés, nouvelle CSR, puis
+  renouvellement. Le code natif prépare cette CSR à côté de l’identité en
+  service, sans toucher à ses clés. Ensuite, un seul appel natif arrête le
+  tunnel et se reconnecte au même lieu, sous une même tâche d’arrière-plan :
+  l’app peut être masquée pendant ce temps. Le tunnel n’est coupé que pendant
+  cet appel. Si l’app est masquée avant la demande de renouvellement, rien
+  n’est envoyé et le retour suivant recommence.
+  Un refus de l’API, une limite horaire ou une réponse perdue laissent le
+  tunnel actif, avec un message. Si l’app a été masquée pendant l’opération,
+  que personne n’a demandée, l’échec est seulement noté dans les journaux ; un
+  message n’est affiché que si le renouvellement a coupé le tunnel. Une réponse
+  est perdue si le réseau l’interrompt, si elle est illisible, ou si une
+  passerelle répond `502`, `503` ou `504` à la place de l’API, sans code
+  d’erreur de celle-ci. Le serveur a alors pu délivrer le certificat et
+  révoquer l’ancien : le retour suivant dans l’app renvoie la même CSR, que le
+  serveur reconnaît. Il en va de même si le certificat est reçu mais que le
+  code natif refuse la reconnexion avant d’avoir arrêté le tunnel. Un retour
+  qui a lieu pendant que la demande est encore en cours n’en envoie pas une
+  seconde : il est traité dès qu’elle se termine. Si la connexion est coupée
+  avant, la suivante renouvelle : une fois la CSR de renouvellement préparée,
+  l’ancien certificat ne peut plus démarrer un tunnel. Deux cas arrêtent encore
+  le tunnel : un profil révoqué (`openvpn_profile_revoked`), dont l’identité
+  est nettoyée, et une erreur OpenVPN dont l’arrêt n’est pas confirmé, qui est
+  arrêtée avant la demande. Un tunnel arrêté entre-temps depuis les Réglages
+  d’iOS n’est pas relancé. Si seule la reconnexion échoue, le message donne
+  l’erreur de connexion, pas un échec du renouvellement.
+  Hors de ces cas, le même certificat est retenté au plus une fois par
   heure. Un certificat obtenu depuis la dernière tentative n’est renouvelé
   qu’une fois expiré ou passé la moitié de sa durée de vie. Un Retry-After de
   l’API est attendu sans message.
@@ -347,21 +403,50 @@ Sur iPhone ou iPad signé, contrôler notamment les scénarios suivants.
 1. Refus puis acceptation du VPN, arrêt depuis Réglages, annulation pendant la
    connexion, relance de l’app avec tunnel actif et après redémarrage du téléphone.
    Après un arrêt depuis Réglages, l’accueil affiche « Déconnecté » sans avis
-   d’erreur. Après l’usage du VPN d’une autre app, la connexion réactive FuzeVPN
-   sans rouvrir la fenêtre d’information déjà acceptée.
+   d’erreur. Refaire cet arrêt pendant la connexion : pendant la poignée de main
+   WireGuard, un essai Furtif puis la négociation OpenVPN. L’accueil doit aussi
+   revenir à « Déconnecté », sans erreur. Activer ensuite le VPN d’une autre app
+   pendant la connexion : l’accueil doit dire qu’un autre VPN a pris la place.
+   Après cet usage, la connexion réactive FuzeVPN sans rouvrir la fenêtre
+   d’information déjà acceptée.
 2. Chaque protocole, résolution DNS, IPv4 seul, double pile et réseau IPv6 seul
    avec NAT64 (partage Internet du Mac). Sur ce dernier, ouvrir la page SmartDNS
    VPN coupé : elle doit afficher l’état du compte (adresses NAT64 construites
    à partir des adresses IPv4 de l’API), sans erreur réseau ; « IPv4 requise »
    seulement sur un réseau IPv6 seul sans NAT64 fonctionnel. En OpenVPN, la
-   connexion doit aboutir en Wi-Fi sur ce partage NAT64, comme en WireGuard.
+   connexion doit aboutir en Wi-Fi sur ce partage NAT64, comme en WireGuard,
+   et aussi en 4G/5G chez un opérateur qui ne donne qu’IPv6.
    Bloquer les ports directs sur un réseau de test pour contrôler l’ordre
    Automatique et le passage en Furtif. Vérifier l’absence de trafic hors
-   tunnel pendant la transition.
+   tunnel pendant la transition. Contrôler aussi le gel juste après la
+   connexion.
+   - En Automatique, attendre « Connecté » en WireGuard, puis bloquer 3 s plus
+     tard tout l’UDP vers le nœud. Attendu : la ligne « wireguard
+     initial_freeze » au journal en 20 s environ, l’état Reconnexion, puis
+     Connecté en Furtif en moins de 40 s. L’essai AmneziaWG, bloqué lui aussi,
+     dure 8 s. Se déconnecter puis se reconnecter : WireGuard n’est plus essayé.
+   - Refaire cet essai sans entrée Furtif utilisable : bloquer l’UDP vers le port
+     51820 (WireGuard) pendant 20 s seulement, et vers le port 51821 (AmneziaWG)
+     tout le temps. Le tunnel revient en WireGuard. Attendre 20 s, se
+     déconnecter puis se reconnecter : WireGuard est essayé en premier.
+   - Recommencer en ouvrant une autre app dès « Connecté ». La navigation doit
+     reprendre sans revenir dans FuzeVPN. Au retour, l’accueil affiche Connecté
+     en Furtif et le tunnel n’est pas arrêté.
+   - Sans blocage, laisser l’iPhone au repos une minute après la connexion, dans
+     chaque protocole : l’état Reconnexion ne doit pas apparaître.
 3. Veille, réveil, passage Wi-Fi vers cellulaire, perte complète du réseau,
    récupération Furtif et consommation mémoire de l’extension sous charge. En
    OpenVPN, couper le réseau pendant 60 s puis le rétablir : le tunnel doit se
-   reconnecter sans action de l’utilisateur. En Furtif, verrouiller puis
+   reconnecter sans action de l’utilisateur. Toujours en OpenVPN, lancer la
+   connexion en 4G puis rejoindre un Wi-Fi pendant la négociation : le trafic
+   doit passer dès la connexion ou après une reprise brève, sans attendre une
+   minute. En WireGuard, en AmneziaWG, puis
+   en Furtif, verrouiller l’iPhone 10 minutes, le déverrouiller et charger
+   aussitôt une page. Elle doit s’afficher en moins de 2 s, sans ligne
+   « wireguard wake_unanswered » au journal : l’horloge du moteur s’arrête
+   pendant la veille, et il renouvelle donc ses clés au réveil dès que la
+   dernière poignée de main date de plus de 120 s. Refaire l’essai en quittant
+   le Wi-Fi pendant le verrouillage : même délai. En Furtif, verrouiller puis
    réveiller l’iPhone sur le même Wi-Fi : aucun état de reprise ni nouvelle
    connexion REALITY. En Furtif en 4G, verrouiller l’iPhone plus de 30 minutes,
    puis le déverrouiller. Si la connexion REALITY a été perdue pendant la
@@ -399,6 +484,17 @@ Sur iPhone ou iPad signé, contrôler notamment les scénarios suivants.
      avec le lieu. L’app ne relance pas l’arrêt toutes les secondes : l’état
      n’alterne pas entre Déconnexion et Erreur. Un nouvel appui sur Annuler
      relance l’arrêt.
+   - Fin du tunnel sans l’app. Se connecter en OpenVPN avec un certificat de
+     courte durée, balayer l’app, attendre que le tunnel s’arrête, puis
+     rouvrir FuzeVPN. Attendu : la cause (par exemple certificat expiré) est
+     affichée une seule fois ; au relancement suivant, l’accueil affiche
+     « Déconnecté ».
+     Même parcours avec un arrêt depuis Réglages : « Déconnecté », sans erreur.
+   - Automatique passé de Furtif à WireGuard. Sur un réseau qui bloque les
+     ports directs, se connecter en Automatique et balayer l’app avant la fin
+     de la connexion. Rouvrir l’app après l’expiration des entrées Furtif, sur
+     un réseau ouvert où le tunnel est repassé en WireGuard direct. Attendu :
+     le tunnel n’est pas arrêté et l’accueil affiche WireGuard.
 5. CSR, activation, renouvellement, rejet d’un certificat révoqué et suppression
    d’identité. Contrôler le nom du CSR auprès du signataire. Renouvellement
    automatique du certificat OpenVPN :
@@ -411,7 +507,10 @@ Sur iPhone ou iPad signé, contrôler notamment les scénarios suivants.
      actif avec un message réseau, et rien n’est retenté avant une heure ;
    - rouvrir l’app puis la quitter aussitôt, pendant la vérification.
      Attendu : le tunnel reste actif, et le renouvellement a lieu à la
-     réouverture suivante.
+     réouverture suivante, sans message ;
+   - rouvrir l’app, la quitter dès que la demande est partie, attendre une
+     minute puis revenir. Attendu : aucun message réseau, et un nouveau
+     NotAfter peu après ce retour, sans quitter de nouveau l’app.
 6. Authentification, invité, renouvellement de session interrompu, déconnexion hors
    ligne et reprise après déverrouillage. Contrôler le navigateur OAuth et Turnstile.
 7. Achats sandbox, essai, paiement différé, restauration explicite, renouvellement,

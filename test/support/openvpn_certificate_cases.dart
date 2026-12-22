@@ -409,8 +409,10 @@ void openVpnCertificateTests() {
       await pumpEventQueue();
     }
 
+    // The native connection stops the previous tunnel itself.
     void renewsLikeNativeCode(_FakeTunnel tunnel) {
       tunnel.hooks['connectOpenVpn'] = () async {
+        tunnel.emitState(const VpnRuntimeState(phase: VpnRuntimePhase.idle));
         tunnel.openVpnCertificateStatus = _certificate(
           OpenVpnCertificatePhase.valid,
           renewed,
@@ -420,7 +422,7 @@ void openVpnCertificateTests() {
     }
 
     void expectRenewedAtItsLocation(_RestoredHarness h) {
-      expect(h.tunnel.disconnectCalls, 1);
+      expect(h.tunnel.disconnectCalls, 0);
       expect(h.tunnel.openVpnCsrCalls.single.renewal, isTrue);
       expect(h.api.renewOpenVpnCalls, 1);
       expect(h.api.createOpenVpnCalls, isEmpty);
@@ -468,7 +470,7 @@ void openVpnCertificateTests() {
         await h.controller.onAppResumed();
         await settle(h);
         expect(h.api.renewOpenVpnCalls, 1);
-        expect(h.tunnel.disconnectCalls, 1);
+        expect(h.tunnel.openVpnConnections, hasLength(1));
       });
     }
 
@@ -535,7 +537,7 @@ void openVpnCertificateTests() {
       expect(h.tunnel.openVpnConnections, isEmpty);
     });
 
-    test('a renewal refused before the stop keeps the tunnel, and is not '
+    test('a renewal refused before its request keeps the tunnel, and is not '
         'repeated at each return', () async {
       final h = await _certificateHarness(
         prepare: (api, store, tunnel) {
@@ -623,8 +625,8 @@ void openVpnCertificateTests() {
       expect(h.tunnel.openVpnConnections, isEmpty);
     });
 
-    test('an activation refused after the stop leaves the tunnel stopped, '
-        'with its notice', () async {
+    test('an activation refused leaves the tunnel running, with its '
+        'notice', () async {
       final h = await _certificateHarness(
         prepare: (api, store, tunnel) {
           api.openVpnActivation = _openVpnActivation('device-current');
@@ -643,19 +645,16 @@ void openVpnCertificateTests() {
       );
       await h.controller.onAppResumed();
       await settle(h);
-      expect(h.tunnel.disconnectCalls, 1);
       expect(h.tunnel.openVpnCsrCalls.single.renewal, isTrue);
       expect(h.api.renewOpenVpnCalls, 1);
-      // Native code cannot start the previous certificate once a renewal
-      // is prepared: the refusal is shown, and the next connection renews.
+      expect(h.tunnel.disconnectCalls, 0);
       expect(h.tunnel.openVpnConnections, isEmpty);
       expect(h.controller.isConnecting, isFalse);
-      expect(h.controller.isConnected, isFalse);
-      expect(h.controller.tunnelState.phase, VpnRuntimePhase.idle);
+      expect(h.controller.isConnected, isTrue);
       expect(h.controller.notice, isNotNull);
     });
 
-    test('an app hidden before the stop leaves the tunnel running, and the '
+    test('an app hidden before the request leaves the tunnel running, and the '
         'next return renews', () async {
       final h = await _certificateHarness(
         prepare: (api, store, tunnel) {
@@ -715,7 +714,7 @@ void openVpnCertificateTests() {
       await h.controller.onAppResumed();
       await settle(h);
       expect(h.api.renewOpenVpnCalls, 1);
-      expect(h.tunnel.disconnectCalls, 1);
+      expect(h.tunnel.openVpnConnections, hasLength(1));
       expect(h.controller.isConnected, isTrue);
       expect(h.controller.notice, same(earlier));
     });
@@ -749,7 +748,7 @@ void openVpnCertificateTests() {
       await h.controller.onAppResumed();
       await settle(h);
       expect(h.api.renewOpenVpnCalls, 1);
-      expect(h.tunnel.disconnectCalls, 1);
+      expect(h.tunnel.openVpnConnections, hasLength(1));
       expect(h.controller.isConnected, isTrue);
       expect(h.controller.openVpnCertificate?.notAfter, shortLived);
 
@@ -760,7 +759,7 @@ void openVpnCertificateTests() {
         await settle(h);
       }
       expect(h.api.renewOpenVpnCalls, 1);
-      expect(h.tunnel.disconnectCalls, 1);
+      expect(h.tunnel.openVpnConnections, hasLength(1));
       expect(h.controller.isConnected, isTrue);
 
       // Expired while the app was hidden: renewed again.
@@ -772,7 +771,8 @@ void openVpnCertificateTests() {
       await h.controller.onAppResumed();
       await settle(h);
       expect(h.api.renewOpenVpnCalls, 2);
-      expect(h.tunnel.disconnectCalls, 2);
+      expect(h.tunnel.disconnectCalls, 0);
+      expect(h.tunnel.openVpnConnections, hasLength(2));
       expect(h.controller.isConnected, isTrue);
     });
 

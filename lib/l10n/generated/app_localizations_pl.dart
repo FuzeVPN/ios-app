@@ -643,6 +643,12 @@ class AppLocalizationsPl extends AppLocalizations {
   String get action_copy => 'Kopiuj';
 
   @override
+  String get action_copied => 'Skopiowano';
+
+  @override
+  String get action_copyFailed => 'Nie można skopiować';
+
+  @override
   String get action_update => 'Aktualizuj';
 
   @override
@@ -838,7 +844,7 @@ class AppLocalizationsPl extends AppLocalizations {
       'location_migration_slow':
           'Serwer nadal przygotowuje przeniesienie do $target. Za chwilę użyj opcji Wznów.',
       'location_migration_conflict':
-          'Stan urządzenia zmienił się na serwerze. Odśwież urządzenia, a następnie wznów zmianę.',
+          'Odśwież urządzenia, a następnie spróbuj ponownie zmienić lokalizację.',
       'location_migration_verification_failed':
           'Serwer nie potwierdził nowej lokalizacji. Poprzednia lokalna tożsamość została zachowana.',
       'location_migration_device_changed':
@@ -939,15 +945,13 @@ class AppLocalizationsPl extends AppLocalizations {
           'Nie możemy teraz potwierdzić, czy ta lokalizacja jest dostępna. Wybierz inną lokalizację lub spróbuj ponownie później.',
       'target_unavailable': 'Ten serwer jest tymczasowo niedostępny.',
       'not_found': 'Ten element nie jest już dostępny na Twoim koncie.',
-      'invalid_openvpn_csr':
-          'Utwórz nową tożsamość OpenVPN i spróbuj ponownie.',
+      'invalid_openvpn_csr': 'Wybierz Automatyczny lub WireGuard.',
       'openvpn_profile_exists':
           'Profil OpenVPN już istnieje dla tego urządzenia.',
       'openvpn_profile_revoked': 'Odnów profil OpenVPN, aby kontynuować.',
       'openvpn_operation_pending':
           'Zmiana jest nadal wdrażana. Spróbuj ponownie później.',
-      'openvpn_operation_terminal':
-          'Utwórz nową tożsamość OpenVPN i spróbuj ponownie.',
+      'openvpn_operation_terminal': 'Wybierz Automatyczny lub WireGuard.',
       'openvpn_address_unavailable':
           'Obecnie nie ma dostępnego adresu OpenVPN.',
       'openvpn_profile_conflict':

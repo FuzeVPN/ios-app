@@ -74,7 +74,8 @@ extension VpnSmartDns on VpnAppController {
 
   bool get smartDnsLoadFailed => _smartDns?.loadFailed ?? false;
 
-  /// Set by a change that was not made, until the next one.
+  /// Set by a change that was not made, until the next one or the next
+  /// successful read of the state.
   SmartDnsFailure? get smartDnsFailure => _smartDns?.failure;
 
   /// A tunnel is up or on its way: a request may leave through a server of
@@ -127,6 +128,8 @@ extension VpnSmartDns on VpnAppController {
     notifyListeners();
     try {
       await _readSmartDns(state, api, operation, keepOnFailure: true);
+      // The refusal of an earlier change says nothing of the state just read.
+      if (!state.loadFailed) state.failure = null;
     } finally {
       state.loading = false;
       if (!_disposed) notifyListeners();

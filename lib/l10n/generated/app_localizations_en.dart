@@ -639,6 +639,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get action_copy => 'Copy';
 
   @override
+  String get action_copied => 'Copied';
+
+  @override
+  String get action_copyFailed => 'Unable to copy';
+
+  @override
   String get action_update => 'Update';
 
   @override
@@ -833,7 +839,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'location_migration_slow':
           'The server is still preparing the move to $target. Use Resume in a few moments.',
       'location_migration_conflict':
-          'The device state changed on the server. Refresh devices, then resume the change.',
+          'Refresh devices, then try the location change again.',
       'location_migration_verification_failed':
           'The server did not confirm the new location. The previous local identity was kept.',
       'location_migration_device_changed':
@@ -934,14 +940,13 @@ class AppLocalizationsEn extends AppLocalizations {
           'We cannot confirm whether this location is available right now. Choose another location or try again later.',
       'target_unavailable': 'This server is temporarily unavailable.',
       'not_found': 'This item is no longer available on your account.',
-      'invalid_openvpn_csr': 'Create a new OpenVPN identity and try again.',
+      'invalid_openvpn_csr': 'Choose Automatic or WireGuard.',
       'openvpn_profile_exists':
           'An OpenVPN profile already exists for this device.',
       'openvpn_profile_revoked': 'Renew the OpenVPN profile to continue.',
       'openvpn_operation_pending':
           'The change is still propagating. Try again later.',
-      'openvpn_operation_terminal':
-          'Create a new OpenVPN identity and try again.',
+      'openvpn_operation_terminal': 'Choose Automatic or WireGuard.',
       'openvpn_address_unavailable':
           'No OpenVPN address is currently available.',
       'openvpn_profile_conflict':

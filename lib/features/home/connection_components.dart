@@ -129,6 +129,7 @@ class TunnelHero extends StatelessWidget {
                   ),
                   SizedBox(height: compact ? 8 : 10),
                   Semantics(
+                    container: true,
                     liveRegion: true,
                     child: Column(
                       children: <Widget>[
@@ -349,6 +350,7 @@ class ConnectionLocationSelector extends StatelessWidget {
             Localizations.localeOf(context).toLanguageTag(),
           );
     final Widget content = Semantics(
+      container: true,
       button: true,
       enabled: !locked,
       label: context.copy('connection.location'),
@@ -383,13 +385,16 @@ class ConnectionLocationSelector extends StatelessWidget {
                           height: 22,
                         ),
                 );
-                final Widget eyebrow = Text(
-                  context.copy('connection.location'),
-                  style: FuzeVpnTheme.mono(
-                    fontSize: 10,
-                    color: scheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w400,
-                    letterSpacing: 0.3,
+                // The label and the value above already say these texts.
+                final Widget eyebrow = ExcludeSemantics(
+                  child: Text(
+                    context.copy('connection.location'),
+                    style: FuzeVpnTheme.mono(
+                      fontSize: 10,
+                      color: scheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w400,
+                      letterSpacing: 0.3,
+                    ),
                   ),
                 );
                 final Widget arrow = Icon(
@@ -405,18 +410,23 @@ class ConnectionLocationSelector extends StatelessWidget {
                       eyebrow,
                       const SizedBox(height: 2),
                     ],
-                    Text(
-                      location == null
-                          ? context.copy('connection.chooseLocation')
-                          : location.city,
-                      style: Theme.of(context).textTheme.titleLarge,
+                    ExcludeSemantics(
+                      child: WholeWords(
+                        child: Text(
+                          location == null
+                              ? context.copy('connection.chooseLocation')
+                              : location.city,
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                      ),
                     ),
                     if (location != null) ...<Widget>[
                       const SizedBox(height: 2),
-                      Text(
-                        country,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
+                      ExcludeSemantics(
+                        child: Text(
+                          country,
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: scheme.onSurfaceVariant),
                         ),
                       ),
                     ],
@@ -487,7 +497,7 @@ class TunnelMetricsCard extends StatelessWidget {
     child: ExpansionTile(
       key: const PageStorageKey<String>('connection-details'),
       leading: const _ConnectionOptionIcon(icon: Icons.insights_outlined),
-      title: Text(context.copy('connection.details')),
+      title: WholeWords(child: Text(context.copy('connection.details'))),
       subtitle: Text(
         _effectiveProtocolLabel(context, controller),
         style: FuzeVpnTheme.mono(
@@ -931,7 +941,9 @@ class ProtocolOptions extends StatelessWidget {
         ),
         initiallyExpanded: showAlternatives,
         leading: const _ConnectionOptionIcon(icon: Icons.tune_outlined),
-        title: Text(context.copy('connection.advancedOptions')),
+        title: WholeWords(
+          child: Text(context.copy('connection.advancedOptions')),
+        ),
         subtitle: Text(
           '${context.copy('connection.protocol')} · '
           '${_effectiveProtocolLabel(context, controller)}',
@@ -1238,9 +1250,11 @@ class PrimaryVpnAction extends StatelessWidget {
               ? controller.requestUserDisconnect
               : controller.cancelConnectionAttempt,
           icon: const Icon(Icons.close),
-          label: Text(
-            context.copy('action.cancel'),
-            textAlign: TextAlign.center,
+          label: WholeWords(
+            child: Text(
+              context.copy('action.cancel'),
+              textAlign: TextAlign.center,
+            ),
           ),
         );
       case _PrimaryVpnMode.stopping:
@@ -1269,15 +1283,17 @@ class PrimaryVpnAction extends StatelessWidget {
                   ),
                 )
               : const Icon(Icons.power_settings_new, size: 26),
-          label: Text(
-            context.copy(
-              isStopping
-                  ? 'connection.disconnecting'
-                  : controller.needsStopConfirmation
-                  ? 'session.retryStop'
-                  : 'connection.disconnect',
+          label: WholeWords(
+            child: Text(
+              context.copy(
+                isStopping
+                    ? 'connection.disconnecting'
+                    : controller.needsStopConfirmation
+                    ? 'session.retryStop'
+                    : 'connection.disconnect',
+              ),
+              textAlign: TextAlign.center,
             ),
-            textAlign: TextAlign.center,
           ),
         );
         return Column(
@@ -1327,13 +1343,15 @@ class PrimaryVpnAction extends StatelessWidget {
                   ),
                 )
               : const Icon(Icons.power_settings_new, size: 26),
-          label: Text(
-            mode == _PrimaryVpnMode.changingLocation
-                ? context.copy('connection.locationChange')
-                : busy
-                ? context.copy('connection.connecting')
-                : context.copy('connection.connect'),
-            textAlign: TextAlign.center,
+          label: WholeWords(
+            child: Text(
+              mode == _PrimaryVpnMode.changingLocation
+                  ? context.copy('connection.locationChange')
+                  : busy
+                  ? context.copy('connection.connecting')
+                  : context.copy('connection.connect'),
+              textAlign: TextAlign.center,
+            ),
           ),
         );
         // An error that keeps a VPN host of this app without a tunnel (the
@@ -1361,9 +1379,11 @@ class PrimaryVpnAction extends StatelessWidget {
                   ? null
                   : controller.requestUserDisconnect,
               icon: const Icon(Icons.link_off),
-              label: Text(
-                context.copy('connection.disconnect'),
-                textAlign: TextAlign.center,
+              label: WholeWords(
+                child: Text(
+                  context.copy('connection.disconnect'),
+                  textAlign: TextAlign.center,
+                ),
               ),
             ),
           ],

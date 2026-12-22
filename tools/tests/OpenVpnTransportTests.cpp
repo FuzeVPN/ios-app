@@ -3,7 +3,9 @@
 // Run with bash tools/tests/openvpn.sh. Checks the transport address rule of
 // the packet tunnel (FZActivationContract.hpp) on the address text Core
 // reports to socket_protect and tun_builder_set_remote_address, which Asio
-// writes with a "%<scope id>" suffix whenever getaddrinfo() returned a scope.
+// writes with a "%<scope id>" suffix whenever getaddrinfo() returned a scope,
+// and the transport directives of the generated profile, which let Core
+// accept the replies of such an address.
 
 #include <cstdio>
 #include <string>
@@ -12,6 +14,7 @@
 
 namespace {
 
+using fuzevpn::ovpn::TransportDirectives;
 using fuzevpn::ovpn::TransportHostText;
 using fuzevpn::ovpn::TransportReachesEndpoint;
 
@@ -94,6 +97,10 @@ int main() {
     Expect(TransportHostText("64:ff9b::c000:201%4", &host) && host == "64:ff9b::c000:201", true, "scope removed");
     Expect(TransportHostText("64:ff9b::c000:201", &host) && host == "64:ff9b::c000:201", true, "text kept");
     Expect(TransportHostText("64:ff9b::c000:201%4", nullptr), false, "null output");
+
+    // Core compares the scope of a sender unless the profile has `float`.
+    Expect(TransportDirectives("192.0.2.1") == "proto udp\nremote 192.0.2.1 1194\nfloat\nnobind\n", true,
+           "transport directives");
 
     if (failures) {
         std::fprintf(stderr, "%d OpenVPN transport check(s) failed\n", failures);

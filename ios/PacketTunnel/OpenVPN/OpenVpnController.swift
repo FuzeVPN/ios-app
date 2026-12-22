@@ -260,8 +260,9 @@ final class OpenVpnController: EngineController {
     private var transportReconnect: DispatchWorkItem?
     private var clientStorage: FZOpenVPNClient?
     private var watchdog: DispatchSourceTimer?
-    /// Interface Core's last transport socket was bound to (0: not bound).
-    private var transportInterface: UInt32 = 0
+    /// Physical path when Core opened its last transport socket, which is
+    /// bound to its interface (index 0: not bound).
+    private var transportPath: PathObserver.State?
     /// Physical path of the last reconnect decision.
     private var observedPath: PathObserver.State?
 
@@ -362,7 +363,7 @@ final class OpenVpnController: EngineController {
         // for the observer's next change.
         let path = currentPath
         lock.lock()
-        let bound = transportInterface
+        let bound = transportPath?.interfaceIndex ?? 0
         let moved = path.requiresWakeReconnect(observed: observedPath, boundIndex: bound)
         // The observed path moves only with a reconnect: a change the
         // observer has not delivered yet still reaches defaultPathDidChange.
@@ -388,14 +389,15 @@ final class OpenVpnController: EngineController {
         return PathObserver.State(satisfied: true, interfaceIndex: host.physicalInterfaceIndex())
     }
 
-    /// Index for a new Core transport socket (IP_BOUND_IF), remembered so
-    /// that a wake reconnects only after a change of interface.
+    /// Index for a new Core transport socket (IP_BOUND_IF). Its path is
+    /// remembered so that a wake, or the commit of the session, reconnects
+    /// only after a change of network.
     private func transportInterfaceIndex() -> UInt32 {
-        let index = host.physicalInterfaceIndex()
+        let path = currentPath
         lock.lock()
-        transportInterface = index
+        transportPath = path
         lock.unlock()
-        return index
+        return path.interfaceIndex
     }
 
     func diagnosticSnapshot() -> [String: JSONValue] {
@@ -733,18 +735,23 @@ final class OpenVpnController: EngineController {
         }
         if outcome.succeeded {
             let generation = client.generation
-            let path = currentPath
             // The session state first: an end reported after the commit
             // below then finds the tunnel phase to leave.
             host.updateSession(owner: .openvpn, phase: .tunnel, engineRunning: true)
             host.updatePeerHealth(true)
             lock.lock()
             var endedCode: String?
+            var moved = false
             if let ended = pendingEnd, ended.generation == generation { endedCode = ended.code }
             pendingEnd = nil
             if endedCode == nil {
                 attempt?.committed = true
                 committedGeneration = generation
+                // A change of network during the negotiation found no session
+                // to reconnect. The path is read under this lock: a later
+                // change finds the session committed.
+                let path = currentPath
+                moved = path.requiresReconnect(socketPath: transportPath)
                 observedPath = path
                 connectedAt = MonotonicClock.nowMs()
                 diagnosticPhase = "connected"
@@ -759,6 +766,8 @@ final class OpenVpnController: EngineController {
                 lock.unlock()
                 return cleanUpFailedConnect(OpenVpnReply.error(code))
             }
+            // It takes the lock again: never call it under the lock.
+            if moved { scheduleTransportReconnect() }
             startDomainRefresh(arguments, generation: generation)
             host.trace(area: "openvpn", event: "connect_succeeded", code: nil)
             return nil

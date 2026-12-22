@@ -647,6 +647,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get action_copy => 'Копіювати';
 
   @override
+  String get action_copied => 'Скопійовано';
+
+  @override
+  String get action_copyFailed => 'Не вдалося скопіювати';
+
+  @override
   String get action_update => 'Оновити';
 
   @override
@@ -845,7 +851,7 @@ class AppLocalizationsUk extends AppLocalizations {
       'location_migration_slow':
           'Сервер усе ще готує переміщення до $target. Скористайтеся «Продовжити» за кілька хвилин.',
       'location_migration_conflict':
-          'Стан пристрою на сервері змінився. Оновіть список пристроїв, а потім продовжіть зміну.',
+          'Оновіть список пристроїв, а потім знову спробуйте змінити розташування.',
       'location_migration_verification_failed':
           'Сервер не підтвердив нове розташування. Попередню локальну ідентифікацію збережено.',
       'location_migration_device_changed':
@@ -949,13 +955,11 @@ class AppLocalizationsUk extends AppLocalizations {
           'Ми не можемо підтвердити, чи доступне це розташування зараз. Виберіть інше розташування або спробуйте пізніше.',
       'target_unavailable': 'Цей сервер тимчасово недоступний.',
       'not_found': 'Цей елемент більше недоступний у вашому обліковому записі.',
-      'invalid_openvpn_csr':
-          'Створіть нову ідентифікацію OpenVPN і спробуйте ще раз.',
+      'invalid_openvpn_csr': 'Виберіть «Автоматично» або WireGuard.',
       'openvpn_profile_exists': 'Для цього пристрою вже існує профіль OpenVPN.',
       'openvpn_profile_revoked': 'Оновіть профіль OpenVPN, щоб продовжити.',
       'openvpn_operation_pending': 'Зміна ще поширюється. Спробуйте пізніше.',
-      'openvpn_operation_terminal':
-          'Створіть нову ідентифікацію OpenVPN і спробуйте ще раз.',
+      'openvpn_operation_terminal': 'Виберіть «Автоматично» або WireGuard.',
       'openvpn_address_unavailable': 'Наразі немає доступної адреси OpenVPN.',
       'openvpn_profile_conflict':
           'Профіль змінився. Оновіть список пристроїв і спробуйте ще раз.',

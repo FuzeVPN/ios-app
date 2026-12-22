@@ -136,6 +136,19 @@ class RequireHeadTests(unittest.TestCase):
                 with self.assertRaisesRegex(SystemExit, message):
                     self.run_main(tools)
 
+    def test_files_rewritten_by_pub_get_name_their_cause(self):
+        generated = " M lib/l10n/generated/app_localizations_fr.dart\n"
+        for changes, explained in (
+            (generated, True),
+            (" M analysis_options.yaml\n", True),
+            (" M lib/app.dart\n" + generated, True),
+            (" M lib/app.dart\n", False),
+        ):
+            with self.subTest(changes=changes):
+                with self.assertRaisesRegex(SystemExit, "uncommitted changes") as failure:
+                    self.run_main(FakeTools(changes=changes))
+                self.assertEqual(explained, "flutter pub get" in str(failure.exception))
+
     def test_a_tag_on_another_commit_is_never_to_be_moved(self):
         published = FakeTools(remote="%s\trefs/tags/ios-v1.4.0-12\n" % OTHER)
         for tools in (FakeTools(local_tag=OTHER), published):

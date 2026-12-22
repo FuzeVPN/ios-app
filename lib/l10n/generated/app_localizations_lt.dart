@@ -643,6 +643,12 @@ class AppLocalizationsLt extends AppLocalizations {
   String get action_copy => 'Kopijuoti';
 
   @override
+  String get action_copied => 'Nukopijuota';
+
+  @override
+  String get action_copyFailed => 'Nepavyko nukopijuoti';
+
+  @override
   String get action_update => 'Atnaujinti';
 
   @override
@@ -838,7 +844,7 @@ class AppLocalizationsLt extends AppLocalizations {
       'location_migration_slow':
           'Serveris vis dar ruošia perkėlimą į $target. Po kelių akimirkų pasirinkite „Tęsti“.',
       'location_migration_conflict':
-          'Serveryje pasikeitė įrenginio būsena. Atnaujinkite įrenginius, tada tęskite keitimą.',
+          'Atnaujinkite įrenginius, tada bandykite vietos keitimą dar kartą.',
       'location_migration_verification_failed':
           'Serveris nepatvirtino naujos vietos. Ankstesnė vietinė tapatybė išsaugota.',
       'location_migration_device_changed':
@@ -939,15 +945,13 @@ class AppLocalizationsLt extends AppLocalizations {
           'Dabar negalime patvirtinti, ar ši vieta pasiekiama. Pasirinkite kitą vietą arba bandykite vėliau.',
       'target_unavailable': 'Šis serveris laikinai nepasiekiamas.',
       'not_found': 'Šis elementas jūsų paskyroje nebepasiekiamas.',
-      'invalid_openvpn_csr':
-          'Sukurkite naują OpenVPN tapatybę ir bandykite dar kartą.',
+      'invalid_openvpn_csr': 'Pasirinkite Automatinis arba WireGuard.',
       'openvpn_profile_exists': 'Šiam įrenginiui jau yra OpenVPN profilis.',
       'openvpn_profile_revoked':
           'Atnaujinkite OpenVPN profilį, kad galėtumėte tęsti.',
       'openvpn_operation_pending':
           'Pakeitimas dar įsigalioja. Bandykite vėliau.',
-      'openvpn_operation_terminal':
-          'Sukurkite naują OpenVPN tapatybę ir bandykite dar kartą.',
+      'openvpn_operation_terminal': 'Pasirinkite Automatinis arba WireGuard.',
       'openvpn_address_unavailable':
           'Šiuo metu nėra pasiekiamo OpenVPN adreso.',
       'openvpn_profile_conflict':

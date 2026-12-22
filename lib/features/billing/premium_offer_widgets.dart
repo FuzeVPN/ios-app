@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../app_theme.dart';
+import '../../core/platform_features.dart';
 import '../../core/play_billing.dart';
 import '../../l10n/app_copy.dart';
 import '../../l10n/app_formats.dart';
@@ -64,9 +65,12 @@ class PremiumIntroduction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    // Apple asks for the billed amount to be the most prominent pricing
+    // element: the largest text of the page never announces the free trial.
+    final announceTrial = hasTrial && !PlatformFeatures.isIos;
     final title = active
         ? 'billing.active'
-        : hasTrial
+        : announceTrial
         ? 'billing.trialTitle'
         : 'billing.premiumTitle';
     return Column(
@@ -124,7 +128,7 @@ class PremiumIntroduction extends StatelessWidget {
                     const SizedBox(height: 12),
                     Text(
                       context.copy(
-                        hasTrial
+                        announceTrial
                             ? 'billing.trialSubtitle'
                             : 'billing.premiumSubtitle',
                       ),
@@ -456,9 +460,34 @@ class _PremiumCheckoutSummaryState extends State<PremiumCheckoutSummary>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // App Store: the billed price first, larger than the trial.
+                if (PlatformFeatures.isIos) ...[
+                  Wrap(
+                    spacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        selection.formattedPrice,
+                        key: const ValueKey('subscription-billed-price'),
+                        style: theme.textTheme.headlineSmall,
+                      ),
+                      Text(
+                        context.copy(
+                          selection.basePlanId == 'yearly'
+                              ? 'billing.priceYearly'
+                              : 'billing.priceMonthly',
+                        ),
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 Text(
                   context.copy('billing.trialToday'),
-                  style: theme.textTheme.titleMedium,
+                  style: PlatformFeatures.isIos
+                      ? theme.textTheme.bodyMedium
+                      : theme.textTheme.titleMedium,
                 ),
                 const SizedBox(height: 4),
                 Text(

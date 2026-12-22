@@ -642,6 +642,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get action_copy => 'Salin';
 
   @override
+  String get action_copied => 'Disalin';
+
+  @override
+  String get action_copyFailed => 'Tidak dapat disalin';
+
+  @override
   String get action_update => 'Perbarui';
 
   @override
@@ -838,7 +844,7 @@ class AppLocalizationsId extends AppLocalizations {
       'location_migration_slow':
           'Server masih menyiapkan pemindahan ke $target. Gunakan Lanjutkan beberapa saat lagi.',
       'location_migration_conflict':
-          'Status perangkat berubah di server. Segarkan perangkat, lalu lanjutkan perubahan.',
+          'Segarkan perangkat, lalu coba ubah lokasi lagi.',
       'location_migration_verification_failed':
           'Server tidak mengonfirmasi lokasi baru. Identitas lokal sebelumnya tetap disimpan.',
       'location_migration_device_changed':
@@ -941,13 +947,12 @@ class AppLocalizationsId extends AppLocalizations {
           'Kami tidak dapat mengonfirmasi apakah lokasi ini tersedia sekarang. Pilih lokasi lain atau coba lagi nanti.',
       'target_unavailable': 'Server ini untuk sementara tidak tersedia.',
       'not_found': 'Item ini tidak lagi tersedia di akun Anda.',
-      'invalid_openvpn_csr': 'Buat identitas OpenVPN baru dan coba lagi.',
+      'invalid_openvpn_csr': 'Pilih Otomatis atau WireGuard.',
       'openvpn_profile_exists': 'Profil OpenVPN sudah ada untuk perangkat ini.',
       'openvpn_profile_revoked': 'Perbarui profil OpenVPN untuk melanjutkan.',
       'openvpn_operation_pending':
           'Perubahan masih disebarkan. Coba lagi nanti.',
-      'openvpn_operation_terminal':
-          'Buat identitas OpenVPN baru dan coba lagi.',
+      'openvpn_operation_terminal': 'Pilih Otomatis atau WireGuard.',
       'openvpn_address_unavailable':
           'Saat ini tidak ada alamat OpenVPN yang tersedia.',
       'openvpn_profile_conflict':

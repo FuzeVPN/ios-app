@@ -367,7 +367,14 @@ class BillingController extends ChangeNotifier {
     if (_autoRestore && next != null && next.allowAutoRestore) {
       final revision = accountRevision;
       scheduleMicrotask(() {
-        if (_current(revision)) unawaited(restorePurchases());
+        if (!_current(revision)) return;
+        unawaited(
+          _restorePurchases(
+            userInitiated: false,
+            announce: true,
+            quietFailure: true,
+          ),
+        );
       });
     }
   }
@@ -559,6 +566,16 @@ class BillingController extends ChangeNotifier {
         ?.then<String?>((String? key) => key, onError: (Object _) => null);
   }
 
+  /// The message of a failed entitlement or context read when the phone's
+  /// network explains nothing. Only a missing route (404), or a build without
+  /// a billing service, means that subscriptions are not offered yet: any
+  /// other failure is an outage.
+  static String _contextFailureKey(Object? error) => switch (error) {
+    ApiFailure(statusCode: 404) ||
+    PlayBillingException() => 'billing.comingSoon',
+    _ => 'guest.serviceUnavailable',
+  };
+
   /// [onFailure] receives the error of a request that failed.
   Future<bool> _refreshContext(
     int revision, {
@@ -639,7 +656,7 @@ class BillingController extends ChangeNotifier {
         if (_current(revision)) {
           messageRevision = _publishOutcome(
             messageRevision,
-            networkMessage ?? 'billing.comingSoon',
+            networkMessage ?? _contextFailureKey(failure),
           );
         }
       }
@@ -709,7 +726,10 @@ class BillingController extends ChangeNotifier {
     if (!_current(revision)) return;
     _endOperation(_BillingOperation.checkingAccess);
     if (!available) {
-      _publishOutcome(messageRevision, networkMessage ?? 'billing.comingSoon');
+      _publishOutcome(
+        messageRevision,
+        networkMessage ?? _contextFailureKey(failure),
+      );
     }
     _emit();
   }
@@ -736,7 +756,7 @@ class BillingController extends ChangeNotifier {
         if (_current(revision)) {
           _publishOutcome(
             messageRevision,
-            networkMessage ?? 'billing.comingSoon',
+            networkMessage ?? _contextFailureKey(failure),
           );
         }
         return;
@@ -943,13 +963,16 @@ class BillingController extends ChangeNotifier {
 
   /// [announceRestore]: false while an automatic restore finds access that
   /// was already granted; it then keeps the message on screen, except for a
-  /// purchase of this session that only now settles.
+  /// purchase of this session that only now settles, a final refusal or an
+  /// access lost meanwhile. [quietFailure]: a check that nobody asked for keeps
+  /// its own passing failure to itself while the access stands.
   Future<void> _verify(
     List<PlayPurchase> purchases,
     int revision, {
     required bool restoring,
     String? replayOwner,
     bool announceRestore = true,
+    bool quietFailure = false,
   }) async {
     // A concurrent catalog refresh can temporarily clear _context while this
     // batch waits for the server. Its admitted owner still belongs to the scope.
@@ -1050,6 +1073,16 @@ class BillingController extends ChangeNotifier {
           // blocks checkout with an explanation and the store's management;
           // a later restore verifies it again.
           final refusal = _storeRefusalMessageKey(error);
+          // A silent check of a receipt already settled failed for the
+          // moment: the access stands, so neither the message nor the
+          // receipt's state changes.
+          if (refusal == null &&
+              quietFailure &&
+              !wasUnsettled &&
+              verification?.liveUpdate == null &&
+              subscription?.hasAccess == true) {
+            continue;
+          }
           if (refusal != null) {
             _unsettledTokens.remove(key);
             _storeRefusals[key] = refusal;
@@ -1092,9 +1125,12 @@ class BillingController extends ChangeNotifier {
   /// [announce]: false for the automatic restore on a return to the app. It
   /// keeps the message on screen (a purchase result, for instance) and never
   /// reports an empty restore; it says "restored" only when access returns.
+  /// Its own failure is not reported either while the access stands, nor that
+  /// of the automatic restore of a launch ([quietFailure]).
   Future<void> _restorePurchases({
     required bool userInitiated,
     required bool announce,
+    bool quietFailure = false,
   }) async {
     syncAccount();
     if (isBusy || _account == null) return;
@@ -1111,9 +1147,19 @@ class BillingController extends ChangeNotifier {
     final messageRevision = _messageRevision;
     _emit();
     void publish(String key) {
-      if (announce || (key != 'billing.restoreEmpty' && messageKey == null)) {
+      final accessStands = hadAccess && subscription?.hasAccess == true;
+      if (announce ||
+          (key != 'billing.restoreEmpty' &&
+              messageKey == null &&
+              !accessStands)) {
         _publishOutcome(messageRevision, key);
       }
+    }
+
+    // Whoever did not ask learns of a failure only if the access is missing.
+    final unasked = quietFailure || !announce;
+    void publishFailure(String key) {
+      if (!unasked || subscription?.hasAccess != true) publish(key);
     }
 
     try {
@@ -1125,7 +1171,7 @@ class BillingController extends ChangeNotifier {
         final Future<String?>? network = _networkFailure(failure);
         final String? networkMessage = network == null ? null : await network;
         if (_current(revision)) {
-          publish(networkMessage ?? 'billing.comingSoon');
+          publishFailure(networkMessage ?? _contextFailureKey(failure));
         }
         return;
       }
@@ -1190,6 +1236,7 @@ class BillingController extends ChangeNotifier {
             revision,
             restoring: true,
             announceRestore: announce || !hadAccess,
+            quietFailure: unasked,
           );
         }
         // The read is remembered with the entitlement its verification set.
@@ -1213,7 +1260,7 @@ class BillingController extends ChangeNotifier {
       final Future<String?>? network = _networkFailure(error);
       final String? networkMessage = network == null ? null : await network;
       if (_current(revision)) {
-        publish(networkMessage ?? 'billing.restoreError');
+        publishFailure(networkMessage ?? 'billing.restoreError');
       }
     } finally {
       // The ownership lookup may have failed, or returned only a newer

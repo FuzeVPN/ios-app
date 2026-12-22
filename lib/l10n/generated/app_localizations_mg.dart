@@ -647,6 +647,12 @@ class AppLocalizationsMg extends AppLocalizations {
   String get action_copy => 'Adikao';
 
   @override
+  String get action_copied => 'Voakopia';
+
+  @override
+  String get action_copyFailed => 'Tsy afaka mikopia';
+
+  @override
   String get action_update => 'Havaozina';
 
   @override
@@ -846,7 +852,7 @@ class AppLocalizationsMg extends AppLocalizations {
       'location_migration_slow':
           'Mbola manomana ny fifindrana ho any $target ny mpizara. Tsindrio ny Hanohy afaka fotoana fohy.',
       'location_migration_conflict':
-          'Niova ny toetry ny fitaovana tao amin’ny mpizara. Havaozy ny fitaovana, avy eo tohizo ny fiovana.',
+          'Havaozy ny fitaovana, avy eo andramo indray ny fiovana toerana.',
       'location_migration_verification_failed':
           'Tsy nanamarina ny toerana vaovao ny mpizara. Voatahiry ny fanamarinan-tena eo an-toerana teo aloha.',
       'location_migration_device_changed':
@@ -951,15 +957,13 @@ class AppLocalizationsMg extends AppLocalizations {
           'Tsy azo hamarinina raha azo ampiasaina amin’izao fotoana izao ity toerana ity. Misafidiana toerana hafa, na andramo indray any aoriana.',
       'target_unavailable': 'Tsy azo ampiasaina vonjimaika ity mpizara ity.',
       'not_found': 'Tsy misy intsony ao amin’ny kaonty io singa io.',
-      'invalid_openvpn_csr':
-          'Mamorona fanamarinan-tena OpenVPN vaovao, avy eo andramo indray.',
+      'invalid_openvpn_csr': 'Safidio ny Ho azy na WireGuard.',
       'openvpn_profile_exists':
           'Efa misy profil OpenVPN ho an’ity fitaovana ity.',
       'openvpn_profile_revoked': 'Havaozy ny profil OpenVPN mba hanohizana.',
       'openvpn_operation_pending':
           'Mbola miely ny fanovana. Andramo indray any aoriana.',
-      'openvpn_operation_terminal':
-          'Mamorona fanamarinan-tena OpenVPN vaovao, avy eo andramo indray.',
+      'openvpn_operation_terminal': 'Safidio ny Ho azy na WireGuard.',
       'openvpn_address_unavailable':
           'Tsy misy adiresy OpenVPN azo ampiasaina amin’izao fotoana izao.',
       'openvpn_profile_conflict':

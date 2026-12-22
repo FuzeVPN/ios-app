@@ -6,26 +6,6 @@ class _PreparedApi extends _StealthApi with _AmneziaApiSupport {
   final entriesRequestedWithActiveWireGuard = <bool>[];
 
   @override
-  Future<DeviceConfiguration> registerDevice({
-    required String token,
-    required String name,
-    required String publicKey,
-    required String locationId,
-    bool requestIpv6 = false,
-  }) async {
-    final configuration = await super.registerDevice(
-      token: token,
-      name: name,
-      publicKey: publicKey,
-      locationId: locationId,
-      requestIpv6: requestIpv6,
-    );
-    profiles.add(VpnProtocol.wireGuard);
-    updateDevices();
-    return configuration;
-  }
-
-  @override
   Future<StealthEntries> stealthEntries({
     required String token,
     required String deviceId,

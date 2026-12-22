@@ -30,7 +30,10 @@ class VpnDisclosureText extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         Text(
-          PlatformFeatures.brandText(copy.vpnDisclosure_body),
+          PlatformFeatures.brandText(
+            copy.vpnDisclosure_body,
+            localeName: copy.localeName,
+          ),
           key: const ValueKey('vpn-disclosure-body'),
           style: text.bodyMedium,
         ),

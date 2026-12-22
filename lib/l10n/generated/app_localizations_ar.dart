@@ -631,6 +631,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get action_copy => 'نسخ';
 
   @override
+  String get action_copied => 'تم النسخ';
+
+  @override
+  String get action_copyFailed => 'تعذر النسخ';
+
+  @override
   String get action_update => 'تحديث';
 
   @override
@@ -818,7 +824,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'location_migration_slow':
           'لا يزال الخادم يجهز الانتقال إلى $target. استخدم «استئناف» بعد لحظات.',
       'location_migration_conflict':
-          'تغيرت حالة الجهاز على الخادم. حدّث الأجهزة، ثم استأنف التغيير.',
+          'حدّث الأجهزة، ثم حاول تغيير الموقع مرة أخرى.',
       'location_migration_verification_failed':
           'لم يؤكد الخادم الموقع الجديد. تم الاحتفاظ بالهوية المحلية السابقة.',
       'location_migration_device_changed':
@@ -917,12 +923,12 @@ class AppLocalizationsAr extends AppLocalizations {
           'لا يمكننا تأكيد توفر هذا الموقع الآن. اختر موقعًا آخر أو حاول مرة أخرى لاحقًا.',
       'target_unavailable': 'هذا الخادم غير متاح مؤقتًا.',
       'not_found': 'لم يعد هذا العنصر متاحًا في حسابك.',
-      'invalid_openvpn_csr': 'أنشئ هوية OpenVPN جديدة وحاول مرة أخرى.',
+      'invalid_openvpn_csr': 'اختر تلقائي أو WireGuard.',
       'openvpn_profile_exists': 'يوجد ملف OpenVPN لهذا الجهاز بالفعل.',
       'openvpn_profile_revoked': 'جدّد ملف OpenVPN للمتابعة.',
       'openvpn_operation_pending':
           'لا يزال التغيير قيد الانتشار. حاول مرة أخرى لاحقًا.',
-      'openvpn_operation_terminal': 'أنشئ هوية OpenVPN جديدة وحاول مرة أخرى.',
+      'openvpn_operation_terminal': 'اختر تلقائي أو WireGuard.',
       'openvpn_address_unavailable': 'لا يتوفر عنوان OpenVPN حاليًا.',
       'openvpn_profile_conflict': 'تغير الملف. حدّث الأجهزة وحاول مرة أخرى.',
       'openvpn_signer_unavailable': 'خدمة OpenVPN غير متاحة مؤقتًا.',

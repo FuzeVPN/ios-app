@@ -38,11 +38,16 @@ void main() {
   test('OpenVPN reaches its IPv4 endpoint through NAT64 only', () {
     final source = _source(core);
     final profile = _source('ios/PacketTunnel/OpenVPN/FZOpenVPNProfile.hpp');
-    expect(profile, contains(r'"client\ndev tun\nproto udp\nremote "'));
+    final contract = _source('ios/PacketTunnel/OpenVPN/FZActivationContract.hpp');
+    expect(
+      profile,
+      contains(r'"client\ndev tun\n" + TransportDirectives(a.endpoint)'),
+    );
+    expect(contract, contains(r'"proto udp\nremote " + endpoint'));
     expect(profile, isNot(contains('proto udp4')));
+    expect(contract, isNot(contains('proto udp4')));
     expect(source, contains('config.protoVersionOverride = 0;'));
     expect(source, isNot(contains('protoVersionOverride = 4')));
-    final contract = _source('ios/PacketTunnel/OpenVPN/FZActivationContract.hpp');
     final rule = _body(
       contract,
       'inline bool TransportReachesEndpoint(',

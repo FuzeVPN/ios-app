@@ -643,6 +643,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get action_copy => 'Kopiëren';
 
   @override
+  String get action_copied => 'Gekopieerd';
+
+  @override
+  String get action_copyFailed => 'Kopiëren is niet gelukt';
+
+  @override
   String get action_update => 'Bijwerken';
 
   @override
@@ -845,7 +851,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'location_migration_slow':
           'De server bereidt de verplaatsing naar $target nog steeds voor. Gebruik Hervatten over enkele ogenblikken.',
       'location_migration_conflict':
-          'De apparaatstatus is op de server gewijzigd. Vernieuw de apparaten en hervat daarna de wijziging.',
+          'Vernieuw de apparaten en probeer de locatiewijziging daarna opnieuw.',
       'location_migration_verification_failed':
           'De server heeft de nieuwe locatie niet bevestigd. De vorige lokale identiteit is behouden.',
       'location_migration_device_changed':
@@ -950,16 +956,14 @@ class AppLocalizationsNl extends AppLocalizations {
           'We kunnen momenteel niet bevestigen of deze locatie beschikbaar is. Kies een andere locatie of probeer het later opnieuw.',
       'target_unavailable': 'Deze server is tijdelijk niet beschikbaar.',
       'not_found': 'Dit item is niet langer beschikbaar in je account.',
-      'invalid_openvpn_csr':
-          'Maak een nieuwe OpenVPN-identiteit aan en probeer het opnieuw.',
+      'invalid_openvpn_csr': 'Kies Automatisch of WireGuard.',
       'openvpn_profile_exists':
           'Er bestaat al een OpenVPN-profiel voor dit apparaat.',
       'openvpn_profile_revoked':
           'Vernieuw het OpenVPN-profiel om door te gaan.',
       'openvpn_operation_pending':
           'De wijziging wordt nog doorgevoerd. Probeer het later opnieuw.',
-      'openvpn_operation_terminal':
-          'Maak een nieuwe OpenVPN-identiteit aan en probeer het opnieuw.',
+      'openvpn_operation_terminal': 'Kies Automatisch of WireGuard.',
       'openvpn_address_unavailable':
           'Er is momenteel geen OpenVPN-adres beschikbaar.',
       'openvpn_profile_conflict':

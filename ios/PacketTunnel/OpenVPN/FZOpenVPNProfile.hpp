@@ -374,11 +374,9 @@ inline void BuildProfile(const ActivationInput &a, PreparedProfile *prepared) {
     const bool split_include = split.mode == fuzevpn::SplitTunnelMode::include;
     // The inline <tls-crypt-v2> block is the complete client directive.
     // OpenVPN 3 treats topology/ifconfig as push-only directives: the server
-    // owns the static address. `proto udp` keeps both families: Core
-    // resolves the IPv4 literal on every connection, which yields the NAT64
-    // address on an IPv6-only network.
-    std::string profile = "client\ndev tun\nproto udp\nremote " + a.endpoint +
-                          " 1194\nnobind\nremote-cert-tls server\nverify-x509-name " + a.server_name +
+    // owns the static address.
+    std::string profile = "client\ndev tun\n" + TransportDirectives(a.endpoint) +
+                          "remote-cert-tls server\nverify-x509-name " + a.server_name +
                           " name\nallow-compression no\nauth-nocache\n";
     if (!split_include) {
         profile += "redirect-gateway def1";

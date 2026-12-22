@@ -638,6 +638,12 @@ class AppLocalizationsKm extends AppLocalizations {
   String get action_copy => 'ចម្លង';
 
   @override
+  String get action_copied => 'បានចម្លង';
+
+  @override
+  String get action_copyFailed => 'មិនអាចចម្លងបានទេ';
+
+  @override
   String get action_update => 'ធ្វើបច្ចុប្បន្នភាព';
 
   @override
@@ -833,7 +839,7 @@ class AppLocalizationsKm extends AppLocalizations {
       'location_migration_slow':
           'ម៉ាស៊ីនមេនៅតែកំពុងរៀបចំការប្តូរទៅ $target។ សូមប្រើ បន្តការប្តូរទីតាំង ក្នុងពេលបន្តិចទៀត។',
       'location_migration_conflict':
-          'ស្ថានភាពឧបករណ៍បានផ្លាស់ប្តូរនៅលើម៉ាស៊ីនមេ។ សូមធ្វើបច្ចុប្បន្នភាពឧបករណ៍ បន្ទាប់មកបន្តការប្តូរ។',
+          'សូមធ្វើបច្ចុប្បន្នភាពឧបករណ៍ រួចព្យាយាមប្តូរទីតាំងម្តងទៀត។',
       'location_migration_verification_failed':
           'ម៉ាស៊ីនមេមិនបានបញ្ជាក់ទីតាំងថ្មីទេ។ អត្តសញ្ញាណក្នុងឧបករណ៍ពីមុនត្រូវបានរក្សាទុក។',
       'location_migration_device_changed':
@@ -933,16 +939,14 @@ class AppLocalizationsKm extends AppLocalizations {
           'យើងមិនអាចបញ្ជាក់បានថាទីតាំងនេះអាចប្រើបានឬទេនៅពេលនេះ។ សូមជ្រើសរើសទីតាំងផ្សេង ឬព្យាយាមម្តងទៀតនៅពេលក្រោយ។',
       'target_unavailable': 'ម៉ាស៊ីនមេនេះមិនអាចប្រើបានជាបណ្តោះអាសន្នទេ។',
       'not_found': 'ធាតុនេះមិនអាចប្រើបានក្នុងគណនីរបស់អ្នកទៀតទេ។',
-      'invalid_openvpn_csr':
-          'សូមបង្កើតអត្តសញ្ញាណ OpenVPN ថ្មី ហើយព្យាយាមម្តងទៀត។',
+      'invalid_openvpn_csr': 'សូមជ្រើសរើសស្វ័យប្រវត្តិ ឬ WireGuard។',
       'openvpn_profile_exists':
           'មានប្រវត្តិរូប OpenVPN សម្រាប់ឧបករណ៍នេះរួចហើយ។',
       'openvpn_profile_revoked':
           'សូមបង្កើតប្រវត្តិរូប OpenVPN ឡើងវិញ ដើម្បីបន្ត។',
       'openvpn_operation_pending':
           'ការផ្លាស់ប្តូរកំពុងត្រូវបានអនុវត្តនៅឡើយ។ សូមព្យាយាមម្តងទៀតនៅពេលក្រោយ។',
-      'openvpn_operation_terminal':
-          'សូមបង្កើតអត្តសញ្ញាណ OpenVPN ថ្មី ហើយព្យាយាមម្តងទៀត។',
+      'openvpn_operation_terminal': 'សូមជ្រើសរើសស្វ័យប្រវត្តិ ឬ WireGuard។',
       'openvpn_address_unavailable':
           'មិនមានអាសយដ្ឋាន OpenVPN ដែលអាចប្រើបានក្នុងពេលនេះទេ។',
       'openvpn_profile_conflict':

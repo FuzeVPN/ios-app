@@ -631,6 +631,8 @@ abstract final class AppCopy {
       'action.cancel' => localizations.action_cancel,
       'action.close' => localizations.action_close,
       'action.copy' => localizations.action_copy,
+      'action.copied' => localizations.action_copied,
+      'action.copyFailed' => localizations.action_copyFailed,
       'action.update' => localizations.action_update,
       'action.signOut' => localizations.action_signOut,
       'notice.close' => localizations.notice_close,
@@ -725,11 +727,17 @@ abstract final class AppCopy {
     // as a location, diagnostic reference, or price exactly as supplied.
     if (!PlatformFeatures.isIos || text == key) return text;
     if (key == 'status.otherVpnDetail') {
-      return PlatformFeatures.brandText(localizations.status_vpnRevokedDetail);
+      return PlatformFeatures.brandText(
+        localizations.status_vpnRevokedDetail,
+        localeName: localizations.localeName,
+      );
     }
     if ((key == 'notice.native.message' || key == 'notice.controller.message') &&
         arguments['code'] == 'vpn_permission_other_vpn') {
-      return PlatformFeatures.brandText(localizations.notice_permissionDenied_message);
+      return PlatformFeatures.brandText(
+        localizations.notice_permissionDenied_message,
+        localeName: localizations.localeName,
+      );
     }
     if (key == 'notice.native.message' &&
         const {

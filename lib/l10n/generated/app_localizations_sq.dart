@@ -644,6 +644,12 @@ class AppLocalizationsSq extends AppLocalizations {
   String get action_copy => 'Kopjo';
 
   @override
+  String get action_copied => 'U kopjua';
+
+  @override
+  String get action_copyFailed => 'Nuk mund të kopjohet';
+
+  @override
   String get action_update => 'Përditëso';
 
   @override
@@ -846,7 +852,7 @@ class AppLocalizationsSq extends AppLocalizations {
       'location_migration_slow':
           'Serveri ende po e përgatit zhvendosjen te $target. Rifilloni ndryshimin pas disa çastesh.',
       'location_migration_conflict':
-          'Gjendja e pajisjes ndryshoi në server. Përditësoni pajisjet, pastaj rifilloni ndryshimin.',
+          'Përditësoni pajisjet, pastaj provoni përsëri ndryshimin e vendndodhjes.',
       'location_migration_verification_failed':
           'Serveri nuk e konfirmoi vendndodhjen e re. Identiteti i mëparshëm lokal u ruajt.',
       'location_migration_device_changed':
@@ -955,15 +961,13 @@ class AppLocalizationsSq extends AppLocalizations {
           'Nuk mund të konfirmojmë nëse kjo vendndodhje disponohet tani. Zgjidhni një vendndodhje tjetër ose provoni përsëri më vonë.',
       'target_unavailable': 'Ky server nuk disponohet përkohësisht.',
       'not_found': 'Ky element nuk disponohet më në llogarinë tuaj.',
-      'invalid_openvpn_csr':
-          'Krijoni një identitet të ri OpenVPN dhe provoni përsëri.',
+      'invalid_openvpn_csr': 'Zgjidhni Automatik ose WireGuard.',
       'openvpn_profile_exists':
           'Ekziston tashmë një profil OpenVPN për këtë pajisje.',
       'openvpn_profile_revoked': 'Rinovoni profilin OpenVPN për të vazhduar.',
       'openvpn_operation_pending':
           'Ndryshimi po përhapet ende. Provoni përsëri më vonë.',
-      'openvpn_operation_terminal':
-          'Krijoni një identitet të ri OpenVPN dhe provoni përsëri.',
+      'openvpn_operation_terminal': 'Zgjidhni Automatik ose WireGuard.',
       'openvpn_address_unavailable':
           'Aktualisht nuk ka asnjë adresë OpenVPN të disponueshme.',
       'openvpn_profile_conflict':

@@ -2223,6 +2223,11 @@ Future<_Harness> _signedInGuest({
   h.store.autoResume = true;
   h.store.deviceIds['guest-fixture'] = 'device-fixture';
   h.store.migration = migration;
+  if (migration != null) {
+    // The migration of a device this account still has.
+    h.api.onDevices = (_) async =>
+        const DeviceList(limit: 2, devices: <VpnDevice>[_device]);
+  }
   h.store.migrationWriteFailure = migrationWriteFailure;
   h.tunnel.state = tunnelState;
   h.api.subscription = _active;
@@ -2920,7 +2925,7 @@ void _guestAdmissionCorrectionTests() {
         (NetworkReachability.captive, 'network.captivePortal'),
         (NetworkReachability.unvalidated, 'network.unvalidated'),
         (NetworkReachability.online, 'network.apiUnreachable'),
-        (NetworkReachability.unknown, 'billing.comingSoon'),
+        (NetworkReachability.unknown, 'guest.serviceUnavailable'),
       ]) {
         final h = _Harness(tunnel: _ReachabilityTunnel(reachability));
         h.store.storedSession = _session('guest-token');
@@ -2954,7 +2959,7 @@ void _guestAdmissionCorrectionTests() {
         errorCode: 'server_error',
       );
       await h.controller.billing.refreshSubscription();
-      expect(h.controller.billing.messageKey, 'billing.comingSoon');
+      expect(h.controller.billing.messageKey, 'guest.serviceUnavailable');
       h.tunnel.state = const VpnRuntimeState(
         phase: VpnRuntimePhase.connected,
         protocol: VpnProtocol.wireGuard,
@@ -2962,7 +2967,7 @@ void _guestAdmissionCorrectionTests() {
       h.controller.tunnelState = h.tunnel.state;
       h.api.subscriptionFailure = const ApiNetworkException(stage: 'tls');
       await h.controller.billing.refreshSubscription();
-      expect(h.controller.billing.messageKey, 'billing.comingSoon');
+      expect(h.controller.billing.messageKey, 'guest.serviceUnavailable');
       expect((h.tunnel as _ReachabilityTunnel).probes, before);
     });
 

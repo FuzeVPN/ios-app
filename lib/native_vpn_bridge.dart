@@ -96,6 +96,21 @@ abstract interface class NativeGuestStorageGateway {
   });
 }
 
+/// Optional: the mark of an AmneziaWG release and the device write that names
+/// the enrolled AmneziaWG key ([AmneziaIdentityStore]).
+abstract interface class NativeAmneziaStorageGateway {
+  Future<bool> readStoredAmneziaRelease({required String accountId});
+  Future<void> writeStoredAmneziaRelease({
+    required String accountId,
+    required bool pending,
+  });
+  Future<void> writeStoredAmneziaDeviceId({
+    required String accountId,
+    required String deviceId,
+    required String publicKey,
+  });
+}
+
 /// Optional: which native slot holds the stored session. "pending" is an
 /// explicit admission never bound to its account, "account" is account-bound
 /// and null means that no session is stored.
@@ -349,6 +364,7 @@ class NativeVpnBridge
         NativeStorageGateway,
         CorruptStorageRecoveryStore,
         NativeGuestStorageGateway,
+        NativeAmneziaStorageGateway,
         NativeSessionBindingGateway,
         NativeSessionRenewalGateway,
         GuestOnboardingStore,
@@ -1237,6 +1253,33 @@ class NativeVpnBridge
   });
 
   @override
+  Future<void> writeStoredAmneziaDeviceId({
+    required String accountId,
+    required String deviceId,
+    required String publicKey,
+  }) => _invoke<void>('storageWriteCurrentDevice', <String, Object>{
+    'account_id': accountId,
+    'device_id': deviceId,
+    'amnezia_public_key': publicKey,
+  });
+
+  @override
+  Future<bool> readStoredAmneziaRelease({required String accountId}) async =>
+      await _invoke<bool>('storageReadAmneziaRelease', <String, Object>{
+        'account_id': accountId,
+      }) ??
+      false;
+
+  @override
+  Future<void> writeStoredAmneziaRelease({
+    required String accountId,
+    required bool pending,
+  }) => _invoke<void>('storageWriteAmneziaRelease', <String, Object>{
+    'account_id': accountId,
+    'pending': pending,
+  });
+
+  @override
   Future<void> clearStoredCurrentDeviceId({required String accountId}) =>
       _invoke<void>('storageClearCurrentDevice', <String, Object>{
         'account_id': accountId,
@@ -1481,6 +1524,8 @@ class NativeVpnBridge
     'storageReadCurrentDevice' ||
     'storageWriteCurrentDevice' ||
     'storageClearCurrentDevice' ||
+    'storageReadAmneziaRelease' ||
+    'storageWriteAmneziaRelease' ||
     'storageReadLocationMigration' ||
     'storageWriteLocationMigration' ||
     'storageClearLocationMigration' ||
@@ -1524,6 +1569,7 @@ class NativeVpnBridge
 class NativeSecureStore
     implements
         SecureSessionStore,
+        AmneziaIdentityStore,
         PendingAdmissionStore,
         SessionEndCauseStore,
         CorruptStorageRecoveryStore,
@@ -1825,6 +1871,39 @@ class NativeSecureStore
   @override
   Future<void> clearCurrentDeviceId({required String userId}) =>
       _store.clearStoredCurrentDeviceId(accountId: userId);
+
+  NativeAmneziaStorageGateway? get _amneziaStore {
+    final store = _store;
+    return store is NativeAmneziaStorageGateway
+        ? store as NativeAmneziaStorageGateway
+        : null;
+  }
+
+  @override
+  Future<bool> readAmneziaRelease({required String userId}) async =>
+      await _amneziaStore?.readStoredAmneziaRelease(accountId: userId) ?? false;
+
+  @override
+  Future<void> writeAmneziaRelease({
+    required String userId,
+    required bool pending,
+  }) async => _amneziaStore?.writeStoredAmneziaRelease(
+    accountId: userId,
+    pending: pending,
+  );
+
+  @override
+  Future<void> writeAmneziaDeviceId({
+    required String userId,
+    required String deviceId,
+    required String publicKey,
+  }) =>
+      _amneziaStore?.writeStoredAmneziaDeviceId(
+        accountId: userId,
+        deviceId: deviceId,
+        publicKey: publicKey,
+      ) ??
+      writeCurrentDeviceId(userId: userId, deviceId: deviceId);
 
   @override
   Future<DeviceLocationMigration?> readLocationMigration({

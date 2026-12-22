@@ -639,6 +639,12 @@ class AppLocalizationsYo extends AppLocalizations {
   String get action_copy => 'Dàkọ';
 
   @override
+  String get action_copied => 'A ti dàkọ rẹ̀';
+
+  @override
+  String get action_copyFailed => 'A kò lè dàkọ rẹ̀';
+
+  @override
   String get action_update => 'Ṣe àtúnṣe';
 
   @override
@@ -832,7 +838,7 @@ class AppLocalizationsYo extends AppLocalizations {
       'location_migration_slow':
           'Olùpín ṣì ń múra yíyí ibi padà sí $target. Ẹ lo Tẹ̀síwájú lẹ́yìn àkókò díẹ̀.',
       'location_migration_conflict':
-          'Ipò ẹ̀rọ yípadà lórí olùpín. Ẹ sọdọ̀tun àwọn ẹ̀rọ, lẹ́yìn náà ẹ tẹ̀síwájú pẹ̀lú yíyí ibi padà.',
+          'Ẹ sọdọ̀tun àwọn ẹ̀rọ, lẹ́yìn náà ẹ tún gbìyànjú yíyí ibi padà.',
       'location_migration_verification_failed':
           'Olùpín kò jẹ́rìí sí ibi tuntun náà. A ti pa ìdánimọ̀ àtijọ́ tó wà lórí ẹ̀rọ mọ́.',
       'location_migration_device_changed':
@@ -933,16 +939,14 @@ class AppLocalizationsYo extends AppLocalizations {
           'A kò lè jẹ́rìí sí bóyá ibi yìí wà ní báyìí. Ẹ yan ibi mìíràn tàbí ẹ tún gbìyànjú lẹ́yìn ìgbà díẹ̀.',
       'target_unavailable': 'Olùpín yìí kò sí fún ìgbà díẹ̀.',
       'not_found': 'Nǹkan yìí kò sí lórí àkántì yín mọ́.',
-      'invalid_openvpn_csr':
-          'Ẹ ṣẹ̀dá ìdánimọ̀ OpenVPN tuntun, lẹ́yìn náà ẹ tún gbìyànjú.',
+      'invalid_openvpn_csr': 'Ẹ yan Aládàáṣe tàbí WireGuard.',
       'openvpn_profile_exists':
           'Pírófáìlì OpenVPN kan ti wà fún ẹ̀rọ yìí tẹ́lẹ̀.',
       'openvpn_profile_revoked':
           'Ẹ sọ pírófáìlì OpenVPN di tuntun láti tẹ̀síwájú.',
       'openvpn_operation_pending':
           'Ìyípadà náà ṣì ń tàn káàkiri. Ẹ tún gbìyànjú lẹ́yìn ìgbà díẹ̀.',
-      'openvpn_operation_terminal':
-          'Ẹ ṣẹ̀dá ìdánimọ̀ OpenVPN tuntun, lẹ́yìn náà ẹ tún gbìyànjú.',
+      'openvpn_operation_terminal': 'Ẹ yan Aládàáṣe tàbí WireGuard.',
       'openvpn_address_unavailable':
           'Kò sí àdírẹ́sì OpenVPN tó wà ní àkókò yìí.',
       'openvpn_profile_conflict':

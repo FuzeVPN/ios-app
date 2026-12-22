@@ -646,6 +646,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get action_copy => 'Kopieren';
 
   @override
+  String get action_copied => 'Kopiert';
+
+  @override
+  String get action_copyFailed => 'Kopieren nicht möglich';
+
+  @override
   String get action_update => 'Aktualisieren';
 
   @override
@@ -847,7 +853,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'location_migration_slow':
           'Der Server bereitet den Wechsel zu $target noch vor. Verwenden Sie in Kürze Fortsetzen.',
       'location_migration_conflict':
-          'Der Gerätestatus auf dem Server hat sich geändert. Aktualisieren Sie die Geräte und setzen Sie den Wechsel fort.',
+          'Aktualisieren Sie die Geräte und versuchen Sie den Standortwechsel erneut.',
       'location_migration_verification_failed':
           'Der Server hat den neuen Standort nicht bestätigt. Die bisherige lokale Identität wurde beibehalten.',
       'location_migration_device_changed':
@@ -952,16 +958,14 @@ class AppLocalizationsDe extends AppLocalizations {
           'Die Verfügbarkeit dieses Standorts kann gerade nicht bestätigt werden. Wähle einen anderen Standort oder versuche es später erneut.',
       'target_unavailable': 'Dieser Server ist vorübergehend nicht verfügbar.',
       'not_found': 'Dieses Element ist in Ihrem Konto nicht mehr verfügbar.',
-      'invalid_openvpn_csr':
-          'Erstellen Sie eine neue OpenVPN-Identität und versuchen Sie es erneut.',
+      'invalid_openvpn_csr': 'Wählen Sie Automatisch oder WireGuard.',
       'openvpn_profile_exists':
           'Für dieses Gerät besteht bereits ein OpenVPN-Profil.',
       'openvpn_profile_revoked':
           'Erneuern Sie das OpenVPN-Profil, um fortzufahren.',
       'openvpn_operation_pending':
           'Die Änderung wird noch verteilt. Versuchen Sie es später erneut.',
-      'openvpn_operation_terminal':
-          'Erstellen Sie eine neue OpenVPN-Identität und versuchen Sie es erneut.',
+      'openvpn_operation_terminal': 'Wählen Sie Automatisch oder WireGuard.',
       'openvpn_address_unavailable':
           'Derzeit ist keine OpenVPN-Adresse verfügbar.',
       'openvpn_profile_conflict':

@@ -59,6 +59,18 @@ final class StorageModule: VpnMethodModule {
             },
             "storageWriteCurrentDevice": changeDevice(clear: false),
             "storageClearCurrentDevice": changeDevice(clear: true),
+            "storageReadAmneziaRelease": operation { call, _ in
+                try StoragePolicies.boolean(store.read(StoreKeys.amneziaRelease(call.accountId()))) ?? false
+            },
+            "storageWriteAmneziaRelease": mutation { call, transaction in
+                let account = try call.accountId()
+                try transaction.requireSession(account)
+                if try call.bool("pending") {
+                    transaction.write(StoreKeys.amneziaRelease(account), "true")
+                } else {
+                    transaction.remove(StoreKeys.amneziaRelease(account))
+                }
+            },
             "storageReadLocationMigration": operation { call, _ in
                 try store.read(StoreKeys.locationMigration(call.accountId(), deviceId: call.deviceId()))
             },
@@ -221,6 +233,7 @@ final class StorageModule: VpnMethodModule {
                 do {
                     let account = try call.accountId()
                     let device = try clear ? nil : call.deviceId()
+                    let enrolled: String? = try clear ? nil : call.optionalString("amnezia_public_key")
                     let slot = StoreKeys.currentDevice(account)
                     let (previous, active) = try lifecycle.current(ticket) {
                         try store.snapshot { snapshot -> (String?, Bool) in
@@ -235,7 +248,8 @@ final class StorageModule: VpnMethodModule {
                     let complete: (String?) -> Void = { [self] stopError in
                         do {
                             if let stopError { throw BridgeError(stopError) }
-                            try commitDevice(device, replacing: previous, account: account, ticket: ticket)
+                            try commitDevice(
+                                device, replacing: previous, enrolled: enrolled, account: account, ticket: ticket)
                             reply.success(nil)
                         } catch { reply.failure(error) }
                     }
@@ -248,7 +262,8 @@ final class StorageModule: VpnMethodModule {
         }
     }
 
-    private func commitDevice(_ device: String?, replacing previous: String?, account: String, ticket: UInt64) throws {
+    private func commitDevice(_ device: String?, replacing previous: String?, enrolled: String?,
+                              account: String, ticket: UInt64) throws {
         let slot = StoreKeys.currentDevice(account)
         try lifecycle.current(ticket) {
             try store.commit { transaction in
@@ -259,7 +274,7 @@ final class StorageModule: VpnMethodModule {
                 transaction.clearDeviceProfiles(account)
                 // A first enrolment registers a key before receiving a device ID.
                 if previous != nil || device == nil {
-                    transaction.remove(StoreKeys.amneziaPrivateKey(account))
+                    transaction.removeAmneziaKey(account, unlessEnrolled: enrolled)
                 }
                 if let device { transaction.write(slot, device) }
                 else { transaction.remove(slot) }

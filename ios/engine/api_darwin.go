@@ -67,6 +67,8 @@ func fuze_tunnel_status_get(handle C.int32_t, out *C.fuze_tunnel_status) C.int32
 	out.last_handshake_unix_sec = C.int64_t(status.lastHandshake)
 	out.rx_bytes = C.uint64_t(status.received)
 	out.tx_bytes = C.uint64_t(status.sent)
+	out.rx_data_messages = C.uint64_t(status.receivedData)
+	out.tx_data_packets = C.uint64_t(status.sentData)
 	out.probe_passed = C.int32_t(status.probePassed)
 	out.stopped_code = C.int32_t(status.stoppedCode)
 	return C.int32_t(codeOK)

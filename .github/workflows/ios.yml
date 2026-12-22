@@ -129,7 +129,21 @@ jobs:
         id: prepare
         run: bash tools/bootstrap-ios.sh
 
+      - name: Check that dependency resolution keeps the tracked files
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        # An archive requires a clean tree: the files "flutter pub get"
+        # rewrites must be committed exactly as it writes them.
+        run: |
+          set -euo pipefail
+          changed="$(git status --porcelain --untracked-files=no)"
+          if [[ -n "$changed" ]]; then
+            printf '%s\n' "$changed"
+            echo "Commit the exact output of flutter pub get." >&2
+            exit 1
+          fi
+
       - name: Compile device Release and verify embedded extension
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: bash tools/build-ios.sh
 
       - name: Vet and test Go with patched Xray

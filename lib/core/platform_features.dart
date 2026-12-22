@@ -19,12 +19,31 @@ abstract final class PlatformFeatures {
     if (text.contains('Google Play') || text.contains('Google-Play')) {
       text = _storeCopy(text, localeName);
     }
-    return text
+    return _systemCopy(text, localeName)
         .replaceAll('Android', 'iOS')
         .replaceAll('اندروید', 'iOS')
         .replaceAll('VpnService', 'Network Extension')
         .replaceAll('Keystore', 'Keychain');
   }
+
+  // The endings written for "Android" do not fit "iOS", which already ends in
+  // s and is read letter by letter: the genitive adds no s in the Nordic
+  // languages, and the case endings follow a colon in Finnish and a hyphen in
+  // Croatian, Polish and Slovenian.
+  static String _systemCopy(String text, String? localeName) =>
+      switch (localeName) {
+        'sv' => text._replaceSystem('Android(s)', (_) => 'iOS'),
+        'da' || 'nb' => text._replaceSystem('Android(s)', (_) => 'iOS’'),
+        'fi' => text._replaceSystem(
+          'Android(in|issa)',
+          (ending) => ending == 'in' ? 'iOS:n' : 'iOS:ssä',
+        ),
+        'hr' || 'pl' || 'sl' => text._replaceSystem(
+          r'Android(ov\p{L}*|a|u|em)',
+          (ending) => 'iOS-$ending',
+        ),
+        _ => text,
+      };
 
   // The store name takes an article in several of the shared translations.
   // Each rule matches whole words only: "in Google Play" must not rewrite the
@@ -134,4 +153,12 @@ extension on String {
   /// starts a word.
   String _replaceWords(String from, String to) =>
       replaceAll(PlatformFeatures._words(from), to);
+
+  /// Rewrites the system name and its ending, the only group of [pattern], up
+  /// to the end of the word.
+  String _replaceSystem(String pattern, String Function(String ending) to) =>
+      replaceAllMapped(
+        RegExp('$pattern(?!\\p{L})', unicode: true),
+        (match) => to(match[1]!),
+      );
 }

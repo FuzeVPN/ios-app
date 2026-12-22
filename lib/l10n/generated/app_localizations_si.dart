@@ -641,6 +641,12 @@ class AppLocalizationsSi extends AppLocalizations {
   String get action_copy => 'පිටපත් කරන්න';
 
   @override
+  String get action_copied => 'පිටපත් කරන ලදී';
+
+  @override
+  String get action_copyFailed => 'පිටපත් කළ නොහැක';
+
+  @override
   String get action_update => 'යාවත්කාලීන කරන්න';
 
   @override
@@ -840,7 +846,7 @@ class AppLocalizationsSi extends AppLocalizations {
       'location_migration_slow':
           'සේවාදායකය තවමත් $target වෙත මාරු වීම සූදානම් කරමින් පවතී. මොහොතකින් නැවත ආරම්භ කරන්න බොත්තම භාවිත කරන්න.',
       'location_migration_conflict':
-          'උපාංග තත්ත්වය සේවාදායකය මත වෙනස් වී ඇත. උපාංග නැවුම් කර, ඉන්පසු ස්ථානය වෙනස් කිරීම නැවත ආරම්භ කරන්න.',
+          'උපාංග නැවුම් කර, ඉන්පසු ස්ථානය වෙනස් කිරීම නැවත උත්සාහ කරන්න.',
       'location_migration_verification_failed':
           'නව ස්ථානය සේවාදායකය තහවුරු කළේ නැත. පෙර අනන්‍යතාව රඳවා ගෙන ඇත.',
       'location_migration_device_changed':
@@ -941,15 +947,14 @@ class AppLocalizationsSi extends AppLocalizations {
           'මෙම ස්ථානය දැන් ලබා ගත හැකිදැයි තහවුරු කළ නොහැක. වෙනත් ස්ථානයක් තෝරන්න හෝ පසුව නැවත උත්සාහ කරන්න.',
       'target_unavailable': 'මෙම සේවාදායකය තාවකාලිකව ලබා ගත නොහැක.',
       'not_found': 'මෙම අයිතමය තවදුරටත් ඔබේ ගිණුමේ ලබා ගත නොහැක.',
-      'invalid_openvpn_csr': 'නව OpenVPN අනන්‍යතාවක් සාදා නැවත උත්සාහ කරන්න.',
+      'invalid_openvpn_csr': 'ස්වයංක්‍රීය හෝ WireGuard තෝරන්න.',
       'openvpn_profile_exists':
           'මෙම උපාංගය සඳහා OpenVPN පැතිකඩක් දැනටමත් පවතී.',
       'openvpn_profile_revoked':
           'දිගටම කරගෙන යාමට OpenVPN පැතිකඩ නවීකරණය කරන්න.',
       'openvpn_operation_pending':
           'වෙනස තවමත් ව්‍යාප්ත වෙමින් පවතී. පසුව නැවත උත්සාහ කරන්න.',
-      'openvpn_operation_terminal':
-          'නව OpenVPN අනන්‍යතාවක් සාදා නැවත උත්සාහ කරන්න.',
+      'openvpn_operation_terminal': 'ස්වයංක්‍රීය හෝ WireGuard තෝරන්න.',
       'openvpn_address_unavailable': 'දැනට OpenVPN ලිපිනයක් ලබා ගත නොහැක.',
       'openvpn_profile_conflict':
           'පැතිකඩ වෙනස් වී ඇත. උපාංග නැවුම් කර නැවත උත්සාහ කරන්න.',

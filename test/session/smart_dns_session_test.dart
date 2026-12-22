@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fuzevpn_ios/app_controller.dart';
 import 'package:fuzevpn_ios/core/api_exception.dart';
+import 'package:fuzevpn_ios/core/models.dart';
 import 'package:fuzevpn_ios/core/repositories.dart';
 import 'package:fuzevpn_ios/core/smart_dns.dart';
 

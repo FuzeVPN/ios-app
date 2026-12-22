@@ -640,6 +640,12 @@ class AppLocalizationsSl extends AppLocalizations {
   String get action_copy => 'Kopiraj';
 
   @override
+  String get action_copied => 'Kopirano';
+
+  @override
+  String get action_copyFailed => 'Kopiranje ni uspelo';
+
+  @override
   String get action_update => 'Posodobi';
 
   @override
@@ -836,7 +842,7 @@ class AppLocalizationsSl extends AppLocalizations {
       'location_migration_slow':
           'Strežnik še vedno pripravlja premik na lokacijo $target. Čez nekaj trenutkov izberite „Nadaljuj spremembo lokacije“.',
       'location_migration_conflict':
-          'Stanje naprave se je na strežniku spremenilo. Osvežite naprave in nato nadaljujte spremembo.',
+          'Osvežite naprave in nato znova poskusite spremeniti lokacijo.',
       'location_migration_verification_failed':
           'Strežnik ni potrdil nove lokacije. Prejšnja lokalna identiteta je bila ohranjena.',
       'location_migration_device_changed':
@@ -937,14 +943,12 @@ class AppLocalizationsSl extends AppLocalizations {
           'Trenutno ne moremo potrditi, ali je ta lokacija na voljo. Izberite drugo lokacijo ali poskusite znova pozneje.',
       'target_unavailable': 'Ta strežnik začasno ni na voljo.',
       'not_found': 'Ta element na vašem računu ni več na voljo.',
-      'invalid_openvpn_csr':
-          'Ustvarite novo identiteto OpenVPN in poskusite znova.',
+      'invalid_openvpn_csr': 'Izberite Samodejno ali WireGuard.',
       'openvpn_profile_exists': 'Za to napravo že obstaja profil OpenVPN.',
       'openvpn_profile_revoked': 'Za nadaljevanje obnovite profil OpenVPN.',
       'openvpn_operation_pending':
           'Sprememba se še uveljavlja. Poskusite znova pozneje.',
-      'openvpn_operation_terminal':
-          'Ustvarite novo identiteto OpenVPN in poskusite znova.',
+      'openvpn_operation_terminal': 'Izberite Samodejno ali WireGuard.',
       'openvpn_address_unavailable':
           'Trenutno ni na voljo noben naslov OpenVPN.',
       'openvpn_profile_conflict':

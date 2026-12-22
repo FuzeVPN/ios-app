@@ -38,7 +38,7 @@ void main() {
     final calls = RegExp(
       r"_(?:invoke(?:Session|Guest)?(?:<[^>]+>)?|(?:read|write)GuestCredential)\(\s*'(\w+)'",
     ).allMatches(_source('lib/native_vpn_bridge.dart')).map((m) => m[1]!).toSet();
-    expect(calls, hasLength(86));
+    expect(calls, hasLength(88));
     final handlers = <String>[];
     for (final module in [
       'Session/SessionModule',
@@ -66,6 +66,28 @@ void main() {
     final tunnel = _methods('Tunnel/TunnelModule');
     expect(tunnel, contains('wireProfiles as VpnMethodModule'));
     expect(tunnel, contains('openvpn as VpnMethodModule'));
+  });
+
+  test('a change of device keeps the AmneziaWG key it enrolled', () {
+    final storage = _source('ios/Runner/Storage/StorageModule.swift');
+    expect(storage, contains('call.optionalString("amnezia_public_key")'));
+    expect(
+      storage,
+      contains(
+        'transaction.removeAmneziaKey(account, unlessEnrolled: enrolled)',
+      ),
+    );
+    // Elsewhere the key and the mark of its release always go together.
+    for (final file in [
+      'Storage/StorageModule',
+      'Tunnel/Profiles/WireProfiles',
+    ]) {
+      expect(
+        _source('ios/Runner/$file.swift'),
+        isNot(contains('remove(StoreKeys.amneziaPrivateKey')),
+        reason: file,
+      );
+    }
   });
 
   test('the implicit engine registers each platform channel', () {

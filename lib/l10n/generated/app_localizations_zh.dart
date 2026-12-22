@@ -611,6 +611,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get action_copy => '复制';
 
   @override
+  String get action_copied => '已复制';
+
+  @override
+  String get action_copyFailed => '无法复制';
+
+  @override
   String get action_update => '更新';
 
   @override
@@ -775,7 +781,7 @@ class AppLocalizationsZh extends AppLocalizations {
       'openvpn_renewal_unexpected': '无法续订 OpenVPN 配置文件。请重试或查看诊断代码。',
       'location_migration_blocked': '服务器目前无法完成此更改。设备及其本地身份已保留。',
       'location_migration_slow': '服务器仍在准备迁移到 $target。请稍后片刻使用“继续”。',
-      'location_migration_conflict': '服务器上的设备状态发生了变化。请刷新设备，然后继续更改。',
+      'location_migration_conflict': '请刷新设备，然后再次尝试更改位置。',
       'location_migration_verification_failed': '服务器未确认新位置。之前的本地身份已保留。',
       'location_migration_device_changed': '服务器返回的设备与正在更改的设备不再匹配。请刷新设备后重试。',
       'tunnel_stop_failed': '建立新连接前，必须完全停止之前的隧道。',
@@ -860,11 +866,11 @@ class AppLocalizationsZh extends AppLocalizations {
       'capacity_unavailable': '我们目前无法确认此位置是否可用。请选择其他位置或稍后重试。',
       'target_unavailable': '此服务器暂时不可用。',
       'not_found': '此项目已不再属于您的账户。',
-      'invalid_openvpn_csr': '请创建新的 OpenVPN 身份后重试。',
+      'invalid_openvpn_csr': '请选择“自动”或 WireGuard。',
       'openvpn_profile_exists': '此设备已存在 OpenVPN 配置文件。',
       'openvpn_profile_revoked': '请续订 OpenVPN 配置文件以继续。',
       'openvpn_operation_pending': '更改仍在传播中。请稍后重试。',
-      'openvpn_operation_terminal': '请创建新的 OpenVPN 身份后重试。',
+      'openvpn_operation_terminal': '请选择“自动”或 WireGuard。',
       'openvpn_address_unavailable': '目前没有可用的 OpenVPN 地址。',
       'openvpn_profile_conflict': '配置文件已更改。请刷新设备后重试。',
       'openvpn_signer_unavailable': 'OpenVPN 服务暂时不可用。',
@@ -2845,6 +2851,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get action_copy => '复制';
 
   @override
+  String get action_copied => '已复制';
+
+  @override
+  String get action_copyFailed => '无法复制';
+
+  @override
   String get action_update => '更新';
 
   @override
@@ -3009,7 +3021,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       'openvpn_renewal_unexpected': '无法续订 OpenVPN 配置文件。请重试或查看诊断代码。',
       'location_migration_blocked': '服务器目前无法完成此更改。设备及其本地身份已保留。',
       'location_migration_slow': '服务器仍在准备迁移到 $target。请稍后片刻使用“继续”。',
-      'location_migration_conflict': '服务器上的设备状态发生了变化。请刷新设备，然后继续更改。',
+      'location_migration_conflict': '请刷新设备，然后再次尝试更改位置。',
       'location_migration_verification_failed': '服务器未确认新位置。之前的本地身份已保留。',
       'location_migration_device_changed': '服务器返回的设备与正在更改的设备不再匹配。请刷新设备后重试。',
       'tunnel_stop_failed': '建立新连接前，必须完全停止之前的隧道。',
@@ -3094,11 +3106,11 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       'capacity_unavailable': '我们目前无法确认此位置是否可用。请选择其他位置或稍后重试。',
       'target_unavailable': '此服务器暂时不可用。',
       'not_found': '此项目已不再属于您的账户。',
-      'invalid_openvpn_csr': '请创建新的 OpenVPN 身份后重试。',
+      'invalid_openvpn_csr': '请选择“自动”或 WireGuard。',
       'openvpn_profile_exists': '此设备已存在 OpenVPN 配置文件。',
       'openvpn_profile_revoked': '请续订 OpenVPN 配置文件以继续。',
       'openvpn_operation_pending': '更改仍在传播中。请稍后重试。',
-      'openvpn_operation_terminal': '请创建新的 OpenVPN 身份后重试。',
+      'openvpn_operation_terminal': '请选择“自动”或 WireGuard。',
       'openvpn_address_unavailable': '目前没有可用的 OpenVPN 地址。',
       'openvpn_profile_conflict': '配置文件已更改。请刷新设备后重试。',
       'openvpn_signer_unavailable': 'OpenVPN 服务暂时不可用。',
@@ -5080,6 +5092,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get action_copy => '複製';
 
   @override
+  String get action_copied => '已複製';
+
+  @override
+  String get action_copyFailed => '無法複製';
+
+  @override
   String get action_update => '更新';
 
   @override
@@ -5245,7 +5263,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       'openvpn_renewal_unexpected': '無法更新 OpenVPN 設定檔。請再試一次或檢查診斷代碼。',
       'location_migration_blocked': '伺服器目前無法完成此變更。裝置及其本機身分已保留。',
       'location_migration_slow': '伺服器仍在準備移至 $target。請稍候片刻後使用「繼續」。',
-      'location_migration_conflict': '伺服器上的裝置狀態已變更。請重新整理裝置，然後繼續變更。',
+      'location_migration_conflict': '請重新整理裝置，然後再次嘗試變更位置。',
       'location_migration_verification_failed': '伺服器未確認新位置。先前的本機身分已保留。',
       'location_migration_device_changed': '伺服器傳回的裝置已不再符合正在變更的裝置。請重新整理裝置後再試一次。',
       'tunnel_stop_failed': '必須先完全停止先前的通道，才能建立新連線。',
@@ -5331,11 +5349,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       'capacity_unavailable': '我們目前無法確認此位置是否可用。請選擇其他位置或稍後再試。',
       'target_unavailable': '此伺服器暫時無法使用。',
       'not_found': '此項目已不再於您的帳戶中提供。',
-      'invalid_openvpn_csr': '請建立新的 OpenVPN 身分並再試一次。',
+      'invalid_openvpn_csr': '請選擇「自動」或 WireGuard。',
       'openvpn_profile_exists': '此裝置已有 OpenVPN 設定檔。',
       'openvpn_profile_revoked': '請更新 OpenVPN 設定檔以繼續。',
       'openvpn_operation_pending': '變更仍在傳播中。請稍後再試。',
-      'openvpn_operation_terminal': '請建立新的 OpenVPN 身分並再試一次。',
+      'openvpn_operation_terminal': '請選擇「自動」或 WireGuard。',
       'openvpn_address_unavailable': '目前沒有可用的 OpenVPN 地址。',
       'openvpn_profile_conflict': '設定檔已變更。請重新整理裝置並再試一次。',
       'openvpn_signer_unavailable': 'OpenVPN 服務暫時無法使用。',

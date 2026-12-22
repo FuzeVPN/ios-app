@@ -643,6 +643,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get action_copy => 'Másolás';
 
   @override
+  String get action_copied => 'Másolva';
+
+  @override
+  String get action_copyFailed => 'A másolás nem sikerült';
+
+  @override
   String get action_update => 'Frissítés';
 
   @override
@@ -843,7 +849,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'location_migration_slow':
           'A szerver még előkészíti a váltást a(z) $target helyre. Néhány pillanat múlva használja a Váltás folytatása gombot.',
       'location_migration_conflict':
-          'Az eszköz állapota megváltozott a szerveren. Frissítse az eszközöket, majd folytassa a váltást.',
+          'Frissítse az eszközöket, majd próbálja újra a hely váltását.',
       'location_migration_verification_failed':
           'A szerver nem erősítette meg az új helyet. A korábbi helyi identitás megmaradt.',
       'location_migration_device_changed':
@@ -947,7 +953,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'target_unavailable': 'Ez a szerver átmenetileg nem érhető el.',
       'not_found': 'Ez az elem már nem érhető el a fiókjában.',
       'invalid_openvpn_csr':
-          'Hozzon létre új OpenVPN-identitást, majd próbálja újra.',
+          'Válassza az Automatikus vagy a WireGuard lehetőséget.',
       'openvpn_profile_exists':
           'Ehhez az eszközhöz már létezik OpenVPN-profil.',
       'openvpn_profile_revoked':
@@ -955,7 +961,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'openvpn_operation_pending':
           'A módosítás még nem lépett életbe mindenhol. Próbálja újra később.',
       'openvpn_operation_terminal':
-          'Hozzon létre új OpenVPN-identitást, majd próbálja újra.',
+          'Válassza az Automatikus vagy a WireGuard lehetőséget.',
       'openvpn_address_unavailable': 'Jelenleg nincs elérhető OpenVPN-cím.',
       'openvpn_profile_conflict':
           'A profil megváltozott. Frissítse az eszközöket, és próbálja újra.',

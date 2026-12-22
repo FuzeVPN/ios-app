@@ -643,6 +643,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get action_copy => 'Copiar';
 
   @override
+  String get action_copied => 'Copiado';
+
+  @override
+  String get action_copyFailed => 'Não foi possível copiar';
+
+  @override
   String get action_update => 'Atualizar';
 
   @override
@@ -845,7 +851,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'location_migration_slow':
           'O servidor ainda está preparando a mudança para $target. Use Retomar daqui a alguns instantes.',
       'location_migration_conflict':
-          'O estado do dispositivo mudou no servidor. Atualize os dispositivos e retome a alteração.',
+          'Atualize os dispositivos e tente alterar a localização novamente.',
       'location_migration_verification_failed':
           'O servidor não confirmou a nova localização. A identidade local anterior foi mantida.',
       'location_migration_device_changed':
@@ -952,15 +958,13 @@ class AppLocalizationsPt extends AppLocalizations {
           'Não é possível confirmar se esta localização está disponível agora. Escolha outra localização ou tente novamente mais tarde.',
       'target_unavailable': 'Este servidor está temporariamente indisponível.',
       'not_found': 'Este item não está mais disponível na sua conta.',
-      'invalid_openvpn_csr':
-          'Crie uma nova identidade OpenVPN e tente novamente.',
+      'invalid_openvpn_csr': 'Escolha Automático ou WireGuard.',
       'openvpn_profile_exists':
           'Já existe um perfil OpenVPN para este dispositivo.',
       'openvpn_profile_revoked': 'Renove o perfil OpenVPN para continuar.',
       'openvpn_operation_pending':
           'A alteração ainda está sendo propagada. Tente novamente mais tarde.',
-      'openvpn_operation_terminal':
-          'Crie uma nova identidade OpenVPN e tente novamente.',
+      'openvpn_operation_terminal': 'Escolha Automático ou WireGuard.',
       'openvpn_address_unavailable':
           'Nenhum endereço OpenVPN está disponível no momento.',
       'openvpn_profile_conflict':

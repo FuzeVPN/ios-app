@@ -45,6 +45,11 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
     private var standbyEpoch: UInt64 = 0
     private(set) var recoveringOwner: TunnelOwner?
     private(set) var stealthRecoveryStalled = false
+    /// The engine the application connected, once Automatic has left it.
+    private(set) var replacedOwner: TunnelOwner?
+    /// Direct protocols that froze on the current network, until their data
+    /// passes again.
+    private(set) var blockedOwners: [TunnelOwner] = []
     private var lastStandbyPlan: RoutePlan?
     private(set) var appliedDns: [String] = []
     /// Interface addresses of the last settings applied without error.
@@ -78,7 +83,9 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
             stopOpenVpn: { [unowned self] in self.stopController(self.openVpn) },
             currentPath: { [unowned self] in self.pathObserver.current },
             recoverPath: { [unowned self] in self.recoverPath() },
-            isRecovering: { [unowned self] in self.isRecovering }
+            isRecovering: { [unowned self] in self.isRecovering },
+            recoverFrozen: { [unowned self] in self.recoverFrozen($0) },
+            unblockOwner: { [unowned self] in self.unblockOwner($0) }
         ))
     }
 
@@ -287,10 +294,56 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
     }
 
     private func recoverPath() {
+        // Not behind a connect on the work queue: the application must not
+        // read the blockages of the previous network meanwhile.
+        forgetBlockedOwners()
         workQueue.async { [weak self] in
             guard let self = self else { return }
             self.recovery.pathChanged(self)
         }
+    }
+
+    private func recoverFrozen(_ generation: UInt64) {
+        workQueue.async { [weak self] in
+            guard let self = self, self.wireGuard.isRunning(generation: generation) else { return }
+            self.recovery.frozen(self)
+        }
+    }
+
+    // MARK: Automatic moves, reported by session.status
+
+    /// Only the first engine is one the application knows it connected.
+    func replaceOwner(_ previous: TunnelOwner) {
+        stateLock.lock()
+        if replacedOwner == nil { replacedOwner = previous }
+        stateLock.unlock()
+    }
+
+    func blockOwner(_ frozen: TunnelOwner) {
+        stateLock.lock()
+        if !blockedOwners.contains(frozen) { blockedOwners.append(frozen) }
+        stateLock.unlock()
+    }
+
+    /// Only data ends a blockage: a frozen path still lets the handshakes
+    /// through.
+    func unblockOwner(_ working: TunnelOwner) {
+        stateLock.lock()
+        blockedOwners.removeAll { $0 == working }
+        stateLock.unlock()
+    }
+
+    func forgetBlockedOwners() {
+        stateLock.lock()
+        blockedOwners = []
+        stateLock.unlock()
+    }
+
+    func forgetAutomaticMoves() {
+        stateLock.lock()
+        replacedOwner = nil
+        blockedOwners = []
+        stateLock.unlock()
     }
 
     func updatePeerHealth(_ healthy: Bool?) {
@@ -399,7 +452,8 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
                 self.stateLock.unlock()
                 self.pathObserver.stop()
                 self.drain.stop()
-                completion((reply.error ?? TunnelError("tunnel_failure")).nsError)
+                // Without an error, only a stop refuses a prepared session.
+                completion((reply.error ?? TunnelError("connection_cancelled")).nsError)
             }
         }
     }

@@ -16,7 +16,7 @@ enum TunnelObservation: String {
             self = .checking
             return
         }
-        guard sample.owner == owner, owner != .none else { return nil }
+        guard owner != .none, sample.owner == owner || sample.replacedOwner == owner else { return nil }
         // A proven relay may temporarily return to standby during recovery.
         // Only the extension's explicit recovery flag confirms retained routes.
         let held = sample.recovering == true
@@ -44,9 +44,11 @@ struct ActiveTunnel: Codable {
     let deviceId: String
     let locationId: String
     let locationName: String
-    let ipFamilies: [String]
+    var ipFamilies: [String]
     var owner: TunnelOwner
     var automatic: Bool?
+    /// Endpoint the Stealth entries relay to. An Automatic record keeps it
+    /// under a direct protocol too: the extension can move to Stealth.
     var stealthEndpoint: String?
     var connectedAt: Int?
     /// Set only in the unproven marker: when its connect attempt began.
@@ -60,6 +62,18 @@ struct ActiveTunnel: Codable {
         ipFamilies = stage.ipFamilies
         owner = stage.owner
         if stage.owner == .stealth { stealthEndpoint = stage.connect.args?["endpoint"]?.stringValue }
+    }
+
+    /// Automatic can leave a frozen protocol inside the extension, also
+    /// while this process is suspended. Its record then names the engine the
+    /// extension reports. Returns whether it changed.
+    mutating func follow(_ sample: TunnelSessionStatus) -> Bool {
+        guard automatic == true, sample.replacedOwner != nil, sample.owner != owner,
+              owner.isWireGuardFamily, sample.owner.isWireGuardFamily,
+              sample.completesConnect(for: sample.owner) else { return false }
+        owner = sample.owner
+        ipFamilies = sample.ipv4Only ? ["ipv4"] : ["ipv4", "ipv6"]
+        return true
     }
 
     static func read(from store: SecureStore) throws -> ActiveTunnel? {
@@ -108,12 +122,30 @@ struct ActiveTunnel: Codable {
         activeUser == accountId && device == deviceId
     }
 
-    /// The proven record for a marker, only when the extension itself reports
-    /// that the same engine completed its connect. Its peer may be unhealthy
-    /// or recovering: refresh then observes it as any proven record.
-    func adopted(by sample: TunnelSessionStatus?, at time: Int = TunnelState.now) -> ActiveTunnel? {
-        guard let sample, sample.completesConnect(for: owner) else { return nil }
+    /// The engine that completed this attempt's connect, by the extension's
+    /// own report: the one connected here, or the one Automatic replaced it
+    /// with since. It leaves a frozen protocol, and rebuilds Stealth as direct
+    /// WireGuard once its entries expire (StealthReplay).
+    func completedOwner(_ sample: TunnelSessionStatus) -> TunnelOwner? {
         var record = self
+        if record.follow(sample) { return record.owner }
+        return sample.completesConnect(for: owner) ? owner : nil
+    }
+
+    /// The stage of the attempt's plan that this sample proves: its own, or
+    /// the one the extension moved to.
+    func provenStage(_ stage: TunnelStage, of plan: [TunnelStage], by sample: TunnelSessionStatus) -> TunnelStage {
+        guard let engine = completedOwner(sample), engine != stage.owner else { return stage }
+        return plan.first(where: { $0.owner == engine }) ?? stage
+    }
+
+    /// The proven record for a marker, only when the extension itself reports
+    /// that this attempt's engine completed its connect. Its peer may be
+    /// unhealthy or recovering: refresh then observes it as any proven record.
+    func adopted(by sample: TunnelSessionStatus?, at time: Int = TunnelState.now) -> ActiveTunnel? {
+        guard let sample, completedOwner(sample) != nil else { return nil }
+        var record = self
+        _ = record.follow(sample)
         record.connectedAt = time
         record.pendingSince = nil
         return record
@@ -123,7 +155,7 @@ struct ActiveTunnel: Codable {
     static let pendingGrace = 120_000
 
     /// The process which sent connect is gone, so nothing else can still be
-    /// under way. A completed connect of the same engine adopts the provider
+    /// under way. A completed connect of this attempt adopts the provider
     /// at any time. A missing reply waits like a missed sample of a proven
     /// record. A connect still in flight waits while the attempt's own
     /// deadlines have not passed: past them, the process which sent it would
@@ -142,8 +174,10 @@ struct ActiveTunnel: Codable {
 
     /// What an identity call does about this tunnel, proven or still waited
     /// for after a relaunch: its engine may use the keys the call replaces
-    /// or deletes.
-    func identityAction(_ method: String, accountId: String, deviceId: String?) -> IdentityTunnelAction {
+    /// or deletes. A renewal's CSR only writes the generation this engine
+    /// does not use: it is prepared while the tunnel runs.
+    func identityAction(_ method: String, accountId: String, deviceId: String?,
+                        renewal: Bool = false) -> IdentityTunnelAction {
         switch method {
         case "clearAccountIdentity":
             return self.accountId == accountId ? .stopFirst : .proceed
@@ -153,7 +187,8 @@ struct ActiveTunnel: Codable {
             guard owner == .openvpn, self.accountId == accountId, self.deviceId == deviceId else {
                 return .proceed
             }
-            return method == "getOrCreateOpenVpnCsr" ? .openVpnIdentityInUse : .stopFirst
+            guard method == "getOrCreateOpenVpnCsr" else { return .stopFirst }
+            return renewal ? .proceed : .openVpnIdentityInUse
         default:
             return .proceed
         }
@@ -164,7 +199,7 @@ struct ActiveTunnel: Codable {
 enum IdentityTunnelAction {
     case proceed
     case stopFirst
-    /// A new CSR is refused while that engine may use the current identity.
+    /// The active identity's CSR is refused while that engine may use it.
     case openVpnIdentityInUse
 }
 
@@ -301,15 +336,42 @@ struct TunnelState {
     /// The provider ended without a stop from this process: from Settings,
     /// after another app's VPN took over, on its own failure, or as the late
     /// end of a timed-out stop. Only a failure or a revoked configuration is
-    /// an error.
+    /// an error; a session abandoned in standby or stopped while it started
+    /// is not.
     static func unrequestedEnd(authorized: Bool, cause: TunnelDisconnectCause,
                                failure: (TunnelError) -> String) -> (status: String, message: String?) {
         guard authorized else { return ("error", "tun_permission_revoked") }
         switch cause {
         case .none: return ("idle", nil)
+        case .provider(let error) where error.code == "connection_cancelled": return ("idle", nil)
         case .provider(let error): return ("error", failure(error))
-        case .system: return ("error", "tunnel_disconnected")
+        case .system, .unanswered: return ("error", "tunnel_disconnected")
         }
+    }
+
+    /// The same end, found by a relaunch: the code to show, nil to stay idle.
+    /// This process saw no tunnel end: without an answer from the system,
+    /// nothing tells a failure from a stop.
+    static func unseenEnd(authorized: Bool, cause: TunnelDisconnectCause,
+                          failure: (TunnelError) -> String) -> String? {
+        if authorized, cause == .unanswered { return nil }
+        return unrequestedEnd(authorized: authorized, cause: cause, failure: failure).message
+    }
+
+    /// The provider left without answering an attempt: a stop from Settings,
+    /// or its own failure. Read before this process stops it in turn, since
+    /// its own stop records no cause either.
+    static func lostProvider(_ error: Error, systemConnected: Bool) -> Bool {
+        guard !systemConnected, let code = (error as? TunnelError)?.code else { return false }
+        return code == "broker_unavailable" || code == "broker_response_timeout"
+    }
+
+    /// What an attempt that began is told as. Another app's VPN ends it as a
+    /// stop from Settings does: only the disabled configuration tells them
+    /// apart.
+    static func startFailure(_ failure: BridgeError, stoppedOutside: Bool, authorized: Bool) -> BridgeError {
+        guard authorized else { return BridgeError("tun_permission_revoked") }
+        return stoppedOutside ? .cancelled : failure
     }
 }
 
@@ -320,6 +382,18 @@ enum TunnelDisconnectCause: Equatable {
     case none
     case provider(TunnelError)
     case system
+    /// The system did not answer in time: the cause is unknown.
+    case unanswered
+
+    /// Why a provider ended before it was ready. Once the system had begun
+    /// the start, an end without any error is a stop from Settings.
+    func startError(begun: Bool) -> TunnelError {
+        switch self {
+        case .provider(let error): return error
+        case .none where begun: return TunnelError("connection_cancelled")
+        case .none, .system, .unanswered: return TunnelError("network_protection_failed")
+        }
+    }
 }
 
 /// The event stream subscribes and reads on the main thread. The tunnel

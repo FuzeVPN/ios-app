@@ -638,6 +638,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get action_copy => 'Sao chép';
 
   @override
+  String get action_copied => 'Đã sao chép';
+
+  @override
+  String get action_copyFailed => 'Không thể sao chép';
+
+  @override
   String get action_update => 'Cập nhật';
 
   @override
@@ -833,7 +839,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'location_migration_slow':
           'Máy chủ vẫn đang chuẩn bị chuyển đến $target. Hãy dùng chức năng Tiếp tục sau ít phút.',
       'location_migration_conflict':
-          'Trạng thái thiết bị đã thay đổi trên máy chủ. Hãy làm mới danh sách thiết bị rồi tiếp tục thay đổi.',
+          'Hãy làm mới danh sách thiết bị rồi thử thay đổi vị trí lại.',
       'location_migration_verification_failed':
           'Máy chủ không xác nhận vị trí mới. Danh tính cục bộ trước đó vẫn được giữ lại.',
       'location_migration_device_changed':
@@ -937,13 +943,12 @@ class AppLocalizationsVi extends AppLocalizations {
           'Hiện không thể xác nhận vị trí này có khả dụng hay không. Hãy chọn vị trí khác hoặc thử lại sau.',
       'target_unavailable': 'Máy chủ này tạm thời không khả dụng.',
       'not_found': 'Mục này không còn khả dụng trên tài khoản của bạn.',
-      'invalid_openvpn_csr': 'Hãy tạo danh tính OpenVPN mới rồi thử lại.',
+      'invalid_openvpn_csr': 'Hãy chọn Tự động hoặc WireGuard.',
       'openvpn_profile_exists': 'Thiết bị này đã có hồ sơ OpenVPN.',
       'openvpn_profile_revoked': 'Hãy gia hạn hồ sơ OpenVPN để tiếp tục.',
       'openvpn_operation_pending':
           'Thay đổi vẫn đang được cập nhật. Hãy thử lại sau.',
-      'openvpn_operation_terminal':
-          'Hãy tạo danh tính OpenVPN mới rồi thử lại.',
+      'openvpn_operation_terminal': 'Hãy chọn Tự động hoặc WireGuard.',
       'openvpn_address_unavailable': 'Hiện không có địa chỉ OpenVPN khả dụng.',
       'openvpn_profile_conflict':
           'Hồ sơ đã thay đổi. Hãy làm mới danh sách thiết bị rồi thử lại.',

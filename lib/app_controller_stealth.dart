@@ -372,6 +372,12 @@ extension VpnStealth on VpnAppController {
         await _safe<void>(
           _stealthGateway!.clearStealthEntries(accountId: target.accountId),
         );
+        // The API does not know the device, or its WireGuard profile, as
+        // this session does.
+        if (_stealthDeviceCurrent(state, target)) {
+          _doubtDevices();
+          _prepareProfilesInBackground();
+        }
       case ApiFailure(code: 'stealth_unavailable'):
         // Nothing new: the cache serves while valid; without it, no stealth
         // for this device until the next connection or location change.

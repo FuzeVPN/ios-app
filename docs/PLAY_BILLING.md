@@ -171,8 +171,10 @@ ou `purchase_allowed: false` empêchent `launchBillingFlow`. Un ancien contexte
 en mémoire ne contourne pas cette règle. Le contrôle natif interroge aussi les
 achats détenus : un achat `premium` déjà acheté, suspendu ou pending bloque une seconde
 charge. Les prix Play peuvent rester visibles lorsque le contexte API est
-indisponible, avec « Abonnements bientôt disponibles » et le bouton de paiement
-désactivé.
+indisponible, avec le bouton de paiement désactivé. « Abonnements bientôt
+disponibles » est réservé à une route introuvable (404) ou à un achat que le
+serveur n’autorise pas. Une panne du réseau dit sa cause ; toute autre réponse
+(429, 5xx) annonce un service momentanément indisponible.
 
 ## Vérification — contrat client
 

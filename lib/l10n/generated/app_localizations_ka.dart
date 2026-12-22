@@ -641,6 +641,12 @@ class AppLocalizationsKa extends AppLocalizations {
   String get action_copy => 'კოპირება';
 
   @override
+  String get action_copied => 'კოპირებულია';
+
+  @override
+  String get action_copyFailed => 'კოპირება ვერ მოხერხდა';
+
+  @override
   String get action_update => 'განახლება';
 
   @override
@@ -835,7 +841,7 @@ class AppLocalizationsKa extends AppLocalizations {
       'location_migration_slow':
           'სერვერი ჯერ კიდევ ამზადებს გადასვლას მდებარეობაზე „$target“. ცოტა ხანში გამოიყენეთ „გაგრძელება“.',
       'location_migration_conflict':
-          'მოწყობილობის მდგომარეობა სერვერზე შეიცვალა. განაახლეთ მოწყობილობები და შემდეგ გააგრძელეთ ცვლილება.',
+          'განაახლეთ მოწყობილობები და ხელახლა სცადეთ მდებარეობის შეცვლა.',
       'location_migration_verification_failed':
           'სერვერმა ახალი მდებარეობა ვერ დაადასტურა. წინა ლოკალური იდენტობა შენარჩუნდა.',
       'location_migration_device_changed':
@@ -937,15 +943,13 @@ class AppLocalizationsKa extends AppLocalizations {
           'ვერ ვადასტურებთ, არის თუ არა ეს მდებარეობა ახლა ხელმისაწვდომი. აირჩიეთ სხვა მდებარეობა ან სცადეთ მოგვიანებით.',
       'target_unavailable': 'ეს სერვერი დროებით მიუწვდომელია.',
       'not_found': 'ეს ელემენტი თქვენს ანგარიშზე აღარ არის ხელმისაწვდომი.',
-      'invalid_openvpn_csr':
-          'შექმენით ახალი OpenVPN იდენტობა და ხელახლა სცადეთ.',
+      'invalid_openvpn_csr': 'აირჩიეთ „ავტომატური“ ან WireGuard.',
       'openvpn_profile_exists':
           'ამ მოწყობილობისთვის OpenVPN პროფილი უკვე არსებობს.',
       'openvpn_profile_revoked': 'გასაგრძელებლად განაახლეთ OpenVPN პროფილი.',
       'openvpn_operation_pending':
           'ცვლილება ჯერ კიდევ ვრცელდება. სცადეთ მოგვიანებით.',
-      'openvpn_operation_terminal':
-          'შექმენით ახალი OpenVPN იდენტობა და ხელახლა სცადეთ.',
+      'openvpn_operation_terminal': 'აირჩიეთ „ავტომატური“ ან WireGuard.',
       'openvpn_address_unavailable':
           'ამჟამად OpenVPN მისამართი ხელმისაწვდომი არ არის.',
       'openvpn_profile_conflict':

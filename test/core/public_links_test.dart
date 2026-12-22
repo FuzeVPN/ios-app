@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fuzevpn_ios/core/device_profile.dart';
 import 'package:fuzevpn_ios/core/public_links.dart';
+import 'package:fuzevpn_ios/l10n/app_languages.dart';
 
 void main() {
   test('builds localized public links for every supported language', () {
@@ -27,15 +28,22 @@ void main() {
     }
   });
 
-  test('falls back to French for an unsupported language', () {
-    expect(
-      PublicLinks.privacy(const Locale('it')).toString(),
-      'https://fuzevpn.com/fr/privacy.html',
-    );
-    expect(
-      PublicLinks.deleteAccount(const Locale('ar')).toString(),
-      'https://fuzevpn.com/fr/privacy.html#rights-deletion',
-    );
+  test('falls back to English for every language the site does not offer', () {
+    const offered = {'fr', 'en', 'es', 'de'};
+    var others = 0;
+    for (final locale in AppLanguages.supportedLocales) {
+      if (offered.contains(locale.languageCode)) continue;
+      others++;
+      for (final (link, page) in [
+        (PublicLinks.terms(locale), 'terms.html'),
+        (PublicLinks.privacy(locale), 'privacy.html'),
+        (PublicLinks.security(locale), 'security.html'),
+        (PublicLinks.deleteAccount(locale), 'privacy.html#rights-deletion'),
+      ]) {
+        expect(link.toString(), 'https://fuzevpn.com/en/$page');
+      }
+    }
+    expect(others, greaterThan(60));
   });
 
   test('updates follow the installation channel, even on a TV', () {

@@ -339,6 +339,7 @@ extension WireGuardController {
         diagnosticPhase = "completed"
         cleanupState = "not_requested"
         tunnelAddressing = addressing
+        watchInitialTrafficLocked(resolvers: effectiveDns, nowMs: now)
         if stealth == nil {
             reconnectCache = ReconnectCache(configuration: configuration, binding: secret.binding!)
         }
@@ -699,6 +700,7 @@ extension WireGuardController {
                 connectedAt = now
                 diagnosticPhase = "completed"
                 tunnelAddressing = addressing
+                watchInitialTrafficLocked(resolvers: configuration.dns, nowMs: now)
                 lock.unlock()
                 host.updateSession(owner: .amneziawg, phase: .tunnel, engineRunning: true)
                 host.updatePeerHealth(true)

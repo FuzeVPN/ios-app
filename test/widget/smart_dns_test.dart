@@ -10,6 +10,7 @@ import 'package:fuzevpn_ios/app_controller.dart';
 import 'package:fuzevpn_ios/app_theme.dart';
 import 'package:fuzevpn_ios/core/api_exception.dart';
 import 'package:fuzevpn_ios/core/device_profile.dart';
+import 'package:fuzevpn_ios/core/models.dart';
 import 'package:fuzevpn_ios/core/repositories.dart';
 import 'package:fuzevpn_ios/core/smart_dns.dart';
 import 'package:fuzevpn_ios/features/home/home_shell.dart';
@@ -774,7 +775,8 @@ void main() {
       );
       expect(find.text('51.15.0.10'), findsOneWidget);
       expect(find.text('51.15.0.11'), findsOneWidget);
-      expect(find.byTooltip('Copier'), findsNWidgets(2));
+      expect(find.byTooltip('Copier 51.15.0.10'), findsOneWidget);
+      expect(find.byTooltip('Copier 51.15.0.11'), findsOneWidget);
       await tester.tap(second);
       await tester.pumpAndSettle();
       expect(copied, <String>['51.15.0.11']);

@@ -104,6 +104,18 @@ private extension SecureStore.Transaction {
     }
 }
 
+extension SecureStore.Transaction {
+    /// A replaced device takes its AmneziaWG key with it. The key the API just
+    /// accepted for the new device, `enrolled`, must outlive that change.
+    mutating func removeAmneziaKey(_ account: String, unlessEnrolled enrolled: String?) {
+        if let enrolled, let stored = read(StoreKeys.amneziaPrivateKey(account)),
+           let identity = try? WireIdentity(reading: stored), identity.publicKey == enrolled {
+            return
+        }
+        removeAmneziaKey(account)
+    }
+}
+
 /// TunnelModule serializes all handlers with connect, confirmed stop and
 /// revocation. No Flutter async callback or network call runs inside a commit.
 final class WireProfiles: VpnMethodModule {
@@ -204,7 +216,7 @@ final class WireProfiles: VpnMethodModule {
 
         case "clearAmneziaIdentity", "clearAccountIdentity":
             try transaction.requireDevice(account, expectedDevice(call))
-            transaction.remove(StoreKeys.amneziaPrivateKey(account))
+            transaction.removeAmneziaKey(account)
             if call.method == "clearAccountIdentity" {
                 transaction.clearDeviceProfiles(account)
                 transaction.remove(StoreKeys.wireGuardPrivateKey(account))

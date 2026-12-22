@@ -46,7 +46,9 @@ extension TunnelModule {
                     let account = try call.accountId()
                     let device = try call.deviceId()
                     try self.session.requireCurrent(accountId: account, deviceId: nil)
-                    try self.releaseIdentity(call.method, accountId: account, deviceId: device)
+                    let renewal = try call.optionalBool("renewal") ?? false
+                    try self.releaseIdentity(call.method, accountId: account, deviceId: device,
+                                             renewal: renewal)
                 case "cleanRevokedOpenVpnIdentity":
                     reply.success(try self.cleanRevokedIdentity(call))
                     return
@@ -70,11 +72,13 @@ extension TunnelModule {
     }
 
     /// The tunnel this process knows of, proven or still waited for after a
-    /// relaunch, is stopped before an identity it may use is deleted. A new
-    /// CSR is refused while it may use the current one.
-    private func releaseIdentity(_ method: String, accountId: String, deviceId: String?) throws {
+    /// relaunch, is stopped before an identity it may use is deleted. A CSR
+    /// is refused while it may use that identity, except a renewal's, which
+    /// leaves that identity and its keys as they are.
+    private func releaseIdentity(_ method: String, accountId: String, deviceId: String?,
+                                 renewal: Bool = false) throws {
         guard let tunnel = state.active ?? state.pending else { return }
-        switch tunnel.identityAction(method, accountId: accountId, deviceId: deviceId) {
+        switch tunnel.identityAction(method, accountId: accountId, deviceId: deviceId, renewal: renewal) {
         case .proceed:
             return
         case .stopFirst:

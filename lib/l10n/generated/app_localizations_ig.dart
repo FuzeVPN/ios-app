@@ -636,6 +636,12 @@ class AppLocalizationsIg extends AppLocalizations {
   String get action_copy => 'Depụta';
 
   @override
+  String get action_copied => 'Ekọpịrị ya';
+
+  @override
+  String get action_copyFailed => 'Enweghị ike ịkọpịa ya';
+
+  @override
   String get action_update => 'Melite';
 
   @override
@@ -826,7 +832,7 @@ class AppLocalizationsIg extends AppLocalizations {
       'location_migration_slow':
           'Sava ka na-akwadebe mgbanwe gaa $target. Jiri “Gaa n’ihu” mgbe obere oge gasịrị.',
       'location_migration_conflict':
-          'Ọnọdụ ngwaọrụ agbanweela na sava. Melite ngwaọrụ, wee gaa n’ihu na mgbanwe ahụ.',
+          'Melite ngwaọrụ, wee nwaa mgbanwe ebe ọzọ.',
       'location_migration_verification_failed':
           'Sava akwadoghị ebe ọhụrụ ahụ. Echekwara njirimara mbụ dị na ngwaọrụ a.',
       'location_migration_device_changed':
@@ -926,13 +932,12 @@ class AppLocalizationsIg extends AppLocalizations {
           'Anyị enweghị ike ịchọpụta ma ebe a dị ugbu a. Họrọ ebe ọzọ ma ọ bụ nwaa ọzọ mgbe e mesịrị.',
       'target_unavailable': 'Sava a adịghị dị nwa oge.',
       'not_found': 'Ihe a adịghịzi na akaụntụ gị.',
-      'invalid_openvpn_csr': 'Mepụta njirimara OpenVPN ọhụrụ ma nwaa ọzọ.',
+      'invalid_openvpn_csr': 'Họrọ Akpaaka ma ọ bụ WireGuard.',
       'openvpn_profile_exists': 'Profaịlụ OpenVPN adịlarị maka ngwaọrụ a.',
       'openvpn_profile_revoked': 'Megharịa profaịlụ OpenVPN iji gaa n’ihu.',
       'openvpn_operation_pending':
           'Mgbanwe ahụ ka na-agbasa. Nwaa ọzọ mgbe e mesịrị.',
-      'openvpn_operation_terminal':
-          'Mepụta njirimara OpenVPN ọhụrụ ma nwaa ọzọ.',
+      'openvpn_operation_terminal': 'Họrọ Akpaaka ma ọ bụ WireGuard.',
       'openvpn_address_unavailable': 'Enweghị adreesị OpenVPN dị ugbu a.',
       'openvpn_profile_conflict':
           'Profaịlụ agbanweela. Melite ngwaọrụ ma nwaa ọzọ.',

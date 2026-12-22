@@ -192,6 +192,22 @@ Seul **409 `guest_credential_conflict`**, qui confirme un autre propriétaire,
 autorise un essai avec une nouvelle credential en attente. Une erreur **503**
 ou **409 `account_login_required`** ne remplace aucune credential.
 
+Un achat sans reçu à restaurer réutilise la credential active conservée. Si le
+serveur la refuse pour de bon (**401**, **403**, **404** ou **410**, invité
+supprimé ou révoqué), le client essaie **une seule fois** avec une autre
+credential, écrite dans le slot en attente avant la requête :
+
+- acceptée, elle devient la credential active et remplace l’ancienne ;
+- réponse perdue ou panne, elle reste en attente et sert à l’essai suivant ;
+- refusée à son tour, le slot en attente est vidé et l’ancienne credential
+  reste active. Un réseau qui filtre les requêtes peut répondre les mêmes
+  codes : l’ancien invité n’est donc jamais oublié avant qu’un autre soit
+  accepté.
+
+Une panne réseau, une réponse **429** ou **5xx** et `account_login_required` ne
+déclenchent pas cet essai. La reprise automatique au lancement n’est pas
+concernée : elle ne crée jamais un autre invité.
+
 - **Expiration du jeton** : garder la credential pour tenter le renouvellement
   du même invité. Une indisponibilité réseau reste récupérable.
 - **Déconnexion volontaire** : désactiver la reprise automatique avant de

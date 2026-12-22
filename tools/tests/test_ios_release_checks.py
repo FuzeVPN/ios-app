@@ -163,6 +163,22 @@ class WorkflowTests(unittest.TestCase):
                 other = re.split(r"\n  [a-z]+:\n", other, maxsplit=1)[0]
                 self.assertIn("    if: github.event_name != 'schedule'\n", other)
 
+    def test_dependency_resolution_must_keep_the_tree_clean(self):
+        # check_source_url.py --require-head refuses an archive otherwise.
+        job = self.workflow.split("\n  build:\n", 1)[1]
+        job = re.split(r"\n  [a-z]+:\n", job, maxsplit=1)[0]
+        check = job.index("git status --porcelain --untracked-files=no")
+        self.assertLess(job.index("tools/bootstrap-ios.sh"), check)
+        self.assertLess(check, job.index("tools/build-ios.sh"))
+        self.assertIn("lib/l10n/generated/** text eol=lf\n", read(".gitattributes"))
+        # Flutter adds the platform folders it finds to this list.
+        self.assertIn("    - ios/**\n", read("analysis_options.yaml"))
+        generated = sorted((ROOT / "lib/l10n/generated").glob("*.dart"))
+        self.assertGreater(len(generated), 1)
+        for path in generated:
+            with self.subTest(file=path.name):
+                self.assertNotIn(b"\r", path.read_bytes())
+
     def test_source_url_check_is_not_run_on_every_push(self):
         self.assertNotIn("tools/check_source_url.py", self.workflow)
         self.assertIn("tools/tests/test_check_source_url.py", self.workflow)

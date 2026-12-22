@@ -641,6 +641,12 @@ class AppLocalizationsNe extends AppLocalizations {
   String get action_copy => 'कपी गर्नुहोस्';
 
   @override
+  String get action_copied => 'कपी गरियो';
+
+  @override
+  String get action_copyFailed => 'कपी गर्न सकिएन';
+
+  @override
   String get action_update => 'अद्यावधिक गर्नुहोस्';
 
   @override
@@ -836,7 +842,7 @@ class AppLocalizationsNe extends AppLocalizations {
       'location_migration_slow':
           'सर्भरले अझै $target मा सर्ने तयारी गरिरहेको छ। केही बेरपछि “पुनः सुरु गर्नुहोस्” प्रयोग गर्नुहोस्।',
       'location_migration_conflict':
-          'डिभाइसको अवस्था सर्भरमा परिवर्तन भयो। डिभाइसहरू ताजा गर्नुहोस्, त्यसपछि परिवर्तन पुनः सुरु गर्नुहोस्।',
+          'डिभाइसहरू ताजा गर्नुहोस्, त्यसपछि स्थान परिवर्तन फेरि प्रयास गर्नुहोस्।',
       'location_migration_verification_failed':
           'सर्भरले नयाँ स्थानको पुष्टि गरेन। अघिल्लो स्थानीय पहिचान सुरक्षित राखियो।',
       'location_migration_device_changed':
@@ -934,14 +940,13 @@ class AppLocalizationsNe extends AppLocalizations {
           'यो स्थान अहिले उपलब्ध छ कि छैन भनी हामी पुष्टि गर्न सक्दैनौं। अर्को स्थान छान्नुहोस् वा पछि फेरि प्रयास गर्नुहोस्।',
       'target_unavailable': 'यो सर्भर अस्थायी रूपमा उपलब्ध छैन।',
       'not_found': 'यो वस्तु अब तपाईंको खातामा उपलब्ध छैन।',
-      'invalid_openvpn_csr': 'नयाँ OpenVPN पहिचान बनाएर फेरि प्रयास गर्नुहोस्।',
+      'invalid_openvpn_csr': 'स्वचालित वा WireGuard छान्नुहोस्।',
       'openvpn_profile_exists': 'यो डिभाइसका लागि OpenVPN प्रोफाइल पहिल्यै छ।',
       'openvpn_profile_revoked':
           'जारी राख्न OpenVPN प्रोफाइल नवीकरण गर्नुहोस्।',
       'openvpn_operation_pending':
           'परिवर्तन अझै लागू हुँदै छ। पछि फेरि प्रयास गर्नुहोस्।',
-      'openvpn_operation_terminal':
-          'नयाँ OpenVPN पहिचान बनाएर फेरि प्रयास गर्नुहोस्।',
+      'openvpn_operation_terminal': 'स्वचालित वा WireGuard छान्नुहोस्।',
       'openvpn_address_unavailable':
           'अहिले कुनै पनि OpenVPN ठेगाना उपलब्ध छैन।',
       'openvpn_profile_conflict':

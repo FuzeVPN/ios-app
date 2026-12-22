@@ -90,12 +90,14 @@ extension PacketTunnelProvider {
             return
         }
         stateLock.lock()
-        let accepted = !stopping && pendingSerial < PacketTunnelProvider.maximumQueuedRequests
+        let ending = stopping
+        let accepted = !ending && pendingSerial < PacketTunnelProvider.maximumQueuedRequests
         if accepted { pendingSerial += 1 }
         stateLock.unlock()
         guard accepted else {
+            let refusal = TunnelReply.failure(request.id, TunnelError("broker_busy")).answered(stopping: ending)
             DispatchQueue.global(qos: .userInitiated).async {
-                completion(.failure(request.id, TunnelError("broker_busy")))
+                completion(refusal)
             }
             return
         }
@@ -123,7 +125,7 @@ extension PacketTunnelProvider {
         let quiet = PacketTunnelProvider.isQuiet(method)
         if !quiet { localTrace.stage("request_decoded") }
         localTrace.operation(method, state: "started")
-        let reply = route(request)
+        let reply = route(request).answered(stopping: isStopping)
         recovery.finished(request, reply: reply, provider: self)
         if !reply.ok, let error = reply.error { localTrace.diagnostic(method, code: error.code) }
         localTrace.operation(method, state: reply.ok ? "succeeded" : "failed")
@@ -352,6 +354,8 @@ extension PacketTunnelProvider {
         let inFlight = connectInFlight
         let recovering = recoveringOwner
         let stalled = stealthRecoveryStalled
+        let replaced = replacedOwner
+        let blocked = blockedOwners
         stateLock.unlock()
         if currentOwner.isWireGuardFamily && currentPhase == .tunnel && running,
            let observed = wireGuard.observePeerHealth() {
@@ -369,6 +373,8 @@ extension PacketTunnelProvider {
             connectInFlight: inFlight || cancellation.isInFlight,
             relayPort: relay.activePort
         )
+        status.replacedOwner = replaced
+        if !blocked.isEmpty { status.blockedOwners = blocked }
         if running && currentPhase == .tunnel {
             let counters: JSONValue?
             if currentOwner == .openvpn {

@@ -20,6 +20,11 @@ FuzeVPN, sans lien vers le portail de paiement (règle 3.1.1 de l’App Store).
 Annuler la boîte ou ouvrir la gestion des abonnements n’envoie aucune demande
 de suppression.
 
+Si la demande échoue et que le compte est toujours connecté, une seconde boîte
+le dit aussitôt, quelle que soit la position de la page. **Réessayer** envoie
+une nouvelle demande. **Fermer** n’envoie rien. L’avis partagé reste affiché en
+haut de la page.
+
 ## Requête et réponses
 
 ```http
@@ -40,7 +45,7 @@ perd. Aucun identifiant de compte ne vient du corps de la requête.
 |---|---|
 | 202 | Le service a enregistré la demande de manière durable. L’app indique son acceptation. |
 | 204 | La suppression est terminée. L’app indique l’acceptation de la demande. |
-| Autre statut, délai dépassé ou erreur réseau | L’app ne confirme aucune suppression et permet un nouvel essai. Les règles habituelles d’expiration de session restent applicables, sauf la répétition après révocation décrite plus bas. |
+| Autre statut, délai dépassé ou erreur réseau | L’app ne confirme aucune suppression, l’indique dans une boîte et propose un nouvel essai. Les règles habituelles d’expiration de session restent applicables, sauf la répétition après révocation décrite plus bas. |
 
 Si un jeton invité a expiré, le client vérifie le nouveau jeton auprès de
 `/v1/me`. Il ne renvoie la demande qu’une fois, pour le même invité et
@@ -64,6 +69,16 @@ les causes de suppression décrites plus bas, et indique que la demande a
 probablement déjà été traitée. Sans échec ambigu préalable, le même refus
 reste un échec. Une réponse explicite autre que 401, 429 ou 5xx efface la
 mémoire de l’échec ambigu.
+
+Une preuve que le compte existe encore l’efface aussi : une requête de ce
+compte envoyée après l’échec et réussie, une nouvelle connexion au même compte,
+ou une nouvelle session du même invité confirmée par `/v1/me`. Un refus
+ultérieur redevient alors une expiration ordinaire, sans purge. Une requête
+partie avant l’échec, ou un renouvellement qui rend le même jeton sans
+interroger le service, ne prouve rien. Limite : si le service traite la
+suppression en différé et répond encore entre-temps, la mémoire est effacée à
+tort. La session expire alors comme après un redémarrage, sans annoncer la
+suppression.
 
 La même déduction vaut hors de la boîte de suppression. Pour un invité,
 après un échec ambigu, toute requête dont le 401 déclenche un renouvellement

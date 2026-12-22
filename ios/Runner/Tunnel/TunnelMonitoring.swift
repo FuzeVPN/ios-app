@@ -54,13 +54,8 @@ extension TunnelModule {
                     }
                     publish(end.status, end.message, owner: end.message == nil ? nil : ended.owner)
                 }
-            } else if (initial || reload), (try? store.read(StoreKeys.activeTunnel)) != nil {
-                // App termination can interrupt the last confirmed stop.
-                try? store.remove(StoreKeys.activeTunnel)
-                ActiveTunnel.clearPending(in: store)
-            } else if (initial || reload), (try? store.read(StoreKeys.pendingTunnel)) != nil {
-                // The interrupted connection ended without this process.
-                ActiveTunnel.clearPending(in: store)
+            } else if initial || reload {
+                reportUnseenEnd()
             }
             return
         }
@@ -117,17 +112,21 @@ extension TunnelModule {
         if reload, active.owner == .stealth { pendingStealthRefresh = .now() }
         if let lastSample, DispatchTime.now() < lastSample + 1 { return }
         lastSample = .now()
+        let before = paths.current
         let status = try? manager.client?.status(timeout: 0.8)
         if status?.owner == .stealth, active.owner == .stealth {
             refreshStealthEntries(ticket: ticket)
         }
-        if let status, active.automatic == true, active.owner == .stealth, status.owner == .wireguard,
-           status.engineRunning, status.phase == .tunnel {
-            active.owner = .wireguard
-            active.stealthEndpoint = nil
-            pendingStealthRefresh = nil
+        if let status, active.follow(status) {
+            pendingStealthRefresh = active.owner == .stealth ? DispatchTime.now() : nil
             state.active = active
             try? active.persist(in: store)
+        }
+        if active.automatic == true, let status {
+            // The next Automatic connection on this network skips the
+            // protocols that froze and still do.
+            routes.follow(status, accountId: active.accountId, deviceId: active.deviceId,
+                          locationId: active.locationId, before: before, after: paths.current)
         }
         guard let observation = observe(status, owner: active.owner) else {
             // Never adopt a stale marker, an unproven engine, or a standby
@@ -143,11 +142,35 @@ extension TunnelModule {
         }
     }
 
+    /// The provider of a saved record, or of an interrupted connection, ended
+    /// while this process was not running. Tell its failure once; a stop from
+    /// Settings, or a confirmed stop the app's termination interrupted, stays
+    /// idle.
+    private func reportUnseenEnd() {
+        let proven = (try? store.read(StoreKeys.activeTunnel)) != nil
+        guard proven || (try? store.read(StoreKeys.pendingTunnel)) != nil else { return }
+        let saved = proven ? (try? ActiveTunnel.read(from: store)) : (try? ActiveTunnel.readPending(from: store))
+        let ticket = session.lifecycle.ticket()
+        guard let record = saved, state.termination == nil, (try? accountStillBound(record)) == true else {
+            clearActive()
+            return
+        }
+        let cause = manager.lastDisconnectCause()
+        clearActive()
+        let end = TunnelState.unseenEnd(authorized: manager.authorized, cause: cause) {
+            Self.failure($0, owner: record.owner).code
+        }
+        guard let code = end else { return }
+        try? session.lifecycle.current(ticket) {
+            publish("error", code, owner: record.owner)
+        }
+    }
+
     /// The app was suspended or terminated between connect and its proof,
     /// while the extension carried on with the connection. Adopt that
     /// provider only from this installation's own marker, for the account and
-    /// device still bound here, on the extension's report that the same
-    /// engine completed its connect, even while its peer recovers. While the
+    /// device still bound here, on the extension's report that this attempt
+    /// completed its connect, even while its peer recovers. While the
     /// attempt may still complete, or the extension has not answered, wait
     /// and show that attempt; anything else is stopped as before. An adopted
     /// OpenVPN tunnel retires the last WireGuard profile as its proof would;

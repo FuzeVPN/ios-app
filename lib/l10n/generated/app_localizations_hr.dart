@@ -640,6 +640,12 @@ class AppLocalizationsHr extends AppLocalizations {
   String get action_copy => 'Kopiraj';
 
   @override
+  String get action_copied => 'Kopirano';
+
+  @override
+  String get action_copyFailed => 'Kopiranje nije uspjelo';
+
+  @override
   String get action_update => 'Ažuriraj';
 
   @override
@@ -837,7 +843,7 @@ class AppLocalizationsHr extends AppLocalizations {
       'location_migration_slow':
           'Poslužitelj još priprema prelazak na lokaciju $target. Za nekoliko trenutaka upotrijebite gumb Nastavi.',
       'location_migration_conflict':
-          'Stanje uređaja na poslužitelju se promijenilo. Osvježite uređaje, zatim nastavite promjenu.',
+          'Osvježite uređaje, zatim ponovo pokušajte promijeniti lokaciju.',
       'location_migration_verification_failed':
           'Poslužitelj nije potvrdio novu lokaciju. Prethodni lokalni identitet ostao je nepromijenjen.',
       'location_migration_device_changed':
@@ -938,14 +944,12 @@ class AppLocalizationsHr extends AppLocalizations {
           'Trenutačno nije moguće potvrditi je li ova lokacija dostupna. Odaberite drugu lokaciju ili pokušajte ponovo kasnije.',
       'target_unavailable': 'Ovaj poslužitelj privremeno nije dostupan.',
       'not_found': 'Ova stavka više nije dostupna na vašem računu.',
-      'invalid_openvpn_csr':
-          'Stvorite novi OpenVPN identitet i pokušajte ponovo.',
+      'invalid_openvpn_csr': 'Odaberite Automatski ili WireGuard.',
       'openvpn_profile_exists': 'Za ovaj uređaj već postoji OpenVPN profil.',
       'openvpn_profile_revoked': 'Za nastavak obnovite OpenVPN profil.',
       'openvpn_operation_pending':
           'Promjena se još primjenjuje. Pokušajte ponovo kasnije.',
-      'openvpn_operation_terminal':
-          'Stvorite novi OpenVPN identitet i pokušajte ponovo.',
+      'openvpn_operation_terminal': 'Odaberite Automatski ili WireGuard.',
       'openvpn_address_unavailable':
           'Trenutačno nije dostupna nijedna OpenVPN adresa.',
       'openvpn_profile_conflict':

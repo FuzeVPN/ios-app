@@ -648,6 +648,12 @@ class AppLocalizationsTa extends AppLocalizations {
   String get action_copy => 'நகலெடு';
 
   @override
+  String get action_copied => 'நகலெடுக்கப்பட்டது';
+
+  @override
+  String get action_copyFailed => 'நகலெடுக்க முடியவில்லை';
+
+  @override
   String get action_update => 'புதுப்பி';
 
   @override
@@ -846,7 +852,7 @@ class AppLocalizationsTa extends AppLocalizations {
       'location_migration_slow':
           '$target-க்கான இட மாற்றத்தைச் சர்வர் இன்னும் தயாரிக்கிறது. சிறிது நேரம் கழித்து “இட மாற்றத்தைத் தொடரவும்” என்பதைத் தட்டவும்.',
       'location_migration_conflict':
-          'சர்வரில் சாதனத்தின் நிலை மாறிவிட்டது. சாதனங்களைப் புதுப்பித்து, பின்னர் மாற்றத்தைத் தொடரவும்.',
+          'சாதனங்களைப் புதுப்பித்த பிறகு இட மாற்றத்தை மீண்டும் முயற்சிக்கவும்.',
       'location_migration_verification_failed':
           'புதிய இடத்தைச் சர்வர் உறுதிப்படுத்தவில்லை. முந்தைய உள்ளூர் அடையாளம் தக்கவைக்கப்பட்டது.',
       'location_migration_device_changed':
@@ -953,14 +959,14 @@ class AppLocalizationsTa extends AppLocalizations {
       'target_unavailable': 'இந்தச் சர்வர் தற்காலிகமாகக் கிடைக்கவில்லை.',
       'not_found': 'இந்த உருப்படி இனி உங்கள் கணக்கில் கிடைக்கவில்லை.',
       'invalid_openvpn_csr':
-          'புதிய OpenVPN அடையாளத்தை உருவாக்கி மீண்டும் முயற்சிக்கவும்.',
+          'தானியங்கி அல்லது WireGuard-ஐத் தேர்ந்தெடுக்கவும்.',
       'openvpn_profile_exists':
           'இந்தச் சாதனத்திற்கு ஏற்கனவே ஒரு OpenVPN சுயவிவரம் உள்ளது.',
       'openvpn_profile_revoked': 'தொடர OpenVPN சுயவிவரத்தைப் புதுப்பிக்கவும்.',
       'openvpn_operation_pending':
           'மாற்றம் இன்னும் பரவிக்கொண்டிருக்கிறது. பின்னர் மீண்டும் முயற்சிக்கவும்.',
       'openvpn_operation_terminal':
-          'புதிய OpenVPN அடையாளத்தை உருவாக்கி மீண்டும் முயற்சிக்கவும்.',
+          'தானியங்கி அல்லது WireGuard-ஐத் தேர்ந்தெடுக்கவும்.',
       'openvpn_address_unavailable':
           'தற்போது OpenVPN முகவரி எதுவும் கிடைக்கவில்லை.',
       'openvpn_profile_conflict':

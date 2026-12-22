@@ -644,6 +644,12 @@ class AppLocalizationsRo extends AppLocalizations {
   String get action_copy => 'Copiați';
 
   @override
+  String get action_copied => 'Copiat';
+
+  @override
+  String get action_copyFailed => 'Nu se poate copia';
+
+  @override
   String get action_update => 'Actualizează';
 
   @override
@@ -846,7 +852,7 @@ class AppLocalizationsRo extends AppLocalizations {
       'location_migration_slow':
           'Serverul încă pregătește mutarea la $target. Folosește Reluare peste câteva momente.',
       'location_migration_conflict':
-          'Starea dispozitivului s-a schimbat pe server. Reîmprospătează dispozitivele, apoi reia schimbarea.',
+          'Reîmprospătează dispozitivele, apoi încearcă din nou schimbarea locației.',
       'location_migration_verification_failed':
           'Serverul nu a confirmat noua locație. Identitatea locală anterioară a fost păstrată.',
       'location_migration_device_changed':
@@ -951,16 +957,14 @@ class AppLocalizationsRo extends AppLocalizations {
           'Nu putem confirma dacă această locație este disponibilă acum. Alege o altă locație sau încearcă din nou mai târziu.',
       'target_unavailable': 'Acest server este indisponibil temporar.',
       'not_found': 'Acest element nu mai este disponibil în contul tău.',
-      'invalid_openvpn_csr':
-          'Creează o identitate OpenVPN nouă și încearcă din nou.',
+      'invalid_openvpn_csr': 'Alege Automat sau WireGuard.',
       'openvpn_profile_exists':
           'Există deja un profil OpenVPN pentru acest dispozitiv.',
       'openvpn_profile_revoked':
           'Reînnoiește profilul OpenVPN pentru a continua.',
       'openvpn_operation_pending':
           'Schimbarea este încă în curs de propagare. Încearcă din nou mai târziu.',
-      'openvpn_operation_terminal':
-          'Creează o identitate OpenVPN nouă și încearcă din nou.',
+      'openvpn_operation_terminal': 'Alege Automat sau WireGuard.',
       'openvpn_address_unavailable':
           'Momentan nu este disponibilă nicio adresă OpenVPN.',
       'openvpn_profile_conflict':

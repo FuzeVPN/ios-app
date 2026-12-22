@@ -639,6 +639,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get action_copy => 'Kopyala';
 
   @override
+  String get action_copied => 'Kopyalandı';
+
+  @override
+  String get action_copyFailed => 'Kopyalanamadı';
+
+  @override
   String get action_update => 'Güncelle';
 
   @override
@@ -838,7 +844,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'location_migration_slow':
           'Sunucu $target konumuna geçişi hâlâ hazırlıyor. Birkaç dakika sonra Devam et seçeneğini kullanın.',
       'location_migration_conflict':
-          'Cihaz durumu sunucuda değişti. Cihazları yenileyin, ardından değişikliğe devam edin.',
+          'Cihazları yenileyin, ardından konum değişikliğini tekrar deneyin.',
       'location_migration_verification_failed':
           'Sunucu yeni konumu doğrulamadı. Önceki yerel kimlik korundu.',
       'location_migration_device_changed':
@@ -941,15 +947,13 @@ class AppLocalizationsTr extends AppLocalizations {
           'Bu konumun şu anda kullanılabilir olup olmadığını doğrulayamıyoruz. Başka bir konum seçin veya daha sonra tekrar deneyin.',
       'target_unavailable': 'Bu sunucu geçici olarak kullanılamıyor.',
       'not_found': 'Bu öğe artık hesabınızda kullanılamıyor.',
-      'invalid_openvpn_csr':
-          'Yeni bir OpenVPN kimliği oluşturun ve tekrar deneyin.',
+      'invalid_openvpn_csr': 'Otomatik veya WireGuard seçeneğini seçin.',
       'openvpn_profile_exists': 'Bu cihaz için zaten bir OpenVPN profili var.',
       'openvpn_profile_revoked':
           'Devam etmek için OpenVPN profilini yenileyin.',
       'openvpn_operation_pending':
           'Değişiklik hâlâ yayılıyor. Daha sonra tekrar deneyin.',
-      'openvpn_operation_terminal':
-          'Yeni bir OpenVPN kimliği oluşturun ve tekrar deneyin.',
+      'openvpn_operation_terminal': 'Otomatik veya WireGuard seçeneğini seçin.',
       'openvpn_address_unavailable':
           'Şu anda kullanılabilir bir OpenVPN adresi yok.',
       'openvpn_profile_conflict':

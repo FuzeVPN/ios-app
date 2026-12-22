@@ -639,6 +639,12 @@ class AppLocalizationsSv extends AppLocalizations {
   String get action_copy => 'Kopiera';
 
   @override
+  String get action_copied => 'Kopierat';
+
+  @override
+  String get action_copyFailed => 'Det gick inte att kopiera';
+
+  @override
   String get action_update => 'Uppdatera';
 
   @override
@@ -835,7 +841,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'location_migration_slow':
           'Servern förbereder fortfarande flytten till $target. Använd Fortsätt om en liten stund.',
       'location_migration_conflict':
-          'Enhetens status ändrades på servern. Uppdatera enheterna och fortsätt sedan bytet.',
+          'Uppdatera enheterna och försök sedan byta plats igen.',
       'location_migration_verification_failed':
           'Servern bekräftade inte den nya platsen. Den tidigare lokala identiteten har behållits.',
       'location_migration_device_changed':
@@ -939,14 +945,13 @@ class AppLocalizationsSv extends AppLocalizations {
       'target_unavailable': 'Den här servern är tillfälligt otillgänglig.',
       'not_found':
           'Det här objektet är inte längre tillgängligt på ditt konto.',
-      'invalid_openvpn_csr': 'Skapa en ny OpenVPN-identitet och försök igen.',
+      'invalid_openvpn_csr': 'Välj Automatiskt eller WireGuard.',
       'openvpn_profile_exists':
           'Det finns redan en OpenVPN-profil för den här enheten.',
       'openvpn_profile_revoked': 'Förnya OpenVPN-profilen för att fortsätta.',
       'openvpn_operation_pending':
           'Ändringen håller fortfarande på att spridas. Försök igen senare.',
-      'openvpn_operation_terminal':
-          'Skapa en ny OpenVPN-identitet och försök igen.',
+      'openvpn_operation_terminal': 'Välj Automatiskt eller WireGuard.',
       'openvpn_address_unavailable':
           'Ingen OpenVPN-adress är tillgänglig just nu.',
       'openvpn_profile_conflict':

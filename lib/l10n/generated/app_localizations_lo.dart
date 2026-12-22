@@ -640,6 +640,12 @@ class AppLocalizationsLo extends AppLocalizations {
   String get action_copy => 'ສຳເນົາ';
 
   @override
+  String get action_copied => 'ສຳເນົາແລ້ວ';
+
+  @override
+  String get action_copyFailed => 'ບໍ່ສາມາດສຳເນົາໄດ້';
+
+  @override
   String get action_update => 'ອັບເດດ';
 
   @override
@@ -833,7 +839,7 @@ class AppLocalizationsLo extends AppLocalizations {
       'location_migration_slow':
           'ເຊີບເວີຍັງກຽມການຍ້າຍໄປ $target ຢູ່. ກະລຸນາໃຊ້ປຸ່ມສືບຕໍ່ໃນອີກບໍ່ດົນ.',
       'location_migration_conflict':
-          'ສະຖານະອຸປະກອນໄດ້ປ່ຽນແປງຢູ່ເຊີບເວີ. ກະລຸນາໂຫຼດອຸປະກອນໃໝ່ ແລ້ວສືບຕໍ່ການປ່ຽນແປງ.',
+          'ກະລຸນາໂຫຼດອຸປະກອນໃໝ່ ແລ້ວລອງປ່ຽນສະຖານທີ່ອີກຄັ້ງ.',
       'location_migration_verification_failed':
           'ເຊີບເວີບໍ່ໄດ້ຢືນຢັນສະຖານທີ່ໃໝ່. ຕົວຕົນໃນເຄື່ອງເດີມຍັງຖືກເກັບໄວ້.',
       'location_migration_device_changed':
@@ -932,13 +938,12 @@ class AppLocalizationsLo extends AppLocalizations {
           'ຕອນນີ້ຢືນຢັນບໍ່ໄດ້ວ່າສະຖານທີ່ນີ້ພ້ອມໃຊ້ງານຫຼືບໍ່. ກະລຸນາເລືອກສະຖານທີ່ອື່ນ ຫຼື ລອງໃໝ່ໃນພາຍຫຼັງ.',
       'target_unavailable': 'ເຊີບເວີນີ້ບໍ່ພ້ອມໃຊ້ງານຊົ່ວຄາວ.',
       'not_found': 'ລາຍການນີ້ບໍ່ສາມາດໃຊ້ໄດ້ໃນບັນຊີຂອງທ່ານອີກຕໍ່ໄປ.',
-      'invalid_openvpn_csr': 'ກະລຸນາສ້າງຕົວຕົນ OpenVPN ໃໝ່ ແລ້ວລອງອີກຄັ້ງ.',
+      'invalid_openvpn_csr': 'ເລືອກອັດຕະໂນມັດ ຫຼື WireGuard.',
       'openvpn_profile_exists': 'ມີໂປຣໄຟລ໌ OpenVPN ສຳລັບອຸປະກອນນີ້ແລ້ວ.',
       'openvpn_profile_revoked': 'ກະລຸນາຕໍ່ອາຍຸໂປຣໄຟລ໌ OpenVPN ເພື່ອສືບຕໍ່.',
       'openvpn_operation_pending':
           'ການປ່ຽນແປງຍັງກຳລັງອັບເດດ. ກະລຸນາລອງໃໝ່ໃນພາຍຫຼັງ.',
-      'openvpn_operation_terminal':
-          'ກະລຸນາສ້າງຕົວຕົນ OpenVPN ໃໝ່ ແລ້ວລອງອີກຄັ້ງ.',
+      'openvpn_operation_terminal': 'ເລືອກອັດຕະໂນມັດ ຫຼື WireGuard.',
       'openvpn_address_unavailable': 'ຕອນນີ້ບໍ່ມີທີ່ຢູ່ OpenVPN ໃຫ້ໃຊ້.',
       'openvpn_profile_conflict':
           'ໂປຣໄຟລ໌ມີການປ່ຽນແປງ. ກະລຸນາໂຫຼດອຸປະກອນໃໝ່ ແລ້ວລອງອີກຄັ້ງ.',

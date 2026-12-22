@@ -41,8 +41,16 @@ struct OpenVpnTests {
 
     private static func renewal(_ active: OpenVpnActivation, previous: String,
                                 in transaction: inout Transaction) throws {
+        // The tunnel still runs on the active generation while a renewal is
+        // prepared or replaced.
+        let running = activeGeneration(transaction)
+        precondition(running.count == 8)
         let abandoned = try identity.csr(renewal: true, replace: false, in: &transaction)
+        precondition(activeGeneration(transaction) == running)
         let pending = try identity.csr(renewal: true, replace: true, in: &transaction)
+        precondition(activeGeneration(transaction) == running)
+        let live = try identity.status(transaction)
+        precondition(live["status"] as? String == "valid" && live["renewal_pending"] as? Bool == true)
         precondition(pending != abandoned && previous != pending)
         let key = SymmetricKey(size: .bits256)
         let sealed = try transaction.sealed(using: key)
@@ -77,6 +85,12 @@ struct OpenVpnTests {
         try expect("openvpn_identity_cleanup_pending") {
             _ = try identity.csr(renewal: false, replace: false, in: &transaction)
         }
+    }
+
+    /// What the running tunnel was started with, in the generation `a`.
+    private static func activeGeneration(_ transaction: Transaction) -> [String] {
+        ["private", "csr", "certificate", "ca", "tls_crypt_v2", "profile", "network", "not_after"]
+            .compactMap { transaction.read(identity.slot($0, .a)) }
     }
 
     private static func decode(_ arguments: [String: Any]) throws -> OpenVpnActivation {

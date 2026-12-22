@@ -5,6 +5,7 @@ analyzer:
     - reports/**
     - build/**
     - android/**
+    - ios/**
   language:
     strict-casts: true
     strict-inference: true

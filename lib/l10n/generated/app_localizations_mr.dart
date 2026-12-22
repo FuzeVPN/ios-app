@@ -640,6 +640,12 @@ class AppLocalizationsMr extends AppLocalizations {
   String get action_copy => 'कॉपी करा';
 
   @override
+  String get action_copied => 'कॉपी झाले';
+
+  @override
+  String get action_copyFailed => 'कॉपी करता आले नाही';
+
+  @override
   String get action_update => 'अपडेट करा';
 
   @override
@@ -833,7 +839,7 @@ class AppLocalizationsMr extends AppLocalizations {
       'location_migration_slow':
           'सर्व्हर अजूनही $target साठीचा बदल तयार करत आहे. काही क्षणांनी “पुन्हा सुरू करा” वापरा.',
       'location_migration_conflict':
-          'सर्व्हरवर डिव्हाइसची स्थिती बदलली आहे. डिव्हाइस रीफ्रेश करा, नंतर बदल पुन्हा सुरू करा.',
+          'डिव्हाइस रीफ्रेश करा, नंतर स्थान बदल पुन्हा करून पहा.',
       'location_migration_verification_failed':
           'सर्व्हरने नवीन स्थानाची पुष्टी केली नाही. आधीची स्थानिक ओळख जतन केली आहे.',
       'location_migration_device_changed':
@@ -934,16 +940,14 @@ class AppLocalizationsMr extends AppLocalizations {
           'हे स्थान सध्या उपलब्ध आहे की नाही याची खात्री करता येत नाही. दुसरे स्थान निवडा किंवा नंतर पुन्हा प्रयत्न करा.',
       'target_unavailable': 'हा सर्व्हर तात्पुरता उपलब्ध नाही.',
       'not_found': 'हा आयटम आता तुमच्या खात्यावर उपलब्ध नाही.',
-      'invalid_openvpn_csr':
-          'नवीन OpenVPN ओळख तयार करा आणि पुन्हा प्रयत्न करा.',
+      'invalid_openvpn_csr': 'स्वयंचलित किंवा WireGuard निवडा.',
       'openvpn_profile_exists':
           'या डिव्हाइससाठी OpenVPN प्रोफाइल आधीपासून अस्तित्वात आहे.',
       'openvpn_profile_revoked':
           'सुरू ठेवण्यासाठी OpenVPN प्रोफाइलचे नूतनीकरण करा.',
       'openvpn_operation_pending':
           'बदल अजून लागू होत आहे. नंतर पुन्हा प्रयत्न करा.',
-      'openvpn_operation_terminal':
-          'नवीन OpenVPN ओळख तयार करा आणि पुन्हा प्रयत्न करा.',
+      'openvpn_operation_terminal': 'स्वयंचलित किंवा WireGuard निवडा.',
       'openvpn_address_unavailable': 'सध्या कोणताही OpenVPN पत्ता उपलब्ध नाही.',
       'openvpn_profile_conflict':
           'प्रोफाइल बदलले आहे. डिव्हाइस रीफ्रेश करून पुन्हा प्रयत्न करा.',

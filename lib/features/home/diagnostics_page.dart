@@ -292,13 +292,18 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
                   icon: const Icon(Icons.save_alt),
                   label: Text(context.copy('diagnostics.export')),
                 ),
-                if (controller.diagnosticExportFailed) ...[
-                  const SizedBox(height: 12),
-                  _DiagnosticMessage(
-                    text: context.copy('diagnostics.exportFailed'),
-                    error: true,
-                  ),
-                ],
+                _RevealOnChange(
+                  value: controller.diagnosticExportFailed ? true : null,
+                  child: controller.diagnosticExportFailed
+                      ? Padding(
+                          padding: const EdgeInsets.only(top: 12),
+                          child: _DiagnosticMessage(
+                            text: context.copy('diagnostics.exportFailed'),
+                            error: true,
+                          ),
+                        )
+                      : const SizedBox.shrink(),
+                ),
               ] else if (!busy) ...[
                 const SizedBox(height: 20),
                 FuzeEmptyState(

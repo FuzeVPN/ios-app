@@ -217,9 +217,15 @@ def clean_head(tag, run, root):
     changed = [line for line in git(["status", "--porcelain", "--untracked-files=no"],
                                     run, root).splitlines() if line.strip()]
     if changed:
+        paths = [line[3:] for line in changed]
+        hint = ""
+        if any(path == "analysis_options.yaml" or path.startswith("lib/l10n/generated/")
+               for path in paths):
+            hint = (" \"flutter pub get\" rewrites analysis_options.yaml and "
+                    "lib/l10n/generated: commit its exact output, then tag that commit.")
         raise SystemExit(
             "error: uncommitted changes to tracked files (%s): this build would "
-            "not match tag %s." % (", ".join(line[3:] for line in changed[:5]), tag)
+            "not match tag %s.%s" % (", ".join(paths[:5]), tag, hint)
         )
     local = git(["rev-parse", "--verify", "--quiet", "refs/tags/%s^{commit}" % tag],
                 run, root, allow_failure=True)

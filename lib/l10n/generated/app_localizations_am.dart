@@ -625,6 +625,12 @@ class AppLocalizationsAm extends AppLocalizations {
   String get action_copy => 'ቅዳ';
 
   @override
+  String get action_copied => 'ተቀድቷል';
+
+  @override
+  String get action_copyFailed => 'መቅዳት አልተቻለም';
+
+  @override
   String get action_update => 'አዘምን';
 
   @override
@@ -809,8 +815,7 @@ class AppLocalizationsAm extends AppLocalizations {
           'አገልጋዩ ይህን ለውጥ አሁን ማጠናቀቅ አይችልም። መሣሪያው እና በመሣሪያው ላይ ያለው ማንነት ተጠብቀዋል።',
       'location_migration_slow':
           'አገልጋዩ ወደ $target የሚደረገውን ለውጥ አሁንም እያዘጋጀ ነው። ከጥቂት ጊዜ በኋላ “የአካባቢ ለውጡን ይቀጥሉ” የሚለውን ይጠቀሙ።',
-      'location_migration_conflict':
-          'የመሣሪያው ሁኔታ በአገልጋዩ ላይ ተቀይሯል። መሣሪያዎችን ያድሱ፣ ከዚያ ለውጡን ይቀጥሉ።',
+      'location_migration_conflict': 'መሣሪያዎችን ያድሱ፣ ከዚያ የአካባቢ ለውጡን እንደገና ይሞክሩ።',
       'location_migration_verification_failed':
           'አገልጋዩ አዲሱን አካባቢ አላረጋገጠም። ቀደም ሲል የነበረው ማንነት ተጠብቋል።',
       'location_migration_device_changed':
@@ -904,11 +909,11 @@ class AppLocalizationsAm extends AppLocalizations {
           'ይህ አካባቢ አሁን መገኘቱን ማረጋገጥ አልተቻለም። ሌላ አካባቢ ይምረጡ ወይም ቆይተው እንደገና ይሞክሩ።',
       'target_unavailable': 'ይህ አገልጋይ ለጊዜው አይገኝም።',
       'not_found': 'ይህ ንጥል ከአሁን በኋላ በመለያዎ ላይ አይገኝም።',
-      'invalid_openvpn_csr': 'አዲስ የOpenVPN ማንነት ይፍጠሩ እና እንደገና ይሞክሩ።',
+      'invalid_openvpn_csr': 'ራስ-ሰር ወይም WireGuardን ይምረጡ።',
       'openvpn_profile_exists': 'ለዚህ መሣሪያ የOpenVPN መገለጫ አስቀድሞ አለ።',
       'openvpn_profile_revoked': 'ለመቀጠል የOpenVPN መገለጫውን ያድሱ።',
       'openvpn_operation_pending': 'ለውጡ እየተሰራጨ ነው። ቆይተው እንደገና ይሞክሩ።',
-      'openvpn_operation_terminal': 'አዲስ የOpenVPN ማንነት ይፍጠሩ እና እንደገና ይሞክሩ።',
+      'openvpn_operation_terminal': 'ራስ-ሰር ወይም WireGuardን ይምረጡ።',
       'openvpn_address_unavailable': 'በአሁኑ ጊዜ ምንም የOpenVPN አድራሻ አይገኝም።',
       'openvpn_profile_conflict': 'መገለጫው ተቀይሯል። መሣሪያዎችን ያድሱ እና እንደገና ይሞክሩ።',
       'openvpn_signer_unavailable': 'የOpenVPN አገልግሎት ለጊዜው አይገኝም።',

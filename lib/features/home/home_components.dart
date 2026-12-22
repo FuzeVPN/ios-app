@@ -40,6 +40,63 @@ class _PageBody extends StatelessWidget {
   );
 }
 
+/// Scrolls the page just enough to show [child] when [value] becomes another
+/// one: a message set after the control that caused it may be off screen.
+/// Stays in place without a value, so that the first one also counts.
+class _RevealOnChange extends StatefulWidget {
+  const _RevealOnChange({required this.value, required this.child});
+
+  final Object? value;
+  final Widget child;
+
+  @override
+  State<_RevealOnChange> createState() => _RevealOnChangeState();
+}
+
+class _RevealOnChangeState extends State<_RevealOnChange> {
+  @override
+  void didUpdateWidget(_RevealOnChange oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.value != null && widget.value != oldWidget.value) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _reveal());
+    }
+  }
+
+  void _reveal() {
+    if (!mounted) return;
+    final RenderObject target = context.findRenderObject()!;
+    final RenderAbstractViewport? viewport = RenderAbstractViewport.maybeOf(
+      target,
+    );
+    final ScrollPosition? position = Scrollable.maybeOf(context)?.position;
+    if (viewport == null || position == null) return;
+    // The offsets that put it at the top and at the bottom of the page: in
+    // full between them, from its start when it is taller than the page.
+    final double top = viewport.getOffsetToReveal(target, 0).offset;
+    final double bottom = viewport.getOffsetToReveal(target, 1).offset;
+    final double offset =
+        (bottom > top ? top : position.pixels.clamp(bottom, top)).clamp(
+          position.minScrollExtent,
+          position.maxScrollExtent,
+        );
+    if (offset == position.pixels) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      position.jumpTo(offset);
+      return;
+    }
+    unawaited(
+      position.animateTo(
+        offset,
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
 class _StatusPresentation {
   const _StatusPresentation({
     required this.label,
@@ -273,6 +330,9 @@ Future<void> _confirmRevocation(
   VpnAppController controller,
   VpnDevice device,
 ) async {
+  // The notice at the top of the page moves this row, which also leaves the
+  // tree while the list is read again: the navigator stays.
+  final NavigatorState navigator = Navigator.of(context, rootNavigator: true);
   final bool? confirm = await showDialog<bool>(
     context: context,
     builder: (BuildContext context) => AlertDialog(
@@ -310,7 +370,29 @@ Future<void> _confirmRevocation(
       ],
     ),
   );
-  if (confirm == true) await controller.revokeDevice(device);
+  if (confirm != true) return;
+  final String? account = controller.profile?.userId;
+  bool signedIn() =>
+      controller.sessionIdentity != null &&
+      controller.profile?.userId == account;
+  while (true) {
+    final AppNotice? before = controller.notice;
+    if (await controller.revokeDevice(device)) return;
+    final AppNotice? failure = controller.notice;
+    // Refused without a word (other work is running), or the session ended.
+    if (failure == null ||
+        identical(failure, before) ||
+        !signedIn() ||
+        !navigator.mounted) {
+      return;
+    }
+    final bool retry = await showFailureDialog(
+      navigator.context,
+      key: const ValueKey('remove-device-failure'),
+      notice: failure,
+    );
+    if (!retry || !signedIn()) return;
+  }
 }
 
 Future<void> _confirmSignOut(

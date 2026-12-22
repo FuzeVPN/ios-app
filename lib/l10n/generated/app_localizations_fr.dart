@@ -644,6 +644,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get action_copy => 'Copier';
 
   @override
+  String get action_copied => 'Copié';
+
+  @override
+  String get action_copyFailed => 'Copie impossible';
+
+  @override
   String get action_update => 'Mettre à jour';
 
   @override
@@ -842,7 +848,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'location_migration_slow':
           'Le serveur prépare encore le déplacement vers $target. Utilisez Reprendre dans quelques instants.',
       'location_migration_conflict':
-          'L’état de l’appareil a changé sur le serveur. Actualisez les appareils puis reprenez le changement.',
+          'Actualisez les appareils puis réessayez le changement d’emplacement.',
       'location_migration_verification_failed':
           'Le serveur n’a pas confirmé le nouvel emplacement. L’ancienne identité locale a été conservée.',
       'location_migration_device_changed':
@@ -948,15 +954,13 @@ class AppLocalizationsFr extends AppLocalizations {
           'La disponibilité de cet emplacement ne peut pas être confirmée pour le moment. Choisissez un autre emplacement ou réessayez plus tard.',
       'target_unavailable': 'Ce serveur est temporairement indisponible.',
       'not_found': 'Cet élément n’est plus disponible sur votre compte.',
-      'invalid_openvpn_csr':
-          'Créez une nouvelle identité OpenVPN puis réessayez.',
+      'invalid_openvpn_csr': 'Choisissez un autre protocole.',
       'openvpn_profile_exists':
           'Un profil OpenVPN existe déjà pour cet appareil.',
       'openvpn_profile_revoked': 'Renouvelez le profil OpenVPN pour continuer.',
       'openvpn_operation_pending':
           'La modification est en cours de propagation. Réessayez plus tard.',
-      'openvpn_operation_terminal':
-          'Créez une nouvelle identité OpenVPN puis réessayez.',
+      'openvpn_operation_terminal': 'Choisissez un autre protocole.',
       'openvpn_address_unavailable':
           'Aucune adresse OpenVPN n’est disponible pour le moment.',
       'openvpn_profile_conflict':

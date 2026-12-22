@@ -644,6 +644,12 @@ class AppLocalizationsDa extends AppLocalizations {
   String get action_copy => 'Kopiér';
 
   @override
+  String get action_copied => 'Kopieret';
+
+  @override
+  String get action_copyFailed => 'Kunne ikke kopieres';
+
+  @override
   String get action_update => 'Opdater';
 
   @override
@@ -839,7 +845,7 @@ class AppLocalizationsDa extends AppLocalizations {
       'location_migration_slow':
           'Serveren forbereder stadig flytningen til $target. Brug Fortsæt om et øjeblik.',
       'location_migration_conflict':
-          'Enhedens tilstand blev ændret på serveren. Opdater enhederne, og fortsæt derefter skiftet.',
+          'Opdater enhederne, og prøv derefter at skifte placering igen.',
       'location_migration_verification_failed':
           'Serveren bekræftede ikke den nye placering. Den tidligere lokale identitet er bevaret.',
       'location_migration_device_changed':
@@ -940,14 +946,13 @@ class AppLocalizationsDa extends AppLocalizations {
           'Vi kan ikke bekræfte, om denne placering er tilgængelig lige nu. Vælg en anden placering, eller prøv igen senere.',
       'target_unavailable': 'Denne server er midlertidigt utilgængelig.',
       'not_found': 'Dette element er ikke længere tilgængeligt på din konto.',
-      'invalid_openvpn_csr': 'Opret en ny OpenVPN-identitet, og prøv igen.',
+      'invalid_openvpn_csr': 'Vælg Automatisk eller WireGuard.',
       'openvpn_profile_exists':
           'Der findes allerede en OpenVPN-profil til denne enhed.',
       'openvpn_profile_revoked': 'Forny OpenVPN-profilen for at fortsætte.',
       'openvpn_operation_pending':
           'Ændringen er stadig ved at blive udbredt. Prøv igen senere.',
-      'openvpn_operation_terminal':
-          'Opret en ny OpenVPN-identitet, og prøv igen.',
+      'openvpn_operation_terminal': 'Vælg Automatisk eller WireGuard.',
       'openvpn_address_unavailable':
           'Ingen OpenVPN-adresse er tilgængelig lige nu.',
       'openvpn_profile_conflict':

@@ -373,13 +373,18 @@ class _SmartDnsAddressCard extends StatelessWidget {
                 ),
               ],
             ],
-            if (failure case final String failure) ...<Widget>[
-              const SizedBox(height: 12),
-              _SmartDnsError(
-                key: const ValueKey('smart-dns-address-failure'),
-                text: failure,
-              ),
-            ],
+            _RevealOnChange(
+              value: failure,
+              child: failure == null
+                  ? const SizedBox.shrink()
+                  : Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: _SmartDnsError(
+                        key: const ValueKey('smart-dns-address-failure'),
+                        text: failure!,
+                      ),
+                    ),
+            ),
             if (authorized != null) ...<Widget>[
               Divider(height: 32, color: theme.colorScheme.outlineVariant),
               // As wide as the other controls of the page: a remote's down
@@ -442,25 +447,38 @@ class _SmartDnsServer extends StatefulWidget {
 }
 
 class _SmartDnsServerState extends State<_SmartDnsServer> {
-  bool _copied = false;
+  bool? _copied;
+  int _copies = 0;
 
+  // Without a clipboard, the address stays on screen to be typed.
   Future<void> _copy() async {
-    try {
-      await Clipboard.setData(ClipboardData(text: widget.address));
-    } on PlatformException {
-      // No clipboard: the address stays on screen to be typed.
-      return;
-    }
-    if (mounted) setState(() => _copied = true);
+    final bool copied = await copyToClipboard(widget.address);
+    if (!mounted) return;
+    setState(() {
+      _copied = copied;
+      _copies++;
+    });
   }
 
   @override
   Widget build(BuildContext context) => Row(
     children: <Widget>[
       Expanded(
-        child: _SmartDnsValue(
-          widget.address,
-          key: ValueKey('smart-dns-server-${widget.address}'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            _SmartDnsValue(
+              widget.address,
+              key: ValueKey('smart-dns-server-${widget.address}'),
+            ),
+            CopyOutcome(
+              key: ValueKey<int>(_copies),
+              copied: _copied,
+              color: _copied == false
+                  ? Theme.of(context).colorScheme.error
+                  : Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ],
         ),
       ),
       // A TV has nowhere to paste it; the row keeps the height of a button.
@@ -469,10 +487,10 @@ class _SmartDnsServerState extends State<_SmartDnsServer> {
       else
         IconButton(
           key: ValueKey('smart-dns-copy-${widget.address}'),
-          tooltip: context.copy('action.copy'),
+          tooltip: '${context.copy('action.copy')} ${widget.address}',
           onPressed: _copy,
           constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-          icon: Icon(_copied ? Icons.check : Icons.copy_outlined),
+          icon: Icon(_copied == true ? Icons.check : Icons.copy_outlined),
         ),
     ],
   );
@@ -551,20 +569,24 @@ class _SmartDnsNodeCard extends StatelessWidget {
                 leading: CountryFlag(countryCode: node.countryCode),
                 title: node.displayName,
               ),
-            if (state.fallback || failure != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: failure != null
-                    ? _SmartDnsError(
-                        key: const ValueKey('smart-dns-node-failure'),
-                        text: failure!,
-                      )
-                    : _SmartDnsNote(
-                        key: const ValueKey('smart-dns-fallback'),
-                        icon: Icons.info_outline,
-                        text: context.copy('smartDns.fallback'),
-                      ),
-              ),
+            _RevealOnChange(
+              value: failure,
+              child: state.fallback || failure != null
+                  ? Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: failure != null
+                          ? _SmartDnsError(
+                              key: const ValueKey('smart-dns-node-failure'),
+                              text: failure!,
+                            )
+                          : _SmartDnsNote(
+                              key: const ValueKey('smart-dns-fallback'),
+                              icon: Icons.info_outline,
+                              text: context.copy('smartDns.fallback'),
+                            ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
           ],
         ),
       ),

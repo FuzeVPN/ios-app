@@ -55,16 +55,26 @@ extension TunnelModule {
                                  call: call, ticket: ticket, cancelled: cancelled)
                 reply.success(nil)
             } catch {
+                var stoppedOutside = false
                 if started {
                     owner = self.state.active?.owner ?? owner
+                    let system = self.manager.status
+                    let lost = TunnelState.lostProvider(
+                        error, systemConnected: system == .connected || system == .reasserting)
                     do { try self.stop(interrupt: true) }
                     catch { reply.failure(error); return }
+                    stoppedOutside = lost && self.manager.lastDisconnectCause() == .none
+                    // Another app's VPN may have disabled this configuration
+                    // in the meantime.
+                    try? self.manager.load(cancelled: cancelled)
                 }
                 if cancelled() {
                     reply.failure(BridgeError.cancelled)
                     return
                 }
-                let failure = Self.failure(error, owner: owner)
+                let failure = TunnelState.startFailure(
+                    Self.failure(error, owner: owner), stoppedOutside: stoppedOutside,
+                    authorized: !started || self.manager.authorized)
                 if self.state.active == nil, failure.code != "session_operation_cancelled",
                    failure.code != "cached_profile_unavailable" {
                     self.publish("error", failure.code, owner: owner)
@@ -82,6 +92,7 @@ extension TunnelModule {
         while !pending.isEmpty {
             guard !cancelled() else { throw BridgeError.cancelled }
             let stage = pending.removeFirst()
+            let relayed = pending.first { $0.owner == .stealth }?.connect.args?["endpoint"]?.stringValue
             try session.requireCurrent(accountId: stage.accountId, deviceId: stage.deviceId)
             state.active = ActiveTunnel(stage)
             publish("connecting")
@@ -89,6 +100,7 @@ extension TunnelModule {
             // relaunch may adopt only this attempt, and only once proven.
             var marker = ActiveTunnel(stage)
             marker.automatic = automatic
+            marker.stealthEndpoint = marker.stealthEndpoint ?? relayed
             try session.lifecycle.current(ticket) {
                 try? marker.persistPending(in: store)
                 return
@@ -97,12 +109,15 @@ extension TunnelModule {
             guard let client = manager.client else { throw TunnelError("broker_unavailable") }
             var late: TunnelSessionStatus?
             do {
-                try client.send(stage.connect, timeout: 80, cancelled: cancelled)
+                // The extension can move on by itself from a protocol that
+                // freezes right after its proof.
+                let request = automatic ? stage.connect.handingOver(pending.map { $0.connect }) : stage.connect
+                try client.send(request, timeout: 80, cancelled: cancelled)
             } catch let error as TunnelError where error.code == "broker_response_timeout" {
                 // A suspended process can miss connect's reply although the
                 // extension connected. Ask before stopping anything, and adopt
                 // the tunnel only on the extension's own report that this
-                // owner completed its connect, as a relaunch would: observe
+                // attempt completed its connect, as a relaunch would: observe
                 // below then tells a healthy peer from a recovering one.
                 guard !cancelled() else { throw BridgeError.cancelled }
                 var reply = try? client.status(timeout: 1.5)
@@ -112,7 +127,7 @@ extension TunnelModule {
                     reply = try? client.status(timeout: 1.5)
                 }
                 guard let sample = reply, !cancelled(),
-                      sample.completesConnect(for: stage.owner) else { throw error }
+                      marker.completedOwner(sample) != nil else { throw error }
                 late = sample
             } catch let error as TunnelError {
                 // Transport loss or a timeout on the IPC itself does not
@@ -156,7 +171,10 @@ extension TunnelModule {
                     proof = try client.status(timeout: 1.5)
                 }
             }
-            guard let observation = observe(proof, owner: stage.owner) else {
+            // After a suspension, Automatic may already have moved to another
+            // engine inside the extension: that stage is then proven.
+            let proven = marker.provenStage(stage, of: stages, by: proof)
+            guard let observation = observe(proof, owner: proven.owner) else {
                 throw BridgeError(stage.owner == .openvpn ?
                     "openvpn_connection_proof_missing" : "wireguard_handshake_timeout")
             }
@@ -166,11 +184,12 @@ extension TunnelModule {
                 if stage.owner == .openvpn {
                     try openvpn.didConnect(stage, call: call)
                 } else {
-                    try wireProfiles.didConnect(stage, call: call)
+                    try wireProfiles.didConnect(proven, call: call)
                 }
-                var record = ActiveTunnel(stage)
+                var record = ActiveTunnel(proven)
                 record.connectedAt = TunnelState.now
                 record.automatic = automatic
+                record.stealthEndpoint = record.stealthEndpoint ?? relayed
                 try record.persist(in: store)
                 ActiveTunnel.clearPending(in: store)
                 guard !cancelled() else { throw BridgeError.cancelled }
@@ -179,7 +198,7 @@ extension TunnelModule {
                 publish(observation, sample: proof)
             }
             if automatic, observation == .connected {
-                routes.observe(stage, success: true, before: before, after: paths.current)
+                routes.observe(proven, success: true, before: before, after: paths.current)
             }
             scheduleCheck()
             return

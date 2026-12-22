@@ -106,6 +106,13 @@ void main() {
       // AUDIT-IOS-3 04: a refused deletion keeps the account's local scope.
       expect(h.store.events, isEmpty);
       if (!h.api.registered) expect(h.store.credential, isNotNull);
+      // The refusal is said over the page.
+      expect(
+        find.byKey(const ValueKey('delete-account-failure')),
+        findsOneWidget,
+      );
+      await tester.tap(find.widgetWithText(TextButton, 'Fermer'));
+      await tester.pumpAndSettle();
       h.api.refuseDeletion = false;
       await _tap(tester, 'delete-account');
       await _tap(tester, 'delete-account-continue');
@@ -580,7 +587,14 @@ void main() {
           // The account's keys and device binding are purged before the end.
           expect(
             store.events,
-            _purgedThenEnded('registered-user', deviceId: 'deleted-device'),
+            [
+              ..._purgedThenEnded(
+                'registered-user',
+                deviceId: 'deleted-device',
+              ),
+              // One end per cause: the deletion, then the voluntary end.
+              'clearSession',
+            ],
           );
           _expectWelcome(tester);
         } else {

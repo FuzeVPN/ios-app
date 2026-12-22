@@ -35,6 +35,11 @@ struct WireGuardServices {
     let recoverPath: () -> Void
     /// Whether a recovery observation is in progress (WireGuardRecovery).
     let isRecovering: () -> Bool
+    /// Leaves the tunnel of this generation, frozen right after its proof
+    /// (non-blocking).
+    let recoverFrozen: (UInt64) -> Void
+    /// The data of this protocol passes on the current network.
+    let unblockOwner: (TunnelOwner) -> Void
 }
 
 extension WireGuardPeerStats {
@@ -114,6 +119,10 @@ final class WireGuardController: EngineController {
     var pathFilter = PathObserver.RebindFilter()
     /// Answer to the solicitation of a wake on the same attachment.
     var wakeCheck = WireGuardWakeCheck()
+    /// First seconds of the engine that just connected.
+    private var initialWatch: WireGuardInitialWatch?
+    /// Ticked and stopped on `runtimeQueue` only.
+    private var initialProbe: WireGuardProbe?
 
     private lazy var stealthAvailable: Bool = {
         guard let version = Bundle.main.object(forInfoDictionaryKey: "FuzeStealthEngineVersion") as? String,
@@ -229,6 +238,9 @@ final class WireGuardController: EngineController {
         let expected = generation
         let moved = pathFilter.shouldRebind(path, wake: wake)
         let token = handle >= 0 ? wakeCheck.pathEvent(wake: wake, moved: moved, satisfied: path.satisfied) : nil
+        // The silence of a lost or replaced network says nothing about the
+        // protocol. The recovery watches the new one.
+        if moved || !path.satisfied { endInitialWatchLocked() }
         lock.unlock()
         guard handle >= 0 else { return true }
         if moved {
@@ -335,6 +347,7 @@ final class WireGuardController: EngineController {
         tunnelAddressing = nil
         pathFilter.reset(nil)
         wakeCheck.cancel()
+        endInitialWatchLocked()
         generation &+= 1
         if result.tunnel >= 0 || result.relay >= 0 {
             cleanupState = "completed"
@@ -351,6 +364,29 @@ final class WireGuardController: EngineController {
 
     // MARK: Runtime
 
+    /// Watches the first seconds of the engine that just proved itself, with
+    /// `lock` held. The probe reaches the resolvers where the engine's own
+    /// sockets cannot, as during the connection.
+    func watchInitialTrafficLocked(resolvers: [String], nowMs: UInt64) {
+        endInitialWatchLocked()
+        initialWatch = WireGuardInitialWatch(nowMs: nowMs)
+        initialProbe = WireGuardProbe(host: host, resolvers: resolvers)
+    }
+
+    private func endInitialWatchLocked() {
+        initialWatch = nil
+        guard let probe = initialProbe else { return }
+        initialProbe = nil
+        runtimeQueue.async { probe.stop() }
+    }
+
+    /// Whether the engine observed as `expected` still runs.
+    func isRunning(generation expected: UInt64) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return generation == expected && tunnelHandle >= 0
+    }
+
     func startRuntime() {
         let timer = DispatchSource.makeTimerSource(queue: runtimeQueue)
         timer.schedule(deadline: .now() + WireGuardController.runtimePeriod,
@@ -366,8 +402,8 @@ final class WireGuardController: EngineController {
         timer.resume()
     }
 
-    /// One status sample: peer health, or the detection of an engine that
-    /// stopped by itself.
+    /// One status sample: first seconds, peer health, or the detection of an
+    /// engine that stopped by itself.
     private func runtimeTick() {
         lock.lock()
         let handle = tunnelHandle
@@ -398,10 +434,25 @@ final class WireGuardController: EngineController {
                 if path.satisfied {
                     pathFilter.reset(path)
                     rebind = true
+                    endInitialWatchLocked()
                 }
             }
+            let initial = initialWatch?.observe(sent: sample.txDataPackets, received: sample.rxDataMessages,
+                                                nowMs: now) ?? .wait
+            let answered = initial == .stable && initialWatch?.answered == true
+            let probe = initialProbe
+            if initial == .stable || initial == .frozen { endInitialWatchLocked() }
             lock.unlock()
             host.updatePeerHealth(healthy)
+            // A protocol that froze here before works again.
+            if answered { services.unblockOwner(kind) }
+            if initial == .probe {
+                FuzeEngine.solicit(handle)
+                probe?.tick()
+            } else if initial == .frozen {
+                TunnelLog.wireguard.notice("wireguard initial_freeze")
+                services.recoverFrozen(expected)
+            }
             // A recovery started meanwhile (stalled peer) keeps its attempts.
             if rebind && !services.isRecovering() {
                 TunnelLog.wireguard.notice("wireguard wake_unanswered")
@@ -450,6 +501,7 @@ final class WireGuardController: EngineController {
     }
 
     /// Cumulative counters and the latest handshake (Unix milliseconds).
+    /// `receivedMessages` leaves the handshakes out.
     func trafficStatistics() -> JSONValue {
         lock.lock()
         let handle = tunnelHandle
@@ -462,6 +514,7 @@ final class WireGuardController: EngineController {
         var counters: [String: JSONValue] = [
             "received": .int(Int64(clamping: sample.rxBytes)),
             "sent": .int(Int64(clamping: sample.txBytes)),
+            "receivedMessages": .int(Int64(clamping: sample.rxDataMessages)),
         ]
         let unix = sample.lastHandshakeUnixSeconds
         if unix > 0 && unix <= Int64.max / 1_000 {

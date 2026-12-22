@@ -84,11 +84,93 @@ struct WireGuardActivePeer {
     }
 }
 
+/// First seconds of a tunnel that just proved itself (InitialTunnelWatch of
+/// Android). Some networks let the handshake and a few packets through, then
+/// drop the rest. Both counters exclude the handshakes: a server answers any
+/// data within ten seconds, with a keepalive at least, so packets left
+/// unanswered for `freezeMs` prove a freeze, and an idle tunnel never does.
+/// Not thread-safe (WireGuardController.lock).
+struct WireGuardInitialWatch {
+    static let probeIntervalMs: UInt64 = 5_000
+    static let freezeMs: UInt64 = 15_000
+    static let stableReceiveMs: UInt64 = 4_000
+    /// Longest pause between two samples. A longer one is a sleep, which
+    /// proves nothing about the network: the watch starts over.
+    static let maximumGapMs: UInt64 = 3_000
+
+    enum Action: Equatable {
+        case wait
+        /// Send traffic the server has to answer.
+        case probe
+        /// Steady answers, or nothing left unanswered: the watch is over.
+        case stable
+        /// Packets left and nothing came back: the watch is over.
+        case frozen
+    }
+
+    private let start: UInt64
+    private var sampledAt: UInt64
+    private var nextProbe: UInt64
+    private var previousSent: UInt64?
+    private var previousReceived: UInt64 = 0
+    private var firstReceive: UInt64?
+    private var unansweredSince: UInt64?
+
+    /// The server answered since the proof. Otherwise `.stable` only tells
+    /// that the tunnel stayed idle.
+    var answered: Bool { firstReceive != nil }
+
+    init(nowMs: UInt64) {
+        start = nowMs
+        sampledAt = nowMs
+        nextProbe = nowMs
+    }
+
+    /// One sample of the engine's data counters.
+    mutating func observe(sent: UInt64, received: UInt64, nowMs: UInt64) -> Action {
+        if nowMs < sampledAt || nowMs - sampledAt > WireGuardInitialWatch.maximumGapMs {
+            self = WireGuardInitialWatch(nowMs: nowMs)
+        }
+        let elapsed = nowMs - start
+        if let previous = previousSent {
+            if sent < previous || received < previousReceived {
+                firstReceive = nil
+                unansweredSince = nil
+            } else if received > previousReceived {
+                // One early answer is compatible with a path that freezes
+                // right after it.
+                if let first = firstReceive {
+                    if nowMs - first >= WireGuardInitialWatch.stableReceiveMs { return .stable }
+                } else {
+                    firstReceive = nowMs
+                }
+                unansweredSince = nil
+            } else if sent > previous && unansweredSince == nil {
+                unansweredSince = sampledAt
+            }
+        }
+        previousSent = sent
+        previousReceived = received
+        sampledAt = nowMs
+        if let since = unansweredSince {
+            if nowMs - since >= WireGuardInitialWatch.freezeMs { return .frozen }
+        } else if elapsed >= WireGuardInitialWatch.freezeMs {
+            return .stable
+        }
+        guard nowMs >= nextProbe, elapsed < WireGuardInitialWatch.freezeMs else { return .wait }
+        nextProbe = start + (elapsed / WireGuardInitialWatch.probeIntervalMs + 1) * WireGuardInitialWatch.probeIntervalMs
+        return .probe
+    }
+}
+
 /// Answer to the solicitation sent after a wake that kept the engine's
 /// sockets (same attachment). A Stealth connection, or a NAT mapping, lost
 /// during sleep leaves the counters still: without a reception or a new
 /// handshake within `windowMs` of the solicitation, the controller rebinds
-/// as after a change of network. Not thread-safe (WireGuardController.lock).
+/// as after a change of network. The solicitation itself first renews keys
+/// the server dropped during a long sleep (fuze_tunnel_solicit): the window
+/// measures the path, not the age of the session. Not thread-safe
+/// (WireGuardController.lock).
 struct WireGuardWakeCheck {
     /// Counted from the send. A lost handshake initiation is retransmitted
     /// after REKEY_TIMEOUT (5 s, plus up to 333 ms of jitter): its answer

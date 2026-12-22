@@ -645,6 +645,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get action_copy => 'Copia';
 
   @override
+  String get action_copied => 'Copiato';
+
+  @override
+  String get action_copyFailed => 'Impossibile copiare';
+
+  @override
   String get action_update => 'Aggiorna';
 
   @override
@@ -846,7 +852,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'location_migration_slow':
           'Il server sta ancora preparando lo spostamento a $target. Usa Riprendi tra qualche istante.',
       'location_migration_conflict':
-          'Lo stato del dispositivo è cambiato sul server. Aggiorna i dispositivi, poi riprendi il cambio.',
+          'Aggiorna i dispositivi, poi riprova a cambiare posizione.',
       'location_migration_verification_failed':
           'Il server non ha confermato la nuova posizione. La precedente identità locale è stata conservata.',
       'location_migration_device_changed':
@@ -954,14 +960,13 @@ class AppLocalizationsIt extends AppLocalizations {
           'Non possiamo confermare se questa posizione è disponibile in questo momento. Scegli un\'altra posizione o riprova più tardi.',
       'target_unavailable': 'Questo server è temporaneamente non disponibile.',
       'not_found': 'Questo elemento non è più disponibile nel tuo account.',
-      'invalid_openvpn_csr': 'Crea una nuova identità OpenVPN e riprova.',
+      'invalid_openvpn_csr': 'Scegli Automatico o WireGuard.',
       'openvpn_profile_exists':
           'Esiste già un profilo OpenVPN per questo dispositivo.',
       'openvpn_profile_revoked': 'Rinnova il profilo OpenVPN per continuare.',
       'openvpn_operation_pending':
           'Il cambio è ancora in propagazione. Riprova più tardi.',
-      'openvpn_operation_terminal':
-          'Crea una nuova identità OpenVPN e riprova.',
+      'openvpn_operation_terminal': 'Scegli Automatico o WireGuard.',
       'openvpn_address_unavailable':
           'Al momento non è disponibile alcun indirizzo OpenVPN.',
       'openvpn_profile_conflict':

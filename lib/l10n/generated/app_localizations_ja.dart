@@ -619,6 +619,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get action_copy => 'コピー';
 
   @override
+  String get action_copied => 'コピーしました';
+
+  @override
+  String get action_copyFailed => 'コピーできませんでした';
+
+  @override
   String get action_update => '更新';
 
   @override
@@ -799,8 +805,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'location_migration_blocked': 'サーバーは現在この変更を完了できません。デバイスとローカルIDは保持されています。',
       'location_migration_slow':
           'サーバーは$targetへの移動をまだ準備中です。しばらくしてから「再開」を使用してください。',
-      'location_migration_conflict':
-          'サーバー上でデバイスの状態が変更されました。デバイスを更新してから、変更を再開してください。',
+      'location_migration_conflict': 'デバイスを更新してから、場所の変更をもう一度試してください。',
       'location_migration_verification_failed':
           'サーバーが新しい場所を確認しませんでした。以前のローカルIDは保持されています。',
       'location_migration_device_changed':
@@ -892,11 +897,11 @@ class AppLocalizationsJa extends AppLocalizations {
           'この場所が現在利用可能かどうかを確認できません。別の場所を選択するか、後でもう一度試してください。',
       'target_unavailable': 'このサーバーは一時的に利用できません。',
       'not_found': 'この項目はアカウントで利用できなくなりました。',
-      'invalid_openvpn_csr': '新しいOpenVPN IDを作成して、もう一度試してください。',
+      'invalid_openvpn_csr': '「自動」または WireGuard を選択してください。',
       'openvpn_profile_exists': 'このデバイスにはOpenVPNプロファイルがすでに存在します。',
       'openvpn_profile_revoked': '続行するにはOpenVPNプロファイルを更新してください。',
       'openvpn_operation_pending': '変更はまだ反映中です。後でもう一度試してください。',
-      'openvpn_operation_terminal': '新しいOpenVPN IDを作成して、もう一度試してください。',
+      'openvpn_operation_terminal': '「自動」または WireGuard を選択してください。',
       'openvpn_address_unavailable': '現在利用できるOpenVPNアドレスはありません。',
       'openvpn_profile_conflict': 'プロファイルが変更されました。デバイスを更新して、もう一度試してください。',
       'openvpn_signer_unavailable': 'OpenVPNサービスは一時的に利用できません。',

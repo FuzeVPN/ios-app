@@ -641,6 +641,12 @@ class AppLocalizationsCs extends AppLocalizations {
   String get action_copy => 'Kopírovat';
 
   @override
+  String get action_copied => 'Zkopírováno';
+
+  @override
+  String get action_copyFailed => 'Kopírování se nezdařilo';
+
+  @override
   String get action_update => 'Aktualizovat';
 
   @override
@@ -834,7 +840,7 @@ class AppLocalizationsCs extends AppLocalizations {
       'location_migration_slow':
           'Server stále připravuje přesun do lokality $target. Za chvíli použijte možnost Pokračovat.',
       'location_migration_conflict':
-          'Stav zařízení se na serveru změnil. Obnovte zařízení a poté pokračujte ve změně.',
+          'Obnovte zařízení a poté změnu lokality zkuste znovu.',
       'location_migration_verification_failed':
           'Server nepotvrdil novou lokalitu. Předchozí místní identita byla zachována.',
       'location_migration_device_changed':
@@ -936,14 +942,12 @@ class AppLocalizationsCs extends AppLocalizations {
           'Nelze potvrdit, zda je tato lokalita právě dostupná. Vyberte jinou lokalitu nebo to zkuste později.',
       'target_unavailable': 'Tento server je dočasně nedostupný.',
       'not_found': 'Tato položka již není ve vašem účtu k dispozici.',
-      'invalid_openvpn_csr':
-          'Vytvořte novou identitu OpenVPN a zkuste to znovu.',
+      'invalid_openvpn_csr': 'Zvolte Automaticky nebo WireGuard.',
       'openvpn_profile_exists':
           'Pro toto zařízení již existuje profil OpenVPN.',
       'openvpn_profile_revoked': 'Pro pokračování obnovte profil OpenVPN.',
       'openvpn_operation_pending': 'Změna se stále šíří. Zkuste to později.',
-      'openvpn_operation_terminal':
-          'Vytvořte novou identitu OpenVPN a zkuste to znovu.',
+      'openvpn_operation_terminal': 'Zvolte Automaticky nebo WireGuard.',
       'openvpn_address_unavailable':
           'V tuto chvíli není k dispozici žádná adresa OpenVPN.',
       'openvpn_profile_conflict':

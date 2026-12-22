@@ -1218,7 +1218,8 @@ void locationChangeControllerTests() {
           ],
           VpnProtocol.amneziaWg => [
             'getOrCreateAmneziaPublicKey',
-            'createAmneziaDevice',
+            'registerDevice',
+            'attachAmneziaProfile',
             'connectAmneziaWg',
           ],
         },
@@ -1239,7 +1240,7 @@ void locationChangeControllerTests() {
             'locations',
             'registerDevice',
             'createOpenVpnProfile',
-            'createAmneziaDevice',
+            'attachAmneziaProfile',
           ].contains(stage)) {
             h.api.hooks[stage] = pause;
           } else {
@@ -1466,6 +1467,28 @@ void locationChangeControllerTests() {
         expect(notified, greaterThan(0));
       },
     );
+
+    // The extension moves by itself, while the app is suspended: only the
+    // next sample tells, with the same start.
+    test('a tunnel moved to stealth notifies everyone', () async {
+      final h = await _signedInHarness();
+      addTearDown(h.close);
+      final since = DateTime.utc(2026, 11, 15, 12);
+      VpnRuntimeState through(VpnTransport transport) => VpnRuntimeState(
+        phase: VpnRuntimePhase.connected,
+        protocol: VpnProtocol.wireGuard,
+        transport: transport,
+        connectedAt: since,
+      );
+      h.tunnel.emitState(through(VpnTransport.direct));
+      await pumpEventQueue();
+      var notified = 0;
+      h.controller.addListener(() => notified++);
+      h.tunnel.emitState(through(VpnTransport.stealth));
+      await pumpEventQueue();
+      expect(h.controller.tunnelState.transport, VpnTransport.stealth);
+      expect(notified, greaterThan(0));
+    });
 
     testWidgets('unavailable counters stay distinct from measured zero', (
       tester,

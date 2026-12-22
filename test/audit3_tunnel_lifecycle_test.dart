@@ -66,8 +66,8 @@ void main() {
       end: '} catch let error as TunnelError {',
     );
     expect(timeout, contains('client.status(timeout: 1.5)'));
-    // The same evidence as a relaunch: a completed connect of this owner.
-    expect(timeout, contains('sample.completesConnect(for: stage.owner)'));
+    // The same evidence as a relaunch: a completed connect of this attempt.
+    expect(timeout, contains('marker.completedOwner(sample) != nil'));
     expect(timeout, contains('late = sample'));
     // The marker precedes the provider start and the connect request.
     final marker = connection.indexOf('marker.persistPending(in: store)');

@@ -470,11 +470,16 @@ Material pour les autres langues). Les dates de ces six langues, sans données
 de date dans Flutter, utilisent le format anglais britannique (jour avant mois)
 d'`AppFormats`.
 
+Les textes partagés nomment Android. Sur iOS, `PlatformFeatures.brandText` y
+écrit « iOS ». Lui passer toujours la langue : la terminaison change en suédois,
+danois, norvégien, finnois, croate, polonais et slovène.
+
 Les notifications et la tuile suivent la langue de l'application. Les paquets
 de langues Android séparés sont désactivés pour conserver ces ressources dans
 l'installation de base. Les écritures non latines utilisent les polices de
 secours du système. Les liens juridiques externes restent limités aux langues
-prises en charge par leur site.
+prises en charge par leur site (français, anglais, espagnol, allemand) ; les
+autres langues ouvrent la version anglaise.
 
 ## Essais sur téléphone
 
@@ -569,6 +574,7 @@ profils ou les identifiants d’accès.
 | Furtif | Vérifier l’ordre des entrées et, pour chacune, REALITY puis XHTTP si disponible. Après un succès par le relais, se reconnecter et vérifier que le premier essai furtif vise à nouveau le nœud. |
 | Gel initial | Distinguer une poignée de main sans suite, une session saine au repos et une API inaccessible dans un tunnel fonctionnel. Mesurer les délais avant passage à l’essai suivant. |
 | Mémoire des blocages | Reconnecter sur le même réseau, puis changer de réseau et vérifier le retour à WireGuard direct. Refaire le contrôle après 24 h sans changer de réseau. |
+| Appareil retiré ailleurs | Retirer l’appareil depuis un autre téléphone, puis se connecter. Le premier essai échoue ; le suivant doit inscrire de nouveau l’appareil ou annoncer la limite d’appareils. Refaire le test pendant un changement d’emplacement OpenVPN. |
 | Emplacement | Pour chaque succès, comparer le nœud et l’IP publique de sortie attendus en IPv4 et en IPv6, y compris via le relais. |
 
 Les contrôles suivants couvrent le reste du cycle de vie du VPN.
