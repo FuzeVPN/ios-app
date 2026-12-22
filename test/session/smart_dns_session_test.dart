@@ -402,7 +402,7 @@ void main() {
       expect(h.controller.smartDnsCurrentIp, '81.2.69.160');
     });
 
-    // AUDIT-IOS-4 10: NetworkExtension can retain a tunnel after a stop it
+    // NetworkExtension can retain a tunnel after a stop it
     // did not confirm. The state read meanwhile may name a server's address:
     // it is not offered, and it is read again once the stop is confirmed.
     for (final VpnRuntimeState confirmed in <VpnRuntimeState>[

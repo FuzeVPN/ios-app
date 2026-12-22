@@ -106,7 +106,7 @@ struct StorageTests {
         for slot in erased + guest { precondition(deleted.read(slot) == nil) }
         for slot in retained where !guest.contains(slot) { precondition(deleted.read(slot) == "fixture") }
 
-        // AUDIT-IOS-3 04: a deleted account, registered or guest, loses its
+        // A deleted account, registered or guest, loses its
         // whole scope in the session purge; another account keeps its own.
         var scopes = Transaction()
         let deletedResidue = [

@@ -103,7 +103,7 @@ void main() {
       expect(h.controller.notice?.messageKey, 'account.deletionFailed');
       expect(h.store.session, isNotNull);
       expect(h.store.clearCalls, 0);
-      // AUDIT-IOS-3 04: a refused deletion keeps the account's local scope.
+      // A refused deletion keeps the account's local scope.
       expect(h.store.events, isEmpty);
       if (!h.api.registered) expect(h.store.credential, isNotNull);
       // The refusal is said over the page.
@@ -130,7 +130,7 @@ void main() {
     }, variant: ios);
   }
 
-  // AUDIT-IOS-3 04: the accepted deletion purges the whole local scope of
+  // The accepted deletion purges the whole local scope of
   // the account (VPN identities, device binding, pending location
   // migration) while its session still exists, then ends the session.
   for (final registered in [false, true]) {
@@ -150,7 +150,7 @@ void main() {
     }, variant: ios);
   }
 
-  // AUDIT-IOS-3 04: a bridge that receives end causes is also sent the
+  // A bridge that receives end causes is also sent the
   // account deletion: native code then erases the account's whole scope with
   // its session. A refused deletion or a sign-out never sends it.
   for (final registered in [false, true]) {
@@ -370,7 +370,7 @@ void main() {
     );
   }
 
-  // AUDIT-IOS-2 06: the server recorded the request but its answer was lost.
+  // The server recorded the request but its answer was lost.
   // The retry meets a revoked session: it ends it as probably processed and
   // purges the guest credentials instead of failing again.
   for (final registered in [false, true]) {
@@ -522,7 +522,7 @@ void main() {
         );
         expect(h.store.credential, isNull);
         expect(h.store.autoResume, isFalse);
-        // AUDIT-IOS-3 04: the probable deletion purges the guest's scope too.
+        // The probable deletion purges the guest's scope too.
         expect(h.store.events, _purgedThenEnded('onboarding-guest'));
         _expectWelcome(tester);
       } else {
@@ -537,7 +537,7 @@ void main() {
     }, variant: ios);
   }
 
-  // AUDIT-IOS-4 06: after a lost deletion answer of a registered account,
+  // After a lost deletion answer of a registered account,
   // its revoked session meets a refused renewal outside the deletion dialog
   // (a 401 to any request, a return to the foreground). The session ends as
   // that deletion, with its scope purged; without a lost answer the same

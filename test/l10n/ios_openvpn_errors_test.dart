@@ -129,7 +129,7 @@ Future<void> _expectLocalized(
 }
 
 void main() {
-  // AUDIT-IOS-4 07: nine of these codes showed the unclassified branch.
+  // Nine of these codes showed the unclassified branch.
   test('the list covers every OpenVPN code the extension produces', () {
     final quoted = RegExp(r'"(openvpn_[a-z0-9_]+)"');
     final produced = <String>{
@@ -147,7 +147,7 @@ void main() {
     });
   }
 
-  // AUDIT-IOS-4 08: an identity call that meets a running provider without
+  // An identity call that meets a running provider without
   // a record, or a stop that cannot load the configuration.
   for (final protocol in VpnProtocol.values) {
     test('iOS localizes tunnel_stop_failed (${protocol.name})', () async {

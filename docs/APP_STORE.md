@@ -28,8 +28,7 @@ de transaction. Il détermine le produit et les droits associés côté serveur.
 ### Présentation du prix et de l’essai
 
 La [page Abonnements d’Apple](https://developer.apple.com/app-store/subscriptions/)
-demande que le montant facturé soit l’élément de prix le plus visible. La règle
-3.1.2 ne parle pas de taille : un refus est possible, pas certain. Sur iOS,
+demande que le montant facturé soit l’élément de prix le plus visible. Sur iOS,
 l’écran d’abonnement applique donc ces règles :
 
 - le grand titre et le sous-titre ne parlent jamais de l’essai ;

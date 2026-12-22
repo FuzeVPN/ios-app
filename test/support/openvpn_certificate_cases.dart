@@ -396,7 +396,7 @@ void openVpnCertificateTests() {
       expect(h.controller.openVpnCertificate?.requiresRenewal, isFalse);
     });
 
-    // AUDIT-IOS-4 01: the extension has neither the session nor the API, so
+    // The extension has neither the session nor the API, so
     // nothing renews a certificate during a session; the server refuses it
     // once expired and the tunnel ends. The app renews it, then reconnects
     // at the device's location, when it finds such a tunnel at startup or

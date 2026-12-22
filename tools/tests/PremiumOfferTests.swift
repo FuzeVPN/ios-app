@@ -36,7 +36,7 @@ struct PremiumOfferTests {
         precondition(BillingFailure.checkoutBlock(owners: [buyer, other], buyer: buyer) == .accountMismatch)
     }
 
-    /// AUDIT-IOS-4 11: a family-shared subscription is another member's
+    /// A family-shared subscription is another member's
     /// purchase. It is never evidence for this account, so it is neither
     /// verified nor restored, and it never refuses a checkout. The updates
     /// listener finishes it without publishing it. A purchase of this Apple

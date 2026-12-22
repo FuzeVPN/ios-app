@@ -3,8 +3,12 @@
 Audit de qualification du 14 octobre 2026 : [Q001](VALIDATION.md#q001), [Q003](VALIDATION.md#q003), [Q004](VALIDATION.md#q004), [Q006](VALIDATION.md#q006), [Q008](VALIDATION.md#q008), [Q009](VALIDATION.md#q009), [Q010](VALIDATION.md#q010), [Q011](VALIDATION.md#q011), [Q012](VALIDATION.md#q012), [Q013](VALIDATION.md#q013), [Q014](VALIDATION.md#q014), [Q015](VALIDATION.md#q015), [Q016](VALIDATION.md#q016), [Q017](VALIDATION.md#q017), [Q026](VALIDATION.md#q026), [Q027](VALIDATION.md#q027), [Q028](VALIDATION.md#q028), [Q032](VALIDATION.md#q032).
 
 
-Version source **1.4.0+80400**. Le dépôt public contient
-le code et les dépendances natives nécessaires à la compilation. Le
+Ce guide concerne le client Android et son dépôt
+[FuzeVPN/android-app](https://github.com/FuzeVPN/android-app), qui contient le
+dossier `android/` et les dépendances natives. Pour iOS, suivre
+[IOS.md](IOS.md).
+
+Version source **1.4.0+80400**. Le
 [guide des APK](APK.fr.md) décrit les fichiers distribués sur GitHub.
 
 Les commandes de ce guide partent de la racine du dépôt, sauf

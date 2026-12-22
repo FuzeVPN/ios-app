@@ -102,7 +102,7 @@ struct SessionTests {
         precondition(lifecycle.termination?.guestCleanup == .disableAutoResume)
     }
 
-    /// AUDIT-IOS-3 04: an accepted deletion purges the account's whole scope.
+    /// An accepted deletion purges the account's whole scope.
     static func checkAccountDeletion() throws {
         let call = BridgeCall(method: "storageClearSession", arguments: ["reason": "deletedAccount"])
         let deletion = try SessionEndCause(call)

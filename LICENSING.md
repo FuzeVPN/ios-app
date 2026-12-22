@@ -65,14 +65,14 @@ public ne désigne pas le commit compilé. Si le tag désigne déjà un autre
 commit, le message demande un nouveau numéro de build, jamais le déplacement du
 tag. Une version transmise différente de celle de `pubspec.yaml` est refusée,
 sauf si `FUZE_ALLOW_BUILD_NAME_OVERRIDE=1` confirme ce choix : le tag est alors
-celui de la version transmise. Pousser le tag et rendre le dépôt public avant
+celui de la version transmise. Pousser le tag sur le dépôt public avant
 l’archive. Un contrôle manuel passe la version et le numéro de build de la
 build livrée (`--build-name <version> --build-number <build>`) : sans eux, le
 script lit `pubspec.yaml` et peut contrôler le tag d’une autre build.
 `FUZE_SKIP_SOURCE_URL_CHECK=1` désactive ce contrôle pour une archive qui ne
 sera jamais envoyée à App Store Connect ni diffusée hors de l’équipe ; il est
-interdit pour toute autre archive. Ce contrôle n’est pas lancé à chaque
-poussée de la CI tant que le dépôt reste privé. Un éventuel
+interdit pour toute autre archive. Ce contrôle ne concerne que les archives :
+la CI ne le lance pas à chaque poussée. Un éventuel
 tag `v<version>` déjà publié selon l’ancien schéma reste lui aussi en place.
 Conserver les fichiers couverts par la MPL sous MPL-2.0, avec leurs
 modifications, notices, instructions et versions de compilation. Prévoir dans

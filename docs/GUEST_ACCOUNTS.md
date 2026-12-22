@@ -59,8 +59,9 @@ conservées.
   ou les formules. Dans Réglages, le profil invité
   indique **Compte non rattaché**, explique la restauration avec le même compte
   Google Play et propose **Créer mon compte**. Le bloc **Fuze Premium** reste
-  disponible, notamment après expiration. La suppression d’un compte inscrit
-  n’est pas proposée aux invités.
+  disponible, notamment après expiration. Sur Android, la
+  suppression d’un compte inscrit n’est pas proposée aux invités. Sur iOS,
+  l’invité peut demander la [suppression de son compte](ACCOUNT_DELETION.md).
 - Depuis **0.2.4+74010**, **Se connecter** dans les Réglages de l’invité ouvre
   une fenêtre dédiée avec email/mot de passe et Google. Elle permet de choisir
   un compte existant après vérification de sa session. Fermer la fenêtre ou

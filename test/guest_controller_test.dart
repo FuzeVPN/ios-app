@@ -1930,7 +1930,7 @@ void main() {
     expect(h.controller.guestMessageKey, 'billing.testPurchaseRejected');
   });
 
-  // AUDIT-IOS-4 11: without an account, a receipt that carries no account
+  // Without an account, a receipt that carries no account
   // token (an offer code redeemed in the App Store) recovers no guest. It is
   // never sent to the guest restore route, whose refusal would ask for
   // another store account; its management is offered instead.

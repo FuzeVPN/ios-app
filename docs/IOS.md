@@ -133,7 +133,7 @@ et `CFBundleVersion` de la build, c’est-à-dire `FLUTTER_BUILD_NAME` et
 `https://github.com/FuzeVPN/ios-app/tree/ios-v<version>-<build>`, construit à
 partir de la version et du numéro de build installés, ou vers la racine du
 dépôt si l’un des deux est inconnu. Avant toute archive destinée à la
-distribution, rendre le dépôt public et pousser ce tag sur le commit compilé
+distribution, pousser ce tag sur le commit compilé, dans le dépôt public
 ([LICENSING.md](../LICENSING.md)). **Un tag publié ne se déplace jamais** : les
 builds déjà distribuées désignent ses sources. Une deuxième build de la même
 version, après un refus de l’App Review ou pour une itération TestFlight,
@@ -159,7 +159,7 @@ refusée, sauf si
 le tag de la version transmise, celle que l’app affiche. Un numéro de build
 différent de celui de `pubspec.yaml` est admis. Sans `--require-head`, le
 script ne contrôle que l’adresse ; `--print-url` l’affiche sans requête. La CI
-ne le lance pas à chaque poussée tant que le dépôt reste privé. Les builds de
+ne le lance pas à chaque poussée, car il ne concerne que les archives. Les builds de
 développement, `bash tools/build-ios.sh --signed` compris, ne sont pas
 concernées. Pour une archive qui ne sera jamais envoyée à App Store Connect,
 par exemple une installation ad hoc interne avant publication, lancer
@@ -555,20 +555,12 @@ fonctionnement de l’app). `validate_project.py` compare les champs de
 `RegisterAccountRequest` à ce manifeste. Reporter ces trois types dans
 l’étiquette App Store Connect et dans la politique de confidentialité.
 
-L’inscription par e-mail exige un téléphone au format international et une
-adresse postale complète. Le contrat de `POST /v1/auth/register`, commun avec
-Android, ne documente pas de valeur vide pour ces champs. Les autres parcours
-n’en demandent pas : invité, conversion d’un invité par e-mail et mot de passe,
-inscription Google avec le pays et les consentements. Un examinateur peut juger
-ces données sans rapport avec un VPN ([règle 5.1.1](https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage)).
-Avant soumission, obtenir l’une des deux décisions suivantes.
-
-- Le service accepte ces champs vides : les rendre facultatifs dans le
-  formulaire iOS, sans changer Android.
-- Le service les garde obligatoires : indiquer leur finalité réelle dans les
-  notes de revue et dans la politique de confidentialité, par exemple la
-  facturation. Préciser que l’accès invité permet d’utiliser le VPN sans les
-  fournir.
+L’inscription par e-mail demande un téléphone au format international et une
+adresse postale complète, comme sur Android. Les autres parcours n’en demandent
+pas : invité, conversion d’un invité par e-mail et mot de passe, inscription
+Google avec le pays et les consentements. L’accès invité permet donc d’utiliser
+le VPN sans les fournir. Indiquer la finalité de ces données dans la politique
+de confidentialité.
 
 La [règle 5.4 d’Apple](https://developer.apple.com/app-store/review/guidelines/#vpn-apps)
 impose notamment un compte d’organisation et une information sur les données et

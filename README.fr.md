@@ -2,6 +2,10 @@
 
 [English](README.md) · [Compilation sur Mac](docs/IOS.md) · [Contrat App Store](docs/APP_STORE.md)
 
+> **Pas encore publiée.** Aucune version iOS n’est disponible sur l’App Store.
+> L’app et son extension réseau se compilent en CI. Les tunnels et les achats
+> restent à tester sur un appareil signé ([liste de contrôle](docs/IOS.md#contrôles-de-livraison)).
+
 Client Flutter pour iPhone et iPad sous **iOS 16 ou ultérieur**, version 1.4.0
 (build 80400). Le mode Automatique essaie WireGuard, AmneziaWG 3.1 puis
 Furtif avec Xray sur le même nœud. Ces modes et OpenVPN 3 Core sont aussi
@@ -14,8 +18,8 @@ hors VPN, sont masquées sur iOS.
 
 ## Compiler sans signature
 
-Sur un Mac doté de Xcode, depuis la racine du dépôt, exécuter les commandes
-suivantes.
+Sur un Mac doté de Xcode 26 ou ultérieur, depuis la racine du dépôt, exécuter
+les commandes suivantes.
 
 ```bash
 bash tools/bootstrap-ios.sh
@@ -26,8 +30,24 @@ bash tools/build-ios.sh
 Le [guide iOS](docs/IOS.md) décrit le simulateur, les deux profils de
 signature, la configuration Google, les tests et les vérifications sur
 appareil. Le [workflow macOS](.github/workflows/ios.yml) compile sans
-certificat. Les preuves de qualification Android conservées dans `docs/`
-portent uniquement sur les versions et appareils mentionnés.
+certificat.
+
+## Documentation
+
+| Guide | Contenu |
+|---|---|
+| [Guide iOS](docs/IOS.md) | Compilation, signature, moteurs, tests et contrôles sur appareil |
+| [Contrat App Store](docs/APP_STORE.md) | Abonnements et routes serveur nécessaires |
+| [Suppression de compte](docs/ACCOUNT_DELETION.md) | Demande de suppression et purge locale |
+| [Contribuer](CONTRIBUTING.md) | Contrôles avant une pull request (en anglais) |
+| [Sécurité](SECURITY.md) | Signalement privé d’une faille (en anglais) |
+
+Ce dépôt part des sources de
+[FuzeVPN pour Android](https://github.com/FuzeVPN/android-app). Les autres
+fichiers de `docs/`, le dossier `patches/` et les scripts PowerShell et de
+paquetage de `tools/` viennent de ce client et sont conservés pour référence.
+Ils citent un dossier `android/` absent de ce dépôt, et certains de leurs tests
+en ont besoin. La compilation iOS ne les utilise pas.
 
 ## Organisation
 

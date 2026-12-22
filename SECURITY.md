@@ -1,35 +1,43 @@
-# Security reporting
+# Security policy
 
-Qualification audit, 14 October 2026: [Q029](docs/VALIDATION.md#q029), [Q032](docs/VALIDATION.md#q032).
+## Reporting a vulnerability
 
+Report vulnerabilities through
+[GitHub's private vulnerability report](https://github.com/FuzeVPN/ios-app/security/advisories/new)
+(the **Security** tab, then **Report a vulnerability**). The report is visible
+only to the maintainers and to you. Do not disclose credentials, a working
+exploit or vulnerability details in a public issue, discussion or pull request.
 
-Report vulnerabilities through the repository's private reporting page:
+If that page is unavailable or you cannot use GitHub, use the
+[official FuzeVPN website](https://fuzevpn.com) to find the current support
+contact and ask for a secure reporting channel before sending sensitive
+material.
 
-[Report a vulnerability privately](https://github.com/FuzeVPN/android-app/security/advisories/new)
+Include the app version and build number (or the commit SHA), the iOS or
+iPadOS version, the device model, the VPN protocol in use, a concise
+description, reproducible steps using a test account, and the expected
+security impact. Redact tokens, keys, account identifiers, purchase receipts,
+IP addresses and any personal data. Maintainers may ask for a minimal
+synthetic reproduction.
 
-Use this channel for issues involving session isolation, account or purchase
-ownership, credential storage, VPN routing, diagnostics or dependency
-integrity. Do not disclose an exploit or user data in a public issue.
+## Supported versions
 
-Include the affected commit/version, Android version and device, reproduction
-steps, expected/observed behavior and security impact. Prefer a minimal
-synthetic reproduction. Do not include passwords, access tokens, guest
-credentials, purchase tokens, private keys or live VPN profiles.
+No iOS version has been released yet. Until then, report problems found in
+the current `main` branch and give the commit SHA. Once the app is on the App
+Store, security fixes are released only as a new version; earlier versions are
+not patched separately. Development builds, unsigned builds and forks are not
+supported.
 
-Private vulnerability reporting must be enabled by the repository owner.
-If the page is unavailable, do not post details publicly; wait for the private
-channel to be available. No unverified security email address or response-time
-commitment is listed here.
+## Scope
 
-The source tree targets **1.4.0+80400**. The previous
-source tag is `v1.3.1` (build 80301). The dated
-[qualification registry](docs/VALIDATION.md) identifies tested versions and
-open prerequisites. Signed APKs are published as GitHub Releases (see
-[docs/APK.md](docs/APK.md)); no formal support lifecycle is declared. Older code
-should not be assumed to receive security updates. Report issues against the
-current source when possible, and identify older affected versions if known.
+This repository contains the iOS client: the Flutter interface shared with the
+Android client, the native Swift application, the packet tunnel network
+extension and its engines, and the build tooling. The hosted FuzeVPN backend,
+the VPN servers and third-party VPN implementations (amneziawg-go, Xray-core,
+OpenVPN 3 Core, OpenSSL) are maintained separately. If a finding concerns an
+upstream component, identify that component and its version. Findings in the
+shared Flutter interface may also affect the
+[Android client](https://github.com/FuzeVPN/android-app); one report is enough.
 
-The FuzeVPN backend and VPN infrastructure are outside this repository.
-Explain any server dependency in your report without testing other users'
-accounts or unauthorized infrastructure. A local test result does not establish
-server deployment, Google OAuth configuration or production security.
+Do not test other users' accounts or infrastructure without authorization.
+This policy does not promise a fixed response time.

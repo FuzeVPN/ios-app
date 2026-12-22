@@ -186,7 +186,7 @@ class BillingController extends ChangeNotifier {
   bool _eventWorking = false;
   final Set<String> _unsettledTokens = {};
   // The message of the server's final refusal of each transaction that
-  // blocks checkout (AUDIT-IOS-3 08), until a verification or a store read
+  // blocks checkout, until a verification or a store read
   // settles it: the card keeps the reason once the message is cleared.
   final Map<String, String> _storeRefusals = {};
   final Map<String, PlayPurchase> _processingPurchases = {};
@@ -1068,7 +1068,7 @@ class BillingController extends ChangeNotifier {
             continue;
           }
           // The server binds this store chain to another FuzeVPN account, or
-          // refuses a local Xcode test transaction (AUDIT-IOS-3 08): no retry
+          // refuses a local Xcode test transaction: no retry
           // settles it here. It is never finished nor shown as pending. It
           // blocks checkout with an explanation and the store's management;
           // a later restore verifies it again.

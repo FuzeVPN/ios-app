@@ -90,7 +90,7 @@ void main() {
     final oldNames = RegExp(
       'Android|اندروید|Google[ -]Play|VpnService|Keystore',
     );
-    // AUDIT-IOS-4 09: a store rule never rewrites the end of a longer word
+    // A store rule never rewrites the end of a longer word
     // ("ein" -> "eim"). Articles and case endings agree with "App Store":
     // feminine in Portuguese, "az" and back-vowel endings in Hungarian,
     // back-vowel endings in Turkish and Azerbaijani.
@@ -138,7 +138,7 @@ void main() {
         'guest.emailExists',
       ]) {
         final value = AppCopy.resolve(local, key);
-        // AUDIT-IOS-3 07: with or without a trial, the App Store terms name
+        // With or without a trial, the App Store terms name
         // the 24-hour cancellation deadline.
         if (const {
           'billing.trialTerms',
@@ -248,7 +248,7 @@ void main() {
     );
   });
 
-  // AUDIT-IOS-3 07: the iOS renewal terms replace the Google Play ones only
+  // The iOS renewal terms replace the Google Play ones only
   // on iOS. The test purchase refusal names neither Android nor Google Play.
   test('renewal terms and test purchase refusal depend on the OS', () {
     addTearDown(() => debugDefaultTargetPlatformOverride = null);

@@ -561,7 +561,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    // AUDIT-IOS-4 10: on iOS, an error whose stop is not confirmed may keep
+    // On iOS, an error whose stop is not confirmed may keep
     // the tunnel. Its address is not offered, and it is read again once the
     // stop is confirmed.
     testWidgets('arrêt non confirmé sur iOS : rien à autoriser, puis relu', (
