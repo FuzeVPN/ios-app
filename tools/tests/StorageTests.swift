@@ -70,6 +70,7 @@ struct StorageTests {
             StoreKeys.guestCredential, StoreKeys.pendingGuestCredential, StoreKeys.guestAutoResume,
             StoreKeys.guestOnboardingCompleted("one"), StoreKeys.sessionLogoutPending, StoreKeys.themeMode,
             StoreKeys.googlePendingAuthentication, StoreKeys.locationMigration("one", deviceId: "phone"),
+            StoreKeys.amneziaRelease("two"),
         ]
         let erased = [
             StoreKeys.activeUser, StoreKeys.pendingSession, StoreKeys.accountSession("one"),
@@ -84,6 +85,13 @@ struct StorageTests {
         changed.clearDeviceProfiles("one")
         precondition(changed.read(StoreKeys.preparedProfile("one", amnezia: false)) == nil)
         precondition(changed.read(StoreKeys.preparedProfile("two", amnezia: true)) != nil)
+        // The mark of a release lives and goes with the key it is about.
+        changed.removeAmneziaKey("one")
+        precondition(changed.read(StoreKeys.amneziaPrivateKey("two")) != nil)
+        precondition(changed.read(StoreKeys.amneziaRelease("two")) != nil)
+        changed.removeAmneziaKey("two")
+        precondition(changed.read(StoreKeys.amneziaPrivateKey("two")) == nil)
+        precondition(changed.read(StoreKeys.amneziaRelease("two")) == nil)
 
         var voluntary = transaction
         voluntary.clearSessionMaterial(guestCleanup: .disableAutoResume)
@@ -98,12 +106,13 @@ struct StorageTests {
         for slot in erased + guest { precondition(deleted.read(slot) == nil) }
         for slot in retained where !guest.contains(slot) { precondition(deleted.read(slot) == "fixture") }
 
-        // AUDIT-IOS-3 04: a deleted account, registered or guest, loses its
+        // A deleted account, registered or guest, loses its
         // whole scope in the session purge; another account keeps its own.
         var scopes = Transaction()
         let deletedResidue = [
             StoreKeys.currentDevice("gone"), StoreKeys.wireGuardPrivateKey("gone"),
             StoreKeys.amneziaPrivateKey("gone"), StoreKeys.guestOnboardingCompleted("gone"),
+            StoreKeys.amneziaRelease("gone"),
             StoreKeys.locationMigration("gone", deviceId: "phone"),
             StoreKeys.locationMigration("gone", deviceId: "older"),
         ]

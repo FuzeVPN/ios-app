@@ -3,8 +3,12 @@
 Audit de qualification du 14 octobre 2026 : [Q001](VALIDATION.md#q001), [Q003](VALIDATION.md#q003), [Q004](VALIDATION.md#q004), [Q006](VALIDATION.md#q006), [Q008](VALIDATION.md#q008), [Q009](VALIDATION.md#q009), [Q010](VALIDATION.md#q010), [Q011](VALIDATION.md#q011), [Q012](VALIDATION.md#q012), [Q013](VALIDATION.md#q013), [Q014](VALIDATION.md#q014), [Q015](VALIDATION.md#q015), [Q016](VALIDATION.md#q016), [Q017](VALIDATION.md#q017), [Q026](VALIDATION.md#q026), [Q027](VALIDATION.md#q027), [Q028](VALIDATION.md#q028), [Q032](VALIDATION.md#q032).
 
 
-Version source **1.4.0+80400**. Le dépôt public contient
-le code et les dépendances natives nécessaires à la compilation. Le
+Ce guide concerne le client Android et son dépôt
+[FuzeVPN/android-app](https://github.com/FuzeVPN/android-app), qui contient le
+dossier `android/` et les dépendances natives. Pour iOS, suivre
+[IOS.md](IOS.md).
+
+Version source **1.4.0+80400**. Le
 [guide des APK](APK.fr.md) décrit les fichiers distribués sur GitHub.
 
 Les commandes de ce guide partent de la racine du dépôt, sauf
@@ -470,11 +474,16 @@ Material pour les autres langues). Les dates de ces six langues, sans données
 de date dans Flutter, utilisent le format anglais britannique (jour avant mois)
 d'`AppFormats`.
 
+Les textes partagés nomment Android. Sur iOS, `PlatformFeatures.brandText` y
+écrit « iOS ». Lui passer toujours la langue : la terminaison change en suédois,
+danois, norvégien, finnois, croate, polonais et slovène.
+
 Les notifications et la tuile suivent la langue de l'application. Les paquets
 de langues Android séparés sont désactivés pour conserver ces ressources dans
 l'installation de base. Les écritures non latines utilisent les polices de
 secours du système. Les liens juridiques externes restent limités aux langues
-prises en charge par leur site.
+prises en charge par leur site (français, anglais, espagnol, allemand) ; les
+autres langues ouvrent la version anglaise.
 
 ## Essais sur téléphone
 
@@ -569,6 +578,7 @@ profils ou les identifiants d’accès.
 | Furtif | Vérifier l’ordre des entrées et, pour chacune, REALITY puis XHTTP si disponible. Après un succès par le relais, se reconnecter et vérifier que le premier essai furtif vise à nouveau le nœud. |
 | Gel initial | Distinguer une poignée de main sans suite, une session saine au repos et une API inaccessible dans un tunnel fonctionnel. Mesurer les délais avant passage à l’essai suivant. |
 | Mémoire des blocages | Reconnecter sur le même réseau, puis changer de réseau et vérifier le retour à WireGuard direct. Refaire le contrôle après 24 h sans changer de réseau. |
+| Appareil retiré ailleurs | Retirer l’appareil depuis un autre téléphone, puis se connecter. Le premier essai échoue ; le suivant doit inscrire de nouveau l’appareil ou annoncer la limite d’appareils. Refaire le test pendant un changement d’emplacement OpenVPN. |
 | Emplacement | Pour chaque succès, comparer le nœud et l’IP publique de sortie attendus en IPv4 et en IPv6, y compris via le relais. |
 
 Les contrôles suivants couvrent le reste du cycle de vie du VPN.

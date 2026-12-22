@@ -648,6 +648,12 @@ class AppLocalizationsTa extends AppLocalizations {
   String get action_copy => 'நகலெடு';
 
   @override
+  String get action_copied => 'நகலெடுக்கப்பட்டது';
+
+  @override
+  String get action_copyFailed => 'நகலெடுக்க முடியவில்லை';
+
+  @override
   String get action_update => 'புதுப்பி';
 
   @override
@@ -846,7 +852,7 @@ class AppLocalizationsTa extends AppLocalizations {
       'location_migration_slow':
           '$target-க்கான இட மாற்றத்தைச் சர்வர் இன்னும் தயாரிக்கிறது. சிறிது நேரம் கழித்து “இட மாற்றத்தைத் தொடரவும்” என்பதைத் தட்டவும்.',
       'location_migration_conflict':
-          'சர்வரில் சாதனத்தின் நிலை மாறிவிட்டது. சாதனங்களைப் புதுப்பித்து, பின்னர் மாற்றத்தைத் தொடரவும்.',
+          'சாதனங்களைப் புதுப்பித்த பிறகு இட மாற்றத்தை மீண்டும் முயற்சிக்கவும்.',
       'location_migration_verification_failed':
           'புதிய இடத்தைச் சர்வர் உறுதிப்படுத்தவில்லை. முந்தைய உள்ளூர் அடையாளம் தக்கவைக்கப்பட்டது.',
       'location_migration_device_changed':
@@ -953,14 +959,14 @@ class AppLocalizationsTa extends AppLocalizations {
       'target_unavailable': 'இந்தச் சர்வர் தற்காலிகமாகக் கிடைக்கவில்லை.',
       'not_found': 'இந்த உருப்படி இனி உங்கள் கணக்கில் கிடைக்கவில்லை.',
       'invalid_openvpn_csr':
-          'புதிய OpenVPN அடையாளத்தை உருவாக்கி மீண்டும் முயற்சிக்கவும்.',
+          'தானியங்கி அல்லது WireGuard-ஐத் தேர்ந்தெடுக்கவும்.',
       'openvpn_profile_exists':
           'இந்தச் சாதனத்திற்கு ஏற்கனவே ஒரு OpenVPN சுயவிவரம் உள்ளது.',
       'openvpn_profile_revoked': 'தொடர OpenVPN சுயவிவரத்தைப் புதுப்பிக்கவும்.',
       'openvpn_operation_pending':
           'மாற்றம் இன்னும் பரவிக்கொண்டிருக்கிறது. பின்னர் மீண்டும் முயற்சிக்கவும்.',
       'openvpn_operation_terminal':
-          'புதிய OpenVPN அடையாளத்தை உருவாக்கி மீண்டும் முயற்சிக்கவும்.',
+          'தானியங்கி அல்லது WireGuard-ஐத் தேர்ந்தெடுக்கவும்.',
       'openvpn_address_unavailable':
           'தற்போது OpenVPN முகவரி எதுவும் கிடைக்கவில்லை.',
       'openvpn_profile_conflict':
@@ -1139,6 +1145,7 @@ class AppLocalizationsTa extends AppLocalizations {
       'tunnel_already_active':
           'நேட்டிவ் சுரங்கப்பாதை ஏற்கனவே இயக்கத்தில் உள்ளது',
       'tunnel_stop_timeout': '$protocol நிறுத்தம் உறுதிப்படுத்தப்படவில்லை',
+      'tunnel_stop_failed': 'VPN அமர்வு இன்னும் இயக்கத்தில் உள்ளது',
       'tunnel_disconnected': '$protocol இணைப்பு தடைபட்டது',
       'native_bridge_unavailable': 'Android பாலம் கிடைக்கவில்லை',
       'native_operation_failed': 'Android செயல்பாடு தடைபட்டது',
@@ -1347,6 +1354,8 @@ class AppLocalizationsTa extends AppLocalizations {
           'முந்தைய VPN அமர்வு இன்னும் இடைமுகத்தைப் பயன்படுத்துவதாக Android தெரிவிக்கிறது.',
       'tunnel_stop_timeout':
           '$protocol என்ஜின் நேர வரம்பிற்குள் VPN இடைமுகத்தின் விடுவிப்பை உறுதிப்படுத்தவில்லை.',
+      'tunnel_stop_failed':
+          'புதிய இணைப்புக்கு முன், முந்தைய சுரங்கப்பாதை முழுமையாக நிறுத்தப்பட வேண்டும்.',
       'tunnel_disconnected':
           'தொடங்கிய பிறகு சுரங்கப்பாதை எதிர்பாராதவிதமாக முடிவடைந்ததாக நேட்டிவ் என்ஜின் தெரிவித்தது.',
       'native_bridge_unavailable':

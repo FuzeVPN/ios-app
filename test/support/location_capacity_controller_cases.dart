@@ -22,7 +22,9 @@ void locationCapacityControllerTests() {
               } else {
                 h.api.registerDeviceFailure = failure;
               }
-              final action = amnezia ? 'createAmneziaDevice' : 'registerDevice';
+              final action = amnezia
+                  ? 'attachAmneziaProfile'
+                  : 'registerDevice';
               h.api.hooks[action] = () async {
                 switch (refreshResult) {
                   case 'success':
@@ -39,8 +41,8 @@ void locationCapacityControllerTests() {
               await h.controller.connect();
 
               expect(h.api.catalogueCalls, 2); // IP capability + recovery.
-              expect(h.api.createdAmnezia, hasLength(amnezia ? 1 : 0));
-              expect(h.api.registerDeviceCalls, hasLength(amnezia ? 0 : 1));
+              expect(h.api.attachedAmnezia, hasLength(amnezia ? 1 : 0));
+              expect(h.api.registerDeviceCalls, hasLength(1));
               expect(h.tunnel.amneziaConnections, isEmpty);
               expect(h.tunnel.wireGuardConnections, isEmpty);
               expect(h.tunnel.openVpnConnections, isEmpty);
@@ -64,8 +66,8 @@ void locationCapacityControllerTests() {
                 contains(_frankfurt.id),
               );
               expect(h.controller.selectedLocation?.id, _frankfurt.id);
-              expect(h.api.createdAmnezia, hasLength(amnezia ? 1 : 0));
-              expect(h.api.registerDeviceCalls, hasLength(amnezia ? 0 : 1));
+              expect(h.api.attachedAmnezia, hasLength(amnezia ? 1 : 0));
+              expect(h.api.registerDeviceCalls, hasLength(1));
             },
           );
         }

@@ -6,9 +6,12 @@ from pathlib import Path
 import plistlib
 import re
 import subprocess
+import sys
 import xml.etree.ElementTree as ET
 
-from generate_project import IOS, OUTPUT, ROOT, SOURCE_SUFFIXES, T, build_project
+# python3 -I (build-native.sh) leaves the script's directory out of sys.path.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from generate_project import IOS, OUTPUT, ROOT, SOURCE_SUFFIXES, T, build_project  # noqa: E402
 
 
 APP_ID = "com.fuzevpn.ios"
@@ -35,9 +38,34 @@ REGISTRATION_DATA_TYPES = {
 }
 
 
+NON_EXEMPT_ENCRYPTION = "ITSAppUsesNonExemptEncryption"
+EXPORT_COMPLIANCE_CODE = "ITSEncryptionExportComplianceCode"
+
+
 def check(ok, message):
     if not ok:
         raise SystemExit("error: " + message)
+
+
+def check_export_compliance(plist, name, require=False):
+    """The app declares its non-exempt encryption (OpenSSL, OpenVPN 3, TLS and
+    REALITY of the Go engine) and the export compliance code App Store Connect
+    assigns once the documentation is approved. Until that code is added, each
+    upload waits for the export compliance answers: a warning, or an error
+    when require is set. Returns the warning, or None."""
+    check(plist.get(NON_EXEMPT_ENCRYPTION) is True,
+          f"{name} must declare {NON_EXEMPT_ENCRYPTION} true: the app ships "
+          "encryption that iOS does not provide (docs/IOS.md)")
+    code = plist.get(EXPORT_COMPLIANCE_CODE)
+    # A value, not an empty string or an unresolved build setting.
+    if isinstance(code, str) and re.fullmatch(r"[^\s$()]+", code):
+        return None
+    message = (f"{name} has no valid {EXPORT_COMPLIANCE_CODE}: App Store Connect will "
+               "ask the export compliance questions for each build until the code it "
+               "assigns is added (docs/IOS.md)")
+    check(not require, message)
+    print("warning: " + message, file=sys.stderr)
+    return message
 
 
 def read_plist(path):
@@ -65,7 +93,7 @@ def check_registration_privacy(manifest):
               f"Runner privacy manifest must declare {kind}, collected at registration")
 
 
-def check_source():
+def check_source(require_export_compliance=False):
     project = build_project()
     check(project.render(T["project"]).encode("utf-8") == OUTPUT.read_bytes(),
           "stale project; run python3 tools/xcode/generate_project.py")
@@ -127,6 +155,7 @@ def check_source():
             check(entitlements["keychain-access-groups"] == [plist["FuzeKeychainAccessGroup"]]
                   == [APP_KEYCHAIN_GROUP], "invalid Keychain group for Runner")
             check_registration_privacy(manifest)
+            check_export_compliance(plist, "ios/Runner/Info.plist", require_export_compliance)
         else:
             # The extension parses untrusted traffic: it never reaches the
             # app's Keychain group, which holds the key of the store.
@@ -148,7 +177,7 @@ def check_source():
     print("Source project verified")
 
 
-def check_bundle(app: Path):
+def check_bundle(app: Path, require_export_compliance=False):
     extension = app / "PlugIns/PacketTunnel.appex"
     versions, architectures = set(), set()
     keychain_group = None
@@ -159,6 +188,7 @@ def check_bundle(app: Path):
         check(data["FuzeTunnelBundleIdentifier"] == TUNNEL_ID, f"invalid provider ID in {folder}")
         if folder == app:
             keychain_group = data["FuzeKeychainAccessGroup"]
+            check_export_compliance(data, f"{folder}/Info.plist", require_export_compliance)
         else:
             check("FuzeKeychainAccessGroup" not in data, "the extension must not name a Keychain group")
         check(data["MinimumOSVersion"] == "16.0", f"unexpected deployment target in {folder}")
@@ -193,10 +223,24 @@ def check_bundle(app: Path):
     print(f"Verified {app} including {extension.name}")
 
 
-if __name__ == "__main__":
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bundle", type=Path)
-    args = parser.parse_args()
-    check_source()
+    parser.add_argument("--export-compliance", action="store_true",
+                        help="only check the export compliance keys of ios/Runner/Info.plist")
+    parser.add_argument("--require-export-compliance", action="store_true",
+                        help="fail instead of warning without ITSEncryptionExportComplianceCode")
+    args = parser.parse_args(argv)
+    if args.export_compliance:
+        check(args.bundle is None, "--export-compliance does not take --bundle")
+        check_export_compliance(read_plist(IOS / "Runner/Info.plist"), "ios/Runner/Info.plist",
+                                args.require_export_compliance)
+        return 0
+    check_source(args.require_export_compliance)
     if args.bundle:
-        check_bundle(args.bundle)
+        check_bundle(args.bundle, args.require_export_compliance)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -648,6 +648,12 @@ class AppLocalizationsRw extends AppLocalizations {
   String get action_copy => 'Koporora';
 
   @override
+  String get action_copied => 'Byakoperwe';
+
+  @override
+  String get action_copyFailed => 'Ntibyashobotse gukopera';
+
+  @override
   String get action_update => 'Kuvugurura';
 
   @override
@@ -848,7 +854,7 @@ class AppLocalizationsRw extends AppLocalizations {
       'location_migration_slow':
           'Seriveri iracyategura kwimukira kuri $target. Mukoreshe Gusubukura nyuma y’akanya gato.',
       'location_migration_conflict':
-          'Imiterere y’igikoresho yahindutse kuri seriveri. Muvugurure ibikoresho, hanyuma musubukure guhindura ahantu.',
+          'Muvugurure ibikoresho, hanyuma mwongere mugerageze guhindura ahantu.',
       'location_migration_verification_failed':
           'Seriveri ntiyemeje ahantu hashya. Umwirondoro wabanje wo ku gikoresho wabitswe.',
       'location_migration_device_changed':
@@ -952,16 +958,14 @@ class AppLocalizationsRw extends AppLocalizations {
           'Ntidushobora kwemeza niba aha hantu haboneka ubu. Muhitemo ahandi hantu cyangwa mwongere mugerageze nyuma.',
       'target_unavailable': 'Iyi seriveri ntiboneka by’agateganyo.',
       'not_found': 'Iki kintu ntikikiboneka kuri konti yanyu.',
-      'invalid_openvpn_csr':
-          'Mukore umwirondoro mushya wa OpenVPN, hanyuma mwongere mugerageze.',
+      'invalid_openvpn_csr': 'Muhitemo Byikora cyangwa WireGuard.',
       'openvpn_profile_exists':
           'Hari profayili ya OpenVPN isanzweho kuri iki gikoresho.',
       'openvpn_profile_revoked':
           'Muvugurure profayili ya OpenVPN kugira ngo mukomeze.',
       'openvpn_operation_pending':
           'Impinduka iracyakwirakwira. Mwongere mugerageze nyuma.',
-      'openvpn_operation_terminal':
-          'Mukore umwirondoro mushya wa OpenVPN, hanyuma mwongere mugerageze.',
+      'openvpn_operation_terminal': 'Muhitemo Byikora cyangwa WireGuard.',
       'openvpn_address_unavailable': 'Nta aderesi ya OpenVPN iboneka ubu.',
       'openvpn_profile_conflict':
           'Profayili yahindutse. Muvugurure ibikoresho, hanyuma mwongere mugerageze.',
@@ -1143,6 +1147,7 @@ class AppLocalizationsRw extends AppLocalizations {
       'tunnel_active_for_another_account': 'Umuyoboro w’indi konti uracyakora',
       'tunnel_already_active': 'Umuyoboro kavukire usanzwe ukora',
       'tunnel_stop_timeout': 'Guhagarika $protocol ntibyemejwe',
+      'tunnel_stop_failed': 'VPN iracyakora',
       'tunnel_disconnected': 'Ihuza rya $protocol ryacitse',
       'native_bridge_unavailable': 'Ikiraro cya Android ntikiboneka',
       'native_operation_failed': 'Igikorwa cya Android cyahagaritswe',
@@ -1348,6 +1353,8 @@ class AppLocalizationsRw extends AppLocalizations {
           'Android ivuga ko igihe cyo kwinjira cya VPN cyabanje kiracyakoresha interfase.',
       'tunnel_stop_timeout':
           'Moteri ya $protocol ntiyemeje ko interfase ya VPN yarekuwe mu gihe cyagenwe.',
+      'tunnel_stop_failed':
+          'Umuyoboro wabanje ugomba guhagarikwa burundu mbere y’ihuza rishya.',
       'tunnel_disconnected':
           'Moteri kavukire yavuze ko umuyoboro warangiye mu buryo butunguranye nyuma yo gutangira.',
       'native_bridge_unavailable':

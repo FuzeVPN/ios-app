@@ -11,6 +11,15 @@ abstract interface class AccountDeletionRepository {
   Future<void> requestAccountDeletion(String token);
 }
 
+/// Optional: an API client that keeps its connections open between requests.
+abstract interface class ApiConnectionReuse {
+  /// Once a tunnel has stopped, a connection opened through it has no address
+  /// left. iOS may report nothing: a request sent on it then waits for its
+  /// whole timeout. The next request opens a connection of its own; requests
+  /// in flight are left alone.
+  void dropIdleConnections();
+}
+
 /// Dependency boundary for controllers. `ApiClient` implements this interface;
 /// tests and UI code can supply a deterministic repository without HTTP.
 abstract interface class VpnApiRepository {
@@ -132,6 +141,28 @@ abstract interface class SecureSessionStore {
   Future<void> clearLocationMigration({
     required String userId,
     required String deviceId,
+  });
+}
+
+/// Optional: what binds the native AmneziaWG key to its device. Without it,
+/// native code decides alone when a device change erases that key.
+abstract interface class AmneziaIdentityStore {
+  /// Whether the API was asked to revoke the AmneziaWG profile, or refused its
+  /// key, while that key is still stored. Native code erases this mark together
+  /// with the key.
+  Future<bool> readAmneziaRelease({required String userId});
+
+  Future<void> writeAmneziaRelease({
+    required String userId,
+    required bool pending,
+  });
+
+  /// [SecureSessionStore.writeCurrentDeviceId] for a device enrolled with the
+  /// AmneziaWG key [publicKey], which is then kept.
+  Future<void> writeAmneziaDeviceId({
+    required String userId,
+    required String deviceId,
+    required String publicKey,
   });
 }
 

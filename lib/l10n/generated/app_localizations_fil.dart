@@ -648,6 +648,12 @@ class AppLocalizationsFil extends AppLocalizations {
   String get action_copy => 'Kopyahin';
 
   @override
+  String get action_copied => 'Nakopya na';
+
+  @override
+  String get action_copyFailed => 'Hindi makopya';
+
+  @override
   String get action_update => 'I-update';
 
   @override
@@ -854,7 +860,7 @@ class AppLocalizationsFil extends AppLocalizations {
       'location_migration_slow':
           'Inihahanda pa rin ng server ang paglipat sa $target. Gamitin ang Ipagpatuloy pagkalipas ng ilang sandali.',
       'location_migration_conflict':
-          'Nagbago ang estado ng device sa server. I-refresh ang mga device, pagkatapos ay ipagpatuloy ang pagbabago.',
+          'I-refresh ang mga device, pagkatapos ay subukang muli ang pagbabago ng lokasyon.',
       'location_migration_verification_failed':
           'Hindi kinumpirma ng server ang bagong lokasyon. Pinanatili ang dating lokal na pagkakakilanlan.',
       'location_migration_device_changed':
@@ -962,16 +968,14 @@ class AppLocalizationsFil extends AppLocalizations {
           'Hindi namin makumpirma kung magagamit ang lokasyong ito ngayon. Pumili ng ibang lokasyon o subukan muli mamaya.',
       'target_unavailable': 'Pansamantalang hindi magagamit ang server na ito.',
       'not_found': 'Hindi na magagamit ang item na ito sa iyong account.',
-      'invalid_openvpn_csr':
-          'Gumawa ng bagong pagkakakilanlan ng OpenVPN at subukan muli.',
+      'invalid_openvpn_csr': 'Piliin ang Awtomatiko o WireGuard.',
       'openvpn_profile_exists':
           'May profile na ng OpenVPN para sa device na ito.',
       'openvpn_profile_revoked':
           'I-renew ang profile ng OpenVPN upang magpatuloy.',
       'openvpn_operation_pending':
           'Ipinapamahagi pa rin ang pagbabago. Subukan muli mamaya.',
-      'openvpn_operation_terminal':
-          'Gumawa ng bagong pagkakakilanlan ng OpenVPN at subukan muli.',
+      'openvpn_operation_terminal': 'Piliin ang Awtomatiko o WireGuard.',
       'openvpn_address_unavailable':
           'Kasalukuyang walang magagamit na address ng OpenVPN.',
       'openvpn_profile_conflict':
@@ -1165,6 +1169,7 @@ class AppLocalizationsFil extends AppLocalizations {
           'Aktibo pa ang tunnel ng ibang account',
       'tunnel_already_active': 'Aktibo na ang native tunnel',
       'tunnel_stop_timeout': 'Hindi nakumpirma ang paghinto ng $protocol',
+      'tunnel_stop_failed': 'Aktibo pa rin ang session ng VPN',
       'tunnel_disconnected': 'Naantala ang $protocol',
       'native_bridge_unavailable': 'Hindi magagamit ang Android bridge',
       'native_operation_failed': 'Naantala ang operasyon ng Android',
@@ -1373,6 +1378,8 @@ class AppLocalizationsFil extends AppLocalizations {
           'Iniulat ng Android na ginagamit pa rin ng dating session ng VPN ang interface.',
       'tunnel_stop_timeout':
           'Hindi nakumpirma ng $protocol engine ang pag-release ng interface ng VPN sa itinakdang oras.',
+      'tunnel_stop_failed':
+          'Dapat lubusang mahinto ang dating tunnel bago ang bagong koneksyon.',
       'tunnel_disconnected':
           'Iniulat ng native engine na hindi inaasahang natapos ang tunnel matapos simulan.',
       'native_bridge_unavailable':

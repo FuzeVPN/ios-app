@@ -70,7 +70,9 @@ extension VpnAdBlocker on VpnAppController {
       final _AccountSettingAnswer<DnsFilterSettings> answer =
           await _accountSettingRequest(operation, api.dnsFilter);
       if (answer.value case final DnsFilterSettings settings) {
-        state.settings = settings;
+        state
+          ..settings = settings
+          ..saveFailed = false;
       } else if (answer.absent) {
         state.absent = true;
       } else {

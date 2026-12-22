@@ -1,9 +1,20 @@
 part of 'app_controller.dart';
 
-/// Per controller, the account whose last deletion request may have reached
-/// the server without its answer (timeout, connection lost after sending).
-final Expando<({String userId, bool guest})> _ambiguousAccountDeletions =
-    Expando<({String userId, bool guest})>('ambiguousAccountDeletion');
+/// The account whose last deletion request may have reached the server without
+/// its answer (timeout, connection lost after sending). Compared by identity:
+/// each such request raises its own doubt.
+class _DeletionDoubt {
+  const _DeletionDoubt(this.userId, {required this.guest});
+  final String userId;
+  final bool guest;
+
+  bool concerns(String userId, {required bool guest}) =>
+      this.userId == userId && this.guest == guest;
+}
+
+/// Per controller, the doubt still open.
+final Expando<_DeletionDoubt> _ambiguousAccountDeletions =
+    Expando<_DeletionDoubt>('ambiguousAccountDeletion');
 
 extension AccountDeletionController on VpnAppController {
   bool get canRequestAccountDeletion {
@@ -16,6 +27,25 @@ extension AccountDeletionController on VpnAppController {
 
   bool get deletingAccount =>
       _deletionOwner != null && _ownsAuthentication(_deletionOwner!);
+
+  bool _deletionInDoubt(String userId, {required bool guest}) =>
+      _ambiguousAccountDeletions[this]?.concerns(userId, guest: guest) == true;
+
+  /// The doubt that a request of the current account, sent from now on, lifts
+  /// by succeeding: a deleted account no longer answers. A request already in
+  /// flight when the doubt was raised proves nothing.
+  _DeletionDoubt? get _currentDeletionDoubt {
+    final UserProfile? user = profile;
+    return user != null && _deletionInDoubt(user.userId, guest: user.isGuest)
+        ? _ambiguousAccountDeletions[this]
+        : null;
+  }
+
+  void _liftDeletionDoubt(_DeletionDoubt? doubt) {
+    if (doubt != null && identical(_ambiguousAccountDeletions[this], doubt)) {
+      _ambiguousAccountDeletions[this] = null;
+    }
+  }
 
   /// Whether the server may have received a request that failed this way:
   /// lost after it was sent, or answered by a server failure. A failure
@@ -151,21 +181,49 @@ extension AccountDeletionController on VpnAppController {
   /// would have: credentials purged, with the probable outcome shown. True
   /// when this end started; the renewal then reports a refusal.
   bool _endGuestProbablyDeleted(String userId) {
-    if (_ambiguousAccountDeletions[this] != (userId: userId, guest: true) ||
+    if (!_deletionInDoubt(userId, guest: true) ||
         profile?.userId != userId ||
         profile?.isGuest != true ||
         sessionTermination != null) {
       return false;
     }
+    unawaited(_endProbablyDeleted(userId, guest: true));
+    return true;
+  }
+
+  /// After an unanswered deletion request of this registered account, a
+  /// renewal native code refused for its session (session_unauthorized,
+  /// session_refresh_expired: the server revoked it with the account) ends
+  /// that session as the deletion would have, as in the deletion dialog:
+  /// the account's scope purged, with the probable outcome shown. A 401
+  /// without that refusal (a classic session, a renewal unavailable for the
+  /// moment) is no such evidence. Returns the end when it started; null
+  /// leaves the caller's expiry.
+  Future<void>? _endRegisteredProbablyDeleted() {
+    final UserProfile? user = profile;
+    if (user == null ||
+        user.isGuest ||
+        _identityOf(_session)?.refused != true ||
+        !_deletionInDoubt(user.userId, guest: false) ||
+        sessionTermination != null) {
+      return null;
+    }
+    return _endProbablyDeleted(user.userId, guest: false);
+  }
+
+  /// Ends the session of [userId] as an accepted deletion would: purge of
+  /// the account's scope, then an end with the deletion causes, and the
+  /// probable outcome once it is complete.
+  Future<void> _endProbablyDeleted(String userId, {required bool guest}) {
     _ambiguousAccountDeletions[this] = null;
     _queueDeletedAccountPurge(userId, currentDeviceId);
     // Started synchronously: the session operation is invalidated before the
     // caller of the renewal could end the session as an expiry.
     final Future<void> ending = _signOut(
-      deletedGuest: true,
+      deletedGuest: guest,
       deletedAccount: true,
     );
-    unawaited(() async {
+    return () async {
       await ending;
       if (_disposed || sessionIdentity != null) return;
       notice = const AppNotice(
@@ -173,8 +231,7 @@ extension AccountDeletionController on VpnAppController {
         messageKey: 'account.deletionProbablyProcessed',
       );
       notifyListeners();
-    }());
-    return true;
+    }();
   }
 
   /// Bind confirmation to the account that opened the dialog. A response
@@ -191,10 +248,9 @@ extension AccountDeletionController on VpnAppController {
     final owner = _beginAuthentication();
     final lineage = _sessionOperation.lineage;
     final account = profile!;
-    final attempt = (userId: account.userId, guest: account.isGuest);
     // An earlier request of this account may have reached the server without
     // its answer.
-    final repeated = _ambiguousAccountDeletions[this] == attempt;
+    final repeated = _deletionInDoubt(account.userId, guest: account.isGuest);
     Object? requestFailure;
     _deletionOwner = owner;
     notice = null;
@@ -288,12 +344,15 @@ extension AccountDeletionController on VpnAppController {
       }
     } catch (error) {
       if (identical(error, requestFailure) && _deliveryUnknown(error)) {
-        _ambiguousAccountDeletions[this] = attempt;
+        _ambiguousAccountDeletions[this] = _DeletionDoubt(
+          account.userId,
+          guest: account.isGuest,
+        );
       } else if (error is ApiFailure &&
           error.statusCode != null &&
           error.statusCode != 401 &&
           !_isTransientFailure(error) &&
-          _ambiguousAccountDeletions[this] == attempt) {
+          _deletionInDoubt(account.userId, guest: account.isGuest)) {
         // The server answered for this account: it still exists.
         _ambiguousAccountDeletions[this] = null;
       }

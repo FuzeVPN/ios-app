@@ -638,6 +638,12 @@ class AppLocalizationsPa extends AppLocalizations {
   String get action_copy => 'ਕਾਪੀ ਕਰੋ';
 
   @override
+  String get action_copied => 'ਕਾਪੀ ਹੋ ਗਿਆ';
+
+  @override
+  String get action_copyFailed => 'ਕਾਪੀ ਨਹੀਂ ਹੋ ਸਕਿਆ';
+
+  @override
   String get action_update => 'ਅੱਪਡੇਟ ਕਰੋ';
 
   @override
@@ -832,7 +838,7 @@ class AppLocalizationsPa extends AppLocalizations {
       'location_migration_slow':
           'ਸਰਵਰ ਅਜੇ ਵੀ $target ਵੱਲ ਟਿਕਾਣਾ ਬਦਲਣ ਦੀ ਤਿਆਰੀ ਕਰ ਰਿਹਾ ਹੈ। ਕੁਝ ਦੇਰ ਬਾਅਦ “ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ” ਵਰਤੋ।',
       'location_migration_conflict':
-          'ਸਰਵਰ ’ਤੇ ਡੀਵਾਈਸ ਦੀ ਸਥਿਤੀ ਬਦਲ ਗਈ ਹੈ। ਡੀਵਾਈਸ ਤਾਜ਼ਾ ਕਰੋ, ਫਿਰ ਟਿਕਾਣਾ ਬਦਲਣਾ ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ।',
+          'ਡੀਵਾਈਸ ਤਾਜ਼ਾ ਕਰੋ, ਫਿਰ ਟਿਕਾਣਾ ਬਦਲਣ ਦੀ ਕੋਸ਼ਿਸ਼ ਮੁੜ ਕਰੋ।',
       'location_migration_verification_failed':
           'ਸਰਵਰ ਨੇ ਨਵੇਂ ਟਿਕਾਣੇ ਦੀ ਪੁਸ਼ਟੀ ਨਹੀਂ ਕੀਤੀ। ਪਿਛਲੀ ਸਥਾਨਕ ਪਛਾਣ ਸੰਭਾਲ ਕੇ ਰੱਖੀ ਗਈ ਹੈ।',
       'location_migration_device_changed':
@@ -933,14 +939,13 @@ class AppLocalizationsPa extends AppLocalizations {
           'ਇਸ ਵੇਲੇ ਅਸੀਂ ਪੁਸ਼ਟੀ ਨਹੀਂ ਕਰ ਸਕਦੇ ਕਿ ਇਹ ਟਿਕਾਣਾ ਉਪਲਬਧ ਹੈ ਜਾਂ ਨਹੀਂ। ਕੋਈ ਹੋਰ ਟਿਕਾਣਾ ਚੁਣੋ ਜਾਂ ਬਾਅਦ ਵਿੱਚ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
       'target_unavailable': 'ਇਹ ਸਰਵਰ ਅਸਥਾਈ ਤੌਰ ’ਤੇ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।',
       'not_found': 'ਇਹ ਚੀਜ਼ ਹੁਣ ਤੁਹਾਡੇ ਖਾਤੇ ’ਤੇ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।',
-      'invalid_openvpn_csr': 'ਨਵੀਂ OpenVPN ਪਛਾਣ ਬਣਾਓ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
+      'invalid_openvpn_csr': 'ਆਟੋਮੈਟਿਕ ਜਾਂ WireGuard ਚੁਣੋ।',
       'openvpn_profile_exists':
           'ਇਸ ਡੀਵਾਈਸ ਲਈ OpenVPN ਪ੍ਰੋਫ਼ਾਈਲ ਪਹਿਲਾਂ ਹੀ ਮੌਜੂਦ ਹੈ।',
       'openvpn_profile_revoked': 'ਜਾਰੀ ਰੱਖਣ ਲਈ OpenVPN ਪ੍ਰੋਫ਼ਾਈਲ ਨਵਿਆਓ।',
       'openvpn_operation_pending':
           'ਤਬਦੀਲੀ ਅਜੇ ਲਾਗੂ ਹੋ ਰਹੀ ਹੈ। ਬਾਅਦ ਵਿੱਚ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
-      'openvpn_operation_terminal':
-          'ਨਵੀਂ OpenVPN ਪਛਾਣ ਬਣਾਓ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
+      'openvpn_operation_terminal': 'ਆਟੋਮੈਟਿਕ ਜਾਂ WireGuard ਚੁਣੋ।',
       'openvpn_address_unavailable': 'ਇਸ ਵੇਲੇ ਕੋਈ OpenVPN ਪਤਾ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।',
       'openvpn_profile_conflict':
           'ਪ੍ਰੋਫ਼ਾਈਲ ਬਦਲ ਗਈ ਹੈ। ਡੀਵਾਈਸ ਤਾਜ਼ਾ ਕਰੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
@@ -1106,6 +1111,7 @@ class AppLocalizationsPa extends AppLocalizations {
       'tunnel_active_for_another_account': 'ਹੋਰ ਖਾਤੇ ਦੀ ਟਨਲ ਅਜੇ ਸਰਗਰਮ ਹੈ',
       'tunnel_already_active': 'ਨੇਟਿਵ ਟਨਲ ਪਹਿਲਾਂ ਹੀ ਸਰਗਰਮ ਹੈ',
       'tunnel_stop_timeout': '$protocol ਬੰਦ ਹੋਣ ਦੀ ਪੁਸ਼ਟੀ ਨਹੀਂ ਹੋਈ',
+      'tunnel_stop_failed': 'VPN ਸੈਸ਼ਨ ਅਜੇ ਸਰਗਰਮ ਹੈ',
       'tunnel_disconnected': '$protocol ਵਿੱਚ ਵਿਘਨ ਪਿਆ',
       'native_bridge_unavailable': 'Android ਬ੍ਰਿਜ ਉਪਲਬਧ ਨਹੀਂ',
       'native_operation_failed': 'Android ਕਾਰਵਾਈ ਰੁਕ ਗਈ',
@@ -1309,6 +1315,8 @@ class AppLocalizationsPa extends AppLocalizations {
           'Android ਦੱਸਦਾ ਹੈ ਕਿ ਪਿਛਲਾ VPN ਸੈਸ਼ਨ ਅਜੇ ਵੀ ਇੰਟਰਫ਼ੇਸ ਵਰਤ ਰਿਹਾ ਹੈ।',
       'tunnel_stop_timeout':
           '$protocol ਇੰਜਣ ਨੇ ਸਮਾਂ ਸੀਮਾ ਵਿੱਚ VPN ਇੰਟਰਫ਼ੇਸ ਛੱਡਣ ਦੀ ਪੁਸ਼ਟੀ ਨਹੀਂ ਕੀਤੀ।',
+      'tunnel_stop_failed':
+          'ਨਵਾਂ ਕਨੈਕਸ਼ਨ ਸ਼ੁਰੂ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਪਿਛਲੀ ਟਨਲ ਪੂਰੀ ਤਰ੍ਹਾਂ ਬੰਦ ਹੋਣੀ ਚਾਹੀਦੀ ਹੈ।',
       'tunnel_disconnected':
           'ਸ਼ੁਰੂ ਹੋਣ ਤੋਂ ਬਾਅਦ ਨੇਟਿਵ ਇੰਜਣ ਨੇ ਦੱਸਿਆ ਕਿ ਟਨਲ ਅਚਾਨਕ ਖ਼ਤਮ ਹੋ ਗਈ।',
       'native_bridge_unavailable':

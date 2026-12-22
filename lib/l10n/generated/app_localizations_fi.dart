@@ -642,6 +642,12 @@ class AppLocalizationsFi extends AppLocalizations {
   String get action_copy => 'Kopioi';
 
   @override
+  String get action_copied => 'Kopioitu';
+
+  @override
+  String get action_copyFailed => 'Kopiointi ei onnistunut';
+
+  @override
   String get action_update => 'Päivitä';
 
   @override
@@ -839,7 +845,7 @@ class AppLocalizationsFi extends AppLocalizations {
       'location_migration_slow':
           'Palvelin valmistelee yhä sijainnin vaihtoa ($target). Jatka vaihtoa hetken kuluttua.',
       'location_migration_conflict':
-          'Laitteen tila muuttui palvelimella. Päivitä laitteet ja jatka sitten muutosta.',
+          'Päivitä laitteet ja yritä sijainnin vaihtoa uudelleen.',
       'location_migration_verification_failed':
           'Palvelin ei vahvistanut uutta sijaintia. Edellinen paikallinen identiteetti säilytettiin.',
       'location_migration_device_changed':
@@ -940,14 +946,12 @@ class AppLocalizationsFi extends AppLocalizations {
           'Emme voi vahvistaa, onko tämä sijainti käytettävissä juuri nyt. Valitse toinen sijainti tai yritä myöhemmin uudelleen.',
       'target_unavailable': 'Tämä palvelin ei ole tilapäisesti käytettävissä.',
       'not_found': 'Tämä kohde ei ole enää käytettävissä tililläsi.',
-      'invalid_openvpn_csr':
-          'Luo uusi OpenVPN-identiteetti ja yritä uudelleen.',
+      'invalid_openvpn_csr': 'Valitse Automaattinen tai WireGuard.',
       'openvpn_profile_exists': 'Tälle laitteelle on jo OpenVPN-profiili.',
       'openvpn_profile_revoked': 'Uudista OpenVPN-profiili jatkaaksesi.',
       'openvpn_operation_pending':
           'Muutos ei ole vielä tullut voimaan. Yritä myöhemmin uudelleen.',
-      'openvpn_operation_terminal':
-          'Luo uusi OpenVPN-identiteetti ja yritä uudelleen.',
+      'openvpn_operation_terminal': 'Valitse Automaattinen tai WireGuard.',
       'openvpn_address_unavailable':
           'OpenVPN-osoitetta ei ole tällä hetkellä saatavilla.',
       'openvpn_profile_conflict':
@@ -1127,6 +1131,7 @@ class AppLocalizationsFi extends AppLocalizations {
           'Toisen tilin tunneli on yhä aktiivinen',
       'tunnel_already_active': 'Natiivitunneli on jo aktiivinen',
       'tunnel_stop_timeout': '$protocol-pysäytystä ei vahvistettu',
+      'tunnel_stop_failed': 'VPN-istunto on yhä aktiivinen',
       'tunnel_disconnected': '$protocol-yhteys keskeytyi',
       'native_bridge_unavailable': 'Android-silta ei ole käytettävissä',
       'native_operation_failed': 'Android-toiminto keskeytyi',
@@ -1330,6 +1335,8 @@ class AppLocalizationsFi extends AppLocalizations {
           'Android ilmoittaa, että edellinen VPN-istunto käyttää yhä verkkoliitäntää.',
       'tunnel_stop_timeout':
           '$protocol-moottori ei vahvistanut VPN-verkkoliitännän vapautumista määräajassa.',
+      'tunnel_stop_failed':
+          'Edellinen tunneli on pysäytettävä kokonaan ennen uuden yhteyden muodostamista.',
       'tunnel_disconnected':
           'Natiivimoottori ilmoitti, että tunneli päättyi odottamatta käynnistyksen jälkeen.',
       'native_bridge_unavailable':

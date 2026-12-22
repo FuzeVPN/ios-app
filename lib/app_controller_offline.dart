@@ -168,7 +168,7 @@ extension OfflineTunnel on VpnAppController {
         }
         return;
       } on NativeVpnException catch (error) {
-        if (current()) {
+        if (current() && !_startStoppedOutside(error.code)) {
           _publishStartFailure(
             error.code,
             _startFailureNotice(error.code, start.preference.engine),

@@ -588,6 +588,8 @@ class _LoginFormState extends State<_LoginForm> {
   final TextEditingController _email = TextEditingController();
   final TextEditingController _password = TextEditingController();
   bool _obscurePassword = true;
+  // The notice of the last refused sign-in: it leaves with this form.
+  AppNotice? _refusal;
 
   @override
   void dispose() {
@@ -601,11 +603,21 @@ class _LoginFormState extends State<_LoginForm> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
-    await widget.controller.signIn(
+    final AppNotice? before = widget.controller.notice;
+    final bool signedIn = await widget.controller.signIn(
       email: _email.text.trim(),
       password: _password.text,
       onCredentialsAccepted: _offerToPasswordManager,
     );
+    // A sign-in that could not start leaves an older notice in place.
+    final AppNotice? after = widget.controller.notice;
+    // Accepted credentials whose account could not be read are no refusal: the
+    // restoration page, which replaces this one, shows that notice.
+    if (!signedIn &&
+        !identical(after, before) &&
+        !widget.controller.hasPendingAccountRestoration) {
+      _refusal = after;
+    }
   }
 
   /// Once the server accepted them, while this form is still shown: a
@@ -615,119 +627,128 @@ class _LoginFormState extends State<_LoginForm> {
   }
 
   @override
-  Widget build(BuildContext context) => AutofillGroup(
-    // Leaving never offers what the form holds (a refused password, one
-    // never sent): accepted credentials were offered on acceptance.
-    onDisposeAction: AutofillContextAction.cancel,
-    child: Form(
-      key: _formKey,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          if (DeviceProfile.of(context).supportsGoogleSignIn) ...[
-            GoogleSignInButton(
-              key: const ValueKey('auth-google'),
-              onPressed: widget.busy
-                  ? null
-                  : () => openGoogleAuthentication(
-                      context,
-                      widget.controller,
-                      GoogleAuthPurpose.authenticate,
-                    ),
-            ),
-            const GoogleAuthMethodsDivider(),
-          ],
-          TextFormField(
-            key: const ValueKey('auth-login-email'),
-            controller: _email,
-            enabled: !widget.busy,
-            keyboardType: TextInputType.emailAddress,
-            autofillHints: const <String>[
-              AutofillHints.username,
-              AutofillHints.email,
-            ],
-            textInputAction: TextInputAction.next,
-            decoration: InputDecoration(labelText: context.copy('form.email')),
-            validator: (String? value) => _emailValidator(context, value),
-            errorBuilder: buildValidationError,
-          ),
-          const SizedBox(height: 14),
-          TextFormField(
-            key: const ValueKey('auth-login-password'),
-            controller: _password,
-            enabled: !widget.busy,
-            obscureText: _obscurePassword,
-            // Shown or not, the keyboard neither corrects nor learns it.
-            autocorrect: false,
-            enableSuggestions: false,
-            enableIMEPersonalizedLearning: false,
-            keyboardType: _obscurePassword
-                ? null
-                : TextInputType.visiblePassword,
-            autofillHints: const <String>[AutofillHints.password],
-            textInputAction: TextInputAction.done,
-            onFieldSubmitted: (_) => _submit(),
-            decoration: InputDecoration(
-              labelText: context.copy('form.password'),
-              suffixIcon: IconButton(
-                tooltip: _obscurePassword
-                    ? context.copy('form.showPassword')
-                    : context.copy('form.hidePassword'),
+  Widget build(BuildContext context) => PopScope<Object?>(
+    onPopInvokedWithResult: (bool didPop, _) {
+      final AppNotice? refusal = _refusal;
+      if (didPop && refusal != null) widget.controller.retireNotice(refusal);
+    },
+    child: AutofillGroup(
+      // Leaving never offers what the form holds (a refused password, one
+      // never sent): accepted credentials were offered on acceptance.
+      onDisposeAction: AutofillContextAction.cancel,
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            if (DeviceProfile.of(context).supportsGoogleSignIn) ...[
+              GoogleSignInButton(
+                key: const ValueKey('auth-google'),
                 onPressed: widget.busy
                     ? null
-                    : () =>
-                          setState(() => _obscurePassword = !_obscurePassword),
-                icon: Icon(
-                  _obscurePassword
-                      ? Icons.visibility_outlined
-                      : Icons.visibility_off_outlined,
+                    : () => openGoogleAuthentication(
+                        context,
+                        widget.controller,
+                        GoogleAuthPurpose.authenticate,
+                      ),
+              ),
+              const GoogleAuthMethodsDivider(),
+            ],
+            TextFormField(
+              key: const ValueKey('auth-login-email'),
+              controller: _email,
+              enabled: !widget.busy,
+              keyboardType: TextInputType.emailAddress,
+              autofillHints: const <String>[
+                AutofillHints.username,
+                AutofillHints.email,
+              ],
+              textInputAction: TextInputAction.next,
+              decoration: InputDecoration(
+                labelText: context.copy('form.email'),
+              ),
+              validator: (String? value) => _emailValidator(context, value),
+              errorBuilder: buildValidationError,
+            ),
+            const SizedBox(height: 14),
+            TextFormField(
+              key: const ValueKey('auth-login-password'),
+              controller: _password,
+              enabled: !widget.busy,
+              obscureText: _obscurePassword,
+              // Shown or not, the keyboard neither corrects nor learns it.
+              autocorrect: false,
+              enableSuggestions: false,
+              enableIMEPersonalizedLearning: false,
+              keyboardType: _obscurePassword
+                  ? null
+                  : TextInputType.visiblePassword,
+              autofillHints: const <String>[AutofillHints.password],
+              textInputAction: TextInputAction.done,
+              onFieldSubmitted: (_) => _submit(),
+              decoration: InputDecoration(
+                labelText: context.copy('form.password'),
+                suffixIcon: IconButton(
+                  tooltip: _obscurePassword
+                      ? context.copy('form.showPassword')
+                      : context.copy('form.hidePassword'),
+                  onPressed: widget.busy
+                      ? null
+                      : () => setState(
+                          () => _obscurePassword = !_obscurePassword,
+                        ),
+                  icon: Icon(
+                    _obscurePassword
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                  ),
                 ),
               ),
+              validator: (String? value) => value == null || value.isEmpty
+                  ? context.copy('validation.required')
+                  : null,
+              errorBuilder: buildValidationError,
             ),
-            validator: (String? value) => value == null || value.isEmpty
-                ? context.copy('validation.required')
-                : null,
-            errorBuilder: buildValidationError,
-          ),
-          const SizedBox(height: 18),
-          FilledButton.icon(
-            key: const ValueKey('auth-login-submit'),
-            onPressed: widget.busy ? null : _submit,
-            // Progress belongs to a sign-in; guest work only disables it.
-            icon: widget.controller.isAuthenticating
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.arrow_forward),
-            label: Text(context.copy('action.login')),
-          ),
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: TextButton(
-              onPressed: widget.busy
-                  ? null
-                  : () => _showPasswordResetSheet(context, widget.controller),
-              child: Text(context.copy('action.forgotPassword')),
-            ),
-          ),
-          if (widget.onCreateAccount != null) ...<Widget>[
-            const SizedBox(height: 10),
-            Divider(color: Theme.of(context).colorScheme.outline),
             const SizedBox(height: 18),
-            Text(
-              context.copy('auth.noAccount'),
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium,
+            FilledButton.icon(
+              key: const ValueKey('auth-login-submit'),
+              onPressed: widget.busy ? null : _submit,
+              // Progress belongs to a sign-in; guest work only disables it.
+              icon: widget.controller.isAuthenticating
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.arrow_forward),
+              label: Text(context.copy('action.login')),
             ),
-            const SizedBox(height: 10),
-            OutlinedButton(
-              onPressed: widget.busy ? null : widget.onCreateAccount,
-              child: Text(context.copy('action.createAccount')),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton(
+                onPressed: widget.busy
+                    ? null
+                    : () => _showPasswordResetSheet(context, widget.controller),
+                child: Text(context.copy('action.forgotPassword')),
+              ),
             ),
+            if (widget.onCreateAccount != null) ...<Widget>[
+              const SizedBox(height: 10),
+              Divider(color: Theme.of(context).colorScheme.outline),
+              const SizedBox(height: 18),
+              Text(
+                context.copy('auth.noAccount'),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+              const SizedBox(height: 10),
+              OutlinedButton(
+                onPressed: widget.busy ? null : widget.onCreateAccount,
+                child: Text(context.copy('action.createAccount')),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     ),
   );

@@ -57,6 +57,10 @@ struct EngineStatus: Equatable {
     var lastHandshakeUnixSeconds: Int64
     var rxBytes: UInt64
     var txBytes: UInt64
+    /// Handshakes excluded, keepalives of the server included.
+    var rxDataMessages: UInt64
+    /// Packets of the device the engine routed to the server.
+    var txDataPackets: UInt64
     var probePassed: Bool
     var stoppedCode: Int32
 
@@ -171,18 +175,21 @@ enum FuzeEngine {
             lastHandshakeUnixSeconds: raw.last_handshake_unix_sec,
             rxBytes: raw.rx_bytes,
             txBytes: raw.tx_bytes,
+            rxDataMessages: raw.rx_data_messages,
+            txDataPackets: raw.tx_data_packets,
             probePassed: raw.probe_passed == 1,
             stoppedCode: raw.stopped_code
         ))
     }
 
-    /// Sends the fixed solicitation queries through the tunnel.
+    /// Sends the fixed solicitation queries through the tunnel, after
+    /// renewing keys that aged past their life during a sleep.
     static func solicit(_ handle: Int32) {
         _ = fuze_tunnel_solicit(handle)
     }
 
-    /// Re-resolves an IPv4 endpoint for the new path (NAT64) and rebinds
-    /// the engine sockets after a network change or a wake.
+    /// Re-resolves an IPv4 endpoint for the new path (NAT64), rebinds the
+    /// engine sockets and renews aged keys after a network change or a wake.
     static func pathChanged(_ handle: Int32) {
         _ = fuze_tunnel_path_changed(handle)
     }

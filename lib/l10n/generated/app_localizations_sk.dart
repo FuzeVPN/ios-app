@@ -643,6 +643,12 @@ class AppLocalizationsSk extends AppLocalizations {
   String get action_copy => 'Kopírovať';
 
   @override
+  String get action_copied => 'Skopírované';
+
+  @override
+  String get action_copyFailed => 'Kopírovanie sa nepodarilo';
+
+  @override
   String get action_update => 'Aktualizovať';
 
   @override
@@ -837,7 +843,7 @@ class AppLocalizationsSk extends AppLocalizations {
       'location_migration_slow':
           'Server stále pripravuje presun na lokalitu $target. O chvíľu použite možnosť Pokračovať.',
       'location_migration_conflict':
-          'Stav zariadenia sa na serveri zmenil. Obnovte zariadenia a potom pokračujte v zmene.',
+          'Obnovte zariadenia a potom skúste zmenu lokality znova.',
       'location_migration_verification_failed':
           'Server nepotvrdil novú lokalitu. Predchádzajúca lokálna identita bola zachovaná.',
       'location_migration_device_changed':
@@ -939,15 +945,13 @@ class AppLocalizationsSk extends AppLocalizations {
           'Momentálne sa nedá overiť, či je táto lokalita k dispozícii. Vyberte inú lokalitu alebo to skúste neskôr.',
       'target_unavailable': 'Tento server je dočasne nedostupný.',
       'not_found': 'Táto položka už nie je vo vašom účte k dispozícii.',
-      'invalid_openvpn_csr':
-          'Vytvorte novú identitu OpenVPN a skúste to znova.',
+      'invalid_openvpn_csr': 'Zvoľte Automaticky alebo WireGuard.',
       'openvpn_profile_exists':
           'Pre toto zariadenie už existuje profil OpenVPN.',
       'openvpn_profile_revoked':
           'Ak chcete pokračovať, obnovte profil OpenVPN.',
       'openvpn_operation_pending': 'Zmena sa ešte uplatňuje. Skúste to neskôr.',
-      'openvpn_operation_terminal':
-          'Vytvorte novú identitu OpenVPN a skúste to znova.',
+      'openvpn_operation_terminal': 'Zvoľte Automaticky alebo WireGuard.',
       'openvpn_address_unavailable':
           'Momentálne nie je k dispozícii žiadna adresa OpenVPN.',
       'openvpn_profile_conflict':
@@ -1123,6 +1127,7 @@ class AppLocalizationsSk extends AppLocalizations {
       'tunnel_active_for_another_account': 'Tunel iného účtu je stále aktívny',
       'tunnel_already_active': 'Natívny tunel je už aktívny',
       'tunnel_stop_timeout': 'Zastavenie $protocol nebolo potvrdené',
+      'tunnel_stop_failed': 'Relácia VPN je stále aktívna',
       'tunnel_disconnected': 'Pripojenie cez $protocol bolo prerušené',
       'native_bridge_unavailable':
           'Prepojenie so systémom Android nie je k dispozícii',
@@ -1326,6 +1331,8 @@ class AppLocalizationsSk extends AppLocalizations {
           'Android hlási, že predchádzajúca relácia VPN stále používa rozhranie.',
       'tunnel_stop_timeout':
           'Modul $protocol v stanovenom čase nepotvrdil uvoľnenie rozhrania VPN.',
+      'tunnel_stop_failed':
+          'Pred novým pripojením sa musí úplne zastaviť predchádzajúci tunel.',
       'tunnel_disconnected':
           'Natívny modul nahlásil, že tunel sa po spustení neočakávane ukončil.',
       'native_bridge_unavailable':

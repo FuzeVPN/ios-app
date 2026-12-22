@@ -645,6 +645,12 @@ class AppLocalizationsMl extends AppLocalizations {
   String get action_copy => 'പകർത്തുക';
 
   @override
+  String get action_copied => 'പകർത്തി';
+
+  @override
+  String get action_copyFailed => 'പകർത്താനായില്ല';
+
+  @override
   String get action_update => 'അപ്ഡേറ്റ് ചെയ്യുക';
 
   @override
@@ -840,7 +846,7 @@ class AppLocalizationsMl extends AppLocalizations {
       'location_migration_slow':
           '$target-ലേക്കുള്ള മാറ്റം സെർവർ ഇപ്പോഴും തയ്യാറാക്കുകയാണ്. കുറച്ച് സമയത്തിന് ശേഷം “ലൊക്കേഷൻ മാറ്റം തുടരുക” തിരഞ്ഞെടുക്കുക.',
       'location_migration_conflict':
-          'സെർവറിൽ ഉപകരണത്തിന്റെ നില മാറി. ഉപകരണങ്ങൾ പുതുക്കിയ ശേഷം മാറ്റം തുടരുക.',
+          'ഉപകരണങ്ങൾ പുതുക്കിയ ശേഷം ലൊക്കേഷൻ മാറ്റാൻ വീണ്ടും ശ്രമിക്കുക.',
       'location_migration_verification_failed':
           'പുതിയ ലൊക്കേഷൻ സെർവർ സ്ഥിരീകരിച്ചില്ല. ഉപകരണത്തിലെ മുൻ ഐഡന്റിറ്റി നിലനിർത്തി.',
       'location_migration_device_changed':
@@ -945,15 +951,14 @@ class AppLocalizationsMl extends AppLocalizations {
           'ഈ ലൊക്കേഷൻ ഇപ്പോൾ ലഭ്യമാണോ എന്ന് ഉറപ്പാക്കാനാവുന്നില്ല. മറ്റൊരു ലൊക്കേഷൻ തിരഞ്ഞെടുക്കുക അല്ലെങ്കിൽ പിന്നീട് വീണ്ടും ശ്രമിക്കുക.',
       'target_unavailable': 'ഈ സെർവർ താൽക്കാലികമായി ലഭ്യമല്ല.',
       'not_found': 'ഈ ഇനം ഇനി നിങ്ങളുടെ അക്കൗണ്ടിൽ ലഭ്യമല്ല.',
-      'invalid_openvpn_csr':
-          'പുതിയ OpenVPN ഐഡന്റിറ്റി സൃഷ്ടിച്ച് വീണ്ടും ശ്രമിക്കുക.',
+      'invalid_openvpn_csr': 'സ്വയമേവ അല്ലെങ്കിൽ WireGuard തിരഞ്ഞെടുക്കുക.',
       'openvpn_profile_exists':
           'ഈ ഉപകരണത്തിനായി ഒരു OpenVPN പ്രൊഫൈൽ ഇതിനകം നിലവിലുണ്ട്.',
       'openvpn_profile_revoked': 'തുടരാൻ OpenVPN പ്രൊഫൈൽ പുതുക്കുക.',
       'openvpn_operation_pending':
           'മാറ്റം ഇപ്പോഴും പ്രാബല്യത്തിൽ വരുന്നു. പിന്നീട് വീണ്ടും ശ്രമിക്കുക.',
       'openvpn_operation_terminal':
-          'പുതിയ OpenVPN ഐഡന്റിറ്റി സൃഷ്ടിച്ച് വീണ്ടും ശ്രമിക്കുക.',
+          'സ്വയമേവ അല്ലെങ്കിൽ WireGuard തിരഞ്ഞെടുക്കുക.',
       'openvpn_address_unavailable': 'നിലവിൽ OpenVPN വിലാസം ഒന്നും ലഭ്യമല്ല.',
       'openvpn_profile_conflict':
           'പ്രൊഫൈൽ മാറിയിരിക്കുന്നു. ഉപകരണങ്ങൾ പുതുക്കി വീണ്ടും ശ്രമിക്കുക.',
@@ -1126,6 +1131,7 @@ class AppLocalizationsMl extends AppLocalizations {
           'മറ്റൊരു അക്കൗണ്ടിന്റെ ടണൽ ഇപ്പോഴും സജീവമാണ്',
       'tunnel_already_active': 'നേറ്റീവ് ടണൽ ഇതിനകം സജീവമാണ്',
       'tunnel_stop_timeout': '$protocol നിർത്തൽ സ്ഥിരീകരിച്ചില്ല',
+      'tunnel_stop_failed': 'VPN സെഷൻ ഇപ്പോഴും സജീവമാണ്',
       'tunnel_disconnected': '$protocol തടസ്സപ്പെട്ടു',
       'native_bridge_unavailable': 'Android ബ്രിഡ്ജ് ലഭ്യമല്ല',
       'native_operation_failed': 'Android പ്രവർത്തനം തടസ്സപ്പെട്ടു',
@@ -1328,6 +1334,8 @@ class AppLocalizationsMl extends AppLocalizations {
           'മുമ്പത്തെ VPN സെഷൻ ഇപ്പോഴും ഇന്റർഫേസ് ഉപയോഗിക്കുന്നതായി Android അറിയിക്കുന്നു.',
       'tunnel_stop_timeout':
           'നിശ്ചിത സമയപരിധിക്കുള്ളിൽ VPN ഇന്റർഫേസ് റിലീസ് ചെയ്തതായി $protocol എഞ്ചിൻ സ്ഥിരീകരിച്ചില്ല.',
+      'tunnel_stop_failed':
+          'മുൻ ടണൽ പൂർണ്ണമായി നിർത്തിയ ശേഷമേ പുതിയ കണക്ഷൻ സാധ്യമാകൂ.',
       'tunnel_disconnected':
           'ആരംഭിച്ചതിന് ശേഷം ടണൽ അപ്രതീക്ഷിതമായി അവസാനിച്ചതായി നേറ്റീവ് എഞ്ചിൻ അറിയിച്ചു.',
       'native_bridge_unavailable':

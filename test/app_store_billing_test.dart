@@ -540,6 +540,31 @@ void main() {
     expect(operations(), isNot(contains('finishTransaction')));
   });
 
+  // An offer code redeemed in the App Store yields a purchase
+  // without an account token. It is never verified or finished for this
+  // account; the checkout refusal it causes is explained and can be managed.
+  // Family-shared subscriptions never reach Flutter (StoreReceipt.isEvidence).
+  test('a tokenless purchase is explained, never verified', () async {
+    final tokenless = Map<String, Object>.of(_receipt)
+      ..remove('obfuscatedAccountId');
+    await billing.loadPlans();
+    stream.success({
+      'type': 'purchases',
+      'purchases': [tokenless],
+    });
+    await pumpEventQueue();
+    expect(server.verifications, isEmpty);
+    receipts.add(tokenless);
+    await billing.restorePurchases(userInitiated: true);
+    expect(server.verifications, isEmpty);
+    expect(finishes(), isEmpty);
+    expect(billing.messageKey, BillingController.playExistingReceiptMessageKey);
+    expect(billing.playCheckoutBlock, PlayCheckoutBlock.existingReceipt);
+    expect(billing.purchaseAllowed, isFalse);
+    expect(billing.canManagePlaySubscription, isTrue);
+    expect(billing.hasUnsettledPurchase, isFalse);
+  });
+
   test('only a local store hold opens StoreKit management', () async {
     for (final provider in ['app_store', 'google_play', 'sumup']) {
       server.subscription = {
@@ -552,7 +577,7 @@ void main() {
     }
   });
 
-  // AUDIT-IOS-2 07: an active chain of another FuzeVPN account blocks the
+  // An active chain of another FuzeVPN account blocks the
   // checkout with an explanation, without a misleading restore.
   test('an active subscription of another account refuses checkout', () async {
     await billing.loadPlans();
@@ -567,7 +592,7 @@ void main() {
     expect(billing.isBusy, isFalse);
   });
 
-  // AUDIT-IOS-2 07: a chain the server binds to another account is explained
+  // A chain the server binds to another account is explained
   // and can be managed; it is neither finished nor shown as pending.
   test('a server account mismatch explains the block', () async {
     await billing.loadPlans();
@@ -600,7 +625,7 @@ void main() {
     expect(finishes(), isEmpty);
   });
 
-  // AUDIT-IOS-3 08: the server refuses only local Xcode test transactions.
+  // The server refuses only local Xcode test transactions.
   // The refusal is final and explained: the transaction is neither finished
   // nor left as a pending payment, and a restore sends it again.
   test('a refused test purchase is explained, never pending', () async {
@@ -661,7 +686,7 @@ void main() {
     expect(billing.playCheckoutBlockedMessageKey, isNull);
   });
 
-  // AUDIT-IOS-2 10: the StoreKit sheet only makes the app inactive. Its
+  // The StoreKit sheet only makes the app inactive. Its
   // return must neither restore nor replace the purchase result.
   test('closing the payment sheet restores nothing', () async {
     await billing.loadPlans();

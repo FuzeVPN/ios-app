@@ -643,6 +643,12 @@ class AppLocalizationsUz extends AppLocalizations {
   String get action_copy => 'Nusxa olish';
 
   @override
+  String get action_copied => 'Nusxalandi';
+
+  @override
+  String get action_copyFailed => 'Nusxalab boʻlmadi';
+
+  @override
   String get action_update => 'Yangilash';
 
   @override
@@ -843,7 +849,7 @@ class AppLocalizationsUz extends AppLocalizations {
       'location_migration_slow':
           'Server hali $target joylashuviga oʻtishni tayyorlamoqda. Bir ozdan soʻng “Davom ettirish” tugmasidan foydalaning.',
       'location_migration_conflict':
-          'Qurilma holati serverda oʻzgardi. Qurilmalarni yangilab, soʻng joylashuvni oʻzgartirishni davom ettiring.',
+          'Qurilmalar roʻyxatini yangilab, joylashuvni qayta oʻzgartirib koʻring.',
       'location_migration_verification_failed':
           'Server yangi joylashuvni tasdiqlamadi. Oldingi mahalliy identifikator saqlab qolindi.',
       'location_migration_device_changed':
@@ -949,8 +955,7 @@ class AppLocalizationsUz extends AppLocalizations {
           'Bu joylashuvning hozir mavjudligini tasdiqlab boʻlmayapti. Boshqa joylashuvni tanlang yoki keyinroq qayta urinib koʻring.',
       'target_unavailable': 'Bu server vaqtincha mavjud emas.',
       'not_found': 'Bu element hisobingizda endi mavjud emas.',
-      'invalid_openvpn_csr':
-          'Yangi OpenVPN identifikatorini yarating va qayta urinib koʻring.',
+      'invalid_openvpn_csr': 'Avtomatik yoki WireGuard protokolini tanlang.',
       'openvpn_profile_exists':
           'Bu qurilma uchun OpenVPN profili allaqachon mavjud.',
       'openvpn_profile_revoked':
@@ -958,7 +963,7 @@ class AppLocalizationsUz extends AppLocalizations {
       'openvpn_operation_pending':
           'Oʻzgarish hali tarqalmoqda. Keyinroq qayta urinib koʻring.',
       'openvpn_operation_terminal':
-          'Yangi OpenVPN identifikatorini yarating va qayta urinib koʻring.',
+          'Avtomatik yoki WireGuard protokolini tanlang.',
       'openvpn_address_unavailable': 'Hozirda OpenVPN manzili mavjud emas.',
       'openvpn_profile_conflict':
           'Profil oʻzgardi. Qurilmalar roʻyxatini yangilab, qayta urinib koʻring.',
@@ -1138,6 +1143,7 @@ class AppLocalizationsUz extends AppLocalizations {
       'tunnel_active_for_another_account': 'Boshqa hisobning tunneli hali faol',
       'tunnel_already_active': 'Ichki tunnel allaqachon faol',
       'tunnel_stop_timeout': '$protocol toʻxtatilishi tasdiqlanmadi',
+      'tunnel_stop_failed': 'VPN seansi hali faol',
       'tunnel_disconnected': '$protocol uzildi',
       'native_bridge_unavailable': 'Android koʻprigi mavjud emas',
       'native_operation_failed': 'Android amali uzildi',
@@ -1343,6 +1349,8 @@ class AppLocalizationsUz extends AppLocalizations {
           'Android oldingi VPN seansi hali interfeysdan foydalanayotganini xabar qiladi.',
       'tunnel_stop_timeout':
           '$protocol dvigateli belgilangan vaqt ichida VPN interfeysini boʻshatganini tasdiqlamadi.',
+      'tunnel_stop_failed':
+          'Yangi ulanishdan oldin avvalgi tunnel butunlay toʻxtatilishi kerak.',
       'tunnel_disconnected':
           'Ichki dvigatel ishga tushgandan soʻng tunnel kutilmaganda tugaganini xabar qildi.',
       'native_bridge_unavailable':

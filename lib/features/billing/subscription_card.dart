@@ -27,6 +27,14 @@ class SubscriptionCard extends StatelessWidget {
   final BillingController controller;
   final VpnAppController? appController;
 
+  /// The VPN right comes from the account profile, not from the subscription:
+  /// while it is missing, a refresh of the access reads the profile too.
+  Future<void> _refreshAccess() async {
+    await controller.refreshSubscription();
+    final app = appController;
+    if (app?.profile?.canUseVpn == false) await app!.refreshGuestAccount();
+  }
+
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: controller,
@@ -151,9 +159,7 @@ class SubscriptionCard extends StatelessWidget {
                     ),
                   TextButton(
                     key: const ValueKey('subscription-refresh'),
-                    onPressed: controller.isBusy
-                        ? null
-                        : controller.refreshSubscription,
+                    onPressed: controller.isBusy ? null : _refreshAccess,
                     child: Text(
                       context.copy('billing.refresh'),
                       textAlign: TextAlign.center,
@@ -182,18 +188,44 @@ class SubscriptionPaywallPage extends StatefulWidget {
 class _SubscriptionPaywallPageState extends State<SubscriptionPaywallPage> {
   PlaySubscriptionPlan? _selectedOffer;
   bool _purchaseRequested = false;
+  // Until it is requested, the page shows the catalogue as loading.
+  bool _catalogRequested = false;
+  String? _lastMessage;
+  // Around the result of a purchase or of a restore and the button below it.
+  final _resultStart = GlobalKey();
+  final _resultEnd = GlobalKey();
 
   @override
   void initState() {
     super.initState();
     widget.controller.billing.addListener(_onBillingChanged);
-    unawaited(widget.controller.billing.loadPlans());
+    // Loading notifies at once: the account card under this page cannot be
+    // marked for a rebuild while this one is being built.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _requestCatalog());
+  }
+
+  /// Once, and only when billing is free: the check of the receipts at a launch
+  /// may still run, and a request would be ignored meanwhile.
+  void _requestCatalog() {
+    if (!mounted || _catalogRequested) return;
+    final billing = widget.controller.billing;
+    if (billing.isBusy) return;
+    setState(() => _catalogRequested = true);
+    unawaited(billing.loadPlans());
   }
 
   void _onBillingChanged() {
-    if (_offerWithdrawn(widget.controller.billing, _selectedOffer)) {
+    final billing = widget.controller.billing;
+    if (_offerWithdrawn(billing, _selectedOffer)) {
       _selectedOffer = null;
     }
+    // The App Store sheet answers after the purchase call has returned.
+    final message = billing.messageKey;
+    if (_purchaseRequested && message != null && message != _lastMessage) {
+      unawaited(_showResult());
+    }
+    _lastMessage = message;
+    _requestCatalog();
   }
 
   @override
@@ -220,18 +252,34 @@ class _SubscriptionPaywallPageState extends State<SubscriptionPaywallPage> {
     } else {
       await widget.controller.billing.purchase(plan);
     }
+    await _showResult();
+  }
+
+  /// Scrolls just enough to show the result and the button below it, or the
+  /// result first when both do not fit. Opening the guest account empties the
+  /// catalogue for a moment: the page shortens and loses its position.
+  Future<void> _showResult() async {
+    await WidgetsBinding.instance.endOfFrame;
+    for (final (anchor, policy) in [
+      (_resultEnd, ScrollPositionAlignmentPolicy.keepVisibleAtEnd),
+      (_resultStart, ScrollPositionAlignmentPolicy.keepVisibleAtStart),
+    ]) {
+      final target = anchor.currentContext;
+      if (target == null || !target.mounted) return;
+      await Scrollable.ensureVisible(target, alignmentPolicy: policy);
+    }
   }
 
   Future<void> _restorePurchases() async {
     final controller = widget.controller;
     if (controller.isSignedIn) {
       await controller.billing.restorePurchases(userInitiated: true);
-      return;
+      return _showResult();
     }
     setState(() => _purchaseRequested = false);
     final restored = await controller.restoreGuestPurchases();
     if (!mounted || !restored || controller.profile?.canUseVpn != true) {
-      return;
+      return _showResult();
     }
     Navigator.of(context).popUntil((route) => route.isFirst);
   }
@@ -257,7 +305,9 @@ class _SubscriptionPaywallPageState extends State<SubscriptionPaywallPage> {
           profile?.isGuest == true &&
           profile?.canUseVpn == true &&
           hasAccess;
-      final busy = controller.isGuestActionBusy || billing.isBusy;
+      final loadingCatalog = !_catalogRequested || billing.isLoadingCatalog;
+      final busy =
+          loadingCatalog || controller.isGuestActionBusy || billing.isBusy;
       final selected = _offeredPlan(billing, _selectedOffer);
       final canPurchase =
           !busy &&
@@ -294,7 +344,7 @@ class _SubscriptionPaywallPageState extends State<SubscriptionPaywallPage> {
                         checkout: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            if (billing.isLoadingCatalog)
+                            if (loadingCatalog)
                               _BillingProgress(
                                 label: context.copy('billing.loadingPlans'),
                               )
@@ -323,6 +373,13 @@ class _SubscriptionPaywallPageState extends State<SubscriptionPaywallPage> {
                                 label: Text(context.copy('billing.refresh')),
                               ),
                             ],
+                            // Above the messages: the result of a purchase or
+                            // of a restore appears next to their buttons.
+                            if (!hasAccess && billing.plans.isNotEmpty) ...[
+                              const SizedBox(height: 16),
+                              _CheckoutDetails(plan: selected),
+                            ],
+                            SizedBox(key: _resultStart),
                             if (controller.guestMessageKey != null) ...[
                               const SizedBox(height: 12),
                               _BillingMessage(
@@ -349,7 +406,7 @@ class _SubscriptionPaywallPageState extends State<SubscriptionPaywallPage> {
                                   messageKey: blockKey,
                                 ),
                               ],
-                            ] else if (!billing.isLoadingCatalog &&
+                            ] else if (!loadingCatalog &&
                                 !hasAccess &&
                                 billing.plans.isEmpty)
                               const _BillingMessage(
@@ -368,7 +425,7 @@ class _SubscriptionPaywallPageState extends State<SubscriptionPaywallPage> {
                               ),
                             ],
                             if (billing.supportsPlay &&
-                                !billing.isLoadingCatalog &&
+                                !loadingCatalog &&
                                 !hasAccess &&
                                 billing.plans.isEmpty) ...[
                               const SizedBox(height: 12),
@@ -379,7 +436,7 @@ class _SubscriptionPaywallPageState extends State<SubscriptionPaywallPage> {
                                 label: Text(context.copy('action.retry')),
                               ),
                             ],
-                            if (busy && !billing.isLoadingCatalog) ...[
+                            if (busy && !loadingCatalog) ...[
                               const SizedBox(height: 16),
                               _BillingProgress(
                                 label: context.copy(
@@ -390,8 +447,6 @@ class _SubscriptionPaywallPageState extends State<SubscriptionPaywallPage> {
                               ),
                             ],
                             if (!hasAccess && billing.plans.isNotEmpty) ...[
-                              const SizedBox(height: 16),
-                              _CheckoutDetails(plan: selected),
                               const SizedBox(height: 20),
                               FilledButton(
                                 key: const ValueKey('subscription-continue'),
@@ -423,7 +478,7 @@ class _SubscriptionPaywallPageState extends State<SubscriptionPaywallPage> {
                                 ),
                               ),
                             ],
-                            const SizedBox(height: 8),
+                            SizedBox(key: _resultEnd, height: 8),
                             if (billing.supportsPlay)
                               TextButton(
                                 key: const ValueKey(
@@ -450,12 +505,18 @@ class _SubscriptionPaywallPageState extends State<SubscriptionPaywallPage> {
                             if (billing.supportsPlay &&
                                 ((hasAccess &&
                                         _managedHere(billing.subscription)) ||
-                                    billing.playCheckoutBlocked))
+                                    billing.playCheckoutBlocked ||
+                                    controller.canManageUnlinkedGuestReceipt))
                               OutlinedButton(
                                 key: const ValueKey(
                                   'subscription-paywall-manage',
                                 ),
-                                onPressed: busy ? null : billing.openManagement,
+                                onPressed: busy
+                                    ? null
+                                    : controller.canManageUnlinkedGuestReceipt
+                                    ? controller
+                                          .openUnlinkedGuestReceiptManagement
+                                    : billing.openManagement,
                                 child: Text(
                                   context.copy('billing.manage'),
                                   textAlign: TextAlign.center,
@@ -523,12 +584,14 @@ PlaySubscriptionPlan? _offeredPlan(
   PlaySubscriptionPlan? offer,
 ) => billing.plans.where((plan) => offer?.sameOffer(plan) == true).firstOrNull;
 
-/// Whether the selection of [offer] must be dropped: the catalogue is empty,
-/// Play reported a changed offer, or the catalogue no longer contains it.
+/// Whether the selection of [offer] must be dropped: Play reported a changed
+/// offer, or the loaded catalogue no longer contains it. A catalogue emptied
+/// to be read again (the first purchase creates the guest account) withdraws
+/// nothing yet.
 bool _offerWithdrawn(BillingController billing, PlaySubscriptionPlan? offer) =>
-    billing.plans.isEmpty ||
     billing.messageKey == 'billing.offerChanged' ||
-    !billing.plans.any((plan) => offer?.sameOffer(plan) == true);
+    (billing.catalogLoaded &&
+        !billing.plans.any((plan) => offer?.sameOffer(plan) == true));
 
 bool _managedHere(BillingSubscription? subscription) =>
     subscription?.managedByLocalStore == true;
@@ -704,6 +767,10 @@ class _SubscriptionSelectionState extends State<_SubscriptionSelection> {
                       ? null
                       : (plan) => setState(() => _selectedOffer = plan),
                 ),
+              if (!hasAccess && plans.isNotEmpty) ...<Widget>[
+                const SizedBox(height: 12),
+                _CheckoutDetails(plan: selected),
+              ],
               if (!hasAccess &&
                   !controller.isLoadingCatalog &&
                   plans.isNotEmpty &&
@@ -751,8 +818,6 @@ class _SubscriptionSelectionState extends State<_SubscriptionSelection> {
                 ),
               ],
               if (!hasAccess && plans.isNotEmpty) ...<Widget>[
-                const SizedBox(height: 12),
-                _CheckoutDetails(plan: selected),
                 const SizedBox(height: 20),
                 FilledButton(
                   key: const ValueKey('subscription-continue'),

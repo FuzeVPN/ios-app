@@ -75,30 +75,6 @@ bool ValidHostText(const std::string &address, bool ipv6) {
     return inet_pton(ipv6 ? AF_INET6 : AF_INET, address.c_str(), bytes) == 1;
 }
 
-// The transport reaches the authorized IPv4 endpoint, either directly or,
-// on an IPv6-only network, through the IPv6 address NAT64 synthesized for
-// it. Core resolves the literal itself on every (re)connection with the
-// system resolver (AF_UNSPEC, no flags): the answer is the literal, or that
-// IPv6 address carrying it in its last 32 bits (RFC 6052 prefix of /96).
-// ::/80 forms (IPv4-compatible, IPv4-mapped), link-local and multicast
-// addresses never qualify: the rule of nat64Origin in the Go engine, whose
-// IsGlobalUnicast accepts the same unicast space.
-bool TransportReachesEndpoint(const std::string &address, bool ipv6, const std::string &endpoint) {
-    in_addr origin{};
-    if (endpoint.empty() || endpoint.size() > 15 || inet_pton(AF_INET, endpoint.c_str(), &origin) != 1) return false;
-    if (address.empty() || address.size() > 45 || address.find('\0') != std::string::npos) return false;
-    if (!ipv6) {
-        in_addr remote{};
-        return inet_pton(AF_INET, address.c_str(), &remote) == 1 && remote.s_addr == origin.s_addr;
-    }
-    in6_addr remote{};
-    if (inet_pton(AF_INET6, address.c_str(), &remote) != 1) return false;
-    const unsigned char *bytes = remote.s6_addr;
-    if (std::all_of(bytes, bytes + 10, [](unsigned char value) { return value == 0; })) return false;
-    if (bytes[0] == 0xff || (bytes[0] == 0xfe && (bytes[1] & 0xc0) == 0x80)) return false;
-    return std::memcmp(bytes + 12, &origin.s_addr, 4) == 0;
-}
-
 }  // namespace
 
 // Defined below; one per attempt.

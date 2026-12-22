@@ -641,6 +641,12 @@ class AppLocalizationsKn extends AppLocalizations {
   String get action_copy => 'ಕಾಪಿ ಮಾಡಿ';
 
   @override
+  String get action_copied => 'ನಕಲಿಸಲಾಗಿದೆ';
+
+  @override
+  String get action_copyFailed => 'ನಕಲಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ';
+
+  @override
   String get action_update => 'ಅಪ್‌ಡೇಟ್ ಮಾಡಿ';
 
   @override
@@ -836,7 +842,7 @@ class AppLocalizationsKn extends AppLocalizations {
       'location_migration_slow':
           '$target‌ಗೆ ಬದಲಾವಣೆಯನ್ನು ಸರ್ವರ್ ಇನ್ನೂ ಸಿದ್ಧಗೊಳಿಸುತ್ತಿದೆ. ಕೆಲವು ಕ್ಷಣಗಳ ನಂತರ ‘ಮುಂದುವರಿಸಿ’ ಬಳಸಿ.',
       'location_migration_conflict':
-          'ಸರ್ವರ್‌ನಲ್ಲಿ ಸಾಧನದ ಸ್ಥಿತಿ ಬದಲಾಗಿದೆ. ಸಾಧನಗಳನ್ನು ರಿಫ್ರೆಶ್ ಮಾಡಿ, ನಂತರ ಬದಲಾವಣೆಯನ್ನು ಮುಂದುವರಿಸಿ.',
+          'ಸಾಧನಗಳನ್ನು ರಿಫ್ರೆಶ್ ಮಾಡಿ, ನಂತರ ಸ್ಥಳ ಬದಲಾವಣೆಯನ್ನು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
       'location_migration_verification_failed':
           'ಹೊಸ ಸ್ಥಳವನ್ನು ಸರ್ವರ್ ದೃಢೀಕರಿಸಲಿಲ್ಲ. ಹಿಂದಿನ ಸ್ಥಳೀಯ ಗುರುತನ್ನು ಉಳಿಸಲಾಗಿದೆ.',
       'location_migration_device_changed':
@@ -937,13 +943,12 @@ class AppLocalizationsKn extends AppLocalizations {
           'ಈ ಸ್ಥಳ ಈಗ ಲಭ್ಯವಿದೆಯೇ ಎಂದು ದೃಢೀಕರಿಸಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ. ಬೇರೆ ಸ್ಥಳವನ್ನು ಆಯ್ಕೆಮಾಡಿ ಅಥವಾ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
       'target_unavailable': 'ಈ ಸರ್ವರ್ ತಾತ್ಕಾಲಿಕವಾಗಿ ಲಭ್ಯವಿಲ್ಲ.',
       'not_found': 'ಈ ಐಟಂ ಇನ್ನು ನಿಮ್ಮ ಖಾತೆಯಲ್ಲಿ ಲಭ್ಯವಿಲ್ಲ.',
-      'invalid_openvpn_csr': 'ಹೊಸ OpenVPN ಗುರುತನ್ನು ರಚಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
+      'invalid_openvpn_csr': 'ಸ್ವಯಂಚಾಲಿತ ಅಥವಾ WireGuard ಆಯ್ಕೆಮಾಡಿ.',
       'openvpn_profile_exists': 'ಈ ಸಾಧನಕ್ಕೆ ಈಗಾಗಲೇ OpenVPN ಪ್ರೊಫೈಲ್ ಇದೆ.',
       'openvpn_profile_revoked': 'ಮುಂದುವರಿಸಲು OpenVPN ಪ್ರೊಫೈಲ್ ನವೀಕರಿಸಿ.',
       'openvpn_operation_pending':
           'ಬದಲಾವಣೆ ಇನ್ನೂ ಕಾರ್ಯರೂಪಕ್ಕೆ ಬರುತ್ತಿದೆ. ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
-      'openvpn_operation_terminal':
-          'ಹೊಸ OpenVPN ಗುರುತನ್ನು ರಚಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
+      'openvpn_operation_terminal': 'ಸ್ವಯಂಚಾಲಿತ ಅಥವಾ WireGuard ಆಯ್ಕೆಮಾಡಿ.',
       'openvpn_address_unavailable': 'ಸದ್ಯಕ್ಕೆ ಯಾವುದೇ OpenVPN ವಿಳಾಸ ಲಭ್ಯವಿಲ್ಲ.',
       'openvpn_profile_conflict':
           'ಪ್ರೊಫೈಲ್ ಬದಲಾಗಿದೆ. ಸಾಧನಗಳನ್ನು ರಿಫ್ರೆಶ್ ಮಾಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
@@ -1112,6 +1117,7 @@ class AppLocalizationsKn extends AppLocalizations {
           'ಇನ್ನೊಂದು ಖಾತೆಯ ಟನಲ್ ಇನ್ನೂ ಸಕ್ರಿಯವಾಗಿದೆ',
       'tunnel_already_active': 'ನೇಟಿವ್ ಟನಲ್ ಈಗಾಗಲೇ ಸಕ್ರಿಯವಾಗಿದೆ',
       'tunnel_stop_timeout': '$protocol ನಿಲುಗಡೆ ದೃಢೀಕರಿಸಲಾಗಿಲ್ಲ',
+      'tunnel_stop_failed': 'VPN ಸೆಷನ್ ಇನ್ನೂ ಸಕ್ರಿಯವಾಗಿದೆ',
       'tunnel_disconnected': '$protocol ಅಡಚಣೆಯಾಗಿದೆ',
       'native_bridge_unavailable': 'Android ಬ್ರಿಡ್ಜ್ ಲಭ್ಯವಿಲ್ಲ',
       'native_operation_failed': 'Android ಕಾರ್ಯಾಚರಣೆ ಅಡಚಣೆಯಾಗಿದೆ',
@@ -1313,6 +1319,8 @@ class AppLocalizationsKn extends AppLocalizations {
           'ಹಿಂದಿನ VPN ಸೆಷನ್ ಇನ್ನೂ ಇಂಟರ್ಫೇಸ್ ಅನ್ನು ಬಳಸುತ್ತಿದೆ ಎಂದು Android ತಿಳಿಸಿದೆ.',
       'tunnel_stop_timeout':
           'ನಿಗದಿತ ಸಮಯದೊಳಗೆ VPN ಇಂಟರ್ಫೇಸ್ ಬಿಡುಗಡೆಯನ್ನು $protocol ಎಂಜಿನ್ ದೃಢೀಕರಿಸಲಿಲ್ಲ.',
+      'tunnel_stop_failed':
+          'ಹೊಸ ಸಂಪರ್ಕಕ್ಕೆ ಮೊದಲು ಹಿಂದಿನ ಟನಲ್ ಸಂಪೂರ್ಣವಾಗಿ ನಿಲ್ಲಬೇಕು.',
       'tunnel_disconnected':
           'ಪ್ರಾರಂಭವಾದ ನಂತರ ಟನಲ್ ಅನಿರೀಕ್ಷಿತವಾಗಿ ಕೊನೆಗೊಂಡಿದೆ ಎಂದು ನೇಟಿವ್ ಎಂಜಿನ್ ವರದಿ ಮಾಡಿದೆ.',
       'native_bridge_unavailable':

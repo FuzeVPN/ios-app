@@ -639,6 +639,12 @@ class AppLocalizationsHy extends AppLocalizations {
   String get action_copy => 'Պատճենել';
 
   @override
+  String get action_copied => 'Պատճենվեց';
+
+  @override
+  String get action_copyFailed => 'Չհաջողվեց պատճենել';
+
+  @override
   String get action_update => 'Թարմացնել';
 
   @override
@@ -836,7 +842,7 @@ class AppLocalizationsHy extends AppLocalizations {
       'location_migration_slow':
           'Սերվերը դեռ նախապատրաստում է տեղափոխումը դեպի $target։ Մի փոքր անց օգտագործեք «Շարունակել» կոճակը։',
       'location_migration_conflict':
-          'Սարքի վիճակը փոխվել է սերվերում։ Թարմացրեք սարքերը, ապա շարունակեք վայրի փոփոխությունը։',
+          'Թարմացրեք սարքերը և նորից փորձեք վայրի փոփոխությունը։',
       'location_migration_verification_failed':
           'Սերվերը չհաստատեց նոր վայրը։ Նախորդ տեղական ինքնությունը պահպանվել է։',
       'location_migration_device_changed':
@@ -937,14 +943,13 @@ class AppLocalizationsHy extends AppLocalizations {
           'Չենք կարող հաստատել, արդյոք այս վայրն այս պահին հասանելի է։ Ընտրեք այլ վայր կամ նորից փորձեք ավելի ուշ։',
       'target_unavailable': 'Այս սերվերը ժամանակավորապես անհասանելի է։',
       'not_found': 'Այս տարրն այլևս հասանելի չէ ձեր հաշվում։',
-      'invalid_openvpn_csr': 'Ստեղծեք նոր OpenVPN ինքնություն և նորից փորձեք։',
+      'invalid_openvpn_csr': 'Ընտրեք Ավտոմատ կամ WireGuard։',
       'openvpn_profile_exists': 'Այս սարքի համար արդեն կա OpenVPN պրոֆիլ։',
       'openvpn_profile_revoked':
           'Շարունակելու համար թարմացրեք OpenVPN պրոֆիլը։',
       'openvpn_operation_pending':
           'Փոփոխությունը դեռ տարածվում է։ Նորից փորձեք ավելի ուշ։',
-      'openvpn_operation_terminal':
-          'Ստեղծեք նոր OpenVPN ինքնություն և նորից փորձեք։',
+      'openvpn_operation_terminal': 'Ընտրեք Ավտոմատ կամ WireGuard։',
       'openvpn_address_unavailable': 'OpenVPN հասցե այս պահին հասանելի չէ։',
       'openvpn_profile_conflict':
           'Պրոֆիլը փոխվել է։ Թարմացրեք սարքերը և նորից փորձեք։',
@@ -1118,6 +1123,7 @@ class AppLocalizationsHy extends AppLocalizations {
       'tunnel_active_for_another_account': 'Մեկ այլ հաշվի թունելը դեռ ակտիվ է',
       'tunnel_already_active': 'Թունելն արդեն ակտիվ է',
       'tunnel_stop_timeout': '$protocol-ի դադարեցումը չի հաստատվել',
+      'tunnel_stop_failed': 'VPN սեսիան դեռ ակտիվ է',
       'tunnel_disconnected': '$protocol ընդհատվել է',
       'native_bridge_unavailable': 'Android-ի կամուրջը հասանելի չէ',
       'native_operation_failed': 'Android-ի գործողությունն ընդհատվել է',
@@ -1323,6 +1329,8 @@ class AppLocalizationsHy extends AppLocalizations {
           'Android-ը հայտնում է, որ VPN-ի նախորդ սեսիան դեռ օգտագործում է միջերեսը։',
       'tunnel_stop_timeout':
           '$protocol շարժիչը սահմանված ժամանակում չհաստատեց VPN միջերեսի ազատումը։',
+      'tunnel_stop_failed':
+          'Նոր կապը միացնելուց առաջ նախորդ թունելը պետք է լրիվ դադարեցվի։',
       'tunnel_disconnected':
           'Համակարգային շարժիչը հայտնեց, որ թունելը մեկնարկից հետո անսպասելիորեն ավարտվեց։',
       'native_bridge_unavailable':

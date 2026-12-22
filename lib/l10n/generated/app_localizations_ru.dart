@@ -644,6 +644,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get action_copy => 'Копировать';
 
   @override
+  String get action_copied => 'Скопировано';
+
+  @override
+  String get action_copyFailed => 'Не удалось скопировать';
+
+  @override
   String get action_update => 'Обновить';
 
   @override
@@ -843,7 +849,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'location_migration_slow':
           'Сервер всё ещё подготавливает перемещение в $target. Через несколько минут нажмите «Продолжить».',
       'location_migration_conflict':
-          'Состояние устройства изменилось на сервере. Обновите список устройств, затем продолжите изменение.',
+          'Обновите список устройств, затем снова попробуйте изменить локацию.',
       'location_migration_verification_failed':
           'Сервер не подтвердил новую локацию. Предыдущая локальная идентичность сохранена.',
       'location_migration_device_changed':
@@ -948,15 +954,13 @@ class AppLocalizationsRu extends AppLocalizations {
           'Сейчас мы не можем подтвердить доступность этой локации. Выберите другую локацию или повторите попытку позже.',
       'target_unavailable': 'Этот сервер временно недоступен.',
       'not_found': 'Этот элемент больше недоступен в вашей учётной записи.',
-      'invalid_openvpn_csr':
-          'Создайте новую идентичность OpenVPN и повторите попытку.',
+      'invalid_openvpn_csr': 'Выберите «Автоматически» или WireGuard.',
       'openvpn_profile_exists':
           'Для этого устройства уже существует профиль OpenVPN.',
       'openvpn_profile_revoked': 'Обновите профиль OpenVPN, чтобы продолжить.',
       'openvpn_operation_pending':
           'Изменение всё ещё распространяется. Повторите попытку позже.',
-      'openvpn_operation_terminal':
-          'Создайте новую идентичность OpenVPN и повторите попытку.',
+      'openvpn_operation_terminal': 'Выберите «Автоматически» или WireGuard.',
       'openvpn_address_unavailable':
           'В настоящее время адрес OpenVPN недоступен.',
       'openvpn_profile_conflict':
@@ -1136,6 +1140,7 @@ class AppLocalizationsRu extends AppLocalizations {
           'Туннель другой учётной записи всё ещё активен',
       'tunnel_already_active': 'Нативный туннель уже активен',
       'tunnel_stop_timeout': 'Остановка $protocol не подтверждена',
+      'tunnel_stop_failed': 'Сессия VPN всё ещё активна',
       'tunnel_disconnected': '$protocol прерван',
       'native_bridge_unavailable': 'Мост Android недоступен',
       'native_operation_failed': 'Операция Android прервана',
@@ -1337,6 +1342,8 @@ class AppLocalizationsRu extends AppLocalizations {
           'Android сообщает, что предыдущая сессия VPN всё ещё использует интерфейс.',
       'tunnel_stop_timeout':
           'Ядро $protocol не подтвердило освобождение интерфейса VPN в течение установленного времени.',
+      'tunnel_stop_failed':
+          'Перед новым подключением предыдущий туннель необходимо полностью остановить.',
       'tunnel_disconnected':
           'Нативное ядро сообщило, что после запуска туннель неожиданно завершился.',
       'native_bridge_unavailable':

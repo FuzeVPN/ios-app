@@ -98,7 +98,8 @@ void main() {
       expect(fixture.gateway.launchRequests, isEmpty);
     });
 
-    test('without an answer from the network, the message stays', () async {
+    test('without an answer from the network, the service is said '
+        'unavailable', () async {
       for (final probe in <Future<String?>? Function(Object)>[
         (_) => null,
         (_) => Future<String?>.value(),
@@ -108,9 +109,9 @@ void main() {
         await fixture.controller.loadPlans();
         fixture.api.onContext = (_) async => throw offline;
         await fixture.controller.purchase(_monthly);
-        expect(fixture.controller.messageKey, 'billing.comingSoon');
+        expect(fixture.controller.messageKey, 'guest.serviceUnavailable');
         await fixture.controller.restorePurchases();
-        expect(fixture.controller.messageKey, 'billing.comingSoon');
+        expect(fixture.controller.messageKey, 'guest.serviceUnavailable');
         fixture.dispose();
       }
     });
@@ -1578,7 +1579,7 @@ void main() {
       );
       await fixture.controller.refreshSubscription();
       expect(fixture.controller.purchaseAllowed, isFalse);
-      expect(fixture.controller.messageKey, 'billing.comingSoon');
+      expect(fixture.controller.messageKey, 'guest.serviceUnavailable');
       fixture.api.verification = BillingVerification(
         purchaseStatus: 'verified',
         subscription: _active(),

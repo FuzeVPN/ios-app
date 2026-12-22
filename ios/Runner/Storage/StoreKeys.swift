@@ -59,6 +59,7 @@ enum StoreKeys {
     }
 
     static func amneziaPrivateKey(_ accountId: String) -> Slot { account(accountId, amneziaKey) }
+    static func amneziaRelease(_ accountId: String) -> Slot { account(accountId, "fuzevpn.amneziawg.release_pending") }
     static func wireGuardPrivateKey(_ accountId: String) -> Slot { account(accountId, "fuzevpn.wireguard.private") }
     static func stealthEntries(_ accountId: String) -> Slot { account(accountId, stealthKey) }
     static func preparedProfile(_ accountId: String, amnezia: Bool) -> Slot {
@@ -119,6 +120,12 @@ extension SecureStore.Transaction {
         remove(StoreKeys.stealthEntries(accountId))
         remove(StoreKeys.quickTileProfile)
         remove(StoreKeys.systemVpnResume)
+    }
+
+    /// The mark of a release asked of the API only ever concerns this key.
+    mutating func removeAmneziaKey(_ accountId: String) {
+        remove(StoreKeys.amneziaPrivateKey(accountId))
+        remove(StoreKeys.amneziaRelease(accountId))
     }
 
     func requireSession(_ accountId: String) throws {

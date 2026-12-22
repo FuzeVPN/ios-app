@@ -652,6 +652,12 @@ class AppLocalizationsEl extends AppLocalizations {
   String get action_copy => 'Αντιγραφή';
 
   @override
+  String get action_copied => 'Αντιγράφηκε';
+
+  @override
+  String get action_copyFailed => 'Δεν ήταν δυνατή η αντιγραφή';
+
+  @override
   String get action_update => 'Ενημέρωση';
 
   @override
@@ -856,7 +862,7 @@ class AppLocalizationsEl extends AppLocalizations {
       'location_migration_slow':
           'Ο διακομιστής προετοιμάζει ακόμη τη μετάβαση στο $target. Χρησιμοποιήστε την επιλογή Συνέχιση σε λίγα λεπτά.',
       'location_migration_conflict':
-          'Η κατάσταση της συσκευής άλλαξε στον διακομιστή. Ανανεώστε τις συσκευές και, στη συνέχεια, συνεχίστε την αλλαγή.',
+          'Ανανεώστε τις συσκευές και, στη συνέχεια, δοκιμάστε ξανά την αλλαγή τοποθεσίας.',
       'location_migration_verification_failed':
           'Ο διακομιστής δεν επιβεβαίωσε τη νέα τοποθεσία. Η προηγούμενη τοπική ταυτότητα διατηρήθηκε.',
       'location_migration_device_changed':
@@ -966,16 +972,14 @@ class AppLocalizationsEl extends AppLocalizations {
           'Αυτός ο διακομιστής δεν είναι προσωρινά διαθέσιμος.',
       'not_found':
           'Αυτό το στοιχείο δεν είναι πλέον διαθέσιμο στον λογαριασμό σας.',
-      'invalid_openvpn_csr':
-          'Δημιουργήστε νέα ταυτότητα OpenVPN και δοκιμάστε ξανά.',
+      'invalid_openvpn_csr': 'Επιλέξτε Αυτόματο ή WireGuard.',
       'openvpn_profile_exists':
           'Υπάρχει ήδη προφίλ OpenVPN για αυτή τη συσκευή.',
       'openvpn_profile_revoked':
           'Ανανεώστε το προφίλ OpenVPN για να συνεχίσετε.',
       'openvpn_operation_pending':
           'Η αλλαγή εξακολουθεί να διαδίδεται. Δοκιμάστε ξανά αργότερα.',
-      'openvpn_operation_terminal':
-          'Δημιουργήστε νέα ταυτότητα OpenVPN και δοκιμάστε ξανά.',
+      'openvpn_operation_terminal': 'Επιλέξτε Αυτόματο ή WireGuard.',
       'openvpn_address_unavailable':
           'Δεν υπάρχει διαθέσιμη διεύθυνση OpenVPN αυτή τη στιγμή.',
       'openvpn_profile_conflict':
@@ -1163,6 +1167,7 @@ class AppLocalizationsEl extends AppLocalizations {
           'Η σήραγγα άλλου λογαριασμού είναι ακόμη ενεργή',
       'tunnel_already_active': 'Η εγγενής σήραγγα είναι ήδη ενεργή',
       'tunnel_stop_timeout': 'Ο τερματισμός του $protocol δεν επιβεβαιώθηκε',
+      'tunnel_stop_failed': 'Η συνεδρία VPN παραμένει ενεργή',
       'tunnel_disconnected': 'Το $protocol διακόπηκε',
       'native_bridge_unavailable': 'Η γέφυρα Android δεν είναι διαθέσιμη',
       'native_operation_failed': 'Η λειτουργία Android διακόπηκε',
@@ -1373,6 +1378,8 @@ class AppLocalizationsEl extends AppLocalizations {
           'Το Android αναφέρει ότι μια προηγούμενη συνεδρία VPN εξακολουθεί να χρησιμοποιεί τη διεπαφή.',
       'tunnel_stop_timeout':
           'Η μηχανή $protocol δεν επιβεβαίωσε την αποδέσμευση της διεπαφής VPN εντός του χρονικού ορίου.',
+      'tunnel_stop_failed':
+          'Η προηγούμενη σήραγγα πρέπει να σταματήσει πλήρως πριν από τη νέα σύνδεση.',
       'tunnel_disconnected':
           'Η εγγενής μηχανή ανέφερε ότι η σήραγγα τερματίστηκε απροσδόκητα μετά την εκκίνηση.',
       'native_bridge_unavailable':

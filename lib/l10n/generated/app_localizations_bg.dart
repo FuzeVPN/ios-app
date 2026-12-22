@@ -643,6 +643,12 @@ class AppLocalizationsBg extends AppLocalizations {
   String get action_copy => 'Копиране';
 
   @override
+  String get action_copied => 'Копирано';
+
+  @override
+  String get action_copyFailed => 'Копирането не е възможно';
+
+  @override
   String get action_update => 'Актуализиране';
 
   @override
@@ -844,7 +850,7 @@ class AppLocalizationsBg extends AppLocalizations {
       'location_migration_slow':
           'Сървърът все още подготвя преместването към $target. След малко използвайте „Възобновяване“.',
       'location_migration_conflict':
-          'Състоянието на устройството се промени на сървъра. Обновете устройствата и след това възобновете смяната.',
+          'Обновете устройствата, след което опитайте смяната на местоположението отново.',
       'location_migration_verification_failed':
           'Сървърът не потвърди новото местоположение. Предишната локална идентичност беше запазена.',
       'location_migration_device_changed':
@@ -949,14 +955,12 @@ class AppLocalizationsBg extends AppLocalizations {
           'Не можем да потвърдим дали това местоположение е налично в момента. Изберете друго местоположение или опитайте отново по-късно.',
       'target_unavailable': 'Този сървър е временно недостъпен.',
       'not_found': 'Този елемент вече не е наличен във вашия акаунт.',
-      'invalid_openvpn_csr':
-          'Създайте нова OpenVPN идентичност и опитайте отново.',
+      'invalid_openvpn_csr': 'Изберете Автоматично или WireGuard.',
       'openvpn_profile_exists': 'За това устройство вече има OpenVPN профил.',
       'openvpn_profile_revoked': 'За да продължите, подновете OpenVPN профила.',
       'openvpn_operation_pending':
           'Промяната все още се прилага. Опитайте отново по-късно.',
-      'openvpn_operation_terminal':
-          'Създайте нова OpenVPN идентичност и опитайте отново.',
+      'openvpn_operation_terminal': 'Изберете Автоматично или WireGuard.',
       'openvpn_address_unavailable': 'В момента няма наличен OpenVPN адрес.',
       'openvpn_profile_conflict':
           'Профилът се промени. Обновете устройствата и опитайте отново.',
@@ -1138,6 +1142,7 @@ class AppLocalizationsBg extends AppLocalizations {
           'Тунелът на друг акаунт все още е активен',
       'tunnel_already_active': 'Нативният тунел вече е активен',
       'tunnel_stop_timeout': 'Спирането на $protocol не е потвърдено',
+      'tunnel_stop_failed': 'Сесията на VPN все още е активна',
       'tunnel_disconnected': 'Връзката $protocol е прекъсната',
       'native_bridge_unavailable': 'Мостът към Android не е наличен',
       'native_operation_failed': 'Операцията в Android е прекъсната',
@@ -1347,6 +1352,8 @@ class AppLocalizationsBg extends AppLocalizations {
           'Android съобщава, че предишна VPN сесия все още използва интерфейса.',
       'tunnel_stop_timeout':
           'Ядрото на $protocol не потвърди освобождаването на VPN интерфейса в рамките на допустимото време.',
+      'tunnel_stop_failed':
+          'Предишният тунел трябва да бъде напълно спрян, преди да се установи новата връзка.',
       'tunnel_disconnected':
           'Нативното ядро съобщи, че тунелът приключи неочаквано след стартирането.',
       'native_bridge_unavailable':

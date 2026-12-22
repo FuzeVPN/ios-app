@@ -641,6 +641,12 @@ class AppLocalizationsTe extends AppLocalizations {
   String get action_copy => 'కాపీ చేయి';
 
   @override
+  String get action_copied => 'కాపీ అయింది';
+
+  @override
+  String get action_copyFailed => 'కాపీ చేయడం సాధ్యం కాలేదు';
+
+  @override
   String get action_update => 'అప్‌డేట్ చేయండి';
 
   @override
@@ -837,7 +843,7 @@ class AppLocalizationsTe extends AppLocalizations {
       'location_migration_slow':
           '$targetకు మార్పును సర్వర్ ఇంకా సిద్ధం చేస్తోంది. కొద్ది క్షణాల తర్వాత స్థాన మార్పును కొనసాగించండి.',
       'location_migration_conflict':
-          'సర్వర్‌లో పరికర స్థితి మారింది. పరికరాలను రిఫ్రెష్ చేసి, ఆ తర్వాత మార్పును కొనసాగించండి.',
+          'పరికరాలను రిఫ్రెష్ చేసి, స్థాన మార్పును మళ్లీ ప్రయత్నించండి.',
       'location_migration_verification_failed':
           'కొత్త స్థానాన్ని సర్వర్ నిర్ధారించలేదు. మునుపటి స్థానిక గుర్తింపు భద్రపరచబడింది.',
       'location_migration_device_changed':
@@ -940,16 +946,14 @@ class AppLocalizationsTe extends AppLocalizations {
           'ఈ స్థానం ప్రస్తుతం అందుబాటులో ఉందో లేదో నిర్ధారించలేకపోతున్నాము. మరో స్థానాన్ని ఎంచుకోండి లేదా కొంత సేపటి తర్వాత మళ్లీ ప్రయత్నించండి.',
       'target_unavailable': 'ఈ సర్వర్ తాత్కాలికంగా అందుబాటులో లేదు.',
       'not_found': 'ఈ అంశం ఇకపై మీ ఖాతాలో అందుబాటులో లేదు.',
-      'invalid_openvpn_csr':
-          'కొత్త OpenVPN గుర్తింపును సృష్టించి, మళ్లీ ప్రయత్నించండి.',
+      'invalid_openvpn_csr': 'స్వయంచాలక లేదా WireGuard ఎంచుకోండి.',
       'openvpn_profile_exists':
           'ఈ పరికరానికి ఇప్పటికే ఒక OpenVPN ప్రొఫైల్ ఉంది.',
       'openvpn_profile_revoked':
           'కొనసాగించడానికి OpenVPN ప్రొఫైల్‌ను పునరుద్ధరించండి.',
       'openvpn_operation_pending':
           'మార్పు ఇంకా అమలులోకి వస్తోంది. కొంత సేపటి తర్వాత మళ్లీ ప్రయత్నించండి.',
-      'openvpn_operation_terminal':
-          'కొత్త OpenVPN గుర్తింపును సృష్టించి, మళ్లీ ప్రయత్నించండి.',
+      'openvpn_operation_terminal': 'స్వయంచాలక లేదా WireGuard ఎంచుకోండి.',
       'openvpn_address_unavailable':
           'ప్రస్తుతం OpenVPN చిరునామా అందుబాటులో లేదు.',
       'openvpn_profile_conflict':
@@ -1123,6 +1127,7 @@ class AppLocalizationsTe extends AppLocalizations {
           'మరో ఖాతా టన్నెల్ ఇంకా యాక్టివ్‌గా ఉంది',
       'tunnel_already_active': 'నేటివ్ టన్నెల్ ఇప్పటికే యాక్టివ్‌గా ఉంది',
       'tunnel_stop_timeout': '$protocol ఆపివేత నిర్ధారణ కాలేదు',
+      'tunnel_stop_failed': 'VPN సెషన్ ఇంకా యాక్టివ్‌గా ఉంది',
       'tunnel_disconnected': '$protocolకు అంతరాయం కలిగింది',
       'native_bridge_unavailable': 'Android బ్రిడ్జ్ అందుబాటులో లేదు',
       'native_operation_failed': 'Android ఆపరేషన్‌కు అంతరాయం కలిగింది',
@@ -1328,6 +1333,8 @@ class AppLocalizationsTe extends AppLocalizations {
           'మునుపటి VPN సెషన్ ఇంకా ఇంటర్‌ఫేస్‌ను ఉపయోగిస్తోందని Android తెలియజేస్తోంది.',
       'tunnel_stop_timeout':
           'నిర్ణీత సమయంలోగా VPN ఇంటర్‌ఫేస్ విడుదలను $protocol ఇంజిన్ నిర్ధారించలేదు.',
+      'tunnel_stop_failed':
+          'కొత్త కనెక్షన్‌కు ముందు మునుపటి టన్నెల్ పూర్తిగా ఆగిపోవాలి.',
       'tunnel_disconnected':
           'ప్రారంభమైన తర్వాత టన్నెల్ అనుకోకుండా ముగిసిందని నేటివ్ ఇంజిన్ తెలియజేసింది.',
       'native_bridge_unavailable':

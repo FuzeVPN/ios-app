@@ -17,12 +17,6 @@ struct WireGuardPeerStats: Equatable {
         self.rx = rx
         self.handshake = handshake
     }
-
-    init(_ status: EngineStatus) {
-        tx = status.txBytes
-        rx = status.rxBytes
-        handshake = status.handshake
-    }
 }
 
 struct WireGuardPeerHealth {
@@ -87,5 +81,161 @@ struct WireGuardActivePeer {
     mutating func observe(_ stats: WireGuardPeerStats, nowMs: UInt64) -> Bool {
         if publicKey.isEmpty { return false }
         return health.observe(stats, nowMs: nowMs)
+    }
+}
+
+/// First seconds of a tunnel that just proved itself (InitialTunnelWatch of
+/// Android). Some networks let the handshake and a few packets through, then
+/// drop the rest. Both counters exclude the handshakes: a server answers any
+/// data within ten seconds, with a keepalive at least, so packets left
+/// unanswered for `freezeMs` prove a freeze, and an idle tunnel never does.
+/// Not thread-safe (WireGuardController.lock).
+struct WireGuardInitialWatch {
+    static let probeIntervalMs: UInt64 = 5_000
+    static let freezeMs: UInt64 = 15_000
+    static let stableReceiveMs: UInt64 = 4_000
+    /// Longest pause between two samples. A longer one is a sleep, which
+    /// proves nothing about the network: the watch starts over.
+    static let maximumGapMs: UInt64 = 3_000
+
+    enum Action: Equatable {
+        case wait
+        /// Send traffic the server has to answer.
+        case probe
+        /// Steady answers, or nothing left unanswered: the watch is over.
+        case stable
+        /// Packets left and nothing came back: the watch is over.
+        case frozen
+    }
+
+    private let start: UInt64
+    private var sampledAt: UInt64
+    private var nextProbe: UInt64
+    private var previousSent: UInt64?
+    private var previousReceived: UInt64 = 0
+    private var firstReceive: UInt64?
+    private var unansweredSince: UInt64?
+
+    /// The server answered since the proof. Otherwise `.stable` only tells
+    /// that the tunnel stayed idle.
+    var answered: Bool { firstReceive != nil }
+
+    init(nowMs: UInt64) {
+        start = nowMs
+        sampledAt = nowMs
+        nextProbe = nowMs
+    }
+
+    /// One sample of the engine's data counters.
+    mutating func observe(sent: UInt64, received: UInt64, nowMs: UInt64) -> Action {
+        if nowMs < sampledAt || nowMs - sampledAt > WireGuardInitialWatch.maximumGapMs {
+            self = WireGuardInitialWatch(nowMs: nowMs)
+        }
+        let elapsed = nowMs - start
+        if let previous = previousSent {
+            if sent < previous || received < previousReceived {
+                firstReceive = nil
+                unansweredSince = nil
+            } else if received > previousReceived {
+                // One early answer is compatible with a path that freezes
+                // right after it.
+                if let first = firstReceive {
+                    if nowMs - first >= WireGuardInitialWatch.stableReceiveMs { return .stable }
+                } else {
+                    firstReceive = nowMs
+                }
+                unansweredSince = nil
+            } else if sent > previous && unansweredSince == nil {
+                unansweredSince = sampledAt
+            }
+        }
+        previousSent = sent
+        previousReceived = received
+        sampledAt = nowMs
+        if let since = unansweredSince {
+            if nowMs - since >= WireGuardInitialWatch.freezeMs { return .frozen }
+        } else if elapsed >= WireGuardInitialWatch.freezeMs {
+            return .stable
+        }
+        guard nowMs >= nextProbe, elapsed < WireGuardInitialWatch.freezeMs else { return .wait }
+        nextProbe = start + (elapsed / WireGuardInitialWatch.probeIntervalMs + 1) * WireGuardInitialWatch.probeIntervalMs
+        return .probe
+    }
+}
+
+/// Answer to the solicitation sent after a wake that kept the engine's
+/// sockets (same attachment). A Stealth connection, or a NAT mapping, lost
+/// during sleep leaves the counters still: without a reception or a new
+/// handshake within `windowMs` of the solicitation, the controller rebinds
+/// as after a change of network. The solicitation itself first renews keys
+/// the server dropped during a long sleep (fuze_tunnel_solicit): the window
+/// measures the path, not the age of the session. Not thread-safe
+/// (WireGuardController.lock).
+struct WireGuardWakeCheck {
+    /// Counted from the send. A lost handshake initiation is retransmitted
+    /// after REKEY_TIMEOUT (5 s, plus up to 333 ms of jitter): its answer
+    /// still arrives within the window on a working UDP path.
+    static let windowMs: UInt64 = 6_000
+
+    enum Outcome: Equatable {
+        /// No check, or one that ended without evidence (nothing was sent).
+        case idle
+        /// The window is still open.
+        case waiting
+        /// A reception or a new handshake: the path works.
+        case answered
+        /// Traffic left during the whole window and nothing came back.
+        case unanswered
+    }
+
+    private(set) var epoch: UInt64 = 0
+    private var baseline: WireGuardPeerStats?
+    private var deadline: UInt64 = 0
+
+    init() {}
+
+    var isArmed: Bool { baseline != nil }
+
+    /// One path event of a running engine. A rebind (`moved`) or an offline
+    /// wake ends the check; a wake on the same usable attachment starts
+    /// another one and returns the token its baseline must carry. A path
+    /// update on the same attachment keeps the check.
+    mutating func pathEvent(wake: Bool, moved: Bool, satisfied: Bool) -> UInt64? {
+        if moved || (wake && !satisfied) {
+            cancel()
+            return nil
+        }
+        guard wake else { return nil }
+        cancel()
+        return epoch
+    }
+
+    /// Opens the window once the solicitation was sent (`nowMs`), with the
+    /// counters read before it. Refused once the wake was superseded
+    /// (sleep, rebind, stop, newer wake) or already armed.
+    @discardableResult
+    mutating func arm(_ token: UInt64, stats: WireGuardPeerStats, nowMs: UInt64) -> Bool {
+        guard token == epoch, baseline == nil else { return false }
+        baseline = stats
+        deadline = nowMs &+ WireGuardWakeCheck.windowMs
+        return true
+    }
+
+    /// Sleep, rebind or stop: forgets the check and any pending baseline.
+    mutating func cancel() {
+        epoch &+= 1
+        baseline = nil
+    }
+
+    /// One counter sample of the engine; ends the check unless `.waiting`.
+    mutating func observe(_ stats: WireGuardPeerStats, nowMs: UInt64) -> Outcome {
+        guard let baseline = baseline else { return .idle }
+        if stats.rx != baseline.rx || stats.handshake != baseline.handshake {
+            cancel()
+            return .answered
+        }
+        guard nowMs >= deadline else { return .waiting }
+        cancel()
+        return stats.tx > baseline.tx ? .unanswered : .idle
     }
 }

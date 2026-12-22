@@ -640,6 +640,12 @@ class AppLocalizationsNb extends AppLocalizations {
   String get action_copy => 'Kopiér';
 
   @override
+  String get action_copied => 'Kopiert';
+
+  @override
+  String get action_copyFailed => 'Kunne ikke kopieres';
+
+  @override
   String get action_update => 'Oppdater';
 
   @override
@@ -837,7 +843,7 @@ class AppLocalizationsNb extends AppLocalizations {
       'location_migration_slow':
           'Serveren klargjør fortsatt flyttingen til $target. Bruk Fortsett om noen øyeblikk.',
       'location_migration_conflict':
-          'Enhetstilstanden ble endret på serveren. Oppdater enhetene, og fortsett deretter endringen.',
+          'Oppdater enhetene, og prøv deretter endringen av lokasjon på nytt.',
       'location_migration_verification_failed':
           'Serveren bekreftet ikke den nye lokasjonen. Den forrige lokale identiteten er beholdt.',
       'location_migration_device_changed':
@@ -941,14 +947,13 @@ class AppLocalizationsNb extends AppLocalizations {
       'target_unavailable': 'Denne serveren er midlertidig utilgjengelig.',
       'not_found':
           'Dette elementet er ikke lenger tilgjengelig på kontoen din.',
-      'invalid_openvpn_csr': 'Opprett en ny OpenVPN-identitet og prøv igjen.',
+      'invalid_openvpn_csr': 'Velg Automatisk eller WireGuard.',
       'openvpn_profile_exists':
           'Det finnes allerede en OpenVPN-profil for denne enheten.',
       'openvpn_profile_revoked': 'Forny OpenVPN-profilen for å fortsette.',
       'openvpn_operation_pending':
           'Endringen er fortsatt på vei ut. Prøv igjen senere.',
-      'openvpn_operation_terminal':
-          'Opprett en ny OpenVPN-identitet og prøv igjen.',
+      'openvpn_operation_terminal': 'Velg Automatisk eller WireGuard.',
       'openvpn_address_unavailable':
           'Ingen OpenVPN-adresse er tilgjengelig for øyeblikket.',
       'openvpn_profile_conflict':
@@ -1122,6 +1127,7 @@ class AppLocalizationsNb extends AppLocalizations {
           'En annen kontos tunnel er fortsatt aktiv',
       'tunnel_already_active': 'Opprinnelig tunnel er allerede aktiv',
       'tunnel_stop_timeout': 'Stopp av $protocol er ikke bekreftet',
+      'tunnel_stop_failed': 'VPN-økten er fortsatt aktiv',
       'tunnel_disconnected': '$protocol ble avbrutt',
       'native_bridge_unavailable': 'Android-broen er utilgjengelig',
       'native_operation_failed': 'Android-operasjonen ble avbrutt',
@@ -1325,6 +1331,8 @@ class AppLocalizationsNb extends AppLocalizations {
           'Android rapporterer at en tidligere VPN-økt fortsatt bruker grensesnittet.',
       'tunnel_stop_timeout':
           '$protocol-motoren bekreftet ikke frigjøringen av VPN-grensesnittet innen tidsfristen.',
+      'tunnel_stop_failed':
+          'Den forrige tunnelen må være helt stoppet før den nye tilkoblingen opprettes.',
       'tunnel_disconnected':
           'Den opprinnelige motoren rapporterte at tunnelen ble avsluttet uventet etter oppstart.',
       'native_bridge_unavailable':

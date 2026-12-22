@@ -36,6 +36,7 @@ import (
 	"math"
 	"net"
 	"net/netip"
+	"slices"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -63,11 +64,28 @@ var newTunnelBind = conn.NewStdNetBind
 // session. Tests shorten it.
 var probeWindow = 25 * time.Second
 
+// wallNow reads the wall clock without its monotonic part, which iOS stops
+// while the phone sleeps. Tests replace it.
+var wallNow = func() time.Time { return time.Now().Round(0) }
+
+// expiryInterval is the least time between two expiries of the keys on the
+// same sockets: a second expiry cancels the handshake the first one started.
+const expiryInterval = time.Second
+
+// initiationInterval is the least time between an initiation sent, lost with
+// the closed sockets or not, and an expiry of the keys, which starts another
+// one. The server ignores an initiation it gets within 20 ms of another, and
+// the engine then stays silent for 5 s: the margin covers two networks of
+// different delays.
+const initiationInterval = 200 * time.Millisecond
+
 // tunnelStatus is the Go side of fuze_tunnel_status.
 type tunnelStatus struct {
 	lastHandshake int64  // Unix seconds, 0 before the first handshake
 	received      uint64 // bytes received from the configured peer
 	sent          uint64 // bytes sent to the configured peer
+	receivedData  uint64 // data messages of the peer, keepalives included
+	sentData      uint64 // packets of the utun routed to the peer
 	probePassed   int32  // AmneziaWG: 1 once the tunnel check passed (sticky)
 	stoppedCode   int32  // 0 while running, else codeEngineStopped
 }
@@ -75,6 +93,7 @@ type tunnelStatus struct {
 type tunnel struct {
 	kind      tunnelKind
 	dev       *device.Device
+	data      *dataCounters
 	peerKey   string // hex, to filter the statistics
 	ifIndex   uint32
 	addresses []netip.Prefix
@@ -89,6 +108,9 @@ type tunnel struct {
 
 	lastMu sync.Mutex
 	last   tunnelStatus // last complete statistics
+
+	expiryMu   sync.Mutex
+	lastExpiry time.Time // wall clock, guarded by expiryMu
 
 	pathPending atomic.Bool
 	pathMu      sync.Mutex
@@ -111,7 +133,8 @@ func openTunnel(config *tunnelConfig, fd int32, relay *stealthInstance) (*tunnel
 	config.endpoint = nat64Transport(config.origin, config.endpoint)
 	bind := &endpointBind{Bind: newTunnelBind(), endpoint: config.endpoint.String(), relay: relay}
 	uapi := config.uapi()
-	dev, err := newConfiguredDevice(adapter, bind, uapi, newDeviceLogger())
+	data := &dataCounters{}
+	dev, err := newConfiguredDevice(&countingTUN{Device: adapter, routes: config.allowedIPs, data: data}, bind, uapi, data.logger())
 	clear(uapi)
 	if err != nil {
 		dev.Close()
@@ -122,7 +145,7 @@ func openTunnel(config *tunnelConfig, fd int32, relay *stealthInstance) (*tunnel
 		return nil, codeEngineStart
 	}
 	t := &tunnel{
-		kind: config.kind, dev: dev, peerKey: config.peerHex(), ifIndex: ifIndex,
+		kind: config.kind, dev: dev, data: data, peerKey: config.peerHex(), ifIndex: ifIndex,
 		addresses: config.addresses, resolvers: config.resolvers,
 		bind: bind, origin: config.origin, endpoint: config.endpoint,
 	}
@@ -164,6 +187,72 @@ func newConfiguredDevice(adapter tun.Device, bind conn.Bind, uapi []byte, logger
 	// Always release the reader, also on error, so that Close can return.
 	close(configured)
 	return engine, err
+}
+
+// dataCounters counts the data messages of a tunnel. The byte counters of
+// the engine also hold the handshakes, which can still pass on a network that
+// blocks the data. A server answers any data message within ten seconds, with
+// a keepalive at least: only messages sent and never answered tell a blocked
+// tunnel from an idle one.
+type dataCounters struct {
+	received, sent atomic.Uint64
+	initiation     atomic.Pointer[time.Time] // last one sent, or due after an expiry
+}
+
+// The engine's log lines for a keepalive received, which never reaches the
+// utun, and for a handshake initiation sent.
+const (
+	keepaliveFormat  = "%v - Receiving keepalive packet"
+	initiationFormat = "%v - Sending handshake initiation"
+)
+
+func (c *dataCounters) logger() *device.Logger {
+	logger := newDeviceLogger()
+	logger.Verbosef = func(format string, _ ...any) {
+		switch format {
+		case keepaliveFormat:
+			c.received.Add(1)
+		case initiationFormat:
+			now := time.Now()
+			c.initiation.Store(&now)
+		}
+	}
+	return logger
+}
+
+// countingTUN counts the packets that cross the utun. One without a route to
+// the peer is dropped by the engine (IPv6 of an IPv4 profile): it gets no
+// answer and does not count.
+type countingTUN struct {
+	tun.Device
+	routes []netip.Prefix
+	data   *dataCounters
+}
+
+func (adapter *countingTUN) Read(buffers [][]byte, sizes []int, offset int) (int, error) {
+	n, err := adapter.Device.Read(buffers, sizes, offset)
+	for i := range n {
+		destination, ok := packetDestination(buffers[i][offset : offset+sizes[i]])
+		if ok && slices.ContainsFunc(adapter.routes, func(route netip.Prefix) bool { return route.Contains(destination) }) {
+			adapter.data.sent.Add(1)
+		}
+	}
+	return n, err
+}
+
+func (adapter *countingTUN) Write(buffers [][]byte, offset int) (int, error) {
+	adapter.data.received.Add(uint64(len(buffers)))
+	return adapter.Device.Write(buffers, offset)
+}
+
+func packetDestination(packet []byte) (netip.Addr, bool) {
+	switch {
+	case len(packet) >= 20 && packet[0]>>4 == 4:
+		return netip.AddrFrom4([4]byte(packet[16:20])), true
+	case len(packet) >= 40 && packet[0]>>4 == 6:
+		return netip.AddrFrom16([16]byte(packet[24:40])), true
+	}
+	return netip.Addr{}, false
 }
 
 // The pinned engine starts RoutineReadFromTUN inside NewDevice and computes
@@ -262,6 +351,8 @@ func (t *tunnel) status() (tunnelStatus, int32) {
 				lastHandshake: int64(min(stats.handshake, math.MaxInt64)),
 				received:      stats.received,
 				sent:          stats.sent,
+				receivedData:  t.data.received.Load(),
+				sentData:      t.data.sent.Load(),
 			}
 			if t.probePassed.Load() {
 				current.probePassed = 1
@@ -289,14 +380,80 @@ func (t *tunnel) status() (tunnelStatus, int32) {
 
 func (t *tunnel) solicit() {
 	if !t.stopping.Load() && !t.selfStopped.Load() {
+		t.renewStaleSession(expiryInterval)
 		solicit(t.ifIndex, t.addresses, t.resolvers)
+	}
+}
+
+// sessionStale tells whether the last handshake is older than RekeyAfterTime
+// by the wall clock. The engine ages its keys on a clock that stops during
+// sleep: after a wake it would keep sending with a key the server already
+// refuses, and only notice 15 s later. A handshake time in the future (clock
+// set back) says nothing about the age: renew as well.
+func (t *tunnel) sessionStale() bool {
+	status, code := t.status()
+	if code != codeOK || status.stoppedCode != 0 || status.lastHandshake == 0 {
+		return false
+	}
+	age := wallNow().Sub(time.Unix(status.lastHandshake, 0))
+	return age < 0 || age >= device.RekeyAfterTime
+}
+
+// expireStaleSession forces a new handshake for a stale session, unless its
+// keys already expired less than `interval` ago. While an initiation is less
+// than initiationInterval old, it leaves the keys alone and returns the time
+// left to wait.
+func (t *tunnel) expireStaleSession(interval time.Duration) time.Duration {
+	t.expiryMu.Lock()
+	defer t.expiryMu.Unlock()
+	if !t.sessionStale() {
+		return 0
+	}
+	now := wallNow()
+	if since := now.Sub(t.lastExpiry); since >= 0 && since < interval {
+		return 0
+	}
+	var key device.NoisePublicKey
+	if key.FromHex(t.peerKey) != nil {
+		return 0
+	}
+	peer := t.dev.LookupPeer(key)
+	if peer == nil {
+		return 0
+	}
+	// Last check: any packet of the user can start a handshake meanwhile.
+	if last := t.data.initiation.Load(); last != nil {
+		if wait := initiationInterval - time.Since(*last); wait > 0 {
+			return wait
+		}
+	}
+	peer.ExpireCurrentKeypairs()
+	t.lastExpiry = now
+	// The next packet starts one: a path change right behind a wake must not
+	// expire the keys again under it.
+	started := time.Now()
+	t.data.initiation.Store(&started)
+	return 0
+}
+
+// renewStaleSession expires a stale session once the server accepts another
+// initiation. It waits outside expiryMu: an answer that arrives meanwhile
+// completes the first handshake, and the session is no longer stale.
+func (t *tunnel) renewStaleSession(interval time.Duration) {
+	for {
+		wait := t.expireStaleSession(interval)
+		if wait <= 0 {
+			return
+		}
+		time.Sleep(wait)
 	}
 }
 
 // pathChanged re-resolves an IPv4 endpoint for the new path, rebinds the
 // UDP sockets and sends keepalives with the current keypair (withReresolvedIP
-// and wgBumpSockets of WireGuardKit), in the background. A burst of changes
-// collapses into one pending update.
+// and wgBumpSockets of WireGuardKit), in the background. A stale session is
+// expired first: its keepalive then starts a new handshake on the new path. A
+// burst of changes collapses into one pending update.
 func (t *tunnel) pathChanged() {
 	if t.pathPending.Swap(true) {
 		return
@@ -311,6 +468,9 @@ func (t *tunnel) pathChanged() {
 				return
 			}
 			if t.dev.BindUpdate() == nil {
+				// The answer to a handshake started on the closed sockets
+				// is lost: renew whatever the last expiry.
+				t.renewStaleSession(0)
 				t.dev.SendKeepalivesToPeersWithCurrentKeypair()
 				return
 			}

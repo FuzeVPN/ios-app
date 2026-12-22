@@ -40,21 +40,40 @@ l’adresse retenue pour le code source iOS, <https://github.com/FuzeVPN/ios-app
 Avant de distribuer une version, vérifier que ce dépôt est accessible au public
 et que son adresse correspond bien à celle du binaire.
 
-Pour chaque version publiée, placer le tag `v<version>` sur le commit exact de
-la compilation et rendre les sources correspondantes accessibles depuis ce
-tag. L’écran Licences renvoie vers
-`https://github.com/FuzeVPN/ios-app/tree/v<version>`, `<version>` étant celle de
-`pubspec.yaml` sans numéro de build. Toute archive pour appareil (Archive de
-Xcode, `xcodebuild archive` ou `flutter build ipa`) lance d’abord
+Chaque build distribuée, y compris une nouvelle build de la même version
+(itération TestFlight, nouvelle soumission après un refus), a son propre tag
+`ios-v<version>-<build>`, par exemple `ios-v1.4.0-80400`, placé sur le commit
+exact de la compilation. `<version>` et `<build>` sont la version et le numéro
+de build que la build embarque (`CFBundleShortVersionString` et
+`CFBundleVersion`, issus de `FLUTTER_BUILD_NAME` et `FLUTTER_BUILD_NUMBER`).
+L’écran Licences renvoie vers
+`https://github.com/FuzeVPN/ios-app/tree/ios-v<version>-<build>`, construit à
+partir de la version et du numéro de build installés, ou vers la racine du
+dépôt si l’un des deux est inconnu. **Un tag publié ne se déplace jamais** :
+les binaires déjà distribués désignent ses sources. Pour une nouvelle build,
+augmenter le numéro de build (`version: x.y.z+<build>` dans `pubspec.yaml`, ou
+`flutter build ipa --build-number`) et poser un nouveau tag.
+
+Toute archive pour appareil (Archive de Xcode, `xcodebuild archive` ou
+`flutter build ipa`) lance d’abord
 `python3 tools/check_source_url.py --require-head`
-([tools/check_source_url.py](tools/check_source_url.py)). L’archive est refusée
-si cette adresse ne répond pas 200 sans authentification ni redirection, si un
-fichier suivi par Git a une modification non commitée, ou si le tag local ou
-celui du dépôt public ne désigne pas le commit compilé. Pousser le tag et rendre
-le dépôt public avant l’archive. `FUZE_SKIP_SOURCE_URL_CHECK=1` désactive ce
-contrôle pour une archive qui ne sera jamais envoyée à App Store Connect ni
-diffusée hors de l’équipe ; il est interdit pour toute autre archive. Ce contrôle n’est pas
-lancé à chaque poussée de la CI tant que le dépôt reste privé.
+([tools/check_source_url.py](tools/check_source_url.py)) avec la version et le
+numéro de build fournis par Xcode. L’archive est refusée si cette adresse ne
+répond pas 200 sans authentification ni redirection, si un fichier suivi par
+Git a une modification non commitée, ou si le tag local ou celui du dépôt
+public ne désigne pas le commit compilé. Si le tag désigne déjà un autre
+commit, le message demande un nouveau numéro de build, jamais le déplacement du
+tag. Une version transmise différente de celle de `pubspec.yaml` est refusée,
+sauf si `FUZE_ALLOW_BUILD_NAME_OVERRIDE=1` confirme ce choix : le tag est alors
+celui de la version transmise. Pousser le tag sur le dépôt public avant
+l’archive. Un contrôle manuel passe la version et le numéro de build de la
+build livrée (`--build-name <version> --build-number <build>`) : sans eux, le
+script lit `pubspec.yaml` et peut contrôler le tag d’une autre build.
+`FUZE_SKIP_SOURCE_URL_CHECK=1` désactive ce contrôle pour une archive qui ne
+sera jamais envoyée à App Store Connect ni diffusée hors de l’équipe ; il est
+interdit pour toute autre archive. Ce contrôle ne concerne que les archives :
+la CI ne le lance pas à chaque poussée. Un éventuel
+tag `v<version>` déjà publié selon l’ancien schéma reste lui aussi en place.
 Conserver les fichiers couverts par la MPL sous MPL-2.0, avec leurs
 modifications, notices, instructions et versions de compilation. Prévoir dans
 la distribution de sources les éléments suivants.

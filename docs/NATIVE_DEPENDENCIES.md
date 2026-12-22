@@ -574,7 +574,7 @@ Les tests isolés se lancent avec `tools/test_build_provenance.ps1` et sont
 Le verrou garantit l’intégrité du bundle approuvé, pas à lui seul l’origine
 d’un binaire. Une reconstruction aux octets différents exige une revue et
 une mise à jour coordonnée décrite dans
-[le guide du verrou natif](../android/native-provenance/README.md).
+[le guide du verrou natif](https://github.com/FuzeVPN/android-app/blob/main/android/native-provenance/README.md).
 
 ### XKey et livraison
 

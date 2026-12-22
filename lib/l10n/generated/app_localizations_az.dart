@@ -639,6 +639,12 @@ class AppLocalizationsAz extends AppLocalizations {
   String get action_copy => 'Kopyalayın';
 
   @override
+  String get action_copied => 'Kopyalandı';
+
+  @override
+  String get action_copyFailed => 'Kopyalamaq mümkün olmadı';
+
+  @override
   String get action_update => 'Yenilə';
 
   @override
@@ -833,7 +839,7 @@ class AppLocalizationsAz extends AppLocalizations {
       'location_migration_slow':
           'Server hələ $target məkanına keçidi hazırlayır. Bir neçə andan sonra davam etdirin.',
       'location_migration_conflict':
-          'Serverdə cihazın vəziyyəti dəyişib. Cihazları yeniləyin, sonra dəyişikliyi davam etdirin.',
+          'Cihazları yeniləyin, sonra məkanı yenidən dəyişməyə çalışın.',
       'location_migration_verification_failed':
           'Server yeni məkanı təsdiqləmədi. Əvvəlki yerli kimlik saxlanılıb.',
       'location_migration_device_changed':
@@ -935,16 +941,14 @@ class AppLocalizationsAz extends AppLocalizations {
           'Bu məkanın hazırda əlçatan olub-olmadığını təsdiqləyə bilmirik. Başqa məkan seçin və ya daha sonra yenidən cəhd edin.',
       'target_unavailable': 'Bu server müvəqqəti əlçatan deyil.',
       'not_found': 'Bu element artıq hesabınızda əlçatan deyil.',
-      'invalid_openvpn_csr':
-          'Yeni OpenVPN kimliyi yaradın və yenidən cəhd edin.',
+      'invalid_openvpn_csr': 'Avtomatik və ya WireGuard seçin.',
       'openvpn_profile_exists':
           'Bu cihaz üçün artıq OpenVPN profili mövcuddur.',
       'openvpn_profile_revoked':
           'Davam etmək üçün OpenVPN profilini yeniləyin.',
       'openvpn_operation_pending':
           'Dəyişiklik hələ yayılır. Daha sonra yenidən cəhd edin.',
-      'openvpn_operation_terminal':
-          'Yeni OpenVPN kimliyi yaradın və yenidən cəhd edin.',
+      'openvpn_operation_terminal': 'Avtomatik və ya WireGuard seçin.',
       'openvpn_address_unavailable':
           'Hazırda heç bir OpenVPN ünvanı əlçatan deyil.',
       'openvpn_profile_conflict':
@@ -1124,6 +1128,7 @@ class AppLocalizationsAz extends AppLocalizations {
       'tunnel_already_active': 'Daxili tunel artıq aktivdir',
       'tunnel_stop_timeout':
           '$protocol bağlantısının dayandırılması təsdiqlənmədi',
+      'tunnel_stop_failed': 'VPN sessiyası hələ aktivdir',
       'tunnel_disconnected': '$protocol bağlantısı pozuldu',
       'native_bridge_unavailable': 'Android körpüsü əlçatan deyil',
       'native_operation_failed': 'Android əməliyyatı kəsildi',
@@ -1332,6 +1337,8 @@ class AppLocalizationsAz extends AppLocalizations {
           'Android əvvəlki VPN sessiyasının hələ də interfeysdən istifadə etdiyini bildirir.',
       'tunnel_stop_timeout':
           '$protocol mühərriki VPN interfeysinin azad edilməsini vaxt limitində təsdiqləmədi.',
+      'tunnel_stop_failed':
+          'Yeni bağlantıdan əvvəl əvvəlki tunel tamamilə dayandırılmalıdır.',
       'tunnel_disconnected':
           'Daxili mühərrik tunelin işə düşdükdən sonra gözlənilmədən dayandığını bildirdi.',
       'native_bridge_unavailable':

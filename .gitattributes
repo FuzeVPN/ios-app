@@ -12,3 +12,7 @@ tools/xcode/**/*.py text eol=lf
 tools/lib/**/*.py text eol=lf
 tools/*-pins.json text eol=lf
 .github/workflows/*.yml text eol=lf
+
+# "flutter pub get" writes the localizations with LF on every platform. The
+# committed copy must be that exact output, or an archive finds a dirty tree.
+lib/l10n/generated/** text eol=lf

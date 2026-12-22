@@ -420,6 +420,35 @@ void main() {
     _expectNoFreeStorageKeys(calls);
   });
 
+  test('AmneziaWG enrolment and release cross the channel', () async {
+    expect(await store.readAmneziaRelease(userId: 'user-a'), isFalse);
+    responses['storageReadAmneziaRelease'] = true;
+    expect(await store.readAmneziaRelease(userId: 'user-a'), isTrue);
+    await store.writeAmneziaRelease(userId: 'user-a', pending: true);
+    await store.writeAmneziaRelease(userId: 'user-a', pending: false);
+    await store.writeAmneziaDeviceId(
+      userId: 'user-a',
+      deviceId: 'device-a',
+      publicKey: 'public-key',
+    );
+
+    expect(calls.map((call) => call.method), <String>[
+      'storageReadAmneziaRelease',
+      'storageReadAmneziaRelease',
+      'storageWriteAmneziaRelease',
+      'storageWriteAmneziaRelease',
+      'storageWriteCurrentDevice',
+    ]);
+    expect(calls[2].arguments, {'account_id': 'user-a', 'pending': true});
+    expect(calls[3].arguments, {'account_id': 'user-a', 'pending': false});
+    expect(calls[4].arguments, {
+      'account_id': 'user-a',
+      'device_id': 'device-a',
+      'amnezia_public_key': 'public-key',
+    });
+    _expectNoFreeStorageKeys(calls);
+  });
+
   test('application preferences are compile-time operations', () async {
     responses['storageReadThemeMode'] = 'dark';
     responses['storageReadVerificationNeeded'] = true;

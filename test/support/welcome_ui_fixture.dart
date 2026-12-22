@@ -35,6 +35,9 @@ UserProfile guestUiProfile({required bool canUseVpn}) => UserProfile(
 
 /// This fake drives only public UI states; controller/API behavior has its own tests.
 class WelcomeUiController extends ChangeNotifier implements VpnAppController {
+  @override
+  bool get canManageUnlinkedGuestReceipt => false;
+
   WelcomeUiController({GoogleAuthController? googleAuth}) {
     this.googleAuth = googleAuth ?? GoogleAuthController();
     billing = BillingController(
@@ -59,6 +62,8 @@ class WelcomeUiController extends ChangeNotifier implements VpnAppController {
   String? guestMessageKey;
   @override
   bool get isSignedIn => profile != null;
+  @override
+  bool get hasPendingAccountRestoration => false;
   @override
   bool get supportsAdBlocker => false;
   @override
@@ -135,6 +140,11 @@ class WelcomeUiController extends ChangeNotifier implements VpnAppController {
   void clearNotice() {
     notice = null;
     notifyListeners();
+  }
+
+  @override
+  void retireNotice(AppNotice? origin) {
+    if (origin != null && identical(notice, origin)) clearNotice();
   }
 
   @override

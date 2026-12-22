@@ -38,14 +38,32 @@ void main() {
   test('OpenVPN reaches its IPv4 endpoint through NAT64 only', () {
     final source = _source(core);
     final profile = _source('ios/PacketTunnel/OpenVPN/FZOpenVPNProfile.hpp');
-    expect(profile, contains(r'"client\ndev tun\nproto udp\nremote "'));
+    final contract = _source('ios/PacketTunnel/OpenVPN/FZActivationContract.hpp');
+    expect(
+      profile,
+      contains(r'"client\ndev tun\n" + TransportDirectives(a.endpoint)'),
+    );
+    expect(contract, contains(r'"proto udp\nremote " + endpoint'));
     expect(profile, isNot(contains('proto udp4')));
+    expect(contract, isNot(contains('proto udp4')));
     expect(source, contains('config.protoVersionOverride = 0;'));
     expect(source, isNot(contains('protoVersionOverride = 4')));
-    final rule = _body(source, 'bool TransportReachesEndpoint(', end: '\n}\n');
+    final rule = _body(
+      contract,
+      'inline bool TransportReachesEndpoint(',
+      end: '\n}\n',
+    );
     expect(rule, contains('std::memcmp(bytes + 12, &origin.s_addr, 4) == 0'));
     expect(rule, contains('bytes + 10'));
     expect(rule, contains('remote.s_addr == origin.s_addr'));
+    // Asio's "%<scope id>" suffix is removed before inet_pton.
+    final host = rule.indexOf('TransportHostText(address, &host)');
+    expect(host, greaterThanOrEqualTo(0));
+    expect(
+      rule.indexOf('inet_pton(AF_INET6, host.c_str(), &remote)'),
+      greaterThan(host),
+    );
+    expect(source, isNot(contains('bool TransportReachesEndpoint(')));
     final remote = _body(source, 'bool tun_builder_set_remote_address(');
     expect(
       remote,

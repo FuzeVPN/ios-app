@@ -57,6 +57,8 @@ typedef struct {
   int64_t last_handshake_unix_sec;  // 0 = no handshake yet (Unix seconds)
   uint64_t rx_bytes;                // received from the configured peer only
   uint64_t tx_bytes;                // sent to the configured peer only
+  uint64_t rx_data_messages;        // data messages of the peer, its keepalives included, handshakes excluded
+  uint64_t tx_data_packets;         // packets of the utun routed to the peer; a healthy peer answers within 10 s
   int32_t probe_passed;             // AmneziaWG: 1 once the tunnel check passed (sticky; checked for 25 s from the start); WireGuard: 0
   int32_t stopped_code;             // 0 while running, else FUZE_E_ENGINE_STOPPED
 } fuze_tunnel_status;
@@ -118,13 +120,17 @@ int32_t fuze_wg_start(int32_t tun_fd, const uint8_t *profile, size_t len);
 int32_t fuze_tunnel_status_get(int32_t handle, fuze_tunnel_status *out);
 
 // Sends one fixed DNS question to each profile resolver through the utun
-// (answers are ignored; only the counters qualify the path).
+// (answers are ignored; only the counters qualify the path). When the last
+// handshake is over 120 s old by the wall clock, its keys are expired first:
+// the engine's own clock stops during sleep, and the question then starts a
+// new handshake.
 // Returns FUZE_OK or FUZE_E_UNKNOWN_HANDLE.
 int32_t fuze_tunnel_solicit(int32_t handle);
 
 // After a default path change or a wake: re-resolves a global IPv4
-// endpoint for the new path (NAT64), rebinds the UDP sockets and sends
-// keepalives with the current keypair, in the background.
+// endpoint for the new path (NAT64), rebinds the UDP sockets, expires the
+// keys as fuze_tunnel_solicit does and sends keepalives with the current
+// keypair, in the background.
 // Returns FUZE_OK or FUZE_E_UNKNOWN_HANDLE.
 int32_t fuze_tunnel_path_changed(int32_t handle);
 

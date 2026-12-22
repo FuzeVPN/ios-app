@@ -1930,6 +1930,62 @@ void main() {
     expect(h.controller.guestMessageKey, 'billing.testPurchaseRejected');
   });
 
+  // Without an account, a receipt that carries no account
+  // token (an offer code redeemed in the App Store) recovers no guest. It is
+  // never sent to the guest restore route, whose refusal would ask for
+  // another store account; its management is offered instead.
+  for (final bool restore in <bool>[true, false]) {
+    test('an anonymous tokenless receipt offers its management '
+        '(${restore ? 'restore' : 'checkout'})', () async {
+      final h = _Harness();
+      addTearDown(h.close);
+      h.store.credential = _credential;
+      h.gateway.owned = const <PlayPurchase>[
+        PlayPurchase(
+          productId: 'premium',
+          purchaseToken: 'offer-code-fixture',
+          state: 'purchased',
+          obfuscatedAccountId: null,
+          acknowledged: true,
+        ),
+      ];
+      await h.controller.initialize();
+      await h.controller.billing.loadPlans();
+      expect(
+        restore
+            ? await h.controller.restoreGuestPurchases()
+            : await h.controller.beginGuestPurchase(_monthly),
+        isFalse,
+      );
+      expect(h.api.restoredTokens, isEmpty);
+      expect(h.api.restoredCredentials, isEmpty);
+      expect(h.api.verifiedTokens, isEmpty);
+      expect(h.gateway.openedOwners, isEmpty);
+      expect(h.store.pendingCredential, isNull);
+      expect(h.store.credential, _credential);
+      expect(h.store.sessionWrites, isEmpty);
+      expect(h.controller.profile, isNull);
+      expect(
+        h.controller.guestMessageKey,
+        BillingController.playExistingReceiptMessageKey,
+      );
+      expect(h.controller.canManageUnlinkedGuestReceipt, isTrue);
+
+      await h.controller.openUnlinkedGuestReceiptManagement();
+      expect(h.gateway.managementOpenings, 1);
+      expect(
+        h.controller.guestMessageKey,
+        BillingController.playExistingReceiptMessageKey,
+      );
+
+      h.gateway.managementFailure = true;
+      await h.controller.openUnlinkedGuestReceiptManagement();
+      expect(h.gateway.managementOpenings, 2);
+      expect(h.controller.guestMessageKey, 'billing.managementError');
+      expect(h.controller.canManageUnlinkedGuestReceipt, isFalse);
+    });
+  }
+
   testWidgets(
     'a restore 503 keeps the credential pair and retries the same owner after its delay',
     (tester) async {
@@ -2167,6 +2223,11 @@ Future<_Harness> _signedInGuest({
   h.store.autoResume = true;
   h.store.deviceIds['guest-fixture'] = 'device-fixture';
   h.store.migration = migration;
+  if (migration != null) {
+    // The migration of a device this account still has.
+    h.api.onDevices = (_) async =>
+        const DeviceList(limit: 2, devices: <VpnDevice>[_device]);
+  }
   h.store.migrationWriteFailure = migrationWriteFailure;
   h.tunnel.state = tunnelState;
   h.api.subscription = _active;
@@ -2720,6 +2781,16 @@ class _Gateway extends Fake
     required PlaySubscriptionPlan plan,
     required String obfuscatedAccountId,
   }) async => openedOwners.add(obfuscatedAccountId);
+  int managementOpenings = 0;
+  bool managementFailure = false;
+  @override
+  Future<void> openSubscriptionManagement() async {
+    managementOpenings++;
+    if (managementFailure) {
+      throw const PlayBillingException('management_unavailable');
+    }
+  }
+
   @override
   void dispose() {}
 }
@@ -2854,7 +2925,7 @@ void _guestAdmissionCorrectionTests() {
         (NetworkReachability.captive, 'network.captivePortal'),
         (NetworkReachability.unvalidated, 'network.unvalidated'),
         (NetworkReachability.online, 'network.apiUnreachable'),
-        (NetworkReachability.unknown, 'billing.comingSoon'),
+        (NetworkReachability.unknown, 'guest.serviceUnavailable'),
       ]) {
         final h = _Harness(tunnel: _ReachabilityTunnel(reachability));
         h.store.storedSession = _session('guest-token');
@@ -2888,7 +2959,7 @@ void _guestAdmissionCorrectionTests() {
         errorCode: 'server_error',
       );
       await h.controller.billing.refreshSubscription();
-      expect(h.controller.billing.messageKey, 'billing.comingSoon');
+      expect(h.controller.billing.messageKey, 'guest.serviceUnavailable');
       h.tunnel.state = const VpnRuntimeState(
         phase: VpnRuntimePhase.connected,
         protocol: VpnProtocol.wireGuard,
@@ -2896,7 +2967,7 @@ void _guestAdmissionCorrectionTests() {
       h.controller.tunnelState = h.tunnel.state;
       h.api.subscriptionFailure = const ApiNetworkException(stage: 'tls');
       await h.controller.billing.refreshSubscription();
-      expect(h.controller.billing.messageKey, 'billing.comingSoon');
+      expect(h.controller.billing.messageKey, 'guest.serviceUnavailable');
       expect((h.tunnel as _ReachabilityTunnel).probes, before);
     });
 

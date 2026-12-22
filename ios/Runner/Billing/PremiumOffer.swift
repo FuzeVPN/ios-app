@@ -12,7 +12,10 @@ enum BillingFailure: String, Error {
     /// The refusal of a checkout for `buyer` while the subscriptions whose
     /// account tokens are `owners` are active. A chain of another FuzeVPN
     /// account, or of none, cannot be bought again by this one: the server
-    /// keeps an active chain with its owner.
+    /// keeps an active chain with its owner. A purchase without a token, such
+    /// as an offer code redeemed in the App Store, stays refused. Family-shared
+    /// subscriptions are not the buyer's purchases and never reach `owners`
+    /// (see `StoreReceipt.isEvidence(_:includeUpgraded:)`).
     static func checkoutBlock(owners: [UUID?], buyer: UUID) -> BillingFailure? {
         guard !owners.isEmpty else { return nil }
         return owners.allSatisfy { $0 == buyer } ? .alreadyOwned : .accountMismatch

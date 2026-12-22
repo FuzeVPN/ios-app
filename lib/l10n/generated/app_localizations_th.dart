@@ -637,6 +637,12 @@ class AppLocalizationsTh extends AppLocalizations {
   String get action_copy => 'คัดลอก';
 
   @override
+  String get action_copied => 'คัดลอกแล้ว';
+
+  @override
+  String get action_copyFailed => 'ไม่สามารถคัดลอกได้';
+
+  @override
   String get action_update => 'อัปเดต';
 
   @override
@@ -831,7 +837,7 @@ class AppLocalizationsTh extends AppLocalizations {
       'location_migration_slow':
           'เซิร์ฟเวอร์ยังเตรียมย้ายไปยัง $target อยู่ ใช้ดำเนินการต่อในอีกสักครู่',
       'location_migration_conflict':
-          'สถานะอุปกรณ์บนเซิร์ฟเวอร์เปลี่ยนไป รีเฟรชอุปกรณ์ แล้วดำเนินการเปลี่ยนต่อ',
+          'รีเฟรชอุปกรณ์ แล้วลองเปลี่ยนตำแหน่งอีกครั้ง',
       'location_migration_verification_failed':
           'เซิร์ฟเวอร์ไม่ยืนยันตำแหน่งใหม่ ระบบยังคงข้อมูลระบุตัวตนภายในเครื่องก่อนหน้าไว้',
       'location_migration_device_changed':
@@ -931,13 +937,12 @@ class AppLocalizationsTh extends AppLocalizations {
           'ขณะนี้ยืนยันไม่ได้ว่าตำแหน่งนี้พร้อมใช้งานหรือไม่ เลือกตำแหน่งอื่นหรือลองใหม่ภายหลัง',
       'target_unavailable': 'เซิร์ฟเวอร์นี้ไม่พร้อมใช้งานชั่วคราว',
       'not_found': 'รายการนี้ไม่มีอยู่ในบัญชีของคุณแล้ว',
-      'invalid_openvpn_csr': 'สร้างข้อมูลระบุตัวตน OpenVPN ใหม่แล้วลองอีกครั้ง',
+      'invalid_openvpn_csr': 'เลือกอัตโนมัติหรือ WireGuard',
       'openvpn_profile_exists': 'มีโปรไฟล์ OpenVPN สำหรับอุปกรณ์นี้อยู่แล้ว',
       'openvpn_profile_revoked': 'ต่ออายุโปรไฟล์ OpenVPN เพื่อดำเนินการต่อ',
       'openvpn_operation_pending':
           'การเปลี่ยนแปลงยังอยู่ระหว่างเผยแพร่ ลองใหม่ภายหลัง',
-      'openvpn_operation_terminal':
-          'สร้างข้อมูลระบุตัวตน OpenVPN ใหม่แล้วลองอีกครั้ง',
+      'openvpn_operation_terminal': 'เลือกอัตโนมัติหรือ WireGuard',
       'openvpn_address_unavailable':
           'ขณะนี้ไม่มีที่อยู่ OpenVPN ที่พร้อมใช้งาน',
       'openvpn_profile_conflict':
@@ -1107,6 +1112,7 @@ class AppLocalizationsTh extends AppLocalizations {
       'tunnel_active_for_another_account': 'อุโมงค์ของบัญชีอื่นยังทำงานอยู่',
       'tunnel_already_active': 'อุโมงค์ภายในเครื่องทำงานอยู่แล้ว',
       'tunnel_stop_timeout': 'ยังยืนยันการหยุด $protocol ไม่ได้',
+      'tunnel_stop_failed': 'เซสชัน VPN ยังทำงานอยู่',
       'tunnel_disconnected': '$protocol ถูกขัดจังหวะ',
       'native_bridge_unavailable': 'บริดจ์ Android ไม่พร้อมใช้งาน',
       'native_operation_failed': 'การดำเนินการ Android ถูกขัดจังหวะ',
@@ -1307,6 +1313,8 @@ class AppLocalizationsTh extends AppLocalizations {
           'Android รายงานว่าเซสชัน VPN ก่อนหน้ายังใช้อินเทอร์เฟซอยู่',
       'tunnel_stop_timeout':
           'เอ็นจิน $protocol ไม่ยืนยันการปล่อยอินเทอร์เฟซ VPN ภายในเวลาที่กำหนด',
+      'tunnel_stop_failed':
+          'ต้องหยุดอุโมงค์ก่อนหน้าให้สมบูรณ์ก่อนเริ่มการเชื่อมต่อใหม่',
       'tunnel_disconnected':
           'เอ็นจินภายในเครื่องรายงานว่าอุโมงค์จบลงโดยไม่คาดคิดหลังเริ่มทำงาน',
       'native_bridge_unavailable':

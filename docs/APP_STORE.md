@@ -25,6 +25,61 @@ l’éligibilité à l’essai, utilise ses prix localisés et vérifie l’offr
 avant de lancer la feuille de paiement. Le service reçoit uniquement la preuve
 de transaction. Il détermine le produit et les droits associés côté serveur.
 
+### Présentation du prix et de l’essai
+
+La [page Abonnements d’Apple](https://developer.apple.com/app-store/subscriptions/)
+demande que le montant facturé soit l’élément de prix le plus visible. Sur iOS,
+l’écran d’abonnement applique donc ces règles :
+
+- le grand titre et le sous-titre ne parlent jamais de l’essai ;
+- après le choix d’une formule avec essai, le résumé commence par le prix
+  facturé et sa période, en 24 points. « Aujourd’hui, rien à payer » et la
+  durée de l’essai viennent dessous, en 14 points, puis le prix suivant et la
+  date prévue du premier débit ;
+- sur un écran de 375 × 667 points, le prix, la mention de l’essai et le bouton
+  sont visibles en même temps. Dans quelques langues aux textes plus longs
+  (tamoul, birman), un léger défilement peut rester nécessaire : à contrôler
+  sur iPhone ;
+- le résultat d’un achat ou d’une restauration s’affiche juste au-dessus du
+  bouton. La page y revient d’elle-même, sans qu’il faille la faire défiler.
+
+`test/audit5_comptes_paywall_test.dart` vérifie le prix et l’essai en français
+et en anglais, à la taille de texte par défaut, et le résultat d’un achat ou
+d’une restauration en français, avec un texte agrandi aussi.
+L’App Review reste seule juge de cette présentation.
+
+### Partage familial et codes d’offre interdits
+
+**Ne jamais activer le partage familial** sur `com.fuzevpn.premium.monthly`
+ni sur `com.fuzevpn.premium.yearly`. Dans App Store Connect, ce réglage est
+irréversible : une fois activé, il ne se désactive plus pour le produit. Une
+transaction partagée en famille (`ownershipType` = `familyShared`) relève de
+l’achat d’un autre membre et n’est rattachée à aucun compte FuzeVPN du
+bénéficiaire. Le client iOS l’écarte : il ne l’envoie ni à la vérification,
+ni à la restauration, ni à la récupération invitée, et ne s’en sert pas pour
+refuser l’achat du bénéficiaire. Celui-ci peut donc s’abonner lui-même, mais
+le partage ne lui donne aucun droit. Quand StoreKit la livre par
+`Transaction.updates`, l’app la finalise sans la transmettre à Flutter, pour
+qu’elle ne revienne pas à chaque lancement.
+
+Ce traitement est vérifié par `tools/tests/storekit.sh` sur les champs de la
+transaction (`StoreReceipt.isEvidence` et `StoreReceipt.isFamilyShared`).
+Une `Transaction` ne se construit pas hors de StoreKit : le passage d’une
+vraie transaction partagée par `owned()`, `finish()` et `Transaction.updates`
+n’est pas exercé. Il demanderait le partage familial actif sur un produit, ce
+qui est interdit sur les deux produits de production.
+
+**Ne créer aucun code d’offre**, ni aucune autre offre que l’essai gratuit
+décrit ci-dessus, tant que l’app ne les gère pas. Un code utilisé dans l’App
+Store produit une transaction sans `appAccountToken` : le service ne peut la
+rattacher à aucun compte et l’abonné paierait sans accès. L’app ne l’envoie
+pas à la vérification et refuse tout nouvel achat de ce compte Apple avec le
+code `account_mismatch`. Elle affiche `billing.playReceiptUnlinked` (« ce
+compte de l’App Store détient déjà un abonnement Fuze Premium qui n’est pas
+actif pour ce compte FuzeVPN ») et propose la gestion de l’abonnement. Prendre
+en charge les codes d’offre demanderait une feuille d’échange dans l’app et un
+rattachement côté serveur, qui restent à concevoir.
+
 ## Requêtes et réponses
 
 L’origine de production est `https://api.fuzevpn.com/`. Les échanges utilisent
@@ -74,6 +129,20 @@ conversion d’un compte invité en compte personnel. Refuser un second achat
 avec `purchase_allowed: false` si le compte possède déjà un abonnement actif,
 quelle que soit la boutique, ou attend le règlement d’un achat précédent.
 
+Si cette lecture ou celle des droits échoue, l’app n’ouvre aucun paiement et
+choisit son message d’après la réponse :
+
+| Échec | Message affiché |
+|---|---|
+| Réseau du téléphone | Le message de cette panne (absence de réseau, connexion à un réseau Wi-Fi, etc.). |
+| HTTP 404 (route absente) | `billing.comingSoon` : les abonnements ne sont pas encore proposés. |
+| Toute autre réponse, dont 429 et 5xx | `guest.serviceUnavailable` : le service est momentanément indisponible. |
+
+Un achat peut donner les droits d’abonnement sans que le profil de compte ait
+pu être relu. Tant que ce profil n’autorise pas le VPN, l’app relit `/v1/me` au
+retour au premier plan, à l’événement de facturation suivant et par
+**Actualiser l’accès**. Un échec n’est pas répété en boucle.
+
 ### Vérification d’une transaction
 
 `POST /v1/billing/providers/app-store/purchases/verify` requiert une session.
@@ -115,6 +184,8 @@ jamais transférée. Avant tout paiement, l’app relit les abonnements actifs d
 groupe. Si l’un d’eux porte un autre `appAccountToken`, ou aucun, elle refuse
 l’achat avec le code `account_mismatch` et affiche
 `billing.playReceiptUnlinked`, avec l’accès à la gestion des abonnements.
+Un abonnement partagé en famille n’est pas un achat du compte Apple : il
+n’entre pas dans ce contrôle et ne bloque aucun achat.
 Si la vérification répond tout de même HTTP 409 `app_store_account_mismatch`,
 l’app ne finalise pas la transaction et ne la présente pas comme un paiement
 en attente. Elle affiche ce même message, bloque un nouvel achat et propose
@@ -203,6 +274,24 @@ un autre compte, répondre HTTP 409 avec `{"error":"guest_credential_conflict"}`
 Le client réessaie une seule fois avec un secret neuf dans ce dernier cas.
 Il n’appelle `finishTransaction` qu’après adoption de la session vérifiée.
 
+#### Reçu dont le propriétaire a été supprimé
+
+**Contrat proposé. La réponse actuelle du service n’est pas connue : elle
+reste à confirmer.** Quand un compte FuzeVPN est supprimé, son abonnement Apple
+continue et son reçu désigne un propriétaire qui n’existe plus. Le service doit
+alors répondre HTTP 409 avec `{"error":"app_store_account_mismatch"}`. Il ne
+doit pas répondre `account_login_required` : ce code demande de se connecter à
+un compte qui n’ouvre plus. Il ne doit pas non plus créer un invité ni
+transférer l’abonnement.
+
+Sur ce code, choisir une formule ou toucher **Déjà acheté ?** affiche
+`billing.playReceiptUnlinked` et propose la gestion de l’abonnement Apple.
+Aucun paiement n’est lancé et la transaction n’est pas finalisée. L’utilisateur
+peut arrêter le renouvellement, puis s’abonner de nouveau après l’échéance.
+Tant que le service répond `account_login_required` dans ce cas, l’app
+continue de demander une connexion impossible : la correction n’est complète
+qu’avec cette réponse du service.
+
 ### Erreurs proposées pour le service
 
 Employer le format commun `{"error":"code_stable"}`. Les erreurs ne doivent
@@ -211,7 +300,7 @@ contenir aucune copie du reçu ou du contexte d’achat.
 | HTTP | Code proposé | Emploi et traitement du client |
 |---|---|---|
 | 400 | `app_store_purchase_invalid` | Justificatif illisible ou invalide, y compris toute signature invalide hors du cas `Xcode` ci-dessous. |
-| 409 | `app_store_account_mismatch` | Chaîne liée à un autre compte FuzeVPN. Refus définitif, sans finalisation. |
+| 409 | `app_store_account_mismatch` | Chaîne liée à un autre compte FuzeVPN. Sur la route invitée, propriétaire supprimé (proposé, à confirmer). Refus définitif, sans finalisation. |
 | 409 | `app_store_purchase_unsupported` | Transaction que le service ne prend pas en charge. Le client la garde non réglée et affiche `billing.verificationError`. |
 | 409 | `app_store_test_purchase_not_allowed` | Uniquement pour une transaction de l’environnement `Xcode` (chaîne de certificats non Apple et charge utile `environment` = `Xcode`), jamais pour `Sandbox` ni `Production`. Sur les deux routes. Refus définitif, sans finalisation. |
 | 503 | `app_store_unavailable` | Indisponibilité temporaire. |
@@ -227,7 +316,13 @@ StoreKit rend seulement l’app inactive et ne déclenche aucune restauration.
 Une restauration automatique ne remplace pas le message affiché, par exemple
 le résultat d’un achat, et n’annonce ni `billing.restoreEmpty` ni
 `billing.restored`, sauf si l’accès revient. Ces deux messages restent
-réservés à la restauration demandée par l’utilisateur. La méthode `finishTransaction` reçoit
+réservés à la restauration demandée par l’utilisateur. Si cette lecture
+automatique échoue pour un moment (réseau, 429, 5xx) alors que l’accès est déjà
+connu, l’app ne dit rien : elle garde le message affiché et ne présente pas le
+reçu comme un paiement en attente. Un refus définitif, une perte d’accès et un
+achat encore non réglé sont toujours annoncés. Exception : la lecture du
+lancement publie encore l’un de ces deux messages ; l’onglet Compte et l’écran
+d’abonnement l’effacent à leur ouverture. La méthode `finishTransaction` reçoit
 `{"purchaseToken":"<JWS>"}` après vérification serveur. Si elle échoue, la
 transaction peut être relue lors d’une restauration. Le canal
 `com.fuzevpn/billing/events` accepte aussi `pending` avec
@@ -250,6 +345,14 @@ même compte Apple, puis vérifier que B reçoit les droits, que la transaction
 est finalisée et que A ne les retrouve pas. Vérifier aussi qu’un compte B ne
 peut pas payer tant que l’abonnement de A est actif, et qu’il voit le message
 de blocage.
+
+Avant soumission, vérifier dans App Store Connect que le partage familial
+est désactivé sur `com.fuzevpn.premium.monthly` et sur
+`com.fuzevpn.premium.yearly`, et qu’aucun code d’offre ni aucune offre autre
+que l’essai gratuit de 14 jours n’existe pour ces produits (voir
+[Partage familial et codes d’offre interdits](#partage-familial-et-codes-doffre-interdits)).
+Le partage familial activé par erreur ne peut pas être retiré : ne pas
+soumettre, et prévoir sa prise en charge côté service avant toute publication.
 
 Avant soumission, reproduire aussi l’achat de l’App Review : avec un compte
 Sandbox, acheter dans une build de production qui appelle le serveur de

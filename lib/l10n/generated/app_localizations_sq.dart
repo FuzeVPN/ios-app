@@ -644,6 +644,12 @@ class AppLocalizationsSq extends AppLocalizations {
   String get action_copy => 'Kopjo';
 
   @override
+  String get action_copied => 'U kopjua';
+
+  @override
+  String get action_copyFailed => 'Nuk mund të kopjohet';
+
+  @override
   String get action_update => 'Përditëso';
 
   @override
@@ -846,7 +852,7 @@ class AppLocalizationsSq extends AppLocalizations {
       'location_migration_slow':
           'Serveri ende po e përgatit zhvendosjen te $target. Rifilloni ndryshimin pas disa çastesh.',
       'location_migration_conflict':
-          'Gjendja e pajisjes ndryshoi në server. Përditësoni pajisjet, pastaj rifilloni ndryshimin.',
+          'Përditësoni pajisjet, pastaj provoni përsëri ndryshimin e vendndodhjes.',
       'location_migration_verification_failed':
           'Serveri nuk e konfirmoi vendndodhjen e re. Identiteti i mëparshëm lokal u ruajt.',
       'location_migration_device_changed':
@@ -955,15 +961,13 @@ class AppLocalizationsSq extends AppLocalizations {
           'Nuk mund të konfirmojmë nëse kjo vendndodhje disponohet tani. Zgjidhni një vendndodhje tjetër ose provoni përsëri më vonë.',
       'target_unavailable': 'Ky server nuk disponohet përkohësisht.',
       'not_found': 'Ky element nuk disponohet më në llogarinë tuaj.',
-      'invalid_openvpn_csr':
-          'Krijoni një identitet të ri OpenVPN dhe provoni përsëri.',
+      'invalid_openvpn_csr': 'Zgjidhni Automatik ose WireGuard.',
       'openvpn_profile_exists':
           'Ekziston tashmë një profil OpenVPN për këtë pajisje.',
       'openvpn_profile_revoked': 'Rinovoni profilin OpenVPN për të vazhduar.',
       'openvpn_operation_pending':
           'Ndryshimi po përhapet ende. Provoni përsëri më vonë.',
-      'openvpn_operation_terminal':
-          'Krijoni një identitet të ri OpenVPN dhe provoni përsëri.',
+      'openvpn_operation_terminal': 'Zgjidhni Automatik ose WireGuard.',
       'openvpn_address_unavailable':
           'Aktualisht nuk ka asnjë adresë OpenVPN të disponueshme.',
       'openvpn_profile_conflict':
@@ -1141,6 +1145,7 @@ class AppLocalizationsSq extends AppLocalizations {
           'Tuneli i një llogarie tjetër është ende aktiv',
       'tunnel_already_active': 'Tuneli nativ është tashmë aktiv',
       'tunnel_stop_timeout': 'Ndalimi i $protocol nuk u konfirmua',
+      'tunnel_stop_failed': 'Sesioni VPN është ende aktiv',
       'tunnel_disconnected': '$protocol u ndërpre',
       'native_bridge_unavailable': 'Ura Android nuk disponohet',
       'native_operation_failed': 'Veprimi Android u ndërpre',
@@ -1345,6 +1350,8 @@ class AppLocalizationsSq extends AppLocalizations {
           'Android raporton se një sesion i mëparshëm VPN po e përdor ende ndërfaqen.',
       'tunnel_stop_timeout':
           'Motori $protocol nuk konfirmoi lirimin e ndërfaqes VPN brenda kohës së caktuar.',
+      'tunnel_stop_failed':
+          'Tuneli i mëparshëm duhet të ndalet plotësisht përpara lidhjes së re.',
       'tunnel_disconnected':
           'Motori nativ raportoi se tuneli u mbyll papritur pas nisjes.',
       'native_bridge_unavailable':

@@ -90,6 +90,29 @@ void main() {
     final oldNames = RegExp(
       'Android|اندروید|Google[ -]Play|VpnService|Keystore',
     );
+    // A store rule never rewrites the end of a longer word
+    // ("ein" -> "eim"). Articles and case endings agree with "App Store":
+    // feminine in Portuguese, "az" and back-vowel endings in Hungarian,
+    // back-vowel endings in Turkish and Azerbaijani.
+    final brokenForms = {
+      'de': RegExp(r'(?<!\p{L})(?:eim|keim|deim|seim|meim) ', unicode: true),
+      'pt': RegExp(
+        r'(?<!\p{L})(?:[Oo]|[Dd]o|[Nn]o|[Pp]elo|[Aa]o) App Store',
+        unicode: true,
+      ),
+      'hu': RegExp(
+        r'(?<!\p{L})[Aa] App Store|App Store-?(?:ben|en)(?!\p{L})',
+        unicode: true,
+      ),
+      'tr': RegExp(r"App Store['’]den?(?!\p{L})", unicode: true),
+      'az': RegExp(r'App Store-dən?(?!\p{L})', unicode: true),
+    };
+    void expectWellFormed(String value, String languageTag, String reason) {
+      final broken = brokenForms[languageTag];
+      if (broken == null) return;
+      expect(value, isNot(contains(broken)), reason: reason);
+    }
+
     for (final language in AppLanguages.all) {
       final local = lookupAppLocalizations(language.locale);
       final disclosure = PlatformFeatures.brandText(local.vpnDisclosure_body);
@@ -115,7 +138,7 @@ void main() {
         'guest.emailExists',
       ]) {
         final value = AppCopy.resolve(local, key);
-        // AUDIT-IOS-3 07: with or without a trial, the App Store terms name
+        // With or without a trial, the App Store terms name
         // the 24-hour cancellation deadline.
         if (const {
           'billing.trialTerms',
@@ -130,6 +153,7 @@ void main() {
           reason: '${language.tag} $key',
         );
         expect(value, contains('App Store'), reason: '${language.tag} $key');
+        expectWellFormed(value, local.localeName, '${language.tag} $key');
       }
       for (final code in [
         'vpn_permission_denied',
@@ -148,6 +172,7 @@ void main() {
             isNot(contains(oldNames)),
             reason: '${language.tag} $code',
           );
+          expectWellFormed(value, local.localeName, '${language.tag} $code');
         }
       }
     }
@@ -162,13 +187,68 @@ void main() {
       AppCopy.resolve(fr, 'billing.continue'),
       'Continuer avec l’App Store',
     );
+    final de = lookupAppLocalizations(const Locale('de'));
+    expect(
+      AppCopy.resolve(de, 'billing.deleteAccountWarning'),
+      'Wenn Sie ein App Store-Abonnement haben, deaktiviert das Löschen Ihres '
+      'FuzeVPN-Kontos dessen Verlängerung nicht. Verwalten oder deaktivieren '
+      'Sie die Verlängerung separat im App Store.',
+    );
+    expect(
+      PlatformFeatures.brandText(
+        'Kein Google Play-Konto: dein Google-Play-Abonnement, Mit Google Play.',
+        localeName: 'de',
+      ),
+      'Kein App Store-Konto: dein App Store-Abonnement, Mit dem App Store.',
+    );
+    final pt = lookupAppLocalizations(const Locale('pt'));
+    expect(
+      AppCopy.resolve(pt, 'billing.continue'),
+      'Continuar com a App Store',
+    );
+    expect(
+      AppCopy.resolve(pt, 'billing.storeUnavailable'),
+      'A App Store não está disponível neste dispositivo.',
+    );
+    expect(
+      AppCopy.resolve(pt, 'billing.deleteAccountWarning'),
+      'Se você tem uma assinatura da App Store, excluir sua conta FuzeVPN não '
+      'cancela a renovação. Gerencie ou cancele a renovação separadamente na '
+      'App Store.',
+    );
+    expect(
+      AppCopy.resolve(pt, 'billing.priceDisclosure'),
+      startsWith('Preço fornecido pela App Store.'),
+    );
+    expect(
+      PlatformFeatures.brandText(
+        'Plano Google Play. Ao Google Play, pedido Google Play.',
+        localeName: 'pt',
+      ),
+      'Plano App Store. À App Store, pedido App Store.',
+    );
+    for (final (tag, text) in [
+      ('hu', 'Lemondás az App Store-ban'),
+      ('tr', 'App Store’dan iptal'),
+      ('az', 'App Store-da ləğv edin'),
+    ]) {
+      final local = lookupAppLocalizations(Locale(tag));
+      expect(AppCopy.resolve(local, 'billing.cancellation'), text, reason: tag);
+    }
+    expect(
+      AppCopy.resolve(
+        lookupAppLocalizations(const Locale('hu')),
+        'billing.storeUnavailable',
+      ),
+      'Az App Store nem érhető el ezen az eszközön.',
+    );
     expect(
       AppCopy.resolve(fr, 'locations.changeActive', arguments: {'name': name}),
       contains(name),
     );
   });
 
-  // AUDIT-IOS-3 07: the iOS renewal terms replace the Google Play ones only
+  // The iOS renewal terms replace the Google Play ones only
   // on iOS. The test purchase refusal names neither Android nor Google Play.
   test('renewal terms and test purchase refusal depend on the OS', () {
     addTearDown(() => debugDefaultTargetPlatformOverride = null);

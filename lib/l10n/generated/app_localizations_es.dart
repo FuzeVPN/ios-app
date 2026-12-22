@@ -642,6 +642,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get action_copy => 'Copiar';
 
   @override
+  String get action_copied => 'Copiado';
+
+  @override
+  String get action_copyFailed => 'No se puede copiar';
+
+  @override
   String get action_update => 'Actualizar';
 
   @override
@@ -841,7 +847,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'location_migration_slow':
           'El servidor todavía prepara el traslado a $target. Usa Reanudar dentro de unos instantes.',
       'location_migration_conflict':
-          'El estado del dispositivo cambió en el servidor. Actualiza los dispositivos y reanuda el cambio.',
+          'Actualiza los dispositivos e intenta de nuevo el cambio de ubicación.',
       'location_migration_verification_failed':
           'El servidor no confirmó la nueva ubicación. Se conservó la identidad local anterior.',
       'location_migration_device_changed':
@@ -946,15 +952,13 @@ class AppLocalizationsEs extends AppLocalizations {
           'No podemos confirmar si esta ubicación está disponible ahora. Elige otra ubicación o inténtalo más tarde.',
       'target_unavailable': 'Este servidor no está disponible temporalmente.',
       'not_found': 'Este elemento ya no está disponible en tu cuenta.',
-      'invalid_openvpn_csr':
-          'Crea una nueva identidad OpenVPN e inténtalo de nuevo.',
+      'invalid_openvpn_csr': 'Elige Automático o WireGuard.',
       'openvpn_profile_exists':
           'Ya existe un perfil OpenVPN para este dispositivo.',
       'openvpn_profile_revoked': 'Renueva el perfil OpenVPN para continuar.',
       'openvpn_operation_pending':
           'El cambio todavía se está propagando. Inténtalo más tarde.',
-      'openvpn_operation_terminal':
-          'Crea una nueva identidad OpenVPN e inténtalo de nuevo.',
+      'openvpn_operation_terminal': 'Elige Automático o WireGuard.',
       'openvpn_address_unavailable':
           'No hay ninguna dirección OpenVPN disponible ahora.',
       'openvpn_profile_conflict':
@@ -1130,6 +1134,7 @@ class AppLocalizationsEs extends AppLocalizations {
           'El túnel de otra cuenta sigue activo',
       'tunnel_already_active': 'Túnel nativo ya activo',
       'tunnel_stop_timeout': 'Detención de $protocol no confirmada',
+      'tunnel_stop_failed': 'Sesión VPN todavía activa',
       'tunnel_disconnected': '$protocol interrumpido',
       'native_bridge_unavailable': 'Puente Android no disponible',
       'native_operation_failed': 'Operación Android interrumpida',
@@ -1337,6 +1342,8 @@ class AppLocalizationsEs extends AppLocalizations {
           'Android indica que una sesión VPN anterior todavía utiliza la interfaz.',
       'tunnel_stop_timeout':
           'El motor $protocol no confirmó la liberación de la interfaz VPN dentro del plazo.',
+      'tunnel_stop_failed':
+          'El túnel anterior debe estar totalmente detenido antes de la nueva conexión.',
       'tunnel_disconnected':
           'El motor nativo indicó que el túnel terminó inesperadamente después de iniciarse.',
       'native_bridge_unavailable':

@@ -646,6 +646,12 @@ class AppLocalizationsMy extends AppLocalizations {
   String get action_copy => 'မိတ္တူကူးရန်';
 
   @override
+  String get action_copied => 'ကူးယူပြီးပါပြီ';
+
+  @override
+  String get action_copyFailed => 'ကူးယူ၍ မရပါ';
+
+  @override
   String get action_update => 'အပ်ဒိတ်လုပ်ရန်';
 
   @override
@@ -846,7 +852,7 @@ class AppLocalizationsMy extends AppLocalizations {
       'location_migration_slow':
           'ဆာဗာသည် $target သို့ ပြောင်းရန် ဆက်လက် ပြင်ဆင်နေဆဲ ဖြစ်ပါသည်။ ခဏအကြာတွင် “ဆက်လုပ်ရန်” ကို နှိပ်ပါ။',
       'location_migration_conflict':
-          'ဆာဗာပေါ်ရှိ စက်ပစ္စည်းအခြေအနေ ပြောင်းလဲသွားပါသည်။ စက်ပစ္စည်းများကို ပြန်လည်ဆန်းသစ်ပြီး ပြောင်းလဲမှုကို ဆက်လုပ်ပါ။',
+          'စက်ပစ္စည်းများကို ပြန်လည်ဆန်းသစ်ပြီး တည်နေရာ ပြောင်းခြင်းကို ထပ်ကြိုးစားပါ။',
       'location_migration_verification_failed':
           'ဆာဗာက တည်နေရာအသစ်ကို အတည်မပြုနိုင်ပါ။ ယခင် စက်ပေါ်ရှိ အထောက်အထားကို ထိန်းသိမ်းထားပါသည်။',
       'location_migration_device_changed':
@@ -953,8 +959,7 @@ class AppLocalizationsMy extends AppLocalizations {
           'ဤတည်နေရာ ယခု ရရှိနိုင်မနိုင် အတည်ပြု၍ မရပါ။ အခြားတည်နေရာ ရွေးချယ်ပါ သို့မဟုတ် နောက်မှ ထပ်ကြိုးစားပါ။',
       'target_unavailable': 'ဤဆာဗာ ယာယီ မရရှိနိုင်ပါ။',
       'not_found': 'ဤအရာသည် သင့်အကောင့်တွင် မရှိတော့ပါ။',
-      'invalid_openvpn_csr':
-          'OpenVPN အထောက်အထား အသစ် ဖန်တီးပြီး ထပ်ကြိုးစားပါ။',
+      'invalid_openvpn_csr': 'အလိုအလျောက် သို့မဟုတ် WireGuard ကို ရွေးပါ။',
       'openvpn_profile_exists':
           'ဤစက်ပစ္စည်းအတွက် OpenVPN ပရိုဖိုင် ရှိပြီးဖြစ်သည်။',
       'openvpn_profile_revoked':
@@ -962,7 +967,7 @@ class AppLocalizationsMy extends AppLocalizations {
       'openvpn_operation_pending':
           'ပြောင်းလဲမှု ဆာဗာများသို့ ရောက်ရှိနေဆဲ ဖြစ်သည်။ နောက်မှ ထပ်ကြိုးစားပါ။',
       'openvpn_operation_terminal':
-          'OpenVPN အထောက်အထား အသစ် ဖန်တီးပြီး ထပ်ကြိုးစားပါ။',
+          'အလိုအလျောက် သို့မဟုတ် WireGuard ကို ရွေးပါ။',
       'openvpn_address_unavailable':
           'ယခုအချိန်တွင် OpenVPN လိပ်စာ မရရှိနိုင်ပါ။',
       'openvpn_profile_conflict':
@@ -1136,6 +1141,7 @@ class AppLocalizationsMy extends AppLocalizations {
           'အခြားအကောင့်၏ တန်နယ် ဆက်လက်အသုံးပြုနေဆဲ',
       'tunnel_already_active': 'အတွင်းပိုင်း တန်နယ် ဖွင့်ပြီးသား ဖြစ်သည်',
       'tunnel_stop_timeout': '$protocol ရပ်တန့်မှု အတည်မပြုရပါ',
+      'tunnel_stop_failed': 'VPN ဆက်ရှင် ဆက်လက်အသုံးပြုနေဆဲ',
       'tunnel_disconnected': '$protocol ချိတ်ဆက်မှု ပြတ်တောက်သွားသည်',
       'native_bridge_unavailable': 'Android ဆက်သွယ်ရေးတံတား မရနိုင်ပါ',
       'native_operation_failed': 'Android လုပ်ဆောင်ချက် ရပ်ဆိုင်းသွားသည်',
@@ -1342,6 +1348,8 @@ class AppLocalizationsMy extends AppLocalizations {
           'ယခင် VPN ဆက်ရှင်က အင်တာဖေ့စ်ကို ဆက်လက်အသုံးပြုနေဆဲ ဖြစ်ကြောင်း Android က အစီရင်ခံပါသည်။',
       'tunnel_stop_timeout':
           '$protocol အင်ဂျင်က သတ်မှတ်ချိန်အတွင်း VPN အင်တာဖေ့စ် လွှတ်ပေးခြင်းကို အတည်မပြုနိုင်ပါ။',
+      'tunnel_stop_failed':
+          'ချိတ်ဆက်မှုအသစ် မစတင်မီ ယခင် တန်နယ်ကို အပြည့်အဝ ရပ်တန့်ရပါမည်။',
       'tunnel_disconnected':
           'စတင်ပြီးနောက် တန်နယ် မမျှော်လင့်ဘဲ ပြီးဆုံးသွားကြောင်း အတွင်းပိုင်း အင်ဂျင်က အစီရင်ခံပါသည်။',
       'native_bridge_unavailable':

@@ -75,9 +75,7 @@ final class TunnelModule: VpnMethodModule, VpnStatePublisher, TunnelSessionHooks
     func currentStateMap() -> [String: Any] { snapshots.value }
 
     func publish(_ status: String, _ message: String? = nil, owner: TunnelOwner? = nil) {
-        state.status = status
-        state.message = message
-        state.owner = owner ?? state.active?.owner ?? .none
+        state.update(status, message, owner: owner)
         snapshots.publish(state)
     }
 
@@ -149,7 +147,7 @@ final class TunnelModule: VpnMethodModule, VpnStatePublisher, TunnelSessionHooks
                 guard !cancelled() else { throw BridgeError.cancelled }
                 if allowed {
                     if !accepted { try self.store.write(StoreKeys.vpnDisclosureVersion, "1") }
-                    if self.state.active == nil { self.publish("idle") }
+                    if self.state.active == nil, self.state.pending == nil { self.publish("idle") }
                 } else {
                     self.publish("error", "vpn_permission_denied")
                 }
@@ -195,7 +193,7 @@ final class TunnelModule: VpnMethodModule, VpnStatePublisher, TunnelSessionHooks
             self.state.termination = result
             self.state.revocation = nil
             guard let result else {
-                if self.state.active == nil { self.publish("idle") }
+                if self.state.active == nil, self.state.pending == nil { self.publish("idle") }
                 else { self.snapshots.publish(self.state) }
                 return
             }
@@ -214,13 +212,15 @@ final class TunnelModule: VpnMethodModule, VpnStatePublisher, TunnelSessionHooks
         defer { activity.end() }
         // A stop withdraws any unproven connection, even if it times out:
         // a relaunch must never adopt a tunnel the person asked to stop.
+        // An attempt still shown keeps its location until the stop is
+        // confirmed, as a proven record does.
         ActiveTunnel.clearPending(in: store)
         if let result = session.lifecycle.termination, result.inProgress {
             state.termination = result.map
             state.revocation = nil
         }
         let ending = state.termination?["in_progress"] as? Bool == true
-        let owner = state.active?.owner ?? state.owner
+        let owner = state.stopOwner
         if manager.running || state.active != nil {
             publish("disconnecting", ending ? "session_ending" : nil)
         }
@@ -235,12 +235,9 @@ final class TunnelModule: VpnMethodModule, VpnStatePublisher, TunnelSessionHooks
     }
 
     func clearActive() {
-        state.active = nil
-        state.statistics = nil
+        state.clearTunnel(in: store)
         lastSample = nil
         pendingStealthRefresh = nil
-        try? store.remove(StoreKeys.activeTunnel)
-        ActiveTunnel.clearPending(in: store)
     }
 }
 

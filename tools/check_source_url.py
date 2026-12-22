@@ -2,18 +2,29 @@
 # SPDX-License-Identifier: MPL-2.0
 """Fail unless the MPL-2.0 source link of the iOS license page is public.
 
-The license page links to <sourceCodeRepository>/tree/v<version>
-(lib/features/home/account_page.dart), with the repository of
-lib/widgets/third_party_notices.dart and the version of pubspec.yaml.
-Before a build is distributed, that exact address must answer 200 to an
-anonymous request: the repository is public and the v<version> tag exists.
-A redirect is refused, since the binary names this address.
+Every distributed build has its own tag, ios-v<version>-<build>, where
+<version> and <build> are the CFBundleShortVersionString and CFBundleVersion
+of the build ($(FLUTTER_BUILD_NAME) and $(FLUTTER_BUILD_NUMBER)). The license
+page links to <sourceCodeRepository>/tree/ios-v<version>-<build>
+(installedSourceCodeUrl in lib/widgets/third_party_notices.dart), with the
+version and build number it reads from the installed bundle. Before a build is
+distributed, that exact address must answer 200 to an anonymous request: the
+repository is public and the tag exists. A redirect is refused, since the
+binary names this address.
+
+The version and build number come from --build-name and --build-number, which
+build-native.sh passes from the Xcode build settings, or else from the
+version x.y.z+build of pubspec.yaml. A build name other than pubspec.yaml's
+fails unless --allow-build-name-override acknowledges it; a build number other
+than pubspec.yaml's is accepted (flutter build ipa --build-number).
 
 With --require-head, the tag must also name the commit being built: the
 tracked files have no uncommitted change, and both the local tag and the
-tag of the public repository resolve to HEAD.
+tag of the public repository resolve to HEAD. A published tag never moves:
+a second build of the same version gets a new build number, hence a new tag.
 
     python3 tools/check_source_url.py [--print-url | --require-head]
+        [--build-name x.y.z] [--build-number n] [--allow-build-name-override]
 
 build-native.sh runs it with --require-head for every device Archive
 (ACTION=install). Ordinary CI pushes do not.
@@ -30,18 +41,54 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 TIMEOUT = 60
 COMMIT = re.compile(r"[0-9a-f]{40}(?:[0-9a-f]{24})?")
-VERSION = re.compile(r"(?m)^version:\s*([0-9]+\.[0-9]+\.[0-9]+)(?:\+[0-9]+)?\s*$")
+PUBSPEC_VERSION = re.compile(r"(?m)^version:\s*([^\s+]+)(?:\+([^\s]+))?\s*$")
+# The versions the app reports and links (DiagnosticMetadata.fromJson): three
+# numeric components without leading zeros.
+BUILD_NAME = re.compile(r"(?:0|[1-9][0-9]{0,4})(?:\.(?:0|[1-9][0-9]{0,4})){2}")
+# CFBundleVersion as the app reads it: an integer up to 2147483647.
+BUILD_NUMBER = re.compile(r"[0-9]{1,10}")
+MAX_BUILD_NUMBER = 2147483647
 REPOSITORY = re.compile(
     r"isIos\s*\?\s*'(https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)'"
 )
 
 
-def app_version(pubspec):
-    """The x.y.z part of pubspec.yaml's version, as CFBundleShortVersionString."""
-    match = VERSION.search(pubspec)
+def tag_name(version, build):
+    """Tag of one distributed build; sourceCodeTag in third_party_notices.dart."""
+    return "ios-v%s-%s" % (version, build)
+
+
+def build_name(value, origin):
+    if not BUILD_NAME.fullmatch(value or ""):
+        raise SystemExit(
+            "error: %s %r is not a version x.y.z: the license page would not link "
+            "to the tag of this build." % (origin, value))
+    return value
+
+
+def build_number(value, origin):
+    """The build number as the app shows it: the integer, without leading zeros."""
+    if not BUILD_NUMBER.fullmatch(value or "") or int(value) > MAX_BUILD_NUMBER:
+        raise SystemExit(
+            "error: %s %r is not an integer build number up to %d: the license "
+            "page would not link to the tag of this build."
+            % (origin, value, MAX_BUILD_NUMBER))
+    return str(int(value))
+
+
+def pubspec_version(pubspec):
+    """(x.y.z, build or None) of pubspec.yaml's version line."""
+    match = PUBSPEC_VERSION.search(pubspec)
     if not match:
         raise SystemExit("error: pubspec.yaml has no version x.y.z[+build]")
-    return match.group(1)
+    version = build_name(match.group(1), "pubspec.yaml version")
+    build = match.group(2)
+    return version, None if build is None else build_number(build, "pubspec.yaml build number")
+
+
+def app_version(pubspec):
+    """The x.y.z part of pubspec.yaml's version."""
+    return pubspec_version(pubspec)[0]
 
 
 def ios_repository(notices):
@@ -54,15 +101,46 @@ def ios_repository(notices):
     return match.group(1)
 
 
-def source(root=ROOT):
-    """(repository, tag) linked by the license page."""
+def build_identity(pubspec, version=None, build=None, allow_override=False):
+    """(version, build) of the build being checked.
+
+    Values passed from Xcode win, since the bundle embeds them; pubspec.yaml
+    is the fallback outside Xcode.
+    """
+    declared, declared_build = pubspec_version(pubspec)
+    if version is None:
+        version = declared
+    else:
+        version = build_name(version, "build name")
+        if version != declared:
+            if not allow_override:
+                raise SystemExit(
+                    "error: build name %s differs from version %s of pubspec.yaml. "
+                    "Update pubspec.yaml, or set FUZE_ALLOW_BUILD_NAME_OVERRIDE=1 "
+                    "if this build is meant to show %s." % (version, declared, version))
+            print("warning: build name %s overrides version %s of pubspec.yaml"
+                  % (version, declared), file=sys.stderr)
+    if build is None:
+        if declared_build is None:
+            raise SystemExit(
+                "error: no build number: pass --build-number or declare "
+                "version: %s+<build> in pubspec.yaml." % version)
+        build = declared_build
+    else:
+        build = build_number(build, "build number")
+    return version, build
+
+
+def source(root=ROOT, version=None, build=None, allow_override=False):
+    """(repository, tag) linked by the license page of this build."""
     pubspec = (root / "pubspec.yaml").read_text(encoding="utf-8")
     notices = (root / "lib/widgets/third_party_notices.dart").read_text(encoding="utf-8")
-    return ios_repository(notices), "v" + app_version(pubspec)
+    version, build = build_identity(pubspec, version, build, allow_override)
+    return ios_repository(notices), tag_name(version, build)
 
 
-def source_url(root=ROOT):
-    repository, tag = source(root)
+def source_url(root=ROOT, version=None, build=None, allow_override=False):
+    repository, tag = source(root, version, build, allow_override)
     return "%s/tree/%s" % (repository, tag)
 
 
@@ -92,7 +170,7 @@ def check(url, status):
     if status != 200:
         raise SystemExit(
             "error: %s answered HTTP %d without authentication. Publish the "
-            "repository and push the tag on the commit of this build before "
+            "repository and push the tag of this build on its commit before "
             "distributing it (LICENSING.md, docs/IOS.md)." % (url, status)
         )
 
@@ -124,23 +202,39 @@ def commit_of(text, what):
     return value
 
 
+def taken(tag, where, commit, head):
+    """The tag already names another commit: never advise moving it."""
+    return SystemExit(
+        "error: tag %s%s names %s, not HEAD %s. A published tag never moves: the "
+        "builds already distributed link to it. Give this build a new build "
+        "number (version x.y.z+<build> in pubspec.yaml, or --build-number) and "
+        "tag HEAD with its own ios-v<version>-<build> tag." % (tag, where, commit, head))
+
+
 def clean_head(tag, run, root):
     """HEAD, once the tracked files are committed and the local tag names it."""
     head = commit_of(git(["rev-parse", "--verify", "HEAD^{commit}"], run, root), "HEAD")
     changed = [line for line in git(["status", "--porcelain", "--untracked-files=no"],
                                     run, root).splitlines() if line.strip()]
     if changed:
+        paths = [line[3:] for line in changed]
+        hint = ""
+        if any(path == "analysis_options.yaml" or path.startswith("lib/l10n/generated/")
+               for path in paths):
+            hint = (" \"flutter pub get\" rewrites analysis_options.yaml and "
+                    "lib/l10n/generated: commit its exact output, then tag that commit.")
         raise SystemExit(
             "error: uncommitted changes to tracked files (%s): this build would "
-            "not match tag %s." % (", ".join(line[3:] for line in changed[:5]), tag)
+            "not match tag %s.%s" % (", ".join(paths[:5]), tag, hint)
         )
     local = git(["rev-parse", "--verify", "--quiet", "refs/tags/%s^{commit}" % tag],
                 run, root, allow_failure=True)
     if local is None:
-        raise SystemExit("error: no local tag %s: tag the commit of this build." % tag)
+        raise SystemExit("error: no local tag %s: tag the commit of this build "
+                         "(git tag -a %s) and push it." % (tag, tag))
     local = commit_of(local, "tag " + tag)
     if local != head:
-        raise SystemExit("error: tag %s names %s, not HEAD %s." % (tag, local, head))
+        raise taken(tag, "", local, head)
     return head
 
 
@@ -167,8 +261,7 @@ def require_public_tag(repository, tag, head, run, root):
     if remote is None:
         raise SystemExit("error: %s has no tag %s: push it." % (repository, tag))
     if remote != head:
-        raise SystemExit("error: tag %s of %s names %s, not HEAD %s."
-                         % (tag, repository, remote, head))
+        raise taken(tag, " of " + repository, remote, head)
 
 
 def main(argv=None, run=subprocess.run, root=ROOT):
@@ -178,9 +271,16 @@ def main(argv=None, run=subprocess.run, root=ROOT):
                         help="print the checked address without querying it")
     choice.add_argument("--require-head", action="store_true",
                         help="also require the local and public tag to name the clean HEAD")
+    parser.add_argument("--build-name",
+                        help="CFBundleShortVersionString of the build (default: pubspec.yaml)")
+    parser.add_argument("--build-number",
+                        help="CFBundleVersion of the build (default: pubspec.yaml)")
+    parser.add_argument("--allow-build-name-override", action="store_true",
+                        help="accept a build name other than the version of pubspec.yaml")
     options = parser.parse_args(argv)
-    repository, tag = source(root)
-    url = source_url(root)
+    repository, tag = source(root, options.build_name, options.build_number,
+                             options.allow_build_name_override)
+    url = "%s/tree/%s" % (repository, tag)
     if options.print_url:
         print(url)
         return 0

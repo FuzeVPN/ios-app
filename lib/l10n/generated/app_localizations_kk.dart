@@ -639,6 +639,12 @@ class AppLocalizationsKk extends AppLocalizations {
   String get action_copy => 'Көшіру';
 
   @override
+  String get action_copied => 'Көшірілді';
+
+  @override
+  String get action_copyFailed => 'Көшіру мүмкін болмады';
+
+  @override
   String get action_update => 'Жаңарту';
 
   @override
@@ -834,7 +840,7 @@ class AppLocalizationsKk extends AppLocalizations {
       'location_migration_slow':
           'Сервер мына орынға көшуді әлі дайындап жатыр: $target. Біраз уақыттан кейін «Орынды өзгертуді жалғастыру» түймесін пайдаланыңыз.',
       'location_migration_conflict':
-          'Құрылғы күйі серверде өзгерді. Құрылғыларды жаңартып, өзгерісті жалғастырыңыз.',
+          'Құрылғылар тізімін жаңартып, орынды өзгертуді қайталап көріңіз.',
       'location_migration_verification_failed':
           'Сервер жаңа орынды растамады. Бұрынғы жергілікті сәйкестендіру сақталды.',
       'location_migration_device_changed':
@@ -940,15 +946,13 @@ class AppLocalizationsKk extends AppLocalizations {
           'Бұл орынның қазір қолжетімді екенін растай алмаймыз. Басқа орынды таңдаңыз немесе кейінірек қайталап көріңіз.',
       'target_unavailable': 'Бұл сервер уақытша қолжетімсіз.',
       'not_found': 'Бұл элемент енді аккаунтыңызда қолжетімсіз.',
-      'invalid_openvpn_csr':
-          'Жаңа OpenVPN сәйкестендіруін жасап, қайталап көріңіз.',
+      'invalid_openvpn_csr': '«Автоматты» немесе WireGuard таңдаңыз.',
       'openvpn_profile_exists':
           'Бұл құрылғы үшін OpenVPN профилі бұрыннан бар.',
       'openvpn_profile_revoked': 'Жалғастыру үшін OpenVPN профилін жаңартыңыз.',
       'openvpn_operation_pending':
           'Өзгеріс әлі таралып жатыр. Кейінірек қайталап көріңіз.',
-      'openvpn_operation_terminal':
-          'Жаңа OpenVPN сәйкестендіруін жасап, қайталап көріңіз.',
+      'openvpn_operation_terminal': '«Автоматты» немесе WireGuard таңдаңыз.',
       'openvpn_address_unavailable': 'Қазір қолжетімді OpenVPN мекенжайы жоқ.',
       'openvpn_profile_conflict':
           'Профиль өзгерді. Құрылғылар тізімін жаңартып, қайталап көріңіз.',
@@ -1098,7 +1102,7 @@ class AppLocalizationsKk extends AppLocalizations {
       'openvpn_operation_timeout': 'OpenVPN шақыруының күту уақыты аяқталды',
       'openvpn_start_failed': 'OpenVPN іске қосу қабылданбады',
       'openvpn_connection_failed': 'OpenVPN қосылымы үзілді',
-      'openvpn_core_status_error': 'OpenVPN қозғалтқышықатемен аяқталды',
+      'openvpn_core_status_error': 'OpenVPN қозғалтқышы қатемен аяқталды',
       'openvpn_stopped_before_connected': 'OpenVPN қосылмай тұрып тоқтады',
       'openvpn_auth_failed': 'OpenVPN аутентификациясы қабылданбады',
       'openvpn_client_setup_failed': 'OpenVPN клиентін орнату сәтсіз аяқталды',
@@ -1120,6 +1124,7 @@ class AppLocalizationsKk extends AppLocalizations {
           'Басқа аккаунттың туннелі әлі белсенді',
       'tunnel_already_active': 'Туннель қазірдің өзінде белсенді',
       'tunnel_stop_timeout': '$protocol тоқтатылуы расталмады',
+      'tunnel_stop_failed': 'VPN сеансы әлі белсенді',
       'tunnel_disconnected': '$protocol үзілді',
       'native_bridge_unavailable': 'Android көпірі қолжетімсіз',
       'native_operation_failed': 'Android операциясы үзілді',
@@ -1212,7 +1217,7 @@ class AppLocalizationsKk extends AppLocalizations {
       'openvpn_operation_pending':
           'Жергілікті қозғалтқыш әлі алдыңғы OpenVPN сеансын ұстап тұр және екінші сеансты жасаудан бас тартады.',
       'openvpn_stop_timeout':
-          'OpenVPN қозғалтқышыбелгіленген уақыт ішінде өзінің жергілікті сеансы тоқтатылып, жойылғанын растаған жоқ.',
+          'OpenVPN қозғалтқышы белгіленген уақыт ішінде өзінің жергілікті сеансы тоқтатылып, жойылғанын растаған жоқ.',
       'openvpn_profile_unavailable':
           'Бұл қосылым үшін расталған OpenVPN профилін оқу мүмкін емес.',
       'openvpn_native_failed':
@@ -1244,7 +1249,7 @@ class AppLocalizationsKk extends AppLocalizations {
       'tls_alert_unsupported_certificate':
           'Сервер Android пайдаланатын қауіпсіз сертификат түрін қолдамайды.',
       'tls_client_certificate_required':
-          'Сервер клиент сертификатын талап етеді, бірақ OpenVPN қозғалтқышыоны көрсете алмады.',
+          'Сервер клиент сертификатын талап етеді, бірақ OpenVPN қозғалтқышы оны көрсете алмады.',
       'tls_alert_misc':
           'Сервер сертификат пен нұсқа санаттарынан тыс TLS ескертуін қайтарды.',
       'tls_signature_algorithm_rejected':
@@ -1260,13 +1265,13 @@ class AppLocalizationsKk extends AppLocalizations {
       'tun_configuration_rejected':
           'Android OpenVPN сұраған желі конфигурациясын қабылдамады.',
       'tun_setup_failed':
-          'OpenVPN қозғалтқышыAndroid интерфейсін жасамас бұрын желі жоспарын қабылдамады.',
+          'OpenVPN қозғалтқышы Android интерфейсін жасамас бұрын желі жоспарын қабылдамады.',
       'tun_interface_create_failed':
-          'OpenVPN қозғалтқышыAndroid VpnService-тен TUN интерфейсін ала алмады.',
+          'OpenVPN қозғалтқышы Android VpnService-тен TUN интерфейсін ала алмады.',
       'tun_interface_disabled':
-          'Қосылу кезінде Android немесе OpenVPN қозғалтқышыTUN интерфейсін өшірді.',
+          'Қосылу кезінде Android немесе OpenVPN қозғалтқышы TUN интерфейсін өшірді.',
       'tun_halted':
-          'OpenVPN қозғалтқышыTUN интерфейсін тоқтату туралы сұрау алды.',
+          'OpenVPN қозғалтқышы TUN интерфейсін тоқтату туралы сұрау алды.',
       'tun_already_established':
           'OpenVPN бір қосылымда екінші интерфейсті сұрады. Қауіпсіздік үшін туннель тоқтатылды.',
       'tun_addresses_missing':
@@ -1283,9 +1288,9 @@ class AppLocalizationsKk extends AppLocalizations {
       'openvpn_operation_timeout':
           'OpenVPN қозғалтқышына жасалған JNI шақыруы рұқсат етілген ең ұзақ уақыттан асып кетті.',
       'openvpn_start_failed':
-          'Android қызметі дайын, бірақ OpenVPN қозғалтқышыпрофильді іске қосуды қабылдамады.',
+          'Android қызметі дайын, бірақ OpenVPN қозғалтқышы профильді іске қосуды қабылдамады.',
       'openvpn_connection_failed':
-          'OpenVPN қозғалтқышыCONNECTED оқиғасын шығармай тұрып тоқтады.',
+          'OpenVPN қозғалтқышы CONNECTED оқиғасын шығармай тұрып тоқтады.',
       'openvpn_core_status_error':
           'Жергілікті OpenVPN циклі қатемен аяқталды, нақтырақ соңғы оқиға жоқ.',
       'openvpn_stopped_before_connected':
@@ -1293,21 +1298,21 @@ class AppLocalizationsKk extends AppLocalizations {
       'openvpn_auth_failed':
           'OpenVPN сервері профильдің аутентификациясын қабылдамады.',
       'openvpn_client_setup_failed':
-          'OpenVPN қозғалтқышыжелі қосылымына дейін клиентті іске қоса алмады.',
+          'OpenVPN қозғалтқышы желі қосылымына дейін клиентті іске қоса алмады.',
       'openvpn_client_halted':
-          'OpenVPN қозғалтқышыклиентті толық тоқтату туралы сұрау алды.',
+          'OpenVPN қозғалтқышы клиентті толық тоқтату туралы сұрау алды.',
       'openvpn_client_restart':
-          'OpenVPN қозғалтқышыөзінің тасымалдау сеансын қайта бастауды сұрады.',
+          'OpenVPN қозғалтқышы өзінің тасымалдау сеансын қайта бастауды сұрады.',
       'openvpn_inactive_timeout':
-          'OpenVPN қозғалтқышыбелсенді емес уақыт өткеннен кейін сеансты жапты.',
+          'OpenVPN қозғалтқышы белсенді емес уақыт өткеннен кейін сеансты жапты.',
       'openvpn_session_expired':
           'Сервер OpenVPN сеансының мерзімі аяқталғанын хабарлады.',
       'openvpn_credentials_required':
           'Сервер немесе прокси осы сертификат профиліне кірмейтін интерактивті кіру деректерін сұрайды.',
       'openvpn_proxy_failed':
-          'OpenVPN қозғалтқышыбаптанған прокси немесе аралық сервердің қатесін хабарлады.',
+          'OpenVPN қозғалтқышы баптанған прокси немесе аралық сервердің қатесін хабарлады.',
       'openvpn_compression_failed':
-          'OpenVPN қозғалтқышыпрофиль немесе сервер хабарлаған сығымдау режимін қабылдамады.',
+          'OpenVPN қозғалтқышы профиль немесе сервер хабарлаған сығымдау режимін қабылдамады.',
       'openvpn_ntlm_crypto_unavailable':
           'Профиль осы нұсқада қолжетімсіз NTLM шифрлауын сұрайды.',
       'openvpn_feature_unsupported':
@@ -1324,6 +1329,8 @@ class AppLocalizationsKk extends AppLocalizations {
           'Android алдыңғы VPN сеансы әлі интерфейсті пайдаланып тұрғанын хабарлайды.',
       'tunnel_stop_timeout':
           '$protocol қозғалтқышы белгіленген уақыт ішінде VPN интерфейсінің босатылғанын растаған жоқ.',
+      'tunnel_stop_failed':
+          'Жаңа қосылымға дейін алдыңғы туннель толық тоқтатылуы керек.',
       'tunnel_disconnected':
           'Жергілікті қозғалтқыш туннельдің іске қосылғаннан кейін күтпеген жерден аяқталғанын хабарлады.',
       'native_bridge_unavailable':

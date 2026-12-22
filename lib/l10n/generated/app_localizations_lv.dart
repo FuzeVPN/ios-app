@@ -645,6 +645,12 @@ class AppLocalizationsLv extends AppLocalizations {
   String get action_copy => 'Kopēt';
 
   @override
+  String get action_copied => 'Nokopēts';
+
+  @override
+  String get action_copyFailed => 'Neizdevās nokopēt';
+
+  @override
   String get action_update => 'Atjaunināt';
 
   @override
@@ -841,7 +847,7 @@ class AppLocalizationsLv extends AppLocalizations {
       'location_migration_slow':
           'Serveris joprojām sagatavo pāreju uz $target. Pēc dažiem brīžiem izmantojiet pogu Turpināt.',
       'location_migration_conflict':
-          'Ierīces stāvoklis serverī ir mainījies. Atsvaidziniet ierīces un pēc tam turpiniet maiņu.',
+          'Atsvaidziniet ierīces un pēc tam mēģiniet atrašanās vietas maiņu vēlreiz.',
       'location_migration_verification_failed':
           'Serveris neapstiprināja jauno atrašanās vietu. Iepriekšējā vietējā identitāte tika saglabāta.',
       'location_migration_device_changed':
@@ -945,14 +951,12 @@ class AppLocalizationsLv extends AppLocalizations {
           'Pašlaik nevaram apstiprināt, vai šī atrašanās vieta ir pieejama. Izvēlieties citu atrašanās vietu vai mēģiniet vēlāk.',
       'target_unavailable': 'Šis serveris īslaicīgi nav pieejams.',
       'not_found': 'Šis vienums vairs nav pieejams jūsu kontā.',
-      'invalid_openvpn_csr':
-          'Izveidojiet jaunu OpenVPN identitāti un mēģiniet vēlreiz.',
+      'invalid_openvpn_csr': 'Izvēlieties Automātiski vai WireGuard.',
       'openvpn_profile_exists': 'Šai ierīcei jau ir OpenVPN profils.',
       'openvpn_profile_revoked': 'Lai turpinātu, atjaunojiet OpenVPN profilu.',
       'openvpn_operation_pending':
           'Izmaiņas vēl tiek izplatītas. Mēģiniet vēlāk.',
-      'openvpn_operation_terminal':
-          'Izveidojiet jaunu OpenVPN identitāti un mēģiniet vēlreiz.',
+      'openvpn_operation_terminal': 'Izvēlieties Automātiski vai WireGuard.',
       'openvpn_address_unavailable':
           'Pašlaik nav pieejama neviena OpenVPN adrese.',
       'openvpn_profile_conflict':
@@ -1124,6 +1128,7 @@ class AppLocalizationsLv extends AppLocalizations {
           'Cita konta tunelis joprojām ir aktīvs',
       'tunnel_already_active': 'Natīvais tunelis jau ir aktīvs',
       'tunnel_stop_timeout': '$protocol apturēšana nav apstiprināta',
+      'tunnel_stop_failed': 'VPN sesija joprojām aktīva',
       'tunnel_disconnected': '$protocol pārtraukts',
       'native_bridge_unavailable': 'Android tilts nav pieejams',
       'native_operation_failed': 'Android darbība pārtraukta',
@@ -1330,6 +1335,8 @@ class AppLocalizationsLv extends AppLocalizations {
           'Android ziņo, ka iepriekšējā VPN sesija joprojām izmanto saskarni.',
       'tunnel_stop_timeout':
           '$protocol dzinējs noteiktajā laikā neapstiprināja VPN saskarnes atbrīvošanu.',
+      'tunnel_stop_failed':
+          'Pirms jaunā savienojuma iepriekšējais tunelis ir pilnībā jāaptur.',
       'tunnel_disconnected':
           'Natīvais dzinējs ziņoja, ka tunelis pēc palaišanas negaidīti beidza darbību.',
       'native_bridge_unavailable':
@@ -1588,7 +1595,6 @@ class AppLocalizationsLv extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Pievienotie tehniskie notikumi: $count',
-      zero: 'Nav pievienotu tehnisku notikumu',
     );
     return '$_temp0';
   }

@@ -643,6 +643,12 @@ class AppLocalizationsSw extends AppLocalizations {
   String get action_copy => 'Nakili';
 
   @override
+  String get action_copied => 'Imenakiliwa';
+
+  @override
+  String get action_copyFailed => 'Imeshindwa kunakili';
+
+  @override
   String get action_update => 'Sasisha';
 
   @override
@@ -843,7 +849,7 @@ class AppLocalizationsSw extends AppLocalizations {
       'location_migration_slow':
           'Seva bado inaandaa mabadiliko kuelekea $target. Tumia “Endelea na mabadiliko ya eneo” baada ya muda mfupi.',
       'location_migration_conflict':
-          'Hali ya kifaa imebadilika kwenye seva. Onyesha upya vifaa kisha uendelee na mabadiliko.',
+          'Onyesha upya vifaa, kisha ujaribu tena mabadiliko ya eneo.',
       'location_migration_verification_failed':
           'Seva haikuthibitisha eneo jipya. Utambulisho wa awali wa ndani umehifadhiwa.',
       'location_migration_device_changed':
@@ -945,14 +951,12 @@ class AppLocalizationsSw extends AppLocalizations {
           'Hatuwezi kuthibitisha kama eneo hili linapatikana sasa hivi. Chagua eneo lingine au ujaribu tena baadaye.',
       'target_unavailable': 'Seva hii haipatikani kwa muda.',
       'not_found': 'Kipengee hiki hakipatikani tena kwenye akaunti yako.',
-      'invalid_openvpn_csr':
-          'Unda utambulisho mpya wa OpenVPN kisha ujaribu tena.',
+      'invalid_openvpn_csr': 'Chagua Kiotomatiki au WireGuard.',
       'openvpn_profile_exists': 'Kifaa hiki tayari kina wasifu wa OpenVPN.',
       'openvpn_profile_revoked': 'Fanya upya wasifu wa OpenVPN ili uendelee.',
       'openvpn_operation_pending':
           'Mabadiliko bado yanasambazwa. Jaribu tena baadaye.',
-      'openvpn_operation_terminal':
-          'Unda utambulisho mpya wa OpenVPN kisha ujaribu tena.',
+      'openvpn_operation_terminal': 'Chagua Kiotomatiki au WireGuard.',
       'openvpn_address_unavailable':
           'Hakuna anwani ya OpenVPN inayopatikana kwa sasa.',
       'openvpn_profile_conflict':
@@ -1131,6 +1135,7 @@ class AppLocalizationsSw extends AppLocalizations {
           'Handaki la akaunti nyingine bado linatumika',
       'tunnel_already_active': 'Handaki asilia tayari linatumika',
       'tunnel_stop_timeout': 'Kusimamisha $protocol hakujathibitishwa',
+      'tunnel_stop_failed': 'Kipindi cha VPN bado kinatumika',
       'tunnel_disconnected': '$protocol imekatizwa',
       'native_bridge_unavailable': 'Daraja la Android halipatikani',
       'native_operation_failed': 'Operesheni ya Android imekatizwa',
@@ -1337,6 +1342,8 @@ class AppLocalizationsSw extends AppLocalizations {
           'Android inaripoti kwamba kipindi kilichotangulia cha VPN bado kinatumia kiolesura.',
       'tunnel_stop_timeout':
           'Injini ya $protocol haikuthibitisha kuachilia kiolesura cha VPN ndani ya muda uliowekwa.',
+      'tunnel_stop_failed':
+          'Handaki lililotangulia lazima lisimamishwe kikamilifu kabla ya muunganisho mpya.',
       'tunnel_disconnected':
           'Injini asilia imeripoti kwamba handaki limeisha ghafla baada ya kuanza.',
       'native_bridge_unavailable':

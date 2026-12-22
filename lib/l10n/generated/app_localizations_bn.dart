@@ -643,6 +643,12 @@ class AppLocalizationsBn extends AppLocalizations {
   String get action_copy => 'কপি করুন';
 
   @override
+  String get action_copied => 'কপি হয়েছে';
+
+  @override
+  String get action_copyFailed => 'কপি করা যায়নি';
+
+  @override
   String get action_update => 'আপডেট করুন';
 
   @override
@@ -841,7 +847,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'location_migration_slow':
           'সার্ভার এখনও অবস্থান পরিবর্তনের প্রস্তুতি নিচ্ছে (গন্তব্য: $target)। কিছুক্ষণ পর “আবার শুরু করুন” ব্যবহার করুন।',
       'location_migration_conflict':
-          'সার্ভারে ডিভাইসের অবস্থা বদলে গেছে। ডিভাইস রিফ্রেশ করুন, তারপর পরিবর্তনটি আবার শুরু করুন।',
+          'ডিভাইসগুলো রিফ্রেশ করুন, তারপর আবার অবস্থান পরিবর্তনের চেষ্টা করুন।',
       'location_migration_verification_failed':
           'সার্ভার নতুন অবস্থানটি নিশ্চিত করেনি। আগের স্থানীয় পরিচয় সংরক্ষিত রাখা হয়েছে।',
       'location_migration_device_changed':
@@ -943,15 +949,13 @@ class AppLocalizationsBn extends AppLocalizations {
           'এই মুহূর্তে এই অবস্থান উপলব্ধ কি না তা নিশ্চিত করা যাচ্ছে না। অন্য একটি অবস্থান বেছে নিন বা পরে আবার চেষ্টা করুন।',
       'target_unavailable': 'এই সার্ভারটি সাময়িকভাবে উপলব্ধ নেই।',
       'not_found': 'এই আইটেমটি আর আপনার অ্যাকাউন্টে উপলব্ধ নেই।',
-      'invalid_openvpn_csr':
-          'একটি নতুন OpenVPN পরিচয় তৈরি করে আবার চেষ্টা করুন।',
+      'invalid_openvpn_csr': 'স্বয়ংক্রিয় বা WireGuard বেছে নিন।',
       'openvpn_profile_exists':
           'এই ডিভাইসের জন্য ইতিমধ্যে একটি OpenVPN প্রোফাইল আছে।',
       'openvpn_profile_revoked': 'চালিয়ে যেতে OpenVPN প্রোফাইল নবায়ন করুন।',
       'openvpn_operation_pending':
           'পরিবর্তনটি এখনও কার্যকর হচ্ছে। পরে আবার চেষ্টা করুন।',
-      'openvpn_operation_terminal':
-          'একটি নতুন OpenVPN পরিচয় তৈরি করে আবার চেষ্টা করুন।',
+      'openvpn_operation_terminal': 'স্বয়ংক্রিয় বা WireGuard বেছে নিন।',
       'openvpn_address_unavailable':
           'এই মুহূর্তে কোনো OpenVPN ঠিকানা উপলব্ধ নেই।',
       'openvpn_profile_conflict':
@@ -1123,6 +1127,7 @@ class AppLocalizationsBn extends AppLocalizations {
           'অন্য অ্যাকাউন্টের টানেল এখনও সক্রিয়',
       'tunnel_already_active': 'নেটিভ টানেল ইতিমধ্যে সক্রিয়',
       'tunnel_stop_timeout': '$protocol বন্ধ নিশ্চিত হয়নি',
+      'tunnel_stop_failed': 'VPN সেশন এখনও সক্রিয়',
       'tunnel_disconnected': '$protocol বাধাগ্রস্ত হয়েছে',
       'native_bridge_unavailable': 'Android ব্রিজ উপলব্ধ নেই',
       'native_operation_failed': 'Android অপারেশন বাধাগ্রস্ত হয়েছে',
@@ -1328,6 +1333,8 @@ class AppLocalizationsBn extends AppLocalizations {
           'Android জানাচ্ছে যে একটি আগের VPN সেশন এখনও ইন্টারফেসটি ব্যবহার করছে।',
       'tunnel_stop_timeout':
           'নির্ধারিত সময়ের মধ্যে $protocol ইঞ্জিন VPN ইন্টারফেস মুক্ত করার বিষয়টি নিশ্চিত করেনি।',
+      'tunnel_stop_failed':
+          'নতুন সংযোগের আগে পূর্ববর্তী টানেলটি সম্পূর্ণভাবে বন্ধ করা প্রয়োজন।',
       'tunnel_disconnected':
           'শুরু হওয়ার পর টানেল অপ্রত্যাশিতভাবে শেষ হয়ে গেছে বলে নেটিভ ইঞ্জিন জানিয়েছে।',
       'native_bridge_unavailable':

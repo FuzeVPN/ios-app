@@ -7,7 +7,8 @@
 // the Windows Core additions openvpn/win/activation_network_contract.hpp and
 // openvpn/win/network_postcondition.hpp with POSIX inet_pton/inet_ntop. On
 // iOS the contract is evaluated against the tun-builder plan before any
-// network setting is applied (tun_builder_establish).
+// network setting is applied (tun_builder_establish). The transport may only
+// reach the activation endpoint (TransportReachesEndpoint).
 
 #include <arpa/inet.h>
 #include <netinet/in.h>
@@ -15,6 +16,9 @@
 
 #include <algorithm>
 #include <charconv>
+#include <cstddef>
+#include <cstdint>
+#include <cstring>
 #include <string>
 #include <system_error>
 #include <vector>
@@ -158,6 +162,73 @@ inline unsigned ActivationNetworkContractFailures(const ActivationNetworkContrac
     if (contract.expected.addresses != canonical.addresses || !valid_prefixes)
         failures |= kContractAddresses;
     return failures;
+}
+
+// Host part of the transport address text Core passes to socket_protect and
+// tun_builder_set_remote_address: IP::Addr::to_string(), that is Asio's
+// inet_ntop. Asio 1.36.0 appends "%<scope id>" to every IPv6 address whose
+// sin6_scope_id is not zero, global ones included, and iOS getaddrinfo()
+// sometimes returns a scope for the address NAT64 synthesizes (OpenVPN 3
+// Asio patch 0001, not applied). Only that decimal suffix is removed: an
+// interface name follows link-local addresses only, which never qualify.
+inline bool TransportHostText(const std::string &address, std::string *host) {
+    constexpr std::size_t kMaxHostText = 45;     // INET6_ADDRSTRLEN - 1
+    constexpr std::size_t kMaxScopeDigits = 10;  // decimal 32-bit sin6_scope_id
+    if (!host || address.find('\0') != std::string::npos) return false;
+    const auto percent = address.find('%');
+    const std::size_t length = percent == std::string::npos ? address.size() : percent;
+    if (!length || length > kMaxHostText) return false;
+    if (percent != std::string::npos) {
+        const std::size_t digits = address.size() - percent - 1;
+        const char *first = address.data() + percent + 1;
+        const char *last = first + digits;
+        if (!digits || digits > kMaxScopeDigits ||
+            !std::all_of(first, last, [](char value) { return value >= '0' && value <= '9'; }))
+            return false;
+        std::uint32_t scope = 0;
+        const auto parsed = std::from_chars(first, last, scope);
+        if (parsed.ec != std::errc{} || parsed.ptr != last || !scope) return false;
+    }
+    host->assign(address, 0, length);
+    return true;
+}
+
+// Transport directives of the generated client profile. `proto udp` keeps
+// both families: Core resolves the IPv4 literal on every connection, which
+// yields the NAT64 address on an IPv6-only network. When getaddrinfo()
+// returns a scope for that address (TransportHostText), the kernel reports
+// each reply without it, and Core would drop them all as sent by another
+// host. `float` only disables that comparison: the socket stays connected to
+// this endpoint, and tls-crypt-v2 authenticates the control channel.
+inline std::string TransportDirectives(const std::string &endpoint) {
+    return "proto udp\nremote " + endpoint + " 1194\nfloat\nnobind\n";
+}
+
+// The transport reaches the authorized IPv4 endpoint, either directly or,
+// on an IPv6-only network, through the IPv6 address NAT64 synthesized for
+// it. Core resolves the literal itself on every (re)connection with the
+// system resolver (AF_UNSPEC, no flags): the answer is the literal, or that
+// IPv6 address carrying it in its last 32 bits (RFC 6052 prefix of /96),
+// possibly with a scope suffix (TransportHostText). ::/80 forms
+// (IPv4-compatible, IPv4-mapped), link-local and multicast addresses never
+// qualify: the rule of nat64Origin in the Go engine, whose IsGlobalUnicast
+// accepts the same unicast space.
+inline bool TransportReachesEndpoint(const std::string &address, bool ipv6, const std::string &endpoint) {
+    in_addr origin{};
+    if (endpoint.empty() || endpoint.size() > 15 || endpoint.find('\0') != std::string::npos ||
+        inet_pton(AF_INET, endpoint.c_str(), &origin) != 1) return false;
+    if (!ipv6) {
+        in_addr remote{};
+        return !address.empty() && address.size() <= 15 && address.find('\0') == std::string::npos &&
+               inet_pton(AF_INET, address.c_str(), &remote) == 1 && remote.s_addr == origin.s_addr;
+    }
+    std::string host;
+    in6_addr remote{};
+    if (!TransportHostText(address, &host) || inet_pton(AF_INET6, host.c_str(), &remote) != 1) return false;
+    const unsigned char *bytes = remote.s6_addr;
+    if (std::all_of(bytes, bytes + 10, [](unsigned char value) { return value == 0; })) return false;
+    if (bytes[0] == 0xff || (bytes[0] == 0xfe && (bytes[1] & 0xc0) == 0x80)) return false;
+    return std::memcmp(bytes + 12, &origin.s_addr, 4) == 0;
 }
 
 }  // namespace fuzevpn::ovpn

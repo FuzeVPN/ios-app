@@ -35,36 +35,39 @@ extension TunnelModule {
                 }
             }
         }
-        if !(initial || reload), !manager.running, state.active != nil {
+        if !(initial || reload), !manager.running, state.active != nil || state.pending != nil {
             // A status change alone does not reload: another app's VPN may
             // have disabled this configuration in the meantime.
             try? manager.load()
         }
         guard manager.running else {
-            if let active = state.active {
+            // An attempt still waited for after a relaunch ends as a proven
+            // record would, without a record to clear.
+            if let ended = state.active ?? state.pending {
                 let cause = manager.lastDisconnectCause()
                 clearActive()
                 if state.termination == nil {
                     // A stop from Settings, or the late end of a timed-out
                     // stop, leaves no provider error and ends idle.
                     let end = TunnelState.unrequestedEnd(authorized: manager.authorized, cause: cause) {
-                        Self.failure($0, owner: active.owner).code
+                        Self.failure($0, owner: ended.owner).code
                     }
-                    publish(end.status, end.message, owner: end.message == nil ? nil : active.owner)
+                    publish(end.status, end.message, owner: end.message == nil ? nil : ended.owner)
                 }
-            } else if (initial || reload), (try? store.read(StoreKeys.activeTunnel)) != nil {
-                // App termination can interrupt the last confirmed stop.
-                try? store.remove(StoreKeys.activeTunnel)
-                ActiveTunnel.clearPending(in: store)
-            } else if (initial || reload), (try? store.read(StoreKeys.pendingTunnel)) != nil {
-                // The interrupted connection ended without this process.
-                ActiveTunnel.clearPending(in: store)
+            } else if initial || reload {
+                reportUnseenEnd()
             }
             return
         }
         scheduleCheck()
         let ticket = session.lifecycle.ticket()
         guard session.lifecycle.isCurrent(ticket) else { return }
+        if state.awaitsNextStop {
+            // A stop timeout leaves the record, or the attempt still shown,
+            // in place for the next stop.
+            return
+        }
+        var recovered = false
         if state.active == nil {
             // Recover only an association saved after proof. If the protected
             // file is temporarily inaccessible, or an interrupted connection
@@ -75,37 +78,55 @@ extension TunnelModule {
                     try stop(interrupt: true)
                     return
                 }
-                state.active = record
+                state.recover(record)
+                recovered = true
                 if record.owner == .stealth { pendingStealthRefresh = .now() }
+            } catch let unsettled as PendingTunnelUnsettled {
+                // Never idle while that provider runs: Flutter could neither
+                // stop it nor tell why identity calls wait for it.
+                try? session.lifecycle.current(ticket) {
+                    guard state.showPending(unsettled.marker) else { return }
+                    publish(state.status, state.message, owner: state.owner)
+                }
+                return
             } catch let error as BridgeError {
                 if error.code == "secure_storage_corrupt" { try? stop(interrupt: true) }
                 return
             } catch { return }
         }
         guard var active = state.active else { return }
-        if state.status == "error", state.message?.contains("stop_") == true {
-            // A stop timeout leaves the marker in place for the next stop.
-            return
-        }
         if manager.status == .disconnecting {
             if state.status != "disconnecting" { publish("disconnecting") }
             return
         }
-        guard manager.status == .connected || manager.status == .reasserting else { return }
+        guard manager.status == .connected || manager.status == .reasserting else {
+            // A tunnel recovered while the system still connects is checked
+            // until the system reports it connected, never left idle.
+            if recovered {
+                try? session.lifecycle.current(ticket) {
+                    publish(.checking, sample: nil)
+                }
+            }
+            return
+        }
         if reload, active.owner == .stealth { pendingStealthRefresh = .now() }
         if let lastSample, DispatchTime.now() < lastSample + 1 { return }
         lastSample = .now()
+        let before = paths.current
         let status = try? manager.client?.status(timeout: 0.8)
         if status?.owner == .stealth, active.owner == .stealth {
             refreshStealthEntries(ticket: ticket)
         }
-        if let status, active.automatic == true, active.owner == .stealth, status.owner == .wireguard,
-           status.engineRunning, status.phase == .tunnel {
-            active.owner = .wireguard
-            active.stealthEndpoint = nil
-            pendingStealthRefresh = nil
+        if let status, active.follow(status) {
+            pendingStealthRefresh = active.owner == .stealth ? DispatchTime.now() : nil
             state.active = active
             try? active.persist(in: store)
+        }
+        if active.automatic == true, let status {
+            // The next Automatic connection on this network skips the
+            // protocols that froze and still do.
+            routes.follow(status, accountId: active.accountId, deviceId: active.deviceId,
+                          locationId: active.locationId, before: before, after: paths.current)
         }
         guard let observation = observe(status, owner: active.owner) else {
             // Never adopt a stale marker, an unproven engine, or a standby
@@ -121,14 +142,39 @@ extension TunnelModule {
         }
     }
 
+    /// The provider of a saved record, or of an interrupted connection, ended
+    /// while this process was not running. Tell its failure once; a stop from
+    /// Settings, or a confirmed stop the app's termination interrupted, stays
+    /// idle.
+    private func reportUnseenEnd() {
+        let proven = (try? store.read(StoreKeys.activeTunnel)) != nil
+        guard proven || (try? store.read(StoreKeys.pendingTunnel)) != nil else { return }
+        let saved = proven ? (try? ActiveTunnel.read(from: store)) : (try? ActiveTunnel.readPending(from: store))
+        let ticket = session.lifecycle.ticket()
+        guard let record = saved, state.termination == nil, (try? accountStillBound(record)) == true else {
+            clearActive()
+            return
+        }
+        let cause = manager.lastDisconnectCause()
+        clearActive()
+        let end = TunnelState.unseenEnd(authorized: manager.authorized, cause: cause) {
+            Self.failure($0, owner: record.owner).code
+        }
+        guard let code = end else { return }
+        try? session.lifecycle.current(ticket) {
+            publish("error", code, owner: record.owner)
+        }
+    }
+
     /// The app was suspended or terminated between connect and its proof,
     /// while the extension carried on with the connection. Adopt that
     /// provider only from this installation's own marker, for the account and
-    /// device still bound here, on the extension's proof of a working tunnel.
-    /// While the attempt may still complete, wait; anything else is stopped
-    /// as before. An adopted OpenVPN tunnel retires the last WireGuard
-    /// profile as its proof would; the old identity generation waits for the
-    /// next proof.
+    /// device still bound here, on the extension's report that this attempt
+    /// completed its connect, even while its peer recovers. While the
+    /// attempt may still complete, or the extension has not answered, wait
+    /// and show that attempt; anything else is stopped as before. An adopted
+    /// OpenVPN tunnel retires the last WireGuard profile as its proof would;
+    /// the old identity generation waits for the next proof.
     private func adoptPending(ticket: UInt64) throws -> ActiveTunnel? {
         guard let marker = try ActiveTunnel.readPending(from: store) else { return nil }
         let bound = try store.snapshot { transaction in
@@ -148,7 +194,7 @@ extension TunnelModule {
                 return record
             }
         case .wait:
-            throw PendingTunnelUnsettled()
+            throw PendingTunnelUnsettled(marker: marker)
         case .reject:
             return nil
         }
@@ -173,5 +219,8 @@ extension TunnelModule {
     }
 }
 
-/// Not a BridgeError: refresh waits for the next observation without stopping.
-private struct PendingTunnelUnsettled: Error {}
+/// Not a BridgeError: refresh shows the marker's attempt and waits for the
+/// next observation without stopping.
+private struct PendingTunnelUnsettled: Error {
+    let marker: ActiveTunnel
+}

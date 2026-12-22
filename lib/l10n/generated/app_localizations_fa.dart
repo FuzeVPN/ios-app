@@ -642,6 +642,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get action_copy => 'کپی کردن';
 
   @override
+  String get action_copied => 'کپی شد';
+
+  @override
+  String get action_copyFailed => 'کپی نشد';
+
+  @override
   String get action_update => 'به‌روزرسانی';
 
   @override
@@ -833,7 +839,7 @@ class AppLocalizationsFa extends AppLocalizations {
       'location_migration_slow':
           'سرور همچنان در حال آماده‌سازی انتقال به $target است. چند لحظه دیگر از گزینه ادامه استفاده کنید.',
       'location_migration_conflict':
-          'وضعیت دستگاه در سرور تغییر کرده است. دستگاه‌ها را تازه‌سازی و سپس تغییر را ادامه دهید.',
+          'دستگاه‌ها را تازه‌سازی و سپس دوباره تغییر مکان را امتحان کنید.',
       'location_migration_verification_failed':
           'سرور مکان جدید را تأیید نکرد. هویت محلی قبلی حفظ شد.',
       'location_migration_device_changed':
@@ -932,14 +938,13 @@ class AppLocalizationsFa extends AppLocalizations {
           'اکنون نمی‌توانیم در دسترس بودن این مکان را تأیید کنیم. مکان دیگری انتخاب کنید یا بعداً دوباره تلاش کنید.',
       'target_unavailable': 'این سرور موقتاً در دسترس نیست.',
       'not_found': 'این مورد دیگر در حساب شما در دسترس نیست.',
-      'invalid_openvpn_csr': 'یک هویت جدید OpenVPN ایجاد و دوباره تلاش کنید.',
+      'invalid_openvpn_csr': 'خودکار یا WireGuard را انتخاب کنید.',
       'openvpn_profile_exists':
           'یک نمایه OpenVPN از قبل برای این دستگاه وجود دارد.',
       'openvpn_profile_revoked': 'برای ادامه، نمایه OpenVPN را نوسازی کنید.',
       'openvpn_operation_pending':
           'تغییر هنوز در حال انتشار است. بعداً دوباره تلاش کنید.',
-      'openvpn_operation_terminal':
-          'یک هویت جدید OpenVPN ایجاد و دوباره تلاش کنید.',
+      'openvpn_operation_terminal': 'خودکار یا WireGuard را انتخاب کنید.',
       'openvpn_address_unavailable':
           'در حال حاضر هیچ نشانی OpenVPN در دسترس نیست.',
       'openvpn_profile_conflict':
@@ -1105,6 +1110,7 @@ class AppLocalizationsFa extends AppLocalizations {
       'tunnel_active_for_another_account': 'تونل حساب دیگری همچنان فعال است',
       'tunnel_already_active': 'تونل محلی از قبل فعال است',
       'tunnel_stop_timeout': 'توقف $protocol تأیید نشد',
+      'tunnel_stop_failed': 'نشست VPN همچنان فعال است',
       'tunnel_disconnected': '$protocol قطع شد',
       'native_bridge_unavailable': 'پل Android در دسترس نیست',
       'native_operation_failed': 'عملیات Android قطع شد',
@@ -1302,6 +1308,8 @@ class AppLocalizationsFa extends AppLocalizations {
           'Android گزارش می‌دهد که نشست قبلی وی‌پی‌ان همچنان از رابط استفاده می‌کند.',
       'tunnel_stop_timeout':
           'موتور $protocol آزادسازی رابط وی‌پی‌ان را در مهلت مقرر تأیید نکرد.',
+      'tunnel_stop_failed':
+          'پیش از اتصال جدید، تونل قبلی باید کاملاً متوقف شود.',
       'tunnel_disconnected':
           'موتور محلی گزارش داد که تونل پس از شروع، به‌طور غیرمنتظره پایان یافت.',
       'native_bridge_unavailable':

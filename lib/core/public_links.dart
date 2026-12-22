@@ -77,7 +77,7 @@ abstract final class PublicLinks {
     final String requested = locale.languageCode.toLowerCase();
     final String language = _supportedLanguages.contains(requested)
         ? requested
-        : 'fr';
+        : 'en';
     return Uri.https('fuzevpn.com', '/$language/$page');
   }
 }

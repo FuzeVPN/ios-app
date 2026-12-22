@@ -135,9 +135,10 @@ final class TunnelManager {
                 unobservedStart = nil
                 return
             case .invalid, .disconnected:
-                if unobservedStart == nil || DispatchTime.now() >= start + 2 {
+                let begun = unobservedStart == nil
+                if begun || DispatchTime.now() >= start + 2 {
                     unobservedStart = nil
-                    throw lastDisconnectError() ?? TunnelError("network_protection_failed")
+                    throw lastDisconnectCause().startError(begun: begun)
                 }
             default:
                 unobservedStart = nil
@@ -178,8 +179,7 @@ final class TunnelManager {
     }
 
     /// No error: a stop from Settings or one this process confirmed. An
-    /// error outside the extension's domain, or no reply in time, is still a
-    /// failure.
+    /// error outside the extension's domain is still a failure.
     func lastDisconnectCause() -> TunnelDisconnectCause {
         guard let connection = manager?.connection else { return .system }
         let response = TunnelResponse<TunnelDisconnectCause>()
@@ -198,11 +198,6 @@ final class TunnelManager {
                 response.resolve(.success(.system))
             }
         }
-        return (try? response.wait(seconds: 0.5)) ?? .system
-    }
-
-    func lastDisconnectError() -> TunnelError? {
-        if case .provider(let failure) = lastDisconnectCause() { return failure }
-        return nil
+        return (try? response.wait(seconds: 0.5)) ?? .unanswered
     }
 }

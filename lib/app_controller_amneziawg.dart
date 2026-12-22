@@ -77,14 +77,24 @@ extension VpnAmneziaWg on VpnAppController {
           : await _refreshDevicesForConnection();
       target.check();
       if (location != selectedLocation?.id || !amneziaRenewalRequired) return;
-      await (_tunnel as AmneziaNativeGateway).clearAmneziaIdentity(
-        accountId: userId,
-        deviceId: deviceId,
-      );
+      // Without its device, every key of this account is refused alike. With
+      // no device stored, the refused key was the first one presented.
+      final removed = devices == null
+          ? _registersBeforeAmnezia(selectedLocation)
+          : _deviceFromSnapshot(devices, deviceId) == null;
+      if (removed) {
+        await _tunnel.clearAccountIdentity(
+          accountId: userId,
+          expectedDeviceId: deviceId,
+        );
+      } else {
+        await (_tunnel as AmneziaNativeGateway).clearAmneziaIdentity(
+          accountId: userId,
+          deviceId: deviceId,
+        );
+      }
       target.check();
-      if (deviceId != null &&
-          devices != null &&
-          _deviceFromSnapshot(devices, deviceId) == null) {
+      if (deviceId != null && removed) {
         await _sessionWrite(
           operation,
           () => _sessionStore.clearLocationMigration(
@@ -195,16 +205,26 @@ extension VpnAmneziaWg on VpnAppController {
     // is sent again once the network has settled. A profile the API no
     // longer knows was released by an attempt whose answer was lost.
     const pauses = VpnAppController._resendPauses;
+    await _markAmneziaRelease(
+      context.session,
+      activeProfile.userId,
+      migrationContext: context,
+      networkAttempt: networkAttempt,
+    );
+    context.check();
+    networkAttempt.check();
     for (var sent = 0; ; sent++) {
       try {
-        await _authorized((access) {
-          context.check();
-          networkAttempt.check();
-          return (_api as AmneziaApiRepository).revokeAmneziaProfile(
-            token: access,
-            deviceId: deviceId,
-          );
-        });
+        await _changingDevice(
+          () => _authorized((access) {
+            context.check();
+            networkAttempt.check();
+            return (_api as AmneziaApiRepository).revokeAmneziaProfile(
+              token: access,
+              deviceId: deviceId,
+            );
+          }),
+        );
         break;
       } on ApiNetworkException catch (error) {
         context.check();
@@ -242,6 +262,107 @@ extension VpnAmneziaWg on VpnAppController {
     return true;
   }
 
+  AmneziaIdentityStore? get _amneziaIdentityStore {
+    final store = _sessionStore;
+    return store is AmneziaIdentityStore ? store as AmneziaIdentityStore : null;
+  }
+
+  /// Written before the API is asked to revoke the AmneziaWG profile, or once
+  /// it refused the key of a device without that profile, and erased with the
+  /// key. The next launch would otherwise present that revoked key again
+  /// ([_settleAmneziaRelease]).
+  Future<void> _markAmneziaRelease(
+    SessionOperation operation,
+    String userId, {
+    _MigrationContext? migrationContext,
+    _IdentityOperation? identityContext,
+    IpActivationAttempt? networkAttempt,
+  }) async {
+    final store = _amneziaIdentityStore;
+    if (store == null) return;
+    await _sessionWrite(
+      operation,
+      () => store.writeAmneziaRelease(userId: userId, pending: true),
+      migrationContext: migrationContext,
+      identityContext: identityContext,
+      networkAttempt: networkAttempt,
+    );
+  }
+
+  /// The API refused the AmneziaWG key for good: this session asks before it
+  /// is replaced. A device without that profile, often registered again just
+  /// now, has nothing left with that key: unless its replacement is confirmed
+  /// before, the next launch erases it.
+  Future<void> _noteAmneziaKeyRevoked(
+    SessionOperation operation,
+    String userId, {
+    _MigrationContext? migrationContext,
+    required IpActivationAttempt networkAttempt,
+  }) async {
+    _amneziaRenewalLineage = operation.lineage;
+    if (currentDevice == null || hasAmneziaProfile) return;
+    await _markAmneziaRelease(
+      operation,
+      userId,
+      migrationContext: migrationContext,
+      networkAttempt: networkAttempt,
+    );
+  }
+
+  /// A release was sent and its key never erased: only the device list tells
+  /// whether the API processed it. A connection has just read that list.
+  Future<void> _settleAmneziaRelease(
+    String userId, {
+    required SessionOperation? preparation,
+    required void Function() check,
+  }) async {
+    final store = _amneziaIdentityStore;
+    if (store == null || !await store.readAmneziaRelease(userId: userId)) {
+      return;
+    }
+    check();
+    if (preparation != null) {
+      // Erasing the key would stop a tunnel nobody asked to stop.
+      if (!_noTunnelRunning && tunnelState.protocol == VpnProtocol.amneziaWg) {
+        throw const SessionOperationCancelled();
+      }
+      await _refreshDevicesForConnection();
+      check();
+      if (currentDevice == null) throw const SessionOperationCancelled();
+    }
+    if (hasAmneziaProfile) {
+      await _sessionWrite(
+        _sessionOperation,
+        () => store.writeAmneziaRelease(userId: userId, pending: false),
+      );
+    } else {
+      await (_tunnel as AmneziaNativeGateway).clearAmneziaIdentity(
+        accountId: userId,
+        deviceId: currentDeviceId,
+      );
+    }
+  }
+
+  /// [amneziaKey]: the key this device was or is about to be enrolled with.
+  /// Native code erases any other one with the device being replaced.
+  Future<void> _writeCurrentDevice(
+    String userId,
+    String deviceId,
+    String? amneziaKey,
+  ) {
+    final store = _amneziaIdentityStore;
+    return store == null || amneziaKey == null
+        ? _sessionStore.writeCurrentDeviceId(userId: userId, deviceId: deviceId)
+        : store.writeAmneziaDeviceId(
+            userId: userId,
+            deviceId: deviceId,
+            publicKey: amneziaKey,
+          );
+  }
+
+  bool _registersBeforeAmnezia(Location? location) =>
+      location?.supports(VpnProtocol.wireGuard) ?? false;
+
   void _removeAmneziaMetadata(String deviceId) {
     final device = currentDevice;
     if (device == null || device.deviceId != deviceId) return;
@@ -258,6 +379,7 @@ extension VpnAmneziaWg on VpnAppController {
     String publicKey,
     Location location, {
     bool renewRevokedKey = true,
+    String? removedDeviceId,
   }) async {
     Future<DeviceConfiguration> request(String key) => attempt.request(
       (ipv6) => _authorized((access) {
@@ -273,13 +395,16 @@ extension VpnAmneziaWg on VpnAppController {
             requestIpv6: ipv6,
           );
         }
-        return _api.registerDevice(
+        Future<DeviceConfiguration> register() => _api.registerDevice(
           token: access,
           name: PlatformFeatures.deviceName,
           publicKey: key,
           locationId: location.id,
           requestIpv6: ipv6,
         );
+        return currentDevice?.location?.id == location.id
+            ? register()
+            : _changingDevice(register);
       }),
     );
     late final DeviceConfiguration configuration;
@@ -287,19 +412,20 @@ extension VpnAmneziaWg on VpnAppController {
       configuration = await request(publicKey);
     } on ApiFailure catch (error) {
       attempt.check();
+      final holder = amneziaDevice?.deviceId ?? removedDeviceId;
       if (!renewRevokedKey ||
-          amneziaDevice == null ||
+          holder == null ||
           error.statusCode != 409 ||
           error.code != 'device_identity_revoked' ||
           _tunnel is! AmneziaNativeGateway) {
         rethrow;
       }
-      // Only the WireGuard attachment was rejected. Android checks the
-      // account, device and previous public key before changing that slot.
+      // Only the WireGuard key was rejected. Native code checks the account,
+      // device and previous public key before changing that slot.
       final replacement = await (_tunnel as AmneziaNativeGateway)
           .renewRevokedWireGuardKey(
             accountId: profile!.userId,
-            deviceId: amneziaDevice.deviceId,
+            deviceId: holder,
             publicKey: publicKey,
           );
       attempt.check();
@@ -330,6 +456,45 @@ extension VpnAmneziaWg on VpnAppController {
     return (configuration: configuration, publicKey: publicKey);
   }
 
+  /// Registers this device with its WireGuard key, the first one a manual
+  /// AmneziaWG connection presents where both are offered: the API knows it
+  /// when the answer to an earlier registration was lost, so that no second
+  /// device takes another place. AmneziaWG is then attached to that device.
+  Future<String> _registerBeforeAmnezia(
+    UserProfile account,
+    IpActivationAttempt attempt,
+    _MigrationContext? migration,
+    Location location,
+    String amneziaKey,
+  ) async {
+    final publicKey = await _tunnel.getOrCreateWireGuardPublicKey(
+      accountId: account.userId,
+    );
+    attempt.check();
+    final amneziaIpv6 = attempt.requestIpv6;
+    attempt.requestIpv6 = location.supportsIpv6;
+    final registration = await _wireGuardConfiguration(
+      attempt,
+      null,
+      publicKey,
+      location,
+      // The key of a device removed from the account is renewed here, without
+      // the confirmation kept for the AmneziaWG key.
+      removedDeviceId: currentDeviceId,
+    );
+    attempt.requestIpv6 = amneziaIpv6;
+    await _rememberDevice(
+      account.userId,
+      registration.configuration,
+      location,
+      publicKey: registration.publicKey,
+      networkAttempt: attempt,
+      migrationContext: migration,
+      amneziaKey: amneziaKey,
+    );
+    return registration.configuration.deviceId;
+  }
+
   /// The same enrolment, validation and 202 polling for a manual connection
   /// and for a background attachment. Only the former may create a device.
   Future<void> _activateAmnezia(
@@ -346,9 +511,7 @@ extension VpnAmneziaWg on VpnAppController {
     // supersede a stored binding. An API error never reaches this method.
     // Re-present the same native key after a remote removal: a revoked
     // identity still needs confirmation before any replacement.
-    final bound = missingDevice && currentDevice == null
-        ? null
-        : currentDeviceId;
+    var bound = missingDevice && currentDevice == null ? null : currentDeviceId;
     if (preparation != null && bound == null) {
       throw const SessionOperationCancelled();
     }
@@ -368,10 +531,27 @@ extension VpnAmneziaWg on VpnAppController {
     }
 
     check();
+    await _settleAmneziaRelease(
+      account.userId,
+      preparation: preparation,
+      check: check,
+    );
+    check();
     final key = await gateway.getOrCreateAmneziaPublicKey(
       accountId: account.userId,
     );
     check();
+    if (bound == null && _registersBeforeAmnezia(location)) {
+      bound = await _registerBeforeAmnezia(
+        account,
+        attempt,
+        migration,
+        location,
+        key,
+      );
+      check();
+    }
+    final device = bound;
     var requireDual = attempt.requestIpv6;
     Future<AmneziaProfile> read(String id) => _authorized((token) {
       check();
@@ -382,7 +562,7 @@ extension VpnAmneziaWg on VpnAppController {
     try {
       result = await _authorized((token) {
         check();
-        return bound == null
+        return device == null
             ? api.createAmneziaDevice(
                 token: token,
                 name: PlatformFeatures.deviceName,
@@ -392,23 +572,23 @@ extension VpnAmneziaWg on VpnAppController {
               )
             : api.attachAmneziaProfile(
                 token: token,
-                deviceId: bound,
+                deviceId: device,
                 publicKey: key,
                 requestIpv6: requireDual,
               );
       });
     } on ApiFailure catch (error) {
       check();
-      if (bound == null ||
+      if (device == null ||
           error.statusCode != 409 ||
           error.code != 'amneziawg_ipv6_profile_locked') {
         rethrow;
       }
       requireDual = true;
-      result = await read(bound);
+      result = await read(device);
     }
     check();
-    final id = bound ?? result.deviceId;
+    final id = device ?? result.deviceId;
     void validate() {
       if (result.deviceId != id ||
           result.locationId != location.id ||
@@ -429,10 +609,7 @@ extension VpnAmneziaWg on VpnAppController {
     if (preparation == null) {
       await _sessionWrite(
         operation,
-        () => _sessionStore.writeCurrentDeviceId(
-          userId: account.userId,
-          deviceId: id,
-        ),
+        () => _writeCurrentDevice(account.userId, id, key),
         migrationContext: migration,
         networkAttempt: attempt,
       );

@@ -77,4 +77,4 @@ doit afficher la même valeur, en minuscules et sans deux-points :
 
 L’archive des sources correspondant aux APK est produite par
 `tools/package_android_sources.py` (voir [SOURCE_DISTRIBUTION.md](SOURCE_DISTRIBUTION.md)).
-Pour compiler vous-même, suivez le [README](../README.fr.md#compiler-depuis-les-sources).
+Pour compiler vous-même, suivez le [README](https://github.com/FuzeVPN/android-app/blob/main/README.fr.md#compiler-depuis-les-sources).

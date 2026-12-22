@@ -192,6 +192,9 @@ Widget _page(VpnAppController controller) => MaterialApp(
 );
 
 class _PaywallController extends ChangeNotifier implements VpnAppController {
+  @override
+  bool get canManageUnlinkedGuestReceipt => false;
+
   _PaywallController(this.billing);
 
   @override

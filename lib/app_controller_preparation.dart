@@ -36,6 +36,29 @@ extension _PreparedProfiles on VpnAppController {
     _preparationRetryRequired = false;
   }
 
+  /// The device may have been moved or removed without this app knowing. The
+  /// prepared profiles stay, since the API may be out of reach, but the next
+  /// device list decides before they are used again. A list already asked for
+  /// may predate that change.
+  void _doubtDevices() {
+    if (_disposed || currentDeviceId == null) return;
+    _devicesDoubtful = true;
+    _devicesRefreshGeneration++;
+    isLoadingDevices = false;
+  }
+
+  /// Sends a request that moves this device or removes something from it. Its
+  /// answer may be lost, or come after the attempt that asked was cancelled.
+  Future<T> _changingDevice<T>(Future<T> Function() send) async {
+    final epoch = _deviceEpoch;
+    _doubtDevices();
+    try {
+      return await send();
+    } finally {
+      if (epoch == _deviceEpoch) _doubtDevices();
+    }
+  }
+
   /// Triggered by successful account, catalogue and device reads, and on
   /// foreground return. It never requests VPN permission or moves a device.
   void _prepareProfilesInBackground({bool afterRegistration = false}) {
@@ -62,6 +85,12 @@ extension _PreparedProfiles on VpnAppController {
         isLocationMigrationLocked ||
         openVpnRevocation != null ||
         (isTunnelActive && tunnelState.locationId != location.id)) {
+      return;
+    }
+    if (_devicesDoubtful) {
+      // Once per occasion, and back here with the list. A failure waits for
+      // the next occasion.
+      if (!isLoadingDevices) unawaited(_refreshDevices(quiet: true));
       return;
     }
     final running = _profilePreparation;
@@ -238,7 +267,10 @@ extension _PreparedProfiles on VpnAppController {
         previous != null &&
         previous.deviceId == bound &&
         previous.locationId == location.id;
-    if (!hasWireGuard || !previousMatches) {
+    // Asked for again after it found no peer: the node may have another
+    // address or key. It is replaced only by an answer of the API.
+    final silent = bound != null && _silentProfile == (bound, location.id);
+    if (!hasWireGuard || !previousMatches || silent) {
       final key = await _tunnel.getOrCreateWireGuardPublicKey(
         accountId: account.userId,
       );
@@ -273,7 +305,7 @@ extension _PreparedProfiles on VpnAppController {
     // stealth POST does not wait behind an AmneziaWG 202 and its polls.
     final entries = _prepareStealthEntries(attempt);
     try {
-      if (!hasAmnezia &&
+      if ((!hasAmnezia || silent) &&
           amneziaProposable &&
           !_amneziaKeyRevoked &&
           _removedAmneziaAt != (job.session.lineage, location.id)) {
@@ -290,7 +322,11 @@ extension _PreparedProfiles on VpnAppController {
         } on ApiFailure catch (error) {
           attempt.check();
           if (error.code == 'device_identity_revoked') {
-            _amneziaRenewalLineage = job.session.lineage;
+            await _noteAmneziaKeyRevoked(
+              job.session,
+              account.userId,
+              networkAttempt: attempt,
+            );
           }
           if ((error.statusCode == 429 || error.statusCode == 503) &&
               error.retryAfterSeconds != null) {
@@ -305,6 +341,7 @@ extension _PreparedProfiles on VpnAppController {
           rethrow;
         }
       }
+      if (silent) _silentProfile = null;
     } finally {
       await entries;
     }
@@ -448,6 +485,37 @@ extension _PreparedProfiles on VpnAppController {
     return preference == ProtocolPreference.automatic && await has(true);
   }
 
+  static const Duration _settleWait = Duration(seconds: 4);
+
+  /// Settles what a prepared start would take for granted: where the device is
+  /// and, after a start without an answer, the profile itself. An API out of
+  /// reach or too slow leaves the prepared profile as it was.
+  Future<void> _settlePreparedProfile(
+    String device,
+    Location location,
+    IpActivationAttempt attempt,
+  ) async {
+    Future<void> settle() async {
+      if (_devicesDoubtful) {
+        try {
+          await _refreshDevicesForConnection();
+        } on ApiFailure catch (error) {
+          if (error.statusCode == 401) rethrow;
+          return;
+        }
+        attempt.check();
+      }
+      if (_silentProfile == (device, location.id)) {
+        // Allowed beside this connection, as after its own registration.
+        _prepareProfilesInBackground(afterRegistration: true);
+        await _profilePreparation?.done;
+      }
+    }
+
+    await settle().timeout(_settleWait, onTimeout: () {});
+    attempt.check();
+  }
+
   /// A valid prepared start does not depend on the API. Only missing or
   /// expired entries may need a refresh. Android validates the session,
   /// binding, location, key fingerprint and stealth expiry again at use time.
@@ -457,14 +525,26 @@ extension _PreparedProfiles on VpnAppController {
     IpActivationAttempt attempt,
   ) async {
     final preference = protocolPreference;
-    final available = await _preparedProfileAvailable(
-      account.userId,
-      location,
-      preference,
-    );
+    Future<bool> available() =>
+        _preparedProfileAvailable(account.userId, location, preference);
+    var ready = await available();
     attempt.check();
-    if (!available) return false;
+    if (!ready) return false;
     final device = currentDeviceId!;
+    if (_devicesDoubtful || _silentProfile == (device, location.id)) {
+      await _settlePreparedProfile(device, location, attempt);
+      ready = await available();
+      attempt.check();
+      if (!ready) return false;
+      // Nothing prepares a location without WireGuard: with an API that
+      // answers, the ordinary connection asks for its profile again.
+      if (!_devicesDoubtful &&
+          _silentProfile == (device, location.id) &&
+          !location.supports(VpnProtocol.wireGuard)) {
+        _silentProfile = null;
+        return false;
+      }
+    }
     if (preference == ProtocolPreference.stealth ||
         preference == ProtocolPreference.automatic) {
       final state = _stealthStateForSession();
@@ -531,9 +611,16 @@ extension _PreparedProfiles on VpnAppController {
     } on NativeVpnException catch (error) {
       attempt.check();
       if (error.code == 'cached_profile_unavailable') return false;
+      if (error.code.endsWith('_handshake_timeout')) {
+        // A blocked network looks the same as a device removed elsewhere or a
+        // node that changed.
+        _doubtDevices();
+        _silentProfile = (device, location.id);
+      }
       rethrow;
     }
     attempt.check();
+    _silentProfile = null;
     return true;
   }
 }

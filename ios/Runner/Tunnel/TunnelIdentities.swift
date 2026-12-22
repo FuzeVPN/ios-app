@@ -22,7 +22,14 @@ extension TunnelModule {
                     "getOrCreateOpenVpnCsr", "clearOpenVpnIdentity", "cleanRevokedOpenVpnIdentity"]
                     .contains(call.method) {
                     if !self.manager.loaded { try self.manager.load() }
-                    guard !self.manager.running || self.state.active != nil else {
+                    // A provider without a record may be an attempt that a
+                    // relaunch still waits for: settle it first, as the next
+                    // observation would. Only one this process failed to stop
+                    // is left unknown.
+                    if self.manager.running, self.state.active == nil, self.state.pending == nil {
+                        self.refresh()
+                    }
+                    guard !self.manager.running || self.state.active != nil || self.state.pending != nil else {
                         throw BridgeError("tunnel_stop_failed")
                     }
                 }
@@ -34,20 +41,14 @@ extension TunnelModule {
                     }
                 case "clearAmneziaIdentity", "clearAccountIdentity":
                     try self.wireProfiles.validateClear(call)
-                    let account = try call.accountId()
-                    if let active = self.state.active, active.accountId == account,
-                       call.method == "clearAccountIdentity" || active.owner == .amneziawg {
-                        try self.stop()
-                    }
+                    try self.releaseIdentity(call.method, accountId: call.accountId(), deviceId: nil)
                 case "getOrCreateOpenVpnCsr", "clearOpenVpnIdentity":
                     let account = try call.accountId()
                     let device = try call.deviceId()
                     try self.session.requireCurrent(accountId: account, deviceId: nil)
-                    if let active = self.state.active, active.owner == .openvpn,
-                       active.accountId == account, active.deviceId == device {
-                        if call.method == "clearOpenVpnIdentity" { try self.stop() }
-                        else { throw BridgeError("openvpn_identity_in_use") }
-                    }
+                    let renewal = try call.optionalBool("renewal") ?? false
+                    try self.releaseIdentity(call.method, accountId: account, deviceId: device,
+                                             renewal: renewal)
                 case "cleanRevokedOpenVpnIdentity":
                     reply.success(try self.cleanRevokedIdentity(call))
                     return
@@ -67,6 +68,23 @@ extension TunnelModule {
                     self.publish(self.state.status, self.state.message, owner: self.state.owner)
                 }
             } catch { reply.failure(error) }
+        }
+    }
+
+    /// The tunnel this process knows of, proven or still waited for after a
+    /// relaunch, is stopped before an identity it may use is deleted. A CSR
+    /// is refused while it may use that identity, except a renewal's, which
+    /// leaves that identity and its keys as they are.
+    private func releaseIdentity(_ method: String, accountId: String, deviceId: String?,
+                                 renewal: Bool = false) throws {
+        guard let tunnel = state.active ?? state.pending else { return }
+        switch tunnel.identityAction(method, accountId: accountId, deviceId: deviceId, renewal: renewal) {
+        case .proceed:
+            return
+        case .stopFirst:
+            try stop()
+        case .openVpnIdentityInUse:
+            throw BridgeError("openvpn_identity_in_use")
         }
     }
 
@@ -107,9 +125,11 @@ extension TunnelModule {
     private func cleanRevokedIdentity(_ call: BridgeCall) throws -> [String: Any] {
         if let stale = try openvpn.admitRevocation(call) { return stale }
         state.revocation = try? openvpn.revocation()
-        let identityActive = state.active?.owner == .openvpn &&
-            state.active?.accountId == (call.arguments?["account_id"] as? String) &&
-            state.active?.deviceId == (call.arguments?["device_id"] as? String)
+        // An attempt still waited for after a relaunch may use it as well.
+        let identityActive = (state.active ?? state.pending)?.identityAction(
+            call.method, accountId: call.arguments?["account_id"] as? String ?? "",
+            deviceId: call.arguments?["device_id"] as? String
+        ) == .stopFirst
         if identityActive {
             publish("disconnecting")
             do { try stop() }
@@ -123,7 +143,8 @@ extension TunnelModule {
         }
         let result = try openvpn.cleanAdmitted(call)
         state.revocation = result
-        if state.active == nil {
+        // Another engine's attempt still waited for stays shown as it was.
+        if state.active == nil, state.pending == nil {
             let code = result["storage_error"] as? String ?? "openvpn_profile_revoked_cleaned"
             publish("error", code, owner: .openvpn)
         } else {

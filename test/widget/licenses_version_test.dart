@@ -1,10 +1,13 @@
-// Passe finale du réaudit (30/10/2026), B27 (A17-supply-chain-05) : LICENSING.md
-// promet un tag `v<version>` par version distribuée, nommé d'après la version
-// affichée par l'écran de licences. L'écran affiche donc la version installée,
-// lue dans la métadonnée native de diagnostic (versionName, versionCode), et
-// renvoie aux sources de ce tag ; sans version connue, à la racine du dépôt.
+// Passe finale du réaudit (30/10/2026), B27 (A17-supply-chain-05) : l'écran de
+// licences affiche la version installée, lue dans la métadonnée native de
+// diagnostic (versionName, versionCode), et renvoie aux sources de son tag.
+// Quatrième audit iOS, point 12 : chaque build distribuée a son propre tag
+// `ios-v<version>-<build>` (LICENSING.md), qu'un tag publié ne quitte jamais.
+// Le lien porte donc la version et le numéro de build installés ; sans l'un
+// d'eux, il renvoie à la racine du dépôt.
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fuzevpn_ios/app_controller.dart';
@@ -17,6 +20,7 @@ import 'package:fuzevpn_ios/l10n/app_languages.dart';
 import 'package:fuzevpn_ios/l10n/app_localization_delegates.dart';
 import 'package:fuzevpn_ios/l10n/generated/app_localizations.dart';
 import 'package:fuzevpn_ios/native_vpn_bridge.dart';
+import 'package:fuzevpn_ios/widgets/third_party_notices.dart';
 
 const _repository = 'https://github.com/FuzeVPN/android-app';
 const _profile = UserProfile(
@@ -33,6 +37,45 @@ const _profile = UserProfile(
 );
 
 void main() {
+  group('lien des sources MPL du build installé', () {
+    setUp(() => debugDefaultTargetPlatformOverride = TargetPlatform.iOS);
+    tearDown(() => debugDefaultTargetPlatformOverride = null);
+
+    test('deux builds d’une même version ont chacune leur tag', () {
+      const repository = 'https://github.com/FuzeVPN/ios-app';
+      expect(sourceCodeTag('1.4.0', 80400), 'ios-v1.4.0-80400');
+      final first = installedSourceCodeUrl('1.4.0 (80400)');
+      final second = installedSourceCodeUrl('1.4.0 (80401)');
+      expect(first, '$repository/tree/ios-v1.4.0-80400');
+      expect(second, '$repository/tree/ios-v1.4.0-80401');
+      expect(first, isNot(second));
+      // A build name other than pubspec.yaml's is linked as installed.
+      expect(
+        installedSourceCodeUrl('1.4.1 (80400)'),
+        '$repository/tree/ios-v1.4.1-80400',
+      );
+      // The tag is valid in a GitHub /tree/ address without any encoding.
+      expect(Uri.parse(first).pathSegments.last, 'ios-v1.4.0-80400');
+    });
+
+    test('sans version ou build utilisable, la racine du dépôt', () {
+      const repository = 'https://github.com/FuzeVPN/ios-app';
+      for (final label in <String?>[
+        null,
+        '1.4.0',
+        '1.4.0 ()',
+        '1.4.0+dev (80400)',
+        '1.4.0-rc.1 (80400)',
+        '1.4.0.1 (80400)',
+        '01.4.0 (80400)',
+        '1.4.0 (2147483648)',
+        '1.4.0 (80400) ',
+      ]) {
+        expect(installedSourceCodeUrl(label), repository, reason: '$label');
+      }
+    });
+  });
+
   for (final locale in const <Locale>[Locale('fr'), Locale('en')]) {
     for (final (label, metadata, version, url)
         in <(String, Object, String?, String)>[
@@ -40,13 +83,19 @@ void main() {
             'version installée connue',
             <String, Object?>{'app_version': '0.2.10', 'app_build': 74016},
             '0.2.10 (74016)',
-            '$_repository/tree/v0.2.10',
+            '$_repository/tree/ios-v0.2.10-74016',
           ),
           (
-            'version sans numéro de build',
+            'build suivante de la même version',
+            <String, Object?>{'app_version': '0.2.10', 'app_build': 74017},
+            '0.2.10 (74017)',
+            '$_repository/tree/ios-v0.2.10-74017',
+          ),
+          (
+            'version sans numéro de build : aucun tag ne la désigne',
             <String, Object?>{'app_version': '0.2.10'},
             '0.2.10',
-            '$_repository/tree/v0.2.10',
+            _repository,
           ),
           (
             'témoin : métadonnée sans version',

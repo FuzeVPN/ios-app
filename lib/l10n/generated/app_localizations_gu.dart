@@ -641,6 +641,12 @@ class AppLocalizationsGu extends AppLocalizations {
   String get action_copy => 'કૉપિ કરો';
 
   @override
+  String get action_copied => 'કૉપિ થઈ ગયું';
+
+  @override
+  String get action_copyFailed => 'કૉપિ કરી શકાયું નથી';
+
+  @override
   String get action_update => 'અપડેટ કરો';
 
   @override
@@ -833,7 +839,7 @@ class AppLocalizationsGu extends AppLocalizations {
       'location_migration_slow':
           'સર્વર હજી $target પર સ્વિચ કરવાની તૈયારી કરી રહ્યું છે. થોડી ક્ષણો પછી ફરી શરૂ કરો વિકલ્પ વાપરો.',
       'location_migration_conflict':
-          'સર્વર પર ડિવાઇસની સ્થિતિ બદલાઈ ગઈ છે. ડિવાઇસો રિફ્રેશ કરો, પછી બદલાવ ફરી શરૂ કરો.',
+          'ડિવાઇસની યાદી રિફ્રેશ કરો, પછી ફરી સ્થાન બદલવાનો પ્રયાસ કરો.',
       'location_migration_verification_failed':
           'સર્વરે નવા સ્થાનની પુષ્ટિ કરી નથી. અગાઉની સ્થાનિક ઓળખ સાચવી રાખવામાં આવી છે.',
       'location_migration_device_changed':
@@ -933,12 +939,12 @@ class AppLocalizationsGu extends AppLocalizations {
           'આ સ્થાન હમણાં ઉપલબ્ધ છે કે નહીં તેની અમે પુષ્ટિ કરી શકતા નથી. બીજું સ્થાન પસંદ કરો અથવા પછીથી ફરી પ્રયાસ કરો.',
       'target_unavailable': 'આ સર્વર અસ્થાયી રૂપે ઉપલબ્ધ નથી.',
       'not_found': 'આ આઇટમ હવે તમારા એકાઉન્ટ પર ઉપલબ્ધ નથી.',
-      'invalid_openvpn_csr': 'નવી OpenVPN ઓળખ બનાવીને ફરી પ્રયાસ કરો.',
+      'invalid_openvpn_csr': 'સ્વચાલિત અથવા WireGuard પસંદ કરો.',
       'openvpn_profile_exists': 'આ ડિવાઇસ માટે OpenVPN પ્રોફાઇલ પહેલેથી છે.',
       'openvpn_profile_revoked': 'ચાલુ રાખવા માટે OpenVPN પ્રોફાઇલ નવી કરો.',
       'openvpn_operation_pending':
           'ફેરફાર હજી લાગુ થઈ રહ્યો છે. પછીથી ફરી પ્રયાસ કરો.',
-      'openvpn_operation_terminal': 'નવી OpenVPN ઓળખ બનાવીને ફરી પ્રયાસ કરો.',
+      'openvpn_operation_terminal': 'સ્વચાલિત અથવા WireGuard પસંદ કરો.',
       'openvpn_address_unavailable': 'હાલ કોઈ OpenVPN સરનામું ઉપલબ્ધ નથી.',
       'openvpn_profile_conflict':
           'પ્રોફાઇલ બદલાઈ ગઈ છે. ડિવાઇસની યાદી રિફ્રેશ કરીને ફરી પ્રયાસ કરો.',
@@ -1103,6 +1109,7 @@ class AppLocalizationsGu extends AppLocalizations {
       'tunnel_active_for_another_account': 'બીજા એકાઉન્ટની ટનલ હજી સક્રિય છે',
       'tunnel_already_active': 'નેટિવ ટનલ પહેલેથી સક્રિય છે',
       'tunnel_stop_timeout': '$protocol બંધ થવાની પુષ્ટિ થઈ નથી',
+      'tunnel_stop_failed': 'VPN સેશન હજી ચાલુ છે',
       'tunnel_disconnected': '$protocol ખોરવાયું',
       'native_bridge_unavailable': 'Android બ્રિજ ઉપલબ્ધ નથી',
       'native_operation_failed': 'Android કામગીરી ખોરવાઈ',
@@ -1305,6 +1312,8 @@ class AppLocalizationsGu extends AppLocalizations {
           'Android જણાવે છે કે અગાઉનું VPN સેશન હજી ઇન્ટરફેસ વાપરી રહ્યું છે.',
       'tunnel_stop_timeout':
           'નિર્ધારિત સમયમર્યાદામાં $protocol એન્જિને VPN ઇન્ટરફેસ છોડ્યાની પુષ્ટિ કરી નથી.',
+      'tunnel_stop_failed':
+          'નવું કનેક્શન શરૂ કરતાં પહેલાં અગાઉની ટનલ સંપૂર્ણપણે બંધ થવી જોઈએ.',
       'tunnel_disconnected':
           'શરૂ થયા પછી ટનલ અણધારી રીતે બંધ થઈ હોવાની જાણ નેટિવ એન્જિને કરી.',
       'native_bridge_unavailable':

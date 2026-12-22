@@ -643,6 +643,12 @@ class AppLocalizationsOr extends AppLocalizations {
   String get action_copy => 'କପି କରନ୍ତୁ';
 
   @override
+  String get action_copied => 'କପି ହୋଇଛି';
+
+  @override
+  String get action_copyFailed => 'କପି ହୋଇପାରିଲା ନାହିଁ';
+
+  @override
   String get action_update => 'ଅପଡେଟ୍ କରନ୍ତୁ';
 
   @override
@@ -840,7 +846,7 @@ class AppLocalizationsOr extends AppLocalizations {
       'location_migration_slow':
           'ସର୍ଭର ଏବେ ବି $targetକୁ ସ୍ଥାନାନ୍ତର ପ୍ରସ୍ତୁତ କରୁଛି। କିଛି ସମୟ ପରେ “ପୁନଃ ଆରମ୍ଭ କରନ୍ତୁ” ବ୍ୟବହାର କରନ୍ତୁ।',
       'location_migration_conflict':
-          'ସର୍ଭରରେ ଡିଭାଇସ୍‌ର ସ୍ଥିତି ବଦଳିଛି। ଡିଭାଇସ୍ ରିଫ୍ରେଶ୍ କରନ୍ତୁ, ତା’ପରେ ପରିବର୍ତ୍ତନ ପୁନଃ ଆରମ୍ଭ କରନ୍ତୁ।',
+          'ଡିଭାଇସ୍ ରିଫ୍ରେଶ୍ କରନ୍ତୁ, ତା’ପରେ ଅବସ୍ଥାନ ପରିବର୍ତ୍ତନ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।',
       'location_migration_verification_failed':
           'ସର୍ଭର ନୂଆ ଅବସ୍ଥାନ ନିଶ୍ଚିତ କରିନାହିଁ। ପୂର୍ବ ସ୍ଥାନୀୟ ପରିଚୟ ରଖାଯାଇଛି।',
       'location_migration_device_changed':
@@ -942,16 +948,14 @@ class AppLocalizationsOr extends AppLocalizations {
           'ଏହି ଅବସ୍ଥାନ ବର୍ତ୍ତମାନ ଉପଲବ୍ଧ କି ନୁହେଁ ତାହା ନିଶ୍ଚିତ କରାଯାଇପାରୁନାହିଁ। ଅନ୍ୟ ଅବସ୍ଥାନ ବାଛନ୍ତୁ କିମ୍ବା ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।',
       'target_unavailable': 'ଏହି ସର୍ଭର ଅସ୍ଥାୟୀ ଭାବେ ଉପଲବ୍ଧ ନାହିଁ।',
       'not_found': 'ଏହି ଆଇଟମ୍ ଆଉ ଆପଣଙ୍କ ଆକାଉଣ୍ଟରେ ଉପଲବ୍ଧ ନାହିଁ।',
-      'invalid_openvpn_csr':
-          'ଏକ ନୂଆ OpenVPN ପରିଚୟ ତିଆରି କରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।',
+      'invalid_openvpn_csr': 'ସ୍ୱୟଂଚାଳିତ କିମ୍ବା WireGuard ବାଛନ୍ତୁ।',
       'openvpn_profile_exists':
           'ଏହି ଡିଭାଇସ୍ ପାଇଁ ଏକ OpenVPN ପ୍ରୋଫାଇଲ୍ ପୂର୍ବରୁ ଅଛି।',
       'openvpn_profile_revoked':
           'ଜାରି ରଖିବା ପାଇଁ OpenVPN ପ୍ରୋଫାଇଲ୍ ନବୀକରଣ କରନ୍ତୁ।',
       'openvpn_operation_pending':
           'ପରିବର୍ତ୍ତନ ଏବେ ବି ଲାଗୁ ହେଉଛି। ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।',
-      'openvpn_operation_terminal':
-          'ଏକ ନୂଆ OpenVPN ପରିଚୟ ତିଆରି କରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।',
+      'openvpn_operation_terminal': 'ସ୍ୱୟଂଚାଳିତ କିମ୍ବା WireGuard ବାଛନ୍ତୁ।',
       'openvpn_address_unavailable':
           'ବର୍ତ୍ତମାନ କୌଣସି OpenVPN ଠିକଣା ଉପଲବ୍ଧ ନାହିଁ।',
       'openvpn_profile_conflict':
@@ -1123,6 +1127,7 @@ class AppLocalizationsOr extends AppLocalizations {
           'ଅନ୍ୟ ଆକାଉଣ୍ଟର ଟନେଲ ଏବେ ବି ସକ୍ରିୟ ଅଛି',
       'tunnel_already_active': 'ନେଟିଭ୍ ଟନେଲ ପୂର୍ବରୁ ସକ୍ରିୟ ଅଛି',
       'tunnel_stop_timeout': '$protocol ବନ୍ଦ ନିଶ୍ଚିତ ହୋଇନାହିଁ',
+      'tunnel_stop_failed': 'VPN ସେସନ୍ ଏବେ ବି ସକ୍ରିୟ ଅଛି',
       'tunnel_disconnected': '$protocol ବାଧା ପଡ଼ିଛି',
       'native_bridge_unavailable': 'Android ବ୍ରିଜ୍ ଉପଲବ୍ଧ ନାହିଁ',
       'native_operation_failed': 'Android କାର୍ଯ୍ୟ ବାଧା ପଡ଼ିଛି',
@@ -1326,6 +1331,8 @@ class AppLocalizationsOr extends AppLocalizations {
           'Android ଜଣାଉଛି ଯେ ପୂର୍ବ VPN ସେସନ୍ ଏବେ ବି ଇଣ୍ଟରଫେସ୍ ବ୍ୟବହାର କରୁଛି।',
       'tunnel_stop_timeout':
           'ନିର୍ଦ୍ଧାରିତ ସମୟ ସୀମା ମଧ୍ୟରେ $protocol ଇଞ୍ଜିନ୍ VPN ଇଣ୍ଟରଫେସ୍ ମୁକ୍ତ ହୋଇଥିବା ନିଶ୍ଚିତ କରିନାହିଁ।',
+      'tunnel_stop_failed':
+          'ନୂଆ ସଂଯୋଗ ପୂର୍ବରୁ ପୂର୍ବ ଟନେଲ ସମ୍ପୂର୍ଣ୍ଣ ଭାବେ ବନ୍ଦ ହେବା ଆବଶ୍ୟକ।',
       'tunnel_disconnected':
           'ଆରମ୍ଭ ପରେ ଟନେଲ ଅପ୍ରତ୍ୟାଶିତ ଭାବେ ଶେଷ ହୋଇଥିବା ନେଟିଭ୍ ଇଞ୍ଜିନ୍ ଜଣାଇଛି।',
       'native_bridge_unavailable':

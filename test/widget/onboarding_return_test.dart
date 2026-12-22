@@ -103,9 +103,16 @@ void main() {
       expect(h.controller.notice?.messageKey, 'account.deletionFailed');
       expect(h.store.session, isNotNull);
       expect(h.store.clearCalls, 0);
-      // AUDIT-IOS-3 04: a refused deletion keeps the account's local scope.
+      // A refused deletion keeps the account's local scope.
       expect(h.store.events, isEmpty);
       if (!h.api.registered) expect(h.store.credential, isNotNull);
+      // The refusal is said over the page.
+      expect(
+        find.byKey(const ValueKey('delete-account-failure')),
+        findsOneWidget,
+      );
+      await tester.tap(find.widgetWithText(TextButton, 'Fermer'));
+      await tester.pumpAndSettle();
       h.api.refuseDeletion = false;
       await _tap(tester, 'delete-account');
       await _tap(tester, 'delete-account-continue');
@@ -123,7 +130,7 @@ void main() {
     }, variant: ios);
   }
 
-  // AUDIT-IOS-3 04: the accepted deletion purges the whole local scope of
+  // The accepted deletion purges the whole local scope of
   // the account (VPN identities, device binding, pending location
   // migration) while its session still exists, then ends the session.
   for (final registered in [false, true]) {
@@ -143,7 +150,7 @@ void main() {
     }, variant: ios);
   }
 
-  // AUDIT-IOS-3 04: a bridge that receives end causes is also sent the
+  // A bridge that receives end causes is also sent the
   // account deletion: native code then erases the account's whole scope with
   // its session. A refused deletion or a sign-out never sends it.
   for (final registered in [false, true]) {
@@ -363,7 +370,7 @@ void main() {
     );
   }
 
-  // AUDIT-IOS-2 06: the server recorded the request but its answer was lost.
+  // The server recorded the request but its answer was lost.
   // The retry meets a revoked session: it ends it as probably processed and
   // purges the guest credentials instead of failing again.
   for (final registered in [false, true]) {
@@ -515,7 +522,7 @@ void main() {
         );
         expect(h.store.credential, isNull);
         expect(h.store.autoResume, isFalse);
-        // AUDIT-IOS-3 04: the probable deletion purges the guest's scope too.
+        // The probable deletion purges the guest's scope too.
         expect(h.store.events, _purgedThenEnded('onboarding-guest'));
         _expectWelcome(tester);
       } else {
@@ -528,6 +535,82 @@ void main() {
         expect(_purges(h), isEmpty);
       }
     }, variant: ios);
+  }
+
+  // After a lost deletion answer of a registered account,
+  // its revoked session meets a refused renewal outside the deletion dialog
+  // (a 401 to any request, a return to the foreground). The session ends as
+  // that deletion, with its scope purged; without a lost answer the same
+  // refusal stays an expiry, which keeps the scope.
+  for (final path in ['a refused request', 'a return to the foreground']) {
+    for (final lost in [true, false]) {
+      testWidgets('iOS registered session refused after $path ends as the '
+          'deletion only after a lost answer ($lost)', (tester) async {
+        final store = _CauseRenewingStore();
+        final h = await mountAccount(tester, registered: true, store: store);
+        h.controller.currentDeviceId = 'deleted-device';
+        if (lost) {
+          h.api.deletionFailure = const ApiNetworkException(
+            code: 'network_timeout',
+          );
+          await h.controller.requestAccountDeletion(
+            h.controller.sessionIdentity!,
+          );
+          await tester.pumpAndSettle();
+          expect(h.controller.notice?.messageKey, 'account.deletionFailed');
+          expect(h.controller.isSignedIn, isTrue);
+          expect(store.causes, isEmpty);
+          expect(store.events, isEmpty);
+        }
+        // The server deleted the account and revoked its sessions.
+        h.api.devicesRevoked = true;
+        if (path == 'a refused request') {
+          store.refusal = SessionRenewalError.unauthorized;
+          await h.controller.refreshDevices();
+          expect(store.forcedRenewals, ['onboarding-token']);
+        } else {
+          store.freshRefusal = SessionRenewalError.unauthorized;
+          await h.controller.onAppResumed();
+        }
+        await tester.pumpAndSettle();
+        expect(h.controller.isSignedIn, isFalse);
+        expect(store.session, isNull);
+        if (lost) {
+          expect(
+            h.controller.notice?.messageKey,
+            'account.deletionProbablyProcessed',
+          );
+          expect(store.causes, [
+            SessionEndCause.deletedAccount,
+            SessionEndCause.voluntary,
+          ]);
+          // The account's keys and device binding are purged before the end.
+          expect(
+            store.events,
+            [
+              ..._purgedThenEnded(
+                'registered-user',
+                deviceId: 'deleted-device',
+              ),
+              // One end per cause: the deletion, then the voluntary end.
+              'clearSession',
+            ],
+          );
+          _expectWelcome(tester);
+        } else {
+          expect(
+            h.controller.notice?.messageKey,
+            isNot('account.deletionProbablyProcessed'),
+          );
+          expect(store.causes, contains(SessionEndCause.expired));
+          expect(
+            store.causes,
+            isNot(contains(SessionEndCause.deletedAccount)),
+          );
+          expect(_purges(h), isEmpty);
+        }
+      }, variant: ios);
+    }
   }
 
   testWidgets(
@@ -1002,6 +1085,8 @@ class _Api extends Fake
   Object? deletionFailure;
   // The account is gone: its sessions and guest credential are revoked.
   bool accountDeleted = false;
+  // The device list refuses the session, as any request after a deletion.
+  bool devicesRevoked = false;
 
   @override
   Future<void> requestAccountDeletion(String token) async {
@@ -1045,8 +1130,12 @@ class _Api extends Fake
           canUseVpn: canUseVpn,
         );
   @override
-  Future<DeviceList> listDevices(String token) async =>
-      const DeviceList(limit: 2, devices: <VpnDevice>[]);
+  Future<DeviceList> listDevices(String token) async {
+    if (devicesRevoked) {
+      throw const ApiException(statusCode: 401, errorCode: 'unauthorized');
+    }
+    return const DeviceList(limit: 2, devices: <VpnDevice>[]);
+  }
   @override
   Future<AuthSession> login({
     required String email,
@@ -1197,6 +1286,10 @@ class _Store extends Fake
 class _RenewingStore extends _Store implements SessionRenewalStore {
   /// Refuses every forced renewal (after a 401) with this error.
   SessionRenewalError? refusal;
+
+  /// Refuses every other renewal (a return to the foreground, an operation)
+  /// with this error.
+  SessionRenewalError? freshRefusal;
   final forcedRenewals = <String?>[];
 
   SessionRenewal _current() {
@@ -1220,6 +1313,8 @@ class _RenewingStore extends _Store implements SessionRenewalStore {
       forcedRenewals.add(refusedAccessToken);
       final error = refusal;
       if (error != null) throw SessionRenewalFailure(error);
+    } else if (freshRefusal case final SessionRenewalError error) {
+      throw SessionRenewalFailure(error);
     }
     return _current();
   }

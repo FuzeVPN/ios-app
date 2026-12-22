@@ -23,80 +23,25 @@ class ConnectionPage extends StatelessWidget {
           description: compact ? null : context.copy('connection.subtitle'),
           compact: compact,
         ),
-        TunnelHero(
-          controller: controller,
-          onBrowseLocations: onBrowseLocations,
-        ),
-        const SizedBox(height: 20),
-        NoticeCard(
-          key: const ValueKey('connection-error-notice'),
-          notice: controller.notice,
-          onDismiss: controller.clearNotice,
-        ),
-        if (controller.notice?.titleKey == 'notice.api.title' &&
-            const {
-              'server_full',
-              'capacity_unavailable',
-              'target_unavailable',
-              'invalid_location',
-              'amneziawg_version_unsupported',
-              'ipv6_unavailable',
-            }.contains(controller.notice?.arguments['code'])) ...<Widget>[
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              OutlinedButton.icon(
-                key: const ValueKey('connection-error-refresh-locations'),
-                onPressed: controller.isLoadingLocations
-                    ? null
-                    : () => controller.refreshLocations(),
-                icon: const Icon(Icons.refresh),
-                label: Text(context.copy('action.refresh')),
-              ),
-              TextButton.icon(
-                key: const ValueKey('connection-error-choose-location'),
-                onPressed: onBrowseLocations,
-                icon: const Icon(Icons.location_on_outlined),
-                label: Text(context.copy('connection.changeLocation')),
-              ),
-            ],
-          ),
-        ],
-        // Another app's VPN kept Android from granting the permission: its
-        // permanent VPN setting is in Android's VPN settings.
-        if (controller.notice?.titleKey == 'notice.controller.title' &&
-            controller.notice?.arguments['code'] ==
-                'vpn_permission_other_vpn' &&
-            controller.supportsSystemProtectionSettings &&
-            !DeviceProfile.of(context).television) ...<Widget>[
-          const SizedBox(height: 8),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton.icon(
-              key: const ValueKey('connection-error-open-vpn-settings'),
-              onPressed: controller.openSystemVpnSettings,
-              icon: const Icon(Icons.open_in_new),
-              label: Text(context.copy('protection.openSettings')),
+        // One item of this lazy list: a refusal is always laid out, and shown,
+        // when the button above it is.
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            TunnelHero(
+              controller: controller,
+              onBrowseLocations: onBrowseLocations,
             ),
-          ),
-        ],
-        // Stealth needs a newer app: its Google Play page.
-        if (controller.notice?.titleKey == 'notice.controller.title' &&
-            controller.notice?.arguments['code'] ==
-                'stealth_update_required') ...<Widget>[
-          const SizedBox(height: 8),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton.icon(
-              key: const ValueKey('connection-error-update-app'),
-              onPressed: () => _openAppUpdate(context),
-              icon: const Icon(Icons.open_in_new),
-              label: Text(context.copy('action.update')),
+            const SizedBox(height: 20),
+            _RevealOnChange(
+              value: controller.notice,
+              child: _ConnectionNotice(
+                controller: controller,
+                onBrowseLocations: onBrowseLocations,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
         if (controller.notice != null) const SizedBox(height: 12),
         if (controller.mayNeedEmailVerification) ...<Widget>[
           if (controller.profile?.hasSessionCapabilities == true &&
@@ -141,6 +86,123 @@ class ConnectionPage extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The shared notice with what can be done about it from here.
+class _ConnectionNotice extends StatelessWidget {
+  const _ConnectionNotice({
+    required this.controller,
+    required this.onBrowseLocations,
+  });
+
+  final VpnAppController controller;
+  final VoidCallback onBrowseLocations;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: <Widget>[
+      NoticeCard(
+        key: const ValueKey('connection-error-notice'),
+        notice: controller.notice,
+        onDismiss: controller.clearNotice,
+      ),
+      if (controller.notice?.titleKey == 'notice.api.title' &&
+          const {
+            'server_full',
+            'capacity_unavailable',
+            'target_unavailable',
+            'invalid_location',
+            'amneziawg_version_unsupported',
+            'ipv6_unavailable',
+          }.contains(controller.notice?.arguments['code'])) ...<Widget>[
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            OutlinedButton.icon(
+              key: const ValueKey('connection-error-refresh-locations'),
+              onPressed: controller.isLoadingLocations
+                  ? null
+                  : () => controller.refreshLocations(),
+              icon: const Icon(Icons.refresh),
+              label: Text(context.copy('action.refresh')),
+            ),
+            TextButton.icon(
+              key: const ValueKey('connection-error-choose-location'),
+              onPressed: onBrowseLocations,
+              icon: const Icon(Icons.location_on_outlined),
+              label: Text(context.copy('connection.changeLocation')),
+            ),
+          ],
+        ),
+      ],
+      // The offer, where this account can buy it.
+      if (controller.notice?.messageKey == 'guest.premiumRequired' &&
+          controller.billing.subscription?.hasAccess != true &&
+          controller.billing.supportsPlay &&
+          !controller.billing.playCheckoutBlocked) ...<Widget>[
+        const SizedBox(height: 8),
+        FilledButton.icon(
+          key: const ValueKey('connection-error-subscribe'),
+          onPressed: () => _openOffer(context, controller),
+          icon: const Icon(Icons.workspace_premium_outlined),
+          label: WholeWords(
+            child: Text(
+              context.copy('billing.subscribe'),
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      ],
+      // Another app's VPN kept Android from granting the permission: its
+      // permanent VPN setting is in Android's VPN settings.
+      if (controller.notice?.titleKey == 'notice.controller.title' &&
+          controller.notice?.arguments['code'] == 'vpn_permission_other_vpn' &&
+          controller.supportsSystemProtectionSettings &&
+          !DeviceProfile.of(context).television) ...<Widget>[
+        const SizedBox(height: 8),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            key: const ValueKey('connection-error-open-vpn-settings'),
+            onPressed: controller.openSystemVpnSettings,
+            icon: const Icon(Icons.open_in_new),
+            label: Text(context.copy('protection.openSettings')),
+          ),
+        ),
+      ],
+      // Stealth needs a newer app: its Google Play page.
+      if (controller.notice?.titleKey == 'notice.controller.title' &&
+          controller.notice?.arguments['code'] ==
+              'stealth_update_required') ...<Widget>[
+        const SizedBox(height: 8),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            key: const ValueKey('connection-error-update-app'),
+            onPressed: () => _openAppUpdate(context),
+            icon: const Icon(Icons.open_in_new),
+            label: Text(context.copy('action.update')),
+          ),
+        ),
+      ],
+    ],
+  );
+}
+
+Future<void> _openOffer(
+  BuildContext context,
+  VpnAppController controller,
+) async {
+  final AppNotice? refusal = controller.notice;
+  await Navigator.of(context).push<void>(
+    MaterialPageRoute<void>(
+      builder: (_) => SubscriptionPaywallPage(controller: controller),
+    ),
+  );
+  if (controller.profile?.canUseVpn == true) controller.retireNotice(refusal);
 }
 
 // Keep the connection and stop controls in the first viewport of short phones.

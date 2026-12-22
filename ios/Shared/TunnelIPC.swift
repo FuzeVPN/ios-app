@@ -277,6 +277,54 @@ struct TunnelRequest: Codable {
     }
 }
 
+/// Automatic hands a direct connect the stages that follow it: the extension
+/// can then leave a protocol frozen right after its proof while the
+/// application is suspended. They hold keys and travel in `secret` only.
+extension TunnelRequest {
+    private static let automaticStagesKey = "automaticStages"
+
+    private var isDirectConnect: Bool {
+        method == TunnelMethod.wireguard("connect") || method == TunnelMethod.wireguard("connectAmneziaWg")
+    }
+
+    /// This connect with `next` in its secret. One Stealth stage is enough:
+    /// it lists every entry. Unchanged when the message would be too large.
+    func handingOver(_ next: [TunnelRequest]) -> TunnelRequest {
+        guard isDirectConnect, var fields = secret?.objectValue else { return self }
+        var stages: [JSONValue] = []
+        var relayed = false
+        for stage in next {
+            if !stage.isDirectConnect {
+                if relayed { continue }
+                relayed = true
+            }
+            var secret = stage.secret?.objectValue ?? [:]
+            secret.removeValue(forKey: TunnelRequest.automaticStagesKey)
+            stages.append(.object([
+                "method": .string(stage.method), "args": stage.args ?? .null, "secret": .object(secret),
+            ]))
+        }
+        if stages.isEmpty {
+            fields.removeValue(forKey: TunnelRequest.automaticStagesKey)
+        } else {
+            fields[TunnelRequest.automaticStagesKey] = .array(stages)
+        }
+        var request = self
+        request.secret = .object(fields)
+        return (try? request.encoded()) == nil ? self : request
+    }
+
+    /// The stages handed over with this connect, in order.
+    var automaticStages: [TunnelRequest] {
+        guard isDirectConnect, let list = secret?[TunnelRequest.automaticStagesKey]?.arrayValue else { return [] }
+        return list.compactMap { item in
+            guard let method = item["method"]?.stringValue else { return nil }
+            let stage = TunnelRequest(method: method, args: item["args"], secret: item["secret"])
+            return stage.isDirectConnect || method == TunnelMethod.wireguard("connectStealth") ? stage : nil
+        }
+    }
+}
+
 /// Error carried back to Dart as a PlatformException(code, message, details).
 /// `code` uses the existing vocabulary of test/fixtures/native_channel_contract.json.
 struct TunnelError: Codable, Error, Equatable {
@@ -323,8 +371,8 @@ struct TunnelError: Codable, Error, Equatable {
         }
     }
 
-    /// Stable numeric codes for codes that can end a session start. Unknown
-    /// codes map to 1 ("tunnel_failure").
+    /// Stable numeric codes for codes that can end a session, or its start.
+    /// Unknown codes map to 1 ("tunnel_failure").
     static let numericCodes: [String: Int] = [
         "tunnel_failure": 1,
         "network_protection_failed": 2,
@@ -347,6 +395,18 @@ struct TunnelError: Codable, Error, Equatable {
         "openvpn_profile_rejected": 25,
         "openvpn_client_config_failed": 26,
         "openvpn_transport_failed": 27,
+        // An established OpenVPN session can also end with these.
+        "openvpn_certificate_expired": 28,
+        "openvpn_client_certificate_rejected": 29,
+        "openvpn_certificate_validation_failed": 30,
+        "openvpn_auth_failed": 31,
+        "openvpn_session_expired": 32,
+        "openvpn_inactive_timeout": 33,
+        "openvpn_connection_timeout": 34,
+        "openvpn_client_restart": 35,
+        "openvpn_client_halted": 36,
+        "openvpn_adapter_failed": 37,
+        "openvpn_core_stalled": 38,
     ]
 
     static func numericCode(for code: String) -> Int {
@@ -373,6 +433,14 @@ struct TunnelReply: Codable {
 
     static func failure(_ id: String, _ error: TunnelError) -> TunnelReply {
         TunnelReply(id: id, ok: false, result: nil, error: error)
+    }
+
+    /// Reply of a request served while the session may be stopping. A stop
+    /// (from Settings, for instance) interrupts the request and then refuses
+    /// the settings of its cleanup: that refusal is not why it failed.
+    func answered(stopping: Bool) -> TunnelReply {
+        guard stopping, !ok else { return self }
+        return .failure(id, TunnelError("connection_cancelled"))
     }
 
     func encoded() -> Data {
@@ -419,6 +487,12 @@ struct TunnelSessionStatus: Codable, Equatable {
     /// The interface is still held while a previously proven path is repaired.
     var recovering: Bool? = nil
     var stealthRecoveryStalled: Bool? = nil
+    /// The engine the application connected, once the extension has moved
+    /// this Automatic tunnel to another one.
+    var replacedOwner: TunnelOwner? = nil
+    /// Direct protocols that froze right after their proof on this network,
+    /// until their data passes again.
+    var blockedOwners: [TunnelOwner]? = nil
 }
 
 /// Non-secret settings of a provider session.

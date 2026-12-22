@@ -305,7 +305,7 @@ class MaintainedReleaseTest(unittest.TestCase):
         self.assertEqual(['project-validation.coverage.json'], [path.name for path in self.module.REPORT.iterdir()])
 
     def test_finalize_refuses_unpublished_source_tag(self):
-        # D4 PUBLIC-SOURCE-TAG-404: the licences page links tree/v<versionName>.
+        # D4 PUBLIC-SOURCE-TAG-404: the Android licences page links tree/v<versionName>.
         with self.assertRaisesRegex(RuntimeError, 'v1.2.3 is not published'):
             self.finalize_with_tag_listing('')
         self.assert_refused_before_any_receipt()
@@ -342,7 +342,7 @@ class MaintainedReleaseTest(unittest.TestCase):
                 self.assert_refused_before_any_receipt()
 
     def test_finalize_refuses_repository_the_application_does_not_link(self):
-        # A mirror or fork can carry the tag while the licences page link (tree/v<version>) stays 404.
+        # A mirror or fork can carry the tag while the Android licences page link (tree/v<version>) stays 404.
         notices = self.root/'lib/widgets/third_party_notices.dart'
         mirror = 'https://example.invalid/mirror.git'
         cases = {'mirror': (mirror, notices.read_text(encoding='utf-8')),

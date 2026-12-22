@@ -641,6 +641,12 @@ class AppLocalizationsUr extends AppLocalizations {
   String get action_copy => 'کاپی کریں';
 
   @override
+  String get action_copied => 'کاپی ہوگیا';
+
+  @override
+  String get action_copyFailed => 'کاپی نہیں ہوسکا';
+
+  @override
   String get action_update => 'اپ ڈیٹ کریں';
 
   @override
@@ -838,7 +844,7 @@ class AppLocalizationsUr extends AppLocalizations {
       'location_migration_slow':
           'سرور اب بھی $target پر منتقلی تیار کر رہا ہے۔ چند لمحوں بعد جاری رکھیں استعمال کریں۔',
       'location_migration_conflict':
-          'سرور پر ڈیوائس کی حالت بدل گئی ہے۔ آلات تازہ کریں، پھر تبدیلی جاری رکھیں۔',
+          'آلات تازہ کریں، پھر مقام کی تبدیلی دوبارہ آزمائیں۔',
       'location_migration_verification_failed':
           'سرور نے نئے مقام کی تصدیق نہیں کی۔ پچھلی مقامی شناخت محفوظ رکھی گئی ہے۔',
       'location_migration_device_changed':
@@ -940,15 +946,14 @@ class AppLocalizationsUr extends AppLocalizations {
           'ہم اس وقت تصدیق نہیں کر سکتے کہ یہ مقام دستیاب ہے یا نہیں۔ کوئی دوسرا مقام منتخب کریں یا بعد میں دوبارہ کوشش کریں۔',
       'target_unavailable': 'یہ سرور عارضی طور پر دستیاب نہیں ہے۔',
       'not_found': 'یہ آئٹم اب آپ کے اکاؤنٹ میں دستیاب نہیں ہے۔',
-      'invalid_openvpn_csr': 'نئی OpenVPN شناخت بنائیں اور دوبارہ کوشش کریں۔',
+      'invalid_openvpn_csr': 'خودکار یا WireGuard منتخب کریں۔',
       'openvpn_profile_exists':
           'اس ڈیوائس کے لیے OpenVPN پروفائل پہلے ہی موجود ہے۔',
       'openvpn_profile_revoked':
           'جاری رکھنے کے لیے OpenVPN پروفائل کی تجدید کریں۔',
       'openvpn_operation_pending':
           'تبدیلی ابھی پھیل رہی ہے۔ بعد میں دوبارہ کوشش کریں۔',
-      'openvpn_operation_terminal':
-          'نئی OpenVPN شناخت بنائیں اور دوبارہ کوشش کریں۔',
+      'openvpn_operation_terminal': 'خودکار یا WireGuard منتخب کریں۔',
       'openvpn_address_unavailable':
           'فی الحال کوئی OpenVPN پتہ دستیاب نہیں ہے۔',
       'openvpn_profile_conflict':
@@ -1122,6 +1127,7 @@ class AppLocalizationsUr extends AppLocalizations {
           'دوسرے اکاؤنٹ کا ٹَنل اب بھی فعال ہے',
       'tunnel_already_active': 'مقامی ٹَنل پہلے ہی فعال ہے',
       'tunnel_stop_timeout': '$protocol کے رکنے کی تصدیق نہیں ہوئی',
+      'tunnel_stop_failed': 'VPN سیشن اب بھی فعال ہے',
       'tunnel_disconnected': '$protocol میں خلل پڑا',
       'native_bridge_unavailable': 'Android برج دستیاب نہیں ہے',
       'native_operation_failed': 'Android کارروائی میں خلل پڑا',
@@ -1322,6 +1328,8 @@ class AppLocalizationsUr extends AppLocalizations {
           'Android کے مطابق پچھلا VPN سیشن اب بھی انٹرفیس استعمال کر رہا ہے۔',
       'tunnel_stop_timeout':
           '$protocol انجن نے مقررہ وقت میں VPN انٹرفیس جاری کرنے کی تصدیق نہیں کی۔',
+      'tunnel_stop_failed':
+          'نیا کنکشن شروع کرنے سے پہلے پچھلا ٹَنل مکمل طور پر رکنا ضروری ہے۔',
       'tunnel_disconnected':
           'مقامی انجن نے بتایا کہ شروع ہونے کے بعد ٹَنل غیر متوقع طور پر ختم ہو گیا۔',
       'native_bridge_unavailable':

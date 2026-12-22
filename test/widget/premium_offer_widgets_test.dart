@@ -518,6 +518,9 @@ Future<void> _decodeImages(WidgetTester tester) async {
 }
 
 class _UiController extends ChangeNotifier implements VpnAppController {
+  @override
+  bool get canManageUnlinkedGuestReceipt => false;
+
   _UiController({
     List<PlaySubscriptionPlan> plans = const [_monthly, _yearly],
   }) {

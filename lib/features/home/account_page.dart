@@ -1033,19 +1033,15 @@ class _LegalCard extends StatelessWidget {
 }
 
 /// MPL-2.0 components require telling recipients where the corresponding
-/// source is available: the `v<version>` tag of the installed version when it
-/// is known, otherwise the repository itself.
+/// source is available: the `ios-v<version>-<build>` tag of the installed
+/// build when both are known, otherwise the repository itself.
 Future<void> _showLicenses(
   BuildContext context,
   VpnAppController controller,
 ) async {
   final String? version = await controller.installedVersionLabel();
   if (!context.mounted) return;
-  // The label is `<version> (<build>)` or `<version>`: a version never
-  // contains a space.
-  final String source = version == null
-      ? sourceCodeRepository
-      : '$sourceCodeRepository/tree/v${version.split(' ').first}';
+  final String source = installedSourceCodeUrl(version);
   unawaited(
     Navigator.of(context).push<void>(
       MaterialPageRoute<void>(

@@ -637,6 +637,12 @@ class AppLocalizationsPs extends AppLocalizations {
   String get action_copy => 'کاپی';
 
   @override
+  String get action_copied => 'کاپي شو';
+
+  @override
+  String get action_copyFailed => 'کاپي نشو';
+
+  @override
   String get action_update => 'تازه کول';
 
   @override
@@ -828,7 +834,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'location_migration_slow':
           'سرور لا هم $target ته لېږد چمتو کوي. څو شېبې وروسته «بیا پیل» وکاروئ.',
       'location_migration_conflict':
-          'د وسیلې حالت په سرور کې بدل شو. وسایل تازه کړئ او وروسته دا بدلون بیا پیل کړئ.',
+          'وسایل تازه کړئ، بیا د ځای بدلولو هڅه یو ځل بیا وکړئ.',
       'location_migration_verification_failed':
           'سرور نوی ځای تایید نه کړ. پخوانی محلي هویت وساتل شو.',
       'location_migration_device_changed':
@@ -926,12 +932,12 @@ class AppLocalizationsPs extends AppLocalizations {
           'موږ نشو کولای تایید کړو چې دا ځای همدا اوس شتون لري. بل ځای وټاکئ یا وروسته بیا هڅه وکړئ.',
       'target_unavailable': 'دا سرور د لنډ وخت لپاره شتون نلري.',
       'not_found': 'دا توکی نور ستاسو په حساب کې شتون نلري.',
-      'invalid_openvpn_csr': 'نوی OpenVPN هویت جوړ کړئ او بیا هڅه وکړئ.',
+      'invalid_openvpn_csr': 'اتوماتیک یا WireGuard وټاکئ.',
       'openvpn_profile_exists':
           'د دې وسیلې لپاره لا دمخه د OpenVPN پروفایل شتون لري.',
       'openvpn_profile_revoked': 'د دوام لپاره د OpenVPN پروفایل نوی کړئ.',
       'openvpn_operation_pending': 'بدلون لا خپرېږي. وروسته بیا هڅه وکړئ.',
-      'openvpn_operation_terminal': 'نوی OpenVPN هویت جوړ کړئ او بیا هڅه وکړئ.',
+      'openvpn_operation_terminal': 'اتوماتیک یا WireGuard وټاکئ.',
       'openvpn_address_unavailable': 'اوس مهال هېڅ د OpenVPN پته شتون نلري.',
       'openvpn_profile_conflict':
           'پروفایل بدل شو. وسایل تازه کړئ او بیا هڅه وکړئ.',
@@ -1092,6 +1098,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'tunnel_active_for_another_account': 'د بل حساب تونل لا فعال دی',
       'tunnel_already_active': 'بومي تونل لا دمخه فعال دی',
       'tunnel_stop_timeout': 'د $protocol ودرېدل تایید نشو',
+      'tunnel_stop_failed': 'د VPN ناسته لا فعاله ده',
       'tunnel_disconnected': '$protocol ګډوډ شو',
       'native_bridge_unavailable': 'د Android پل شتون نلري',
       'native_operation_failed': 'د Android عملیه ګډوډه شوه',
@@ -1288,6 +1295,8 @@ class AppLocalizationsPs extends AppLocalizations {
           'Android راپور ورکوي چې پخوانۍ VPN ناسته لا هم انټرفېس کاروي.',
       'tunnel_stop_timeout':
           'د $protocol انجن په ټاکلې موده کې د VPN د انټرفېس خوشې کېدل تایید نه کړ.',
+      'tunnel_stop_failed':
+          'پخوانی تونل باید له نوي اتصال مخکې په بشپړه توګه بند شي.',
       'tunnel_disconnected':
           'بومي انجن راپور ورکړ چې تونل له پیل وروسته په ناڅاپي ډول پای ته ورسېد.',
       'native_bridge_unavailable':

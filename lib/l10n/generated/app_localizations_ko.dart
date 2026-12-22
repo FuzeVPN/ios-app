@@ -621,6 +621,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get action_copy => '복사';
 
   @override
+  String get action_copied => '복사되었습니다';
+
+  @override
+  String get action_copyFailed => '복사할 수 없습니다';
+
+  @override
   String get action_update => '업데이트';
 
   @override
@@ -802,8 +808,7 @@ class AppLocalizationsKo extends AppLocalizations {
           '현재 서버에서 이 변경을 완료할 수 없습니다. 기기와 로컬 신원은 유지되었습니다.',
       'location_migration_slow':
           '서버에서 아직 $target(으)로 이동을 준비 중입니다. 잠시 후 재개를 사용하세요.',
-      'location_migration_conflict':
-          '서버에서 기기 상태가 변경되었습니다. 기기를 새로 고친 후 변경을 재개하세요.',
+      'location_migration_conflict': '기기를 새로 고친 후 위치 변경을 다시 시도하세요.',
       'location_migration_verification_failed':
           '서버에서 새 위치를 확인하지 않았습니다. 이전 로컬 신원은 유지되었습니다.',
       'location_migration_device_changed':
@@ -895,11 +900,11 @@ class AppLocalizationsKo extends AppLocalizations {
           '현재 이 위치를 사용할 수 있는지 확인할 수 없습니다. 다른 위치를 선택하거나 나중에 다시 시도하세요.',
       'target_unavailable': '이 서버는 일시적으로 사용할 수 없습니다.',
       'not_found': '이 항목은 더 이상 계정에서 사용할 수 없습니다.',
-      'invalid_openvpn_csr': '새 OpenVPN 신원을 만들고 다시 시도하세요.',
+      'invalid_openvpn_csr': '자동 또는 WireGuard를 선택하세요.',
       'openvpn_profile_exists': '이 기기에 OpenVPN 프로필이 이미 있습니다.',
       'openvpn_profile_revoked': '계속하려면 OpenVPN 프로필을 갱신하세요.',
       'openvpn_operation_pending': '변경 사항이 아직 전파 중입니다. 나중에 다시 시도하세요.',
-      'openvpn_operation_terminal': '새 OpenVPN 신원을 만들고 다시 시도하세요.',
+      'openvpn_operation_terminal': '자동 또는 WireGuard를 선택하세요.',
       'openvpn_address_unavailable': '현재 사용할 수 있는 OpenVPN 주소가 없습니다.',
       'openvpn_profile_conflict': '프로필이 변경되었습니다. 기기를 새로 고치고 다시 시도하세요.',
       'openvpn_signer_unavailable': 'OpenVPN 서비스를 일시적으로 사용할 수 없습니다.',
@@ -1053,6 +1058,7 @@ class AppLocalizationsKo extends AppLocalizations {
       'tunnel_active_for_another_account': '다른 계정의 터널이 아직 활성 상태',
       'tunnel_already_active': '네이티브 터널이 이미 활성 상태',
       'tunnel_stop_timeout': '$protocol 중지가 확인되지 않음',
+      'tunnel_stop_failed': 'VPN 세션이 아직 활성 상태',
       'tunnel_disconnected': '$protocol 중단됨',
       'native_bridge_unavailable': 'Android 브리지를 사용할 수 없음',
       'native_operation_failed': 'Android 작업 중단됨',
@@ -1220,6 +1226,7 @@ class AppLocalizationsKo extends AppLocalizations {
           '이 연결을 시작하려면 다른 계정에 속한 터널을 중지해야 합니다.',
       'tunnel_already_active': 'Android에서 이전 VPN 세션이 아직 인터페이스를 사용 중이라고 보고했습니다.',
       'tunnel_stop_timeout': '$protocol 엔진이 제한 시간 내에 VPN 인터페이스 해제를 확인하지 않았습니다.',
+      'tunnel_stop_failed': '새 연결을 시작하기 전에 이전 터널을 완전히 중지해야 합니다.',
       'tunnel_disconnected': '네이티브 엔진에서 시작 후 터널이 예기치 않게 종료되었다고 보고했습니다.',
       'native_bridge_unavailable':
           '앱이 Android VPN 서비스에 접근할 수 없습니다. 앱을 닫았다가 다시 열고 시도하세요.',

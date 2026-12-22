@@ -34,7 +34,9 @@ import 'package:fuzevpn_ios/native_vpn_bridge.dart';
 part 'support/amneziawg_controller_cases.dart';
 part 'support/amneziawg_interface_cases.dart';
 part 'support/api_refresh_cases.dart';
+part 'support/audit5_openvpn_settings_stop_cases.dart';
 part 'support/audit_regression_cases.dart';
+part 'support/device_doubt_cases.dart';
 part 'support/diagnostics_controller_cases.dart';
 part 'support/favorite_controller_cases.dart';
 part 'support/google_controller_cases.dart';
@@ -43,6 +45,7 @@ part 'support/location_capacity_controller_cases.dart';
 part 'support/offline_restore_cases.dart';
 part 'support/openvpn_certificate_cases.dart';
 part 'support/openvpn_profile_limit_cases.dart';
+part 'support/openvpn_renewal_order_cases.dart';
 part 'support/prepared_profiles_controller_cases.dart';
 part 'support/split_tunnel_controller_cases.dart';
 part 'support/stealth_controller_cases.dart';
@@ -161,7 +164,10 @@ void main() {
   offlineRestoreTests();
   openVpnCertificateTests();
   openVpnProfileLimitTests();
+  openVpnSettingsStopTests();
+  openVpnRenewalOrderTests();
   preparedProfilesControllerTests();
+  deviceDoubtTests();
   splitTunnelControllerTests();
   stealthControllerTests();
   stealthInterfaceTests();
@@ -283,6 +289,61 @@ void main() {
         expect(h.controller.isConnecting, isFalse);
       },
     );
+  });
+  // Audit 4, points 03 and 04: a relaunch that finds the extension still in
+  // its connect publishes « connecting / tunnel_status_unknown » with the
+  // marker's location, while this controller is idle with no attempt of its
+  // own. That wait offers its stop, and the stop reaches native code once.
+  group('iOS connection found by a relaunch', () {
+    VpnRuntimeState pendingAttempt() => VpnRuntimeState.fromWire(const {
+      'status': 'connecting',
+      'message_code': 'tunnel_status_unknown',
+      'protocol': 'openvpn',
+      'location_id': 'frankfurt-01',
+      'location_name': 'Frankfurt 1',
+    });
+
+    for (final (name, stop)
+        in <(String, Future<void> Function(VpnAppController))>[
+          ('requestUserDisconnect', (c) => c.requestUserDisconnect()),
+          ('cancelConnectionAttempt', (c) => c.cancelConnectionAttempt()),
+        ]) {
+      test('$name stops the attempt native code waits for', () async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+        final h = await _signedInHarness();
+        addTearDown(h.close);
+        expect(h.controller.tunnelState.phase, VpnRuntimePhase.idle);
+        expect(h.controller.isConnecting, isFalse);
+
+        h.tunnel.emitState(pendingAttempt());
+        await pumpEventQueue();
+        expect(h.controller.tunnelState.phase, VpnRuntimePhase.connecting);
+        expect(h.controller.isTunnelActive, isTrue);
+        expect(h.controller.canCancelConnectionAttempt, isTrue);
+
+        await stop(h.controller);
+
+        expect(h.tunnel.disconnectCalls, 1);
+        expect(h.tunnel.disconnectByUserCalls, 0);
+        expect(h.controller.tunnelState.phase, VpnRuntimePhase.idle);
+        expect(h.tunnel.openVpnConnections, isEmpty);
+        expect(h.tunnel.wireGuardConnections, isEmpty);
+      });
+    }
+
+    test('an idle controller without native state stops nothing', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final h = await _signedInHarness();
+      addTearDown(h.close);
+
+      await h.controller.requestUserDisconnect();
+
+      expect(h.tunnel.disconnectCalls, 0);
+      expect(h.tunnel.disconnectByUserCalls, 0);
+      expect(h.controller.tunnelState.phase, VpnRuntimePhase.idle);
+    });
   });
   group('system VPN protection handoff', () {
     test(

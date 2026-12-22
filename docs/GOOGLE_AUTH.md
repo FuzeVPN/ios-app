@@ -300,8 +300,8 @@ Une erreur TLS interrompt la résolution ; les nouvelles fenêtres, fichiers
 locaux et permissions de géolocalisation sont refusés. La réponse est lue
 depuis le seul cadre principal et validée comme un jeton ASCII imprimable
 sans espace, non vide, de 2 048 caractères maximum. Les paramètres du canal ne choisissent ni URL ni clé de
-site. Voir la [politique native](../android/app/src/main/kotlin/com/fuzevpn/android/TurnstilePolicy.kt)
-et le [résolveur WebView](../android/app/src/main/kotlin/com/fuzevpn/android/NativeTurnstileBridge.kt).
+site. Voir la [politique native](https://github.com/FuzeVPN/android-app/blob/main/android/app/src/main/kotlin/com/fuzevpn/android/TurnstilePolicy.kt)
+et le [résolveur WebView](https://github.com/FuzeVPN/android-app/blob/main/android/app/src/main/kotlin/com/fuzevpn/android/NativeTurnstileBridge.kt).
 
 Le jeton reste en mémoire, avec une durée conservatrice de quatre minutes
 comptée depuis le début de la résolution. Il est consommé et oublié avant

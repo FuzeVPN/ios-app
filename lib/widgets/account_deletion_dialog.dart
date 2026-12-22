@@ -6,6 +6,7 @@ import '../core/public_links.dart';
 import '../l10n/app_copy.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'external_link.dart';
+import 'failure_dialog.dart';
 import 'whole_words.dart';
 
 Future<void> showAccountDeletionRequest(
@@ -101,11 +102,45 @@ Future<void> showAccountDeletionRequest(
   );
   if (proceed != true || !context.mounted) return;
   if (ios) {
-    await controller.requestAccountDeletion(session!);
+    await _requestDeletion(
+      Navigator.of(context, rootNavigator: true),
+      controller,
+      session!,
+    );
     return;
   }
   await openExternalLink(
     context,
     PublicLinks.deleteAccount(Localizations.localeOf(context)),
   );
+}
+
+/// An accepted deletion ends the session. While the account is still signed
+/// in, the request failed: said at once, wherever the page is scrolled.
+/// [navigator] outlives the row that was tapped, which the notice moves.
+Future<void> _requestDeletion(
+  NavigatorState navigator,
+  VpnAppController controller,
+  Object session,
+) async {
+  final String? account = controller.profile?.userId;
+  // A guest's renewed access is another session of the same account.
+  bool signedIn() =>
+      controller.sessionIdentity != null &&
+      controller.profile?.userId == account;
+  Object expected = session;
+  while (true) {
+    await controller.requestAccountDeletion(expected);
+    if (!signedIn() || !navigator.mounted) return;
+    final bool retry = await showFailureDialog(
+      navigator.context,
+      key: const ValueKey('delete-account-failure'),
+      notice: const AppNotice(
+        titleKey: 'settings.deleteAccount',
+        messageKey: 'account.deletionFailed',
+      ),
+    );
+    if (!retry || !signedIn()) return;
+    expected = controller.sessionIdentity!;
+  }
 }

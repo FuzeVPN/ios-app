@@ -10,6 +10,7 @@ import 'package:fuzevpn_ios/app_controller.dart';
 import 'package:fuzevpn_ios/app_theme.dart';
 import 'package:fuzevpn_ios/core/api_exception.dart';
 import 'package:fuzevpn_ios/core/device_profile.dart';
+import 'package:fuzevpn_ios/core/models.dart';
 import 'package:fuzevpn_ios/core/repositories.dart';
 import 'package:fuzevpn_ios/core/smart_dns.dart';
 import 'package:fuzevpn_ios/features/home/home_shell.dart';
@@ -560,6 +561,40 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    // On iOS, an error whose stop is not confirmed may keep
+    // the tunnel. Its address is not offered, and it is read again once the
+    // stop is confirmed.
+    testWidgets('arrêt non confirmé sur iOS : rien à autoriser, puis relu', (
+      tester,
+    ) async {
+      final h = await _account(
+        tunnel: VpnRuntimeState(
+          phase: VpnRuntimePhase.error,
+          protocol: VpnProtocol.openVpn,
+          messageCode: 'openvpn_stop_timeout',
+          locationId: frankfurt.id,
+        ),
+      );
+      expect(h.controller.needsStopConfirmation, isTrue, reason: observe(h));
+      h.api.smartDnsCallerIp = '203.0.113.9';
+      await _showPage(tester, h);
+      expect(find.byKey(const ValueKey('smart-dns-vpn-on')), findsOneWidget);
+      expect(_currentIp, findsNothing);
+      expect(_authorize, findsNothing);
+      expect(find.text('203.0.113.9'), findsNothing);
+
+      h.api.smartDnsCallerIp = _home;
+      h.tunnel.emit(_idle);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('smart-dns-vpn-on')), findsNothing);
+      expect(
+        find.descendant(of: _currentIp, matching: find.text(_home)),
+        findsOneWidget,
+      );
+      expect(tester.widget<FilledButton>(_authorize).onPressed, isNotNull);
+      expect(tester.takeException(), isNull);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
     const refusals = <(int, String, String)>[
       (409, 'smartdns_ip_is_vpn', _vpnOn),
       (
@@ -740,7 +775,8 @@ void main() {
       );
       expect(find.text('51.15.0.10'), findsOneWidget);
       expect(find.text('51.15.0.11'), findsOneWidget);
-      expect(find.byTooltip('Copier'), findsNWidgets(2));
+      expect(find.byTooltip('Copier 51.15.0.10'), findsOneWidget);
+      expect(find.byTooltip('Copier 51.15.0.11'), findsOneWidget);
       await tester.tap(second);
       await tester.pumpAndSettle();
       expect(copied, <String>['51.15.0.11']);

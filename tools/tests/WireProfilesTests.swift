@@ -115,6 +115,7 @@ struct WireProfilesTests {
         try profiles(wg: wg, awg: awg)
         try stealth()
         try connections()
+        try replacedDevice(awg: awg)
         try rotate(wg: wg, awg: awg)
         print("WireGuard, AmneziaWG, automatic routes and stealth checks passed")
     }
@@ -203,6 +204,87 @@ struct WireProfilesTests {
         let moved = TunnelPaths.Snapshot(generation: 2, online: true)
         precondition(routes.plan(plan, path: moved).first?.owner == .wireguard)
 
+        // The extension gets what follows a direct stage of Automatic. The
+        // stage itself, compared again after the proof, stays the same.
+        let request = plan[0].connect.handingOver(plan.dropFirst().map { $0.connect })
+        let handed = try TunnelRequest.decode(request.encoded()).automaticStages
+        precondition(handed.map { $0.method } == ["wireguard.connectAmneziaWg", "wireguard.connectStealth"])
+        precondition(handed[0].args == plan[1].connect.args && handed[0].secret == plan[1].connect.secret)
+        precondition(handed[1].secret?["stealthCandidates"]?.arrayValue?.count == 4)
+        precondition(plan[0].connect.secret?["automaticStages"] == nil)
+
+        // Protocols it reports as frozen are skipped by the next connection
+        // of this location on this network only.
+        func sample(_ owner: TunnelOwner, frozen: [TunnelOwner]?) -> TunnelSessionStatus {
+            var status = TunnelSessionStatus(
+                owner: owner, phase: .tunnel, killSwitch: false, ipv4Only: false,
+                engineRunning: true, peerHealthy: true, connectInFlight: false, relayPort: nil)
+            status.blockedOwners = frozen
+            return status
+        }
+        func block(_ owners: [TunnelOwner], location: String, before: TunnelPaths.Snapshot) {
+            routes.follow(sample(.stealth, frozen: owners), accountId: plan[0].accountId,
+                          deviceId: plan[0].deviceId, locationId: location, before: before, after: moved)
+        }
+        block([.wireguard], location: "elsewhere", before: moved)
+        block([.wireguard], location: plan[0].locationId, before: path)
+        precondition(routes.plan(plan, path: moved).first?.owner == .wireguard)
+        block([.wireguard, .amneziawg, .stealth], location: plan[0].locationId, before: moved)
+        block([.wireguard], location: plan[0].locationId, before: moved)
+        precondition(routes.plan(plan, path: moved).map(\.owner) == [.stealth, .stealth, .stealth, .stealth])
+        precondition(routes.plan([plan[0]], path: moved).count == 1)
+        let relocated = changed(plan[0], field: "endpoint", to: "192.0.2.2:51820")
+        precondition(routes.plan([relocated] + Array(plan.dropFirst()), path: moved).first?.owner == .wireguard)
+        // A relaunch lost the plan of the tunnel: any server then counts.
+        var relaunched = AutomaticRoutes()
+        relaunched.follow(sample(.stealth, frozen: [.wireguard]), accountId: plan[0].accountId,
+                          deviceId: plan[0].deviceId, locationId: plan[0].locationId, before: moved, after: moved)
+        precondition(relaunched.plan([relocated] + Array(plan.dropFirst()), path: moved).first?.owner == .amneziawg)
+        let away = TunnelPaths.Snapshot(generation: 3, online: true)
+        precondition(routes.plan(plan, path: away).first?.owner == .wireguard)
+
+        // Automatic came back to a protocol that froze. The next connection
+        // tries it again once it works and the extension reports it no more.
+        var back = AutomaticRoutes()
+        func next(after status: TunnelSessionStatus) -> TunnelOwner? {
+            back.follow(status, accountId: plan[0].accountId, deviceId: plan[0].deviceId,
+                        locationId: plan[0].locationId, before: moved, after: moved)
+            return back.plan(plan, path: moved).first?.owner
+        }
+        precondition(next(after: sample(.amneziawg, frozen: [.wireguard])) == .amneziawg)
+        precondition(next(after: sample(.wireguard, frozen: [.wireguard])) == .amneziawg)
+        precondition(next(after: sample(.stealth, frozen: nil)) == .amneziawg)
+        var status = sample(.wireguard, frozen: nil)
+        status.peerHealthy = false
+        precondition(next(after: status) == .amneziawg)
+        status = sample(.wireguard, frozen: nil)
+        status.recovering = true
+        precondition(next(after: status) == .amneziawg)
+        status = sample(.wireguard, frozen: nil)
+        status.phase = .standby
+        status.engineRunning = false
+        precondition(next(after: status) == .amneziawg)
+        precondition(next(after: sample(.wireguard, frozen: nil)) == .wireguard)
+
+        // On the same path, a server that changed its address or its key was
+        // never tried. The other protocol keeps its own result.
+        precondition(plan[0].connect.args?["endpoint"]?.stringValue == endpoint)
+        precondition(plan[0].connect.args?["serverPublicKey"]?.stringValue != nil)
+        let replacement = try WireIdentity().publicKey
+        for (field, value) in [("endpoint", "192.0.2.2:51820"), ("serverPublicKey", replacement)] {
+            var again = AutomaticRoutes()
+            again.observe(plan[0], success: false, before: path, after: path)
+            again.observe(plan[1], success: false, before: path, after: path)
+            precondition(again.plan(plan, path: path).first?.owner == .stealth)
+            var renewed = plan
+            renewed[0] = changed(plan[0], field: field, to: value)
+            precondition(again.plan(renewed, path: path).prefix(2).map(\.owner) == [.wireguard, .stealth])
+            again.observe(renewed[0], success: false, before: path, after: path)
+            precondition(again.plan(renewed, path: path).first?.owner == .stealth)
+            again.observe(renewed[0], success: true, before: path, after: path)
+            precondition(again.plan(renewed, path: path).prefix(2).map(\.owner) == [.wireguard, .stealth])
+        }
+
         var cached = target
         cached["transport"] = "stealth"
         let fallback = BridgeCall(method: "connectCachedWireGuard", arguments: cached)
@@ -210,6 +292,50 @@ struct WireProfilesTests {
         try module.didConnect(plan[1], call: call)
         let proven = try module.stages(for: fallback)
         precondition(proven.map(\.owner) == [.stealth, .stealth])
+
+        // Without usable entries, an Automatic tunnel the extension rebuilt
+        // as direct WireGuard is proven by the direct stage of its plan.
+        try invoke("storageClearStealthEntries", ["account_id": "account"])
+        try expect("session_operation_cancelled") { try module.didConnect(plan[2], call: call) }
+        try module.didConnect(plan[0], call: call)
+        // rotate checks that a new key forgets the entries: bring them back.
+        try stealth()
+    }
+
+    static func changed(_ stage: TunnelStage, field: String, to value: String) -> TunnelStage {
+        var arguments = stage.connect.args?.objectValue ?? [:]
+        arguments[field] = .string(value)
+        let connect = TunnelRequest(
+            method: stage.connect.method, args: .object(arguments), secret: stage.connect.secret)
+        return TunnelStage(
+            accountId: stage.accountId, deviceId: stage.deviceId, locationId: stage.locationId,
+            locationName: stage.locationName, ipFamilies: stage.ipFamilies, owner: stage.owner,
+            prepare: stage.prepare, connect: connect)
+    }
+
+    /// The key the API accepted for a new device outlives the change of device
+    /// that follows. Any other one goes, with the mark of its release.
+    static func replacedDevice(awg: String) throws {
+        let key = StoreKeys.amneziaPrivateKey("account")
+        let mark = StoreKeys.amneziaRelease("account")
+        let other = try WireIdentity().publicKey
+        let cases: [(String?, Bool)] = [(awg, true), (other, false), (nil, false)]
+        let saved = try store.snapshot { $0 }
+        for (enrolled, kept) in cases {
+            var transaction = saved
+            transaction.write(mark, "true")
+            transaction.removeAmneziaKey("account", unlessEnrolled: enrolled)
+            precondition((transaction.read(key) != nil) == kept)
+            precondition((transaction.read(mark) != nil) == kept)
+        }
+        // The store never replaces a registered key: only an empty slot takes
+        // an unreadable one.
+        var damaged = saved
+        damaged.remove(key)
+        damaged.write(key, "damaged")
+        precondition(damaged.read(key) == "damaged")
+        damaged.removeAmneziaKey("account", unlessEnrolled: awg)
+        precondition(damaged.read(key) == nil)
     }
 
     static func rotate(wg: String, awg: String) throws {
@@ -227,8 +353,10 @@ struct WireProfilesTests {
         try expect("session_operation_cancelled") {
             try invoke("clearAccountIdentity", ["account_id": "account", "expected_device_id": NSNull()])
         }
+        try store.commit { $0.write(StoreKeys.amneziaRelease("account"), "true") }
         try invoke("clearAccountIdentity", ["account_id": "account", "expected_device_id": "device"])
         try store.snapshot {
+            precondition($0.read(StoreKeys.amneziaRelease("account")) == nil)
             precondition($0.read(StoreKeys.amneziaPrivateKey("account")) == nil)
             precondition($0.read(StoreKeys.wireGuardPrivateKey("account")) == nil)
         }

@@ -19,6 +19,7 @@ struct PremiumOfferTests {
         precondition(BillingFailure.classify(BillingFailure.alreadyOwned).rawValue == "already_owned")
         precondition(BillingFailure.classify(BillingFailure.accountMismatch).rawValue == "account_mismatch")
         checkCheckoutBlock()
+        checkFamilySharing()
         checkReceiptSignatures()
         print("StoreKit selection and receipt checks passed")
     }
@@ -33,6 +34,65 @@ struct PremiumOfferTests {
         precondition(BillingFailure.checkoutBlock(owners: [other], buyer: buyer) == .accountMismatch)
         precondition(BillingFailure.checkoutBlock(owners: [nil], buyer: buyer) == .accountMismatch)
         precondition(BillingFailure.checkoutBlock(owners: [buyer, other], buyer: buyer) == .accountMismatch)
+    }
+
+    /// A family-shared subscription is another member's
+    /// purchase. It is never evidence for this account, so it is neither
+    /// verified nor restored, and it never refuses a checkout. The updates
+    /// listener finishes it without publishing it. A purchase of this Apple
+    /// Account without a token (offer code) still refuses a checkout.
+    private static func checkFamilySharing() {
+        let buyer = UUID(uuidString: account)!
+        let shared = Transaction.OwnershipType.familyShared
+        let yearly = PremiumDuration.yearly.productID
+        for includeUpgraded in [false, true] {
+            func evidence(_ held: HeldTransaction) -> Bool {
+                StoreReceipt.isEvidence(held, includeUpgraded: includeUpgraded)
+            }
+            precondition(evidence(HeldTransaction()))
+            precondition(evidence(HeldTransaction(productID: yearly)))
+            precondition(!evidence(HeldTransaction(ownershipType: shared)))
+            precondition(!evidence(HeldTransaction(productID: yearly, ownershipType: shared)))
+            precondition(!evidence(HeldTransaction(isUpgraded: true, ownershipType: shared)))
+            precondition(!evidence(HeldTransaction(revocationDate: Date())))
+            precondition(evidence(HeldTransaction(isUpgraded: true)) == includeUpgraded)
+            precondition(!evidence(HeldTransaction(productType: .nonRenewable)))
+            precondition(!evidence(HeldTransaction(productID: "com.fuzevpn.premium.weekly")))
+        }
+
+        // Only a shared premium subscription is finished without publication;
+        // a purchase of this Apple Account waits for server verification.
+        precondition(StoreReceipt.isFamilyShared(HeldTransaction(ownershipType: shared)))
+        precondition(StoreReceipt.isFamilyShared(HeldTransaction(productID: yearly, ownershipType: shared)))
+        precondition(StoreReceipt.isFamilyShared(HeldTransaction(revocationDate: Date(), ownershipType: shared)))
+        precondition(!StoreReceipt.isFamilyShared(HeldTransaction()))
+        precondition(!StoreReceipt.isFamilyShared(HeldTransaction(appAccountToken: buyer)))
+        let other = HeldTransaction(productID: "com.example.other", ownershipType: shared)
+        precondition(!StoreReceipt.isFamilyShared(other))
+        for held in [HeldTransaction(), HeldTransaction(ownershipType: shared)] {
+            precondition(StoreReceipt.isFamilyShared(held) != StoreReceipt.isEvidence(held, includeUpgraded: true))
+        }
+
+        // `StoreReceipt.owned()` keeps evidence only, through `StoreReceipt.init`,
+        // and the checkout reads the account tokens it returns. A `Transaction`
+        // cannot be built outside StoreKit, so this composition is repeated
+        // here. No shared transaction reaches `owned()`, `finish()` or the
+        // updates listener in these checks (see docs/APP_STORE.md).
+        func block(_ held: [HeldTransaction]) -> BillingFailure? {
+            let owners = held.filter { StoreReceipt.isEvidence($0, includeUpgraded: false) }.map(\.appAccountToken)
+            return BillingFailure.checkoutBlock(owners: owners, buyer: buyer)
+        }
+        // Shared by the organizer, with their token or without one.
+        precondition(block([HeldTransaction(ownershipType: shared)]) == nil)
+        precondition(block([HeldTransaction(ownershipType: shared, appAccountToken: UUID())]) == nil)
+        precondition(block([HeldTransaction(ownershipType: shared, appAccountToken: buyer)]) == nil)
+        // An offer code redeemed in the App Store carries no token: refused.
+        precondition(block([HeldTransaction()]) == .accountMismatch)
+        precondition(block([HeldTransaction(), HeldTransaction(ownershipType: shared)]) == .accountMismatch)
+        precondition(block([
+            HeldTransaction(appAccountToken: buyer),
+            HeldTransaction(ownershipType: shared, appAccountToken: UUID()),
+        ]) == .alreadyOwned)
     }
 
     private static func checkReceiptSignatures() {
@@ -137,4 +197,14 @@ struct PremiumOfferTests {
             reject("pricingPhases", [changed, paid])
         }
     }
+}
+
+/// Plain values for the fields `StoreReceipt` reads from a `Transaction`.
+private struct HeldTransaction: StoreEvidence {
+    var productType: Product.ProductType = .autoRenewable
+    var productID = PremiumDuration.monthly.productID
+    var revocationDate: Date?
+    var isUpgraded = false
+    var ownershipType: Transaction.OwnershipType = .purchased
+    var appAccountToken: UUID?
 }

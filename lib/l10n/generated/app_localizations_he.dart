@@ -630,6 +630,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get action_copy => 'העתקה';
 
   @override
+  String get action_copied => 'הועתק';
+
+  @override
+  String get action_copyFailed => 'לא ניתן להעתיק';
+
+  @override
   String get action_update => 'עדכון';
 
   @override
@@ -817,7 +823,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'location_migration_slow':
           'השרת עדיין מכין את המעבר אל $target. הקש על “המשך את שינוי המיקום” בעוד כמה רגעים.',
       'location_migration_conflict':
-          'מצב המכשיר השתנה בשרת. רענן את המכשירים, ואז המשך את השינוי.',
+          'רענן את המכשירים ונסה לבצע שוב את שינוי המיקום.',
       'location_migration_verification_failed':
           'השרת לא אישר את המיקום החדש. הזהות המקומית הקודמת נשמרה.',
       'location_migration_device_changed':
@@ -914,11 +920,11 @@ class AppLocalizationsHe extends AppLocalizations {
           'לא ניתן לאשר כרגע אם המיקום הזה זמין. בחר מיקום אחר או נסה שוב מאוחר יותר.',
       'target_unavailable': 'השרת הזה אינו זמין זמנית.',
       'not_found': 'הפריט הזה כבר אינו זמין בחשבון שלך.',
-      'invalid_openvpn_csr': 'צור זהות OpenVPN חדשה ונסה שוב.',
+      'invalid_openvpn_csr': 'בחר אוטומטי או WireGuard.',
       'openvpn_profile_exists': 'כבר קיים פרופיל OpenVPN למכשיר הזה.',
       'openvpn_profile_revoked': 'חדש את פרופיל OpenVPN כדי להמשיך.',
       'openvpn_operation_pending': 'השינוי עדיין מתעדכן. נסה שוב מאוחר יותר.',
-      'openvpn_operation_terminal': 'צור זהות OpenVPN חדשה ונסה שוב.',
+      'openvpn_operation_terminal': 'בחר אוטומטי או WireGuard.',
       'openvpn_address_unavailable': 'אין כרגע כתובת OpenVPN זמינה.',
       'openvpn_profile_conflict': 'הפרופיל השתנה. רענן את המכשירים ונסה שוב.',
       'openvpn_signer_unavailable': 'שירות OpenVPN אינו זמין זמנית.',
@@ -1079,6 +1085,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'tunnel_active_for_another_account': 'המנהרה של חשבון אחר עדיין פעילה',
       'tunnel_already_active': 'המנהרה המקומית כבר פעילה',
       'tunnel_stop_timeout': 'עצירת $protocol לא אושרה',
+      'tunnel_stop_failed': 'ההפעלה של VPN עדיין פעילה',
       'tunnel_disconnected': '$protocol הופסק',
       'native_bridge_unavailable': 'הגשר ל-Android אינו זמין',
       'native_operation_failed': 'פעולת Android הופסקה',
@@ -1267,6 +1274,7 @@ class AppLocalizationsHe extends AppLocalizations {
           'Android מדווח שהפעלת VPN קודמת עדיין משתמשת בממשק.',
       'tunnel_stop_timeout':
           'מנוע $protocol לא אישר את שחרור ממשק ה-VPN בתוך פרק הזמן המותר.',
+      'tunnel_stop_failed': 'יש לעצור לגמרי את המנהרה הקודמת לפני החיבור החדש.',
       'tunnel_disconnected':
           'המנוע המקומי דיווח שהמנהרה הסתיימה באופן בלתי צפוי לאחר ההפעלה.',
       'native_bridge_unavailable':

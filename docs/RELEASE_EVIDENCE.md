@@ -112,8 +112,11 @@ Pour une future livraison locale décidée séparément, l’outil exige :
   la nouvelle version ne le remplace pas et ne lit pas ses valeurs secrètes.
   Le statut final reste local : la fonction de publication n’existe pas.
 - Le tag public des sources, vérifié en lecture seule par `finalize` juste
-  après les contrôles de source et avant toute synthèse. La page Licences de
-  l’application renvoie vers `sourceCodeRepository/tree/v<version>`
+  après les contrôles de source et avant toute synthèse. Ce contrôle concerne
+  la distribution Android ; pour iOS, chaque build a son propre tag
+  `ios-v<version>-<build>` (voir [LICENSING.md](../LICENSING.md) et
+  `tools/check_source_url.py`). La page Licences de
+  l’application Android renvoie vers `sourceCodeRepository/tree/v<version>`
   (`lib/widgets/third_party_notices.dart`) : `source_repository`, sans
   `.git`, doit être ce dépôt ; un miroir ou un fork est refusé. Un
   `git ls-remote --tags` anonyme de cette URL, égale à l’origine, est lancé

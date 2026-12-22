@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:flutter/services.dart';
 
 import '../../app_controller.dart';
@@ -18,8 +19,10 @@ import '../../core/smart_dns.dart';
 import '../../l10n/app_copy.dart';
 import '../../l10n/app_formats.dart';
 import '../../widgets/account_deletion_dialog.dart';
+import '../../widgets/copy_outcome.dart';
 import '../../widgets/country_flag.dart';
 import '../../widgets/external_link.dart';
+import '../../widgets/failure_dialog.dart';
 import '../../widgets/fuze_brand.dart';
 import '../../widgets/fuze_design.dart';
 import '../../widgets/language_settings.dart';

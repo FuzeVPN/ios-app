@@ -396,6 +396,386 @@ void openVpnCertificateTests() {
       expect(h.controller.openVpnCertificate?.requiresRenewal, isFalse);
     });
 
+    // The extension has neither the session nor the API, so
+    // nothing renews a certificate during a session; the server refuses it
+    // once expired and the tunnel ends. The app renews it, then reconnects
+    // at the device's location, when it finds such a tunnel at startup or
+    // back in the foreground.
+    Future<void> settle(_RestoredHarness h) async {
+      await pumpEventQueue();
+      for (var wait = 0; wait < 200 && h.controller.isConnecting; wait++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+      await pumpEventQueue();
+    }
+
+    // The native connection stops the previous tunnel itself.
+    void renewsLikeNativeCode(_FakeTunnel tunnel) {
+      tunnel.hooks['connectOpenVpn'] = () async {
+        tunnel.emitState(const VpnRuntimeState(phase: VpnRuntimePhase.idle));
+        tunnel.openVpnCertificateStatus = _certificate(
+          OpenVpnCertificatePhase.valid,
+          renewed,
+        );
+        tunnel.emitConnected(VpnProtocol.openVpn);
+      };
+    }
+
+    void expectRenewedAtItsLocation(_RestoredHarness h) {
+      expect(h.tunnel.disconnectCalls, 0);
+      expect(h.tunnel.openVpnCsrCalls.single.renewal, isTrue);
+      expect(h.api.renewOpenVpnCalls, 1);
+      expect(h.api.createOpenVpnCalls, isEmpty);
+      final sent = h.tunnel.openVpnConnections.single;
+      expect(sent.renewal, isTrue);
+      expect(sent.location.id, _frankfurt.id);
+      expect(h.controller.isConnecting, isFalse);
+      expect(h.controller.isConnected, isTrue);
+      expect(h.controller.notice, isNull);
+      expect(h.controller.openVpnCertificate?.notAfter, renewed);
+    }
+
+    for (final phase in [
+      OpenVpnCertificatePhase.expiring,
+      OpenVpnCertificatePhase.expired,
+    ]) {
+      test('a connected tunnel whose certificate is ${phase.name} is renewed '
+          'and reconnected back in the foreground', () async {
+        final h = await _certificateHarness(
+          prepare: (api, store, tunnel) {
+            api.openVpnActivation = _openVpnActivation('device-current');
+            tunnel.openVpnCertificateStatus = _certificate(
+              OpenVpnCertificatePhase.valid,
+              renewed,
+            );
+          },
+        );
+        addTearDown(h.close);
+        h.tunnel.emitConnected(VpnProtocol.openVpn);
+        await pumpEventQueue();
+        await h.controller.onAppResumed();
+        await settle(h);
+        expect(h.api.renewOpenVpnCalls, 0);
+        expect(h.tunnel.disconnectCalls, 0);
+
+        // Days later, with the app in the background, it became due.
+        h.tunnel.openVpnCertificateStatus = _certificate(phase, soon);
+        renewsLikeNativeCode(h.tunnel);
+        h.controller.onAppPaused();
+        await h.controller.onAppResumed();
+        await settle(h);
+        expectRenewedAtItsLocation(h);
+
+        // Renewed: the next return changes nothing.
+        await h.controller.onAppResumed();
+        await settle(h);
+        expect(h.api.renewOpenVpnCalls, 1);
+        expect(h.tunnel.openVpnConnections, hasLength(1));
+      });
+    }
+
+    test('a tunnel found at startup with its certificate due is renewed and '
+        'reconnected', () async {
+      final h = await _certificateHarness(
+        prepare: (api, store, tunnel) {
+          api.openVpnActivation = _openVpnActivation('device-current');
+          tunnel.openVpnCertificateStatus = _certificate(
+            OpenVpnCertificatePhase.expiring,
+            soon,
+          );
+          tunnel.state = const VpnRuntimeState(
+            phase: VpnRuntimePhase.connected,
+            protocol: VpnProtocol.openVpn,
+          );
+          renewsLikeNativeCode(tunnel);
+        },
+      );
+      addTearDown(h.close);
+      await settle(h);
+      expectRenewedAtItsLocation(h);
+    });
+
+    test('nothing is renewed for another engine, a certificate still valid or '
+        'a tunnel not connected', () async {
+      final h = await _certificateHarness(
+        prepare: (api, store, tunnel) {
+          api.openVpnActivation = _openVpnActivation('device-current');
+          tunnel.openVpnCertificateStatus = _certificate(
+            OpenVpnCertificatePhase.expiring,
+            soon,
+          );
+        },
+      );
+      addTearDown(h.close);
+      for (final state in [
+        const VpnRuntimeState(phase: VpnRuntimePhase.idle),
+        const VpnRuntimeState(
+          phase: VpnRuntimePhase.connected,
+          protocol: VpnProtocol.wireGuard,
+        ),
+        const VpnRuntimeState(
+          phase: VpnRuntimePhase.connecting,
+          protocol: VpnProtocol.openVpn,
+        ),
+      ]) {
+        h.tunnel.emitState(state);
+        await pumpEventQueue();
+        await h.controller.onAppResumed();
+        await settle(h);
+      }
+      h.tunnel.openVpnCertificateStatus = _certificate(
+        OpenVpnCertificatePhase.valid,
+        renewed,
+      );
+      h.tunnel.emitConnected(VpnProtocol.openVpn);
+      await pumpEventQueue();
+      await h.controller.onAppResumed();
+      await settle(h);
+      expect(h.api.renewOpenVpnCalls, 0);
+      expect(h.tunnel.openVpnCsrCalls, isEmpty);
+      expect(h.tunnel.disconnectCalls, 0);
+      expect(h.tunnel.openVpnConnections, isEmpty);
+    });
+
+    test('a renewal refused before its request keeps the tunnel, and is not '
+        'repeated at each return', () async {
+      final h = await _certificateHarness(
+        prepare: (api, store, tunnel) {
+          api.openVpnActivation = _openVpnActivation('device-current');
+          tunnel.openVpnCertificateStatus = _certificate(
+            OpenVpnCertificatePhase.expiring,
+            soon,
+          );
+        },
+      );
+      addTearDown(h.close);
+      h.tunnel.emitConnected(VpnProtocol.openVpn);
+      await pumpEventQueue();
+      h.api.listDevicesFailure = const ApiNetworkException();
+      // Device checks of a renewal, not of a refresh in the background.
+      var checks = 0;
+      h.api.hooks['listDevices'] = () async {
+        if (h.controller.isConnecting) checks++;
+      };
+      await h.controller.onAppResumed();
+      await settle(h);
+      expect(checks, 1);
+      expect(h.controller.notice, isNotNull);
+      expect(h.controller.isConnected, isTrue);
+      expect(h.tunnel.disconnectCalls, 0);
+      expect(h.tunnel.openVpnCsrCalls, isEmpty);
+      expect(h.api.renewOpenVpnCalls, 0);
+
+      h.controller.clearNotice();
+      await h.controller.onAppResumed();
+      await settle(h);
+      expect(checks, 1);
+      expect(h.controller.isConnected, isTrue);
+      expect(h.tunnel.disconnectCalls, 0);
+    });
+
+    test('a Retry-After of the API is waited for without a notice', () async {
+      final h = await _certificateHarness(
+        prepare: (api, store, tunnel) {
+          api.openVpnActivation = _openVpnActivation('device-current');
+          tunnel.openVpnCertificateStatus = _certificate(
+            OpenVpnCertificatePhase.expired,
+            soon,
+          );
+        },
+      );
+      addTearDown(h.close);
+      h.tunnel.emitConnected(VpnProtocol.openVpn);
+      await pumpEventQueue();
+      h.tunnel.openVpnRetryAfterSeconds = 1200;
+      await h.controller.onAppResumed();
+      await settle(h);
+      expect(h.controller.notice, isNull);
+      expect(h.tunnel.disconnectCalls, 0);
+      expect(h.api.renewOpenVpnCalls, 0);
+    });
+
+    test('a stop during the renewal cancels its reconnection', () async {
+      final h = await _certificateHarness(
+        prepare: (api, store, tunnel) {
+          api.openVpnActivation = _openVpnActivation('device-current');
+          tunnel.openVpnCertificateStatus = _certificate(
+            OpenVpnCertificatePhase.expiring,
+            soon,
+          );
+        },
+      );
+      addTearDown(h.close);
+      h.tunnel.emitConnected(VpnProtocol.openVpn);
+      await pumpEventQueue();
+      final devices = Completer<void>();
+      h.api.hooks['listDevices'] = () =>
+          h.controller.isConnecting ? devices.future : Future<void>.value();
+      await h.controller.onAppResumed();
+      await pumpEventQueue();
+      expect(h.controller.isConnecting, isTrue);
+      expect(h.controller.canRenewOpenVpnCertificate, isFalse);
+
+      await h.controller.cancelConnectionAttempt();
+      devices.complete();
+      await settle(h);
+      expect(h.controller.isConnecting, isFalse);
+      expect(h.tunnel.openVpnCsrCalls, isEmpty);
+      expect(h.api.renewOpenVpnCalls, 0);
+      expect(h.tunnel.openVpnConnections, isEmpty);
+    });
+
+    test('an activation refused leaves the tunnel running, with its '
+        'notice', () async {
+      final h = await _certificateHarness(
+        prepare: (api, store, tunnel) {
+          api.openVpnActivation = _openVpnActivation('device-current');
+          tunnel.openVpnCertificateStatus = _certificate(
+            OpenVpnCertificatePhase.expiring,
+            soon,
+          );
+        },
+      );
+      addTearDown(h.close);
+      h.tunnel.emitConnected(VpnProtocol.openVpn);
+      await pumpEventQueue();
+      h.api.renewOpenVpnFailure = const ApiException(
+        statusCode: 503,
+        errorCode: 'unavailable',
+      );
+      await h.controller.onAppResumed();
+      await settle(h);
+      expect(h.tunnel.openVpnCsrCalls.single.renewal, isTrue);
+      expect(h.api.renewOpenVpnCalls, 1);
+      expect(h.tunnel.disconnectCalls, 0);
+      expect(h.tunnel.openVpnConnections, isEmpty);
+      expect(h.controller.isConnecting, isFalse);
+      expect(h.controller.isConnected, isTrue);
+      expect(h.controller.notice, isNotNull);
+    });
+
+    test('an app hidden before the request leaves the tunnel running, and the '
+        'next return renews', () async {
+      final h = await _certificateHarness(
+        prepare: (api, store, tunnel) {
+          api.openVpnActivation = _openVpnActivation('device-current');
+          tunnel.openVpnCertificateStatus = _certificate(
+            OpenVpnCertificatePhase.expiring,
+            soon,
+          );
+        },
+      );
+      addTearDown(h.close);
+      h.tunnel.emitConnected(VpnProtocol.openVpn);
+      await pumpEventQueue();
+      var hide = true;
+      h.api.hooks['listDevices'] = () async {
+        if (hide && h.controller.isConnecting) {
+          hide = false;
+          h.controller.onAppPaused();
+        }
+      };
+      await h.controller.onAppResumed();
+      await settle(h);
+      expect(hide, isFalse);
+      expect(h.controller.isConnecting, isFalse);
+      expect(h.controller.isConnected, isTrue);
+      expect(h.controller.notice, isNull);
+      expect(h.tunnel.disconnectCalls, 0);
+      expect(h.tunnel.openVpnCsrCalls, isEmpty);
+      expect(h.api.renewOpenVpnCalls, 0);
+
+      renewsLikeNativeCode(h.tunnel);
+      await h.controller.onAppResumed();
+      await settle(h);
+      expectRenewedAtItsLocation(h);
+    });
+
+    test('an automatic renewal keeps the notice it finds', () async {
+      final h = await _certificateHarness(
+        prepare: (api, store, tunnel) {
+          api.openVpnActivation = _openVpnActivation('device-current');
+          tunnel.openVpnCertificateStatus = _certificate(
+            OpenVpnCertificatePhase.expiring,
+            soon,
+          );
+        },
+      );
+      addTearDown(h.close);
+      h.tunnel.emitConnected(VpnProtocol.openVpn);
+      await pumpEventQueue();
+      renewsLikeNativeCode(h.tunnel);
+      const earlier = AppNotice(
+        titleKey: 'notice.earlier.title',
+        messageKey: 'notice.earlier.message',
+      );
+      h.controller.notice = earlier;
+      h.controller.onAppPaused();
+      await h.controller.onAppResumed();
+      await settle(h);
+      expect(h.api.renewOpenVpnCalls, 1);
+      expect(h.tunnel.openVpnConnections, hasLength(1));
+      expect(h.controller.isConnected, isTrue);
+      expect(h.controller.notice, same(earlier));
+    });
+
+    test('a short certificate obtained by an automatic renewal is not renewed '
+        'again at each return', () async {
+      final h = await _certificateHarness(
+        prepare: (api, store, tunnel) {
+          api.openVpnActivation = _openVpnActivation('device-current');
+          tunnel.openVpnCertificateStatus = _certificate(
+            OpenVpnCertificatePhase.expiring,
+            soon,
+          );
+        },
+      );
+      addTearDown(h.close);
+      h.tunnel.emitConnected(VpnProtocol.openVpn);
+      await pumpEventQueue();
+      // Two hours: due from its issue.
+      final DateTime shortLived = DateTime.now().toUtc().add(
+        const Duration(hours: 2),
+      );
+      h.tunnel.hooks['connectOpenVpn'] = () async {
+        h.tunnel.openVpnCertificateStatus = _certificate(
+          OpenVpnCertificatePhase.expiring,
+          shortLived,
+        );
+        h.tunnel.emitConnected(VpnProtocol.openVpn);
+      };
+      h.controller.onAppPaused();
+      await h.controller.onAppResumed();
+      await settle(h);
+      expect(h.api.renewOpenVpnCalls, 1);
+      expect(h.tunnel.openVpnConnections, hasLength(1));
+      expect(h.controller.isConnected, isTrue);
+      expect(h.controller.openVpnCertificate?.notAfter, shortLived);
+
+      // Still expiring, within the first half of its lifetime.
+      for (var resume = 0; resume < 2; resume++) {
+        h.controller.onAppPaused();
+        await h.controller.onAppResumed();
+        await settle(h);
+      }
+      expect(h.api.renewOpenVpnCalls, 1);
+      expect(h.tunnel.openVpnConnections, hasLength(1));
+      expect(h.controller.isConnected, isTrue);
+
+      // Expired while the app was hidden: renewed again.
+      h.tunnel.openVpnCertificateStatus = _certificate(
+        OpenVpnCertificatePhase.expired,
+        shortLived,
+      );
+      h.controller.onAppPaused();
+      await h.controller.onAppResumed();
+      await settle(h);
+      expect(h.api.renewOpenVpnCalls, 2);
+      expect(h.tunnel.disconnectCalls, 0);
+      expect(h.tunnel.openVpnConnections, hasLength(2));
+      expect(h.controller.isConnected, isTrue);
+    });
+
     Future<void> showOptions(
       WidgetTester tester,
       VpnAppController controller, {

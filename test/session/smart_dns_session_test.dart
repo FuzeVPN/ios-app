@@ -5,9 +5,11 @@
 // again.
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fuzevpn_ios/app_controller.dart';
 import 'package:fuzevpn_ios/core/api_exception.dart';
+import 'package:fuzevpn_ios/core/models.dart';
 import 'package:fuzevpn_ios/core/repositories.dart';
 import 'package:fuzevpn_ios/core/smart_dns.dart';
 
@@ -399,6 +401,58 @@ void main() {
       expect(h.controller.smartDnsNeedsLoad, isFalse);
       expect(h.controller.smartDnsCurrentIp, '81.2.69.160');
     });
+
+    // NetworkExtension can retain a tunnel after a stop it
+    // did not confirm. The state read meanwhile may name a server's address:
+    // it is not offered, and it is read again once the stop is confirmed.
+    for (final VpnRuntimeState confirmed in <VpnRuntimeState>[
+      _idle,
+      const VpnRuntimeState(
+        phase: VpnRuntimePhase.error,
+        protocol: VpnProtocol.wireGuard,
+        messageCode: 'wireguard_stop_timeout',
+        noTunnelLeft: true,
+      ),
+    ]) {
+      test('on iOS, is not read through a tunnel whose stop is unconfirmed, '
+          'then read again (${confirmed.phase.name})', () async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+        final h = await _loaded(authorized: null);
+        addTearDown(h.close);
+        h.tunnel.emit(
+          VpnRuntimeState(
+            phase: VpnRuntimePhase.error,
+            protocol: VpnProtocol.wireGuard,
+            messageCode: 'wireguard_stop_timeout',
+            locationId: frankfurt.id,
+          ),
+        );
+        await pumpEventQueue();
+        expect(h.controller.needsStopConfirmation, isTrue, reason: observe(h));
+        expect(h.controller.smartDnsThroughVpn, isTrue);
+        expect(h.controller.smartDnsCurrentIp, isNull);
+        await h.controller.authorizeSmartDnsIp();
+        expect(_requests(h), <String>['GET']);
+
+        // Read through the retained tunnel, the address is a server's.
+        h.api.smartDnsCallerIp = '51.15.0.10';
+        await h.controller.refreshSmartDns();
+        expect(h.controller.smartDns?.currentIp, '51.15.0.10');
+        expect(h.controller.smartDnsCurrentIp, isNull);
+        expect(h.controller.smartDnsNeedsLoad, isFalse);
+
+        h.tunnel.emit(confirmed);
+        await pumpEventQueue();
+        expect(h.controller.smartDnsThroughVpn, isFalse);
+        expect(h.controller.smartDnsCurrentIp, isNull);
+        expect(h.controller.smartDnsNeedsLoad, isTrue);
+        h.api.smartDnsCallerIp = '81.2.69.160';
+        await h.controller.loadSmartDns();
+        expect(h.controller.smartDnsNeedsLoad, isFalse);
+        expect(h.controller.smartDnsCurrentIp, '81.2.69.160');
+      });
+    }
 
     test('refused by the service, says why and authorizes nothing', () async {
       for (final (String code, SmartDnsFailure failure)
