@@ -392,7 +392,7 @@ class AppLocalizationsSq extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'Konfirmoni adresën tuaj të emailit për ta përdorur VPN-në në këtë telefon.';
+      'Konfirmoni adresën tuaj të emailit për ta përdorur VPN-në në këtë pajisje.';
 
   @override
   String get verification_resend => 'Ridërgo emailin';
@@ -528,7 +528,7 @@ class AppLocalizationsSq extends AppLocalizations {
 
   @override
   String get devices_firstConnection =>
-      'Telefoni juaj do të shtohet gjatë lidhjes së parë.';
+      'Kjo pajisje do të shtohet gjatë lidhjes së parë.';
 
   @override
   String get devices_thisDevice => 'Kjo pajisje';
@@ -601,7 +601,7 @@ class AppLocalizationsSq extends AppLocalizations {
   String get theme_dark => 'E errët';
 
   @override
-  String get language_system => 'Gjuha e telefonit';
+  String get language_system => 'Gjuha e pajisjes';
 
   @override
   String get language_fr => 'Français';
@@ -620,7 +620,7 @@ class AppLocalizationsSq extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'Ky telefon do të shkëputet nga VPN-ja dhe do të humbasë qasjen. Të dhënat e lidhjes VPN të tij do të hiqen pasi serveri ta konfirmojë.';
+      'Kjo pajisje do të shkëputet nga VPN-ja dhe do të humbasë qasjen. Të dhënat e lidhjes VPN të saj do të hiqen pasi serveri ta konfirmojë.';
 
   @override
   String dialog_removeOther(Object name) {
@@ -632,7 +632,7 @@ class AppLocalizationsSq extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'VPN-ja do të ndalet dhe do t’ju duhet të hyni sërish. Çelësat tuaj të enkriptuar të VPN-së do të mbeten në këtë telefon për lidhjen e radhës.';
+      'VPN-ja do të ndalet dhe do t’ju duhet të hyni sërish. Çelësat tuaj të enkriptuar të VPN-së do të mbeten në këtë pajisje për lidhjen e radhës.';
 
   @override
   String get action_cancel => 'Anulo';
@@ -839,8 +839,7 @@ class AppLocalizationsSq extends AppLocalizations {
           'Android nuk e konfirmoi ndalimin e VPN-së në kohë. Provoni ta ndaloni përsëri.',
       'flutter_disconnect_unexpected':
           'Një gabim i papritur pengoi konfirmimin e ndalimit të tunelit.',
-      'device_revoked':
-          'Qasja VPN e pajisjes u revokua dhe sekretet e saj lokale u hoqën.',
+      'device_revoked': 'Qasja VPN e pajisjes u revokua.',
       'revoke_unexpected':
           'Pajisja nuk mund të hiqej. Përditësoni listën dhe provoni përsëri.',
       'identity_renewal_unexpected':
@@ -918,6 +917,7 @@ class AppLocalizationsSq extends AppLocalizations {
       'network_captive_portal': 'Kërkohet hyrja në rrjet',
       'network_unvalidated': 'Rrjet pa internet',
       'api_unreachable': 'FuzeVPN nuk përgjigjet',
+      'guest_claim_pending': 'Blerje për t’u përfunduar',
       'other': 'Shërbimi nuk disponohet',
     });
     return '$_temp0';
@@ -997,6 +997,8 @@ class AppLocalizationsSq extends AppLocalizations {
           'Ky rrjet nuk duket se jep qasje në internet. Provoni një rrjet tjetër.',
       'api_unreachable':
           'FuzeVPN nuk përgjigjet nga ky rrjet. Provoni më vonë ose përdorni një rrjet tjetër.',
+      'guest_claim_pending':
+          'Një blerje e bërë në faqen e internetit pret të përfundohet për këtë adresë. Hapni emailin që sapo ju dërguam.',
       'other': 'Ndodhi një gabim i serverit. Provoni përsëri më vonë.',
     });
     return '$_temp0';
@@ -1166,6 +1168,7 @@ class AppLocalizationsSq extends AppLocalizations {
       'stealth_engine_unavailable': 'Stealth nuk disponohet',
       'stealth_handshake_timeout': 'Stealth nuk u përgjigj',
       'cached_profile_unavailable': 'Nuk ka lidhje të ruajtur',
+      'start_requires_app': 'Nisni lidhjen nga aplikacioni',
       'other': 'Gabim nativ i paklasifikuar i VPN-së',
     });
     return '$_temp0';
@@ -1231,7 +1234,7 @@ class AppLocalizationsSq extends AppLocalizations {
       'wireguard_stop_timeout':
           'Shërbimi WireGuard nuk konfirmoi lirimin e ndërfaqes VPN brenda kohës së caktuar.',
       'wireguard_handshake_timeout':
-          'Tuneli nuk konfirmoi në kohë shkëmbimin e sigurt me serverin.',
+          'Serveri nuk u përgjigj në kohë. Provoni një protokoll ose një vendndodhje tjetër.',
       'openvpn_connection_timeout':
           'OpenVPN nuk e konfirmoi në kohë lidhjen me serverin.',
       'openvpn_core_unavailable':
@@ -1261,7 +1264,7 @@ class AppLocalizationsSq extends AppLocalizations {
       'openvpn_profile_rejected':
           'Profili i marrë nga serveri është i papërputhshëm. Rikrijoni këtë pajisje dhe provoni përsëri.',
       'openvpn_identity_inconsistent':
-          'Certifikata nuk përputhet me identitetin e sigurt të këtij telefoni. Asnjë profil lokal nuk u zëvendësua.',
+          'Certifikata nuk përputhet me identitetin e sigurt të kësaj pajisjeje. Asnjë profil lokal nuk u zëvendësua.',
       'tls_handshake_failed':
           'Serveri refuzoi negocimin TLS. Rikrijoni profilin nëse problemi vazhdon.',
       'tls_alert_unknown_ca':
@@ -1384,6 +1387,8 @@ class AppLocalizationsSq extends AppLocalizations {
           'Tuneli nuk u përgjigj përmes Stealth. Provoni më vonë ose zgjidhni një vendndodhje tjetër.',
       'cached_profile_unavailable':
           'FuzeVPN nuk është i arritshëm dhe asnjë lidhje e ruajtur nuk përputhet me këtë vendndodhje. Provoni më vonë.',
+      'start_requires_app':
+          'VPN-ja nuk mund të niset nga cilësimet. Nisni lidhjen nga FuzeVPN.',
       'other':
           'Një degë native e padokumentuar dështoi. Dërgoni kodin e diagnostikimit të shfaqur më poshtë te mbështetja.',
     });
@@ -1534,7 +1539,7 @@ class AppLocalizationsSq extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'Ruajeni këtë raport në telefon për ta mbajtur edhe pasi mbyllni aplikacionin.';
+      'Ruajeni këtë raport në këtë pajisje për ta mbajtur edhe pasi mbyllni aplikacionin.';
 
   @override
   String get diagnostics_run => 'Nis diagnostikimin';
@@ -2581,4 +2586,72 @@ class AppLocalizationsSq extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'Duke ngarkuar të preferuarat…';
+
+  @override
+  String get devices_outdated => 'Kjo listë mund të mos jetë e përditësuar.';
+
+  @override
+  String get devices_removed =>
+      'Kjo pajisje u hoq nga llogaria juaj. Lidhni VPN-në për ta regjistruar përsëri pajisjen.';
+
+  @override
+  String get devices_removedVpnOn =>
+      'Kjo pajisje u hoq nga llogaria juaj, prandaj VPN-ja e saj nuk mund të funksionojë më. Ndalni VPN-në, pastaj lidhuni përsëri për ta regjistruar sërish pajisjen.';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'Ndryshimi i radhës i mundshëm: $date';
+  }
+
+  @override
+  String get connection_protocolLocked =>
+      'Shkëputni VPN-në për të ndryshuar protokollin.';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return 'Vendndodhja $name nuk disponohet për momentin. Zgjidhni një vendndodhje tjetër ose provoni përsëri më vonë.';
+  }
+
+  @override
+  String get settings_contactSupport => 'Kontakto mbështetjen';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'Ky abonim përdoret tashmë në $limit pajisje. Krijoni llogarinë tuaj për t’i parë dhe për të hequr njërën prej tyre.';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'Pa llogari, kjo pajisje nuk mund të regjistrohet përsëri pasi të hiqet. Krijoni fillimisht llogarinë tuaj për të ruajtur qasjen VPN.';
+
+  @override
+  String get guest_deviceRemoved =>
+      'Kjo pajisje u hoq nga abonimi juaj. Krijoni llogarinë tuaj për ta regjistruar përsëri.';
+
+  @override
+  String get notice_tryAgainLater => 'Provoni përsëri më vonë.';
+
+  @override
+  String get billing_purchaseRefused =>
+      'Kjo llogari nuk mund të abonohet për momentin. Provoni përsëri më vonë.';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'Ka një pagesë të pakryer për abonimin tuaj aktual. Kryejeni përpara se të filloni një të ri.';
+
+  @override
+  String get account_deletionPassword =>
+      'Shkruani fjalëkalimin tuaj për të konfirmuar fshirjen e llogarisë suaj.';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'Fjalëkalimi është i pasaktë. Llogaria juaj nuk u fshi.';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'Një veprim pagese është në vazhdim në këtë llogari. Provoni përsëri kur të përfundojë.';
+
+  @override
+  String get account_deletionUnavailable =>
+      'Kjo llogari nuk mund të fshihet ende në aplikacion. Kontaktoni mbështetjen për të kërkuar fshirjen.';
 }

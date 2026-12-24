@@ -390,7 +390,7 @@ class AppLocalizationsKa extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'დაადასტურეთ თქვენი ელფოსტის მისამართი, რათა ამ ტელეფონზე VPN გამოიყენოთ.';
+      'დაადასტურეთ თქვენი ელფოსტის მისამართი, რათა ამ მოწყობილობაზე VPN გამოიყენოთ.';
 
   @override
   String get verification_resend => 'ელფოსტის ხელახლა გაგზავნა';
@@ -525,7 +525,7 @@ class AppLocalizationsKa extends AppLocalizations {
 
   @override
   String get devices_firstConnection =>
-      'თქვენი ტელეფონი პირველი კავშირისას დაემატება.';
+      'ეს მოწყობილობა პირველი კავშირისას დაემატება.';
 
   @override
   String get devices_thisDevice => 'ეს მოწყობილობა';
@@ -598,7 +598,7 @@ class AppLocalizationsKa extends AppLocalizations {
   String get theme_dark => 'მუქი';
 
   @override
-  String get language_system => 'ტელეფონის ენა';
+  String get language_system => 'მოწყობილობის ენა';
 
   @override
   String get language_fr => 'Français';
@@ -617,7 +617,7 @@ class AppLocalizationsKa extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'ეს ტელეფონი VPN-იდან გაითიშება და წვდომას დაკარგავს. მისი VPN კავშირის მონაცემები სერვერის დადასტურების შემდეგ წაიშლება.';
+      'ეს მოწყობილობა VPN-იდან გაითიშება და წვდომას დაკარგავს. მისი VPN კავშირის მონაცემები სერვერის დადასტურების შემდეგ წაიშლება.';
 
   @override
   String dialog_removeOther(Object name) {
@@ -629,7 +629,7 @@ class AppLocalizationsKa extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'VPN გაითიშება და ხელახლა შესვლა მოგიწევთ. თქვენი დაშიფრული VPN გასაღებები ამ ტელეფონზე შენარჩუნდება შემდეგი კავშირისთვის.';
+      'VPN გაითიშება და ხელახლა შესვლა მოგიწევთ. თქვენი დაშიფრული VPN გასაღებები ამ მოწყობილობაზე შენარჩუნდება შემდეგი კავშირისთვის.';
 
   @override
   String get action_cancel => 'გაუქმება';
@@ -828,8 +828,7 @@ class AppLocalizationsKa extends AppLocalizations {
           'Android-მა დროულად ვერ დაადასტურა VPN-ის გათიშვა. სცადეთ გათიშვა ხელახლა.',
       'flutter_disconnect_unexpected':
           'მოულოდნელი შეცდომის გამო გვირაბის გათიშვა ვერ დადასტურდა.',
-      'device_revoked':
-          'მოწყობილობის VPN წვდომა გაუქმდა და მისი ლოკალური საიდუმლო მონაცემები წაიშალა.',
+      'device_revoked': 'მოწყობილობის VPN წვდომა გაუქმდა.',
       'revoke_unexpected':
           'მოწყობილობის წაშლა ვერ მოხერხდა. განაახლეთ სია და სცადეთ ხელახლა.',
       'identity_renewal_unexpected':
@@ -905,6 +904,7 @@ class AppLocalizationsKa extends AppLocalizations {
       'network_captive_portal': 'საჭიროა ქსელში შესვლა',
       'network_unvalidated': 'ქსელი ინტერნეტის გარეშე',
       'api_unreachable': 'FuzeVPN არ პასუხობს',
+      'guest_claim_pending': 'დასასრულებელი შესყიდვა',
       'other': 'სერვისი მიუწვდომელია',
     });
     return '$_temp0';
@@ -977,6 +977,8 @@ class AppLocalizationsKa extends AppLocalizations {
           'როგორც ჩანს, ეს ქსელი ინტერნეტზე წვდომას არ იძლევა. სცადეთ სხვა ქსელი.',
       'api_unreachable':
           'FuzeVPN ამ ქსელიდან არ პასუხობს. სცადეთ მოგვიანებით ან გამოიყენეთ სხვა ქსელი.',
+      'guest_claim_pending':
+          'ვებსაიტზე გაკეთებული შესყიდვა ამ მისამართისთვის დასრულებას ელოდება. გახსენით ელფოსტა, რომელიც ახლახან გამოგიგზავნეთ.',
       'other': 'მოხდა სერვერის შეცდომა. სცადეთ მოგვიანებით.',
     });
     return '$_temp0';
@@ -1148,6 +1150,7 @@ class AppLocalizationsKa extends AppLocalizations {
       'stealth_engine_unavailable': 'Stealth მიუწვდომელია',
       'stealth_handshake_timeout': 'Stealth-მა არ უპასუხა',
       'cached_profile_unavailable': 'შენახული კავშირი არ არის',
+      'start_requires_app': 'დაამყარეთ კავშირი აპიდან',
       'other': 'არაკლასიფიცირებული ნატიური VPN შეცდომა',
     });
     return '$_temp0';
@@ -1213,7 +1216,7 @@ class AppLocalizationsKa extends AppLocalizations {
       'wireguard_stop_timeout':
           'WireGuard-ის სერვისმა დადგენილ დროში ვერ დაადასტურა VPN ინტერფეისის გათავისუფლება.',
       'wireguard_handshake_timeout':
-          'გვირაბმა დროულად ვერ დაადასტურა კავშირი სერვერთან.',
+          'სერვერმა დროულად არ უპასუხა. სცადეთ სხვა პროტოკოლი ან მდებარეობა.',
       'openvpn_connection_timeout':
           'OpenVPN-მა დროულად ვერ დაადასტურა კავშირი სერვერთან.',
       'openvpn_core_unavailable':
@@ -1243,7 +1246,7 @@ class AppLocalizationsKa extends AppLocalizations {
       'openvpn_profile_rejected':
           'სერვერიდან მიღებული პროფილი შეუთავსებელია. ხელახლა შექმენით ეს მოწყობილობა და სცადეთ ხელახლა.',
       'openvpn_identity_inconsistent':
-          'სერტიფიკატი არ შეესაბამება ამ ტელეფონის უსაფრთხო იდენტობას. ლოკალური პროფილი არ შეცვლილა.',
+          'სერტიფიკატი არ შეესაბამება ამ მოწყობილობის უსაფრთხო იდენტობას. ლოკალური პროფილი არ შეცვლილა.',
       'tls_handshake_failed':
           'სერვერმა უარყო TLS მოლაპარაკება. თუ პრობლემა გრძელდება, ხელახლა შექმენით პროფილი.',
       'tls_alert_unknown_ca':
@@ -1369,6 +1372,8 @@ class AppLocalizationsKa extends AppLocalizations {
           'გვირაბმა Stealth-ით არ უპასუხა. სცადეთ მოგვიანებით ან აირჩიეთ სხვა მდებარეობა.',
       'cached_profile_unavailable':
           'FuzeVPN მიუწვდომელია და არცერთი შენახული კავშირი ამ მდებარეობას არ შეესაბამება. სცადეთ მოგვიანებით.',
+      'start_requires_app':
+          'VPN-ის გაშვება პარამეტრებიდან შეუძლებელია. დაამყარეთ კავშირი FuzeVPN-იდან.',
       'other':
           'მოხდა გაუთვალისწინებელი ნატიური შეცდომა. გაუგზავნეთ მხარდაჭერას ქვემოთ ნაჩვენები დიაგნოსტიკის კოდი.',
     });
@@ -1518,7 +1523,7 @@ class AppLocalizationsKa extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'მოხსენება აპის დახურვის შემდეგაც რომ დარჩეს, შეინახეთ ის ტელეფონზე.';
+      'მოხსენება აპის დახურვის შემდეგაც რომ დარჩეს, შეინახეთ ის ამ მოწყობილობაზე.';
 
   @override
   String get diagnostics_run => 'დიაგნოსტიკის გაშვება';
@@ -2562,4 +2567,71 @@ class AppLocalizationsKa extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'რჩეულები იტვირთება…';
+
+  @override
+  String get devices_outdated => 'ეს სია შეიძლება მოძველებული იყოს.';
+
+  @override
+  String get devices_removed =>
+      'ეს მოწყობილობა თქვენი ანგარიშიდან წაიშალა. მის ხელახლა დასარეგისტრირებლად ჩართეთ VPN.';
+
+  @override
+  String get devices_removedVpnOn =>
+      'ეს მოწყობილობა თქვენი ანგარიშიდან წაიშალა, ამიტომ მისი VPN ვეღარ იმუშავებს. გათიშეთ VPN, შემდეგ კი ხელახლა დაუკავშირდით, რომ მოწყობილობა თავიდან დარეგისტრირდეს.';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'შემდეგი ცვლილება შესაძლებელია: $date';
+  }
+
+  @override
+  String get connection_protocolLocked => 'პროტოკოლის შესაცვლელად გათიშეთ VPN.';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return 'მდებარეობა $name ამჟამად მიუწვდომელია. აირჩიეთ სხვა მდებარეობა ან სცადეთ მოგვიანებით.';
+  }
+
+  @override
+  String get settings_contactSupport => 'მხარდაჭერასთან დაკავშირება';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'ეს გამოწერა უკვე გამოიყენება $limit მოწყობილობაზე. შექმენით თქვენი ანგარიში, რომ ნახოთ ისინი და ერთ-ერთი წაშალოთ.';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'ანგარიშის გარეშე ამ მოწყობილობას წაშლის შემდეგ ხელახლა ვეღარ დაარეგისტრირებთ. VPN წვდომის შესანარჩუნებლად ჯერ შექმენით თქვენი ანგარიში.';
+
+  @override
+  String get guest_deviceRemoved =>
+      'ეს მოწყობილობა თქვენი გამოწერიდან წაიშალა. მის ხელახლა დასარეგისტრირებლად შექმენით თქვენი ანგარიში.';
+
+  @override
+  String get notice_tryAgainLater => 'მოგვიანებით ხელახლა სცადეთ.';
+
+  @override
+  String get billing_purchaseRefused =>
+      'ამ ანგარიშით ამჟამად გამოწერა შეუძლებელია. მოგვიანებით ხელახლა სცადეთ.';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'თქვენი მიმდინარე გამოწერის საფასური გადასახდელია. გადაიხადეთ ის, სანამ ახალს დაიწყებთ.';
+
+  @override
+  String get account_deletionPassword =>
+      'ანგარიშის წაშლის დასადასტურებლად შეიყვანეთ თქვენი პაროლი.';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'პაროლი არასწორია. თქვენი ანგარიში არ წაშლილა.';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'ამ ანგარიშზე გადახდის ოპერაცია მიმდინარეობს. ხელახლა სცადეთ მისი დასრულების შემდეგ.';
+
+  @override
+  String get account_deletionUnavailable =>
+      'ამ ანგარიშის წაშლა აპში ჯერ შეუძლებელია. წაშლის მოსათხოვნად დაუკავშირდით მხარდაჭერას.';
 }

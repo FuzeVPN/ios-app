@@ -7,6 +7,9 @@ class AccountPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _PageBody(
+    // iOS may also take a touch on the Back button of a page above this one
+    // for a tap on the status bar, which would scroll this list to its top.
+    primary: false,
     onRefresh: controller.refreshDevices,
     children: <Widget>[
       FuzePageHeader(
@@ -36,15 +39,19 @@ class AccountPage extends StatelessWidget {
               ? null
               : const _AccountIcon(icon: Icons.devices_outlined),
           title: Text(context.copy('devices.manage')),
-          subtitle: Text(
-            context.copy(
-              'devices.used',
-              arguments: <String, Object?>{
-                'count': controller.deviceList.devices.length,
-                'limit': controller.deviceList.limit,
-              },
-            ),
-          ),
+          // The API lists only its own device to a guest, which says nothing
+          // of the places its subscription has left.
+          subtitle: controller.profile?.isGuest == true
+              ? null
+              : Text(
+                  context.copy(
+                    'devices.used',
+                    arguments: <String, Object?>{
+                      'count': controller.deviceList.devices.length,
+                      'limit': controller.deviceList.limit,
+                    },
+                  ),
+                ),
           childrenPadding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
           children: <Widget>[
             Align(
@@ -56,9 +63,10 @@ class AccountPage extends StatelessWidget {
                     vertical: 12,
                   ),
                 ),
+                key: const ValueKey('refresh-devices'),
                 onPressed: controller.isLoadingDevices
                     ? null
-                    : controller.refreshDevices,
+                    : () => _refreshDeviceList(context, controller),
                 icon: MediaQuery.textScalerOf(context).scale(16) > 24
                     ? null
                     : const Icon(Icons.refresh),
@@ -68,13 +76,23 @@ class AccountPage extends StatelessWidget {
                 ),
               ),
             ),
+            if (controller.deviceListMayBeOutdated)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
+                child: Text(
+                  context.copy('devices.outdated'),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
             if (controller.isLoadingDevices)
               const Padding(
                 padding: EdgeInsets.all(24),
                 child: Center(child: CircularProgressIndicator()),
               )
             else if (controller.deviceList.devices.isEmpty)
-              const EmptyDevicesCard()
+              EmptyDevicesCard(controller: controller)
             else
               ...controller.deviceList.devices.map(
                 (VpnDevice device) => Padding(
@@ -135,6 +153,8 @@ class AccountPage extends StatelessWidget {
         icon: Icons.support_agent,
       ),
       _DiagnosticsSettingsCard(controller: controller),
+      const SizedBox(height: 12),
+      const _SupportCard(),
       const SizedBox(height: 24),
       _AccountSectionLabel(
         label: context.copy('settings.about'),
@@ -349,7 +369,8 @@ class _AccountProfileCard extends StatelessWidget {
 }
 
 class EmptyDevicesCard extends StatelessWidget {
-  const EmptyDevicesCard({super.key});
+  const EmptyDevicesCard({super.key, required this.controller});
+  final VpnAppController controller;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -370,7 +391,13 @@ class EmptyDevicesCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            context.copy('devices.firstConnection'),
+            // The next connection adds this device, unless the API said no.
+            context.copy(
+              controller.guestDeviceRefusal ?? 'devices.firstConnection',
+              arguments: <String, Object?>{
+                'limit': controller.deviceList.limit,
+              },
+            ),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -459,20 +486,7 @@ class DeviceRow extends StatelessWidget {
                   ),
                 ],
               ),
-            if (device.createdAt != null) ...<Widget>[
-              const SizedBox(height: 10),
-              Text(
-                context.copy(
-                  'devices.added',
-                  arguments: <String, Object?>{
-                    'date': _formatDate(context, device.createdAt!),
-                  },
-                ),
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
+            _DeviceDetails(device: device),
             Divider(height: 24, color: theme.colorScheme.outlineVariant),
             Align(
               alignment: AlignmentDirectional.centerEnd,
@@ -500,6 +514,47 @@ class DeviceRow extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Where a device is and since when it is listed: several may share a name.
+class _DeviceDetails extends StatelessWidget {
+  const _DeviceDetails({required this.device});
+  final VpnDevice device;
+
+  @override
+  Widget build(BuildContext context) {
+    final Location? location = device.location;
+    final String? country = location == null
+        ? null
+        : locationCountryName(
+            location,
+            Localizations.localeOf(context).toLanguageTag(),
+          );
+    final TextStyle? style = Theme.of(context).textTheme.bodySmall?.copyWith(
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        if (location != null) ...<Widget>[
+          const SizedBox(height: 10),
+          Text('${location.city}, $country', style: style),
+        ],
+        if (device.createdAt != null) ...<Widget>[
+          SizedBox(height: location == null ? 10 : 2),
+          Text(
+            context.copy(
+              'devices.added',
+              arguments: <String, Object?>{
+                'date': _formatDate(context, device.createdAt!),
+              },
+            ),
+            style: style,
+          ),
+        ],
+      ],
     );
   }
 }
@@ -948,6 +1003,22 @@ class _ProtectionGuideSection extends StatelessWidget {
         const SizedBox(height: 6),
         Text(body),
       ],
+    ),
+  );
+}
+
+class _SupportCard extends StatelessWidget {
+  const _SupportCard();
+
+  @override
+  Widget build(BuildContext context) => Card(
+    clipBehavior: Clip.antiAlias,
+    child: ListTile(
+      key: const ValueKey('contact-support'),
+      leading: const _AccountIcon(icon: Icons.mail_outline, size: 36),
+      title: Text(context.copy('settings.contactSupport')),
+      trailing: const Icon(Icons.open_in_new),
+      onTap: () => openExternalLink(context, PublicLinks.support),
     ),
   );
 }

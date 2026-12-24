@@ -48,6 +48,15 @@ conservées.
   invitée ; elle ne fusionne aucun abonnement.
 - **Déjà acheté ?** recherche les reçus détenus par le compte Google Play du
   téléphone et demande leur restauration vérifiée au serveur.
+- Sur iOS, une session technique jamais activée ne cache pas l’abonnement payé
+  par un autre invité avec le même compte Apple. **Déjà acheté ?** et le choix
+  d’une formule présentent alors ce reçu au serveur, et la session technique
+  n’est quittée qu’après sa réponse positive. Elle est gardée si elle possède un
+  droit, un abonnement passé ou un achat à régler, ou si un tunnel est actif ou
+  en cours de connexion.
+- Sur iOS, quitter la page des forfaits avant l’ouverture de la feuille de
+  paiement abandonne l’achat : la feuille ne s’ouvre plus. L’invité déjà demandé
+  au serveur est conservé.
 - Après un achat vérifié et un accès serveur actif : proposer **Créer mon
   compte** et **Plus tard / Utiliser mon VPN**. Le paiement en attente et une
   fenêtre de paiement simplement fermée ne constituent pas une activation.
@@ -235,7 +244,16 @@ concernée : elle ne crée jamais un autre invité.
   respecte `Retry-After` : aucune session n’est créée avant l’échéance. Une
   session déjà renouvelée et écrite reste en attente si seule sa restauration
   échoue. Une lecture transitoire de la liaison du slot ou du marqueur de
-  reprise ne décide rien : ni « session non inscrite », ni fin expirée.
+  reprise ne décide rien : ni « session non inscrite », ni fin expirée. Chaque
+  réessai qui échoue affiche de nouveau l’avis ; la première session délivrée
+  le retire, avec le message d’invité de cette panne, et rien d’autre. Un
+  réessai demandé et refusé par le service termine la session avec l’avis
+  « session expirée », sauf si un tunnel tourne encore ; un essai automatique
+  refusé affiche cet avis et garde la session en attente.
+- **Aucun invité à reprendre** : sans session, un identifiant que le service ne
+  connaît pas (`400 invalid_guest_request`, la création n’est jamais arrivée)
+  ou dont l’invité est fermé (`401 unauthorized`) n’affiche rien. Le service
+  fonctionne ; l’identifiant et la reprise restent pour le prochain achat.
 - **Clé Keystore disparue** (`secure_storage_corrupt`) : une session illisible
   est purgée comme une admission abandonnée ; une liaison illisible compte
   comme une session inscrite ; un appareil courant illisible est oublié, la
@@ -277,9 +295,17 @@ concernée : elle ne crée jamais un autre invité.
   utilisable (connexion, accueil).
 - **Claim confirmé** : nettoyer les credentials invitées sans modifier le
   jeton courant. Un échec du nettoyage ne peut annuler la conversion serveur.
+  La réponse du claim suffit : si la relecture du profil échoue, la création
+  est annoncée quand même et le profil est relu aussitôt, puis à chaque retour
+  dans l’app. L’avis dit si l’e-mail de confirmation n’a pas pu partir
+  (`verification_email_sent: false`).
 - **Réponse de claim perdue** : relire le profil avec la session initiatrice
   inchangée. Une identité inscrite cohérente permet de constater la réussite
-  sans mémoriser le mot de passe ni effectuer une nouvelle souscription.
+  sans mémoriser le mot de passe ni effectuer une nouvelle souscription. Si
+  cette relecture échoue aussi, l’échec est annoncé, puis corrigé par la
+  première lecture qui montre le compte.
+- **Page de création quittée** : son refus ne s’affiche nulle part ailleurs,
+  sauf « connectez-vous à ce compte » (`guest.loginRequired`).
 - **Renouvellement de session** : remplacer le jeton dans le scope du même
   compte. La procédure native vérifie le tunnel, l’appareil et les empreintes
   avant de conserver une reprise système valide ; elle ne migre pas les clés.
@@ -315,6 +341,23 @@ une place dans le quota. Les entrées furtives exigent un profil WireGuard
 actif et une offre compatible avec cette session.
 Le [cycle de vie du profil](ARCHITECTURE.md#amneziawg-direct)
 précise les conditions de retrait et de changement d’emplacement.
+
+### Appareils d’un invité
+
+L’API attache la credential d’un invité à son premier appareil, pour toujours :
+`GET /v1/devices` ne lui rend que celui-là et, une fois cet appareil retiré,
+`POST /v1/devices` répond `404 not_found` à toute inscription. À la limite
+d’appareils de l’abonnement (`409 device_limit`), un invité ne voit pas les
+autres. Dans les deux cas, l’app ne s’en sort qu’avec un compte inscrit.
+
+- Compte n’affiche pas le nombre d’appareils utilisés à un invité.
+- Avant le retrait de son appareil, la confirmation l’avertit et propose de
+  créer le compte.
+- Après l’un de ces refus, l’accueil l’explique et ouvre la création du
+  compte. Quand le compte est inscrit, l’avis part et l’app relit la liste,
+  qui contient alors tous les appareils.
+- Après un `404`, la préparation en arrière-plan ne redemande plus
+  d’inscription pendant la session.
 
 ## Qualification
 

@@ -390,7 +390,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'اس فون پر VPN استعمال کرنے کے لیے اپنے ای میل پتے کی تصدیق کریں۔';
+      'اس ڈیوائس پر VPN استعمال کرنے کے لیے اپنے ای میل پتے کی تصدیق کریں۔';
 
   @override
   String get verification_resend => 'ای میل دوبارہ بھیجیں';
@@ -488,7 +488,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get trust_note =>
-      'ایپ بند کرنے سے VPN نہیں رکتا۔ اسے روکنے کے لیے ڈسکنیکٹ استعمال کریں۔';
+      'ایپ بند کرنے سے VPN نہیں رکتا۔ اسے روکنے کے لیے “ڈسکنیکٹ کریں” استعمال کریں۔';
 
   @override
   String get locations_none => 'فی الحال کوئی مقام دستیاب نہیں ہے۔';
@@ -526,7 +526,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get devices_firstConnection =>
-      'پہلی بار کنیکٹ ہونے پر آپ کا فون شامل کر دیا جائے گا۔';
+      'پہلی بار کنیکٹ ہونے پر یہ ڈیوائس شامل کر دی جائے گی۔';
 
   @override
   String get devices_thisDevice => 'یہ ڈیوائس';
@@ -586,7 +586,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'ایپ سے باہر جانے پر VPN چلتا رہتا ہے۔ اسے روکنے کے لیے کنکشن ٹیب میں ڈسکنیکٹ استعمال کریں۔';
+      'ایپ سے باہر جانے پر VPN چلتا رہتا ہے۔ اسے روکنے کے لیے کنکشن ٹیب میں “ڈسکنیکٹ کریں” استعمال کریں۔';
 
   @override
   String get theme_system => 'سسٹم کے مطابق';
@@ -598,7 +598,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get theme_dark => 'تاریک';
 
   @override
-  String get language_system => 'فون کی زبان';
+  String get language_system => 'ڈیوائس کی زبان';
 
   @override
   String get language_fr => 'فرانسیسی';
@@ -617,7 +617,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'یہ فون VPN سے ڈسکنیکٹ ہو جائے گا اور رسائی کھو دے گا۔ سرور کی تصدیق کے بعد اس کا VPN کنکشن ڈیٹا ہٹا دیا جائے گا۔';
+      'یہ ڈیوائس VPN سے ڈسکنیکٹ ہو جائے گی اور رسائی کھو دے گی۔ سرور کی تصدیق کے بعد اس کا VPN کنکشن ڈیٹا ہٹا دیا جائے گا۔';
 
   @override
   String dialog_removeOther(Object name) {
@@ -629,7 +629,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'VPN رک جائے گا اور آپ کو دوبارہ سائن اِن کرنا ہوگا۔ آپ کی خفیہ کردہ VPN کلیدیں اگلے کنکشن کے لیے اسی فون پر رہیں گی۔';
+      'VPN رک جائے گا اور آپ کو دوبارہ سائن اِن کرنا ہوگا۔ آپ کی خفیہ کردہ VPN کلیدیں اگلے کنکشن کے لیے اسی ڈیوائس پر رہیں گی۔';
 
   @override
   String get action_cancel => 'منسوخ کریں';
@@ -831,8 +831,7 @@ class AppLocalizationsUr extends AppLocalizations {
           'Android نے بروقت VPN کے رکنے کی تصدیق نہیں کی۔ اسے دوبارہ روکنے کی کوشش کریں۔',
       'flutter_disconnect_unexpected':
           'ایک غیر متوقع خرابی نے ٹَنل کے رکنے کی تصدیق روک دی۔',
-      'device_revoked':
-          'ڈیوائس کی VPN رسائی منسوخ کر دی گئی اور اس کے مقامی راز ہٹا دیے گئے۔',
+      'device_revoked': 'ڈیوائس کی VPN رسائی منسوخ کر دی گئی۔',
       'revoke_unexpected':
           'ڈیوائس ہٹائی نہیں جا سکی۔ فہرست تازہ کریں اور دوبارہ کوشش کریں۔',
       'identity_renewal_unexpected':
@@ -908,6 +907,7 @@ class AppLocalizationsUr extends AppLocalizations {
       'network_captive_portal': 'نیٹ ورک میں سائن ان ضروری ہے',
       'network_unvalidated': 'انٹرنیٹ کے بغیر نیٹ ورک',
       'api_unreachable': 'FuzeVPN جواب نہیں دے رہا',
+      'guest_claim_pending': 'خریداری مکمل ہونا باقی ہے',
       'other': 'سروس دستیاب نہیں ہے',
     });
     return '$_temp0';
@@ -981,6 +981,8 @@ class AppLocalizationsUr extends AppLocalizations {
           'لگتا ہے یہ نیٹ ورک انٹرنیٹ تک رسائی نہیں دیتا۔ کوئی اور نیٹ ورک آزمائیں۔',
       'api_unreachable':
           'FuzeVPN اس نیٹ ورک سے جواب نہیں دے رہا۔ بعد میں دوبارہ کوشش کریں یا کوئی اور نیٹ ورک استعمال کریں۔',
+      'guest_claim_pending':
+          'ویب سائٹ پر کی گئی ایک خریداری کا اس پتے کے لیے مکمل ہونا باقی ہے۔ وہ ای میل کھولیں جو ہم نے ابھی آپ کو بھیجی ہے۔',
       'other': 'سرور میں خرابی پیش آ گئی۔ بعد میں دوبارہ کوشش کریں۔',
     });
     return '$_temp0';
@@ -1147,6 +1149,7 @@ class AppLocalizationsUr extends AppLocalizations {
       'stealth_engine_unavailable': 'Stealth دستیاب نہیں',
       'stealth_handshake_timeout': 'Stealth نے جواب نہیں دیا',
       'cached_profile_unavailable': 'کوئی محفوظ کنکشن نہیں',
+      'start_requires_app': 'ایپ سے کنکشن شروع کریں',
       'other': 'غیر درجہ بند مقامی VPN خرابی',
     });
     return '$_temp0';
@@ -1212,7 +1215,7 @@ class AppLocalizationsUr extends AppLocalizations {
       'wireguard_stop_timeout':
           'WireGuard سروس نے مقررہ وقت میں VPN انٹرفیس جاری کرنے کی تصدیق نہیں کی۔',
       'wireguard_handshake_timeout':
-          'ٹَنل نے وقت پر سرور کے ساتھ مصافحے کی تصدیق نہیں کی۔',
+          'سرور نے وقت پر جواب نہیں دیا۔ کوئی دوسرا پروٹوکول یا مقام آزمائیں۔',
       'openvpn_connection_timeout':
           'OpenVPN نے وقت پر سرور سے کنکشن کی تصدیق نہیں کی۔',
       'openvpn_core_unavailable':
@@ -1242,7 +1245,7 @@ class AppLocalizationsUr extends AppLocalizations {
       'openvpn_profile_rejected':
           'سرور سے موصول پروفائل مطابقت نہیں رکھتا۔ اس ڈیوائس کو دوبارہ بنائیں اور کوشش کریں۔',
       'openvpn_identity_inconsistent':
-          'سرٹیفکیٹ اس فون کی محفوظ شناخت سے مطابقت نہیں رکھتا۔ کوئی مقامی پروفائل تبدیل نہیں کیا گیا۔',
+          'سرٹیفکیٹ اس ڈیوائس کی محفوظ شناخت سے مطابقت نہیں رکھتا۔ کوئی مقامی پروفائل تبدیل نہیں کیا گیا۔',
       'tls_handshake_failed':
           'سرور نے TLS مذاکرات مسترد کر دیے۔ مسئلہ برقرار رہے تو پروفائل دوبارہ بنائیں۔',
       'tls_alert_unknown_ca':
@@ -1361,6 +1364,8 @@ class AppLocalizationsUr extends AppLocalizations {
           'ٹنل نے Stealth کے ذریعے جواب نہیں دیا۔ بعد میں دوبارہ کوشش کریں یا کوئی اور مقام منتخب کریں۔',
       'cached_profile_unavailable':
           'FuzeVPN تک رسائی نہیں ہو رہی اور کوئی محفوظ کنکشن اس مقام سے میل نہیں کھاتا۔ بعد میں دوبارہ کوشش کریں۔',
+      'start_requires_app':
+          'ترتیبات سے VPN شروع نہیں کیا جا سکتا۔ FuzeVPN سے کنکشن شروع کریں۔',
       'other':
           'ایک غیر دستاویزی مقامی شاخ ناکام ہو گئی۔ نیچے دکھایا گیا تشخیصی کوڈ معاونت کو بھیجیں۔',
     });
@@ -1408,7 +1413,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get openvpnCleanup_complete =>
-      'منسوخ شدہ OpenVPN پروفائل ہٹا دیا گیا ہے۔ نیا پروفائل بنانے کے لیے کنیکٹ پر ٹیپ کریں۔';
+      'منسوخ شدہ OpenVPN پروفائل ہٹا دیا گیا ہے۔ نیا پروفائل بنانے کے لیے “کنیکٹ کریں” پر ٹیپ کریں۔';
 
   @override
   String get network_title => 'نیٹ ورک کی ترتیب';
@@ -1511,7 +1516,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'ایپ بند کرنے کے بعد بھی رپورٹ رکھنے کے لیے اسے اپنے فون پر محفوظ کریں۔';
+      'ایپ بند کرنے کے بعد بھی رپورٹ رکھنے کے لیے اسے اپنی ڈیوائس پر محفوظ کریں۔';
 
   @override
   String get diagnostics_run => 'تشخیص چلائیں';
@@ -2555,4 +2560,72 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'پسندیدہ مقامات لوڈ ہو رہے ہیں…';
+
+  @override
+  String get devices_outdated => 'ہو سکتا ہے یہ فہرست تازہ ترین نہ ہو۔';
+
+  @override
+  String get devices_removed =>
+      'یہ ڈیوائس آپ کے اکاؤنٹ سے ہٹا دی گئی ہے۔ اسے دوبارہ رجسٹر کرنے کے لیے VPN کنیکٹ کریں۔';
+
+  @override
+  String get devices_removedVpnOn =>
+      'یہ ڈیوائس آپ کے اکاؤنٹ سے ہٹا دی گئی ہے، اس لیے اس کا VPN اب کام نہیں کر سکتا۔ VPN روکیں، پھر ڈیوائس کو دوبارہ رجسٹر کرنے کے لیے پھر سے کنیکٹ کریں۔';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'اگلی ممکنہ تبدیلی: $date';
+  }
+
+  @override
+  String get connection_protocolLocked =>
+      'پروٹوکول تبدیل کرنے کے لیے VPN ڈسکنیکٹ کریں۔';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return 'مقام $name فی الحال دستیاب نہیں ہے۔ کوئی دوسرا مقام منتخب کریں یا بعد میں دوبارہ کوشش کریں۔';
+  }
+
+  @override
+  String get settings_contactSupport => 'معاونت سے رابطہ کریں';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'یہ رکنیت پہلے ہی $limit آلات پر استعمال ہو رہی ہے۔ انہیں دیکھنے اور ان میں سے ایک کو ہٹانے کے لیے اپنا اکاؤنٹ بنائیں۔';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'اکاؤنٹ کے بغیر، ہٹائے جانے کے بعد یہ ڈیوائس دوبارہ رجسٹر نہیں ہو سکے گی۔ اپنی VPN رسائی برقرار رکھنے کے لیے پہلے اپنا اکاؤنٹ بنائیں۔';
+
+  @override
+  String get guest_deviceRemoved =>
+      'یہ ڈیوائس آپ کی رکنیت سے ہٹا دی گئی ہے۔ اسے دوبارہ رجسٹر کرنے کے لیے اپنا اکاؤنٹ بنائیں۔';
+
+  @override
+  String get notice_tryAgainLater => 'بعد میں دوبارہ کوشش کریں۔';
+
+  @override
+  String get billing_purchaseRefused =>
+      'یہ اکاؤنٹ فی الحال رکنیت نہیں لے سکتا۔ بعد میں دوبارہ کوشش کریں۔';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'آپ کی موجودہ رکنیت کی ادائیگی باقی ہے۔ نئی رکنیت لینے سے پہلے اسے ادا کریں۔';
+
+  @override
+  String get account_deletionPassword =>
+      'اپنا اکاؤنٹ حذف کرنے کی تصدیق کے لیے اپنا پاس ورڈ درج کریں۔';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'پاس ورڈ غلط ہے۔ آپ کا اکاؤنٹ حذف نہیں کیا گیا۔';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'اس اکاؤنٹ پر ادائیگی کی کارروائی جاری ہے۔ اس کے مکمل ہونے کے بعد دوبارہ کوشش کریں۔';
+
+  @override
+  String get account_deletionUnavailable =>
+      'یہ اکاؤنٹ ابھی ایپ میں حذف نہیں کیا جا سکتا۔ اس کی درخواست کے لیے معاونت سے رابطہ کریں۔';
 }

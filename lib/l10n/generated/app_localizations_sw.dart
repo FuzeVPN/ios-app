@@ -391,7 +391,7 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'Thibitisha anwani yako ya barua pepe ili kutumia VPN kwenye simu hii.';
+      'Thibitisha anwani yako ya barua pepe ili kutumia VPN kwenye kifaa hiki.';
 
   @override
   String get verification_resend => 'Tuma barua pepe tena';
@@ -526,7 +526,7 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get devices_firstConnection =>
-      'Simu yako itaongezwa wakati wa muunganisho wa kwanza.';
+      'Kifaa hiki kitaongezwa wakati wa muunganisho wa kwanza.';
 
   @override
   String get devices_thisDevice => 'Kifaa hiki';
@@ -600,7 +600,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get theme_dark => 'Giza';
 
   @override
-  String get language_system => 'Lugha ya simu';
+  String get language_system => 'Lugha ya kifaa';
 
   @override
   String get language_fr => 'Français';
@@ -619,7 +619,7 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'Simu hii itatenganishwa na VPN na itapoteza ufikiaji. Taarifa za muunganisho wake wa VPN zitafutwa baada ya seva kuthibitisha.';
+      'Kifaa hiki kitatenganishwa na VPN na kitapoteza ufikiaji. Taarifa za muunganisho wake wa VPN zitafutwa baada ya seva kuthibitisha.';
 
   @override
   String dialog_removeOther(Object name) {
@@ -631,7 +631,7 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'VPN itasimamishwa na utahitaji kuingia tena. Funguo zako za VPN zilizosimbwa zitabaki kwenye simu hii kwa muunganisho wako ujao.';
+      'VPN itasimamishwa na utahitaji kuingia tena. Funguo zako za VPN zilizosimbwa zitabaki kwenye kifaa hiki kwa muunganisho wako ujao.';
 
   @override
   String get action_cancel => 'Ghairi';
@@ -836,8 +836,7 @@ class AppLocalizationsSw extends AppLocalizations {
           'Android haikuthibitisha kwa wakati kwamba VPN imesimama. Jaribu kuisimamisha tena.',
       'flutter_disconnect_unexpected':
           'Hitilafu isiyotarajiwa imezuia uthibitisho wa kusimama kwa handaki.',
-      'device_revoked':
-          'Ufikiaji wa VPN wa kifaa umeondolewa na siri zake za ndani zimefutwa.',
+      'device_revoked': 'Ufikiaji wa VPN wa kifaa umeondolewa.',
       'revoke_unexpected':
           'Kifaa hakikuweza kuondolewa. Onyesha upya orodha kisha ujaribu tena.',
       'identity_renewal_unexpected':
@@ -914,6 +913,7 @@ class AppLocalizationsSw extends AppLocalizations {
       'network_captive_portal': 'Unahitaji kuingia kwenye mtandao',
       'network_unvalidated': 'Mtandao usio na intaneti',
       'api_unreachable': 'FuzeVPN haijibu',
+      'guest_claim_pending': 'Ununuzi haujakamilika',
       'other': 'Huduma haipatikani',
     });
     return '$_temp0';
@@ -984,6 +984,8 @@ class AppLocalizationsSw extends AppLocalizations {
           'Inaonekana mtandao huu hautoi ufikiaji wa intaneti. Jaribu mtandao mwingine.',
       'api_unreachable':
           'FuzeVPN haijibu kutoka kwenye mtandao huu. Jaribu tena baadaye au tumia mtandao mwingine.',
+      'guest_claim_pending':
+          'Ununuzi uliofanywa kwenye tovuti unasubiri kukamilishwa kwa anwani hii. Fungua barua pepe ambayo tumekutumia sasa hivi.',
       'other': 'Hitilafu ya seva imetokea. Jaribu tena baadaye.',
     });
     return '$_temp0';
@@ -1156,6 +1158,7 @@ class AppLocalizationsSw extends AppLocalizations {
       'stealth_engine_unavailable': 'Stealth haipatikani',
       'stealth_handshake_timeout': 'Stealth haikujibu',
       'cached_profile_unavailable': 'Hakuna muunganisho uliohifadhiwa',
+      'start_requires_app': 'Anzisha muunganisho kwenye programu',
       'other': 'Hitilafu asilia ya VPN isiyoainishwa',
     });
     return '$_temp0';
@@ -1220,7 +1223,7 @@ class AppLocalizationsSw extends AppLocalizations {
       'wireguard_stop_timeout':
           'Huduma ya WireGuard haikuthibitisha kuachilia kiolesura cha VPN ndani ya muda uliowekwa.',
       'wireguard_handshake_timeout':
-          'Handaki halikuthibitisha mazungumzo ya awali na seva kwa wakati.',
+          'Seva haikujibu kwa wakati. Jaribu itifaki nyingine au eneo lingine.',
       'openvpn_connection_timeout':
           'OpenVPN haikuthibitisha muunganisho na seva kwa wakati.',
       'openvpn_core_unavailable':
@@ -1250,7 +1253,7 @@ class AppLocalizationsSw extends AppLocalizations {
       'openvpn_profile_rejected':
           'Wasifu uliopokelewa kutoka kwa seva hauendani. Unda upya kifaa hiki kisha ujaribu tena.',
       'openvpn_identity_inconsistent':
-          'Cheti hakilingani na utambulisho salama wa simu hii. Hakuna wasifu wa ndani uliobadilishwa.',
+          'Cheti hakilingani na utambulisho salama wa kifaa hiki. Hakuna wasifu wa ndani uliobadilishwa.',
       'tls_handshake_failed':
           'Seva imekataa mazungumzo ya TLS. Unda upya wasifu ikiwa tatizo linaendelea.',
       'tls_alert_unknown_ca':
@@ -1376,6 +1379,8 @@ class AppLocalizationsSw extends AppLocalizations {
           'Handaki halikujibu kupitia Stealth. Jaribu tena baadaye au chagua eneo lingine.',
       'cached_profile_unavailable':
           'FuzeVPN haifikiki na hakuna muunganisho uliohifadhiwa unaolingana na eneo hili. Jaribu tena baadaye.',
+      'start_requires_app':
+          'VPN haiwezi kuanzishwa kutoka kwenye mipangilio. Anzisha muunganisho kwenye FuzeVPN.',
       'other':
           'Hitilafu isiyoandikiwa nyaraka imetokea kwenye sehemu asilia. Tuma msimbo wa uchunguzi ulioonyeshwa hapa chini kwa usaidizi.',
     });
@@ -1526,7 +1531,7 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'Hifadhi ripoti hii kwenye simu yako ili ibaki baada ya kufunga programu.';
+      'Hifadhi ripoti hii kwenye kifaa hiki ili ibaki baada ya kufunga programu.';
 
   @override
   String get diagnostics_run => 'Endesha uchunguzi';
@@ -2567,4 +2572,72 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'Inapakia vipendwa…';
+
+  @override
+  String get devices_outdated => 'Huenda orodha hii haijasasishwa.';
+
+  @override
+  String get devices_removed =>
+      'Kifaa hiki kimeondolewa kwenye akaunti yako. Unganisha VPN ili kukisajili tena.';
+
+  @override
+  String get devices_removedVpnOn =>
+      'Kifaa hiki kimeondolewa kwenye akaunti yako, kwa hivyo VPN yake haiwezi kufanya kazi tena. Isimamishe, kisha uunganishe tena ili kusajili kifaa hiki upya.';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'Unaweza kubadilisha tena kuanzia: $date';
+  }
+
+  @override
+  String get connection_protocolLocked =>
+      'Tenganisha VPN ili kubadilisha itifaki.';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return 'Eneo la $name halipatikani kwa sasa. Chagua eneo lingine au ujaribu tena baadaye.';
+  }
+
+  @override
+  String get settings_contactSupport => 'Wasiliana na usaidizi';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'Usajili huu tayari unatumika kwenye vifaa $limit. Unda akaunti yako ili uvione na uondoe kimoja.';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'Bila akaunti, kifaa hiki hakitaweza kusajiliwa tena baada ya kuondolewa. Unda akaunti yako kwanza ili uendelee kuwa na ufikiaji wa VPN.';
+
+  @override
+  String get guest_deviceRemoved =>
+      'Kifaa hiki kimeondolewa kwenye usajili wako. Unda akaunti yako ili kukisajili tena.';
+
+  @override
+  String get notice_tryAgainLater => 'Jaribu tena baadaye.';
+
+  @override
+  String get billing_purchaseRefused =>
+      'Akaunti hii haiwezi kununua usajili kwa sasa. Jaribu tena baadaye.';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'Kuna malipo yanayodaiwa kwa usajili wako wa sasa. Yalipe kabla ya kuanza usajili mpya.';
+
+  @override
+  String get account_deletionPassword =>
+      'Weka nenosiri lako ili kuthibitisha kufutwa kwa akaunti yako.';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'Nenosiri si sahihi. Akaunti yako haijafutwa.';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'Kuna malipo yanayoendelea kwenye akaunti hii. Jaribu tena yakishakamilika.';
+
+  @override
+  String get account_deletionUnavailable =>
+      'Akaunti hii bado haiwezi kufutwa kwenye programu. Wasiliana na usaidizi ili kuomba ifutwe.';
 }

@@ -81,11 +81,13 @@ architectures Go `arm64` et `amd64`.
 | `golang.org/x/crypto` / `net` / `sys` / `text` / `sync` | v0.60.0 / v0.64.0 / v0.50.0 / v0.44.0 / v0.25.0 | BSD-3-Clause |
 | `golang.org/x/exp` / `golang.org/x/crypto/x509roots/fallback` | v0.0.0-20240506185415-9bf2ced13842 / v0.0.0-20261020153306-9f2b28d4331a | BSD-3-Clause |
 
-Le [correctif Xray-core](ios/engine/xray-ios.patch) s’applique à quatre fichiers
+Le [correctif Xray-core](ios/engine/xray-ios.patch) s’applique à six fichiers
 sous MPL-2.0. Les empreintes des fichiers obtenus figurent dans
 [tools/dependency-pins.json](tools/dependency-pins.json).
 
 - `app/proxyman/inbound/worker.go` ajuste les files UDP pour l’extension.
+- `transport/pipe/pipe.go` et `transport/pipe/impl.go` ajoutent une limite en
+  nombre de tampons à ces files.
 - `transport/internet/reality/reality.go` ferme la connexion après un échec
   de négociation REALITY.
 - `common/platform/platform.go` neutralise les paramètres d’environnement Xray.

@@ -216,6 +216,8 @@ class _PaywallController extends ChangeNotifier implements VpnAppController {
   String? guestMessageKey;
   @override
   bool get isSignedIn => true;
+  @override
+  bool get mayNeedEmailVerification => false;
 
   void notify() => notifyListeners();
 

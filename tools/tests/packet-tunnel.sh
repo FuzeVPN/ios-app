@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 mkdir -p build/ios-tests
 xcrun --sdk macosx swiftc -swift-version 5 -target "$(uname -m)-apple-macosx13.0" \
-  ios/Shared/TunnelIPC.swift \
+  ios/Shared/{TunnelIPC,NetworkGateways}.swift \
   ios/PacketTunnel/Core/{IpPrefix,RoutePlanner,SplitTunnelPolicy,ServerAuthorization,BootstrapDNS,KeyMaterial,PathObserver}.swift \
   ios/PacketTunnel/WireGuard/{StealthReplay,WireGuardConfiguration,WireGuardPeerHealth}.swift \
   tools/tests/PacketTunnelTests.swift -o build/ios-tests/packet-tunnel

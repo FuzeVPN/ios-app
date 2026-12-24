@@ -129,10 +129,8 @@ void main() {
     final recovery = _source('$extension/WireGuard/WireGuardRecovery.swift');
     final frozen = _body(recovery, 'func frozen(');
     expect(frozen, contains('!provider.isRecovering'));
-    expect(
-      frozen,
-      contains('if owner != .stealth { provider.blockOwner(owner) }'),
-    );
+    // The protocol left is blocked once another one connects (retry).
+    expect(frozen, isNot(contains('blockOwner')));
     expect(frozen, contains('leaving = owner != .stealth && next.count > 1'));
     // The handshakes still pass on such a network: they end no recovery.
     final observe = _body(recovery, 'private func observe(');

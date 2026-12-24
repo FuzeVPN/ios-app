@@ -391,7 +391,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'Confirmă-ți adresa de e-mail pentru a folosi VPN-ul pe acest telefon.';
+      'Confirmă-ți adresa de e-mail pentru a folosi VPN-ul pe acest dispozitiv.';
 
   @override
   String get verification_resend => 'Retrimite e-mailul';
@@ -490,7 +490,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get trust_note =>
-      'Închiderea aplicației nu oprește VPN-ul. Pentru a-l opri, folosește Deconectare.';
+      'Închiderea aplicației nu oprește VPN-ul. Pentru a-l opri, folosește „Deconectează-te”.';
 
   @override
   String get locations_none => 'Momentan nu există locații disponibile.';
@@ -528,7 +528,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get devices_firstConnection =>
-      'Telefonul tău va fi adăugat la prima conexiune.';
+      'Acest dispozitiv va fi adăugat la prima conexiune.';
 
   @override
   String get devices_thisDevice => 'Acest dispozitiv';
@@ -589,7 +589,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'VPN-ul rămâne pornit când părăsești aplicația. Pentru a-l opri, folosește Deconectare din fila Conexiune.';
+      'VPN-ul rămâne pornit când părăsești aplicația. Pentru a-l opri, folosește „Deconectează-te” din fila Conexiune.';
 
   @override
   String get theme_system => 'Sistem';
@@ -601,7 +601,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get theme_dark => 'Închis';
 
   @override
-  String get language_system => 'Limba telefonului';
+  String get language_system => 'Limba dispozitivului';
 
   @override
   String get language_fr => 'Franceză';
@@ -620,7 +620,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'Acest telefon se va deconecta de la VPN și va pierde accesul. Datele conexiunii VPN vor fi eliminate după confirmarea serverului.';
+      'Acest dispozitiv se va deconecta de la VPN și va pierde accesul. Datele conexiunii VPN vor fi eliminate după confirmarea serverului.';
 
   @override
   String dialog_removeOther(Object name) {
@@ -632,7 +632,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'VPN-ul se va opri și va trebui să te autentifici din nou. Cheile tale VPN criptate vor rămâne pe acest telefon pentru următoarea conexiune.';
+      'VPN-ul se va opri și va trebui să te autentifici din nou. Cheile tale VPN criptate vor rămâne pe acest dispozitiv pentru următoarea conexiune.';
 
   @override
   String get action_cancel => 'Anulează';
@@ -839,8 +839,7 @@ class AppLocalizationsRo extends AppLocalizations {
           'Android nu a confirmat la timp că VPN-ul s-a oprit. Încearcă să îl oprești din nou.',
       'flutter_disconnect_unexpected':
           'O eroare neașteptată a împiedicat confirmarea opririi tunelului.',
-      'device_revoked':
-          'Accesul VPN al dispozitivului a fost revocat, iar secretele sale locale au fost eliminate.',
+      'device_revoked': 'Accesul VPN al dispozitivului a fost revocat.',
       'revoke_unexpected':
           'Dispozitivul nu a putut fi eliminat. Reîmprospătează lista și încearcă din nou.',
       'identity_renewal_unexpected':
@@ -917,6 +916,7 @@ class AppLocalizationsRo extends AppLocalizations {
       'network_captive_portal': 'Este necesară autentificarea în rețea',
       'network_unvalidated': 'Rețea fără internet',
       'api_unreachable': 'FuzeVPN nu răspunde',
+      'guest_claim_pending': 'Achiziție de finalizat',
       'other': 'Serviciu indisponibil',
     });
     return '$_temp0';
@@ -994,6 +994,8 @@ class AppLocalizationsRo extends AppLocalizations {
           'Această rețea nu pare să ofere acces la internet. Încearcă altă rețea.',
       'api_unreachable':
           'FuzeVPN nu răspunde din această rețea. Încearcă mai târziu sau folosește altă rețea.',
+      'guest_claim_pending':
+          'O achiziție făcută pe site așteaptă să fie finalizată pentru această adresă. Deschide e-mailul pe care tocmai ți l-am trimis.',
       'other': 'A apărut o eroare a serverului. Încearcă din nou mai târziu.',
     });
     return '$_temp0';
@@ -1167,6 +1169,7 @@ class AppLocalizationsRo extends AppLocalizations {
       'stealth_engine_unavailable': 'Stealth indisponibil',
       'stealth_handshake_timeout': 'Stealth nu a răspuns',
       'cached_profile_unavailable': 'Nicio conexiune salvată',
+      'start_requires_app': 'Pornește conexiunea din aplicație',
       'other': 'Eroare VPN nativă neclasificată',
     });
     return '$_temp0';
@@ -1232,7 +1235,7 @@ class AppLocalizationsRo extends AppLocalizations {
       'wireguard_stop_timeout':
           'Serviciul WireGuard nu a confirmat eliberarea interfeței VPN în limita de timp.',
       'wireguard_handshake_timeout':
-          'Tunelul nu a confirmat la timp schimbul de mesaje cu serverul.',
+          'Serverul nu a răspuns la timp. Încearcă alt protocol sau altă locație.',
       'openvpn_connection_timeout':
           'OpenVPN nu a confirmat la timp conexiunea la server.',
       'openvpn_core_unavailable':
@@ -1262,7 +1265,7 @@ class AppLocalizationsRo extends AppLocalizations {
       'openvpn_profile_rejected':
           'Profilul primit de la server este incompatibil. Recreează acest dispozitiv și încearcă din nou.',
       'openvpn_identity_inconsistent':
-          'Certificatul nu corespunde identității securizate a acestui telefon. Niciun profil local nu a fost înlocuit.',
+          'Certificatul nu corespunde identității securizate a acestui dispozitiv. Niciun profil local nu a fost înlocuit.',
       'tls_handshake_failed':
           'Serverul a respins negocierea TLS. Recreează profilul dacă problema persistă.',
       'tls_alert_unknown_ca':
@@ -1388,6 +1391,8 @@ class AppLocalizationsRo extends AppLocalizations {
           'Tunelul nu a răspuns prin Stealth. Încearcă mai târziu sau alege altă locație.',
       'cached_profile_unavailable':
           'FuzeVPN nu poate fi accesat și nicio conexiune salvată nu corespunde acestei locații. Încearcă mai târziu.',
+      'start_requires_app':
+          'VPN-ul nu poate fi pornit din setări. Pornește conexiunea din FuzeVPN.',
       'other':
           'O ramură nativă nedocumentată a eșuat. Trimite codul de diagnosticare afișat mai jos serviciului de asistență.',
     });
@@ -1435,7 +1440,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get openvpnCleanup_complete =>
-      'Profilul OpenVPN revocat a fost eliminat. Apasă Conectare pentru a crea unul nou.';
+      'Profilul OpenVPN revocat a fost eliminat. Apasă „Conectează-te” pentru a crea unul nou.';
 
   @override
   String get network_title => 'Configurarea rețelei';
@@ -1539,7 +1544,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'Salvează acest raport pe telefon pentru a-l păstra după închiderea aplicației.';
+      'Salvează acest raport pe acest dispozitiv pentru a-l păstra după închiderea aplicației.';
 
   @override
   String get diagnostics_run => 'Rulează diagnosticarea';
@@ -2591,4 +2596,72 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'Se încarcă favoritele…';
+
+  @override
+  String get devices_outdated => 'Această listă ar putea să nu fie la zi.';
+
+  @override
+  String get devices_removed =>
+      'Acest dispozitiv a fost eliminat din contul tău. Conectează VPN-ul pentru a înregistra din nou dispozitivul.';
+
+  @override
+  String get devices_removedVpnOn =>
+      'Acest dispozitiv a fost eliminat din contul tău, așa că VPN-ul lui nu mai poate funcționa. Oprește VPN-ul, apoi reconectează-te pentru a înregistra din nou dispozitivul.';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'Următoarea schimbare posibilă: $date';
+  }
+
+  @override
+  String get connection_protocolLocked =>
+      'Deconectează VPN-ul pentru a schimba protocolul.';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return 'Locația $name este indisponibilă momentan. Alege o altă locație sau încearcă din nou mai târziu.';
+  }
+
+  @override
+  String get settings_contactSupport => 'Contactează serviciul de asistență';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'Acest abonament este deja folosit pe $limit dispozitive. Creează-ți contul pentru a le vedea și a elimina unul.';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'Fără un cont, acest dispozitiv nu va mai putea fi înregistrat după eliminare. Creează-ți mai întâi contul pentru a păstra accesul VPN.';
+
+  @override
+  String get guest_deviceRemoved =>
+      'Acest dispozitiv a fost eliminat din abonamentul tău. Creează-ți contul pentru a-l înregistra din nou.';
+
+  @override
+  String get notice_tryAgainLater => 'Încearcă din nou mai târziu.';
+
+  @override
+  String get billing_purchaseRefused =>
+      'Momentan nu se poate încheia un abonament cu acest cont. Încearcă din nou mai târziu.';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'Abonamentul tău actual are o plată restantă. Achit-o înainte de a începe unul nou.';
+
+  @override
+  String get account_deletionPassword =>
+      'Introdu parola pentru a confirma ștergerea contului tău.';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'Parolă incorectă. Contul tău nu a fost șters.';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'Pe acest cont este în curs o operațiune de plată. Încearcă din nou după ce se termină.';
+
+  @override
+  String get account_deletionUnavailable =>
+      'Acest cont nu poate fi șters încă din aplicație. Contactează serviciul de asistență pentru a solicita ștergerea.';
 }

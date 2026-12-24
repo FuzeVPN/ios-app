@@ -17,6 +17,7 @@ import '../../widgets/google_sign_in_button.dart';
 import '../../widgets/language_settings.dart';
 import '../../widgets/notice_card.dart';
 import '../../widgets/validation_error.dart';
+import '../../widgets/whole_words.dart';
 import '../home/home_shell.dart' show DiagnosticsPage;
 import 'google_auth_page.dart';
 import 'welcome_page.dart' show GuestActionMessage;
@@ -115,9 +116,11 @@ class _AuthenticationDialogState extends State<AuthenticationDialog> {
                           Expanded(
                             child: Visibility(
                               visible: !scrollTitle,
-                              child: Text(
-                                context.copy('action.login'),
-                                style: Theme.of(context).textTheme.titleLarge,
+                              child: WholeWords(
+                                child: Text(
+                                  context.copy('action.login'),
+                                  style: Theme.of(context).textTheme.titleLarge,
+                                ),
                               ),
                             ),
                           ),
@@ -144,9 +147,11 @@ class _AuthenticationDialogState extends State<AuthenticationDialog> {
                             visible: scrollTitle,
                             child: Padding(
                               padding: const EdgeInsets.only(bottom: 16),
-                              child: Text(
-                                context.copy('action.login'),
-                                style: Theme.of(context).textTheme.titleLarge,
+                              child: WholeWords(
+                                child: Text(
+                                  context.copy('action.login'),
+                                  style: Theme.of(context).textTheme.titleLarge,
+                                ),
                               ),
                             ),
                           ),
@@ -226,10 +231,22 @@ class _AuthenticationPageState extends State<AuthenticationPage>
       return;
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && ModalRoute.of(context)?.isCurrent == true) {
-        Navigator.of(context).popUntil((route) => route.isFirst);
-      }
+      if (mounted) _closeSignedIn();
     });
+  }
+
+  /// The account is open: back to the first page. Covered by another one
+  /// (diagnostics, the languages), this page leaves alone from underneath:
+  /// Back would otherwise return to a form that no longer does anything.
+  void _closeSignedIn() {
+    final ModalRoute<Object?>? route = ModalRoute.of(context);
+    if (route == null || !route.isActive || route.isFirst) return;
+    final NavigatorState navigator = Navigator.of(context);
+    if (route.isCurrent) {
+      navigator.popUntil((Route<dynamic> page) => page.isFirst);
+    } else {
+      navigator.removeRoute(route);
+    }
   }
 
   @override
@@ -246,6 +263,16 @@ class _AuthenticationPageState extends State<AuthenticationPage>
     // would refuse these actions: disable them and say why, without trapping
     // the user on this page.
     final bool guestBusy = widget.controller.isGuestActionBusy;
+    // So would identity or connection work, but only for the separate login of
+    // a guest or masked profile.
+    final UserProfile? profile = widget.controller.profile;
+    final bool blocked =
+        guestBusy ||
+        (!busy &&
+            widget.controller.isSignedIn &&
+            (profile?.isGuest == true || profile?.profileRedacted == true) &&
+            (widget.controller.isIdentityBusy ||
+                widget.controller.isConnecting));
     return PopScope(
       canPop: !busy,
       child: Scaffold(
@@ -274,11 +301,13 @@ class _AuthenticationPageState extends State<AuthenticationPage>
                 key: _authPanelKey,
                 controller: widget.controller,
                 tabs: _tabs,
-                busy: busy || guestBusy,
+                busy: busy || blocked,
                 // Disabled actions are always explained, even before the
                 // background guest work has a message of its own.
                 guestMessageKey: guestBusy
                     ? widget.controller.guestMessageKey ?? 'notice.retryLater'
+                    : blocked
+                    ? 'notice.retryLater'
                     : null,
                 showCompactBrand: !wide,
                 loginOnly: widget.loginOnly,
@@ -426,10 +455,12 @@ class _AuthPanel extends StatelessWidget {
                       color: FuzeVpnTheme.signal,
                     ),
                     const SizedBox(height: 14),
-                    Text(
-                      context.copy('auth.welcome'),
-                      style: Theme.of(context).textTheme.headlineMedium
-                          ?.copyWith(color: FuzeVpnTheme.paper, fontSize: 30),
+                    WholeWords(
+                      child: Text(
+                        context.copy('auth.welcome'),
+                        style: Theme.of(context).textTheme.headlineMedium
+                            ?.copyWith(color: FuzeVpnTheme.paper, fontSize: 30),
+                      ),
                     ),
                     const SizedBox(height: 10),
                     Text(
@@ -1384,7 +1415,12 @@ Future<void> _showPasswordResetSheet(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
-  builder: (_) => _PasswordResetSheet(controller: controller),
+  // The sheet stops above the keyboard, rather than going on behind it: the
+  // field that opens it is then scrolled into view.
+  builder: (BuildContext context) => Padding(
+    padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+    child: _PasswordResetSheet(controller: controller),
+  ),
 );
 
 class _PasswordResetSheet extends StatefulWidget {
@@ -1456,21 +1492,18 @@ class _PasswordResetSheetState extends State<_PasswordResetSheet> {
   @override
   Widget build(BuildContext context) => SafeArea(
     child: SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(
-        24,
-        28,
-        24,
-        MediaQuery.viewInsetsOf(context).bottom + 28,
-      ),
+      padding: const EdgeInsets.fromLTRB(24, 28, 24, 28),
       child: Form(
         key: _formKey,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Text(
-              context.copy('passwordReset.title'),
-              style: Theme.of(context).textTheme.headlineSmall,
+            WholeWords(
+              child: Text(
+                context.copy('passwordReset.title'),
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
             ),
             const SizedBox(height: 8),
             Text(context.copy('passwordReset.description')),

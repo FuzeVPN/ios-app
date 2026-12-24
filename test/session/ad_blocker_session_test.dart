@@ -40,7 +40,7 @@ List<String> _requests(SessionHarness h) =>
 /// Another account request, refused with the first guest token: it renews.
 Future<DeviceList> _refusingGuestToken(String token) async {
   if (token == 'guest-token') throw unauthorized;
-  return const DeviceList(limit: 2, devices: <VpnDevice>[]);
+  return const DeviceList(limit: 2, devices: <VpnDevice>[registeredDevice]);
 }
 
 void main() {

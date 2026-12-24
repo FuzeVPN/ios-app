@@ -418,7 +418,12 @@ class _GoogleAuthenticationPageState extends State<GoogleAuthenticationPage> {
                           if (message != null)
                             Semantics(
                               liveRegion: true,
-                              child: Text(context.copy(message)),
+                              child: Text(
+                                context.copy(
+                                  message,
+                                  arguments: state.messageArguments,
+                                ),
+                              ),
                             ),
                           if (message != null && retrySeconds != null)
                             const SizedBox(height: 8),

@@ -390,7 +390,7 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'මෙම දුරකථනයේ VPN භාවිත කිරීමට ඔබේ ඊමේල් ලිපිනය තහවුරු කරන්න.';
+      'මෙම උපාංගයේ VPN භාවිත කිරීමට ඔබේ ඊමේල් ලිපිනය තහවුරු කරන්න.';
 
   @override
   String get verification_resend => 'ඊමේල් නැවත යවන්න';
@@ -526,7 +526,7 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get devices_firstConnection =>
-      'ඔබේ දුරකථනය පළමු සම්බන්ධතාවේදී එකතු වනු ඇත.';
+      'මෙම උපාංගය පළමු සම්බන්ධතාවේදී එකතු වනු ඇත.';
 
   @override
   String get devices_thisDevice => 'මෙම උපාංගය';
@@ -598,7 +598,7 @@ class AppLocalizationsSi extends AppLocalizations {
   String get theme_dark => 'අඳුරු';
 
   @override
-  String get language_system => 'දුරකථන භාෂාව';
+  String get language_system => 'උපාංගයේ භාෂාව';
 
   @override
   String get language_fr => 'Français';
@@ -617,7 +617,7 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'මෙම දුරකථනය VPN වෙතින් විසන්ධි වී ප්‍රවේශය අහිමි වනු ඇත. සේවාදායකය තහවුරු කළ පසු එහි VPN සම්බන්ධතා දත්ත ඉවත් කෙරේ.';
+      'මෙම උපාංගය VPN වෙතින් විසන්ධි වී ප්‍රවේශය අහිමි වනු ඇත. සේවාදායකය තහවුරු කළ පසු එහි VPN සම්බන්ධතා දත්ත ඉවත් කෙරේ.';
 
   @override
   String dialog_removeOther(Object name) {
@@ -629,7 +629,7 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'VPN නවතිනු ඇත. ඔබට නැවත ගිණුමට පිවිසීමට සිදුවේ. ඔබේ ගුප්තකේතනය කළ VPN යතුරු ඊළඟ සම්බන්ධතාව සඳහා මෙම දුරකථනයේ රැඳී පවතී.';
+      'VPN නවතිනු ඇත. ඔබට නැවත ගිණුමට පිවිසීමට සිදුවේ. ඔබේ ගුප්තකේතනය කළ VPN යතුරු ඊළඟ සම්බන්ධතාව සඳහා මෙම උපාංගයේ රැඳී පවතී.';
 
   @override
   String get action_cancel => 'අවලංගු කරන්න';
@@ -833,8 +833,7 @@ class AppLocalizationsSi extends AppLocalizations {
           'Android නියමිත වේලාවට VPN නවත්වා ඇති බව තහවුරු කළේ නැත. නැවත නවත්වා බලන්න.',
       'flutter_disconnect_unexpected':
           'අනපේක්ෂිත දෝෂයක් නිසා ටනලය නැවතී ඇති බව තහවුරු කළ නොහැකි විය.',
-      'device_revoked':
-          'උපාංගයේ VPN ප්‍රවේශය අහෝසි කර ඇති අතර එහි ගබඩා කළ රහස් ඉවත් කර ඇත.',
+      'device_revoked': 'උපාංගයේ VPN ප්‍රවේශය අහෝසි කර ඇත.',
       'revoke_unexpected':
           'උපාංගය ඉවත් කළ නොහැකි විය. ලැයිස්තුව නැවුම් කර නැවත උත්සාහ කරන්න.',
       'identity_renewal_unexpected':
@@ -910,6 +909,7 @@ class AppLocalizationsSi extends AppLocalizations {
       'network_captive_portal': 'ජාලයට පුරනය වීම අවශ්‍යයි',
       'network_unvalidated': 'අන්තර්ජාලය නැති ජාලය',
       'api_unreachable': 'FuzeVPN ප්‍රතිචාර නොදක්වයි',
+      'guest_claim_pending': 'සම්පූර්ණ කළ යුතු මිලදී ගැනීමක්',
       'other': 'සේවාව ලබා ගත නොහැක',
     });
     return '$_temp0';
@@ -981,6 +981,8 @@ class AppLocalizationsSi extends AppLocalizations {
           'මෙම ජාලය අන්තර්ජාල ප්‍රවේශය ලබා නොදෙන බව පෙනේ. වෙනත් ජාලයක් උත්සාහ කරන්න.',
       'api_unreachable':
           'මෙම ජාලයෙන් FuzeVPN ප්‍රතිචාර නොදක්වයි. පසුව නැවත උත්සාහ කරන්න හෝ වෙනත් ජාලයක් භාවිත කරන්න.',
+      'guest_claim_pending':
+          'වෙබ් අඩවියේ කළ මිලදී ගැනීමක් මෙම ලිපිනය සඳහා සම්පූර්ණ කිරීමට ඉතිරිව ඇත. අප දැන් ඔබට එවූ ඊමේල් පණිවිඩය විවෘත කරන්න.',
       'other': 'සේවාදායක දෝෂයක් ඇති විය. පසුව නැවත උත්සාහ කරන්න.',
     });
     return '$_temp0';
@@ -1145,6 +1147,7 @@ class AppLocalizationsSi extends AppLocalizations {
       'stealth_engine_unavailable': 'Stealth ලබා ගත නොහැක',
       'stealth_handshake_timeout': 'Stealth ප්‍රතිචාර දැක්වූයේ නැත',
       'cached_profile_unavailable': 'සුරැකි සම්බන්ධතාවක් නැත',
+      'start_requires_app': 'යෙදුමෙන් සම්බන්ධතාව ආරම්භ කරන්න',
       'other': 'වර්ගීකරණය නොකළ නේටිව් VPN දෝෂය',
     });
     return '$_temp0';
@@ -1210,7 +1213,7 @@ class AppLocalizationsSi extends AppLocalizations {
       'wireguard_stop_timeout':
           'නියමිත කාලය තුළ VPN අතුරුමුහුණත නිදහස් කිරීම WireGuard සේවාව තහවුරු කළේ නැත.',
       'wireguard_handshake_timeout':
-          'නියමිත වේලාවට ටනලය සේවාදායකය සමඟ ආරක්ෂිත හුවමාරුව (හැන්ඩ්ෂේක්) තහවුරු කළේ නැත.',
+          'සේවාදායකය නියමිත වේලාවට ප්‍රතිචාර දැක්වූයේ නැත. වෙනත් ප්‍රොටොකෝලයක් හෝ වෙනත් ස්ථානයක් භාවිත කර බලන්න.',
       'openvpn_connection_timeout':
           'නියමිත වේලාවට සේවාදායකය සමඟ සම්බන්ධතාව OpenVPN තහවුරු කළේ නැත.',
       'openvpn_core_unavailable':
@@ -1240,7 +1243,7 @@ class AppLocalizationsSi extends AppLocalizations {
       'openvpn_profile_rejected':
           'සේවාදායකයෙන් ලැබුණු පැතිකඩ නොගැළපේ. මෙම උපාංගය නැවත සාදා නැවත උත්සාහ කරන්න.',
       'openvpn_identity_inconsistent':
-          'සහතිකය මෙම දුරකථනයේ ආරක්ෂිත අනන්‍යතාවට නොගැළපේ. උපාංගයේ පැතිකඩ කිසිවක් ප්‍රතිස්ථාපනය නොකෙරුණි.',
+          'සහතිකය මෙම උපාංගයේ ආරක්ෂිත අනන්‍යතාවට නොගැළපේ. උපාංගයේ පැතිකඩ කිසිවක් ප්‍රතිස්ථාපනය නොකෙරුණි.',
       'tls_handshake_failed':
           'සේවාදායකය TLS සාකච්ඡාව ප්‍රතික්ෂේප කළේය. ගැටලුව දිගටම පවතී නම් පැතිකඩ නැවත සාදන්න.',
       'tls_alert_unknown_ca':
@@ -1363,6 +1366,8 @@ class AppLocalizationsSi extends AppLocalizations {
           'Stealth හරහා උමග ප්‍රතිචාර දැක්වූයේ නැත. පසුව නැවත උත්සාහ කරන්න හෝ වෙනත් ස්ථානයක් තෝරන්න.',
       'cached_profile_unavailable':
           'FuzeVPN වෙත ළඟා විය නොහැකි අතර කිසිදු සුරැකි සම්බන්ධතාවක් මෙම ස්ථානයට නොගැළපේ. පසුව නැවත උත්සාහ කරන්න.',
+      'start_requires_app':
+          'සැකසුම් තුළින් VPN ආරම්භ කළ නොහැක. FuzeVPN යෙදුමෙන් සම්බන්ධතාව ආරම්භ කරන්න.',
       'other':
           'ලේඛනගත නොකළ නේටිව් ශාඛාවක් අසාර්ථක විය. පහත පෙන්වා ඇති රෝග විනිශ්චය කේතය සහාය අංශයට යවන්න.',
     });
@@ -1512,7 +1517,7 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'යෙදුම වසා දැමූ පසුත් එය තබා ගැනීමට මෙම වාර්තාව ඔබේ දුරකථනයේ සුරකින්න.';
+      'යෙදුම වසා දැමූ පසුත් එය තබා ගැනීමට මෙම වාර්තාව මෙම උපාංගයේ සුරකින්න.';
 
   @override
   String get diagnostics_run => 'රෝග විනිශ්චය ක්‍රියාත්මක කරන්න';
@@ -2559,4 +2564,72 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'ප්‍රියතම පූරණය වෙමින්…';
+
+  @override
+  String get devices_outdated => 'මෙම ලැයිස්තුව යාවත්කාලීන නොවිය හැක.';
+
+  @override
+  String get devices_removed =>
+      'මෙම උපාංගය ඔබේ ගිණුමෙන් ඉවත් කර ඇත. එය නැවත ලියාපදිංචි කිරීමට VPN සම්බන්ධ කරන්න.';
+
+  @override
+  String get devices_removedVpnOn =>
+      'මෙම උපාංගය ඔබේ ගිණුමෙන් ඉවත් කර ඇති බැවින් එහි VPN තවදුරටත් ක්‍රියා නොකරයි. VPN නවත්වා, උපාංගය නැවත ලියාපදිංචි කිරීමට යළි සම්බන්ධ වන්න.';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'ඊළඟ වෙනස් කිරීම කළ හැක්කේ: $date';
+  }
+
+  @override
+  String get connection_protocolLocked =>
+      'ප්‍රොටොකෝලය වෙනස් කිරීමට VPN විසන්ධි කරන්න.';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return '$name ස්ථානය දැනට ලබා ගත නොහැක. වෙනත් ස්ථානයක් තෝරන්න හෝ පසුව නැවත උත්සාහ කරන්න.';
+  }
+
+  @override
+  String get settings_contactSupport => 'සහාය අංශය අමතන්න';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'මෙම දායකත්වය දැනටමත් උපාංග $limitක භාවිතයේ ඇත. ඒවා බැලීමට සහ එකක් ඉවත් කිරීමට ඔබේ ගිණුම සාදන්න.';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'ගිණුමක් නොමැතිව, ඉවත් කළ පසු මෙම උපාංගය නැවත ලියාපදිංචි කළ නොහැක. ඔබේ VPN ප්‍රවේශය තබා ගැනීමට පළමුව ඔබේ ගිණුම සාදන්න.';
+
+  @override
+  String get guest_deviceRemoved =>
+      'මෙම උපාංගය ඔබේ දායකත්වයෙන් ඉවත් කර ඇත. එය නැවත ලියාපදිංචි කිරීමට ඔබේ ගිණුම සාදන්න.';
+
+  @override
+  String get notice_tryAgainLater => 'පසුව නැවත උත්සාහ කරන්න.';
+
+  @override
+  String get billing_purchaseRefused =>
+      'මෙම ගිණුමට දැනට දායකත්වයක් ලබා ගත නොහැක. පසුව නැවත උත්සාහ කරන්න.';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'ඔබේ වත්මන් දායකත්වය සඳහා ගෙවීමක් සිදු කිරීමට ඇත. නව එකක් ලබා ගැනීමට පෙර එය ගෙවන්න.';
+
+  @override
+  String get account_deletionPassword =>
+      'ඔබේ ගිණුම මකා දැමීම තහවුරු කිරීමට ඔබේ මුරපදය ඇතුළු කරන්න.';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'මුරපදය වැරදියි. ඔබේ ගිණුම මකා දමා නැත.';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'මෙම ගිණුමේ ගෙවීමක් සිදු වෙමින් පවතී. එය අවසන් වූ පසු නැවත උත්සාහ කරන්න.';
+
+  @override
+  String get account_deletionUnavailable =>
+      'මෙම ගිණුම තවමත් යෙදුම තුළින් මකා දැමිය නොහැක. එය ඉල්ලා සිටීමට සහාය අංශය අමතන්න.';
 }

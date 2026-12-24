@@ -389,7 +389,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'इस फ़ोन पर VPN का उपयोग करने के लिए अपने ईमेल पते की पुष्टि करें।';
+      'इस डिवाइस पर VPN का उपयोग करने के लिए अपने ईमेल पते की पुष्टि करें।';
 
   @override
   String get verification_resend => 'ईमेल फिर भेजें';
@@ -527,7 +527,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get devices_firstConnection =>
-      'पहली बार कनेक्ट करने पर आपका फ़ोन जोड़ दिया जाएगा।';
+      'पहली बार कनेक्ट करने पर यह डिवाइस जोड़ दिया जाएगा।';
 
   @override
   String get devices_thisDevice => 'यह डिवाइस';
@@ -599,7 +599,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get theme_dark => 'गहरा';
 
   @override
-  String get language_system => 'फ़ोन की भाषा';
+  String get language_system => 'डिवाइस की भाषा';
 
   @override
   String get language_fr => 'फ़्रेंच';
@@ -618,7 +618,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'यह फ़ोन VPN से डिस्कनेक्ट हो जाएगा और इसकी पहुंच समाप्त हो जाएगी। सर्वर की पुष्टि के बाद इसका VPN कनेक्शन डेटा हटा दिया जाएगा।';
+      'यह डिवाइस VPN से डिस्कनेक्ट हो जाएगा और इसकी पहुंच समाप्त हो जाएगी। सर्वर की पुष्टि के बाद इसका VPN कनेक्शन डेटा हटा दिया जाएगा।';
 
   @override
   String dialog_removeOther(Object name) {
@@ -630,7 +630,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'VPN बंद हो जाएगा और आपको फिर से साइन इन करना होगा। आपके एन्क्रिप्ट किए गए VPN कुंजी अगले कनेक्शन के लिए इसी फ़ोन पर रहेंगी।';
+      'VPN बंद हो जाएगा और आपको फिर से साइन इन करना होगा। आपकी एन्क्रिप्ट की गई VPN कुंजियां अगले कनेक्शन के लिए इसी डिवाइस पर रहेंगी।';
 
   @override
   String get action_cancel => 'रद्द करें';
@@ -831,8 +831,7 @@ class AppLocalizationsHi extends AppLocalizations {
           'Android ने समय पर VPN के रुकने की पुष्टि नहीं की। इसे फिर रोकने का प्रयास करें।',
       'flutter_disconnect_unexpected':
           'एक अनपेक्षित त्रुटि के कारण टनल के रुकने की पुष्टि नहीं हो सकी।',
-      'device_revoked':
-          'डिवाइस की VPN पहुंच रद्द कर दी गई और उसके स्थानीय गुप्त डेटा हटा दिए गए।',
+      'device_revoked': 'डिवाइस की VPN पहुंच रद्द कर दी गई।',
       'revoke_unexpected':
           'डिवाइस हटाया नहीं जा सका। सूची रिफ्रेश करें और फिर प्रयास करें।',
       'identity_renewal_unexpected':
@@ -908,6 +907,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'network_captive_portal': 'नेटवर्क में साइन इन ज़रूरी है',
       'network_unvalidated': 'बिना इंटरनेट वाला नेटवर्क',
       'api_unreachable': 'FuzeVPN जवाब नहीं दे रहा',
+      'guest_claim_pending': 'खरीदारी पूरी करना बाकी है',
       'other': 'सेवा अनुपलब्ध है',
     });
     return '$_temp0';
@@ -977,6 +977,8 @@ class AppLocalizationsHi extends AppLocalizations {
           'लगता है यह नेटवर्क इंटरनेट की पहुंच नहीं देता। कोई दूसरा नेटवर्क आज़माएं।',
       'api_unreachable':
           'FuzeVPN इस नेटवर्क से जवाब नहीं दे रहा। बाद में फिर प्रयास करें या कोई दूसरा नेटवर्क इस्तेमाल करें।',
+      'guest_claim_pending':
+          'वेबसाइट पर की गई एक खरीदारी इस पते के लिए पूरी होनी बाकी है। हमने अभी आपको जो ईमेल भेजा है, उसे खोलें।',
       'other': 'सर्वर में त्रुटि हुई। बाद में फिर प्रयास करें।',
     });
     return '$_temp0';
@@ -1140,6 +1142,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'stealth_engine_unavailable': 'Stealth उपलब्ध नहीं है',
       'stealth_handshake_timeout': 'Stealth ने जवाब नहीं दिया',
       'cached_profile_unavailable': 'कोई सहेजा गया कनेक्शन नहीं',
+      'start_requires_app': 'ऐप से कनेक्शन शुरू करें',
       'other': 'वर्गीकृत न की गई मूल VPN त्रुटि',
     });
     return '$_temp0';
@@ -1205,7 +1208,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'wireguard_stop_timeout':
           'WireGuard सेवा ने समय सीमा के भीतर VPN इंटरफ़ेस छोड़ने की पुष्टि नहीं की।',
       'wireguard_handshake_timeout':
-          'टनल ने समय पर सर्वर के साथ हैंडशेक की पुष्टि नहीं की।',
+          'सर्वर ने समय पर जवाब नहीं दिया। कोई दूसरा प्रोटोकॉल या स्थान आज़माएं।',
       'openvpn_connection_timeout':
           'OpenVPN ने समय पर सर्वर से कनेक्शन की पुष्टि नहीं की।',
       'openvpn_core_unavailable':
@@ -1235,7 +1238,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'openvpn_profile_rejected':
           'सर्वर से प्राप्त प्रोफ़ाइल असंगत है। इस डिवाइस को फिर बनाएं और प्रयास करें।',
       'openvpn_identity_inconsistent':
-          'प्रमाणपत्र इस फ़ोन की सुरक्षित पहचान से मेल नहीं खाता। कोई स्थानीय प्रोफ़ाइल बदली नहीं गई।',
+          'प्रमाणपत्र इस डिवाइस की सुरक्षित पहचान से मेल नहीं खाता। कोई स्थानीय प्रोफ़ाइल बदली नहीं गई।',
       'tls_handshake_failed':
           'सर्वर ने TLS वार्ता अस्वीकार कर दी। समस्या बनी रहने पर प्रोफ़ाइल फिर बनाएं।',
       'tls_alert_unknown_ca':
@@ -1357,6 +1360,8 @@ class AppLocalizationsHi extends AppLocalizations {
           'टनल ने Stealth के ज़रिए जवाब नहीं दिया। बाद में फिर प्रयास करें या कोई दूसरा स्थान चुनें।',
       'cached_profile_unavailable':
           'FuzeVPN तक नहीं पहुंचा जा सकता और कोई सहेजा गया कनेक्शन इस स्थान से मेल नहीं खाता। बाद में फिर प्रयास करें।',
+      'start_requires_app':
+          'सेटिंग से VPN शुरू नहीं किया जा सकता। FuzeVPN से कनेक्शन शुरू करें।',
       'other':
           'एक अनिर्दिष्ट मूल शाखा विफल रही। नीचे दिखाया गया निदान कोड सहायता टीम को भेजें।',
     });
@@ -1508,7 +1513,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'ऐप बंद करने के बाद भी इसे रखने के लिए यह रिपोर्ट अपने फ़ोन पर सहेजें।';
+      'ऐप बंद करने के बाद भी इसे रखने के लिए यह रिपोर्ट इस डिवाइस पर सहेजें।';
 
   @override
   String get diagnostics_run => 'निदान चलाएं';
@@ -2554,4 +2559,72 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'पसंदीदा लोड हो रहे हैं…';
+
+  @override
+  String get devices_outdated => 'हो सकता है कि यह सूची अप-टू-डेट न हो।';
+
+  @override
+  String get devices_removed =>
+      'यह डिवाइस आपके खाते से हटा दिया गया है। इसे फिर से पंजीकृत करने के लिए VPN कनेक्ट करें।';
+
+  @override
+  String get devices_removedVpnOn =>
+      'यह डिवाइस आपके खाते से हटा दिया गया है, इसलिए इसका VPN अब काम नहीं कर सकता। VPN बंद करें, फिर डिवाइस को दोबारा पंजीकृत करने के लिए फिर से कनेक्ट करें।';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'अगला बदलाव संभव: $date';
+  }
+
+  @override
+  String get connection_protocolLocked =>
+      'प्रोटोकॉल बदलने के लिए VPN डिस्कनेक्ट करें।';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return 'स्थान $name फ़िलहाल उपलब्ध नहीं है। कोई दूसरा स्थान चुनें या बाद में फिर प्रयास करें।';
+  }
+
+  @override
+  String get settings_contactSupport => 'सहायता से संपर्क करें';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'यह सदस्यता पहले से $limit डिवाइस पर इस्तेमाल हो रही है। उन्हें देखने और उनमें से एक को हटाने के लिए अपना खाता बनाएँ।';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'खाते के बिना, हटाए जाने के बाद यह डिवाइस फिर से पंजीकृत नहीं हो सकेगा। अपनी VPN पहुँच बनाए रखने के लिए पहले अपना खाता बनाएँ।';
+
+  @override
+  String get guest_deviceRemoved =>
+      'यह डिवाइस आपकी सदस्यता से हटा दिया गया है। इसे फिर से पंजीकृत करने के लिए अपना खाता बनाएँ।';
+
+  @override
+  String get notice_tryAgainLater => 'बाद में फिर प्रयास करें।';
+
+  @override
+  String get billing_purchaseRefused =>
+      'इस खाते से अभी सदस्यता नहीं ली जा सकती। बाद में फिर कोशिश करें।';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'आपकी मौजूदा सदस्यता का भुगतान बाकी है। नई सदस्यता लेने से पहले इसे चुकाएँ।';
+
+  @override
+  String get account_deletionPassword =>
+      'अपना खाता मिटाने की पुष्टि करने के लिए अपना पासवर्ड दर्ज करें।';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'पासवर्ड गलत है। आपका खाता नहीं मिटाया गया।';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'इस खाते पर भुगतान की प्रक्रिया चल रही है। इसके पूरा होने के बाद फिर से कोशिश करें।';
+
+  @override
+  String get account_deletionUnavailable =>
+      'यह खाता अभी ऐप में नहीं मिटाया जा सकता। इसका अनुरोध करने के लिए सहायता से संपर्क करें।';
 }

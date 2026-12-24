@@ -394,7 +394,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'இந்தத் தொலைபேசியில் VPN-ஐப் பயன்படுத்த உங்கள் மின்னஞ்சல் முகவரியை உறுதிப்படுத்தவும்.';
+      'இந்தச் சாதனத்தில் VPN-ஐப் பயன்படுத்த உங்கள் மின்னஞ்சல் முகவரியை உறுதிப்படுத்தவும்.';
 
   @override
   String get verification_resend => 'மின்னஞ்சலை மீண்டும் அனுப்பவும்';
@@ -531,7 +531,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get devices_firstConnection =>
-      'முதல் இணைப்பின்போது உங்கள் தொலைபேசி சேர்க்கப்படும்.';
+      'முதல் இணைப்பின்போது இந்தச் சாதனம் சேர்க்கப்படும்.';
 
   @override
   String get devices_thisDevice => 'இந்தச் சாதனம்';
@@ -605,7 +605,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get theme_dark => 'இருள்';
 
   @override
-  String get language_system => 'தொலைபேசி மொழி';
+  String get language_system => 'சாதனத்தின் மொழி';
 
   @override
   String get language_fr => 'Français';
@@ -624,7 +624,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'இந்தத் தொலைபேசி VPN-இலிருந்து துண்டிக்கப்பட்டு அணுகலை இழக்கும். சர்வர் உறுதிப்படுத்திய பிறகு அதன் VPN இணைப்புத் தரவு அகற்றப்படும்.';
+      'இந்தச் சாதனம் VPN-இலிருந்து துண்டிக்கப்பட்டு அணுகலை இழக்கும். சர்வர் உறுதிப்படுத்திய பிறகு அதன் VPN இணைப்புத் தரவு அகற்றப்படும்.';
 
   @override
   String dialog_removeOther(Object name) {
@@ -636,7 +636,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'VPN நிறுத்தப்படும், மீண்டும் உள்நுழைய வேண்டியிருக்கும். குறியாக்கம் செய்யப்பட்ட உங்கள் VPN விசைகள், அடுத்த இணைப்புக்காக இந்தத் தொலைபேசியிலேயே இருக்கும்.';
+      'VPN நிறுத்தப்படும், மீண்டும் உள்நுழைய வேண்டியிருக்கும். குறியாக்கம் செய்யப்பட்ட உங்கள் VPN விசைகள், அடுத்த இணைப்புக்காக இந்தச் சாதனத்திலேயே இருக்கும்.';
 
   @override
   String get action_cancel => 'ரத்துசெய்யவும்';
@@ -839,8 +839,7 @@ class AppLocalizationsTa extends AppLocalizations {
           'நேரத்திற்குள் VPN நின்றதை Android உறுதிப்படுத்தவில்லை. மீண்டும் நிறுத்த முயற்சிக்கவும்.',
       'flutter_disconnect_unexpected':
           'எதிர்பாராத பிழையால் சுரங்கப்பாதை நின்றதை உறுதிப்படுத்த முடியவில்லை.',
-      'device_revoked':
-          'சாதனத்தின் VPN அணுகல் திரும்பப் பெறப்பட்டது, அதன் உள்ளூர் ரகசியத் தரவுகள் அகற்றப்பட்டன.',
+      'device_revoked': 'சாதனத்தின் VPN அணுகல் திரும்பப் பெறப்பட்டது.',
       'revoke_unexpected':
           'சாதனத்தை அகற்ற முடியவில்லை. பட்டியலைப் புதுப்பித்து மீண்டும் முயற்சிக்கவும்.',
       'identity_renewal_unexpected':
@@ -916,6 +915,7 @@ class AppLocalizationsTa extends AppLocalizations {
       'network_captive_portal': 'நெட்வொர்க்கில் உள்நுழைவு தேவை',
       'network_unvalidated': 'இணையம் இல்லாத நெட்வொர்க்',
       'api_unreachable': 'FuzeVPN பதிலளிக்கவில்லை',
+      'guest_claim_pending': 'நிறைவு செய்ய வேண்டிய வாங்குதல்',
       'other': 'சேவை கிடைக்கவில்லை',
     });
     return '$_temp0';
@@ -995,6 +995,8 @@ class AppLocalizationsTa extends AppLocalizations {
           'இந்த நெட்வொர்க் இணைய அணுகலை வழங்கவில்லை போல் தெரிகிறது. வேறொரு நெட்வொர்க்கை முயற்சிக்கவும்.',
       'api_unreachable':
           'இந்த நெட்வொர்க்கிலிருந்து FuzeVPN பதிலளிக்கவில்லை. பிறகு மீண்டும் முயற்சிக்கவும் அல்லது வேறொரு நெட்வொர்க்கைப் பயன்படுத்தவும்.',
+      'guest_claim_pending':
+          'இணையதளத்தில் செய்த ஒரு வாங்குதல் இந்த முகவரிக்கு இன்னும் நிறைவு செய்யப்படவில்லை. நாங்கள் இப்போது உங்களுக்கு அனுப்பிய மின்னஞ்சலைத் திறக்கவும்.',
       'other': 'சர்வர் பிழை ஏற்பட்டது. பின்னர் மீண்டும் முயற்சிக்கவும்.',
     });
     return '$_temp0';
@@ -1165,6 +1167,7 @@ class AppLocalizationsTa extends AppLocalizations {
       'stealth_engine_unavailable': 'Stealth கிடைக்கவில்லை',
       'stealth_handshake_timeout': 'Stealth பதிலளிக்கவில்லை',
       'cached_profile_unavailable': 'சேமித்த இணைப்பு இல்லை',
+      'start_requires_app': 'பயன்பாட்டிலிருந்து இணைப்பைத் தொடங்கவும்',
       'other': 'வகைப்படுத்தப்படாத நேட்டிவ் VPN பிழை',
     });
     return '$_temp0';
@@ -1230,7 +1233,7 @@ class AppLocalizationsTa extends AppLocalizations {
       'wireguard_stop_timeout':
           'WireGuard சேவை நேர வரம்பிற்குள் VPN இடைமுகத்தின் விடுவிப்பை உறுதிப்படுத்தவில்லை.',
       'wireguard_handshake_timeout':
-          'நேர வரம்பிற்குள் சர்வருடனான கைகுலுக்கலைச் சுரங்கப்பாதை உறுதிப்படுத்தவில்லை.',
+          'சர்வர் நேர வரம்பிற்குள் பதிலளிக்கவில்லை. வேறொரு நெறிமுறையை அல்லது இடத்தைப் பயன்படுத்திப் பார்க்கவும்.',
       'openvpn_connection_timeout':
           'நேர வரம்பிற்குள் சர்வருடனான இணைப்பை OpenVPN உறுதிப்படுத்தவில்லை.',
       'openvpn_core_unavailable':
@@ -1260,7 +1263,7 @@ class AppLocalizationsTa extends AppLocalizations {
       'openvpn_profile_rejected':
           'சர்வரிடமிருந்து பெற்ற சுயவிவரம் இணக்கமாக இல்லை. இந்தச் சாதனத்தை மீண்டும் உருவாக்கி மீண்டும் முயற்சிக்கவும்.',
       'openvpn_identity_inconsistent':
-          'சான்றிதழ் இந்தத் தொலைபேசியின் பாதுகாப்பான அடையாளத்துடன் பொருந்தவில்லை. உள்ளூர் சுயவிவரம் எதுவும் மாற்றப்படவில்லை.',
+          'சான்றிதழ் இந்தச் சாதனத்தின் பாதுகாப்பான அடையாளத்துடன் பொருந்தவில்லை. உள்ளூர் சுயவிவரம் எதுவும் மாற்றப்படவில்லை.',
       'tls_handshake_failed':
           'TLS பேச்சுவார்த்தையைச் சர்வர் நிராகரித்தது. சிக்கல் தொடர்ந்தால் சுயவிவரத்தை மீண்டும் உருவாக்கவும்.',
       'tls_alert_unknown_ca':
@@ -1388,6 +1391,8 @@ class AppLocalizationsTa extends AppLocalizations {
           'Stealth வழியாக டனல் பதிலளிக்கவில்லை. பிறகு மீண்டும் முயற்சிக்கவும் அல்லது வேறொரு இருப்பிடத்தைத் தேர்ந்தெடுக்கவும்.',
       'cached_profile_unavailable':
           'FuzeVPN-ஐ அணுக முடியவில்லை, மேலும் சேமித்த எந்த இணைப்பும் இந்த இருப்பிடத்துடன் பொருந்தவில்லை. பிறகு மீண்டும் முயற்சிக்கவும்.',
+      'start_requires_app':
+          'அமைப்புகளிலிருந்து VPN-ஐத் தொடங்க முடியாது. FuzeVPN-இலிருந்து இணைப்பைத் தொடங்கவும்.',
       'other':
           'ஆவணப்படுத்தப்படாத நேட்டிவ் கிளை தோல்வியடைந்தது. கீழே காட்டப்பட்டுள்ள கண்டறிதல் குறியீட்டை ஆதரவுக் குழுவுக்கு அனுப்பவும்.',
     });
@@ -1538,7 +1543,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'பயன்பாட்டை மூடிய பிறகும் இந்த அறிக்கையை வைத்திருக்க, உங்கள் தொலைபேசியில் சேமிக்கவும்.';
+      'பயன்பாட்டை மூடிய பிறகும் இந்த அறிக்கையை வைத்திருக்க, இந்தச் சாதனத்தில் சேமிக்கவும்.';
 
   @override
   String get diagnostics_run => 'கண்டறிதலை இயக்கவும்';
@@ -2592,4 +2597,73 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'பிடித்தவை ஏற்றப்படுகின்றன…';
+
+  @override
+  String get devices_outdated =>
+      'இந்தப் பட்டியல் புதுப்பிக்கப்படாமல் இருக்கலாம்.';
+
+  @override
+  String get devices_removed =>
+      'இந்தச் சாதனம் உங்கள் கணக்கிலிருந்து அகற்றப்பட்டது. இதை மீண்டும் பதிவு செய்ய VPN-ஐ இணைக்கவும்.';
+
+  @override
+  String get devices_removedVpnOn =>
+      'இந்தச் சாதனம் உங்கள் கணக்கிலிருந்து அகற்றப்பட்டதால், இதன் VPN இனி வேலை செய்யாது. VPN-ஐ நிறுத்திவிட்டு, சாதனத்தை மறுபடியும் பதிவு செய்ய மீண்டும் இணைக்கவும்.';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'அடுத்து மாற்றக்கூடிய தேதி: $date';
+  }
+
+  @override
+  String get connection_protocolLocked =>
+      'நெறிமுறையை மாற்ற VPN-ஐ துண்டிக்கவும்.';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return '$name இடம் தற்போது கிடைக்கவில்லை. வேறொரு இடத்தைத் தேர்ந்தெடுக்கவும் அல்லது பின்னர் மீண்டும் முயற்சிக்கவும்.';
+  }
+
+  @override
+  String get settings_contactSupport => 'ஆதரவுக் குழுவைத் தொடர்புகொள்ளவும்';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'இந்தச் சந்தா ஏற்கனவே $limit சாதனங்களில் பயன்பாட்டில் உள்ளது. அவற்றைப் பார்க்கவும் ஒன்றை அகற்றவும் உங்கள் கணக்கை உருவாக்கவும்.';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'கணக்கு இல்லையெனில், அகற்றிய பிறகு இந்தச் சாதனத்தை மீண்டும் பதிவு செய்ய முடியாது. உங்கள் VPN அணுகலைத் தக்கவைக்க முதலில் உங்கள் கணக்கை உருவாக்கவும்.';
+
+  @override
+  String get guest_deviceRemoved =>
+      'இந்தச் சாதனம் உங்கள் சந்தாவிலிருந்து அகற்றப்பட்டது. இதை மீண்டும் பதிவு செய்ய உங்கள் கணக்கை உருவாக்கவும்.';
+
+  @override
+  String get notice_tryAgainLater => 'பின்னர் மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get billing_purchaseRefused =>
+      'இந்தக் கணக்கில் தற்போது சந்தா பெற முடியாது. பின்னர் மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'உங்கள் தற்போதைய சந்தாவிற்கான கட்டணம் நிலுவையில் உள்ளது. புதிய சந்தாவைப் பெறுவதற்கு முன் அதைச் செலுத்தவும்.';
+
+  @override
+  String get account_deletionPassword =>
+      'உங்கள் கணக்கை நீக்குவதை உறுதிப்படுத்த உங்கள் கடவுச்சொல்லை உள்ளிடவும்.';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'கடவுச்சொல் தவறானது. உங்கள் கணக்கு நீக்கப்படவில்லை.';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'இந்தக் கணக்கில் பணம் செலுத்தும் செயல்முறை நடைபெறுகிறது. அது முடிந்ததும் மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get account_deletionUnavailable =>
+      'இந்தக் கணக்கை இன்னும் பயன்பாட்டில் நீக்க முடியாது. அதைக் கோர ஆதரவுக் குழுவைத் தொடர்புகொள்ளவும்.';
 }

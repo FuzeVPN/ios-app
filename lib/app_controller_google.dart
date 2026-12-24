@@ -163,13 +163,10 @@ extension _GoogleAccountOperations on VpnAppController {
     }
     // Only the initiating session receives personal permissions. Conversion
     // changes profile metadata, never the bearer, logical device or live VPN.
-    profile = next;
-    mayNeedEmailVerification = next.emailVerified == false;
-    await _safe<void>(
-      _guestStore?.clearGuestCredentials() ?? Future<void>.value(),
-    );
+    _publishClaimedProfile(next, byEmail: false);
+    await _forgetClaimedGuest(_sessionOperation);
     if (!isCurrent() || !_googleIdentityMatches(before)) return false;
-    _guestMessage = 'guest.claimSuccess';
+    _announceClaimedAccount();
     return true;
   }
 }

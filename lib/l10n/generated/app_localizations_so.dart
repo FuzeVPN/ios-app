@@ -394,7 +394,7 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'Xaqiiji cinwaanka iimaylkaaga si aad VPN-ka ugu isticmaasho taleefankan.';
+      'Xaqiiji cinwaanka iimaylkaaga si aad VPN-ka ugu isticmaasho aaladdan.';
 
   @override
   String get verification_resend => 'Dib u dir iimaylka';
@@ -531,7 +531,7 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get devices_firstConnection =>
-      'Taleefankaaga waa la dari doonaa marka ugu horreysa ee aad ku xidhanto.';
+      'Aaladdan waa la dari doonaa marka ugu horreysa ee aad ku xidhanto.';
 
   @override
   String get devices_thisDevice => 'Aaladdan';
@@ -604,7 +604,7 @@ class AppLocalizationsSo extends AppLocalizations {
   String get theme_dark => 'Mugdi';
 
   @override
-  String get language_system => 'Luqadda taleefanka';
+  String get language_system => 'Luqadda aaladda';
 
   @override
   String get language_fr => 'Français';
@@ -623,7 +623,7 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'Taleefankan wuu ka go’i doonaa VPN-ka wuuna waayi doonaa gelitaanka. Xogta xidhiidhkiisa VPN waa la tirtiri doonaa marka server-ku xaqiijiyo.';
+      'Aaladdan way ka go’i doontaa VPN-ka wayna waayi doontaa gelitaanka. Xogta xidhiidhkeeda VPN waa la tirtiri doonaa marka server-ku xaqiijiyo.';
 
   @override
   String dialog_removeOther(Object name) {
@@ -635,7 +635,7 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'VPN-ku wuu joogsan doonaa, waxaadna u baahan doontaa inaad mar kale soo gasho. Furayaasha VPN-ka ee la sireeyay waxay ku sii jiri doonaan taleefankan xidhiidhkaaga xiga.';
+      'VPN-ku wuu joogsan doonaa, waxaadna u baahan doontaa inaad mar kale soo gasho. Furayaasha VPN-ka ee la sireeyay waxay ku sii jiri doonaan aaladdan xidhiidhkaaga xiga.';
 
   @override
   String get action_cancel => 'Iska daa';
@@ -839,8 +839,7 @@ class AppLocalizationsSo extends AppLocalizations {
           'Android ma xaqiijin in VPN-ka la joojiyay waqtigii loogu talagalay. Isku day inaad mar kale joojiso.',
       'flutter_disconnect_unexpected':
           'Khalad aan la filayn ayaa ka hortagay xaqiijinta in tunnel-ka la joojiyay.',
-      'device_revoked':
-          'Gelitaanka VPN ee aaladda waa la baabi’iyay, sirihii maxalliga ahaa waa la tirtiray.',
+      'device_revoked': 'Gelitaanka VPN ee aaladda waa la baabi’iyay.',
       'revoke_unexpected':
           'Aaladda lama saari karin. Cusboonaysii liiska, kadibna isku day mar kale.',
       'identity_renewal_unexpected':
@@ -918,6 +917,7 @@ class AppLocalizationsSo extends AppLocalizations {
       'network_captive_portal': 'Waa inaad gasho shabakadda',
       'network_unvalidated': 'Shabakad aan internet lahayn',
       'api_unreachable': 'FuzeVPN ma jawaabayso',
+      'guest_claim_pending': 'Iibsi u baahan in la dhammaystiro',
       'other': 'Adeegga lama heli karo',
     });
     return '$_temp0';
@@ -996,6 +996,8 @@ class AppLocalizationsSo extends AppLocalizations {
           'Waxay u muuqataa in shabakaddan aysan bixin gelitaanka internetka. Isku day shabakad kale.',
       'api_unreachable':
           'FuzeVPN kama jawaabayso shabakaddan. Isku day mar dambe ama isticmaal shabakad kale.',
+      'guest_claim_pending':
+          'Iibsi lagu sameeyay mareegta ayaa sugaya in loo dhammaystiro cinwaankan. Fur iimaylka aan hadda kuu dirnay.',
       'other': 'Khalad dhinaca server-ka ah ayaa dhacay. Mar dambe isku day.',
     });
     return '$_temp0';
@@ -1174,6 +1176,7 @@ class AppLocalizationsSo extends AppLocalizations {
       'stealth_engine_unavailable': 'Stealth lama heli karo',
       'stealth_handshake_timeout': 'Stealth ma jawaabin',
       'cached_profile_unavailable': 'Xidhiidh la keydiyay ma jiro',
+      'start_requires_app': 'Ka bilow xidhiidhka barnaamijka',
       'other': 'Khalad VPN oo aan la kala saarin',
     });
     return '$_temp0';
@@ -1239,7 +1242,7 @@ class AppLocalizationsSo extends AppLocalizations {
       'wireguard_stop_timeout':
           'Adeegga WireGuard ma xaqiijin inuu sii daayay interface-ka VPN muddada loo cayimay gudaheeda.',
       'wireguard_handshake_timeout':
-          'Tunnel-ku ma xaqiijin isweydaarsiga ammaanka ah ee server-ka waqtigii loogu talagalay.',
+          'Server-ku kuma jawaabin waqtigii loogu talagalay. Isku day protokol kale ama goob kale.',
       'openvpn_connection_timeout':
           'OpenVPN ma xaqiijin xidhiidhka server-ka waqtigii loogu talagalay.',
       'openvpn_core_unavailable':
@@ -1269,7 +1272,7 @@ class AppLocalizationsSo extends AppLocalizations {
       'openvpn_profile_rejected':
           'Profiilka laga helay server-ka ma waafaqsana. Dib u abuur aaladdan, kadibna isku day mar kale.',
       'openvpn_identity_inconsistent':
-          'Shahaadadu ma waafaqsana aqoonsiga ammaanka ah ee taleefankan. Profiil maxalli ah lama beddelin.',
+          'Shahaadadu ma waafaqsana aqoonsiga ammaanka ah ee aaladdan. Profiil maxalli ah lama beddelin.',
       'tls_handshake_failed':
           'Server-ku wuu diiday wada-xaajoodka TLS. Haddii dhibaatadu sii socoto, dib u abuur profiilka.',
       'tls_alert_unknown_ca':
@@ -1397,6 +1400,8 @@ class AppLocalizationsSo extends AppLocalizations {
           'Tunnelku kama jawaabin Stealth. Isku day mar dambe ama dooro goob kale.',
       'cached_profile_unavailable':
           'FuzeVPN lama gaadhi karo, mana jiro xidhiidh la keydiyay oo goobtan ku habboon. Isku day mar dambe.',
+      'start_requires_app':
+          'VPN-ka lagama bilaabi karo dejinta. Xidhiidhka ka bilow FuzeVPN.',
       'other':
           'Qayb asal ah oo aan la dukumeentiyin ayaa guuldareysatay. U dir koodhka baaritaanka ee hoos ku muuqda kooxda taageerada.',
     });
@@ -1548,7 +1553,7 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'Ku kaydi warbixintan taleefankaaga si aad ugu hayso ka dib marka aad barnaamijka xidho.';
+      'Ku kaydi warbixintan aaladdan si aad ugu hayso ka dib marka aad barnaamijka xidho.';
 
   @override
   String get diagnostics_run => 'Samee baaritaan';
@@ -2600,4 +2605,73 @@ class AppLocalizationsSo extends AppLocalizations {
   @override
   String get locations_favoritesLoading =>
       'Kuwa la jecel yahay waa la soo rarayaa…';
+
+  @override
+  String get devices_outdated =>
+      'Waxaa laga yaabaa in liiskan aan la cusboonaysiin.';
+
+  @override
+  String get devices_removed =>
+      'Aaladdan waa laga saaray akoonkaaga. Ku xidh VPN-ka si aad dib u diiwaangeliso.';
+
+  @override
+  String get devices_removedVpnOn =>
+      'Aaladdan waa laga saaray akoonkaaga, sidaas darteed VPN-keedu ma sii shaqayn karo. Jooji VPN-ka, ka dibna mar kale ku xidho si aad aaladda dib u diiwaangeliso.';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'Beddelka xiga ee suurtogalka ah: $date';
+  }
+
+  @override
+  String get connection_protocolLocked =>
+      'Jooji VPN-ka si aad protokolka u beddesho.';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return 'Goobta $name hadda lama heli karo. Dooro goob kale ama mar dambe isku day.';
+  }
+
+  @override
+  String get settings_contactSupport => 'La xiriir taageerada';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'Isdiiwaangelintan horeba waxaa lagu isticmaalayaa $limit aaladood. Samee akoonkaaga si aad u aragto oo aad mid uga saarto.';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'Akoon la’aan, aaladdan dib looma diiwaangelin karo marka la saaro. Marka hore samee akoonkaaga si aad u sii haysato gelitaanka VPN-ka.';
+
+  @override
+  String get guest_deviceRemoved =>
+      'Aaladdan waa laga saaray isdiiwaangelintaada. Samee akoonkaaga si aad dib u diiwaangeliso.';
+
+  @override
+  String get notice_tryAgainLater => 'Mar dambe isku day.';
+
+  @override
+  String get billing_purchaseRefused =>
+      'Akoonkan hadda isdiiwaangelin laguma samayn karo. Mar dambe isku day.';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'Lacag aan la bixin ayaa ku taal isdiiwaangelintaada hadda. Bixi ka hor intaadan mid cusub bilaabin.';
+
+  @override
+  String get account_deletionPassword =>
+      'Geli eraygaaga sirta si aad u xaqiijiso tirtirista akoonkaaga.';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'Erayga sirta waa khalad. Akoonkaaga lama tirtirin.';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'Lacag bixin ayaa ka socota akoonkan. Mar kale isku day marka ay dhammaato.';
+
+  @override
+  String get account_deletionUnavailable =>
+      'Akoonkan weli lagama tirtiri karo barnaamijka. La xiriir taageerada si aad u codsato tirtirista.';
 }

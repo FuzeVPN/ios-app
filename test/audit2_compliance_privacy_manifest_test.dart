@@ -1,27 +1,21 @@
-// The Runner privacy manifest declares what the registration form sends, and
-// the tunnel extension, which parses untrusted traffic, has no access to the
-// Keychain group of the app (the key of its store).
+// The Runner privacy manifest declares what the app collects, no more and no
+// less, and the tunnel extension, which parses untrusted traffic, has no
+// access to the Keychain group of the app (the key of its store).
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fuzevpn_ios/core/models.dart';
 
-/// Collected data type of each field of the registration request; null for a
-/// field that is not personal data.
-const Map<String, String?> _registrationDataTypes = <String, String?>{
-  'email': 'EmailAddress',
-  'password': null,
-  'first_name': 'Name',
-  'last_name': 'Name',
-  'phone': 'PhoneNumber',
-  'address_line1': 'PhysicalAddress',
-  'address_line2': 'PhysicalAddress',
-  'postal_code': 'PhysicalAddress',
-  'city': 'PhysicalAddress',
-  'country_code': 'PhysicalAddress',
-  'terms_accepted': null,
-  'privacy_accepted': null,
+/// What the app sends to the service. The name only comes with Google sign-in,
+/// which the build configuration can enable (docs/IOS.md).
+const Set<String> _collected = <String>{
+  'EmailAddress',
+  'Name',
+  'UserID',
+  'DeviceID',
+  'PurchaseHistory',
+  'PerformanceData',
+  'OtherDiagnosticData',
 };
 
 String _read(String path) => File(path).readAsStringSync();
@@ -46,54 +40,53 @@ Map<String, String> _collectedTypes(String manifest) {
 }
 
 void main() {
-  test('every personal field sent at registration is declared, linked to the '
-      'account, without tracking, for the app functionality', () {
-    const request = RegisterAccountRequest(
-      email: 'user@example.com',
-      password: 'password',
-      firstName: 'Ada',
-      lastName: 'Lovelace',
-      phone: '+33600000000',
-      addressLine1: '1 rue Exemple',
-      postalCode: '75001',
-      city: 'Paris',
-      countryCode: 'FR',
-      termsAccepted: true,
-      privacyAccepted: true,
-    );
-    final Set<String> fields = request.toJson().keys.toSet();
-    expect(
-      fields.difference(_registrationDataTypes.keys.toSet()),
-      isEmpty,
-      reason: 'classify each new registration field',
-    );
+  test('the manifest declares what is collected, linked to the account, '
+      'without tracking, for the app functionality', () {
     final Map<String, String> declared = _collectedTypes(
       _read('ios/Runner/PrivacyInfo.xcprivacy'),
     );
-    final Set<String> required = <String>{
-      for (final String field in fields) ?_registrationDataTypes[field],
-    };
-    expect(required, containsAll(<String>['Name', 'PhoneNumber']));
-    for (final String type in required) {
-      final String? entry = declared[type];
-      expect(entry, isNotNull, reason: '$type is not declared');
+    expect(declared.keys.toSet(), _collected);
+    for (final MapEntry(key: type, value: entry) in declared.entries) {
       expect(
         entry,
         matches(
           RegExp(r'<key>NSPrivacyCollectedDataTypeLinked</key>\s*<true/>'),
         ),
+        reason: type,
       );
       expect(
         entry,
         matches(
           RegExp(r'<key>NSPrivacyCollectedDataTypeTracking</key>\s*<false/>'),
         ),
+        reason: type,
       );
       expect(
         entry,
         contains('NSPrivacyCollectedDataTypePurposeAppFunctionality'),
+        reason: type,
       );
     }
+  });
+
+  // The shared registration form asks for a phone number and an address. To
+  // open it is to collect them: the manifest and docs/IOS.md change first.
+  test('no page opens the form that asks for a phone number', () {
+    final String sources = <String>[
+      for (final FileSystemEntity entity in Directory(
+        'lib',
+      ).listSync(recursive: true))
+        if (entity is File && entity.path.endsWith('.dart'))
+          entity.readAsStringSync(),
+    ].join('\n');
+    // Its constructor aside.
+    const String opened = r'(?<!\w)AuthenticationPage\((?!\{)';
+    final int pages = RegExp(opened).allMatches(sources).length;
+    expect(pages, greaterThan(0));
+    expect(
+      RegExp('$opened[^;]*?loginOnly: true').allMatches(sources),
+      hasLength(pages),
+    );
   });
 
   test('only the app holds the Keychain group of its store', () {

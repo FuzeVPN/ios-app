@@ -8,6 +8,10 @@ import Foundation
 /// a direct connect of Automatic, with the stages handed over with it. There
 /// is no on-disk provider restore record or access to the app's keychain.
 struct StealthReplay {
+    /// Index of the last attempt, however many are usable: for a direct
+    /// protocol, itself. The attempt after it is the first one.
+    static let last = -1
+
     private let key: SymmetricKey
     private let sealed: AES.GCM.SealedBox
 
@@ -55,8 +59,8 @@ struct StealthReplay {
     /// The caller rotates through the attempts usable now.
     func request(index: Int, ipv6: Bool) -> (request: TunnelRequest, count: Int)? {
         let attempts = self.attempts(ipv6: ipv6)
-        guard index >= 0, !attempts.isEmpty else { return nil }
-        return (attempts[index % attempts.count], attempts.count)
+        guard index >= StealthReplay.last, !attempts.isEmpty else { return nil }
+        return (attempts[(index + attempts.count) % attempts.count], attempts.count)
     }
 
     /// Where the rotation leaves the attempt in use, and its length. The

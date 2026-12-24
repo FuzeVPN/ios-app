@@ -394,7 +394,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'Підтвердьте свою електронну адресу, щоб користуватися VPN на цьому телефоні.';
+      'Підтвердьте свою електронну адресу, щоб користуватися VPN на цьому пристрої.';
 
   @override
   String get verification_resend => 'Надіслати лист повторно';
@@ -530,7 +530,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get devices_firstConnection =>
-      'Ваш телефон буде додано під час першого підключення.';
+      'Цей пристрій буде додано під час першого підключення.';
 
   @override
   String get devices_thisDevice => 'Цей пристрій';
@@ -604,7 +604,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get theme_dark => 'Темна';
 
   @override
-  String get language_system => 'Мова телефону';
+  String get language_system => 'Мова пристрою';
 
   @override
   String get language_fr => 'Français';
@@ -623,7 +623,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'Цей телефон буде відключено від VPN, і він втратить доступ. Дані його VPN-з’єднання буде видалено після підтвердження сервером.';
+      'Цей пристрій буде відключено від VPN, і він втратить доступ. Дані його VPN-з’єднання буде видалено після підтвердження сервером.';
 
   @override
   String dialog_removeOther(Object name) {
@@ -635,7 +635,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'VPN буде зупинено, і вам доведеться ввійти знову. Ваші зашифровані ключі VPN залишаться на цьому телефоні для наступного підключення.';
+      'VPN буде зупинено, і вам доведеться ввійти знову. Ваші зашифровані ключі VPN залишаться на цьому пристрої для наступного підключення.';
 
   @override
   String get action_cancel => 'Скасувати';
@@ -838,8 +838,7 @@ class AppLocalizationsUk extends AppLocalizations {
           'Android вчасно не підтвердив, що VPN зупинено. Спробуйте зупинити його ще раз.',
       'flutter_disconnect_unexpected':
           'Несподівана помилка завадила підтвердити зупинення тунелю.',
-      'device_revoked':
-          'Доступ пристрою до VPN відкликано, а його локальні секрети видалено.',
+      'device_revoked': 'Доступ пристрою до VPN відкликано.',
       'revoke_unexpected':
           'Не вдалося видалити пристрій. Оновіть список і спробуйте ще раз.',
       'identity_renewal_unexpected':
@@ -916,6 +915,7 @@ class AppLocalizationsUk extends AppLocalizations {
       'network_captive_portal': 'Потрібно увійти в мережу',
       'network_unvalidated': 'Мережа без інтернету',
       'api_unreachable': 'FuzeVPN не відповідає',
+      'guest_claim_pending': 'Покупку не завершено',
       'other': 'Служба недоступна',
     });
     return '$_temp0';
@@ -987,6 +987,8 @@ class AppLocalizationsUk extends AppLocalizations {
           'Схоже, ця мережа не дає доступу до інтернету. Спробуйте іншу мережу.',
       'api_unreachable':
           'FuzeVPN не відповідає з цієї мережі. Спробуйте пізніше або скористайтеся іншою мережею.',
+      'guest_claim_pending':
+          'Покупка, зроблена на сайті, очікує завершення для цієї адреси. Відкрийте лист, який ми щойно вам надіслали.',
       'other': 'Сталася помилка сервера. Спробуйте пізніше.',
     });
     return '$_temp0';
@@ -1155,6 +1157,7 @@ class AppLocalizationsUk extends AppLocalizations {
       'stealth_engine_unavailable': 'Stealth недоступний',
       'stealth_handshake_timeout': 'Stealth не відповів',
       'cached_profile_unavailable': 'Немає збереженого підключення',
+      'start_requires_app': 'Почніть підключення у програмі',
       'other': 'Некласифікована власна помилка VPN',
     });
     return '$_temp0';
@@ -1220,7 +1223,7 @@ class AppLocalizationsUk extends AppLocalizations {
       'wireguard_stop_timeout':
           'Служба WireGuard не підтвердила звільнення інтерфейсу VPN у встановлений час.',
       'wireguard_handshake_timeout':
-          'Тунель вчасно не підтвердив рукостискання із сервером.',
+          'Сервер вчасно не відповів. Спробуйте інший протокол або інше розташування.',
       'openvpn_connection_timeout':
           'OpenVPN вчасно не підтвердив підключення до сервера.',
       'openvpn_core_unavailable':
@@ -1250,7 +1253,7 @@ class AppLocalizationsUk extends AppLocalizations {
       'openvpn_profile_rejected':
           'Профіль, отриманий від сервера, несумісний. Створіть цей пристрій знову й спробуйте ще раз.',
       'openvpn_identity_inconsistent':
-          'Сертифікат не відповідає захищеній ідентифікації цього телефона. Локальний профіль не замінено.',
+          'Сертифікат не відповідає захищеній ідентифікації цього пристрою. Локальний профіль не замінено.',
       'tls_handshake_failed':
           'Сервер відхилив узгодження TLS. Якщо проблема не зникне, створіть профіль знову.',
       'tls_alert_unknown_ca':
@@ -1370,6 +1373,8 @@ class AppLocalizationsUk extends AppLocalizations {
           'Тунель не відповів через Stealth. Спробуйте пізніше або виберіть інше розташування.',
       'cached_profile_unavailable':
           'FuzeVPN недоступний, і жодне збережене підключення не відповідає цьому розташуванню. Спробуйте пізніше.',
+      'start_requires_app':
+          'VPN не можна запустити з налаштувань. Почніть підключення у FuzeVPN.',
       'other':
           'Не задокументована власна гілка завершилася помилкою. Надішліть показаний нижче код діагностики до служби підтримки.',
     });
@@ -1521,7 +1526,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'Збережіть цей звіт на телефоні, щоб він залишився після закриття програми.';
+      'Збережіть цей звіт на пристрої, щоб він залишився після закриття програми.';
 
   @override
   String get diagnostics_run => 'Запустити діагностику';
@@ -2574,4 +2579,72 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'Завантаження обраного…';
+
+  @override
+  String get devices_outdated => 'Можливо, цей список застарів.';
+
+  @override
+  String get devices_removed =>
+      'Цей пристрій видалено з вашого облікового запису. Підключіть VPN, щоб знову зареєструвати пристрій.';
+
+  @override
+  String get devices_removedVpnOn =>
+      'Цей пристрій видалено з вашого облікового запису, тому його VPN більше не може працювати. Зупиніть VPN, а потім підключіться знову, щоб повторно зареєструвати пристрій.';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'Наступна зміна можлива: $date';
+  }
+
+  @override
+  String get connection_protocolLocked =>
+      'Відключіть VPN, щоб змінити протокол.';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return 'Розташування $name зараз недоступне. Виберіть інше розташування або спробуйте пізніше.';
+  }
+
+  @override
+  String get settings_contactSupport => 'Звернутися до служби підтримки';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'Ця підписка вже використовується на $limit пристроях. Створіть обліковий запис, щоб переглянути їх і видалити один із них.';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'Без облікового запису цей пристрій не можна буде знову зареєструвати після видалення. Спершу створіть обліковий запис, щоб зберегти доступ до VPN.';
+
+  @override
+  String get guest_deviceRemoved =>
+      'Цей пристрій видалено з вашої підписки. Створіть обліковий запис, щоб знову його зареєструвати.';
+
+  @override
+  String get notice_tryAgainLater => 'Спробуйте пізніше.';
+
+  @override
+  String get billing_purchaseRefused =>
+      'Зараз із цим обліковим записом не можна оформити підписку. Спробуйте пізніше.';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'Ваша поточна підписка очікує оплати. Оплатіть її, перш ніж оформлювати нову.';
+
+  @override
+  String get account_deletionPassword =>
+      'Введіть пароль, щоб підтвердити видалення облікового запису.';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'Неправильний пароль. Ваш обліковий запис не видалено.';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'У цьому обліковому записі триває платіжна операція. Повторіть спробу після її завершення.';
+
+  @override
+  String get account_deletionUnavailable =>
+      'Цей обліковий запис поки не можна видалити в застосунку. Зверніться до служби підтримки, щоб подати запит на видалення.';
 }

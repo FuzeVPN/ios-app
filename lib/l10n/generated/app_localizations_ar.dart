@@ -385,7 +385,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'أكّد عنوان بريدك الإلكتروني لاستخدام VPN على هذا الهاتف.';
+      'أكّد عنوان بريدك الإلكتروني لاستخدام VPN على هذا الجهاز.';
 
   @override
   String get verification_resend => 'إعادة إرسال البريد الإلكتروني';
@@ -516,7 +516,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get devices_empty => 'لم يُسجَّل أي جهاز VPN بعد.';
 
   @override
-  String get devices_firstConnection => 'ستتم إضافة هاتفك عند أول اتصال.';
+  String get devices_firstConnection => 'ستتم إضافة هذا الجهاز عند أول اتصال.';
 
   @override
   String get devices_thisDevice => 'هذا الجهاز';
@@ -588,7 +588,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get theme_dark => 'داكن';
 
   @override
-  String get language_system => 'لغة الهاتف';
+  String get language_system => 'لغة الجهاز';
 
   @override
   String get language_fr => 'الفرنسية';
@@ -607,7 +607,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'سينقطع هذا الهاتف عن VPN وسيفقد إمكانية الوصول. ستتم إزالة بيانات اتصال VPN الخاصة به بعد تأكيد الخادم.';
+      'سينقطع هذا الجهاز عن VPN وسيفقد إمكانية الوصول. ستتم إزالة بيانات اتصال VPN الخاصة به بعد تأكيد الخادم.';
 
   @override
   String dialog_removeOther(Object name) {
@@ -619,7 +619,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'سيتوقف VPN، وستحتاج إلى تسجيل الدخول مرة أخرى. ستبقى مفاتيح VPN المشفرة على هذا الهاتف لاتصالك التالي.';
+      'سيتوقف VPN، وستحتاج إلى تسجيل الدخول مرة أخرى. ستبقى مفاتيح VPN المشفرة على هذا الجهاز لاتصالك التالي.';
 
   @override
   String get action_cancel => 'إلغاء';
@@ -813,7 +813,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'flutter_disconnect_timeout':
           'لم يؤكد Android إيقاف VPN في الوقت المحدد. حاول إيقافه مرة أخرى.',
       'flutter_disconnect_unexpected': 'منع خطأ غير متوقع تأكيد توقف النفق.',
-      'device_revoked': 'أُلغي وصول VPN للجهاز وأُزيلت أسراره المحلية.',
+      'device_revoked': 'أُلغي وصول VPN للجهاز.',
       'revoke_unexpected': 'تعذرت إزالة الجهاز. حدّث القائمة وحاول مرة أخرى.',
       'identity_renewal_unexpected':
           'تعذر إنشاء هوية VPN الجديدة. حدّث الأجهزة وحاول مرة أخرى.',
@@ -888,6 +888,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'network_captive_portal': 'يلزم تسجيل الدخول إلى الشبكة',
       'network_unvalidated': 'شبكة بلا إنترنت',
       'api_unreachable': 'FuzeVPN لا يستجيب',
+      'guest_claim_pending': 'عملية شراء لم تكتمل',
       'other': 'الخدمة غير متاحة',
     });
     return '$_temp0';
@@ -954,6 +955,8 @@ class AppLocalizationsAr extends AppLocalizations {
           'يبدو أن هذه الشبكة لا توفر الوصول إلى الإنترنت. جرّب شبكة أخرى.',
       'api_unreachable':
           'لا يستجيب FuzeVPN من هذه الشبكة. حاول لاحقًا أو استخدم شبكة أخرى.',
+      'guest_claim_pending':
+          'توجد عملية شراء من الموقع الإلكتروني بانتظار الإكمال لهذا العنوان. افتح رسالة البريد الإلكتروني التي أرسلناها إليك للتو.',
       'other': 'حدث خطأ في الخادم. حاول مرة أخرى لاحقًا.',
     });
     return '$_temp0';
@@ -1122,6 +1125,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'stealth_engine_unavailable': 'Stealth غير متاح',
       'stealth_handshake_timeout': 'لم يستجب Stealth',
       'cached_profile_unavailable': 'لا يوجد اتصال محفوظ',
+      'start_requires_app': 'ابدأ الاتصال من التطبيق',
       'other': 'خطأ غير مصنف في VPN الأصلي',
     });
     return '$_temp0';
@@ -1184,7 +1188,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'wireguard_stop_timeout':
           'لم تؤكد خدمة WireGuard تحرير واجهة VPN ضمن المهلة المحددة.',
       'wireguard_handshake_timeout':
-          'لم يؤكد النفق إجراء مصافحة مع الخادم في الوقت المحدد.',
+          'لم يستجب الخادم في الوقت المحدد. جرّب بروتوكولًا آخر أو موقعًا آخر.',
       'openvpn_connection_timeout':
           'لم يؤكد OpenVPN الاتصال بالخادم في الوقت المحدد.',
       'openvpn_core_unavailable':
@@ -1214,7 +1218,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'openvpn_profile_rejected':
           'الملف المستلم من الخادم غير متوافق. أعد إنشاء هذا الجهاز وحاول مرة أخرى.',
       'openvpn_identity_inconsistent':
-          'لا تطابق الشهادة الهوية الآمنة لهذا الهاتف. لم يُستبدل أي ملف محلي.',
+          'لا تطابق الشهادة الهوية الآمنة لهذا الجهاز. لم يُستبدل أي ملف محلي.',
       'tls_handshake_failed':
           'رفض الخادم تفاوض TLS. أعد إنشاء الملف إذا استمرت المشكلة.',
       'tls_alert_unknown_ca':
@@ -1324,6 +1328,8 @@ class AppLocalizationsAr extends AppLocalizations {
           'لم يستجب النفق عبر Stealth. حاول لاحقًا أو اختر موقعًا آخر.',
       'cached_profile_unavailable':
           'تعذّر الوصول إلى FuzeVPN ولا يطابق أي اتصال محفوظ هذا الموقع. حاول لاحقًا.',
+      'start_requires_app':
+          'لا يمكن تشغيل VPN من الإعدادات. ابدأ الاتصال من FuzeVPN.',
       'other':
           'فشل فرع أصلي غير موثق. أرسل رمز التشخيص الظاهر أدناه إلى الدعم.',
     });
@@ -1470,7 +1476,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'احفظ هذا التقرير على هاتفك للاحتفاظ به بعد إغلاق التطبيق.';
+      'احفظ هذا التقرير على جهازك للاحتفاظ به بعد إغلاق التطبيق.';
 
   @override
   String get diagnostics_run => 'تشغيل التشخيص';
@@ -2505,4 +2511,70 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'جارٍ تحميل المفضلة…';
+
+  @override
+  String get devices_outdated => 'قد لا تكون هذه القائمة محدّثة.';
+
+  @override
+  String get devices_removed =>
+      'تمت إزالة هذا الجهاز من حسابك. اتصل بـ VPN لتسجيل الجهاز مجددًا.';
+
+  @override
+  String get devices_removedVpnOn =>
+      'تمت إزالة هذا الجهاز من حسابك، لذا لم يعد بإمكان VPN العمل عليه. أوقف VPN، ثم اتصل مجددًا لتسجيل الجهاز من جديد.';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'التغيير التالي ممكن في: $date';
+  }
+
+  @override
+  String get connection_protocolLocked => 'اقطع اتصال VPN لتغيير البروتوكول.';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return 'الموقع $name غير متاح حاليًا. اختر موقعًا آخر أو حاول مرة أخرى لاحقًا.';
+  }
+
+  @override
+  String get settings_contactSupport => 'التواصل مع الدعم';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'هذا الاشتراك مستخدم بالفعل على $limit أجهزة. أنشئ حسابك لعرضها وإزالة أحدها.';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'من دون حساب، لن يمكن تسجيل هذا الجهاز مجددًا بعد إزالته. أنشئ حسابك أولًا للاحتفاظ بوصول VPN.';
+
+  @override
+  String get guest_deviceRemoved =>
+      'تمت إزالة هذا الجهاز من اشتراكك. أنشئ حسابك لتسجيله مجددًا.';
+
+  @override
+  String get notice_tryAgainLater => 'حاول مرة أخرى لاحقًا.';
+
+  @override
+  String get billing_purchaseRefused =>
+      'لا يمكن لهذا الحساب الاشتراك حاليًا. حاول مرة أخرى لاحقًا.';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'هناك دفعة مستحقة على اشتراكك الحالي. سدّدها قبل بدء اشتراك جديد.';
+
+  @override
+  String get account_deletionPassword => 'أدخل كلمة المرور لتأكيد حذف حسابك.';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'كلمة المرور غير صحيحة. لم يتم حذف حسابك.';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'توجد عملية دفع قيد التنفيذ على هذا الحساب. حاول مرة أخرى بعد انتهائها.';
+
+  @override
+  String get account_deletionUnavailable =>
+      'لا يمكن حذف هذا الحساب من التطبيق بعد. تواصل مع الدعم لطلب حذفه.';
 }

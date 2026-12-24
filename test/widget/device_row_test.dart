@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fuzevpn_ios/app_controller.dart';
 import 'package:fuzevpn_ios/app_theme.dart';
+import 'package:fuzevpn_ios/core/location_presentation.dart';
 import 'package:fuzevpn_ios/core/models.dart';
 import 'package:fuzevpn_ios/core/repositories.dart';
 import 'package:fuzevpn_ios/features/home/home_shell.dart';
@@ -93,7 +94,12 @@ void main() {
               ),
               findsOneWidget,
             );
-            expect(find.textContaining('Frankfurt'), findsNothing);
+            expect(
+              find.text(
+                'Frankfurt, ${locationCountryName(_deviceLocation, language)}',
+              ),
+              findsOneWidget,
+            );
             expect(find.textContaining('WireGuard'), findsNothing);
             expect(find.textContaining('OpenVPN'), findsNothing);
             final Size nameSize = tester.getSize(find.text(device.name));
@@ -129,7 +135,13 @@ void main() {
       tester.element(find.byType(AlertDialog)),
     );
     expect(find.text(copy.dialog_removeOther(device.name)), findsOneWidget);
-    expect(find.textContaining('Frankfurt'), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Frankfurt, Allemagne'),
+      ),
+      findsOneWidget,
+    );
     expect(find.textContaining('WireGuard'), findsNothing);
     expect(find.textContaining('OpenVPN'), findsNothing);
     expect(controller.revocationRequests, isEmpty);
@@ -225,7 +237,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(DeviceRow), findsNWidgets(2));
       expect(find.text('Cet appareil'), findsOneWidget);
-      expect(find.textContaining('Frankfurt'), findsNothing);
+      expect(find.text('Frankfurt, Allemagne'), findsNWidgets(2));
       expect(find.textContaining('WireGuard'), findsNothing);
       expect(find.textContaining('OpenVPN'), findsNothing);
       for (final VpnDevice device in controller.deviceList.devices) {

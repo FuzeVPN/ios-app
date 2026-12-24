@@ -391,7 +391,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'Bekræft din e-mailadresse for at bruge VPN på denne telefon.';
+      'Bekræft din e-mailadresse for at bruge VPN på denne enhed.';
 
   @override
   String get verification_resend => 'Send e-mail igen';
@@ -528,7 +528,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get devices_firstConnection =>
-      'Din telefon bliver tilføjet ved den første forbindelse.';
+      'Denne enhed bliver tilføjet ved den første forbindelse.';
 
   @override
   String get devices_thisDevice => 'Denne enhed';
@@ -601,7 +601,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get theme_dark => 'Mørk';
 
   @override
-  String get language_system => 'Telefonsprog';
+  String get language_system => 'Enhedens sprog';
 
   @override
   String get language_fr => 'Français';
@@ -620,7 +620,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'Denne telefon afbrydes fra VPN og mister adgangen. Dens VPN-forbindelsesdata fjernes, når serveren har bekræftet det.';
+      'Denne enhed afbrydes fra VPN og mister adgangen. Dens VPN-forbindelsesdata fjernes, når serveren har bekræftet det.';
 
   @override
   String dialog_removeOther(Object name) {
@@ -632,7 +632,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'VPN stoppes, og du skal logge ind igen. Dine krypterede VPN-nøgler bliver på denne telefon til din næste forbindelse.';
+      'VPN stoppes, og du skal logge ind igen. Dine krypterede VPN-nøgler bliver på denne enhed til din næste forbindelse.';
 
   @override
   String get action_cancel => 'Annuller';
@@ -832,8 +832,7 @@ class AppLocalizationsDa extends AppLocalizations {
           'Android bekræftede ikke i tide, at VPN var stoppet. Prøv at stoppe den igen.',
       'flutter_disconnect_unexpected':
           'En uventet fejl forhindrede bekræftelsen af, at tunnelen var stoppet.',
-      'device_revoked':
-          'Enhedens VPN-adgang blev tilbagekaldt, og dens lokale hemmeligheder blev fjernet.',
+      'device_revoked': 'Enhedens VPN-adgang blev tilbagekaldt.',
       'revoke_unexpected':
           'Enheden kunne ikke fjernes. Opdater listen, og prøv igen.',
       'identity_renewal_unexpected':
@@ -909,6 +908,7 @@ class AppLocalizationsDa extends AppLocalizations {
       'network_captive_portal': 'Login på netværket påkrævet',
       'network_unvalidated': 'Netværk uden internet',
       'api_unreachable': 'FuzeVPN svarer ikke',
+      'guest_claim_pending': 'Køb ikke færdiggjort',
       'other': 'Tjenesten er utilgængelig',
     });
     return '$_temp0';
@@ -980,6 +980,8 @@ class AppLocalizationsDa extends AppLocalizations {
           'Dette netværk ser ikke ud til at give adgang til internettet. Prøv et andet netværk.',
       'api_unreachable':
           'FuzeVPN svarer ikke fra dette netværk. Prøv igen senere, eller brug et andet netværk.',
+      'guest_claim_pending':
+          'Et køb foretaget på hjemmesiden venter på at blive færdiggjort for denne adresse. Åbn den e-mail, vi lige har sendt dig.',
       'other': 'Der opstod en serverfejl. Prøv igen senere.',
     });
     return '$_temp0';
@@ -1147,6 +1149,7 @@ class AppLocalizationsDa extends AppLocalizations {
       'stealth_engine_unavailable': 'Stealth er ikke tilgængelig',
       'stealth_handshake_timeout': 'Stealth svarede ikke',
       'cached_profile_unavailable': 'Ingen gemt forbindelse',
+      'start_requires_app': 'Start forbindelsen fra appen',
       'other': 'Uklassificeret indbygget VPN-fejl',
     });
     return '$_temp0';
@@ -1212,7 +1215,7 @@ class AppLocalizationsDa extends AppLocalizations {
       'wireguard_stop_timeout':
           'WireGuard-tjenesten bekræftede ikke frigivelsen af VPN-grænsefladen inden for tidsgrænsen.',
       'wireguard_handshake_timeout':
-          'Tunnelen bekræftede ikke et håndtryk med serveren i tide.',
+          'Serveren svarede ikke i tide. Prøv en anden protokol eller en anden placering.',
       'openvpn_connection_timeout':
           'OpenVPN bekræftede ikke forbindelsen til serveren i tide.',
       'openvpn_core_unavailable':
@@ -1242,7 +1245,7 @@ class AppLocalizationsDa extends AppLocalizations {
       'openvpn_profile_rejected':
           'Profilen fra serveren er inkompatibel. Opret denne enhed igen, og prøv igen.',
       'openvpn_identity_inconsistent':
-          'Certifikatet matcher ikke denne telefons sikre identitet. Ingen lokal profil blev erstattet.',
+          'Certifikatet matcher ikke denne enheds sikre identitet. Ingen lokal profil blev erstattet.',
       'tls_handshake_failed':
           'Serveren afviste TLS-forhandlingen. Opret profilen igen, hvis problemet fortsætter.',
       'tls_alert_unknown_ca':
@@ -1365,6 +1368,8 @@ class AppLocalizationsDa extends AppLocalizations {
           'Tunnelen svarede ikke via Stealth. Prøv igen senere, eller vælg en anden placering.',
       'cached_profile_unavailable':
           'FuzeVPN kan ikke nås, og ingen gemt forbindelse passer til denne placering. Prøv igen senere.',
+      'start_requires_app':
+          'VPN kan ikke startes fra indstillingerne. Start forbindelsen fra FuzeVPN.',
       'other':
           'En udokumenteret indbygget gren mislykkedes. Send diagnosticeringskoden nedenfor til support.',
     });
@@ -1515,7 +1520,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'Gem denne rapport på din telefon for at beholde den, efter appen er lukket.';
+      'Gem denne rapport på denne enhed for at beholde den, efter appen er lukket.';
 
   @override
   String get diagnostics_run => 'Kør diagnosticering';
@@ -2560,4 +2565,72 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'Indlæser favoritter…';
+
+  @override
+  String get devices_outdated => 'Denne liste er muligvis ikke opdateret.';
+
+  @override
+  String get devices_removed =>
+      'Denne enhed er blevet fjernet fra din konto. Opret forbindelse til VPN for at registrere enheden igen.';
+
+  @override
+  String get devices_removedVpnOn =>
+      'Denne enhed er blevet fjernet fra din konto, så VPN kan ikke længere fungere på den. Stop VPN, og opret derefter forbindelse igen for at registrere enheden på ny.';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'Næste ændring mulig: $date';
+  }
+
+  @override
+  String get connection_protocolLocked =>
+      'Afbryd VPN-forbindelsen for at skifte protokol.';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return 'Placeringen $name er ikke tilgængelig lige nu. Vælg en anden placering, eller prøv igen senere.';
+  }
+
+  @override
+  String get settings_contactSupport => 'Kontakt support';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'Dette abonnement bruges allerede på $limit enheder. Opret din konto for at se dem og fjerne en.';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'Uden en konto kan denne enhed ikke registreres igen, når den er fjernet. Opret din konto først for at beholde din VPN-adgang.';
+
+  @override
+  String get guest_deviceRemoved =>
+      'Denne enhed er blevet fjernet fra dit abonnement. Opret din konto for at registrere den igen.';
+
+  @override
+  String get notice_tryAgainLater => 'Prøv igen senere.';
+
+  @override
+  String get billing_purchaseRefused =>
+      'Denne konto kan ikke tegne et abonnement lige nu. Prøv igen senere.';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'Der mangler en betaling for dit nuværende abonnement. Betal den, før du tegner et nyt.';
+
+  @override
+  String get account_deletionPassword =>
+      'Indtast din adgangskode for at bekræfte sletningen af din konto.';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'Forkert adgangskode. Din konto er ikke blevet slettet.';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'En betaling er i gang på denne konto. Prøv igen, når den er færdig.';
+
+  @override
+  String get account_deletionUnavailable =>
+      'Denne konto kan endnu ikke slettes i appen. Kontakt support for at anmode om det.';
 }

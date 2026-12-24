@@ -392,7 +392,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'Bestätige deine E-Mail-Adresse, um das VPN auf diesem Telefon zu nutzen.';
+      'Bestätige deine E-Mail-Adresse, um das VPN auf diesem Gerät zu nutzen.';
 
   @override
   String get verification_resend => 'E-Mail erneut senden';
@@ -530,7 +530,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get devices_firstConnection =>
-      'Ihr Telefon wird bei der ersten Verbindung hinzugefügt.';
+      'Dieses Gerät wird bei der ersten Verbindung hinzugefügt.';
 
   @override
   String get devices_thisDevice => 'Dieses Gerät';
@@ -603,7 +603,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get theme_dark => 'Dunkel';
 
   @override
-  String get language_system => 'Sprache des Telefons';
+  String get language_system => 'Sprache des Geräts';
 
   @override
   String get language_fr => 'Français';
@@ -622,7 +622,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'Dieses Telefon wird vom VPN getrennt und verliert den Zugang. Seine VPN-Verbindungsdaten werden nach Bestätigung durch den Server gelöscht.';
+      'Dieses Gerät wird vom VPN getrennt und verliert den Zugang. Seine VPN-Verbindungsdaten werden nach Bestätigung durch den Server gelöscht.';
 
   @override
   String dialog_removeOther(Object name) {
@@ -634,7 +634,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'Das VPN wird beendet und du musst dich erneut anmelden. Deine verschlüsselten VPN-Schlüssel bleiben für die nächste Verbindung auf diesem Telefon.';
+      'Das VPN wird beendet und du musst dich erneut anmelden. Deine verschlüsselten VPN-Schlüssel bleiben für die nächste Verbindung auf diesem Gerät.';
 
   @override
   String get action_cancel => 'Abbrechen';
@@ -840,8 +840,7 @@ class AppLocalizationsDe extends AppLocalizations {
           'Android hat das Beenden des VPN nicht rechtzeitig bestätigt. Versuche erneut, es zu beenden.',
       'flutter_disconnect_unexpected':
           'Ein unerwarteter Fehler hat die Bestätigung des Tunnelstopps verhindert.',
-      'device_revoked':
-          'Der VPN-Zugriff des Geräts wurde widerrufen und seine lokalen Geheimnisse wurden gelöscht.',
+      'device_revoked': 'Der VPN-Zugriff des Geräts wurde widerrufen.',
       'revoke_unexpected':
           'Das Gerät konnte nicht entfernt werden. Aktualisieren Sie die Liste und versuchen Sie es erneut.',
       'identity_renewal_unexpected':
@@ -917,6 +916,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'network_captive_portal': 'Anmeldung im Netzwerk erforderlich',
       'network_unvalidated': 'Netzwerk ohne Internet',
       'api_unreachable': 'FuzeVPN antwortet nicht',
+      'guest_claim_pending': 'Kauf noch nicht abgeschlossen',
       'other': 'Dienst nicht verfügbar',
     });
     return '$_temp0';
@@ -996,6 +996,8 @@ class AppLocalizationsDe extends AppLocalizations {
           'Dieses Netzwerk scheint keinen Internetzugang zu bieten. Versuchen Sie ein anderes Netzwerk.',
       'api_unreachable':
           'FuzeVPN antwortet in diesem Netzwerk nicht. Versuchen Sie es später erneut oder nutzen Sie ein anderes Netzwerk.',
+      'guest_claim_pending':
+          'Ein Kauf auf der Website muss für diese Adresse noch abgeschlossen werden. Öffnen Sie die E-Mail, die wir Ihnen soeben gesendet haben.',
       'other':
           'Ein Serverfehler ist aufgetreten. Versuchen Sie es später erneut.',
     });
@@ -1172,6 +1174,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'stealth_engine_unavailable': 'Stealth nicht verfügbar',
       'stealth_handshake_timeout': 'Stealth hat nicht geantwortet',
       'cached_profile_unavailable': 'Keine gespeicherte Verbindung',
+      'start_requires_app': 'Verbindung in der App starten',
       'other': 'Nicht klassifizierter nativer VPN-Fehler',
     });
     return '$_temp0';
@@ -1237,7 +1240,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'wireguard_stop_timeout':
           'Der WireGuard-Dienst hat die Freigabe der VPN-Schnittstelle nicht rechtzeitig bestätigt.',
       'wireguard_handshake_timeout':
-          'Der Tunnel hat den Handshake mit dem Server nicht rechtzeitig bestätigt.',
+          'Der Server hat nicht rechtzeitig geantwortet. Versuchen Sie es mit einem anderen Protokoll oder Standort.',
       'openvpn_connection_timeout':
           'OpenVPN hat die Verbindung mit dem Server nicht rechtzeitig bestätigt.',
       'openvpn_core_unavailable':
@@ -1267,7 +1270,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'openvpn_profile_rejected':
           'Das vom Server empfangene Profil ist nicht kompatibel. Legen Sie dieses Gerät neu an und versuchen Sie es erneut.',
       'openvpn_identity_inconsistent':
-          'Das Zertifikat passt nicht zur sicheren Identität dieses Telefons. Kein lokales Profil wurde ersetzt.',
+          'Das Zertifikat passt nicht zur sicheren Identität dieses Geräts. Kein lokales Profil wurde ersetzt.',
       'tls_handshake_failed':
           'Der Server hat die TLS-Aushandlung abgelehnt. Erstellen Sie das Profil neu, falls das Problem fortbesteht.',
       'tls_alert_unknown_ca':
@@ -1396,6 +1399,8 @@ class AppLocalizationsDe extends AppLocalizations {
           'Der Tunnel hat über Stealth nicht geantwortet. Versuchen Sie es später erneut oder wählen Sie einen anderen Standort.',
       'cached_profile_unavailable':
           'FuzeVPN ist nicht erreichbar und keine gespeicherte Verbindung passt zu diesem Standort. Versuchen Sie es später erneut.',
+      'start_requires_app':
+          'Das VPN kann nicht über die Einstellungen gestartet werden. Starten Sie die Verbindung in FuzeVPN.',
       'other':
           'Ein nicht dokumentierter nativer Zweig ist fehlgeschlagen. Senden Sie den unten angezeigten Diagnosecode an den Support.',
     });
@@ -1546,7 +1551,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'Speichere diesen Bericht auf deinem Telefon, um ihn nach dem Schließen der App zu behalten.';
+      'Speichere diesen Bericht auf diesem Gerät, um ihn nach dem Schließen der App zu behalten.';
 
   @override
   String get diagnostics_run => 'Diagnose starten';
@@ -2594,4 +2599,73 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'Favoriten werden geladen…';
+
+  @override
+  String get devices_outdated =>
+      'Diese Liste ist möglicherweise nicht aktuell.';
+
+  @override
+  String get devices_removed =>
+      'Dieses Gerät wurde aus Ihrem Konto entfernt. Verbinden Sie das VPN, um das Gerät erneut zu registrieren.';
+
+  @override
+  String get devices_removedVpnOn =>
+      'Dieses Gerät wurde aus Ihrem Konto entfernt, daher kann sein VPN nicht mehr funktionieren. Beenden Sie das VPN und verbinden Sie sich dann erneut, um das Gerät wieder zu registrieren.';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'Nächste Änderung möglich: $date';
+  }
+
+  @override
+  String get connection_protocolLocked =>
+      'Trenne das VPN, um das Protokoll zu ändern.';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return 'Der Standort $name ist derzeit nicht verfügbar. Wähle einen anderen Standort oder versuche es später erneut.';
+  }
+
+  @override
+  String get settings_contactSupport => 'Support kontaktieren';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'Dieses Abo wird bereits auf $limit Geräten genutzt. Erstelle dein Konto, um sie zu sehen und eines zu entfernen.';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'Ohne Konto kann dieses Gerät nach dem Entfernen nicht erneut registriert werden. Erstelle zuerst dein Konto, um deinen VPN-Zugang zu behalten.';
+
+  @override
+  String get guest_deviceRemoved =>
+      'Dieses Gerät wurde aus deinem Abo entfernt. Erstelle dein Konto, um es erneut zu registrieren.';
+
+  @override
+  String get notice_tryAgainLater => 'Versuchen Sie es später erneut.';
+
+  @override
+  String get billing_purchaseRefused =>
+      'Mit diesem Konto kann derzeit kein Abonnement abgeschlossen werden. Versuchen Sie es später erneut.';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'Für Ihr aktuelles Abonnement steht eine Zahlung aus. Begleichen Sie diese, bevor Sie ein neues abschließen.';
+
+  @override
+  String get account_deletionPassword =>
+      'Geben Sie Ihr Passwort ein, um die Löschung Ihres Kontos zu bestätigen.';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'Falsches Passwort. Ihr Konto wurde nicht gelöscht.';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'Für dieses Konto läuft gerade ein Zahlungsvorgang. Versuchen Sie es erneut, sobald er abgeschlossen ist.';
+
+  @override
+  String get account_deletionUnavailable =>
+      'Dieses Konto kann in der App noch nicht gelöscht werden. Wenden Sie sich an den Support, um die Löschung zu beantragen.';
 }

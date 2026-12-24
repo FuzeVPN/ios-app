@@ -47,9 +47,11 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
     private(set) var stealthRecoveryStalled = false
     /// The engine the application connected, once Automatic has left it.
     private(set) var replacedOwner: TunnelOwner?
-    /// Direct protocols that froze on the current network, until their data
-    /// passes again.
+    /// Direct protocols that froze after a handshake on the current network,
+    /// where another one then connected, until their data passes again.
     private(set) var blockedOwners: [TunnelOwner] = []
+    /// Changes of physical attachment since this process started.
+    private(set) var networkChanges = 0
     private var lastStandbyPlan: RoutePlan?
     private(set) var appliedDns: [String] = []
     /// Interface addresses of the last settings applied without error.
@@ -303,6 +305,14 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
         }
     }
 
+    private func recoverSilence() {
+        workQueue.async { [weak self] in
+            // A connect queued before may have replaced the silent engine.
+            guard let self = self, self.isPeerSilent else { return }
+            self.recovery.silent(self)
+        }
+    }
+
     private func recoverFrozen(_ generation: UInt64) {
         workQueue.async { [weak self] in
             guard let self = self, self.wireGuard.isRunning(generation: generation) else { return }
@@ -319,9 +329,9 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
         stateLock.unlock()
     }
 
-    func blockOwner(_ frozen: TunnelOwner) {
+    func blockOwner(_ left: TunnelOwner) {
         stateLock.lock()
-        if !blockedOwners.contains(frozen) { blockedOwners.append(frozen) }
+        if !blockedOwners.contains(left) { blockedOwners.append(left) }
         stateLock.unlock()
     }
 
@@ -339,6 +349,15 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
         stateLock.unlock()
     }
 
+    /// Another physical attachment. A status must never carry the blockages
+    /// of the previous one with the new count.
+    private func countNetworkChange() {
+        stateLock.lock()
+        networkChanges &+= 1
+        blockedOwners = []
+        stateLock.unlock()
+    }
+
     func forgetAutomaticMoves() {
         stateLock.lock()
         replacedOwner = nil
@@ -352,7 +371,7 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
             owner.isWireGuardFamily && phase == .tunnel && recoveringOwner == nil
         peerHealthy = healthy
         stateLock.unlock()
-        if stalled { recoverPath() }
+        if stalled { recoverSilence() }
     }
 
     func trace(area: String, event: String, code: String?) {
@@ -371,6 +390,12 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
         stateLock.unlock()
         TunnelLog.provider.error("provider engine_stopped \(error.code, privacy: .public)")
         cancelTunnelWithError(error.nsError)
+    }
+
+    private var isPeerSilent: Bool {
+        stateLock.lock()
+        defer { stateLock.unlock() }
+        return peerHealthy == false
     }
 
     var isStopping: Bool {
@@ -406,8 +431,13 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
 
     override func startTunnel(options startOptions: [String: NSObject]?,
                               completionHandler: @escaping (Error?) -> Void) {
-        guard let text = startOptions?[TunnelIPC.startOptionKey] as? String,
-              text.utf8.count <= TunnelIPC.maximumMessageBytes,
+        // The iOS switch starts the extension without the request only the
+        // application can make: it alone holds the keys.
+        guard let text = startOptions?[TunnelIPC.startOptionKey] as? String else {
+            completionHandler(TunnelError("start_requires_app").nsError)
+            return
+        }
+        guard text.utf8.count <= TunnelIPC.maximumMessageBytes,
               let request = try? TunnelRequest.decode(Data(text.utf8)),
               request.isSafeStart else {
             completionHandler(TunnelError.stage("invalid_request", "start_options").nsError)
@@ -424,8 +454,9 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
         engineRunning = false
         peerHealthy = nil
         stateLock.unlock()
-        pathObserver.start { [weak self] _, _ in
+        pathObserver.start { [weak self] previous, path in
             guard let self = self, !self.isStopping else { return }
+            if !previous.sameAttachment(as: path) { self.countNetworkChange() }
             self.openVpn.defaultPathDidChange()
             // A change of IPv6 support alone keeps the WireGuard family's
             // sockets and Stealth's connections: no rebind, no recovery.

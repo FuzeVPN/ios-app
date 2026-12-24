@@ -356,6 +356,7 @@ extension PacketTunnelProvider {
         let stalled = stealthRecoveryStalled
         let replaced = replacedOwner
         let blocked = blockedOwners
+        let changes = networkChanges
         stateLock.unlock()
         if currentOwner.isWireGuardFamily && currentPhase == .tunnel && running,
            let observed = wireGuard.observePeerHealth() {
@@ -375,6 +376,7 @@ extension PacketTunnelProvider {
         )
         status.replacedOwner = replaced
         if !blocked.isEmpty { status.blockedOwners = blocked }
+        status.networkChanges = changes
         if running && currentPhase == .tunnel {
             let counters: JSONValue?
             if currentOwner == .openvpn {

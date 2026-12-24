@@ -391,7 +391,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'Kinnita oma e-posti aadress, et kasutada VPN-i sellel telefonil.';
+      'Kinnita oma e-posti aadress, et kasutada VPN-i selles seadmes.';
 
   @override
   String get verification_resend => 'Saada e-kiri uuesti';
@@ -526,7 +526,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get devices_firstConnection =>
-      'Sinu telefon lisatakse esimesel ühendamisel.';
+      'See seade lisatakse esimesel ühendamisel.';
 
   @override
   String get devices_thisDevice => 'See seade';
@@ -598,7 +598,7 @@ class AppLocalizationsEt extends AppLocalizations {
   String get theme_dark => 'Tume';
 
   @override
-  String get language_system => 'Telefoni keel';
+  String get language_system => 'Seadme keel';
 
   @override
   String get language_fr => 'Français';
@@ -617,7 +617,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'See telefon katkestab VPN-ühenduse ja kaotab juurdepääsu. Selle VPN-ühenduse andmed eemaldatakse pärast serveri kinnitust.';
+      'See seade katkestab VPN-ühenduse ja kaotab juurdepääsu. Selle VPN-ühenduse andmed eemaldatakse pärast serveri kinnitust.';
 
   @override
   String dialog_removeOther(Object name) {
@@ -629,7 +629,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'VPN peatatakse ja pead uuesti sisse logima. Sinu krüpteeritud VPN-võtmed jäävad järgmiseks ühenduseks sellele telefonile.';
+      'VPN peatatakse ja pead uuesti sisse logima. Sinu krüpteeritud VPN-võtmed jäävad järgmiseks ühenduseks sellesse seadmesse.';
 
   @override
   String get action_cancel => 'Tühista';
@@ -829,8 +829,7 @@ class AppLocalizationsEt extends AppLocalizations {
           'Android ei kinnitanud õigeaegselt, et VPN peatus. Proovi see uuesti peatada.',
       'flutter_disconnect_unexpected':
           'Ootamatu viga takistas tunneli peatumise kinnitamist.',
-      'device_revoked':
-          'Seadme VPN-juurdepääs tühistati ja selle kohalikud salaandmed eemaldati.',
+      'device_revoked': 'Seadme VPN-juurdepääs tühistati.',
       'revoke_unexpected':
           'Seadet ei õnnestunud eemaldada. Värskenda loendit ja proovi uuesti.',
       'identity_renewal_unexpected':
@@ -906,6 +905,7 @@ class AppLocalizationsEt extends AppLocalizations {
       'network_captive_portal': 'Võrku sisselogimine on nõutud',
       'network_unvalidated': 'Võrk ilma internetita',
       'api_unreachable': 'FuzeVPN ei vasta',
+      'guest_claim_pending': 'Lõpetamata ost',
       'other': 'Teenus pole saadaval',
     });
     return '$_temp0';
@@ -977,6 +977,8 @@ class AppLocalizationsEt extends AppLocalizations {
           'See võrk ei paista internetiühendust andvat. Proovi mõnda teist võrku.',
       'api_unreachable':
           'FuzeVPN ei vasta sellest võrgust. Proovi hiljem uuesti või kasuta teist võrku.',
+      'guest_claim_pending':
+          'Veebisaidil tehtud ost ootab selle aadressi jaoks lõpetamist. Ava e-kiri, mille sulle just saatsime.',
       'other': 'Tekkis serveri viga. Proovi hiljem uuesti.',
     });
     return '$_temp0';
@@ -1146,6 +1148,7 @@ class AppLocalizationsEt extends AppLocalizations {
       'stealth_engine_unavailable': 'Stealth pole saadaval',
       'stealth_handshake_timeout': 'Stealth ei vastanud',
       'cached_profile_unavailable': 'Salvestatud ühendus puudub',
+      'start_requires_app': 'Loo ühendus rakenduses',
       'other': 'Liigitamata natiivne VPN-i viga',
     });
     return '$_temp0';
@@ -1211,7 +1214,7 @@ class AppLocalizationsEt extends AppLocalizations {
       'wireguard_stop_timeout':
           'WireGuardi teenus ei kinnitanud VPN-liidese vabastamist ettenähtud aja jooksul.',
       'wireguard_handshake_timeout':
-          'Tunnel ei kinnitanud serveriga käepigistust õigeaegselt.',
+          'Server ei vastanud õigeaegselt. Proovi mõnda teist protokolli või asukohta.',
       'openvpn_connection_timeout':
           'OpenVPN ei kinnitanud ühendust serveriga õigeaegselt.',
       'openvpn_core_unavailable':
@@ -1241,7 +1244,7 @@ class AppLocalizationsEt extends AppLocalizations {
       'openvpn_profile_rejected':
           'Serverist saadud profiil ei ühildu. Loo see seade uuesti ja proovi siis uuesti.',
       'openvpn_identity_inconsistent':
-          'Sertifikaat ei vasta selle telefoni turvalisele identiteedile. Ühtegi kohalikku profiili ei asendatud.',
+          'Sertifikaat ei vasta selle seadme turvalisele identiteedile. Ühtegi kohalikku profiili ei asendatud.',
       'tls_handshake_failed':
           'Server lükkas TLS-läbirääkimise tagasi. Kui probleem püsib, loo profiil uuesti.',
       'tls_alert_unknown_ca':
@@ -1364,6 +1367,8 @@ class AppLocalizationsEt extends AppLocalizations {
           'Tunnel ei vastanud Stealthi kaudu. Proovi hiljem uuesti või vali teine asukoht.',
       'cached_profile_unavailable':
           'FuzeVPN pole kättesaadav ja ükski salvestatud ühendus ei sobi selle asukohaga. Proovi hiljem uuesti.',
+      'start_requires_app':
+          'VPN-i ei saa seadetest käivitada. Loo ühendus FuzeVPN-i rakenduses.',
       'other':
           'Dokumenteerimata natiivne koodiharu ebaõnnestus. Saada allpool kuvatud diagnostikakood klienditoele.',
     });
@@ -1514,7 +1519,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'Et aruanne jääks alles ka pärast rakenduse sulgemist, salvesta see oma telefoni.';
+      'Et aruanne jääks alles ka pärast rakenduse sulgemist, salvesta see sellesse seadmesse.';
 
   @override
   String get diagnostics_run => 'Käivita diagnostika';
@@ -2554,4 +2559,72 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'Lemmikute laadimine…';
+
+  @override
+  String get devices_outdated => 'See loend ei pruugi olla ajakohane.';
+
+  @override
+  String get devices_removed =>
+      'See seade on sinu kontolt eemaldatud. Selle uuesti registreerimiseks ühenda VPN.';
+
+  @override
+  String get devices_removedVpnOn =>
+      'See seade on sinu kontolt eemaldatud, seega ei saa selle VPN enam töötada. Peata VPN ja ühenda siis uuesti, et seade taas registreerida.';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'Järgmine muutmine võimalik: $date';
+  }
+
+  @override
+  String get connection_protocolLocked =>
+      'Protokolli muutmiseks katkesta VPN-i ühendus.';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return 'Asukoht $name pole praegu saadaval. Vali teine asukoht või proovi hiljem uuesti.';
+  }
+
+  @override
+  String get settings_contactSupport => 'Võta ühendust klienditoega';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'See tellimus on juba kasutusel $limit seadmes. Loo oma konto, et neid näha ja üks neist eemaldada.';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'Ilma kontota ei saa seda seadet pärast eemaldamist enam registreerida. Loo kõigepealt oma konto, et VPN-juurdepääs alles jääks.';
+
+  @override
+  String get guest_deviceRemoved =>
+      'See seade on sinu tellimusest eemaldatud. Selle uuesti registreerimiseks loo oma konto.';
+
+  @override
+  String get notice_tryAgainLater => 'Proovi hiljem uuesti.';
+
+  @override
+  String get billing_purchaseRefused =>
+      'Selle kontoga ei saa praegu tellimust vormistada. Proovi hiljem uuesti.';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'Sinu praeguse tellimuse eest on makse tasumata. Tasu see enne uue tellimuse alustamist.';
+
+  @override
+  String get account_deletionPassword =>
+      'Konto kustutamise kinnitamiseks sisestage oma parool.';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'Vale parool. Teie kontot ei kustutatud.';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'Sellel kontol on pooleli maksetoiming. Proovige uuesti, kui see on lõppenud.';
+
+  @override
+  String get account_deletionUnavailable =>
+      'Seda kontot ei saa veel rakenduses kustutada. Kustutamise taotlemiseks võtke ühendust klienditoega.';
 }

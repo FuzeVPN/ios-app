@@ -391,7 +391,7 @@ class AppLocalizationsHa extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'Ku tabbatar da adireshin imel ɗinku don amfani da VPN a wannan waya.';
+      'Ku tabbatar da adireshin imel ɗinku don amfani da VPN a wannan na’ura.';
 
   @override
   String get verification_resend => 'Sake aika imel';
@@ -523,7 +523,8 @@ class AppLocalizationsHa extends AppLocalizations {
   String get devices_empty => 'Babu na’urar VPN da aka yi wa rajista tukuna.';
 
   @override
-  String get devices_firstConnection => 'Za a ƙara wayarku a haɗin farko.';
+  String get devices_firstConnection =>
+      'Za a ƙara wannan na’ura a haɗin farko.';
 
   @override
   String get devices_thisDevice => 'Wannan na’ura';
@@ -596,7 +597,7 @@ class AppLocalizationsHa extends AppLocalizations {
   String get theme_dark => 'Duhu';
 
   @override
-  String get language_system => 'Harshen waya';
+  String get language_system => 'Harshen na’ura';
 
   @override
   String get language_fr => 'Français';
@@ -615,7 +616,7 @@ class AppLocalizationsHa extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'Wannan waya za ta katse haɗi da VPN kuma ta rasa damar shiga. Za a share bayanan haɗin VPN ɗinta bayan sabar ta tabbatar.';
+      'Wannan na’ura za ta katse haɗi da VPN kuma ta rasa damar shiga. Za a share bayanan haɗin VPN ɗinta bayan sabar ta tabbatar.';
 
   @override
   String dialog_removeOther(Object name) {
@@ -627,7 +628,7 @@ class AppLocalizationsHa extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'VPN zai tsaya, kuma sai kun sake shiga asusu. Maɓallan VPN ɗinku da aka ɓoye za su kasance a wannan waya don haɗinku na gaba.';
+      'VPN zai tsaya, kuma sai kun sake shiga asusu. Maɓallan VPN ɗinku da aka ɓoye za su kasance a wannan na’ura don haɗinku na gaba.';
 
   @override
   String get action_cancel => 'Soke';
@@ -826,8 +827,7 @@ class AppLocalizationsHa extends AppLocalizations {
           'Android ba ta tabbatar da cewa VPN ya tsaya a kan lokaci ba. Ku sake gwada dakatar da shi.',
       'flutter_disconnect_unexpected':
           'Wata matsala da ba a yi tsammani ba ta hana tabbatar da cewa ramin ya tsaya.',
-      'device_revoked':
-          'An soke damar VPN ta na’urar, kuma an cire bayanan sirrinta na gida.',
+      'device_revoked': 'An soke damar VPN ta na’urar.',
       'revoke_unexpected':
           'Ba a iya cire na’urar ba. Ku sabunta jerin, sannan ku sake gwadawa.',
       'identity_renewal_unexpected':
@@ -903,6 +903,7 @@ class AppLocalizationsHa extends AppLocalizations {
       'network_captive_portal': 'Ana buƙatar shiga cibiyar sadarwa',
       'network_unvalidated': 'Cibiyar sadarwa ba tare da intanet ba',
       'api_unreachable': 'FuzeVPN ba ta amsawa',
+      'guest_claim_pending': 'Sayayyar da za a kammala',
       'other': 'Sabis ba ya samuwa',
     });
     return '$_temp0';
@@ -978,6 +979,8 @@ class AppLocalizationsHa extends AppLocalizations {
           'Da alama wannan cibiyar sadarwa ba ta ba da damar shiga intanet. Ku gwada wata cibiyar sadarwa.',
       'api_unreachable':
           'FuzeVPN ba ta amsawa daga wannan cibiyar sadarwa. Ku sake gwadawa daga baya ko ku yi amfani da wata cibiyar sadarwa.',
+      'guest_claim_pending':
+          'Wata sayayya da aka yi a gidan yanar gizon tana jiran a kammala ta don wannan adireshi. Ku buɗe imel ɗin da muka aiko muku yanzu.',
       'other': 'An samu matsalar sabar. Ku sake gwadawa daga baya.',
     });
     return '$_temp0';
@@ -1150,6 +1153,7 @@ class AppLocalizationsHa extends AppLocalizations {
       'stealth_engine_unavailable': 'Stealth ba ya samuwa',
       'stealth_handshake_timeout': 'Stealth bai amsa ba',
       'cached_profile_unavailable': 'Babu haɗin da aka adana',
+      'start_requires_app': 'Ku fara haɗi daga manhajar',
       'other': 'Kuskuren VPN na asali wanda ba a rarraba ba',
     });
     return '$_temp0';
@@ -1214,7 +1218,7 @@ class AppLocalizationsHa extends AppLocalizations {
       'wireguard_stop_timeout':
           'Sabis ɗin WireGuard bai tabbatar da sakin mahaɗar VPN cikin lokacin da aka ƙayyade ba.',
       'wireguard_handshake_timeout':
-          'Ramin bai tabbatar da musafaha da sabar cikin lokaci ba.',
+          'Sabar ba ta amsa cikin lokaci ba. Ku gwada wata ƙa’ida ko wani wuri.',
       'openvpn_connection_timeout':
           'OpenVPN bai tabbatar da haɗi da sabar cikin lokaci ba.',
       'openvpn_core_unavailable':
@@ -1244,7 +1248,7 @@ class AppLocalizationsHa extends AppLocalizations {
       'openvpn_profile_rejected':
           'Bayanin martaba da aka karɓa daga sabar bai dace ba. Ku sake ƙirƙirar wannan na’ura, sannan ku sake gwadawa.',
       'openvpn_identity_inconsistent':
-          'Takardar shaidar ba ta dace da shaidar tsaro ta wannan waya ba. Ba a maye gurbin wani bayanin martaba na gida ba.',
+          'Takardar shaidar ba ta dace da shaidar tsaro ta wannan na’ura ba. Ba a maye gurbin wani bayanin martaba na gida ba.',
       'tls_handshake_failed':
           'Sabar ta ƙi tattaunawar TLS. Ku sake ƙirƙirar bayanin martaba idan matsalar ta ci gaba.',
       'tls_alert_unknown_ca':
@@ -1367,6 +1371,8 @@ class AppLocalizationsHa extends AppLocalizations {
           'Rami bai amsa ta hanyar Stealth ba. Ku sake gwadawa daga baya ko ku zaɓi wani wuri.',
       'cached_profile_unavailable':
           'Ba a iya isa FuzeVPN kuma babu haɗin da aka adana da ya dace da wannan wuri. Ku sake gwadawa daga baya.',
+      'start_requires_app':
+          'VPN ba zai iya farawa daga saituna ba. Ku fara haɗi daga FuzeVPN.',
       'other':
           'Wani reshe na asali wanda ba a rubuta ba ya gaza. Ku aika lambar rahoton bincike da ke ƙasa ga tallafi.',
     });
@@ -1516,7 +1522,7 @@ class AppLocalizationsHa extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'Ku ajiye wannan rahoto a wayarku don ci gaba da samunsa bayan kun rufe manhajar.';
+      'Ku ajiye wannan rahoto a wannan na’ura don ci gaba da samunsa bayan kun rufe manhajar.';
 
   @override
   String get diagnostics_run => 'Fara bincike';
@@ -2556,4 +2562,71 @@ class AppLocalizationsHa extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'Ana ɗora waɗanda aka fi so…';
+
+  @override
+  String get devices_outdated => 'Wataƙila ba a sabunta wannan jerin ba.';
+
+  @override
+  String get devices_removed =>
+      'An cire wannan na’ura daga asusunku. Ku haɗa VPN don sake yi mata rajista.';
+
+  @override
+  String get devices_removedVpnOn =>
+      'An cire wannan na’ura daga asusunku, don haka VPN ɗinta ba zai iya ci gaba da aiki ba. Ku dakatar da shi, sannan ku sake haɗawa don sake yi wa na’urar rajista.';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'Lokacin da za a iya sake canzawa: $date';
+  }
+
+  @override
+  String get connection_protocolLocked => 'Ku katse VPN don canza ƙa’ida.';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return 'Wurin $name ba ya samuwa a yanzu. Ku zaɓi wani wuri ko ku sake gwadawa daga baya.';
+  }
+
+  @override
+  String get settings_contactSupport => 'Tuntuɓi tallafi';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'Tuni ana amfani da wannan biyan kuɗi a na’urori $limit. Ku ƙirƙiri asusunku don ganin su da kuma cire ɗaya.';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'Idan babu asusu, ba za a iya sake yi wa wannan na’ura rajista ba bayan an cire ta. Ku fara ƙirƙirar asusunku don kiyaye damar VPN ɗinku.';
+
+  @override
+  String get guest_deviceRemoved =>
+      'An cire wannan na’ura daga biyan kuɗinku. Ku ƙirƙiri asusunku don sake yi mata rajista.';
+
+  @override
+  String get notice_tryAgainLater => 'Ku sake gwadawa daga baya.';
+
+  @override
+  String get billing_purchaseRefused =>
+      'Wannan asusu ba zai iya yin rajistar biyan kuɗi a yanzu ba. Ku sake gwadawa daga baya.';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'Akwai kuɗin da ba a biya ba na biyan kuɗinku na yanzu. Ku biya shi kafin ku fara wani sabo.';
+
+  @override
+  String get account_deletionPassword =>
+      'Ku shigar da kalmar sirrinku don tabbatar da goge asusunku.';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'Kalmar sirri ba daidai ba ce. Ba a goge asusunku ba.';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'Ana kan aiwatar da biyan kuɗi a wannan asusu. Ku sake gwadawa idan an kammala.';
+
+  @override
+  String get account_deletionUnavailable =>
+      'Ba a iya goge wannan asusu a cikin manhajar ba tukuna. Ku tuntuɓi tallafi don neman a goge shi.';
 }

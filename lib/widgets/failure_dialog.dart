@@ -5,11 +5,13 @@ import '../l10n/app_copy.dart';
 import 'whole_words.dart';
 
 /// Shows [notice] over the page whose control failed: the shared notice may
-/// be a long scroll away from it. True when the user asks to try again.
+/// be a long scroll away from it. True when the user takes the way out it
+/// offers, [actionKey]: to try again unless another one is given.
 Future<bool> showFailureDialog(
   BuildContext context, {
   required Key key,
   required AppNotice notice,
+  String actionKey = 'action.retry',
 }) async =>
     await showDialog<bool>(
       context: context,
@@ -37,7 +39,7 @@ Future<bool> showFailureDialog(
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: WholeWords(child: Text(context.copy('action.retry'))),
+            child: WholeWords(child: Text(context.copy(actionKey))),
           ),
         ],
       ),

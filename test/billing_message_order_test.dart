@@ -191,8 +191,13 @@ void main() {
       () => !f.controller.isBusy && f.api.verified.contains('new-token'),
     );
     expect(f.controller.messageKey, 'billing.success');
+    // A subscriber needs no purchase context: only a restore they ask for
+    // tells that it is missing.
     f.api.failingContexts.add(f.api.contextCalls + 1);
     await f.controller.refreshSubscription();
+    expect(f.controller.messageKey, isNull);
+    f.api.failingContexts.add(f.api.contextCalls + 1);
+    await f.controller.restorePurchases(userInitiated: true);
     expect(f.controller.messageKey, 'billing.comingSoon');
   });
 }

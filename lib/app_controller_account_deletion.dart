@@ -12,6 +12,12 @@ class _DeletionDoubt {
       this.userId == userId && this.guest == guest;
 }
 
+/// The server accepted the session and refused the password. Not an
+/// [ApiFailure]: that 401 must neither renew the session nor end it.
+class _DeletionPasswordRefused implements Exception {
+  const _DeletionPasswordRefused();
+}
+
 /// Per controller, the doubt still open.
 final Expando<_DeletionDoubt> _ambiguousAccountDeletions =
     Expando<_DeletionDoubt>('ambiguousAccountDeletion');
@@ -234,16 +240,49 @@ extension AccountDeletionController on VpnAppController {
     }();
   }
 
+  /// What a request the server did not accept tells the user.
+  static AppNotice _deletionFailureNotice(Object? error) {
+    final (String messageKey, Map<String, Object?> arguments) = switch (error) {
+      ApiFailure(code: 'billing_operation_in_progress') => (
+        'account.deletionPaymentPending',
+        const {},
+      ),
+      ApiFailure(statusCode: 429, retryAfterSeconds: final int seconds)
+          when seconds > 0 =>
+        ('notice.retryAfter', {'seconds': seconds}),
+      ApiFailure(statusCode: 429) => ('notice.tryAgainLater', const {}),
+      // The server has no such route, or keeps it from this kind of session:
+      // the same request will not succeed later.
+      ApiFailure(statusCode: 404) ||
+      ApiFailure(
+        code: 'account_login_required',
+      ) => ('account.deletionUnavailable', const {}),
+      _ => ('account.deletionFailed', const {}),
+    };
+    return AppNotice(
+      titleKey: 'settings.deleteAccount',
+      messageKey: messageKey,
+      arguments: arguments,
+    );
+  }
+
   /// Bind confirmation to the account that opened the dialog. A response
   /// arriving after a logout must never end the next session.
-  Future<void> requestAccountDeletion(Object expectedSession) async {
+  ///
+  /// A registered account is confirmed by its [password], which goes to that
+  /// one route and is kept nowhere. Answers why the account is still there;
+  /// null when it is not, when the session changed or when nothing was sent.
+  Future<AppNotice?> requestAccountDeletion(
+    Object expectedSession, {
+    String? password,
+  }) async {
     if (_disposed ||
         !canRequestAccountDeletion ||
         !identical(sessionIdentity, expectedSession) ||
         isAuthenticating ||
         isGuestActionBusy ||
         deletingAccount) {
-      return;
+      return null;
     }
     final owner = _beginAuthentication();
     final lineage = _sessionOperation.lineage;
@@ -266,28 +305,35 @@ extension AccountDeletionController on VpnAppController {
       if (api is! AccountDeletionRepository) {
         throw StateError('Account deletion unavailable');
       }
-      if (!current()) return;
+      if (!current()) return null;
       // After an unanswered request, a refusal to renew this account's access
       // means the server has most likely deleted it already.
       var probable = false;
       if (_accessDueForRenewal) {
         if (!repeated) {
-          if (!await _renewAccessForOperation()) return;
+          if (!await _renewAccessForOperation()) return null;
         } else {
           final identity = _identityOf(_session)!;
           final outcome = await _refreshAccess(identity);
-          if (!current() || !identical(_identityOf(_session), identity)) return;
+          if (!current() || !identical(_identityOf(_session), identity)) {
+            return null;
+          }
           probable = outcome == _Freshness.refused;
         }
       }
-      if (!current()) return;
+      if (!current()) return null;
       if (!probable) {
-        final deletion =
-            (api as AccountDeletionRepository).requestAccountDeletion;
+        final deletion = api as AccountDeletionRepository;
         Future<void> request(String access) async {
           try {
-            await deletion(access);
+            await (account.isGuest
+                ? deletion.requestAccountDeletion(access)
+                : deletion.deleteAccount(access, currentPassword: password!));
           } catch (error) {
+            if (error is ApiFailure &&
+                error.code == 'invalid_current_password') {
+              throw const _DeletionPasswordRefused();
+            }
             requestFailure = error;
             rethrow;
           }
@@ -296,7 +342,7 @@ extension AccountDeletionController on VpnAppController {
         final access = token!;
         if (repeated && !account.isGuest) {
           probable = await _authorizedReportingRefusal(request);
-          if (!current()) return;
+          if (!current()) return null;
         } else {
           try {
             await _authorized(request);
@@ -322,7 +368,7 @@ extension AccountDeletionController on VpnAppController {
           }
         }
       }
-      if (!current()) return;
+      if (!current()) return null;
       _ambiguousAccountDeletions[this] = null;
       _queueDeletedAccountPurge(account.userId, currentDeviceId);
       // The voluntary end also fences pending session writes, stops the
@@ -342,26 +388,34 @@ extension AccountDeletionController on VpnAppController {
               : 'account.deletionAccepted',
         );
       }
+      return null;
     } catch (error) {
+      final bool passwordRefused = error is _DeletionPasswordRefused;
       if (identical(error, requestFailure) && _deliveryUnknown(error)) {
         _ambiguousAccountDeletions[this] = _DeletionDoubt(
           account.userId,
           guest: account.isGuest,
         );
-      } else if (error is ApiFailure &&
-          error.statusCode != null &&
-          error.statusCode != 401 &&
-          !_isTransientFailure(error) &&
+      } else if ((passwordRefused ||
+              error is ApiFailure &&
+                  error.statusCode != null &&
+                  error.statusCode != 401 &&
+                  !_isTransientFailure(error)) &&
           _deletionInDoubt(account.userId, guest: account.isGuest)) {
         // The server answered for this account: it still exists.
         _ambiguousAccountDeletions[this] = null;
       }
-      if (current()) {
-        notice = const AppNotice(
+      if (!current()) return null;
+      // Said where the password is typed again, not over the page.
+      if (passwordRefused) {
+        return const AppNotice(
           titleKey: 'settings.deleteAccount',
-          messageKey: 'account.deletionFailed',
+          messageKey: 'account.deletionWrongPassword',
         );
       }
+      return notice = _deletionFailureNotice(
+        identical(error, requestFailure) ? error : null,
+      );
     } finally {
       if (identical(_deletionOwner, owner)) _deletionOwner = null;
       _finishAuthentication(owner);

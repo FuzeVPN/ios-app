@@ -139,6 +139,7 @@ class ApiErrorMessage {
     this.diagnosticCode,
     this.machineCode,
     this.httpStatus,
+    this.requestId,
   });
 
   final String titleKey;
@@ -148,6 +149,9 @@ class ApiErrorMessage {
   final String? diagnosticCode;
   final String? machineCode;
   final int? httpStatus;
+
+  /// [ApiException.requestId]: for the screen only.
+  final String? requestId;
 }
 
 /// Converts trusted API metadata into localization identifiers and parameters.
@@ -209,8 +213,9 @@ abstract final class ApiErrorMessages {
     return ApiErrorMessage(
       titleKey: 'notice.api.title',
       messageKey: networkCode == null && retryMessage
+          // Without a delay the limit may last an hour: promise nothing.
           ? retryAfter == null
-                ? 'notice.retryLater'
+                ? 'notice.tryAgainLater'
                 : 'notice.retryAfter'
           : networkCode == 'api_unreachable' && suggestStealth
           ? 'notice.apiUnreachable.stealth'
@@ -223,6 +228,7 @@ abstract final class ApiErrorMessages {
       diagnosticCode: 'API-$origin · ${failure.code}$layer$network',
       machineCode: failure.code,
       httpStatus: failure.statusCode,
+      requestId: failure is ApiException ? failure.requestId : null,
     );
   }
 

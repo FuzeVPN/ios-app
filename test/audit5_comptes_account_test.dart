@@ -93,7 +93,10 @@ void main() {
     /// A deletion request whose outcome is unknown.
     Future<void> askDeletion(AccountsHarness h, Object failure) async {
       h.server.down['deletion'] = failure;
-      await h.controller.requestAccountDeletion(h.controller.sessionIdentity!);
+      await h.controller.requestAccountDeletion(
+        h.controller.sessionIdentity!,
+        password: 'account-password',
+      );
       h.server.down.remove('deletion');
       expect(h.controller.notice?.messageKey, 'account.deletionFailed');
       expect(h.controller.isSignedIn, isTrue);

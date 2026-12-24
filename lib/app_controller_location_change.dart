@@ -25,6 +25,18 @@ extension VpnLocationChange on VpnAppController {
       locationMigration != null ||
       locationChangeProgress?.protocol == VpnProtocol.openVpn;
 
+  /// A server migration is under way and nothing follows it any more: its
+  /// follow failed or reached its limit. No tunnel runs either, so that
+  /// resuming it is all there is to do, and the main button offers it.
+  bool get canResumeLocationMigration =>
+      isLocationMigrationPending &&
+      !isStartingLocationMigration &&
+      !isConnecting &&
+      !isChangingLocation &&
+      !isIdentityBusy &&
+      !isDisconnecting &&
+      !isTunnelActive;
+
   // The server reported its new node activating, or ready, during this change:
   // the card never goes back to its preparation step afterwards.
   void _noteLocationChangeActivation() {

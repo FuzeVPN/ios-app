@@ -389,7 +389,7 @@ class AppLocalizationsIg extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'Kwado adreesị e-mail gị ka ị nwee ike iji VPN na ekwentị a.';
+      'Kwado adreesị e-mail gị ka ị nwee ike iji VPN na ngwaọrụ a.';
 
   @override
   String get verification_resend => 'Zipụ e-mail ọzọ';
@@ -521,7 +521,7 @@ class AppLocalizationsIg extends AppLocalizations {
 
   @override
   String get devices_firstConnection =>
-      'A ga-agbakwunye ekwentị gị n’oge njikọ mbụ.';
+      'A ga-agbakwunye ngwaọrụ a n’oge njikọ mbụ.';
 
   @override
   String get devices_thisDevice => 'Ngwaọrụ a';
@@ -593,7 +593,7 @@ class AppLocalizationsIg extends AppLocalizations {
   String get theme_dark => 'Ọchịchịrị';
 
   @override
-  String get language_system => 'Asụsụ ekwentị';
+  String get language_system => 'Asụsụ ngwaọrụ';
 
   @override
   String get language_fr => 'Français';
@@ -612,7 +612,7 @@ class AppLocalizationsIg extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'Ekwentị a ga-akwụsị njikọ VPN ma ghara inwe ike inweta ya ọzọ. A ga-ewepụ data njikọ VPN ya mgbe sava kwadoro.';
+      'Ngwaọrụ a ga-akwụsị njikọ VPN ma ghara inwe ike inweta ya ọzọ. A ga-ewepụ data njikọ VPN ya mgbe sava kwadoro.';
 
   @override
   String dialog_removeOther(Object name) {
@@ -624,7 +624,7 @@ class AppLocalizationsIg extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'VPN ga-akwụsị, ị ga-achọkwa ịbanye ọzọ. Igodo VPN gị e zoro ezo ga-anọgide na ekwentị a maka njikọ gị ọzọ.';
+      'VPN ga-akwụsị, ị ga-achọkwa ịbanye ọzọ. Igodo VPN gị e zoro ezo ga-anọgide na ngwaọrụ a maka njikọ gị ọzọ.';
 
   @override
   String get action_cancel => 'Kagbuo';
@@ -819,8 +819,7 @@ class AppLocalizationsIg extends AppLocalizations {
           'Android akwadoghị n’oge na VPN akwụsịrị. Nwaa ịkwụsị ya ọzọ.',
       'flutter_disconnect_unexpected':
           'Njehie a na-atụghị anya gbochiri nkwado na tunnel akwụsịrị.',
-      'device_revoked':
-          'Akagbuola inweta VPN nke ngwaọrụ ahụ, e wepụkwara ihe nzuzo ya dị na ngwaọrụ a.',
+      'device_revoked': 'Akagbuola inweta VPN nke ngwaọrụ ahụ.',
       'revoke_unexpected':
           'Enweghị ike iwepụ ngwaọrụ ahụ. Melite ndepụta ahụ ma nwaa ọzọ.',
       'identity_renewal_unexpected':
@@ -896,6 +895,7 @@ class AppLocalizationsIg extends AppLocalizations {
       'network_captive_portal': 'Ọ dị mkpa ịbanye na netwọk',
       'network_unvalidated': 'Netwọk na-enweghị ịntanetị',
       'api_unreachable': 'FuzeVPN anaghị aza',
+      'guest_claim_pending': 'Nzụta a ga-emecha',
       'other': 'Ọrụ adịghị dị',
     });
     return '$_temp0';
@@ -962,6 +962,8 @@ class AppLocalizationsIg extends AppLocalizations {
           'Ọ dị ka netwọk a anaghị enye ohere ịntanetị. Nwaa netwọk ọzọ.',
       'api_unreachable':
           'FuzeVPN anaghị aza site na netwọk a. Nwaa ọzọ ma emechaa ma ọ bụ jiri netwọk ọzọ.',
+      'guest_claim_pending':
+          'Nzụta e mere na weebụsaịtị na-echere ka e mechaa ya maka adreesị a. Mepee e-mail anyị zitere gị ugbu a.',
       'other': 'Njehie sava mere. Nwaa ọzọ mgbe e mesịrị.',
     });
     return '$_temp0';
@@ -1118,6 +1120,7 @@ class AppLocalizationsIg extends AppLocalizations {
       'stealth_engine_unavailable': 'Stealth adịghị',
       'stealth_handshake_timeout': 'Stealth azaghị',
       'cached_profile_unavailable': 'Enweghị njikọ echekwara',
+      'start_requires_app': 'Malite njikọ site na ngwa ahụ',
       'other': 'Njehie VPN nke injin amataghị ụdị ya',
     });
     return '$_temp0';
@@ -1181,7 +1184,7 @@ class AppLocalizationsIg extends AppLocalizations {
       'wireguard_stop_timeout':
           'Ọrụ WireGuard akwadoghị ịhapụ ọdụ netwọkụ VPN n’ime oge e kpebiri.',
       'wireguard_handshake_timeout':
-          'Tunnel akwadoghị nkwekọrịta njikọ na sava n’oge.',
+          'Sava azaghị n’oge. Nwaa usoro ọzọ ma ọ bụ ebe ọzọ.',
       'openvpn_connection_timeout': 'OpenVPN akwadoghị njikọ na sava n’oge.',
       'openvpn_core_unavailable':
           'Ụdị ngwa a enweghị injin OpenVPN a pụrụ iji.',
@@ -1210,7 +1213,7 @@ class AppLocalizationsIg extends AppLocalizations {
       'openvpn_profile_rejected':
           'Profaịlụ e nwetara site na sava adakọtaghị. Mepụta ngwaọrụ a ọzọ, wee nwaa ọzọ.',
       'openvpn_identity_inconsistent':
-          'Asambodo ahụ adakọtaghị na njirimara nchekwa nke ekwentị a. E dochighị profaịlụ ọ bụla dị na ngwaọrụ.',
+          'Asambodo ahụ adakọtaghị na njirimara nchekwa nke ngwaọrụ a. E dochighị profaịlụ ọ bụla dị na ngwaọrụ.',
       'tls_handshake_failed':
           'Sava jụrụ nkwekọrịta TLS. Mepụta profaịlụ ọzọ ma ọ bụrụ na nsogbu ahụ adịgide.',
       'tls_alert_unknown_ca':
@@ -1327,6 +1330,8 @@ class AppLocalizationsIg extends AppLocalizations {
           'Ọwara ahụ azaghị site na Stealth. Nwaa ọzọ ma emechaa ma ọ bụ họrọ ọnọdụ ọzọ.',
       'cached_profile_unavailable':
           'Enweghị ike iru FuzeVPN, ọ dịghịkwa njikọ echekwara dabara na ọnọdụ a. Nwaa ọzọ ma emechaa.',
+      'start_requires_app':
+          'VPN enweghị ike ịmalite site na ntọala. Malite njikọ site na FuzeVPN.',
       'other':
           'Otu ngalaba injin nke enweghị akwụkwọ nkọwa dara. Zipụrụ ndị nkwado koodu nyocha nsogbu egosiri n’okpuru.',
     });
@@ -1475,7 +1480,7 @@ class AppLocalizationsIg extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'Chekwaa akụkọ a na ekwentị gị iji debe ya mgbe ị mechiri ngwa ahụ.';
+      'Chekwaa akụkọ a na ngwaọrụ a iji debe ya mgbe ị mechiri ngwa ahụ.';
 
   @override
   String get diagnostics_run => 'Mee nyocha nsogbu';
@@ -2502,4 +2507,71 @@ class AppLocalizationsIg extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'Na-ebudata ndị kacha amasị…';
+
+  @override
+  String get devices_outdated => 'O nwere ike e melitebeghị ndepụta a.';
+
+  @override
+  String get devices_removed =>
+      'E wepụrụ ngwaọrụ a na akaụntụ gị. Jikọọ VPN iji debanye aha ya ọzọ.';
+
+  @override
+  String get devices_removedVpnOn =>
+      'E wepụrụ ngwaọrụ a na akaụntụ gị, ya mere VPN ya enweghịzi ike ịrụ ọrụ. Kwụsị ya, wee jikọọ ọzọ iji debanye aha ngwaọrụ ahụ ọzọ.';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'Mgbanwe ọzọ ga-ekwe omume: $date';
+  }
+
+  @override
+  String get connection_protocolLocked => 'Kwụsị njikọ VPN iji gbanwee usoro.';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return 'Ebe $name adịghị dị ugbu a. Họrọ ebe ọzọ ma ọ bụ nwaa ọzọ mgbe e mesịrị.';
+  }
+
+  @override
+  String get settings_contactSupport => 'Kpọtụrụ ndị nkwado';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'A na-eji ndebanye a ugbu a na ngwaọrụ $limit. Mepụta akaụntụ gị iji hụ ha ma wepụ otu.';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'Ọ bụrụ na ị nweghị akaụntụ, a gaghị enwe ike ịdebanye aha ngwaọrụ a ọzọ mgbe e wepụrụ ya. Buru ụzọ mepụta akaụntụ gị iji debe inweta VPN gị.';
+
+  @override
+  String get guest_deviceRemoved =>
+      'E wepụrụ ngwaọrụ a na ndebanye gị. Mepụta akaụntụ gị iji debanye aha ya ọzọ.';
+
+  @override
+  String get notice_tryAgainLater => 'Nwaa ọzọ mgbe e mesịrị.';
+
+  @override
+  String get billing_purchaseRefused =>
+      'Akaụntụ a enweghị ike ime ndebanye ugbu a. Nwaa ọzọ mgbe e mesịrị.';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'Enwere ụgwọ a na-akwụbeghị maka ndebanye gị nke ugbu a. Kwụọ ya tupu ị malite nke ọhụrụ.';
+
+  @override
+  String get account_deletionPassword =>
+      'Tinye paswọọdụ gị iji kwado nhichapụ akaụntụ gị.';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'Paswọọdụ ezighị ezi. E hichapụghị akaụntụ gị.';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'Ịkwụ ụgwọ na-aga n’ihu na akaụntụ a. Nwaa ọzọ mgbe ọ gwụchara.';
+
+  @override
+  String get account_deletionUnavailable =>
+      'Enwebeghị ike ihichapụ akaụntụ a na ngwa ahụ. Kpọtụrụ ndị nkwado iji rịọ ka e hichapụ ya.';
 }

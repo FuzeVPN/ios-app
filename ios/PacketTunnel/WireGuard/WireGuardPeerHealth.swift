@@ -163,6 +163,69 @@ struct WireGuardInitialWatch {
     }
 }
 
+/// WireGuard renews its keys every two minutes, and after fifteen seconds of
+/// data left unanswered. Two handshakes closer than that renewal with no data
+/// received in between tell that only the handshakes may pass. That is no
+/// verdict: the first seconds are watched again. Not thread-safe
+/// (WireGuardController.lock).
+struct WireGuardSilentHandshakes {
+    static let earlySeconds: UInt64 = 100
+
+    private var handshake: UInt64 = 0
+    private var received: UInt64 = 0
+
+    init() {}
+
+    /// One sample: the latest handshake (Unix seconds) and the data received,
+    /// handshakes excluded.
+    mutating func observe(handshake latest: UInt64, received data: UInt64) -> Bool {
+        guard latest != handshake else { return false }
+        let silent = handshake != 0 && latest > handshake && data == received &&
+            latest - handshake < WireGuardSilentHandshakes.earlySeconds
+        handshake = latest
+        received = data
+        return silent
+    }
+}
+
+/// How long the recovery of a direct protocol waits for the server before
+/// Automatic moves on: packets left for `windowMs` and nothing came back. Not
+/// thread-safe (PacketTunnelProvider.workQueue).
+struct WireGuardRecoveryWindow {
+    /// Longer than the renewal of a session the server lost: fifteen seconds
+    /// of unanswered data, then one handshake.
+    static let windowMs: UInt64 = 20_000
+    /// As for WireGuardInitialWatch: a longer pause is a sleep, or a path that
+    /// was gone, and the wait starts over.
+    static let maximumGapMs: UInt64 = 3_000
+
+    private var sampledAt: UInt64
+    private var previousSent: Int64?
+    private var unansweredSince: UInt64?
+
+    init(nowMs: UInt64) {
+        sampledAt = nowMs
+    }
+
+    /// One sample of the data packets sent, while nothing is received.
+    mutating func expired(sent: Int64, nowMs: UInt64) -> Bool {
+        if nowMs < sampledAt || nowMs - sampledAt > WireGuardRecoveryWindow.maximumGapMs {
+            self = WireGuardRecoveryWindow(nowMs: nowMs)
+        }
+        if let previous = previousSent {
+            if sent < previous {
+                unansweredSince = nil
+            } else if sent > previous && unansweredSince == nil {
+                unansweredSince = sampledAt
+            }
+        }
+        previousSent = sent
+        sampledAt = nowMs
+        guard let since = unansweredSince else { return false }
+        return nowMs - since >= WireGuardRecoveryWindow.windowMs
+    }
+}
+
 /// Answer to the solicitation sent after a wake that kept the engine's
 /// sockets (same attachment). A Stealth connection, or a NAT mapping, lost
 /// during sleep leaves the counters still: without a reception or a new

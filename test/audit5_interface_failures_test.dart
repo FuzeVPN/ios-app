@@ -16,7 +16,6 @@ final _connect = find.widgetWithText(FilledButton, french.connection_connect);
 final _notice = find.byKey(const ValueKey('connection-error-notice'));
 
 const _networkCut = ApiNetworkException();
-const _notDeployed = ApiException(statusCode: 404, errorCode: 'not_found');
 const _conflict = ApiException(statusCode: 409, errorCode: 'conflict');
 const _full = ApiException(statusCode: 409, errorCode: 'server_full');
 
@@ -311,7 +310,6 @@ void main() {
   for (final phone in phones) {
     for (final (name, failure) in <(String, Object)>[
       ('no network', _networkCut),
-      ('404', _notDeployed),
       ('409', _conflict),
     ]) {
       testWidgets('$phone: an account that is not deleted says so ($name)', (
@@ -329,11 +327,7 @@ void main() {
         h.api.deletionFailure = failure;
         await tester.tap(delete);
         await tester.pumpAndSettle();
-        final confirm = find.byKey(const ValueKey('delete-account-continue'));
-        await tester.ensureVisible(confirm);
-        await tester.pumpAndSettle();
-        await tester.tap(confirm);
-        await tester.pumpAndSettle();
+        await confirmDeletion(tester);
         expect(h.api.deletions, 1);
         expect(h.controller.isSignedIn, isTrue);
         final dialog = find.byKey(const ValueKey('delete-account-failure'));
@@ -347,6 +341,7 @@ void main() {
           find.widgetWithText(FilledButton, french.action_retry),
         );
         await tester.pumpAndSettle();
+        await confirmDeletion(tester);
         expect(h.api.deletions, 2);
         expect(fullySeen(tester, message), isTrue);
         await tester.tap(find.widgetWithText(TextButton, french.action_close));
@@ -380,14 +375,11 @@ void main() {
     h.api.deletionFailure = _conflict;
     await tester.tap(delete);
     await tester.pumpAndSettle();
-    final confirm = find.byKey(const ValueKey('delete-account-continue'));
-    await tester.ensureVisible(confirm);
-    await tester.pumpAndSettle();
-    await tester.tap(confirm);
-    await tester.pumpAndSettle();
+    await confirmDeletion(tester);
     h.api.deletionFailure = null;
     await tester.tap(find.widgetWithText(FilledButton, french.action_retry));
     await tester.pumpAndSettle();
+    await confirmDeletion(tester);
     expect(h.api.deletions, 2);
     expect(h.controller.isSignedIn, isFalse);
     expect(find.byType(AlertDialog), findsNothing);

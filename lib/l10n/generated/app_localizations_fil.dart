@@ -394,7 +394,7 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'Kumpirmahin ang iyong email address upang magamit ang VPN sa teleponong ito.';
+      'Kumpirmahin ang iyong email address upang magamit ang VPN sa device na ito.';
 
   @override
   String get verification_resend => 'Ipadala muli ang email';
@@ -532,7 +532,7 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get devices_firstConnection =>
-      'Idaragdag ang iyong telepono sa unang koneksyon.';
+      'Idaragdag ang device na ito sa unang koneksyon.';
 
   @override
   String get devices_thisDevice => 'Device na ito';
@@ -605,7 +605,7 @@ class AppLocalizationsFil extends AppLocalizations {
   String get theme_dark => 'Madilim';
 
   @override
-  String get language_system => 'Wika ng telepono';
+  String get language_system => 'Wika ng device';
 
   @override
   String get language_fr => 'Français';
@@ -624,7 +624,7 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'Mawawala sa VPN ang koneksyon ng teleponong ito at ang access nito. Aalisin ang datos ng koneksyon ng VPN kapag nakumpirma ng server.';
+      'Mawawala sa VPN ang koneksyon ng device na ito at ang access nito. Aalisin ang datos ng koneksyon ng VPN kapag nakumpirma ng server.';
 
   @override
   String dialog_removeOther(Object name) {
@@ -636,7 +636,7 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'Ihihinto ang VPN at kakailanganin mong mag-sign in muli. Mananatili sa teleponong ito ang iyong mga naka-encrypt na VPN key para sa susunod mong koneksyon.';
+      'Ihihinto ang VPN at kakailanganin mong mag-sign in muli. Mananatili sa device na ito ang iyong mga naka-encrypt na VPN key para sa susunod mong koneksyon.';
 
   @override
   String get action_cancel => 'Kanselahin';
@@ -847,8 +847,7 @@ class AppLocalizationsFil extends AppLocalizations {
           'Hindi nakumpirma ng Android sa tamang oras na nahinto ang VPN. Subukang ihinto itong muli.',
       'flutter_disconnect_unexpected':
           'Isang hindi inaasahang error ang pumigil sa pagkumpirma na nahinto ang tunnel.',
-      'device_revoked':
-          'Binawi ang access ng device sa VPN at inalis ang mga lokal na lihim nito.',
+      'device_revoked': 'Binawi ang access ng device sa VPN.',
       'revoke_unexpected':
           'Hindi maalis ang device. I-refresh ang listahan at subukan muli.',
       'identity_renewal_unexpected':
@@ -927,6 +926,7 @@ class AppLocalizationsFil extends AppLocalizations {
       'network_captive_portal': 'Kailangang mag-sign in sa network',
       'network_unvalidated': 'Network na walang internet',
       'api_unreachable': 'Hindi tumutugon ang FuzeVPN',
+      'guest_claim_pending': 'Hindi pa kumpleto ang pagbili',
       'other': 'Hindi magagamit ang serbisyo',
     });
     return '$_temp0';
@@ -1005,6 +1005,8 @@ class AppLocalizationsFil extends AppLocalizations {
           'Mukhang hindi nagbibigay ng access sa internet ang network na ito. Sumubok ng ibang network.',
       'api_unreachable':
           'Hindi tumutugon ang FuzeVPN mula sa network na ito. Subukan muli mamaya o gumamit ng ibang network.',
+      'guest_claim_pending':
+          'May pagbiling ginawa sa website na hinihintay pang makumpleto para sa address na ito. Buksan ang email na kakapadala lang namin sa iyo.',
       'other': 'May naganap na error sa server. Subukan muli mamaya.',
     });
     return '$_temp0';
@@ -1190,6 +1192,7 @@ class AppLocalizationsFil extends AppLocalizations {
       'stealth_engine_unavailable': 'Hindi available ang Stealth',
       'stealth_handshake_timeout': 'Hindi tumugon ang Stealth',
       'cached_profile_unavailable': 'Walang naka-save na koneksyon',
+      'start_requires_app': 'Simulan ang koneksyon mula sa app',
       'other': 'Hindi nauri na native VPN error',
     });
     return '$_temp0';
@@ -1255,7 +1258,7 @@ class AppLocalizationsFil extends AppLocalizations {
       'wireguard_stop_timeout':
           'Hindi nakumpirma ng serbisyo ng WireGuard ang pag-release ng interface ng VPN sa itinakdang oras.',
       'wireguard_handshake_timeout':
-          'Hindi nakumpirma ng tunnel ang handshake sa server sa tamang oras.',
+          'Hindi tumugon ang server sa tamang oras. Sumubok ng ibang protocol o lokasyon.',
       'openvpn_connection_timeout':
           'Hindi nakumpirma ng OpenVPN ang koneksyon sa server sa tamang oras.',
       'openvpn_core_unavailable':
@@ -1285,7 +1288,7 @@ class AppLocalizationsFil extends AppLocalizations {
       'openvpn_profile_rejected':
           'Hindi compatible ang profile na natanggap mula sa server. Gawin muli ang device na ito at subukan muli.',
       'openvpn_identity_inconsistent':
-          'Hindi tumutugma ang certificate sa secure identity ng teleponong ito. Walang lokal na profile na pinalitan.',
+          'Hindi tumutugma ang certificate sa secure identity ng device na ito. Walang lokal na profile na pinalitan.',
       'tls_handshake_failed':
           'Tinanggihan ng server ang TLS negotiation. Gawin muli ang profile kung magpatuloy ang problema.',
       'tls_alert_unknown_ca':
@@ -1411,6 +1414,8 @@ class AppLocalizationsFil extends AppLocalizations {
           'Hindi tumugon ang tunnel sa pamamagitan ng Stealth. Subukan muli mamaya o pumili ng ibang lokasyon.',
       'cached_profile_unavailable':
           'Hindi maabot ang FuzeVPN at walang naka-save na koneksyon na tugma sa lokasyong ito. Subukan muli mamaya.',
+      'start_requires_app':
+          'Hindi masisimulan ang VPN mula sa mga setting. Simulan ang koneksyon mula sa FuzeVPN.',
       'other':
           'Nabigo ang isang hindi dokumentadong native branch. Ipadala sa suporta ang diagnostic code na ipinapakita sa ibaba.',
     });
@@ -1563,7 +1568,7 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'I-save ang ulat na ito sa iyong telepono upang manatili ito kahit isara ang app.';
+      'I-save ang ulat na ito sa device na ito upang manatili ito kahit isara ang app.';
 
   @override
   String get diagnostics_run => 'Magpatakbo ng diagnostics';
@@ -2615,4 +2620,72 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'Nilo-load ang mga paborito…';
+
+  @override
+  String get devices_outdated => 'Maaaring luma na ang listahang ito.';
+
+  @override
+  String get devices_removed =>
+      'Inalis sa iyong account ang device na ito. Ikonekta ang VPN upang irehistro itong muli.';
+
+  @override
+  String get devices_removedVpnOn =>
+      'Inalis sa iyong account ang device na ito kaya hindi na gagana ang VPN nito. Ihinto ang VPN, pagkatapos ay kumonekta muli upang irehistro ulit ang device.';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'Susunod na posibleng pagpapalit: $date';
+  }
+
+  @override
+  String get connection_protocolLocked =>
+      'Idiskonekta ang VPN upang magpalit ng protocol.';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return 'Hindi magagamit ang lokasyong $name sa ngayon. Pumili ng ibang lokasyon o subukan muli mamaya.';
+  }
+
+  @override
+  String get settings_contactSupport => 'Makipag-ugnayan sa suporta';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'Ginagamit na ang subscription na ito sa $limit device. Gawin ang iyong account para makita ang mga ito at mag-alis ng isa.';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'Kung walang account, hindi na mairerehistrong muli ang device na ito kapag inalis. Gawin muna ang iyong account para mapanatili ang iyong access sa VPN.';
+
+  @override
+  String get guest_deviceRemoved =>
+      'Inalis sa iyong subscription ang device na ito. Gawin ang iyong account para irehistro itong muli.';
+
+  @override
+  String get notice_tryAgainLater => 'Subukan muli mamaya.';
+
+  @override
+  String get billing_purchaseRefused =>
+      'Hindi makakapag-subscribe ang account na ito sa ngayon. Subukan ulit mamaya.';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'May hindi pa nababayaran sa iyong kasalukuyang subscription. Bayaran muna ito bago magsimula ng bago.';
+
+  @override
+  String get account_deletionPassword =>
+      'Ilagay ang iyong password para kumpirmahin ang pagbura sa iyong account.';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'Mali ang password. Hindi nabura ang iyong account.';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'May isinasagawang pagbabayad sa account na ito. Subukang muli kapag tapos na ito.';
+
+  @override
+  String get account_deletionUnavailable =>
+      'Hindi pa mabubura ang account na ito sa app. Makipag-ugnayan sa suporta para hilingin ito.';
 }

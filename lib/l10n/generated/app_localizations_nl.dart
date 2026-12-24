@@ -391,7 +391,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'Bevestig je e-mailadres om de VPN op deze telefoon te gebruiken.';
+      'Bevestig je e-mailadres om de VPN op dit apparaat te gebruiken.';
 
   @override
   String get verification_resend => 'E-mail opnieuw verzenden';
@@ -527,7 +527,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get devices_firstConnection =>
-      'Je telefoon wordt bij de eerste verbinding toegevoegd.';
+      'Dit apparaat wordt bij de eerste verbinding toegevoegd.';
 
   @override
   String get devices_thisDevice => 'Dit apparaat';
@@ -600,7 +600,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get theme_dark => 'Donker';
 
   @override
-  String get language_system => 'Telefoontaal';
+  String get language_system => 'Apparaattaal';
 
   @override
   String get language_fr => 'Français';
@@ -619,7 +619,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'De verbinding van deze telefoon met de VPN wordt verbroken en de toegang gaat verloren. De VPN-verbindingsgegevens worden verwijderd nadat de server dit heeft bevestigd.';
+      'De verbinding van dit apparaat met de VPN wordt verbroken en de toegang gaat verloren. De VPN-verbindingsgegevens worden verwijderd nadat de server dit heeft bevestigd.';
 
   @override
   String dialog_removeOther(Object name) {
@@ -631,7 +631,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'De VPN wordt gestopt en je moet je opnieuw aanmelden. Je versleutelde VPN-sleutels blijven op deze telefoon staan voor je volgende verbinding.';
+      'De VPN wordt gestopt en je moet je opnieuw aanmelden. Je versleutelde VPN-sleutels blijven op dit apparaat staan voor je volgende verbinding.';
 
   @override
   String get action_cancel => 'Annuleren';
@@ -838,8 +838,7 @@ class AppLocalizationsNl extends AppLocalizations {
           'Android heeft niet op tijd bevestigd dat de VPN is gestopt. Probeer deze opnieuw te stoppen.',
       'flutter_disconnect_unexpected':
           'Een onverwachte fout verhinderde de bevestiging dat de tunnel is gestopt.',
-      'device_revoked':
-          'De VPN-toegang van het apparaat is ingetrokken en de lokale geheimen zijn verwijderd.',
+      'device_revoked': 'De VPN-toegang van het apparaat is ingetrokken.',
       'revoke_unexpected':
           'Het apparaat kon niet worden verwijderd. Vernieuw de lijst en probeer het opnieuw.',
       'identity_renewal_unexpected':
@@ -915,6 +914,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'network_captive_portal': 'Aanmelden bij netwerk vereist',
       'network_unvalidated': 'Netwerk zonder internet',
       'api_unreachable': 'FuzeVPN reageert niet',
+      'guest_claim_pending': 'Aankoop nog niet afgerond',
       'other': 'Service niet beschikbaar',
     });
     return '$_temp0';
@@ -994,6 +994,8 @@ class AppLocalizationsNl extends AppLocalizations {
           'Dit netwerk lijkt geen toegang tot internet te geven. Probeer een ander netwerk.',
       'api_unreachable':
           'FuzeVPN reageert niet vanaf dit netwerk. Probeer het later opnieuw of gebruik een ander netwerk.',
+      'guest_claim_pending':
+          'Een aankoop op de website moet voor dit adres nog worden afgerond. Open de e-mail die we je zojuist hebben gestuurd.',
       'other': 'Er is een serverfout opgetreden. Probeer het later opnieuw.',
     });
     return '$_temp0';
@@ -1165,6 +1167,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'stealth_engine_unavailable': 'Stealth niet beschikbaar',
       'stealth_handshake_timeout': 'Stealth reageerde niet',
       'cached_profile_unavailable': 'Geen opgeslagen verbinding',
+      'start_requires_app': 'Start de verbinding vanuit de app',
       'other': 'Niet-geclassificeerde native VPN-fout',
     });
     return '$_temp0';
@@ -1230,7 +1233,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'wireguard_stop_timeout':
           'De WireGuard-service heeft niet binnen de tijdslimiet bevestigd dat de VPN-interface is vrijgegeven.',
       'wireguard_handshake_timeout':
-          'De tunnel heeft niet op tijd bevestigd dat er een handshake met de server is uitgevoerd.',
+          'De server heeft niet op tijd gereageerd. Probeer een ander protocol of een andere locatie.',
       'openvpn_connection_timeout':
           'OpenVPN heeft niet op tijd bevestigd dat er verbinding met de server is gemaakt.',
       'openvpn_core_unavailable':
@@ -1260,7 +1263,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'openvpn_profile_rejected':
           'Het van de server ontvangen profiel is incompatibel. Maak dit apparaat opnieuw aan en probeer het opnieuw.',
       'openvpn_identity_inconsistent':
-          'Het certificaat komt niet overeen met de beveiligde identiteit van deze telefoon. Geen lokaal profiel is vervangen.',
+          'Het certificaat komt niet overeen met de beveiligde identiteit van dit apparaat. Geen lokaal profiel is vervangen.',
       'tls_handshake_failed':
           'De server heeft de TLS-onderhandeling geweigerd. Maak het profiel opnieuw aan als het probleem blijft bestaan.',
       'tls_alert_unknown_ca':
@@ -1385,6 +1388,8 @@ class AppLocalizationsNl extends AppLocalizations {
           'De tunnel reageerde niet via Stealth. Probeer het later opnieuw of kies een andere locatie.',
       'cached_profile_unavailable':
           'FuzeVPN is niet bereikbaar en geen opgeslagen verbinding past bij deze locatie. Probeer het later opnieuw.',
+      'start_requires_app':
+          'De VPN kan niet vanuit de instellingen worden gestart. Start de verbinding vanuit FuzeVPN.',
       'other':
           'Een niet-gedocumenteerde native tak is mislukt. Stuur de hieronder weergegeven diagnosecode naar de ondersteuning.',
     });
@@ -1535,7 +1540,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'Sla dit rapport op je telefoon op om het te bewaren nadat je de app hebt gesloten.';
+      'Sla dit rapport op dit apparaat op om het te bewaren nadat je de app hebt gesloten.';
 
   @override
   String get diagnostics_run => 'Diagnose uitvoeren';
@@ -2584,4 +2589,72 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'Favorieten laden…';
+
+  @override
+  String get devices_outdated => 'Deze lijst is mogelijk niet actueel.';
+
+  @override
+  String get devices_removed =>
+      'Dit apparaat is uit je account verwijderd. Maak verbinding met de VPN om het opnieuw te registreren.';
+
+  @override
+  String get devices_removedVpnOn =>
+      'Dit apparaat is uit je account verwijderd, waardoor de VPN er niet meer op kan werken. Stop de VPN en maak daarna opnieuw verbinding om het apparaat weer te registreren.';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'Volgende wijziging mogelijk: $date';
+  }
+
+  @override
+  String get connection_protocolLocked =>
+      'Verbreek de VPN-verbinding om het protocol te wijzigen.';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return 'De locatie $name is momenteel niet beschikbaar. Kies een andere locatie of probeer het later opnieuw.';
+  }
+
+  @override
+  String get settings_contactSupport => 'Contact opnemen met de ondersteuning';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'Dit abonnement wordt al op $limit apparaten gebruikt. Maak je account aan om ze te bekijken en er een te verwijderen.';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'Zonder account kan dit apparaat na verwijdering niet opnieuw worden geregistreerd. Maak eerst je account aan om je VPN-toegang te behouden.';
+
+  @override
+  String get guest_deviceRemoved =>
+      'Dit apparaat is uit je abonnement verwijderd. Maak je account aan om het opnieuw te registreren.';
+
+  @override
+  String get notice_tryAgainLater => 'Probeer het later opnieuw.';
+
+  @override
+  String get billing_purchaseRefused =>
+      'Met dit account kun je momenteel geen abonnement nemen. Probeer het later opnieuw.';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'Er staat nog een betaling open voor je huidige abonnement. Voldoe die voordat je een nieuw abonnement neemt.';
+
+  @override
+  String get account_deletionPassword =>
+      'Voer je wachtwoord in om de verwijdering van je account te bevestigen.';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'Onjuist wachtwoord. Je account is niet verwijderd.';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'Er wordt een betaling verwerkt voor dit account. Probeer het opnieuw zodra die is afgerond.';
+
+  @override
+  String get account_deletionUnavailable =>
+      'Dit account kan nog niet in de app worden verwijderd. Neem contact op met de ondersteuning om dit aan te vragen.';
 }

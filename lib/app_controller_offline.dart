@@ -1,6 +1,7 @@
 part of 'app_controller.dart';
 
-/// Local access to one prepared tunnel while /me is unreachable. This never
+/// Local access to one prepared tunnel while the API cannot tell whose
+/// session this is: no answer, a limit (429), an outage (5xx). This never
 /// admits an account or supplies a user profile to the rest of the app.
 class _OfflineStart {
   _OfflineStart(this.identity, this.preference);
@@ -11,6 +12,17 @@ class _OfflineStart {
 }
 
 extension OfflineTunnel on VpnAppController {
+  /// Only a session read back at startup, already bound to its account, may
+  /// use a prepared tunnel before /me.
+  void _beginOfflineStart(AuthSession session) {
+    if (!identical(session, _registeredSession) &&
+        _tunnel is OfflinePreparedGateway &&
+        _preparedGateway != null &&
+        protocolPreference != ProtocolPreference.openVpn) {
+      _offlineStart = _OfflineStart(_identityOf(session)!, protocolPreference);
+    }
+  }
+
   bool _ownsOfflineStart(_OfflineStart start) {
     final session = _session;
     return !_disposed &&
@@ -19,10 +31,17 @@ extension OfflineTunnel on VpnAppController {
         sessionTermination == null &&
         session != null &&
         identical(_identityOf(session), start.identity) &&
-        session.expiresAt.isAfter(DateTime.now()) &&
+        (session.expiresAt.isAfter(DateTime.now()) ||
+            _mayOutliveItsAccess(start.identity)) &&
         protocolPreference == start.preference &&
         profile == null;
   }
+
+  /// A renewable session outlives its one-hour access. Before the first
+  /// answer to a renewal, only native code knows whether this one is
+  /// renewable: it refuses the prepared target of a session that ended.
+  bool _mayOutliveItsAccess(_SessionIdentity identity) =>
+      _renewalStore != null && identity.renewal != _AccessRenewal.classic;
 
   PreparedTarget? get offlinePreparedTarget {
     final start = _offlineStart;
@@ -38,8 +57,9 @@ extension OfflineTunnel on VpnAppController {
     return start.target;
   }
 
-  /// Distinguish a transport failure of /me itself from an explicit refusal
-  /// followed by a failed session renewal. Only the former offers this path.
+  /// Distinguish a failure of /me that decides nothing from an explicit
+  /// refusal, even one followed by a failed session renewal. Only the former
+  /// offers this path.
   Future<UserProfile> _restoreProfileOrFindTunnel(void Function() check) async {
     final start = _offlineStart;
     if (start == null) return _authorized(_api.me);
@@ -48,19 +68,13 @@ extension OfflineTunnel on VpnAppController {
     final result = await _authorized((token) async {
       try {
         return await _api.me(token);
-      } on ApiNetworkException {
+      } on ApiFailure catch (error) {
         check();
-        if (_ownsOfflineStart(start)) {
-          // A system restore can hold the native tunnel lock for a whole
-          // round. Keep the retry and disconnect actions reachable.
-          start.target = await _readOfflineTarget(
-            start,
-          ).timeout(const Duration(seconds: 3), onTimeout: () => null);
+        if (_refusesOfflineStart(error)) {
+          _offlineStart = null;
+        } else {
+          await _findOfflineTarget(start);
         }
-        rethrow;
-      } on ApiFailure {
-        check();
-        _offlineStart = null;
         rethrow;
       }
     });
@@ -70,6 +84,34 @@ extension OfflineTunnel on VpnAppController {
       throw const NativeVpnException('invalid_arguments');
     }
     return result;
+  }
+
+  /// The service answered this request and refused it. A limit, an outage or
+  /// an answer that is not the API's says nothing of the account.
+  static bool _refusesOfflineStart(ApiFailure failure) {
+    final int? status = failure.statusCode;
+    return failure is ApiException &&
+        status != null &&
+        status >= 400 &&
+        status < 500 &&
+        status != 429;
+  }
+
+  /// The same when /me could not even be asked: the access expired and its
+  /// renewal failed for now. Native code reports a silent network, a 429 and
+  /// a 5xx alike; a refused renewal ends the session instead.
+  Future<void> _findTunnelWithoutRenewal() async {
+    final start = _offlineStart;
+    if (start != null) await _findOfflineTarget(start);
+  }
+
+  /// A system restore can hold the native tunnel lock for a whole round: the
+  /// wait is bounded to keep the retry and disconnect actions reachable.
+  Future<void> _findOfflineTarget(_OfflineStart start) async {
+    if (!_ownsOfflineStart(start)) return;
+    start.target = await _readOfflineTarget(
+      start,
+    ).timeout(const Duration(seconds: 3), onTimeout: () => null);
   }
 
   Future<PreparedTarget?> _readOfflineTarget(_OfflineStart start) async {

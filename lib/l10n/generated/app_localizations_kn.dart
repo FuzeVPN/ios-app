@@ -390,7 +390,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'ಈ ಫೋನ್‌ನಲ್ಲಿ VPN ಬಳಸಲು ನಿಮ್ಮ ಇಮೇಲ್ ವಿಳಾಸವನ್ನು ದೃಢೀಕರಿಸಿ.';
+      'ಈ ಸಾಧನದಲ್ಲಿ VPN ಬಳಸಲು ನಿಮ್ಮ ಇಮೇಲ್ ವಿಳಾಸವನ್ನು ದೃಢೀಕರಿಸಿ.';
 
   @override
   String get verification_resend => 'ಇಮೇಲ್ ಮತ್ತೆ ಕಳುಹಿಸಿ';
@@ -525,7 +525,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get devices_firstConnection =>
-      'ಮೊದಲ ಸಂಪರ್ಕದಲ್ಲಿ ನಿಮ್ಮ ಫೋನ್ ಸೇರಿಸಲಾಗುತ್ತದೆ.';
+      'ಮೊದಲ ಸಂಪರ್ಕದಲ್ಲಿ ಈ ಸಾಧನವನ್ನು ಸೇರಿಸಲಾಗುತ್ತದೆ.';
 
   @override
   String get devices_thisDevice => 'ಈ ಸಾಧನ';
@@ -598,7 +598,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get theme_dark => 'ಡಾರ್ಕ್';
 
   @override
-  String get language_system => 'ಫೋನ್ ಭಾಷೆ';
+  String get language_system => 'ಸಾಧನದ ಭಾಷೆ';
 
   @override
   String get language_fr => 'Français';
@@ -617,7 +617,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'ಈ ಫೋನ್ VPN ನಿಂದ ಸಂಪರ್ಕ ಕಡಿತಗೊಂಡು ಪ್ರವೇಶವನ್ನು ಕಳೆದುಕೊಳ್ಳುತ್ತದೆ. ಸರ್ವರ್ ದೃಢೀಕರಿಸಿದ ನಂತರ ಅದರ VPN ಸಂಪರ್ಕ ಡೇಟಾವನ್ನು ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ.';
+      'ಈ ಸಾಧನ VPN ನಿಂದ ಸಂಪರ್ಕ ಕಡಿತಗೊಂಡು ಪ್ರವೇಶವನ್ನು ಕಳೆದುಕೊಳ್ಳುತ್ತದೆ. ಸರ್ವರ್ ದೃಢೀಕರಿಸಿದ ನಂತರ ಅದರ VPN ಸಂಪರ್ಕ ಡೇಟಾವನ್ನು ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ.';
 
   @override
   String dialog_removeOther(Object name) {
@@ -629,7 +629,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'VPN ನಿಲ್ಲುತ್ತದೆ ಮತ್ತು ನೀವು ಮತ್ತೆ ಸೈನ್ ಇನ್ ಮಾಡಬೇಕಾಗುತ್ತದೆ. ನಿಮ್ಮ ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿದ VPN ಕೀಗಳು ಮುಂದಿನ ಸಂಪರ್ಕಕ್ಕಾಗಿ ಈ ಫೋನ್‌ನಲ್ಲೇ ಉಳಿಯುತ್ತವೆ.';
+      'VPN ನಿಲ್ಲುತ್ತದೆ ಮತ್ತು ನೀವು ಮತ್ತೆ ಸೈನ್ ಇನ್ ಮಾಡಬೇಕಾಗುತ್ತದೆ. ನಿಮ್ಮ ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿದ VPN ಕೀಗಳು ಮುಂದಿನ ಸಂಪರ್ಕಕ್ಕಾಗಿ ಈ ಸಾಧನದಲ್ಲೇ ಉಳಿಯುತ್ತವೆ.';
 
   @override
   String get action_cancel => 'ರದ್ದುಮಾಡಿ';
@@ -829,8 +829,7 @@ class AppLocalizationsKn extends AppLocalizations {
           'VPN ನಿಂತಿದೆ ಎಂಬುದನ್ನು Android ಸಮಯಕ್ಕೆ ಸರಿಯಾಗಿ ದೃಢೀಕರಿಸಲಿಲ್ಲ. ಮತ್ತೆ ನಿಲ್ಲಿಸಲು ಪ್ರಯತ್ನಿಸಿ.',
       'flutter_disconnect_unexpected':
           'ಟನಲ್ ನಿಂತಿದೆ ಎಂಬುದನ್ನು ದೃಢೀಕರಿಸುವುದನ್ನು ಅನಿರೀಕ್ಷಿತ ದೋಷ ತಡೆಯಿತು.',
-      'device_revoked':
-          'ಸಾಧನದ VPN ಪ್ರವೇಶವನ್ನು ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ ಮತ್ತು ಅದರ ಸ್ಥಳೀಯ ರಹಸ್ಯ ಮಾಹಿತಿಯನ್ನು ತೆಗೆದುಹಾಕಲಾಗಿದೆ.',
+      'device_revoked': 'ಸಾಧನದ VPN ಪ್ರವೇಶವನ್ನು ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ.',
       'revoke_unexpected':
           'ಸಾಧನವನ್ನು ತೆಗೆದುಹಾಕಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಪಟ್ಟಿಯನ್ನು ರಿಫ್ರೆಶ್ ಮಾಡಿ ಮತ್ತು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
       'identity_renewal_unexpected':
@@ -906,6 +905,7 @@ class AppLocalizationsKn extends AppLocalizations {
       'network_captive_portal': 'ನೆಟ್‌ವರ್ಕ್‌ಗೆ ಸೈನ್ ಇನ್ ಅಗತ್ಯವಿದೆ',
       'network_unvalidated': 'ಇಂಟರ್ನೆಟ್ ಇಲ್ಲದ ನೆಟ್‌ವರ್ಕ್',
       'api_unreachable': 'FuzeVPN ಪ್ರತಿಕ್ರಿಯಿಸುತ್ತಿಲ್ಲ',
+      'guest_claim_pending': 'ಪೂರ್ಣಗೊಳಿಸಬೇಕಾದ ಖರೀದಿ',
       'other': 'ಸೇವೆ ಲಭ್ಯವಿಲ್ಲ',
     });
     return '$_temp0';
@@ -976,6 +976,8 @@ class AppLocalizationsKn extends AppLocalizations {
           'ಈ ನೆಟ್‌ವರ್ಕ್ ಇಂಟರ್ನೆಟ್ ಪ್ರವೇಶ ನೀಡುತ್ತಿಲ್ಲವೆಂದು ತೋರುತ್ತದೆ. ಬೇರೆ ನೆಟ್‌ವರ್ಕ್ ಪ್ರಯತ್ನಿಸಿ.',
       'api_unreachable':
           'ಈ ನೆಟ್‌ವರ್ಕ್‌ನಿಂದ FuzeVPN ಪ್ರತಿಕ್ರಿಯಿಸುತ್ತಿಲ್ಲ. ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಬೇರೆ ನೆಟ್‌ವರ್ಕ್ ಬಳಸಿ.',
+      'guest_claim_pending':
+          'ವೆಬ್‌ಸೈಟ್‌ನಲ್ಲಿ ಮಾಡಿದ ಖರೀದಿಯೊಂದು ಈ ವಿಳಾಸಕ್ಕಾಗಿ ಪೂರ್ಣಗೊಳ್ಳಲು ಬಾಕಿ ಇದೆ. ನಾವು ಈಗಷ್ಟೇ ನಿಮಗೆ ಕಳುಹಿಸಿದ ಇಮೇಲ್ ತೆರೆಯಿರಿ.',
       'other': 'ಸರ್ವರ್ ದೋಷ ಸಂಭವಿಸಿದೆ. ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
     });
     return '$_temp0';
@@ -1134,6 +1136,7 @@ class AppLocalizationsKn extends AppLocalizations {
       'stealth_engine_unavailable': 'Stealth ಲಭ್ಯವಿಲ್ಲ',
       'stealth_handshake_timeout': 'Stealth ಪ್ರತಿಕ್ರಿಯಿಸಲಿಲ್ಲ',
       'cached_profile_unavailable': 'ಉಳಿಸಿದ ಸಂಪರ್ಕವಿಲ್ಲ',
+      'start_requires_app': 'ಆ್ಯಪ್‌ನಿಂದ ಸಂಪರ್ಕವನ್ನು ಪ್ರಾರಂಭಿಸಿ',
       'other': 'ವರ್ಗೀಕರಿಸದ ನೇಟಿವ್ VPN ದೋಷ',
     });
     return '$_temp0';
@@ -1199,7 +1202,7 @@ class AppLocalizationsKn extends AppLocalizations {
       'wireguard_stop_timeout':
           'ನಿಗದಿತ ಸಮಯದೊಳಗೆ VPN ಇಂಟರ್ಫೇಸ್ ಬಿಡುಗಡೆಯನ್ನು WireGuard ಸೇವೆ ದೃಢೀಕರಿಸಲಿಲ್ಲ.',
       'wireguard_handshake_timeout':
-          'ಟನಲ್ ನಿಗದಿತ ಸಮಯದೊಳಗೆ ಸರ್ವರ್‌ನೊಂದಿಗೆ ಹ್ಯಾಂಡ್‌ಶೇಕ್ ಅನ್ನು ದೃಢೀಕರಿಸಲಿಲ್ಲ.',
+          'ಸರ್ವರ್ ನಿಗದಿತ ಸಮಯದೊಳಗೆ ಪ್ರತಿಕ್ರಿಯಿಸಲಿಲ್ಲ. ಬೇರೆ ಪ್ರೋಟೋಕಾಲ್ ಅಥವಾ ಸ್ಥಳ ಬಳಸಿ ನೋಡಿ.',
       'openvpn_connection_timeout':
           'OpenVPN ನಿಗದಿತ ಸಮಯದೊಳಗೆ ಸರ್ವರ್‌ಗೆ ಸಂಪರ್ಕವನ್ನು ದೃಢೀಕರಿಸಲಿಲ್ಲ.',
       'openvpn_core_unavailable':
@@ -1229,7 +1232,7 @@ class AppLocalizationsKn extends AppLocalizations {
       'openvpn_profile_rejected':
           'ಸರ್ವರ್‌ನಿಂದ ಸ್ವೀಕರಿಸಿದ ಪ್ರೊಫೈಲ್ ಹೊಂದಿಕೆಯಾಗುವುದಿಲ್ಲ. ಈ ಸಾಧನವನ್ನು ಮರುರಚಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
       'openvpn_identity_inconsistent':
-          'ಪ್ರಮಾಣಪತ್ರ ಈ ಫೋನ್‌ನ ಸುರಕ್ಷಿತ ಗುರುತಿಗೆ ಹೊಂದಿಕೆಯಾಗುವುದಿಲ್ಲ. ಯಾವುದೇ ಸ್ಥಳೀಯ ಪ್ರೊಫೈಲ್ ಅನ್ನು ಬದಲಿಸಲಾಗಿಲ್ಲ.',
+          'ಪ್ರಮಾಣಪತ್ರ ಈ ಸಾಧನದ ಸುರಕ್ಷಿತ ಗುರುತಿಗೆ ಹೊಂದಿಕೆಯಾಗುವುದಿಲ್ಲ. ಯಾವುದೇ ಸ್ಥಳೀಯ ಪ್ರೊಫೈಲ್ ಅನ್ನು ಬದಲಿಸಲಾಗಿಲ್ಲ.',
       'tls_handshake_failed':
           'ಸರ್ವರ್ TLS ಮಾತುಕತೆಯನ್ನು ತಿರಸ್ಕರಿಸಿದೆ. ಸಮಸ್ಯೆ ಮುಂದುವರಿದರೆ ಪ್ರೊಫೈಲ್ ಅನ್ನು ಮರುರಚಿಸಿ.',
       'tls_alert_unknown_ca':
@@ -1352,6 +1355,8 @@ class AppLocalizationsKn extends AppLocalizations {
           'ಟನಲ್ Stealth ಮೂಲಕ ಪ್ರತಿಕ್ರಿಯಿಸಲಿಲ್ಲ. ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಬೇರೆ ಸ್ಥಳ ಆಯ್ಕೆಮಾಡಿ.',
       'cached_profile_unavailable':
           'FuzeVPN ತಲುಪಲಾಗುತ್ತಿಲ್ಲ ಮತ್ತು ಯಾವುದೇ ಉಳಿಸಿದ ಸಂಪರ್ಕ ಈ ಸ್ಥಳಕ್ಕೆ ಹೊಂದುತ್ತಿಲ್ಲ. ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
+      'start_requires_app':
+          'ಸೆಟ್ಟಿಂಗ್‌ಗಳಿಂದ VPN ಪ್ರಾರಂಭಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ. FuzeVPN ನಿಂದ ಸಂಪರ್ಕವನ್ನು ಪ್ರಾರಂಭಿಸಿ.',
       'other':
           'ದಾಖಲಿಸದ ನೇಟಿವ್ ಶಾಖೆ ವಿಫಲವಾಗಿದೆ. ಕೆಳಗೆ ತೋರಿಸಿರುವ ಡಯಾಗ್ನೋಸ್ಟಿಕ್ ಕೋಡ್ ಅನ್ನು ಬೆಂಬಲ ತಂಡಕ್ಕೆ ಕಳುಹಿಸಿ.',
     });
@@ -1502,7 +1507,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'ಆ್ಯಪ್ ಮುಚ್ಚಿದ ನಂತರವೂ ಈ ವರದಿ ಉಳಿಯಲು ನಿಮ್ಮ ಫೋನ್‌ನಲ್ಲಿ ಉಳಿಸಿ.';
+      'ಆ್ಯಪ್ ಮುಚ್ಚಿದ ನಂತರವೂ ಈ ವರದಿ ಉಳಿಯಲು ಈ ಸಾಧನದಲ್ಲಿ ಉಳಿಸಿ.';
 
   @override
   String get diagnostics_run => 'ಡಯಾಗ್ನೋಸ್ಟಿಕ್ಸ್ ನಡೆಸಿ';
@@ -2552,4 +2557,72 @@ class AppLocalizationsKn extends AppLocalizations {
   @override
   String get locations_favoritesLoading =>
       'ಮೆಚ್ಚಿನವುಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…';
+
+  @override
+  String get devices_outdated => 'ಈ ಪಟ್ಟಿ ಅಪ್‌ಡೇಟ್ ಆಗಿಲ್ಲದಿರಬಹುದು.';
+
+  @override
+  String get devices_removed =>
+      'ಈ ಸಾಧನವನ್ನು ನಿಮ್ಮ ಖಾತೆಯಿಂದ ತೆಗೆದುಹಾಕಲಾಗಿದೆ. ಅದನ್ನು ಮತ್ತೆ ನೋಂದಾಯಿಸಲು VPN ಸಂಪರ್ಕಿಸಿ.';
+
+  @override
+  String get devices_removedVpnOn =>
+      'ಈ ಸಾಧನವನ್ನು ನಿಮ್ಮ ಖಾತೆಯಿಂದ ತೆಗೆದುಹಾಕಲಾಗಿದೆ, ಆದ್ದರಿಂದ ಅದರ VPN ಇನ್ನು ಮುಂದೆ ಕೆಲಸ ಮಾಡುವುದಿಲ್ಲ. VPN ನಿಲ್ಲಿಸಿ, ನಂತರ ಸಾಧನವನ್ನು ಪುನಃ ನೋಂದಾಯಿಸಲು ಮತ್ತೆ ಸಂಪರ್ಕಿಸಿ.';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'ಮುಂದಿನ ಬದಲಾವಣೆ ಸಾಧ್ಯ: $date';
+  }
+
+  @override
+  String get connection_protocolLocked =>
+      'ಪ್ರೋಟೋಕಾಲ್ ಬದಲಿಸಲು VPN ಸಂಪರ್ಕ ಕಡಿತಗೊಳಿಸಿ.';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return '$name ಸ್ಥಳ ಸದ್ಯಕ್ಕೆ ಲಭ್ಯವಿಲ್ಲ. ಬೇರೆ ಸ್ಥಳವನ್ನು ಆಯ್ಕೆಮಾಡಿ ಅಥವಾ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+  }
+
+  @override
+  String get settings_contactSupport => 'ಬೆಂಬಲ ತಂಡವನ್ನು ಸಂಪರ್ಕಿಸಿ';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'ಈ ಚಂದಾದಾರಿಕೆ ಈಗಾಗಲೇ $limit ಸಾಧನಗಳಲ್ಲಿ ಬಳಕೆಯಲ್ಲಿದೆ. ಅವುಗಳನ್ನು ನೋಡಲು ಮತ್ತು ಒಂದನ್ನು ತೆಗೆದುಹಾಕಲು ನಿಮ್ಮ ಖಾತೆ ರಚಿಸಿ.';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'ಖಾತೆ ಇಲ್ಲದಿದ್ದರೆ, ತೆಗೆದುಹಾಕಿದ ನಂತರ ಈ ಸಾಧನವನ್ನು ಮತ್ತೆ ನೋಂದಾಯಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ. ನಿಮ್ಮ VPN ಪ್ರವೇಶವನ್ನು ಉಳಿಸಿಕೊಳ್ಳಲು ಮೊದಲು ನಿಮ್ಮ ಖಾತೆ ರಚಿಸಿ.';
+
+  @override
+  String get guest_deviceRemoved =>
+      'ಈ ಸಾಧನವನ್ನು ನಿಮ್ಮ ಚಂದಾದಾರಿಕೆಯಿಂದ ತೆಗೆದುಹಾಕಲಾಗಿದೆ. ಅದನ್ನು ಮತ್ತೆ ನೋಂದಾಯಿಸಲು ನಿಮ್ಮ ಖಾತೆ ರಚಿಸಿ.';
+
+  @override
+  String get notice_tryAgainLater => 'ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get billing_purchaseRefused =>
+      'ಈ ಖಾತೆಯಲ್ಲಿ ಸದ್ಯಕ್ಕೆ ಚಂದಾದಾರಿಕೆ ಪಡೆಯಲು ಸಾಧ್ಯವಿಲ್ಲ. ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'ನಿಮ್ಮ ಪ್ರಸ್ತುತ ಚಂದಾದಾರಿಕೆಯ ಪಾವತಿ ಬಾಕಿ ಇದೆ. ಹೊಸದನ್ನು ಪಡೆಯುವ ಮೊದಲು ಅದನ್ನು ಪಾವತಿಸಿ.';
+
+  @override
+  String get account_deletionPassword =>
+      'ನಿಮ್ಮ ಖಾತೆಯನ್ನು ಅಳಿಸುವುದನ್ನು ದೃಢೀಕರಿಸಲು ನಿಮ್ಮ ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ.';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'ಪಾಸ್‌ವರ್ಡ್ ತಪ್ಪಾಗಿದೆ. ನಿಮ್ಮ ಖಾತೆಯನ್ನು ಅಳಿಸಲಾಗಿಲ್ಲ.';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'ಈ ಖಾತೆಯಲ್ಲಿ ಪಾವತಿ ಪ್ರಕ್ರಿಯೆ ನಡೆಯುತ್ತಿದೆ. ಅದು ಮುಗಿದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get account_deletionUnavailable =>
+      'ಈ ಖಾತೆಯನ್ನು ಆ್ಯಪ್‌ನಲ್ಲಿ ಅಳಿಸಲು ಇನ್ನೂ ಸಾಧ್ಯವಿಲ್ಲ. ಅದಕ್ಕಾಗಿ ವಿನಂತಿಸಲು ಬೆಂಬಲ ತಂಡವನ್ನು ಸಂಪರ್ಕಿಸಿ.';
 }

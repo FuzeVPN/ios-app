@@ -55,7 +55,9 @@
     "stealth_build": "26.11.9",
     "patch": "ios/engine/xray-ios.patch",
     "patched_files_sha256": {
-      "app/proxyman/inbound/worker.go": "0ba35d67d28f190610f65847a0dbda59bce7005dac62eee3756bad444bbe0696",
+      "app/proxyman/inbound/worker.go": "00321c4d0886758fc2f789a2ab79e9402d1874d88494d68a8d04f2f979a65643",
+      "transport/pipe/pipe.go": "741742883435eada0d5fe3ca554ce9449ab13394ece253c235f6363b7d42beab",
+      "transport/pipe/impl.go": "4e0078c2c479713d4bea154acda1077757b010783bbdcc3ef99bfd9b9eb6e9e4",
       "transport/internet/reality/reality.go": "5e71e68a5bc8ec366f9b9da48499aab04f23dd5a982f0300fcbb3129bf68e3f8",
       "common/platform/platform.go": "6132f452cb905065675e7c5bcb5de1a99cf39f3ac03f34bfe36d7c6a586828c5",
       "transport/internet/splithttp/dialer.go": "3a7e02b5664e8662b0996772d6021fb94a096bfad5e367e9645297fe56c838fc"

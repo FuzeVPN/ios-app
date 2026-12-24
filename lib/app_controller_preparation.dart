@@ -47,6 +47,54 @@ extension _PreparedProfiles on VpnAppController {
     isLoadingDevices = false;
   }
 
+  /// The API removed [deviceId]: the list drops it at once, and one already
+  /// asked for, which may still hold it, is not used.
+  void _removeFromDevices(String deviceId) {
+    _devicesRefreshGeneration++;
+    isLoadingDevices = false;
+    deviceList = DeviceList(
+      limit: deviceList.limit,
+      devices: List<VpnDevice>.unmodifiable([
+        for (final device in deviceList.devices)
+          if (device.deviceId != deviceId) device,
+      ]),
+    );
+  }
+
+  /// The account's list, read again, no longer holds this device: it was
+  /// removed elsewhere, and only a connection registers it again.
+  bool get _deviceGone =>
+      _deviceListKnown &&
+      !_devicesDoubtful &&
+      currentDeviceId != null &&
+      currentDevice == null;
+
+  /// Tells once that this device was removed elsewhere, in place of the
+  /// failure of the prepared start it explains. Any other message keeps its
+  /// place and work under way says its own: the next list may then tell it.
+  void _tellDeviceRemoved() {
+    if (!_deviceGone || isIdentityBusy) return;
+    final guest = profile?.isGuest == true;
+    if (guest) _noteGuestRefusal('guest.deviceRemoved');
+    if (_removedDeviceTold == _deviceEpoch) return;
+    final shown = notice;
+    if (shown != null &&
+        !(shown.titleKey == 'notice.native.title' &&
+            '${shown.arguments['code']}'.endsWith('_handshake_timeout'))) {
+      return;
+    }
+    _removedDeviceTold = _deviceEpoch;
+    notice = AppNotice(
+      titleKey: 'notice.controller.title',
+      messageKey: guest
+          ? 'guest.deviceRemoved'
+          : isTunnelActive
+          ? 'devices.removedVpnOn'
+          : 'devices.removed',
+      arguments: const {'code': 'device_revoked'},
+    );
+  }
+
   /// Sends a request that moves this device or removes something from it. Its
   /// answer may be lost, or come after the attempt that asked was cancelled.
   Future<T> _changingDevice<T>(Future<T> Function() send) async {
@@ -61,11 +109,14 @@ extension _PreparedProfiles on VpnAppController {
 
   /// Triggered by successful account, catalogue and device reads, and on
   /// foreground return. It never requests VPN permission or moves a device.
+  /// At a location the catalogue leaves out, a device kept there is checked as
+  /// elsewhere, and only a profile that met no answer is asked for again.
   void _prepareProfilesInBackground({bool afterRegistration = false}) {
     final gateway = _preparedGateway;
     final operation = _sessionOperation;
     final account = profile;
-    final location = _amneziaLocation;
+    final listed = _listed(selectedLocation?.id);
+    final location = listed ?? (_keepsLocation ? selectedLocation : null);
     if (gateway == null ||
         _api is! AmneziaApiRepository ||
         _disposed ||
@@ -78,7 +129,7 @@ extension _PreparedProfiles on VpnAppController {
         !_sessionLive(_session!) ||
         !_deviceListKnown ||
         location == null ||
-        !location.supports(VpnProtocol.wireGuard) ||
+        !(listed?.supports(VpnProtocol.wireGuard) ?? true) ||
         identical(_deviceRemovedIn, operation.lineage) ||
         (!afterRegistration && (isIdentityBusy || isChangingLocation)) ||
         isDisconnecting ||
@@ -91,6 +142,11 @@ extension _PreparedProfiles on VpnAppController {
       // Once per occasion, and back here with the list. A failure waits for
       // the next occasion.
       if (!isLoadingDevices) unawaited(_refreshDevices(quiet: true));
+      return;
+    }
+    if (listed == null &&
+        (!location.supports(VpnProtocol.wireGuard) ||
+            _silentProfile != (currentDeviceId, location.id))) {
       return;
     }
     final running = _profilePreparation;
@@ -162,19 +218,28 @@ extension _PreparedProfiles on VpnAppController {
   }
 
   void _schedulePreparationRetry(ApiFailure failure) {
+    final unsubscribed = failure.code == 'subscription_required';
     if (_preparedGateway == null ||
         _disposed ||
         !_sessionOperation.isCurrent ||
-        (failure is! ApiNetworkException &&
+        (!unsubscribed &&
+            failure is! ApiNetworkException &&
             failure.statusCode != 429 &&
             (failure.statusCode ?? 0) < 500)) {
       return;
     }
+    // The right this profile shows ended since: the profile is read again.
+    // Should it still show that right, the next preparation waits for the
+    // delay below rather than be refused at once.
+    if (unsubscribed) unawaited(refreshGuestAccount());
     final mandatory =
-        failure.retryAfterSeconds != null || failure.statusCode == 429;
+        unsubscribed ||
+        failure.retryAfterSeconds != null ||
+        failure.statusCode == 429;
     if (_preparationRetryRequired && !mandatory) return;
     final seconds =
-        failure.retryAfterSeconds ?? (failure.statusCode == 429 ? 60 : 30);
+        failure.retryAfterSeconds ??
+        (unsubscribed || failure.statusCode == 429 ? 60 : 30);
     _preparationRetry?.cancel();
     _preparationRetryRequired = mandatory;
     _preparationRetry = Timer(Duration(seconds: max(1, seconds)), () {
@@ -281,6 +346,8 @@ extension _PreparedProfiles on VpnAppController {
         key,
         location,
         renewRevokedKey: false,
+        // Nobody asked for it, and another protocol may run with that IPv6.
+        mayGiveUpIpv6: false,
       );
       attempt.check();
       if (bound != null && registration.configuration.deviceId != bound) {
@@ -305,7 +372,9 @@ extension _PreparedProfiles on VpnAppController {
     // stealth POST does not wait behind an AmneziaWG 202 and its polls.
     final entries = _prepareStealthEntries(attempt);
     try {
-      if ((!hasAmnezia || silent) &&
+      // At a location left out of the catalogue, only a profile that this
+      // device already has is asked for again.
+      if ((hasAmnezia ? silent : _listed(location.id) != null) &&
           amneziaProposable &&
           !_amneziaKeyRevoked &&
           _removedAmneziaAt != (job.session.lineage, location.id)) {

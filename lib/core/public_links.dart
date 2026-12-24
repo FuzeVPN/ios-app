@@ -32,6 +32,9 @@ abstract final class PublicLinks {
     _ => null,
   };
 
+  /// The contact address already printed at the foot of the service's e-mails.
+  static final Uri support = Uri(scheme: 'mailto', path: 'contact@fuzevpn.com');
+
   static final Uri playSubscriptions = Uri.https(
     'play.google.com',
     '/store/account/subscriptions',

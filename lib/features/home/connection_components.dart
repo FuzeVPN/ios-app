@@ -1,9 +1,16 @@
 part of 'home_shell.dart';
 
 class VerificationBanner extends StatelessWidget {
-  const VerificationBanner({super.key, required this.controller});
+  const VerificationBanner({
+    super.key,
+    required this.controller,
+    this.onResend,
+  });
 
   final VpnAppController controller;
+
+  /// For a page that shows itself what the resend answers.
+  final VoidCallback? onResend;
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +57,7 @@ class VerificationBanner extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             TextButton.icon(
-              onPressed: controller.resendVerification,
+              onPressed: onResend ?? controller.resendVerification,
               icon: const Icon(Icons.send_outlined),
               label: Text(context.copy('verification.resend')),
             ),
@@ -437,6 +444,22 @@ class ConnectionLocationSelector extends StatelessWidget {
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ] else ...<Widget>[
+                      if (location != null &&
+                          !controller.isTunnelActive &&
+                          controller.selectedLocationUnlisted) ...<Widget>[
+                        const SizedBox(height: 3),
+                        Text(
+                          context.copy(
+                            'connection.locationUnavailable',
+                            arguments: <String, Object?>{
+                              'name': location.displayName,
+                            },
+                          ),
+                          style: Theme.of(
+                            context,
+                          ).textTheme.bodySmall?.copyWith(color: scheme.error),
+                        ),
+                      ],
                       const SizedBox(height: 6),
                       Text(
                         context.copy('connection.changeLocation'),
@@ -875,7 +898,9 @@ class LocationMigrationBanner extends StatelessWidget {
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],
+                  // The main button offers it when nothing else is left to do.
                   if (migration != null &&
+                      !controller.canResumeLocationMigration &&
                       !controller.needsStopConfirmation &&
                       !controller.isDisconnecting &&
                       !controller.isConnecting &&
@@ -962,6 +987,20 @@ class ProtocolOptions extends StatelessWidget {
               style: Theme.of(context).textTheme.labelLarge,
             ),
           ),
+          // None can be chosen while a tunnel runs.
+          if (controller.isTunnelActive) ...<Widget>[
+            const SizedBox(height: 4),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                context.copy('connection.protocolLocked'),
+                key: const ValueKey('protocol-locked'),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: 6),
           Semantics(
             container: true,
@@ -1187,6 +1226,9 @@ enum _PrimaryVpnMode {
   /// A location change or its migration is under way: disabled.
   changingLocation,
 
+  /// A migration is under way that nothing follows any more: it is resumed.
+  resumeChange,
+
   /// Other connection work is under way: disabled.
   connecting,
 
@@ -1206,6 +1248,9 @@ _PrimaryVpnMode _primaryVpnMode(VpnAppController controller) {
     return controller.isDisconnecting || phase == VpnRuntimePhase.disconnecting
         ? _PrimaryVpnMode.stopping
         : _PrimaryVpnMode.disconnect;
+  }
+  if (controller.canResumeLocationMigration) {
+    return _PrimaryVpnMode.resumeChange;
   }
   if (controller.isChangingLocation || controller.isLocationMigrationPending) {
     return _PrimaryVpnMode.changingLocation;
@@ -1316,6 +1361,19 @@ class PrimaryVpnAction extends StatelessWidget {
               ),
             ],
           ],
+        );
+      case _PrimaryVpnMode.resumeChange:
+        return FilledButton.icon(
+          style: actionStyle,
+          autofocus: autofocus,
+          onPressed: controller.resumeLocationMigration,
+          icon: const Icon(Icons.refresh, size: 26),
+          label: WholeWords(
+            child: Text(
+              context.copy('migration.resume'),
+              textAlign: TextAlign.center,
+            ),
+          ),
         );
       case _PrimaryVpnMode.changingLocation:
       case _PrimaryVpnMode.connecting:

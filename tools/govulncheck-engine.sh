@@ -14,7 +14,7 @@
 # govulncheck is installed at the version of tools/dependency-pins.json; the
 # go command checks every module it downloads against sum.golang.org. The
 # scan reads the pristine module graph of ios/engine, without the
-# fuzevpn_xray_patched tag: xray-ios.patch changes four files, not the module
+# fuzevpn_xray_patched tag: xray-ios.patch changes six files, not the module
 # versions the database is matched against.
 
 source "$(dirname "$0")/lib/common.sh"

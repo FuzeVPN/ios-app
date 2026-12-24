@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart' show DateFormat, Intl;
 
 import '../../app_controller.dart';
 import '../../app_theme.dart';

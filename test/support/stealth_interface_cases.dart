@@ -491,25 +491,10 @@ void stealthInterfaceTests() {
       expect(find.text('Mettre à jour'), findsOneWidget);
     });
 
-    // A connection asked while Stealth is shown and refused for want of
-    // entries, with what the entries request answered.
-    Future<VpnAppController> refusedStealthConnection(
+    Future<void> showConnectionPage(
       WidgetTester tester,
-      ApiFailure answer,
+      VpnAppController controller,
     ) async {
-      final h = await tester.runAsync(
-        () => _stealthHarness(preference: 'stealth'),
-      );
-      addTearDown(() => tester.runAsync(h!.close));
-      final controller = h!.controller;
-      h.api.entriesAnswers.add(answer);
-      expect(
-        controller.effectiveProtocolPreference,
-        ProtocolPreference.stealth,
-      );
-      await tester.runAsync(controller.connect);
-      expect(h.tunnel.wireGuardConnections, isEmpty);
-      expect(h.tunnel.transportConnections, isEmpty);
       tester.view.physicalSize = const Size(800, 2400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -531,17 +516,41 @@ void stealthInterfaceTests() {
         ),
       );
       await tester.pumpAndSettle();
-      return controller;
+    }
+
+    final connectButton = find.widgetWithText(FilledButton, 'Se connecter');
+
+    // A connection asked while Stealth is shown and refused for want of
+    // entries, with what the entries request answered.
+    Future<_StealthHarness> refusedStealthConnection(
+      WidgetTester tester,
+      ApiFailure answer,
+    ) async {
+      final h = await tester.runAsync(
+        () => _stealthHarness(preference: 'stealth'),
+      );
+      addTearDown(() => tester.runAsync(h!.close));
+      final controller = h!.controller;
+      h.api.entriesAnswers.add(answer);
+      expect(
+        controller.effectiveProtocolPreference,
+        ProtocolPreference.stealth,
+      );
+      await tester.runAsync(controller.connect);
+      expect(h.tunnel.wireGuardConnections, isEmpty);
+      expect(h.tunnel.transportConnections, isEmpty);
+      await showConnectionPage(tester, controller);
+      return h;
     }
 
     testWidgets('Stealth refused for want of entries while the mode stays '
         'offered: the error, Stealth still shown, the remedy at hand', (
       tester,
     ) async {
-      final controller = await refusedStealthConnection(
+      final controller = (await refusedStealthConnection(
         tester,
         const ApiException(statusCode: 500, errorCode: 'server_error'),
-      );
+      )).controller;
       expect(controller.tunnelState.phase, VpnRuntimePhase.error);
       expect(find.text('Connexion indisponible'), findsOneWidget);
       expect(
@@ -571,15 +580,17 @@ void stealthInterfaceTests() {
       expect(controller.canSelectProtocol, isTrue);
     });
 
-    testWidgets('withdrawn Stealth shows the error and alternatives without '
-        'switching to Automatic', (tester) async {
-      final controller = await refusedStealthConnection(
+    testWidgets('Stealth unavailable for now shows the error and can be tried '
+        'again, without switching to Automatic', (tester) async {
+      final h = await refusedStealthConnection(
         tester,
         const ApiException(statusCode: 409, errorCode: 'stealth_unavailable'),
       );
+      final controller = h.controller;
       expect(controller.tunnelState.phase, VpnRuntimePhase.error);
       expect(find.text('Connexion indisponible'), findsOneWidget);
-      expect(find.text('Furtif indisponible'), findsWidgets);
+      // The title of the notice, no longer the choice itself.
+      expect(find.text('Furtif indisponible'), findsOneWidget);
       expect(
         find.text(
           'Le mode Furtif est indisponible pour le moment. Réessayez ou '
@@ -589,16 +600,168 @@ void stealthInterfaceTests() {
       );
       expect(find.text('Furtif n’est pas prêt'), findsNothing);
       expect(find.text('Protocole · Automatique'), findsNothing);
-      expect(find.text('Protocole · Furtif indisponible'), findsWidgets);
-      final Finder connect = find.widgetWithText(FilledButton, 'Se connecter');
-      expect(tester.widget<FilledButton>(connect).onPressed, isNull);
+      expect(find.text('Protocole · Furtif'), findsWidgets);
       expect(_protocolTile(tester, 'automatic').selected, isFalse);
       expect(_protocolTile(tester, 'automatic').onSelected, isNotNull);
       expect(
         find.byKey(const ValueKey('connection-error-update-app')),
         findsNothing,
       );
+      // The notice says to try again: a return to the app changes nothing to
+      // it, and the button asks for the entries again.
+      await tester.runAsync(() async {
+        await controller.onAppResumed();
+        await pumpEventQueue();
+      });
+      await tester.pumpAndSettle();
+      expect(tester.widget<FilledButton>(connectButton).onPressed, isNotNull);
+      await tester.ensureVisible(connectButton);
+      await tester.runAsync(() async {
+        await tester.tap(connectButton);
+        await pumpEventQueue();
+      });
+      expect(h.tunnel.transportConnections, [WireGuardTransport.stealth]);
+      await tester.pumpWidget(const SizedBox.shrink());
     });
+
+    testWidgets('Stealth unavailable for now can be chosen again', (
+      tester,
+    ) async {
+      final h = await tester.runAsync(
+        () => _stealthHarness(preference: 'stealth'),
+      );
+      addTearDown(() => tester.runAsync(h!.close));
+      h!.api.entriesAnswers.add(
+        const ApiException(statusCode: 409, errorCode: 'stealth_unavailable'),
+      );
+      await tester.runAsync(h.controller.connect);
+      await tester.runAsync(
+        () =>
+            h.controller.selectProtocolPreference(ProtocolPreference.automatic),
+      );
+      await _showProtocolOptions(tester, h.controller);
+      expect(_protocolTile(tester, 'stealth').label, 'Furtif');
+      expect(_protocolTile(tester, 'stealth').onSelected, isNotNull);
+      // Nothing suggests it meanwhile, nor uses it by itself.
+      expect(h.controller.stealthProposable, isFalse);
+    });
+
+    test('an offer still being read gives up no running tunnel', () async {
+      final h = await _stealthHarness(
+        preference: 'stealth',
+        prepare: (api, _) => api.availabilityGate = Completer<void>(),
+      );
+      addTearDown(h.close);
+      expect(h.controller.isStealthLocation(_frankfurt), isTrue);
+      h.controller.tunnelState = VpnRuntimeState(
+        phase: VpnRuntimePhase.connected,
+        protocol: VpnProtocol.wireGuard,
+        locationId: _frankfurt.id,
+      );
+      expect(h.controller.isStealthLocation(_frankfurt), isFalse);
+      h.api.availabilityGate?.complete();
+      await pumpEventQueue();
+    });
+
+    // At startup, without anything pressed: the offer or the entries may stay
+    // unknown for a whole request, or longer.
+    for (final (what, prepare)
+        in <(String, void Function(_PreparedApi, _PreparedTunnel))>[
+          (
+            'entries unavailable for now',
+            (api, _) => api.entriesAnswers.add(
+              const ApiException(
+                statusCode: 409,
+                errorCode: 'stealth_unavailable',
+              ),
+            ),
+          ),
+          (
+            'an offer that could not be read',
+            (api, _) => api.availabilityAnswer = const ApiNetworkException(
+              stage: 'connect',
+            ),
+          ),
+          (
+            'an offer still being read',
+            (api, _) => api.availabilityGate = Completer<void>(),
+          ),
+          (
+            'entries kept on the device, the offer still being read',
+            (api, tunnel) {
+              tunnel.keepEntries('device-current');
+              api.availabilityGate = Completer<void>();
+            },
+          ),
+        ]) {
+      testWidgets('the Stealth choice can be connected with $what', (
+        tester,
+      ) async {
+        final h = await tester.runAsync(
+          () => _preparedHarness(
+            preference: ProtocolPreference.stealth,
+            profiles: {VpnProtocol.wireGuard},
+            prepare: prepare,
+          ),
+        );
+        await tester.runAsync(pumpEventQueue);
+        expect(h!.tunnel.starts, isEmpty);
+        await showConnectionPage(tester, h.controller);
+        expect(find.textContaining('Furtif indisponible'), findsNothing);
+        expect(tester.widget<FilledButton>(connectButton).onPressed, isNotNull);
+        // Only an answer says which locations have an entry.
+        expect(
+          h.controller.isStealthLocation(_frankfurt02),
+          h.api.availabilityAnswer is ApiFailure ||
+              h.api.availabilityGate != null,
+        );
+        h.api.availabilityGate?.complete();
+        await tester.runAsync(pumpEventQueue);
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(minutes: 1));
+      });
+    }
+
+    for (final (what, prepare)
+        in <(String, void Function(_StealthApi, _StealthTunnel))>[
+          (
+            'the service does not offer it',
+            (api, _) => api.availabilityAnswer =
+                const StealthAvailability.unavailable(),
+          ),
+          (
+            'the API is older than it',
+            (api, _) => api.availabilityAnswer = const ApiException(
+              statusCode: 404,
+              errorCode: 'not_found',
+            ),
+          ),
+          (
+            'the account must sign in',
+            (api, _) => api.availabilityAnswer = const ApiException(
+              statusCode: 409,
+              errorCode: 'account_login_required',
+            ),
+          ),
+          (
+            'this build has no engine',
+            (_, tunnel) => tunnel.engine = StealthEngineStatus.fromWire(
+              const <String, Object?>{'available': false},
+            ),
+          ),
+        ]) {
+      testWidgets('the Stealth choice cannot be connected when $what', (
+        tester,
+      ) async {
+        final h = await tester.runAsync(
+          () => _stealthHarness(preference: 'stealth', prepare: prepare),
+        );
+        addTearDown(() => tester.runAsync(h!.close));
+        await showConnectionPage(tester, h!.controller);
+        expect(tester.widget<FilledButton>(connectButton).onPressed, isNull);
+        expect(find.textContaining('Furtif indisponible'), findsWidgets);
+      });
+    }
 
     for (final textScale in <double>[1, 2]) {
       testWidgets('Arabic, right to left, text x$textScale: the options fit '

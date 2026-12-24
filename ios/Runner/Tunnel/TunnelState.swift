@@ -337,25 +337,26 @@ struct TunnelState {
     /// after another app's VPN took over, on its own failure, or as the late
     /// end of a timed-out stop. Only a failure or a revoked configuration is
     /// an error; a session abandoned in standby or stopped while it started
-    /// is not.
+    /// is not. Neither is a start from Settings, which the extension refuses:
+    /// the tunnel is off, and the code says to start it from the application.
     static func unrequestedEnd(authorized: Bool, cause: TunnelDisconnectCause,
                                failure: (TunnelError) -> String) -> (status: String, message: String?) {
         guard authorized else { return ("error", "tun_permission_revoked") }
         switch cause {
         case .none: return ("idle", nil)
         case .provider(let error) where error.code == "connection_cancelled": return ("idle", nil)
+        case .provider(let error) where error.code == "start_requires_app": return ("idle", error.code)
         case .provider(let error): return ("error", failure(error))
         case .system, .unanswered: return ("error", "tunnel_disconnected")
         }
     }
 
-    /// The same end, found by a relaunch: the code to show, nil to stay idle.
-    /// This process saw no tunnel end: without an answer from the system,
-    /// nothing tells a failure from a stop.
+    /// The same end, found by a relaunch. This process saw no tunnel end:
+    /// without an answer from the system, nothing tells a failure from a stop.
     static func unseenEnd(authorized: Bool, cause: TunnelDisconnectCause,
-                          failure: (TunnelError) -> String) -> String? {
-        if authorized, cause == .unanswered { return nil }
-        return unrequestedEnd(authorized: authorized, cause: cause, failure: failure).message
+                          failure: (TunnelError) -> String) -> (status: String, message: String?) {
+        if authorized, cause == .unanswered { return ("idle", nil) }
+        return unrequestedEnd(authorized: authorized, cause: cause, failure: failure)
     }
 
     /// The provider left without answering an attempt: a stop from Settings,

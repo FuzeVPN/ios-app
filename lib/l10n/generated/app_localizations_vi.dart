@@ -389,7 +389,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'Xác nhận địa chỉ email của bạn để sử dụng VPN trên điện thoại này.';
+      'Xác nhận địa chỉ email của bạn để sử dụng VPN trên thiết bị này.';
 
   @override
   String get verification_resend => 'Gửi lại email';
@@ -522,7 +522,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get devices_firstConnection =>
-      'Điện thoại của bạn sẽ được thêm vào lần kết nối đầu tiên.';
+      'Thiết bị này sẽ được thêm vào lần kết nối đầu tiên.';
 
   @override
   String get devices_thisDevice => 'Thiết bị này';
@@ -595,7 +595,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get theme_dark => 'Tối';
 
   @override
-  String get language_system => 'Ngôn ngữ điện thoại';
+  String get language_system => 'Ngôn ngữ thiết bị';
 
   @override
   String get language_fr => 'Tiếng Pháp';
@@ -614,7 +614,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'Điện thoại này sẽ ngắt kết nối khỏi VPN và mất quyền truy cập. Dữ liệu kết nối VPN của điện thoại sẽ được xóa sau khi máy chủ xác nhận.';
+      'Thiết bị này sẽ ngắt kết nối khỏi VPN và mất quyền truy cập. Dữ liệu kết nối VPN của thiết bị sẽ được xóa sau khi máy chủ xác nhận.';
 
   @override
   String dialog_removeOther(Object name) {
@@ -626,7 +626,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'VPN sẽ dừng và bạn sẽ phải đăng nhập lại. Các khóa VPN đã mã hóa của bạn vẫn được giữ trên điện thoại này để sử dụng cho lần kết nối tiếp theo.';
+      'VPN sẽ dừng và bạn sẽ phải đăng nhập lại. Các khóa VPN đã mã hóa của bạn vẫn được giữ trên thiết bị này để sử dụng cho lần kết nối tiếp theo.';
 
   @override
   String get action_cancel => 'Hủy';
@@ -826,8 +826,7 @@ class AppLocalizationsVi extends AppLocalizations {
           'Android không xác nhận kịp thời rằng VPN đã dừng. Hãy thử dừng lại.',
       'flutter_disconnect_unexpected':
           'Một lỗi không mong muốn khiến không thể xác nhận đường hầm đã dừng.',
-      'device_revoked':
-          'Quyền truy cập VPN của thiết bị đã bị thu hồi và các thông tin bí mật cục bộ đã bị xóa.',
+      'device_revoked': 'Quyền truy cập VPN của thiết bị đã bị thu hồi.',
       'revoke_unexpected':
           'Không thể xóa thiết bị. Hãy làm mới danh sách rồi thử lại.',
       'identity_renewal_unexpected':
@@ -903,6 +902,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'network_captive_portal': 'Cần đăng nhập vào mạng',
       'network_unvalidated': 'Mạng không có Internet',
       'api_unreachable': 'FuzeVPN không phản hồi',
+      'guest_claim_pending': 'Giao dịch mua chưa hoàn tất',
       'other': 'Dịch vụ không khả dụng',
     });
     return '$_temp0';
@@ -973,6 +973,8 @@ class AppLocalizationsVi extends AppLocalizations {
           'Mạng này dường như không cho phép truy cập Internet. Hãy thử mạng khác.',
       'api_unreachable':
           'FuzeVPN không phản hồi từ mạng này. Hãy thử lại sau hoặc dùng mạng khác.',
+      'guest_claim_pending':
+          'Một giao dịch mua trên trang web đang chờ hoàn tất cho địa chỉ này. Hãy mở email chúng tôi vừa gửi cho bạn.',
       'other': 'Đã xảy ra lỗi máy chủ. Hãy thử lại sau.',
     });
     return '$_temp0';
@@ -1134,6 +1136,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'stealth_engine_unavailable': 'Stealth không khả dụng',
       'stealth_handshake_timeout': 'Stealth không phản hồi',
       'cached_profile_unavailable': 'Không có kết nối đã lưu',
+      'start_requires_app': 'Bắt đầu kết nối từ ứng dụng',
       'other': 'Lỗi VPN gốc chưa được phân loại',
     });
     return '$_temp0';
@@ -1198,7 +1201,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'wireguard_stop_timeout':
           'Dịch vụ WireGuard không xác nhận giải phóng giao diện VPN trong thời hạn.',
       'wireguard_handshake_timeout':
-          'Đường hầm không xác nhận bắt tay với máy chủ kịp thời.',
+          'Máy chủ không phản hồi kịp thời. Hãy thử giao thức hoặc vị trí khác.',
       'openvpn_connection_timeout':
           'OpenVPN không xác nhận kết nối với máy chủ kịp thời.',
       'openvpn_core_unavailable':
@@ -1228,7 +1231,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'openvpn_profile_rejected':
           'Hồ sơ nhận từ máy chủ không tương thích. Hãy tạo lại thiết bị rồi thử lại.',
       'openvpn_identity_inconsistent':
-          'Chứng chỉ không khớp với danh tính bảo mật của điện thoại này. Không thay thế hồ sơ cục bộ.',
+          'Chứng chỉ không khớp với danh tính bảo mật của thiết bị này. Không thay thế hồ sơ cục bộ.',
       'tls_handshake_failed':
           'Máy chủ từ chối đàm phán TLS. Hãy tạo lại hồ sơ nếu sự cố vẫn tiếp diễn.',
       'tls_alert_unknown_ca':
@@ -1349,6 +1352,8 @@ class AppLocalizationsVi extends AppLocalizations {
           'Đường hầm không phản hồi qua Stealth. Hãy thử lại sau hoặc chọn vị trí khác.',
       'cached_profile_unavailable':
           'Không thể truy cập FuzeVPN và không có kết nối đã lưu nào khớp với vị trí này. Hãy thử lại sau.',
+      'start_requires_app':
+          'Không thể khởi động VPN từ phần cài đặt. Hãy bắt đầu kết nối từ FuzeVPN.',
       'other':
           'Một nhánh gốc chưa được ghi nhận đã thất bại. Hãy gửi mã chẩn đoán bên dưới cho bộ phận hỗ trợ.',
     });
@@ -1498,7 +1503,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'Lưu báo cáo này trên điện thoại để giữ lại sau khi đóng ứng dụng.';
+      'Lưu báo cáo này trên thiết bị này để giữ lại sau khi đóng ứng dụng.';
 
   @override
   String get diagnostics_run => 'Chạy chẩn đoán';
@@ -2536,4 +2541,72 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'Đang tải mục yêu thích…';
+
+  @override
+  String get devices_outdated => 'Danh sách này có thể chưa được cập nhật.';
+
+  @override
+  String get devices_removed =>
+      'Thiết bị này đã bị xóa khỏi tài khoản của bạn. Hãy kết nối VPN để đăng ký lại thiết bị.';
+
+  @override
+  String get devices_removedVpnOn =>
+      'Thiết bị này đã bị xóa khỏi tài khoản của bạn nên VPN trên thiết bị không thể hoạt động nữa. Hãy dừng VPN, sau đó kết nối lại để đăng ký lại thiết bị.';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'Lần đổi tiếp theo sớm nhất: $date';
+  }
+
+  @override
+  String get connection_protocolLocked =>
+      'Ngắt kết nối VPN để thay đổi giao thức.';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return 'Vị trí $name hiện không khả dụng. Hãy chọn vị trí khác hoặc thử lại sau.';
+  }
+
+  @override
+  String get settings_contactSupport => 'Liên hệ bộ phận hỗ trợ';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'Gói đăng ký này đã được sử dụng trên $limit thiết bị. Tạo tài khoản để xem các thiết bị đó và xóa một thiết bị.';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'Nếu không có tài khoản, bạn sẽ không thể đăng ký lại thiết bị này sau khi xóa. Hãy tạo tài khoản trước để giữ quyền truy cập VPN.';
+
+  @override
+  String get guest_deviceRemoved =>
+      'Thiết bị này đã bị xóa khỏi gói đăng ký của bạn. Tạo tài khoản để đăng ký lại thiết bị.';
+
+  @override
+  String get notice_tryAgainLater => 'Hãy thử lại sau.';
+
+  @override
+  String get billing_purchaseRefused =>
+      'Hiện tài khoản này không thể mua gói đăng ký. Vui lòng thử lại sau.';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'Gói đăng ký hiện tại của bạn có một khoản chưa thanh toán. Hãy thanh toán trước khi mua gói mới.';
+
+  @override
+  String get account_deletionPassword =>
+      'Nhập mật khẩu để xác nhận xóa tài khoản của bạn.';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'Mật khẩu không đúng. Tài khoản của bạn chưa bị xóa.';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'Một giao dịch thanh toán đang được xử lý trên tài khoản này. Vui lòng thử lại khi giao dịch hoàn tất.';
+
+  @override
+  String get account_deletionUnavailable =>
+      'Hiện chưa thể xóa tài khoản này trong ứng dụng. Hãy liên hệ bộ phận hỗ trợ để yêu cầu xóa.';
 }

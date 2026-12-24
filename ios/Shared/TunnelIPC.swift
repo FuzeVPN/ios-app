@@ -387,6 +387,7 @@ struct TunnelError: Codable, Error, Equatable {
         "tunnel_active": 11,
         "invalid_request": 12,
         "runtime_unavailable": 13,
+        "start_requires_app": 14,
         "openvpn_connection_failed": 20,
         "openvpn_network_configuration_failed": 21,
         "openvpn_dns_configuration_failed": 22,
@@ -490,9 +491,12 @@ struct TunnelSessionStatus: Codable, Equatable {
     /// The engine the application connected, once the extension has moved
     /// this Automatic tunnel to another one.
     var replacedOwner: TunnelOwner? = nil
-    /// Direct protocols that froze right after their proof on this network,
-    /// until their data passes again.
+    /// Direct protocols that froze after a handshake on this network, where
+    /// Automatic then connected another one, until their data passes again.
     var blockedOwners: [TunnelOwner]? = nil
+    /// Changes of network the extension counted since it started, also while
+    /// the application was suspended. An older extension does not send it.
+    var networkChanges: Int? = nil
 }
 
 /// Non-secret settings of a provider session.

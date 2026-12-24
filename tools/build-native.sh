@@ -27,6 +27,21 @@ if [[ "$xcode_archive" == 1 ]]; then
     compliance+=(--require-export-compliance)
   fi
   /usr/bin/python3 -I "$FUZE_ROOT/tools/xcode/validate_project.py" "${compliance[@]}"
+  # The update button opens the App Store page of the app only when its id was
+  # compiled in: Flutter passes each --dart-define to Xcode base64-encoded in
+  # DART_DEFINES, and ignores the FUZE_APP_STORE_ID environment variable that
+  # tools/build-ios.sh reads (docs/IOS.md).
+  app_store_id=""
+  IFS=, read -r -a dart_defines <<< "${DART_DEFINES:-}"
+  for define in ${dart_defines[@]+"${dart_defines[@]}"}; do
+    define="$(printf '%s' "$define" | base64 --decode 2>/dev/null || true)"
+    if [[ "$define" =~ ^FUZE_APP_STORE_ID=([1-9][0-9]*)$ ]]; then
+      app_store_id="${BASH_REMATCH[1]}"
+    fi
+  done
+  if [[ -z "$app_store_id" ]]; then
+    printf 'warning: no --dart-define=FUZE_APP_STORE_ID=<id>: the update link of this archive opens an App Store search\n' >&2
+  fi
   # The license page links to <repository>/tree/ios-v<version>-<build>: an
   # archive may only be distributed once those MPL-2.0 sources are public and
   # the tag names this exact commit. The override is for archives never

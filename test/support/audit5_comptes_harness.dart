@@ -229,6 +229,10 @@ class AccountsServer extends Fake
     _account(token);
   }
 
+  @override
+  Future<void> deleteAccount(String token, {required String currentPassword}) =>
+      requestAccountDeletion(token);
+
   BillingSubscription subscription = noSubscription;
 
   @override

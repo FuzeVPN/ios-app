@@ -390,7 +390,7 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'Potrdite svoj e-poštni naslov, če želite v tem telefonu uporabljati VPN.';
+      'Potrdite svoj e-poštni naslov, če želite v tej napravi uporabljati VPN.';
 
   @override
   String get verification_resend => 'Pošlji e-pošto znova';
@@ -524,7 +524,7 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get devices_firstConnection =>
-      'Vaš telefon bo dodan ob prvi povezavi.';
+      'Ta naprava bo dodana ob prvi povezavi.';
 
   @override
   String get devices_thisDevice => 'Ta naprava';
@@ -597,7 +597,7 @@ class AppLocalizationsSl extends AppLocalizations {
   String get theme_dark => 'Temna';
 
   @override
-  String get language_system => 'Jezik telefona';
+  String get language_system => 'Jezik naprave';
 
   @override
   String get language_fr => 'Français';
@@ -616,7 +616,7 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'Ta telefon bo prekinil povezavo z VPN-jem in izgubil dostop. Podatki njegove povezave VPN bodo odstranjeni, ko strežnik to potrdi.';
+      'Ta naprava bo prekinila povezavo z VPN-jem in izgubila dostop. Podatki njene povezave VPN bodo odstranjeni, ko strežnik to potrdi.';
 
   @override
   String dialog_removeOther(Object name) {
@@ -628,7 +628,7 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'VPN se bo ustavil, zato se boste morali znova prijaviti. Šifrirani ključi VPN bodo za vašo naslednjo povezavo ostali v tem telefonu.';
+      'VPN se bo ustavil, zato se boste morali znova prijaviti. Šifrirani ključi VPN bodo za vašo naslednjo povezavo ostali v tej napravi.';
 
   @override
   String get action_cancel => 'Prekliči';
@@ -829,8 +829,7 @@ class AppLocalizationsSl extends AppLocalizations {
           'Android ni pravočasno potrdil, da se je VPN ustavil. Poskusite ga znova ustaviti.',
       'flutter_disconnect_unexpected':
           'Nepričakovana napaka je preprečila potrditev, da se je tunel ustavil.',
-      'device_revoked':
-          'Dostop naprave do VPN-ja je bil preklican, njeni lokalni skrivni podatki pa so bili odstranjeni.',
+      'device_revoked': 'Dostop naprave do VPN-ja je bil preklican.',
       'revoke_unexpected':
           'Naprave ni bilo mogoče odstraniti. Osvežite seznam in poskusite znova.',
       'identity_renewal_unexpected':
@@ -906,6 +905,7 @@ class AppLocalizationsSl extends AppLocalizations {
       'network_captive_portal': 'Potrebna je prijava v omrežje',
       'network_unvalidated': 'Omrežje brez interneta',
       'api_unreachable': 'FuzeVPN se ne odziva',
+      'guest_claim_pending': 'Nakup čaka na dokončanje',
       'other': 'Storitev ni na voljo',
     });
     return '$_temp0';
@@ -977,6 +977,8 @@ class AppLocalizationsSl extends AppLocalizations {
           'Zdi se, da to omrežje ne omogoča dostopa do interneta. Poskusite drugo omrežje.',
       'api_unreachable':
           'FuzeVPN se v tem omrežju ne odziva. Poskusite pozneje ali uporabite drugo omrežje.',
+      'guest_claim_pending':
+          'Nakup, opravljen na spletnem mestu, čaka na dokončanje za ta naslov. Odprite e-poštno sporočilo, ki smo vam ga pravkar poslali.',
       'other': 'Prišlo je do napake strežnika. Poskusite znova pozneje.',
     });
     return '$_temp0';
@@ -1153,6 +1155,7 @@ class AppLocalizationsSl extends AppLocalizations {
       'stealth_engine_unavailable': 'Stealth ni na voljo',
       'stealth_handshake_timeout': 'Stealth se ni odzval',
       'cached_profile_unavailable': 'Ni shranjene povezave',
+      'start_requires_app': 'Vzpostavite povezavo iz aplikacije',
       'other': 'Neopredeljena nativna napaka VPN-ja',
     });
     return '$_temp0';
@@ -1218,7 +1221,7 @@ class AppLocalizationsSl extends AppLocalizations {
       'wireguard_stop_timeout':
           'Storitev WireGuard v dovoljenem času ni potrdila sprostitve vmesnika VPN.',
       'wireguard_handshake_timeout':
-          'Tunel pravočasno ni potrdil rokovanja s strežnikom.',
+          'Strežnik se ni pravočasno odzval. Poskusite z drugim protokolom ali drugo lokacijo.',
       'openvpn_connection_timeout':
           'OpenVPN pravočasno ni potrdil povezave s strežnikom.',
       'openvpn_core_unavailable':
@@ -1248,7 +1251,7 @@ class AppLocalizationsSl extends AppLocalizations {
       'openvpn_profile_rejected':
           'Profil, prejet s strežnika, ni združljiv. Ponovno ustvarite to napravo in poskusite znova.',
       'openvpn_identity_inconsistent':
-          'Potrdilo se ne ujema z varno identiteto tega telefona. Noben lokalni profil ni bil zamenjan.',
+          'Potrdilo se ne ujema z varno identiteto te naprave. Noben lokalni profil ni bil zamenjan.',
       'tls_handshake_failed':
           'Strežnik je zavrnil pogajanje TLS. Če težava ostaja, ponovno ustvarite profil.',
       'tls_alert_unknown_ca':
@@ -1371,6 +1374,8 @@ class AppLocalizationsSl extends AppLocalizations {
           'Tunel se prek Stealtha ni odzval. Poskusite pozneje ali izberite drugo lokacijo.',
       'cached_profile_unavailable':
           'FuzeVPN ni dosegljiv in nobena shranjena povezava ne ustreza tej lokaciji. Poskusite pozneje.',
+      'start_requires_app':
+          'VPN-ja ni mogoče zagnati iz nastavitev. Vzpostavite povezavo iz aplikacije FuzeVPN.',
       'other':
           'Pri nativni operaciji je prišlo do nedokumentirane napake. Podpori pošljite diagnostično kodo, prikazano spodaj.',
     });
@@ -1520,7 +1525,7 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'Če želite poročilo obdržati tudi po zaprtju aplikacije, ga shranite v telefon.';
+      'Če želite poročilo obdržati tudi po zaprtju aplikacije, ga shranite v to napravo.';
 
   @override
   String get diagnostics_run => 'Zaženi diagnostiko';
@@ -2574,4 +2579,72 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'Nalaganje priljubljenih…';
+
+  @override
+  String get devices_outdated => 'Ta seznam morda ni posodobljen.';
+
+  @override
+  String get devices_removed =>
+      'Ta naprava je bila odstranjena iz vašega računa. Povežite VPN, da napravo znova registrirate.';
+
+  @override
+  String get devices_removedVpnOn =>
+      'Ta naprava je bila odstranjena iz vašega računa, zato njen VPN ne more več delovati. Ustavite ga, nato se znova povežite, da napravo ponovno registrirate.';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'Naslednja možna sprememba: $date';
+  }
+
+  @override
+  String get connection_protocolLocked =>
+      'Za spremembo protokola prekinite povezavo VPN.';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return 'Lokacija $name trenutno ni na voljo. Izberite drugo lokacijo ali poskusite znova pozneje.';
+  }
+
+  @override
+  String get settings_contactSupport => 'Stik s podporo';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'Ta naročnina se že uporablja na $limit napravah. Ustvarite račun, da si jih ogledate in eno odstranite.';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'Brez računa te naprave po odstranitvi ne bo več mogoče registrirati. Najprej ustvarite račun, da ohranite dostop do VPN-ja.';
+
+  @override
+  String get guest_deviceRemoved =>
+      'Ta naprava je bila odstranjena iz vaše naročnine. Ustvarite račun, da jo znova registrirate.';
+
+  @override
+  String get notice_tryAgainLater => 'Poskusite znova pozneje.';
+
+  @override
+  String get billing_purchaseRefused =>
+      'S tem računom se trenutno ni mogoče naročiti. Poskusite znova pozneje.';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'Za vašo trenutno naročnino obstaja neporavnano plačilo. Poravnajte ga, preden sklenete novo.';
+
+  @override
+  String get account_deletionPassword =>
+      'Vnesite geslo, da potrdite izbris računa.';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'Napačno geslo. Vaš račun ni bil izbrisan.';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'V tem računu poteka plačilo. Poskusite znova, ko bo končano.';
+
+  @override
+  String get account_deletionUnavailable =>
+      'Tega računa v aplikaciji še ni mogoče izbrisati. Če želite zahtevati izbris, se obrnite na podporo.';
 }

@@ -50,7 +50,7 @@ void main() {
 
 void _apiTests() {
   late _Transport http;
-  late AmneziaApiRepository api;
+  late ApiClient api;
   setUp(() {
     http = _Transport();
     api = ApiClient(transport: http);
@@ -127,14 +127,38 @@ void _apiTests() {
       deviceId: _device,
       publicKey: _publicKey,
     );
+    // Sans familles, l'API garde celles de l'appareil.
     for (final status in [200, 201]) {
       http.reply(status, wireGuard);
       expect((await attach()).deviceId, _device);
       http.check('POST', '/v1/devices/$_device/profiles/wireguard', {
         'public_key': _publicKey,
-        'ip_families': ['ipv4'],
       });
     }
+    // Les nommer lui retire son IPv6.
+    http.reply(200, wireGuard);
+    await api.attachIpv4WireGuardProfile(
+      token: _token,
+      deviceId: _device,
+      publicKey: _publicKey,
+    );
+    http.check('POST', '/v1/devices/$_device/profiles/wireguard', {
+      'public_key': _publicKey,
+      'ip_families': ['ipv4'],
+    });
+    http.reply(201, wireGuard);
+    await api.registerIpv4Device(
+      token: _token,
+      name: 'iPhone',
+      publicKey: _publicKey,
+      locationId: 'paris-01',
+    );
+    http.check('POST', '/v1/devices', {
+      'name': 'iPhone',
+      'public_key': _publicKey,
+      'location_id': 'paris-01',
+      'ip_families': ['ipv4'],
+    });
     http.reply(200, {...wireGuard, 'device_id': 'other-device'});
     await expectLater(attach(), throwsA(isA<ApiProtocolException>()));
   });

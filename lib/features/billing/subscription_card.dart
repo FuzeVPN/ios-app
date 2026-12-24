@@ -11,9 +11,11 @@ import '../../l10n/app_copy.dart';
 import '../../l10n/app_formats.dart';
 import '../../widgets/fuze_brand.dart';
 import '../../widgets/fuze_design.dart';
+import '../../widgets/notice_card.dart';
 import '../../widgets/vpn_disclosure_text.dart';
 import '../auth/auth_page.dart';
 import '../auth/guest_claim_page.dart';
+import '../home/home_shell.dart' show VerificationBanner;
 import 'premium_offer_widgets.dart';
 
 /// Billing listens to its own state, independently of tunnel traffic updates.
@@ -95,6 +97,19 @@ class SubscriptionCard extends StatelessWidget {
                 _BillingMessage(
                   key: const ValueKey('subscription-play-block'),
                   messageKey: blockKey,
+                ),
+              ] else if (!hasAccess &&
+                  controller.hasUnsettledPurchase) ...<Widget>[
+                const SizedBox(height: 16),
+                const _BillingMessage(
+                  key: ValueKey('subscription-unsettled'),
+                  messageKey: 'billing.pending',
+                ),
+              ] else if (controller.otherPaymentDue) ...<Widget>[
+                const SizedBox(height: 16),
+                const _BillingMessage(
+                  key: ValueKey('subscription-payment-due'),
+                  messageKey: 'billing.otherPaymentDue',
                 ),
               ],
               const SizedBox(height: 20),
@@ -188,9 +203,23 @@ class SubscriptionPaywallPage extends StatefulWidget {
 class _SubscriptionPaywallPageState extends State<SubscriptionPaywallPage> {
   PlaySubscriptionPlan? _selectedOffer;
   bool _purchaseRequested = false;
+  // That purchase succeeded, and its right was still to be read: reading the
+  // access again erases the message that said so.
+  bool _purchaseSucceeded = false;
+  // The shared notice then answers this page: an earlier one is not shown.
+  bool _verificationResent = false;
   // Until it is requested, the page shows the catalogue as loading.
   bool _catalogRequested = false;
+  // The account it was requested for, and whether a purchase or a restore
+  // asked for here runs: it may open another account, and says what came of it.
+  int _catalogAccount = 0;
+  bool _acting = false;
+  bool _left = false;
   String? _lastMessage;
+  // The account's address was to be confirmed, then was: the refusal of the
+  // purchase is to be read again.
+  bool _addressAwaited = false;
+  bool _refusalOutdated = false;
   // Around the result of a purchase or of a restore and the button below it.
   final _resultStart = GlobalKey();
   final _resultEnd = GlobalKey();
@@ -199,6 +228,8 @@ class _SubscriptionPaywallPageState extends State<SubscriptionPaywallPage> {
   void initState() {
     super.initState();
     widget.controller.billing.addListener(_onBillingChanged);
+    widget.controller.addListener(_onAccountChanged);
+    _addressAwaited = widget.controller.mayNeedEmailVerification;
     // Loading notifies at once: the account card under this page cannot be
     // marked for a rebuild while this one is being built.
     WidgetsBinding.instance.addPostFrameCallback((_) => _requestCatalog());
@@ -210,8 +241,46 @@ class _SubscriptionPaywallPageState extends State<SubscriptionPaywallPage> {
     if (!mounted || _catalogRequested) return;
     final billing = widget.controller.billing;
     if (billing.isBusy) return;
+    _catalogAccount = billing.accountRevision;
     setState(() => _catalogRequested = true);
     unawaited(billing.loadPlans());
+  }
+
+  /// A guest found again on the return to the app empties the catalogue. It is
+  /// requested once more for that account, after the check of its receipts. An
+  /// account with the access, or whose purchase is being settled, is offered
+  /// nothing: a request would only erase what that check has just said.
+  /// [asked]: the message on screen answers an action of this page.
+  void _requestCatalogAgain({bool asked = false}) {
+    final billing = widget.controller.billing;
+    bool settled() => _catalogAccount == billing.accountRevision;
+    if (!_catalogRequested || settled()) return;
+    if (_acting) return;
+    if (billing.catalogLoaded) {
+      _catalogAccount = billing.accountRevision;
+      return;
+    }
+    // That check starts only once the change of account is published.
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        if (!mounted ||
+            settled() ||
+            _acting ||
+            billing.isBusy ||
+            billing.catalogLoaded ||
+            billing.subscription?.hasAccess == true ||
+            billing.hasUnsettledPurchase ||
+            widget.controller.isGuestActionBusy) {
+          return;
+        }
+        _catalogAccount = billing.accountRevision;
+        unawaited(
+          billing.loadPlans(
+            keepMessage: asked || billing.messageKey == 'billing.inactive',
+          ),
+        );
+      })
+      ..ensureVisualUpdate();
   }
 
   void _onBillingChanged() {
@@ -226,6 +295,31 @@ class _SubscriptionPaywallPageState extends State<SubscriptionPaywallPage> {
     }
     _lastMessage = message;
     _requestCatalog();
+    _requestCatalogAgain();
+    _readRefusalAgain();
+  }
+
+  void _onAccountChanged() {
+    final controller = widget.controller;
+    final awaited = controller.mayNeedEmailVerification;
+    _refusalOutdated =
+        !awaited &&
+        controller.isSignedIn &&
+        (_addressAwaited || _refusalOutdated);
+    _addressAwaited = awaited;
+    _requestCatalogAgain();
+    _readRefusalAgain();
+  }
+
+  /// The account may be read long after the resend, or without the app having
+  /// left the screen. Once for each confirmation, when billing is free.
+  void _readRefusalAgain() {
+    final billing = widget.controller.billing;
+    if (!_refusalOutdated || !_catalogRequested || billing.isBusy) return;
+    _refusalOutdated = false;
+    if (billing.purchaseBlockedMessageKey == 'billing.purchaseRefused') {
+      unawaited(billing.loadPlans());
+    }
   }
 
   @override
@@ -233,7 +327,11 @@ class _SubscriptionPaywallPageState extends State<SubscriptionPaywallPage> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.controller != widget.controller) {
       oldWidget.controller.billing.removeListener(_onBillingChanged);
+      oldWidget.controller.removeListener(_onAccountChanged);
       widget.controller.billing.addListener(_onBillingChanged);
+      widget.controller.addListener(_onAccountChanged);
+      _addressAwaited = widget.controller.mayNeedEmailVerification;
+      _refusalOutdated = false;
       _selectedOffer = null;
     }
   }
@@ -241,18 +339,51 @@ class _SubscriptionPaywallPageState extends State<SubscriptionPaywallPage> {
   @override
   void dispose() {
     widget.controller.billing.removeListener(_onBillingChanged);
+    widget.controller.removeListener(_onAccountChanged);
+    _leave();
     super.dispose();
   }
 
+  /// Gives up the purchase whose payment sheet is not open yet. Once: a later
+  /// purchase, on another page, is not this one's to cancel.
+  void _leave() {
+    if (_left) return;
+    _left = true;
+    widget.controller.billing.cancelPurchasePreparation();
+  }
+
   Future<void> _purchase(PlaySubscriptionPlan plan) async {
-    setState(() => _purchaseRequested = true);
-    if (!widget.controller.isSignedIn ||
-        widget.controller.profile?.isGuest == true) {
-      await widget.controller.beginGuestPurchase(plan);
-    } else {
-      await widget.controller.billing.purchase(plan);
-    }
+    setState(() {
+      _purchaseRequested = true;
+      _purchaseSucceeded = false;
+    });
+    await _act(() async {
+      if (!widget.controller.isSignedIn ||
+          widget.controller.profile?.isGuest == true) {
+        await widget.controller.beginGuestPurchase(plan);
+      } else {
+        await widget.controller.billing.purchase(plan);
+      }
+    });
     await _showResult();
+  }
+
+  Future<T> _act<T>(Future<T> Function() action) async {
+    final billing = widget.controller.billing;
+    final account = billing.accountRevision;
+    // The catalogue of this account is still to be requested.
+    final owed = _catalogAccount != account;
+    _acting = true;
+    try {
+      return await action();
+    } finally {
+      _acting = false;
+      if (owed && account == billing.accountRevision) {
+        if (mounted) _requestCatalogAgain(asked: true);
+      } else {
+        _catalogAccount = billing.accountRevision;
+      }
+    }
   }
 
   /// Scrolls just enough to show the result and the button below it, or the
@@ -272,16 +403,61 @@ class _SubscriptionPaywallPageState extends State<SubscriptionPaywallPage> {
 
   Future<void> _restorePurchases() async {
     final controller = widget.controller;
-    if (controller.isSignedIn) {
-      await controller.billing.restorePurchases(userInitiated: true);
+    // A guest never activated restores as without an account: the receipt may
+    // belong to the guest that paid on another device.
+    if (controller.canShowHome) {
+      controller.dismissGuestOutcome();
+      await _act(
+        () => controller.billing.restorePurchases(userInitiated: true),
+      );
       return _showResult();
     }
-    setState(() => _purchaseRequested = false);
-    final restored = await controller.restoreGuestPurchases();
+    // A purchase that waits for an approval or its verification may still
+    // succeed after this restore, whatever this one answers.
+    setState(
+      () => _purchaseRequested =
+          _purchaseRequested &&
+          (controller.billing.hasUnsettledPurchase ||
+              controller.billing.approvalAsked),
+    );
+    final restored = await _act(controller.restoreGuestPurchases);
     if (!mounted || !restored || controller.profile?.canUseVpn != true) {
       return _showResult();
     }
+    // The purchase that waited succeeded meanwhile: this page tells so, and
+    // the account creation may be open above it.
+    if (_purchaseRequested &&
+        controller.billing.messageKey == 'billing.success') {
+      return _showResult();
+    }
     Navigator.of(context).popUntil((route) => route.isFirst);
+  }
+
+  /// The right read with the profile may only be late. Still missing, the
+  /// access itself may have ended.
+  Future<void> _refreshAccess() async {
+    final controller = widget.controller;
+    final billing = controller.billing;
+    _purchaseSucceeded |= billing.messageKey == 'billing.success';
+    // A new failure says so again.
+    if (BillingController.endedByAnswer(billing.messageKey)) {
+      billing.messageKey = null;
+    }
+    if (BillingController.endedByAnswer(controller.guestMessageKey)) {
+      controller.dismissGuestOutcome();
+    }
+    await controller.refreshGuestAccount();
+    if (controller.profile?.canUseVpn == false) {
+      await billing.refreshSubscription();
+    }
+  }
+
+  Future<void> _resendVerification() async {
+    final controller = widget.controller;
+    await controller.resendVerification();
+    if (!mounted) return;
+    setState(() => _verificationResent = true);
+    await _showResult();
   }
 
   void _signIn() => Navigator.of(context).push<void>(
@@ -291,8 +467,16 @@ class _SubscriptionPaywallPageState extends State<SubscriptionPaywallPage> {
     ),
   );
 
+  /// Back counts at once, without waiting for the end of the transition.
   @override
-  Widget build(BuildContext context) => AnimatedBuilder(
+  Widget build(BuildContext context) => PopScope<Object?>(
+    onPopInvokedWithResult: (didPop, _) {
+      if (didPop) _leave();
+    },
+    child: _offers(context),
+  );
+
+  Widget _offers(BuildContext context) => AnimatedBuilder(
     animation: Listenable.merge([widget.controller, widget.controller.billing]),
     builder: (context, _) {
       final controller = widget.controller;
@@ -301,7 +485,7 @@ class _SubscriptionPaywallPageState extends State<SubscriptionPaywallPage> {
       final hasAccess = billing.subscription?.hasAccess == true;
       final activated =
           _purchaseRequested &&
-          billing.messageKey == 'billing.success' &&
+          (_purchaseSucceeded || billing.messageKey == 'billing.success') &&
           profile?.isGuest == true &&
           profile?.canUseVpn == true &&
           hasAccess;
@@ -314,6 +498,12 @@ class _SubscriptionPaywallPageState extends State<SubscriptionPaywallPage> {
           !hasAccess &&
           selected != null &&
           (!controller.isSignedIn || billing.purchaseAllowed);
+      final blockedKey = busy ? null : billing.purchaseBlockedMessageKey;
+      // The service refuses an account whose address is not confirmed: the
+      // page then says what to do instead of asking to try later.
+      final confirmAddress =
+          blockedKey == 'billing.purchaseRefused' &&
+          controller.mayNeedEmailVerification;
       return Scaffold(
         key: const ValueKey('subscription-paywall-page'),
         appBar: AppBar(title: const FuzeBrand(emblemSize: 28)),
@@ -366,9 +556,7 @@ class _SubscriptionPaywallPageState extends State<SubscriptionPaywallPage> {
                                 key: const ValueKey(
                                   'subscription-access-refresh',
                                 ),
-                                onPressed: busy
-                                    ? null
-                                    : controller.refreshGuestAccount,
+                                onPressed: busy ? null : _refreshAccess,
                                 icon: const Icon(Icons.refresh),
                                 label: Text(context.copy('billing.refresh')),
                               ),
@@ -389,7 +577,9 @@ class _SubscriptionPaywallPageState extends State<SubscriptionPaywallPage> {
                             if (billing.messageKey != null) ...[
                               // The guest flow may relay the same message.
                               if (billing.messageKey !=
-                                  controller.guestMessageKey) ...[
+                                      controller.guestMessageKey &&
+                                  !(confirmAddress &&
+                                      billing.messageKey == blockedKey)) ...[
                                 const SizedBox(height: 12),
                                 _BillingMessage(
                                   messageKey: billing.messageKey!,
@@ -423,11 +613,41 @@ class _SubscriptionPaywallPageState extends State<SubscriptionPaywallPage> {
                                 key: ValueKey('subscription-unsettled'),
                                 messageKey: 'billing.pending',
                               ),
+                            ] else if (blockedKey != null &&
+                                !confirmAddress &&
+                                blockedKey != controller.guestMessageKey) ...[
+                              const SizedBox(height: 12),
+                              _BillingMessage(
+                                key: const ValueKey('subscription-blocked'),
+                                messageKey: blockedKey,
+                              ),
+                            ],
+                            if (confirmAddress) ...[
+                              if (_verificationResent &&
+                                  controller.notice != null) ...[
+                                const SizedBox(height: 12),
+                                NoticeCard(
+                                  key: const ValueKey(
+                                    'subscription-verification-notice',
+                                  ),
+                                  notice: controller.notice,
+                                  onDismiss: controller.clearNotice,
+                                ),
+                              ],
+                              const SizedBox(height: 12),
+                              VerificationBanner(
+                                key: const ValueKey(
+                                  'subscription-verification',
+                                ),
+                                controller: controller,
+                                onResend: _resendVerification,
+                              ),
                             ],
                             if (billing.supportsPlay &&
                                 !loadingCatalog &&
                                 !hasAccess &&
-                                billing.plans.isEmpty) ...[
+                                (billing.plans.isEmpty ||
+                                    blockedKey != null)) ...[
                               const SizedBox(height: 12),
                               OutlinedButton.icon(
                                 key: const ValueKey('subscription-retry-plans'),

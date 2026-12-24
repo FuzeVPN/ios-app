@@ -119,8 +119,9 @@ final class WireGuardController: EngineController {
     var pathFilter = PathObserver.RebindFilter()
     /// Answer to the solicitation of a wake on the same attachment.
     var wakeCheck = WireGuardWakeCheck()
-    /// First seconds of the engine that just connected.
+    /// First seconds of the engine that just connected, or came back.
     private var initialWatch: WireGuardInitialWatch?
+    private var silentHandshakes = WireGuardSilentHandshakes()
     /// Ticked and stopped on `runtimeQueue` only.
     private var initialProbe: WireGuardProbe?
 
@@ -347,6 +348,7 @@ final class WireGuardController: EngineController {
         tunnelAddressing = nil
         pathFilter.reset(nil)
         wakeCheck.cancel()
+        silentHandshakes = WireGuardSilentHandshakes()
         endInitialWatchLocked()
         generation &+= 1
         if result.tunnel >= 0 || result.relay >= 0 {
@@ -371,6 +373,16 @@ final class WireGuardController: EngineController {
         endInitialWatchLocked()
         initialWatch = WireGuardInitialWatch(nowMs: nowMs)
         initialProbe = WireGuardProbe(host: host, resolvers: resolvers)
+    }
+
+    /// Watches the first seconds again. A handshake is enough to end a
+    /// recovery, and some networks let nothing else through.
+    func watchTrafficAgain() {
+        lock.lock()
+        defer { lock.unlock() }
+        guard tunnelHandle >= 0, activePeer.isActive, let addressing = tunnelAddressing,
+              services.currentPath().satisfied else { return }
+        watchInitialTrafficLocked(resolvers: addressing.dns, nowMs: MonotonicClock.nowMs())
     }
 
     private func endInitialWatchLocked() {
@@ -437,6 +449,9 @@ final class WireGuardController: EngineController {
                     endInitialWatchLocked()
                 }
             }
+            // A watch already running gives its verdict first.
+            let silent = silentHandshakes.observe(handshake: stats.handshake, received: sample.rxDataMessages) &&
+                initialWatch == nil
             let initial = initialWatch?.observe(sent: sample.txDataPackets, received: sample.rxDataMessages,
                                                 nowMs: now) ?? .wait
             let answered = initial == .stable && initialWatch?.answered == true
@@ -458,6 +473,8 @@ final class WireGuardController: EngineController {
                 TunnelLog.wireguard.notice("wireguard wake_unanswered")
                 FuzeEngine.pathChanged(handle)
                 services.recoverPath()
+            } else if silent && !services.isRecovering() {
+                watchTrafficAgain()
             }
             return
         }
@@ -501,7 +518,7 @@ final class WireGuardController: EngineController {
     }
 
     /// Cumulative counters and the latest handshake (Unix milliseconds).
-    /// `receivedMessages` leaves the handshakes out.
+    /// `receivedMessages` and `sentPackets` leave the handshakes out.
     func trafficStatistics() -> JSONValue {
         lock.lock()
         let handle = tunnelHandle
@@ -515,6 +532,7 @@ final class WireGuardController: EngineController {
             "received": .int(Int64(clamping: sample.rxBytes)),
             "sent": .int(Int64(clamping: sample.txBytes)),
             "receivedMessages": .int(Int64(clamping: sample.rxDataMessages)),
+            "sentPackets": .int(Int64(clamping: sample.txDataPackets)),
         ]
         let unix = sample.lastHandshakeUnixSeconds
         if unix > 0 && unix <= Int64.max / 1_000 {

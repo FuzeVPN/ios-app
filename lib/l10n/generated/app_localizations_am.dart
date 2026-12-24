@@ -382,7 +382,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get verification_title => 'የኢሜይል አድራሻዎን ያረጋግጡ';
 
   @override
-  String get verification_message => 'በዚህ ስልክ VPNን ለመጠቀም የኢሜይል አድራሻዎን ያረጋግጡ።';
+  String get verification_message => 'በዚህ መሣሪያ VPNን ለመጠቀም የኢሜይል አድራሻዎን ያረጋግጡ።';
 
   @override
   String get verification_resend => 'ኢሜይሉን እንደገና ይላኩ';
@@ -511,7 +511,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get devices_empty => 'እስካሁን የተመዘገበ VPN መሣሪያ የለም።';
 
   @override
-  String get devices_firstConnection => 'ስልክዎ በመጀመሪያው ግንኙነት ላይ ይታከላል።';
+  String get devices_firstConnection => 'ይህ መሣሪያ በመጀመሪያው ግንኙነት ላይ ይታከላል።';
 
   @override
   String get devices_thisDevice => 'ይህ መሣሪያ';
@@ -582,7 +582,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get theme_dark => 'ጨለማ';
 
   @override
-  String get language_system => 'የስልክ ቋንቋ';
+  String get language_system => 'የመሣሪያ ቋንቋ';
 
   @override
   String get language_fr => 'Français';
@@ -601,7 +601,7 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'ይህ ስልክ ከVPN ይቋረጣል እና መዳረሻ ያጣል። የVPN ግንኙነት ውሂቡ አገልጋዩ ካረጋገጠ በኋላ ይወገዳል።';
+      'ይህ መሣሪያ ከVPN ይቋረጣል እና መዳረሻ ያጣል። የVPN ግንኙነት ውሂቡ አገልጋዩ ካረጋገጠ በኋላ ይወገዳል።';
 
   @override
   String dialog_removeOther(Object name) {
@@ -613,7 +613,7 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'VPN ይቆማል እና እንደገና መግባት ይኖርብዎታል። የተመሰጠሩ የVPN ቁልፎችዎ ለሚቀጥለው ግንኙነት በዚህ ስልክ ላይ ይቆያሉ።';
+      'VPN ይቆማል እና እንደገና መግባት ይኖርብዎታል። የተመሰጠሩ የVPN ቁልፎችዎ ለሚቀጥለው ግንኙነት በዚህ መሣሪያ ላይ ይቆያሉ።';
 
   @override
   String get action_cancel => 'ይቅር';
@@ -804,8 +804,7 @@ class AppLocalizationsAm extends AppLocalizations {
       'flutter_disconnect_timeout':
           'Android VPN በጊዜ መቆሙን አላረጋገጠም። እንደገና ለማቆም ይሞክሩ።',
       'flutter_disconnect_unexpected': 'ያልተጠበቀ ስህተት ቱነሉ መቆሙ እንዳይረጋገጥ አድርጓል።',
-      'device_revoked':
-          'የመሣሪያው የVPN መዳረሻ ተሰርዟል እና በመሣሪያው ላይ የነበረው ሚስጥራዊ ውሂብ ተወግዷል።',
+      'device_revoked': 'የመሣሪያው የVPN መዳረሻ ተሰርዟል።',
       'revoke_unexpected': 'መሣሪያው ሊወገድ አልቻለም። ዝርዝሩን ያድሱ እና እንደገና ይሞክሩ።',
       'identity_renewal_unexpected':
           'አዲሱ የVPN ማንነት ሊፈጠር አልቻለም። መሣሪያዎችን ያድሱ እና እንደገና ይሞክሩ።',
@@ -877,6 +876,7 @@ class AppLocalizationsAm extends AppLocalizations {
       'network_captive_portal': 'ወደ አውታረ መረቡ መግባት ያስፈልጋል',
       'network_unvalidated': 'ኢንተርኔት የሌለው አውታረ መረብ',
       'api_unreachable': 'FuzeVPN ምላሽ አይሰጥም',
+      'guest_claim_pending': 'መጠናቀቅ ያለበት ግዢ',
       'other': 'አገልግሎቱ አይገኝም',
     });
     return '$_temp0';
@@ -934,6 +934,8 @@ class AppLocalizationsAm extends AppLocalizations {
           'ይህ አውታረ መረብ የኢንተርኔት መዳረሻ የማይሰጥ ይመስላል። ሌላ አውታረ መረብ ይሞክሩ።',
       'api_unreachable':
           'FuzeVPN ከዚህ አውታረ መረብ ምላሽ አይሰጥም። ቆይተው እንደገና ይሞክሩ ወይም ሌላ አውታረ መረብ ይጠቀሙ።',
+      'guest_claim_pending':
+          'በድረ-ገጹ ላይ የተደረገ ግዢ ለዚህ አድራሻ መጠናቀቅ ይጠብቃል። አሁን የላክንልዎትን ኢሜይል ይክፈቱ።',
       'other': 'የአገልጋይ ስህተት ተከስቷል። ቆይተው እንደገና ይሞክሩ።',
     });
     return '$_temp0';
@@ -1090,6 +1092,7 @@ class AppLocalizationsAm extends AppLocalizations {
       'stealth_engine_unavailable': 'Stealth አይገኝም',
       'stealth_handshake_timeout': 'Stealth ምላሽ አልሰጠም',
       'cached_profile_unavailable': 'የተቀመጠ ግንኙነት የለም',
+      'start_requires_app': 'ግንኙነቱን ከመተግበሪያው ይጀምሩ',
       'other': 'ያልተመደበ ቤተኛ የVPN ስህተት',
     });
     return '$_temp0';
@@ -1150,7 +1153,8 @@ class AppLocalizationsAm extends AppLocalizations {
       'wireguard_start_failed': 'የWireGuard ሞተር የውቅሩን ማንቃት ውድቅ አድርጓል።',
       'wireguard_stop_timeout':
           'የWireGuard አገልግሎት በተቀመጠው ጊዜ ውስጥ የVPN በይነገጹን መልቀቅ አላረጋገጠም።',
-      'wireguard_handshake_timeout': 'ቱነሉ ከአገልጋዩ ጋር ሃንድሼክ መደረጉን በጊዜው አላረጋገጠም።',
+      'wireguard_handshake_timeout':
+          'አገልጋዩ በጊዜው ምላሽ አልሰጠም። ሌላ ፕሮቶኮል ወይም ሌላ አካባቢ ይሞክሩ።',
       'openvpn_connection_timeout': 'OpenVPN በጊዜው ከአገልጋዩ ጋር ግንኙነቱን አላረጋገጠም።',
       'openvpn_core_unavailable':
           'ይህ የመተግበሪያ ስሪት ጥቅም ላይ የሚውል የOpenVPN ሞተር የለውም።',
@@ -1179,7 +1183,7 @@ class AppLocalizationsAm extends AppLocalizations {
       'openvpn_profile_rejected':
           'ከአገልጋዩ የተላከው መገለጫ ተኳሃኝ አይደለም። ይህን መሣሪያ እንደገና ይፍጠሩ እና ይሞክሩ።',
       'openvpn_identity_inconsistent':
-          'ሰርተፍኬቱ ከዚህ ስልክ ደህንነቱ የተጠበቀ ማንነት ጋር አይዛመድም። በስልኩ ላይ ያለ ምንም መገለጫ አልተተካም።',
+          'ሰርተፍኬቱ ከዚህ መሣሪያ ደህንነቱ የተጠበቀ ማንነት ጋር አይዛመድም። በመሣሪያው ላይ ያለ ምንም መገለጫ አልተተካም።',
       'tls_handshake_failed':
           'አገልጋዩ የTLS ድርድሩን ውድቅ አድርጓል። ችግሩ ከቀጠለ መገለጫውን እንደገና ይፍጠሩ።',
       'tls_alert_unknown_ca':
@@ -1286,6 +1290,7 @@ class AppLocalizationsAm extends AppLocalizations {
           'ዋሻው በStealth በኩል ምላሽ አልሰጠም። ቆይተው እንደገና ይሞክሩ ወይም ሌላ አካባቢ ይምረጡ።',
       'cached_profile_unavailable':
           'FuzeVPN ሊደረስ አይችልም፣ ከዚህ አካባቢ ጋር የሚዛመድ የተቀመጠ ግንኙነትም የለም። ቆይተው እንደገና ይሞክሩ።',
+      'start_requires_app': 'VPN ከቅንብሮች መጀመር አይችልም። ግንኙነቱን ከFuzeVPN ይጀምሩ።',
       'other': 'ያልተመዘገበ ቤተኛ ሂደት አልተሳካም። ከታች የሚታየውን የምርመራ ኮድ ለድጋፍ ቡድኑ ይላኩ።',
     });
     return '$_temp0';
@@ -1429,7 +1434,7 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'መተግበሪያውን ከዘጉ በኋላ ይህንን ሪፖርት ለማቆየት በስልክዎ ላይ ያስቀምጡት።';
+      'መተግበሪያውን ከዘጉ በኋላ ይህንን ሪፖርት ለማቆየት በዚህ መሣሪያ ላይ ያስቀምጡት።';
 
   @override
   String get diagnostics_run => 'ምርመራ ያሂዱ';
@@ -2437,4 +2442,70 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'ተወዳጆችን በመጫን ላይ…';
+
+  @override
+  String get devices_outdated => 'ይህ ዝርዝር ወቅታዊ ላይሆን ይችላል።';
+
+  @override
+  String get devices_removed =>
+      'ይህ መሣሪያ ከመለያዎ ተወግዷል። መሣሪያውን እንደገና ለመመዝገብ VPNን ያገናኙ።';
+
+  @override
+  String get devices_removedVpnOn =>
+      'ይህ መሣሪያ ከመለያዎ ተወግዷል፣ ስለዚህ VPN በእሱ ላይ ከእንግዲህ ሊሠራ አይችልም። VPNን ያቁሙ፣ ከዚያ መሣሪያውን ዳግም ለመመዝገብ እንደገና ይገናኙ።';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'ቀጣዩ ለውጥ የሚቻልበት ቀን፦ $date';
+  }
+
+  @override
+  String get connection_protocolLocked => 'ፕሮቶኮል ለመቀየር የVPN ግንኙነቱን ያቋርጡ።';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return '$name አካባቢ ለጊዜው አይገኝም። ሌላ አካባቢ ይምረጡ ወይም ቆይተው እንደገና ይሞክሩ።';
+  }
+
+  @override
+  String get settings_contactSupport => 'የድጋፍ ቡድኑን ያነጋግሩ';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'ይህ የደንበኝነት ምዝገባ ቀድሞውኑ በ$limit መሣሪያዎች ላይ ጥቅም ላይ ውሏል። መሣሪያዎቹን ለማየት እና አንዱን ለማስወገድ መለያዎን ይፍጠሩ።';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'ያለ መለያ፣ ይህ መሣሪያ ከተወገደ በኋላ እንደገና ሊመዘገብ አይችልም። የVPN መዳረሻዎን ለማቆየት መጀመሪያ መለያዎን ይፍጠሩ።';
+
+  @override
+  String get guest_deviceRemoved =>
+      'ይህ መሣሪያ ከደንበኝነት ምዝገባዎ ተወግዷል። መሣሪያውን እንደገና ለመመዝገብ መለያዎን ይፍጠሩ።';
+
+  @override
+  String get notice_tryAgainLater => 'ቆይተው እንደገና ይሞክሩ።';
+
+  @override
+  String get billing_purchaseRefused =>
+      'በዚህ መለያ በአሁኑ ጊዜ የደንበኝነት ምዝገባ ማድረግ አይቻልም። ቆይተው እንደገና ይሞክሩ።';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'ለአሁኑ የደንበኝነት ምዝገባዎ ያልተከፈለ ክፍያ አለ። አዲስ ከመጀመርዎ በፊት ክፍያውን ይፈጽሙ።';
+
+  @override
+  String get account_deletionPassword => 'የመለያዎን መሰረዝ ለማረጋገጥ የይለፍ ቃልዎን ያስገቡ።';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'የይለፍ ቃሉ ትክክል አይደለም። መለያዎ አልተሰረዘም።';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'በዚህ መለያ ላይ የክፍያ ሂደት በመካሄድ ላይ ነው። ሲጠናቀቅ እንደገና ይሞክሩ።';
+
+  @override
+  String get account_deletionUnavailable =>
+      'ይህን መለያ በመተግበሪያው ውስጥ መሰረዝ ገና አይቻልም። እንዲሰረዝ ለመጠየቅ የድጋፍ ቡድኑን ያነጋግሩ።';
 }

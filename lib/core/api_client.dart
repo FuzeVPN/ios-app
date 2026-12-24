@@ -47,9 +47,9 @@ class ApiHttpRequest {
 
   /// The request must reach the API over IPv4: the service reads the public
   /// IPv4 it comes from (SmartDNS). The owned HTTPS transport then uses only
-  /// the addresses that reach the host in IPv4 (NAT64 included), on
-  /// connections of their own; without any, it goes through the host name
-  /// and the service answers that IPv4 is required.
+  /// the addresses that reach the host in IPv4 (NAT64 included), on a new
+  /// connection each time; without any, it goes through the host name and
+  /// the service answers that IPv4 is required.
   final bool ipv4Only;
 }
 
@@ -232,6 +232,9 @@ class IoApiHttpTransport extends ApiHttpTransport {
         // origin. Implicit redirects can copy custom authentication headers
         // elsewhere and drain intermediate bodies outside our byte limit.
         outgoing.followRedirects = false;
+        // A connection stays on the network it was opened on: kept alive, it
+        // would show the service the address of the network left since.
+        if (request.ipv4Only) outgoing.persistentConnection = false;
         // A late connection must never send headers or a business request.
         checkDeadline();
         request.headers.forEach((String name, String value) {
@@ -393,6 +396,7 @@ class ApiClient
         VpnApiRepository,
         AccountDeletionRepository,
         AmneziaApiRepository,
+        Ipv4EnrollmentRepository,
         BillingApiRepository,
         GuestApiRepository,
         GoogleAuthApiRepository,
@@ -420,6 +424,20 @@ class ApiClient
       token: token,
       body: const {'confirm': true},
       expectedStatusCodes: const {202, 204},
+    );
+  }
+
+  @override
+  Future<void> deleteAccount(
+    String token, {
+    required String currentPassword,
+  }) async {
+    await _request(
+      'POST',
+      'v1/account/delete',
+      token: token,
+      body: <String, Object?>{'current_password': currentPassword},
+      expectedStatusCodes: const {202},
     );
   }
 
@@ -671,6 +689,7 @@ class ApiClient
         'google_auth_disabled',
         'account_login_required',
         'email_exists',
+        'guest_claim_pending',
         'unauthorized',
         'invalid_credentials',
         'turnstile_required',
@@ -1161,6 +1180,39 @@ class ApiClient
     required String publicKey,
     required String locationId,
     bool requestIpv6 = false,
+  }) => _registerDevice(
+    token: token,
+    name: name,
+    publicKey: publicKey,
+    locationId: locationId,
+    families: requestIpv6 ? _dualStack : null,
+  );
+
+  @override
+  Future<DeviceConfiguration> registerIpv4Device({
+    required String token,
+    required String name,
+    required String publicKey,
+    required String locationId,
+  }) => _registerDevice(
+    token: token,
+    name: name,
+    publicKey: publicKey,
+    locationId: locationId,
+    families: _ipv4Only,
+  );
+
+  static const List<String> _dualStack = <String>['ipv4', 'ipv6'];
+  static const List<String> _ipv4Only = <String>['ipv4'];
+
+  /// [families]: null leaves them to the API, which keeps those of a device
+  /// it knows. [_ipv4Only] takes its IPv6 away.
+  Future<DeviceConfiguration> _registerDevice({
+    required String token,
+    required String name,
+    required String publicKey,
+    required String locationId,
+    required List<String>? families,
   }) async {
     final ApiHttpResponse response = await _request(
       'POST',
@@ -1170,7 +1222,7 @@ class ApiClient
         'name': name,
         'public_key': publicKey,
         'location_id': locationId,
-        if (requestIpv6) 'ip_families': const ['ipv4', 'ipv6'],
+        'ip_families': ?families,
       },
       expectedStatusCodes: const <int>{201},
       requireNoStore: true,
@@ -1223,14 +1275,14 @@ class ApiClient
     return 'v1/devices/$deviceId/profiles/${protocol.apiValue}';
   }
 
-  static Map<String, Object> _enrollment(String publicKey, bool requestIpv6) {
+  static Map<String, Object> _enrollment(
+    String publicKey,
+    List<String>? families,
+  ) {
     if (!AmneziaProfile.validKey(publicKey)) {
       throw const ApiProtocolException();
     }
-    return {
-      'public_key': publicKey,
-      'ip_families': ['ipv4', if (requestIpv6) 'ipv6'],
-    };
+    return {'public_key': publicKey, 'ip_families': ?families};
   }
 
   Future<AmneziaProfile> _amneziaProfile({
@@ -1258,7 +1310,7 @@ class ApiClient
                 'name': name,
                 'location_id': locationId,
               },
-              ..._enrollment(publicKey, requestIpv6),
+              ..._enrollment(publicKey, requestIpv6 ? _dualStack : _ipv4Only),
               'protocol_version': amneziaProtocolVersion,
             },
       expectedStatusCodes: reading ? const {200} : const {200, 201, 202},
@@ -1310,18 +1362,42 @@ class ApiClient
     required String deviceId,
     required String publicKey,
     bool requestIpv6 = false,
+  }) => _attachWireGuard(
+    token: token,
+    deviceId: deviceId,
+    publicKey: publicKey,
+    families: requestIpv6 ? _dualStack : null,
+  );
+
+  @override
+  Future<DeviceConfiguration> attachIpv4WireGuardProfile({
+    required String token,
+    required String deviceId,
+    required String publicKey,
+  }) => _attachWireGuard(
+    token: token,
+    deviceId: deviceId,
+    publicKey: publicKey,
+    families: _ipv4Only,
+  );
+
+  Future<DeviceConfiguration> _attachWireGuard({
+    required String token,
+    required String deviceId,
+    required String publicKey,
+    required List<String>? families,
   }) async {
     final response = await _request(
       'POST',
       _profilePath(deviceId, VpnProtocol.wireGuard),
       token: token,
-      body: _enrollment(publicKey, requestIpv6),
+      body: _enrollment(publicKey, families),
       expectedStatusCodes: const {200, 201},
       requireNoStore: true,
     );
     final configuration = _parseObject(response, DeviceConfiguration.fromJson);
     if (configuration.deviceId != deviceId ||
-        (requestIpv6 && !configuration.network.dualStack)) {
+        (identical(families, _dualStack) && !configuration.network.dualStack)) {
       throw ApiProtocolException(statusCode: response.statusCode);
     }
     return configuration;

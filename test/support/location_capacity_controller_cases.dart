@@ -56,6 +56,7 @@ void locationCapacityControllerTests() {
               expect(h.preferences.saved, contains(_frankfurt.id));
               expect(h.controller.isLoadingLocations, isFalse);
               expect(h.controller.isConnecting, isFalse);
+              if (amnezia) expect(h.controller.amneziaProposable, isTrue);
 
               // A temporary refusal does not prevent later readmission.
               h.api.locationsFailure = null;
@@ -101,6 +102,11 @@ void locationCapacityControllerTests() {
           expect(h.api.createOpenVpnCalls, renewal ? isEmpty : hasLength(1));
           expect(h.api.renewOpenVpnCalls, renewal ? 1 : 0);
           expect(h.controller.isConnecting, isFalse);
+          if (renewal) return;
+          // Another tap asks this server again, which may have room by then.
+          await h.controller.connect();
+          expect(h.api.createOpenVpnCalls, hasLength(2));
+          expect(h.controller.notice?.arguments['code'], code);
         });
       }
 

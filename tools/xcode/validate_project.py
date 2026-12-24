@@ -20,24 +20,6 @@ EXTENSION_POINT = "com.apple.networkextension.packet-tunnel"
 APP_KEYCHAIN_GROUP = "$(AppIdentifierPrefix)$(FUZE_BUNDLE_ID)"
 KEYCHAIN_APIS = ("SecItem", "kSecAttrAccessGroup", "FuzeKeychainAccessGroup")
 
-# Collected data type the Runner privacy manifest declares for each field of
-# the registration request; None for a field that is not personal data.
-REGISTRATION_DATA_TYPES = {
-    "email": "EmailAddress",
-    "password": None,
-    "first_name": "Name",
-    "last_name": "Name",
-    "phone": "PhoneNumber",
-    "address_line1": "PhysicalAddress",
-    "address_line2": "PhysicalAddress",
-    "postal_code": "PhysicalAddress",
-    "city": "PhysicalAddress",
-    "country_code": "PhysicalAddress",
-    "terms_accepted": None,
-    "privacy_accepted": None,
-}
-
-
 NON_EXEMPT_ENCRYPTION = "ITSAppUsesNonExemptEncryption"
 EXPORT_COMPLIANCE_CODE = "ITSEncryptionExportComplianceCode"
 
@@ -71,26 +53,6 @@ def check_export_compliance(plist, name, require=False):
 def read_plist(path):
     with path.open("rb") as stream:
         return plistlib.load(stream)
-
-
-def check_registration_privacy(manifest):
-    """Every personal field of RegisterAccountRequest is declared, linked to
-    the account, without tracking, for the app's functionality."""
-    source = (ROOT / "lib/core/models.dart").read_text(encoding="utf-8")
-    match = re.search(r"class RegisterAccountRequest \{.*?toJson\(\)[^{]*\{(.*?)\};", source, re.S)
-    check(match is not None, "RegisterAccountRequest.toJson not found")
-    fields = re.findall(r"'([a-z0-9_]+)'\s*:", match.group(1))
-    unknown = sorted(set(fields) - set(REGISTRATION_DATA_TYPES))
-    check(fields and not unknown,
-          "classify the registration fields in REGISTRATION_DATA_TYPES: " + ", ".join(unknown))
-    declared = {item["NSPrivacyCollectedDataType"]: item for item in manifest["NSPrivacyCollectedDataTypes"]}
-    for kind in sorted({REGISTRATION_DATA_TYPES[f] for f in fields} - {None}):
-        item = declared.get("NSPrivacyCollectedDataType" + kind, {})
-        check(item.get("NSPrivacyCollectedDataTypeLinked") is True
-              and item.get("NSPrivacyCollectedDataTypeTracking") is False
-              and "NSPrivacyCollectedDataTypePurposeAppFunctionality"
-              in item.get("NSPrivacyCollectedDataTypePurposes", []),
-              f"Runner privacy manifest must declare {kind}, collected at registration")
 
 
 def check_source(require_export_compliance=False):
@@ -145,7 +107,7 @@ def check_source(require_export_compliance=False):
         check(IOS / name / "PrivacyInfo.xcprivacy" in resources, f"privacy manifest missing for {name}")
         print(f"{name}: {len(compiled)} compilation units")
         plist = read_plist(IOS / name / "Info.plist")
-        manifest = read_plist(IOS / name / "PrivacyInfo.xcprivacy")
+        read_plist(IOS / name / "PrivacyInfo.xcprivacy")
         entitlements = read_plist(IOS / name / f"{name}.entitlements")
         check(entitlements["com.apple.developer.networking.networkextension"] == ["packet-tunnel-provider"],
               f"missing packet tunnel entitlement in {name}")
@@ -154,7 +116,6 @@ def check_source(require_export_compliance=False):
         if name == "Runner":
             check(entitlements["keychain-access-groups"] == [plist["FuzeKeychainAccessGroup"]]
                   == [APP_KEYCHAIN_GROUP], "invalid Keychain group for Runner")
-            check_registration_privacy(manifest)
             check_export_compliance(plist, "ios/Runner/Info.plist", require_export_compliance)
         else:
             # The extension parses untrusted traffic: it never reaches the

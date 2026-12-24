@@ -84,6 +84,9 @@ class SmartDnsPage extends StatefulWidget {
 class _SmartDnsPageState extends State<SmartDnsPage> {
   // The section the last change came from shows its refusal.
   bool _serverChange = false;
+  // Waits for the moment the service allows another change of address.
+  Timer? _nextChange;
+  DateTime? _nextChangeAt;
 
   @override
   void initState() {
@@ -93,6 +96,43 @@ class _SmartDnsPageState extends State<SmartDnsPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) unawaited(widget.controller.loadSmartDns());
     });
+  }
+
+  @override
+  void dispose() {
+    _nextChange?.cancel();
+    super.dispose();
+  }
+
+  /// With no change left, reads the state again once the next one is allowed:
+  /// the button then comes back by itself. Still none by this device's clock,
+  /// which may be ahead, it asks again every minute. A read that failed is
+  /// left to its own button.
+  void _awaitNextChange(SmartDnsStatus? state) {
+    final DateTime? at =
+        state?.changesLeft == 0 && !widget.controller.smartDnsLoadFailed
+        ? state?.nextChangeAt
+        : null;
+    if (at == _nextChangeAt && (_nextChange?.isActive ?? at == null)) return;
+    _nextChange?.cancel();
+    _nextChange = null;
+    _nextChangeAt = at;
+    if (at == null) return;
+    final Duration left = at.difference(DateTime.now());
+    _nextChange = Timer(
+      left.isNegative
+          ? const Duration(minutes: 1)
+          : left + const Duration(seconds: 1),
+      () {
+        // Not behind another app: the return reads it, and waits again.
+        final AppLifecycleState? app = WidgetsBinding.instance.lifecycleState;
+        if (app == AppLifecycleState.hidden ||
+            app == AppLifecycleState.paused) {
+          return;
+        }
+        unawaited(widget.controller.loadSmartDns());
+      },
+    );
   }
 
   Future<void> _authorize() {
@@ -168,6 +208,7 @@ class _SmartDnsPageState extends State<SmartDnsPage> {
         );
       }
       final SmartDnsStatus? state = controller.smartDns;
+      _awaitNextChange(state);
       final String? failure = _failure(context);
       return Scaffold(
         key: const ValueKey('smart-dns-page'),
@@ -288,6 +329,7 @@ class _SmartDnsAddressCard extends StatelessWidget {
     final bool enabled =
         state.available && state.eligible && !controller.smartDnsBusy;
     final bool limited = state.changesLeft == 0;
+    final DateTime? nextChangeAt = state.nextChangeAt;
     return Card(
       key: const ValueKey('smart-dns-address'),
       child: Padding(
@@ -375,15 +417,39 @@ class _SmartDnsAddressCard extends StatelessWidget {
             ],
             _RevealOnChange(
               value: failure,
-              child: failure == null
-                  ? const SizedBox.shrink()
-                  : Padding(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  if (failure != null)
+                    Padding(
                       padding: const EdgeInsets.only(top: 12),
                       child: _SmartDnsError(
                         key: const ValueKey('smart-dns-address-failure'),
                         text: failure!,
                       ),
                     ),
+                  if (limited &&
+                      current != null &&
+                      current != authorized &&
+                      nextChangeAt != null &&
+                      nextChangeAt.isAfter(DateTime.now()))
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text(
+                        context.copy(
+                          'smartDns.nextChange',
+                          arguments: <String, Object?>{
+                            'date': _formatDayAndTime(context, nextChangeAt),
+                          },
+                        ),
+                        key: const ValueKey('smart-dns-next-change'),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
             if (authorized != null) ...<Widget>[
               Divider(height: 32, color: theme.colorScheme.outlineVariant),
@@ -410,6 +476,22 @@ class _SmartDnsAddressCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// An instant of the coming hours: its day and its time, on the clock (12 or
+/// 24 hours) of the language or of the device's settings.
+String _formatDayAndTime(BuildContext context, DateTime value) {
+  // As in AppFormats: Flutter has no date patterns for a few app languages.
+  final String locale = Intl.verifiedLocale(
+    AppFormats.localeOf(context).toString(),
+    DateFormat.localeExists,
+    onFailure: (_) => 'en_GB',
+  )!;
+  final DateFormat day = DateFormat.MMMMd(locale);
+  return (MediaQuery.alwaysUse24HourFormatOf(context)
+          ? day.add_Hm()
+          : day.add_jm())
+      .format(value.toLocal());
 }
 
 /// The DNS addresses to enter on the home's devices.
@@ -724,6 +806,8 @@ class _SmartDnsError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
+    // Its own node: merged into the card's, the whole card would be read.
+    container: true,
     liveRegion: true,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,

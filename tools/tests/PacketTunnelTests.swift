@@ -13,6 +13,8 @@ struct PacketTunnelTests {
         engineRebind()
         wakeCheck()
         initialWatch()
+        silentHandshakes()
+        recoveryWindow()
         try recoveryCandidates()
         try frozenSuccession()
         try ipc()
@@ -379,6 +381,51 @@ struct PacketTunnelTests {
         precondition(asleep.observe(sent: 10, received: 0, nowMs: 615_000) == .frozen)
     }
 
+    private static func silentHandshakes() {
+        var handshakes = WireGuardSilentHandshakes()
+        precondition(!handshakes.observe(handshake: 1_000, received: 5))
+        precondition(!handshakes.observe(handshake: 1_000, received: 5))
+        // The engine renews its keys because its data stays unanswered.
+        precondition(handshakes.observe(handshake: 1_016, received: 5))
+        precondition(!handshakes.observe(handshake: 1_016, received: 5))
+        // Data came in between, or the keys simply reached their age.
+        precondition(!handshakes.observe(handshake: 1_032, received: 6))
+        precondition(!handshakes.observe(handshake: 1_152, received: 6))
+        precondition(handshakes.observe(handshake: 1_251, received: 6))
+        precondition(!handshakes.observe(handshake: 1_351, received: 6))
+        // The clock was set back: nothing to compare until the next one.
+        precondition(!handshakes.observe(handshake: 1_200, received: 6))
+        precondition(handshakes.observe(handshake: 1_216, received: 6))
+    }
+
+    private static func recoveryWindow() {
+        /// When Automatic leaves the silent protocol, within a minute.
+        func leaves(_ sent: (UInt64) -> Int64) -> UInt64? {
+            var window = WireGuardRecoveryWindow(nowMs: 50_000)
+            for second in UInt64(1)...60 {
+                if window.expired(sent: sent(second), nowMs: 50_000 + second * 1_000) { return second }
+            }
+            return nil
+        }
+        precondition(leaves { Int64($0) } == 21)
+        // One packet is enough; traffic that starts late has its own window.
+        precondition(leaves { $0 < 2 ? 0 : 1 } == 21)
+        precondition(leaves { $0 < 12 ? 0 : Int64($0) } == 31)
+        // Nothing was sent: the silence proves nothing.
+        precondition(leaves { _ in 7 } == nil)
+        // Counters that restart say nothing about older packets.
+        precondition(leaves { $0 < 14 ? 100 + Int64($0) : 1 } == nil)
+
+        // The device slept, or the network was gone: the wait starts over.
+        var asleep = WireGuardRecoveryWindow(nowMs: 0)
+        precondition(!asleep.expired(sent: 1, nowMs: 1_000))
+        precondition(!asleep.expired(sent: 2, nowMs: 2_000))
+        for second in UInt64(600)...619 {
+            precondition(!asleep.expired(sent: Int64(second), nowMs: second * 1_000))
+        }
+        precondition(asleep.expired(sent: 620, nowMs: 620_000))
+    }
+
     private static func stealthEntry(_ address: String) -> JSONValue {
         let publicKey = Data(repeating: 1, count: 32).base64EncodedString().dropLast()
         let map: [String: JSONValue] = [
@@ -454,11 +501,18 @@ struct PacketTunnelTests {
         precondition(moved.automaticStages.allSatisfy { $0.secret?["automaticStages"] == nil })
         precondition(plan.request(index: 4, ipv6: true)?.request.secret == received.secret)
         precondition(StealthReplay(moved)!.request(index: 0, ipv6: true)?.request.args?["stealth"] == first)
+        // It is also the last one when IPv6 comes or goes in the meantime.
+        for ipv6 in [true, false] {
+            let left = plan.request(index: StealthReplay.last, ipv6: ipv6)!
+            precondition(left.request.secret == received.secret && left.count == (ipv6 ? 5 : 4))
+        }
+        precondition(plan.request(index: StealthReplay.last - 1, ipv6: true) == nil)
 
         // Expired entries leave only the direct protocols; a protocol chosen
         // by the user has nothing after it.
         let expired = StealthReplay(direct.handingOver([amnezia, stealth(first, expiry: 1)]))!
         precondition(expired.following(ipv6: true).count == 2)
+        precondition(expired.request(index: StealthReplay.last, ipv6: true)?.request.method == direct.method)
         precondition(StealthReplay(direct)!.following(ipv6: true).count == 0)
 
         // A message too large for the provider goes out without its stages.
@@ -530,7 +584,7 @@ struct PacketTunnelTests {
             engineRunning: true, peerHealthy: false, connectInFlight: false, relayPort: nil,
             received: 10, sent: 20, latestHandshake: 1_800_000_000_000,
             recovering: true, stealthRecoveryStalled: true,
-            replacedOwner: .wireguard, blockedOwners: [.wireguard, .amneziawg]
+            replacedOwner: .wireguard, blockedOwners: [.wireguard, .amneziawg], networkChanges: 3
         )
         let data = try JSONEncoder().encode(sample)
         let result = try JSONDecoder().decode(JSONValue.self, from: data)
@@ -538,6 +592,12 @@ struct PacketTunnelTests {
         precondition(result["stealthRecoveryStalled"] == .bool(true) && result["relayPort"] == nil)
         precondition(result["replacedOwner"] == .string("wireguard"))
         precondition(result["blockedOwners"] == .array([.string("wireguard"), .string("amneziawg")]))
+        precondition(result["networkChanges"]?.intValue == 3)
+        // An extension started before an update of the app sends no count.
+        var older = sample
+        older.networkChanges = nil
+        let received = try JSONDecoder().decode(TunnelSessionStatus.self, from: JSONEncoder().encode(older))
+        precondition(received == older)
         let failure = TunnelError("network_protection_failed")
         precondition(TunnelError(nsError: failure.nsError)?.code == failure.code)
     }

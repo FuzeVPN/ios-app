@@ -63,6 +63,10 @@ class WelcomeUiController extends ChangeNotifier implements VpnAppController {
   @override
   bool get isSignedIn => profile != null;
   @override
+  bool get mayNeedEmailVerification => false;
+  @override
+  bool get canShowHome => profile?.canUseVpn == true;
+  @override
   bool get hasPendingAccountRestoration => false;
   @override
   bool get supportsAdBlocker => false;
@@ -70,6 +74,10 @@ class WelcomeUiController extends ChangeNotifier implements VpnAppController {
   bool get supportsSmartDns => false;
   @override
   bool get isAuthenticating => false;
+  @override
+  bool get isIdentityBusy => false;
+  @override
+  bool get isConnecting => false;
   // The welcome page offers the stop of a VPN host kept without a tunnel
   // (host_without_tunnel): none here.
   @override
@@ -129,6 +137,9 @@ class WelcomeUiController extends ChangeNotifier implements VpnAppController {
     notifyListeners();
     return false;
   }
+
+  @override
+  void leaveGuestClaim() {}
 
   @override
   Future<void> setLocale(Locale? value) async {

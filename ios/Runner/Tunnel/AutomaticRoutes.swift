@@ -1,8 +1,34 @@
 import Foundation
 import Network
 
-/// Path callbacks must not wait behind a running connection. Track interface
-/// indices only in memory. An utun appearing is not a physical network change.
+/// Tells another physical network from the other path updates. An utun
+/// appearing is no change: with a VPN up, the default path may name no
+/// physical interface nor gateway, and the last known ones stay valid.
+struct PhysicalNetwork {
+    private var online: Bool?
+    private var indices = Set<Int>()
+    private var preferred = Set<Int>()
+    private var gateways = [String]()
+
+    init() {}
+
+    /// Whether this update shows another network. The gateways tell two Wi-Fi
+    /// networks apart when the change happened while the app was suspended:
+    /// only the last path is then delivered, on the same interface.
+    mutating func update(online: Bool, indices: Set<Int>, preferred: Set<Int>, gateways: [String]) -> Bool {
+        let changed = online != self.online || indices != self.indices ||
+            (!preferred.isEmpty && preferred != self.preferred) ||
+            (!gateways.isEmpty && !self.gateways.isEmpty && gateways != self.gateways)
+        self.online = online
+        self.indices = indices
+        if !preferred.isEmpty { self.preferred = preferred }
+        if !gateways.isEmpty { self.gateways = gateways }
+        return changed
+    }
+}
+
+/// Path callbacks must not wait behind a running connection. The network is
+/// followed only in memory.
 final class TunnelPaths {
     struct Snapshot {
         var generation: UInt64 = 0
@@ -14,8 +40,7 @@ final class TunnelPaths {
     private let queue = DispatchQueue(label: "com.fuzevpn.ios.tunnel.paths")
     private let lock = NSLock()
     private var snapshot = Snapshot()
-    private var indices = Set<Int>()
-    private var preferred = Set<Int>()
+    private var network = PhysicalNetwork()
 
     var current: Snapshot {
         lock.lock()
@@ -32,15 +57,14 @@ final class TunnelPaths {
             let indices = Set(physical.map { $0.index })
             let preferred = Set(physical.filter { path.usesInterfaceType($0.type) }.map { $0.index })
             let online = path.status == .satisfied
+            // Through a VPN (.other), these gateways are not the network's.
+            let gateways = path.usesInterfaceType(.other) ? [] : NetworkGateways.signature(path.gateways)
             self.lock.lock()
-            if online != self.snapshot.online || self.indices != indices ||
-                (!preferred.isEmpty && self.preferred != preferred) {
+            if self.network.update(online: online, indices: indices, preferred: preferred, gateways: gateways) {
                 self.snapshot.generation &+= 1
             }
             self.snapshot.online = online
             self.snapshot.ipv6 = online && path.supportsIPv6
-            self.indices = indices
-            if !preferred.isEmpty { self.preferred = preferred }
             self.lock.unlock()
             onChange()
         }
@@ -50,10 +74,9 @@ final class TunnelPaths {
     deinit { monitor.cancel() }
 }
 
-/// In Automatic mode remember only failed direct handshakes, and direct
-/// tunnels frozen right after theirs, observed on a stable path, until that
-/// protocol works again. Never eliminate the last available connection
-/// option.
+/// In Automatic mode remember only the direct protocols that failed, or froze
+/// right after their proof, on a stable path where another stage then passed,
+/// until they work again. Never eliminate the last available connection option.
 struct AutomaticRoutes {
     private struct Scope: Hashable {
         let account: String
@@ -94,6 +117,10 @@ struct AutomaticRoutes {
     private var blocked = [Scope: Blockage]()
     /// Servers of the last plan. The extension names only the protocol it left.
     private var planned: (scope: Scope, servers: [TunnelOwner: Server])?
+    /// Changes of network the extension had counted at the last sample of the
+    /// tunnel in use. It counts on while this process is suspended, also
+    /// between two networks whose gateways have the same address.
+    private var networkChanges: Int?
 
     private mutating func refresh(_ path: TunnelPaths.Snapshot) {
         if path.generation != generation || path.online != true {
@@ -134,9 +161,30 @@ struct AutomaticRoutes {
         }
     }
 
-    /// Every sample of the extension. The protocols it reports as frozen
-    /// right after their proof (blockedOwners) are skipped. The one in use is
-    /// not, once it works and has left that list.
+    /// The last stage failed too: nothing tells a blocked protocol from a
+    /// server or a network that was down.
+    mutating func forget(_ stage: TunnelStage) {
+        blocked.removeValue(forKey: Scope(stage))
+    }
+
+    /// The sample that proves a connection. Each extension counts from zero:
+    /// the count of the previous tunnel says nothing about this one.
+    mutating func begin(_ proof: TunnelSessionStatus) {
+        networkChanges = proof.networkChanges
+    }
+
+    /// Every sample of the extension, before `follow`. A new count means that
+    /// the phone changed network: what is remembered is about the one it left.
+    /// The first sample of a tunnel found after a relaunch only sets the count.
+    mutating func countNetworks(_ sample: TunnelSessionStatus) {
+        guard let count = sample.networkChanges else { return }
+        if let known = networkChanges, known != count { blocked.removeAll() }
+        networkChanges = count
+    }
+
+    /// Every sample of the extension. The protocols that froze before another
+    /// one passed (blockedOwners) are skipped. The one in use is not, once it
+    /// works and has left that list.
     mutating func follow(_ sample: TunnelSessionStatus, accountId: String, deviceId: String, locationId: String,
                          before: TunnelPaths.Snapshot, after: TunnelPaths.Snapshot) {
         guard before.online == true, after.online == true, before.generation == after.generation else { return }

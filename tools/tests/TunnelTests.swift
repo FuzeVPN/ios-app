@@ -667,6 +667,12 @@ struct TunnelTests {
         // A standby abandoned by the extension is no failure to show.
         result = end(.provider(TunnelError("connection_cancelled")))
         precondition(result.status == "idle" && result.message == nil)
+        // Off, then on again from Settings: the refused start ends the tunnel
+        // as the stop did, and says where to start it.
+        let refused = TunnelError(nsError: TunnelError("start_requires_app").nsError)!
+        precondition(refused == TunnelError("start_requires_app"))
+        result = end(.provider(refused))
+        precondition(result.status == "idle" && result.message == "start_requires_app")
         for cause in [TunnelDisconnectCause.none, .system, .unanswered, .provider(TunnelError("tunnel_failure"))] {
             result = end(authorized: false, cause)
             precondition(result.status == "error" && result.message == "tun_permission_revoked")
@@ -678,17 +684,22 @@ struct TunnelTests {
 
         // A relaunch which finds the provider gone tells the same causes, but
         // stays idle when the system does not answer.
-        func unseen(authorized: Bool = true, _ cause: TunnelDisconnectCause) -> String? {
+        func unseen(authorized: Bool = true, _ cause: TunnelDisconnectCause) -> (status: String, message: String?) {
             TunnelState.unseenEnd(authorized: authorized, cause: cause) { "mapped_" + $0.code }
         }
-        precondition(unseen(.none) == nil)
-        precondition(unseen(.unanswered) == nil)
-        precondition(unseen(.provider(TunnelError("connection_cancelled"))) == nil)
-        precondition(unseen(.system) == "tunnel_disconnected")
-        precondition(unseen(.provider(TunnelError("openvpn_certificate_expired")))
-            == "mapped_openvpn_certificate_expired")
+        for cause in [TunnelDisconnectCause.none, .unanswered, .provider(TunnelError("connection_cancelled"))] {
+            result = unseen(cause)
+            precondition(result.status == "idle" && result.message == nil)
+        }
+        result = unseen(.provider(refused))
+        precondition(result.status == "idle" && result.message == "start_requires_app")
+        result = unseen(.system)
+        precondition(result.status == "error" && result.message == "tunnel_disconnected")
+        result = unseen(.provider(TunnelError("openvpn_certificate_expired")))
+        precondition(result.status == "error" && result.message == "mapped_openvpn_certificate_expired")
         for cause in [TunnelDisconnectCause.none, .system, .unanswered] {
-            precondition(unseen(authorized: false, cause) == "tun_permission_revoked")
+            result = unseen(authorized: false, cause)
+            precondition(result.status == "error" && result.message == "tun_permission_revoked")
         }
     }
 

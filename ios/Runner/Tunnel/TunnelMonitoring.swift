@@ -52,7 +52,7 @@ extension TunnelModule {
                     let end = TunnelState.unrequestedEnd(authorized: manager.authorized, cause: cause) {
                         Self.failure($0, owner: ended.owner).code
                     }
-                    publish(end.status, end.message, owner: end.message == nil ? nil : ended.owner)
+                    publish(end.status, end.message, owner: end.status == "error" ? ended.owner : nil)
                 }
             } else if initial || reload {
                 reportUnseenEnd()
@@ -122,6 +122,9 @@ extension TunnelModule {
             state.active = active
             try? active.persist(in: store)
         }
+        // Whatever the protocol: the memory of Automatic is also about the
+        // network a tunnel chosen by the user has left.
+        if let status { routes.countNetworks(status) }
         if active.automatic == true, let status {
             // The next Automatic connection on this network skips the
             // protocols that froze and still do.
@@ -160,9 +163,9 @@ extension TunnelModule {
         let end = TunnelState.unseenEnd(authorized: manager.authorized, cause: cause) {
             Self.failure($0, owner: record.owner).code
         }
-        guard let code = end else { return }
+        guard let code = end.message else { return }
         try? session.lifecycle.current(ticket) {
-            publish("error", code, owner: record.owner)
+            publish(end.status, code, owner: end.status == "error" ? record.owner : nil)
         }
     }
 

@@ -532,6 +532,8 @@ class _UiController extends ChangeNotifier implements VpnAppController {
   @override
   bool get isSignedIn => false;
   @override
+  bool get mayNeedEmailVerification => false;
+  @override
   UserProfile? get profile => null;
   @override
   bool get isGuestActionBusy => false;

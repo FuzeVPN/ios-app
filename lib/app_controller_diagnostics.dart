@@ -4,6 +4,13 @@ part of 'app_controller.dart';
 /// restores credentials, probes a remote host or weakens system protection.
 extension VpnDiagnostics on VpnAppController {
   bool get automaticDiagnostics => _diagnostics?.automaticConsent ?? false;
+
+  /// The API refuses the report of a session that cannot manage its account,
+  /// such as a guest's, before reading it.
+  bool get canSendDiagnosticReport =>
+      PlatformFeatures.supportsDiagnosticUpload &&
+      isSignedIn &&
+      profile?.canManageAccount == true;
   bool get diagnosticsBusy =>
       _diagnosticsCollecting ||
       _diagnosticsPreferenceSaving ||
@@ -43,9 +50,14 @@ extension VpnDiagnostics on VpnAppController {
           ? session.expiresAt
           : null,
     );
+    if (!valid || _diagnostics == null) return;
+    if (!canSendDiagnosticReport) {
+      _diagnostics.setAutomaticConsent(false);
+      return;
+    }
     // At startup wait for the account verified by /me. A new admission or
     // explicit toggle advances the epoch and never loads an old opt-in.
-    if (valid && _diagnostics != null && _diagnosticPreferenceEpoch == 0) {
+    if (_diagnosticPreferenceEpoch == 0) {
       unawaited(_restoreAutomaticDiagnostics(profile!.userId));
     }
   }
@@ -62,7 +74,7 @@ extension VpnDiagnostics on VpnAppController {
       if (!_disposed &&
           epoch == _diagnosticPreferenceEpoch &&
           operation.isCurrent &&
-          isSignedIn &&
+          canSendDiagnosticReport &&
           profile?.userId == userId) {
         _diagnostics?.setAutomaticConsent(enabled);
       }
@@ -114,7 +126,7 @@ extension VpnDiagnostics on VpnAppController {
     if (_disposed || _diagnostics == null) return;
     final userId = isSignedIn ? profile?.userId : null;
     final operation = _sessionOperation;
-    if (enabled && (userId == null || !operation.isCurrent)) {
+    if (enabled && (!canSendDiagnosticReport || !operation.isCurrent)) {
       diagnosticsPreferenceFailed = true;
       notifyListeners();
       return;
@@ -237,8 +249,11 @@ extension VpnDiagnostics on VpnAppController {
         'phase': observed == null ? 'unknown' : _diagnosticPhase(sample.phase),
         if (observed != null && sample.ipFamilies.isNotEmpty)
           'ip_families': sample.ipFamilies,
-        if (protection.alwaysOn != null) 'always_on': protection.alwaysOn,
-        if (protection.lockdown != null) 'lockdown': protection.lockdown,
+        // Android settings: the bridge of iOS answers false for both.
+        if (PlatformFeatures.supportsSystemProtection) ...{
+          if (protection.alwaysOn != null) 'always_on': protection.alwaysOn,
+          if (protection.lockdown != null) 'lockdown': protection.lockdown,
+        },
         if (observed != null &&
             sample.isConnected &&
             sample.connectedAt != null)
@@ -295,7 +310,10 @@ extension VpnDiagnostics on VpnAppController {
         state: observed == null ? 'unknown' : _diagnosticState(sample),
         protocol: protocol.apiValue,
       );
+      // Signed out, the service answers that an account is required.
       if (sendReport &&
+          PlatformFeatures.supportsDiagnosticUpload &&
+          profile?.canManageAccount != false &&
           current() &&
           consentEpoch == _diagnosticManualConsentEpoch) {
         _syncDiagnosticSession();

@@ -386,7 +386,7 @@ class AppLocalizationsKm extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'សូមបញ្ជាក់អាសយដ្ឋានអ៊ីមែលរបស់អ្នក ដើម្បីប្រើ VPN នៅលើទូរស័ព្ទនេះ។';
+      'សូមបញ្ជាក់អាសយដ្ឋានអ៊ីមែលរបស់អ្នក ដើម្បីប្រើ VPN នៅលើឧបករណ៍នេះ។';
 
   @override
   String get verification_resend => 'ផ្ញើអ៊ីមែលឡើងវិញ';
@@ -522,7 +522,7 @@ class AppLocalizationsKm extends AppLocalizations {
 
   @override
   String get devices_firstConnection =>
-      'ទូរស័ព្ទរបស់អ្នកនឹងត្រូវបានបន្ថែមនៅពេលភ្ជាប់លើកដំបូង។';
+      'ឧបករណ៍នេះនឹងត្រូវបានបន្ថែមនៅពេលភ្ជាប់លើកដំបូង។';
 
   @override
   String get devices_thisDevice => 'ឧបករណ៍នេះ';
@@ -595,7 +595,7 @@ class AppLocalizationsKm extends AppLocalizations {
   String get theme_dark => 'ងងឹត';
 
   @override
-  String get language_system => 'ភាសាទូរស័ព្ទ';
+  String get language_system => 'ភាសាឧបករណ៍';
 
   @override
   String get language_fr => 'Français';
@@ -614,7 +614,7 @@ class AppLocalizationsKm extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'ទូរស័ព្ទនេះនឹងផ្តាច់ពី VPN ហើយបាត់បង់ការចូលប្រើ។ ទិន្នន័យការតភ្ជាប់ VPN របស់វានឹងត្រូវបានលុប បន្ទាប់ពីម៉ាស៊ីនមេបានបញ្ជាក់។';
+      'ឧបករណ៍នេះនឹងផ្តាច់ពី VPN ហើយបាត់បង់ការចូលប្រើ។ ទិន្នន័យការតភ្ជាប់ VPN របស់វានឹងត្រូវបានលុប បន្ទាប់ពីម៉ាស៊ីនមេបានបញ្ជាក់។';
 
   @override
   String dialog_removeOther(Object name) {
@@ -626,7 +626,7 @@ class AppLocalizationsKm extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'VPN នឹងឈប់ដំណើរការ ហើយអ្នកនឹងត្រូវចូលគណនីម្តងទៀត។ កូនសោ VPN ដែលបានអ៊ិនគ្រីបរបស់អ្នកនឹងនៅតែស្ថិតនៅលើទូរស័ព្ទនេះ សម្រាប់ការតភ្ជាប់បន្ទាប់។';
+      'VPN នឹងឈប់ដំណើរការ ហើយអ្នកនឹងត្រូវចូលគណនីម្តងទៀត។ កូនសោ VPN ដែលបានអ៊ិនគ្រីបរបស់អ្នកនឹងនៅតែស្ថិតនៅលើឧបករណ៍នេះ សម្រាប់ការតភ្ជាប់បន្ទាប់។';
 
   @override
   String get action_cancel => 'បោះបង់';
@@ -826,8 +826,7 @@ class AppLocalizationsKm extends AppLocalizations {
           'Android មិនបានបញ្ជាក់ទាន់ពេលថា VPN បានបញ្ឈប់ទេ។ សូមព្យាយាមបញ្ឈប់ម្តងទៀត។',
       'flutter_disconnect_unexpected':
           'កំហុសដែលមិនបានរំពឹងទុកបានរារាំងការបញ្ជាក់ថាផ្លូវតុនែលត្រូវបានបញ្ឈប់។',
-      'device_revoked':
-          'ការចូលប្រើ VPN របស់ឧបករណ៍ត្រូវបានដកហូត ហើយព័ត៌មានសម្ងាត់ក្នុងឧបករណ៍ត្រូវបានលុបចេញ។',
+      'device_revoked': 'ការចូលប្រើ VPN របស់ឧបករណ៍ត្រូវបានដកហូត។',
       'revoke_unexpected':
           'មិនអាចដកឧបករណ៍ចេញបានទេ។ សូមធ្វើបច្ចុប្បន្នភាពបញ្ជី ហើយព្យាយាមម្តងទៀត។',
       'identity_renewal_unexpected':
@@ -903,6 +902,7 @@ class AppLocalizationsKm extends AppLocalizations {
       'network_captive_portal': 'ត្រូវចូលបណ្ដាញ',
       'network_unvalidated': 'បណ្ដាញគ្មានអ៊ីនធឺណិត',
       'api_unreachable': 'FuzeVPN មិនឆ្លើយតប',
+      'guest_claim_pending': 'ការទិញមិនទាន់បានបញ្ចប់',
       'other': 'សេវាមិនអាចប្រើបាន',
     });
     return '$_temp0';
@@ -974,6 +974,8 @@ class AppLocalizationsKm extends AppLocalizations {
           'បណ្ដាញនេះហាក់ដូចជាមិនផ្ដល់ការចូលប្រើអ៊ីនធឺណិតទេ។ សូមសាកល្បងបណ្ដាញផ្សេង។',
       'api_unreachable':
           'FuzeVPN មិនឆ្លើយតបពីបណ្ដាញនេះទេ។ សូមព្យាយាមម្តងទៀតពេលក្រោយ ឬប្រើបណ្ដាញផ្សេង។',
+      'guest_claim_pending':
+          'ការទិញដែលបានធ្វើនៅលើគេហទំព័រ កំពុងរង់ចាំការបញ្ចប់សម្រាប់អាសយដ្ឋាននេះ។ សូមបើកអ៊ីមែលដែលយើងទើបតែផ្ញើជូនអ្នក។',
       'other': 'មានកំហុសម៉ាស៊ីនមេកើតឡើង។ សូមព្យាយាមម្តងទៀតនៅពេលក្រោយ។',
     });
     return '$_temp0';
@@ -1135,6 +1137,7 @@ class AppLocalizationsKm extends AppLocalizations {
       'stealth_engine_unavailable': 'Stealth មិនអាចប្រើបាន',
       'stealth_handshake_timeout': 'Stealth មិនបានឆ្លើយតប',
       'cached_profile_unavailable': 'គ្មានការតភ្ជាប់ដែលបានរក្សាទុក',
+      'start_requires_app': 'ចាប់ផ្តើមការតភ្ជាប់ពីកម្មវិធី',
       'other': 'កំហុស VPN ដើមដែលមិនបានចាត់ថ្នាក់',
     });
     return '$_temp0';
@@ -1200,7 +1203,7 @@ class AppLocalizationsKm extends AppLocalizations {
       'wireguard_stop_timeout':
           'សេវា WireGuard មិនបានបញ្ជាក់ការដោះលែងចំណុចប្រទាក់ VPN ក្នុងរយៈពេលកំណត់ឡើយ។',
       'wireguard_handshake_timeout':
-          'ផ្លូវតុនែលមិនបានបញ្ជាក់ការចរចាតភ្ជាប់ជាមួយម៉ាស៊ីនមេទាន់ពេលឡើយ។',
+          'ម៉ាស៊ីនមេមិនបានឆ្លើយតបទាន់ពេលទេ។ សូមសាកល្បងប្រើប្រូតូកូល ឬទីតាំងផ្សេង។',
       'openvpn_connection_timeout':
           'OpenVPN មិនបានបញ្ជាក់ការតភ្ជាប់ទៅម៉ាស៊ីនមេទាន់ពេលឡើយ។',
       'openvpn_core_unavailable':
@@ -1230,7 +1233,7 @@ class AppLocalizationsKm extends AppLocalizations {
       'openvpn_profile_rejected':
           'ប្រវត្តិរូបដែលទទួលពីម៉ាស៊ីនមេមិនឆបគ្នា។ សូមបង្កើតឧបករណ៍នេះឡើងវិញ ហើយព្យាយាមម្តងទៀត។',
       'openvpn_identity_inconsistent':
-          'វិញ្ញាបនបត្រមិនត្រូវនឹងអត្តសញ្ញាណសុវត្ថិភាពរបស់ទូរស័ព្ទនេះទេ។ គ្មានប្រវត្តិរូបក្នុងឧបករណ៍ណាត្រូវបានជំនួសឡើយ។',
+          'វិញ្ញាបនបត្រមិនត្រូវនឹងអត្តសញ្ញាណសុវត្ថិភាពរបស់ឧបករណ៍នេះទេ។ គ្មានប្រវត្តិរូបក្នុងឧបករណ៍ណាត្រូវបានជំនួសឡើយ។',
       'tls_handshake_failed':
           'ម៉ាស៊ីនមេបានបដិសេធការចរចា TLS។ បើបញ្ហានៅតែមាន សូមបង្កើតប្រវត្តិរូបឡើងវិញ។',
       'tls_alert_unknown_ca':
@@ -1352,6 +1355,8 @@ class AppLocalizationsKm extends AppLocalizations {
           'ផ្លូវរូងមិនបានឆ្លើយតបតាមរយៈ Stealth ទេ។ សូមព្យាយាមម្តងទៀតពេលក្រោយ ឬជ្រើសរើសទីតាំងផ្សេង។',
       'cached_profile_unavailable':
           'មិនអាចចូលដល់ FuzeVPN ហើយគ្មានការតភ្ជាប់ដែលបានរក្សាទុកណាមួយត្រូវនឹងទីតាំងនេះទេ។ សូមព្យាយាមម្តងទៀតពេលក្រោយ។',
+      'start_requires_app':
+          'VPN មិនអាចចាប់ផ្តើមពីការកំណត់បានទេ។ សូមចាប់ផ្តើមការតភ្ជាប់ពី FuzeVPN។',
       'other':
           'ផ្នែកដើមមួយដែលមិនមានឯកសារបានបរាជ័យ។ សូមផ្ញើលេខកូដរោគវិនិច្ឆ័យដែលបង្ហាញខាងក្រោម ទៅផ្នែកជំនួយ។',
     });
@@ -1501,7 +1506,7 @@ class AppLocalizationsKm extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'ដើម្បីរក្សាទុករបាយការណ៍នេះបន្ទាប់ពីបិទកម្មវិធី សូមរក្សាទុកវានៅលើទូរស័ព្ទរបស់អ្នក។';
+      'ដើម្បីរក្សាទុករបាយការណ៍នេះបន្ទាប់ពីបិទកម្មវិធី សូមរក្សាទុកវានៅលើឧបករណ៍នេះ។';
 
   @override
   String get diagnostics_run => 'ធ្វើរោគវិនិច្ឆ័យ';
@@ -2542,4 +2547,72 @@ class AppLocalizationsKm extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'កំពុងផ្ទុកចំណូលចិត្ត…';
+
+  @override
+  String get devices_outdated =>
+      'បញ្ជីនេះប្រហែលជាមិនទាន់ត្រូវបានធ្វើបច្ចុប្បន្នភាពទេ។';
+
+  @override
+  String get devices_removed =>
+      'ឧបករណ៍នេះត្រូវបានដកចេញពីគណនីរបស់អ្នក។ សូមភ្ជាប់ VPN ដើម្បីចុះឈ្មោះវាម្តងទៀត។';
+
+  @override
+  String get devices_removedVpnOn =>
+      'ឧបករណ៍នេះត្រូវបានដកចេញពីគណនីរបស់អ្នក ដូច្នេះ VPN របស់វាលែងអាចដំណើរការទៀតហើយ។ សូមបញ្ឈប់ VPN រួចភ្ជាប់ម្តងទៀត ដើម្បីចុះឈ្មោះឧបករណ៍នេះឡើងវិញ។';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'ការប្តូរលើកក្រោយអាចធ្វើបាន៖ $date';
+  }
+
+  @override
+  String get connection_protocolLocked => 'សូមផ្តាច់ VPN ដើម្បីប្តូរប្រូតូកូល។';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return 'ទីតាំង $name មិនអាចប្រើបាននៅពេលនេះទេ។ សូមជ្រើសរើសទីតាំងផ្សេង ឬព្យាយាមម្តងទៀតនៅពេលក្រោយ។';
+  }
+
+  @override
+  String get settings_contactSupport => 'ទាក់ទងផ្នែកជំនួយ';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'ការជាវនេះកំពុងត្រូវបានប្រើនៅលើឧបករណ៍ $limit រួចហើយ។ សូមបង្កើតគណនីរបស់អ្នក ដើម្បីមើលឧបករណ៍ទាំងនោះ និងដកមួយចេញ។';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'បើគ្មានគណនី ឧបករណ៍នេះនឹងមិនអាចចុះឈ្មោះម្តងទៀតបានទេ បន្ទាប់ពីដកចេញ។ សូមបង្កើតគណនីរបស់អ្នកជាមុនសិន ដើម្បីរក្សាការចូលប្រើ VPN របស់អ្នក។';
+
+  @override
+  String get guest_deviceRemoved =>
+      'ឧបករណ៍នេះត្រូវបានដកចេញពីការជាវរបស់អ្នក។ សូមបង្កើតគណនីរបស់អ្នក ដើម្បីចុះឈ្មោះវាម្តងទៀត។';
+
+  @override
+  String get notice_tryAgainLater => 'សូមព្យាយាមម្តងទៀតនៅពេលក្រោយ។';
+
+  @override
+  String get billing_purchaseRefused =>
+      'គណនីនេះមិនអាចជាវបាននៅពេលនេះទេ។ សូមព្យាយាមម្តងទៀតនៅពេលក្រោយ។';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'ការជាវបច្ចុប្បន្នរបស់អ្នកមានការទូទាត់ដែលមិនទាន់បានបង់។ សូមបង់វា មុនពេលចាប់ផ្តើមការជាវថ្មី។';
+
+  @override
+  String get account_deletionPassword =>
+      'សូមបញ្ចូលពាក្យសម្ងាត់របស់អ្នក ដើម្បីបញ្ជាក់ការលុបគណនីរបស់អ្នក។';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'ពាក្យសម្ងាត់មិនត្រឹមត្រូវ។ គណនីរបស់អ្នកមិនត្រូវបានលុបទេ។';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'ប្រតិបត្តិការទូទាត់កំពុងដំណើរការនៅលើគណនីនេះ។ សូមព្យាយាមម្តងទៀតនៅពេលវាបញ្ចប់។';
+
+  @override
+  String get account_deletionUnavailable =>
+      'គណនីនេះមិនទាន់អាចលុបនៅក្នុងកម្មវិធីបានទេ។ សូមទាក់ទងផ្នែកជំនួយ ដើម្បីស្នើសុំលុបវា។';
 }

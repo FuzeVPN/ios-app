@@ -29,6 +29,7 @@ class GoogleAuthState {
   const GoogleAuthState({
     this.step = GoogleAuthStep.idle,
     this.messageKey,
+    this.messageArguments = const <String, Object?>{},
     this.context,
     this.emailRequested = false,
     this.retryAfter,
@@ -40,6 +41,9 @@ class GoogleAuthState {
 
   final GoogleAuthStep step;
   final String? messageKey;
+
+  /// What [messageKey] needs: the API code of a message shared with the notices.
+  final Map<String, Object?> messageArguments;
   final GoogleAuthContext? context;
   final bool emailRequested;
 
@@ -200,6 +204,7 @@ class GoogleAuthController extends ChangeNotifier {
       messageKey: _hasIntentMismatch
           ? 'google.intentMismatch'
           : value.messageKey,
+      messageArguments: value.messageArguments,
       context: _hasIntentMismatch ? null : value.context,
       emailRequested: value.emailRequested,
       retryAfter: _retryBlocked ? _retryAfter : null,
@@ -950,6 +955,8 @@ class GoogleAuthController extends ChangeNotifier {
               'google.accountChanged',
             ApiFailure(code: 'invalid_registration') =>
               'google.invalidRegistration',
+            // Only the link of the e-mail just sent settles it.
+            ApiFailure(code: 'guest_claim_pending') => 'notice.api.message',
             ApiFailure(code: 'rate_limited') => 'google.rateLimited',
             ApiFailure(code: 'google_auth_disabled') => 'google.unavailable',
             ApiFailure(code: 'google_unavailable') => 'google.unavailable',
@@ -968,6 +975,7 @@ class GoogleAuthController extends ChangeNotifier {
           'google.consentRequired',
           'google.rateLimited',
           'google.conflict',
+          'notice.api.message',
         }.contains(message) &&
         _state.context != null;
     _emit(
@@ -982,6 +990,9 @@ class GoogleAuthController extends ChangeNotifier {
             ? GoogleAuthStep.uncertain
             : GoogleAuthStep.failure,
         messageKey: message,
+        messageArguments: <String, Object?>{
+          if (error is ApiFailure) 'code': error.code,
+        },
         context: _state.context,
         emailRequested: _state.emailRequested,
       ),
