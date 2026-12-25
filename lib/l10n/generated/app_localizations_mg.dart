@@ -394,7 +394,7 @@ class AppLocalizationsMg extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'Hamarino ny adiresy e-mail mba hampiasana ny VPN amin’ity telefaona ity.';
+      'Hamarino ny adiresy e-mail mba hampiasana ny VPN amin’ity fitaovana ity.';
 
   @override
   String get verification_resend => 'Alefaso indray ny e-mail';
@@ -530,7 +530,7 @@ class AppLocalizationsMg extends AppLocalizations {
 
   @override
   String get devices_firstConnection =>
-      'Ho ampidirina amin’ny fifandraisana voalohany ny telefaonanareo.';
+      'Ho ampidirina amin’ny fifandraisana voalohany ity fitaovana ity.';
 
   @override
   String get devices_thisDevice => 'Ity fitaovana ity';
@@ -604,7 +604,7 @@ class AppLocalizationsMg extends AppLocalizations {
   String get theme_dark => 'Maizina';
 
   @override
-  String get language_system => 'Fitenin’ny telefaona';
+  String get language_system => 'Fitenin’ny fitaovana';
 
   @override
   String get language_fr => 'Français';
@@ -623,7 +623,7 @@ class AppLocalizationsMg extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'Hiala amin’ny VPN ity telefaona ity ary tsy hahazo miditra intsony. Ho esorina ny angon-drakitra momba ny fifandraisana VPN aminy rehefa voamarin’ny mpizara.';
+      'Hiala amin’ny VPN ity fitaovana ity ary tsy hahazo miditra intsony. Ho esorina ny angon-drakitra momba ny fifandraisana VPN aminy rehefa voamarin’ny mpizara.';
 
   @override
   String dialog_removeOther(Object name) {
@@ -635,7 +635,7 @@ class AppLocalizationsMg extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'Hiato ny VPN ary mila miditra indray ianareo. Hijanona amin’ity telefaona ity ny fanalahidy VPN voafina ho an’ny fifandraisana manaraka.';
+      'Hiato ny VPN ary mila miditra indray ianareo. Hijanona amin’ity fitaovana ity ny fanalahidy VPN voafina ho an’ny fifandraisana manaraka.';
 
   @override
   String get action_cancel => 'Hanafoana';
@@ -839,8 +839,7 @@ class AppLocalizationsMg extends AppLocalizations {
           'Tsy nanamarina ny Android fa niato tao anatin’ny fotoana ny VPN. Andramo indray ny fampiatoana azy.',
       'flutter_disconnect_unexpected':
           'Nisy hadisoana tsy nampoizina nanakana ny fanamarinana fa niato ny tunnel.',
-      'device_revoked':
-          'Nofoanana ny fidirana VPN an’ny fitaovana ary nesorina ny zavatra miafina eo an-toerana.',
+      'device_revoked': 'Nofoanana ny fidirana VPN an’ny fitaovana.',
       'revoke_unexpected':
           'Tsy azo esorina ny fitaovana. Havaozy ny lisitra ary andramo indray.',
       'identity_renewal_unexpected':
@@ -917,6 +916,7 @@ class AppLocalizationsMg extends AppLocalizations {
       'network_captive_portal': 'Mila miditra amin’ny tambajotra',
       'network_unvalidated': 'Tambajotra tsy misy Internet',
       'api_unreachable': 'Tsy mamaly ny FuzeVPN',
+      'guest_claim_pending': 'Fividianana mila vitaina',
       'other': 'Tsy azo ampiasaina ny serivisy',
     });
     return '$_temp0';
@@ -993,6 +993,8 @@ class AppLocalizationsMg extends AppLocalizations {
           'Toa tsy manome fidirana amin’ny Internet ity tambajotra ity. Andramo tambajotra hafa.',
       'api_unreachable':
           'Tsy mamaly avy amin’ity tambajotra ity ny FuzeVPN. Andramo indray any aoriana na mampiasà tambajotra hafa.',
+      'guest_claim_pending':
+          'Misy fividianana natao tao amin’ny tranonkala miandry hovitaina ho an’ity adiresy ity. Sokafy ny e-mail vao nalefanay taminareo.',
       'other': 'Nisy hadisoana tamin’ny mpizara. Andramo indray any aoriana.',
     });
     return '$_temp0';
@@ -1170,6 +1172,7 @@ class AppLocalizationsMg extends AppLocalizations {
       'stealth_engine_unavailable': 'Tsy misy ny Stealth',
       'stealth_handshake_timeout': 'Tsy namaly ny Stealth',
       'cached_profile_unavailable': 'Tsy misy fifandraisana voatahiry',
+      'start_requires_app': 'Atombohy ao amin’ny fampiharana ny fifandraisana',
       'other': 'Hadisoana VPN anatiny tsy voasokajy',
     });
     return '$_temp0';
@@ -1235,7 +1238,7 @@ class AppLocalizationsMg extends AppLocalizations {
       'wireguard_stop_timeout':
           'Tsy nanamarina ny fanafahana ny interface VPN tao anatin’ny fe-potoana voafetra ny serivisy WireGuard.',
       'wireguard_handshake_timeout':
-          'Tsy nanamarina fifanakalozana azo antoka tamin’ny mpizara tao anatin’ny fotoana ny tunnel.',
+          'Tsy namaly ara-potoana ny mpizara. Manandrama protokole na toerana hafa.',
       'openvpn_connection_timeout':
           'Tsy nanamarina ny fifandraisana tamin’ny mpizara tao anatin’ny fotoana ny OpenVPN.',
       'openvpn_core_unavailable':
@@ -1265,7 +1268,7 @@ class AppLocalizationsMg extends AppLocalizations {
       'openvpn_profile_rejected':
           'Tsy mifanaraka ny profil voaray avy amin’ny mpizara. Forony indray ity fitaovana ity, avy eo andramo indray.',
       'openvpn_identity_inconsistent':
-          'Tsy mifanaraka amin’ny fanamarinan-tena voaaro an’ity telefaona ity ny sertifika. Tsy nisy profil eo an-toerana nosoloina.',
+          'Tsy mifanaraka amin’ny fanamarinan-tena voaaro an’ity fitaovana ity ny sertifika. Tsy nisy profil eo an-toerana nosoloina.',
       'tls_handshake_failed':
           'Nolavin’ny mpizara ny fifampiraharahana TLS. Forony indray ny profil raha mbola misy ny olana.',
       'tls_alert_unknown_ca':
@@ -1392,6 +1395,8 @@ class AppLocalizationsMg extends AppLocalizations {
           'Tsy namaly tamin’ny alalan’ny Stealth ny tonelina. Andramo indray any aoriana na misafidiana toerana hafa.',
       'cached_profile_unavailable':
           'Tsy azo tratrarina ny FuzeVPN ary tsy misy fifandraisana voatahiry mifanaraka amin’ity toerana ity. Andramo indray any aoriana.',
+      'start_requires_app':
+          'Tsy afaka manomboka avy ao amin’ny fikirana ny VPN. Atombohy ao amin’ny FuzeVPN ny fifandraisana.',
       'other':
           'Tsy nahomby ny sampana anatiny tsy voarakitra. Alefaso any amin’ny fanohanana ny kaody diagnostika aseho eto ambany.',
     });
@@ -1543,7 +1548,7 @@ class AppLocalizationsMg extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'Tahirizo ity tatitra ity amin’ny telefaona mba hitazonana azy aorian’ny fanakatonana ny fampiharana.';
+      'Tahirizo ity tatitra ity amin’ity fitaovana ity mba hitazonana azy aorian’ny fanakatonana ny fampiharana.';
 
   @override
   String get diagnostics_run => 'Hanao diagnostika';
@@ -2595,4 +2600,71 @@ class AppLocalizationsMg extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'Mampidina ny ankafiziana…';
+
+  @override
+  String get devices_outdated => 'Mety tsy voahavao ity lisitra ity.';
+
+  @override
+  String get devices_removed =>
+      'Nesorina tamin’ny kaontinareo ity fitaovana ity. Ampifandraiso ny VPN mba hanoratana azy indray.';
+
+  @override
+  String get devices_removedVpnOn =>
+      'Nesorina tamin’ny kaontinareo ity fitaovana ity, ka tsy afaka mandeha intsony ny VPN ao aminy. Ajanony io VPN io, avy eo mifandraisa indray mba hanoratana indray ilay fitaovana.';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'Fanovana manaraka azo atao: $date';
+  }
+
+  @override
+  String get connection_protocolLocked => 'Ampiato ny VPN mba hiova protokole.';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return 'Tsy azo ampiasaina amin’izao fotoana izao ny toerana $name. Misafidiana toerana hafa, na andramo indray any aoriana.';
+  }
+
+  @override
+  String get settings_contactSupport => 'Hifandray amin’ny fanohanana';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'Efa ampiasaina amin’ny fitaovana $limit ity famandrihana ity. Mamorona ny kaontinareo mba hahitana azy ireo sy hanesorana iray.';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'Raha tsy misy kaonty, tsy azo soratana intsony ity fitaovana ity rehefa nesorina. Mamorona aloha ny kaontinareo mba hitazonana ny fidirana VPN.';
+
+  @override
+  String get guest_deviceRemoved =>
+      'Nesorina tamin’ny famandrihanareo ity fitaovana ity. Mamorona ny kaontinareo mba hanoratana azy indray.';
+
+  @override
+  String get notice_tryAgainLater => 'Andramo indray any aoriana.';
+
+  @override
+  String get billing_purchaseRefused =>
+      'Tsy afaka maka famandrihana amin’izao fotoana izao ity kaonty ity. Andramo indray any aoriana.';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'Misy fandoavana tsy mbola vita ho an’ny famandrihanareo ankehitriny. Aloavy izany alohan’ny haka famandrihana vaovao.';
+
+  @override
+  String get account_deletionPassword =>
+      'Ampidiro ny teny miafinareo mba hanamarinana ny famafana ny kaontinareo.';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'Diso ny teny miafina. Tsy voafafa ny kaontinareo.';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'Misy fandoavana mbola mandeha amin’ity kaonty ity. Andramo indray rehefa vita izany.';
+
+  @override
+  String get account_deletionUnavailable =>
+      'Tsy mbola azo fafana ao amin’ny fampiharana ity kaonty ity. Mifandraisa amin’ny fanohanana mba hangatahana ny famafana azy.';
 }

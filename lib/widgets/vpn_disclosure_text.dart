@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../core/platform_features.dart';
 import '../l10n/generated/app_localizations.dart';
+import 'whole_words.dart';
 
 /// Shared by the iOS offer and the separate VPN permission dialog.
 /// Displaying this text never records consent or requests permission.
@@ -22,10 +23,12 @@ class VpnDisclosureText extends StatelessWidget {
       children: <Widget>[
         Semantics(
           header: true,
-          child: Text(
-            copy.vpnDisclosure_title,
-            key: const ValueKey('vpn-disclosure-title'),
-            style: titleStyle ?? text.titleMedium,
+          child: WholeWords(
+            child: Text(
+              copy.vpnDisclosure_title,
+              key: const ValueKey('vpn-disclosure-title'),
+              style: titleStyle ?? text.titleMedium,
+            ),
           ),
         ),
         const SizedBox(height: 16),

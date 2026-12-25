@@ -56,6 +56,10 @@ noms issus de Google ; une connexion ultérieure ne remplace pas le profil
 existant. Une éventuelle vérification email FuzeVPN reste décidée par le
 serveur.
 
+La création est refusée avec `guest_claim_pending` quand un achat attend d’être
+finalisé pour cette adresse. Le message renvoie à l’email que le serveur vient
+d’envoyer et le formulaire reste ouvert.
+
 L’association requiert soit le **mot de passe actuel FuzeVPN**, soit un code
 envoyé par email puis confirmé par l’utilisateur. Elle ne demande pas le mot de
 passe Google. Un email identique n’associe jamais automatiquement deux comptes.

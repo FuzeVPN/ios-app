@@ -389,7 +389,7 @@ class AppLocalizationsAz extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'Bu telefonda VPN-dən istifadə etmək üçün e-poçt ünvanınızı təsdiqləyin.';
+      'Bu cihazda VPN-dən istifadə etmək üçün e-poçt ünvanınızı təsdiqləyin.';
 
   @override
   String get verification_resend => 'E-poçtu yenidən göndərin';
@@ -523,7 +523,7 @@ class AppLocalizationsAz extends AppLocalizations {
 
   @override
   String get devices_firstConnection =>
-      'Telefonunuz ilk qoşulmada əlavə ediləcək.';
+      'Bu cihaz ilk qoşulmada əlavə ediləcək.';
 
   @override
   String get devices_thisDevice => 'Bu cihaz';
@@ -596,7 +596,7 @@ class AppLocalizationsAz extends AppLocalizations {
   String get theme_dark => 'Tünd';
 
   @override
-  String get language_system => 'Telefonun dili';
+  String get language_system => 'Cihazın dili';
 
   @override
   String get language_fr => 'Français';
@@ -615,7 +615,7 @@ class AppLocalizationsAz extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'Bu telefonun VPN bağlantısı kəsiləcək və girişi itiriləcək. Server təsdiq etdikdən sonra onun VPN bağlantı məlumatları silinəcək.';
+      'Bu cihazın VPN bağlantısı kəsiləcək və girişi itiriləcək. Server təsdiq etdikdən sonra onun VPN bağlantı məlumatları silinəcək.';
 
   @override
   String dialog_removeOther(Object name) {
@@ -627,7 +627,7 @@ class AppLocalizationsAz extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'VPN dayandırılacaq və yenidən daxil olmalı olacaqsınız. Şifrələnmiş VPN açarlarınız növbəti qoşulmanız üçün bu telefonda qalacaq.';
+      'VPN dayandırılacaq və yenidən daxil olmalı olacaqsınız. Şifrələnmiş VPN açarlarınız növbəti qoşulmanız üçün bu cihazda qalacaq.';
 
   @override
   String get action_cancel => 'Ləğv edin';
@@ -826,8 +826,7 @@ class AppLocalizationsAz extends AppLocalizations {
           'Android VPN-in vaxtında dayandığını təsdiq etmədi. Yenidən dayandırmağa cəhd edin.',
       'flutter_disconnect_unexpected':
           'Gözlənilməz xəta tunelin dayandığını təsdiqləməyə imkan vermədi.',
-      'device_revoked':
-          'Cihazın VPN girişi ləğv edildi və onun yerli məxfi məlumatları silindi.',
+      'device_revoked': 'Cihazın VPN girişi ləğv edildi.',
       'revoke_unexpected':
           'Cihaz çıxarıla bilmədi. Siyahını yeniləyin və yenidən cəhd edin.',
       'identity_renewal_unexpected':
@@ -903,6 +902,7 @@ class AppLocalizationsAz extends AppLocalizations {
       'network_captive_portal': 'Şəbəkəyə daxil olmaq lazımdır',
       'network_unvalidated': 'İnternetsiz şəbəkə',
       'api_unreachable': 'FuzeVPN cavab vermir',
+      'guest_claim_pending': 'Tamamlanmalı alış',
       'other': 'Xidmət əlçatan deyil',
     });
     return '$_temp0';
@@ -978,6 +978,8 @@ class AppLocalizationsAz extends AppLocalizations {
           'Görünür, bu şəbəkə internetə çıxış vermir. Başqa şəbəkə sınayın.',
       'api_unreachable':
           'FuzeVPN bu şəbəkədən cavab vermir. Sonra yenidən cəhd edin və ya başqa şəbəkədən istifadə edin.',
+      'guest_claim_pending':
+          'Veb-saytda edilmiş alış bu ünvan üçün hələ tamamlanmayıb. İndicə sizə göndərdiyimiz e-poçtu açın.',
       'other': 'Server xətası baş verdi. Daha sonra yenidən cəhd edin.',
     });
     return '$_temp0';
@@ -1149,6 +1151,7 @@ class AppLocalizationsAz extends AppLocalizations {
       'stealth_engine_unavailable': 'Stealth əlçatan deyil',
       'stealth_handshake_timeout': 'Stealth cavab vermədi',
       'cached_profile_unavailable': 'Saxlanmış bağlantı yoxdur',
+      'start_requires_app': 'Bağlantını tətbiqdən başladın',
       'other': 'Təsnif edilməmiş daxili VPN xətası',
     });
     return '$_temp0';
@@ -1214,7 +1217,7 @@ class AppLocalizationsAz extends AppLocalizations {
       'wireguard_stop_timeout':
           'WireGuard xidməti VPN interfeysinin azad edilməsini vaxt limitində təsdiqləmədi.',
       'wireguard_handshake_timeout':
-          'Tunel serverlə əlaqənin qurulduğunu vaxtında təsdiqləmədi.',
+          'Server vaxtında cavab vermədi. Başqa protokol və ya məkan sınayın.',
       'openvpn_connection_timeout':
           'OpenVPN serverlə bağlantını vaxtında təsdiqləmədi.',
       'openvpn_core_unavailable':
@@ -1244,7 +1247,7 @@ class AppLocalizationsAz extends AppLocalizations {
       'openvpn_profile_rejected':
           'Serverdən alınan profil uyğun gəlmir. Bu cihazı yenidən yaradın və yenidən cəhd edin.',
       'openvpn_identity_inconsistent':
-          'Sertifikat bu telefonun təhlükəsiz kimliyi ilə uyğun gəlmir. Heç bir yerli profil dəyişdirilmədi.',
+          'Sertifikat bu cihazın təhlükəsiz kimliyi ilə uyğun gəlmir. Heç bir yerli profil dəyişdirilmədi.',
       'tls_handshake_failed':
           'Server TLS danışıqlarını rədd etdi. Problem davam edərsə, profili yenidən yaradın.',
       'tls_alert_unknown_ca':
@@ -1371,6 +1374,8 @@ class AppLocalizationsAz extends AppLocalizations {
           'Tunel Stealth vasitəsilə cavab vermədi. Sonra yenidən cəhd edin və ya başqa məkan seçin.',
       'cached_profile_unavailable':
           'FuzeVPN əlçatan deyil və heç bir saxlanmış bağlantı bu məkana uyğun gəlmir. Sonra yenidən cəhd edin.',
+      'start_requires_app':
+          'VPN-i ayarlardan başlatmaq mümkün deyil. Bağlantını FuzeVPN-dən başladın.',
       'other':
           'Sənədləşdirilməmiş daxili kod bölməsi uğursuz oldu. Aşağıda göstərilən diaqnostika kodunu dəstək xidmətinə göndərin.',
     });
@@ -1521,7 +1526,7 @@ class AppLocalizationsAz extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'Tətbiq bağlandıqdan sonra da qalması üçün bu hesabatı telefonunuza saxlayın.';
+      'Tətbiq bağlandıqdan sonra da qalması üçün bu hesabatı cihazınıza saxlayın.';
 
   @override
   String get diagnostics_run => 'Diaqnostikanı işə salın';
@@ -2570,4 +2575,72 @@ class AppLocalizationsAz extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'Sevimlilər yüklənir…';
+
+  @override
+  String get devices_outdated => 'Bu siyahı köhnəlmiş ola bilər.';
+
+  @override
+  String get devices_removed =>
+      'Bu cihaz hesabınızdan çıxarılıb. Onu yenidən qeydiyyatdan keçirmək üçün VPN-ə qoşulun.';
+
+  @override
+  String get devices_removedVpnOn =>
+      'Bu cihaz hesabınızdan çıxarılıb, ona görə də onun VPN-i artıq işləyə bilməz. VPN-i dayandırın, sonra cihazı yenidən qeydiyyatdan keçirmək üçün təkrar qoşulun.';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'Növbəti mümkün dəyişiklik: $date';
+  }
+
+  @override
+  String get connection_protocolLocked =>
+      'Protokolu dəyişmək üçün VPN bağlantısını kəsin.';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return '$name məkanı hazırda əlçatan deyil. Başqa məkan seçin və ya daha sonra yenidən cəhd edin.';
+  }
+
+  @override
+  String get settings_contactSupport => 'Dəstək xidməti ilə əlaqə saxlayın';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'Bu abunəlik artıq $limit cihazda istifadə olunur. Onları görmək və birini çıxarmaq üçün hesabınızı yaradın.';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'Hesabınız olmasa, bu cihazı çıxarıldıqdan sonra yenidən qeydiyyatdan keçirmək mümkün olmayacaq. VPN girişinizi saxlamaq üçün əvvəlcə hesabınızı yaradın.';
+
+  @override
+  String get guest_deviceRemoved =>
+      'Bu cihaz abunəliyinizdən çıxarılıb. Onu yenidən qeydiyyatdan keçirmək üçün hesabınızı yaradın.';
+
+  @override
+  String get notice_tryAgainLater => 'Daha sonra yenidən cəhd edin.';
+
+  @override
+  String get billing_purchaseRefused =>
+      'Bu hesabla hazırda abunə olmaq mümkün deyil. Daha sonra yenidən cəhd edin.';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'Cari abunəliyinizin ödənişi hələ edilməyib. Yeni abunəliyə başlamazdan əvvəl onu ödəyin.';
+
+  @override
+  String get account_deletionPassword =>
+      'Hesabınızın silinməsini təsdiqləmək üçün parolunuzu daxil edin.';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'Parol yanlışdır. Hesabınız silinmədi.';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'Bu hesabda ödəniş əməliyyatı davam edir. O başa çatdıqdan sonra yenidən cəhd edin.';
+
+  @override
+  String get account_deletionUnavailable =>
+      'Bu hesabı hələlik tətbiqdə silmək mümkün deyil. Silinməsini istəmək üçün dəstək xidməti ilə əlaqə saxlayın.';
 }

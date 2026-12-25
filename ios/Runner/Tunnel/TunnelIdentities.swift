@@ -3,10 +3,11 @@ import Foundation
 extension TunnelModule {
     /// Profile and identity calls share the connect queue. A profile cannot
     /// be replaced between its fingerprint check and the provider's proof.
+    /// None of them interrupts a connection: a late clearOpenVpnIdentity can
+    /// follow one the user cancelled, and waits for the one started since.
     func performProfileCall(_ call: BridgeCall, reply: BridgeReply,
                             action: @escaping VpnMethodHandler) {
         let ticket = session.lifecycle.ticket()
-        if call.method == "clearOpenVpnIdentity" { commands.supersede() }
         let fallback = DispatchTime.now() + .milliseconds(950)
         if call.method == "getOpenVpnRevocation" {
             DispatchQueue.global(qos: .utility).asyncAfter(deadline: fallback) {

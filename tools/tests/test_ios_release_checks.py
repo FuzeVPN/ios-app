@@ -459,5 +459,16 @@ class ExportComplianceTests(unittest.TestCase):
                       " ".join(text.split()))
 
 
+class AppStoreProductTests(unittest.TestCase):
+    def test_both_checklists_refuse_multiseat_purchases(self):
+        # Apple allows them by default, and the app ignores an assigned seat.
+        contract = " ".join(read("docs/APP_STORE.md").split())
+        self.assertIn("**No, don’t allow multiseat purchases**", contract)
+        for name, checklist in (("docs/APP_STORE.md", contract.split("Avant soumission, vérifier", 1)[1]),
+                                ("docs/IOS.md", read("docs/IOS.md").split("Avant soumission, exécuter", 1)[1])):
+            with self.subTest(document=name):
+                self.assertIn("achats multipostes", " ".join(checklist.split()))
+
+
 if __name__ == "__main__":
     unittest.main()

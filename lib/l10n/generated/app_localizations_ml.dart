@@ -392,7 +392,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'ഈ ഫോണിൽ VPN ഉപയോഗിക്കാൻ നിങ്ങളുടെ ഇമെയിൽ വിലാസം സ്ഥിരീകരിക്കുക.';
+      'ഈ ഉപകരണത്തിൽ VPN ഉപയോഗിക്കാൻ നിങ്ങളുടെ ഇമെയിൽ വിലാസം സ്ഥിരീകരിക്കുക.';
 
   @override
   String get verification_resend => 'ഇമെയിൽ വീണ്ടും അയയ്ക്കുക';
@@ -529,7 +529,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get devices_firstConnection =>
-      'ആദ്യമായി ബന്ധിപ്പിക്കുമ്പോൾ നിങ്ങളുടെ ഫോൺ ചേർക്കും.';
+      'ആദ്യമായി ബന്ധിപ്പിക്കുമ്പോൾ ഈ ഉപകരണം ചേർക്കും.';
 
   @override
   String get devices_thisDevice => 'ഈ ഉപകരണം';
@@ -602,7 +602,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get theme_dark => 'ഡാർക്ക്';
 
   @override
-  String get language_system => 'ഫോൺ ഭാഷ';
+  String get language_system => 'ഉപകരണത്തിന്റെ ഭാഷ';
 
   @override
   String get language_fr => 'Français';
@@ -621,7 +621,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'ഈ ഫോൺ VPN-ൽ നിന്ന് വിച്ഛേദിക്കപ്പെടുകയും ആക്‌സസ് നഷ്ടപ്പെടുകയും ചെയ്യും. സെർവർ സ്ഥിരീകരിച്ച ശേഷം അതിന്റെ VPN കണക്ഷൻ ഡാറ്റ നീക്കം ചെയ്യും.';
+      'ഈ ഉപകരണം VPN-ൽ നിന്ന് വിച്ഛേദിക്കപ്പെടുകയും ആക്‌സസ് നഷ്ടപ്പെടുകയും ചെയ്യും. സെർവർ സ്ഥിരീകരിച്ച ശേഷം അതിന്റെ VPN കണക്ഷൻ ഡാറ്റ നീക്കം ചെയ്യും.';
 
   @override
   String dialog_removeOther(Object name) {
@@ -633,7 +633,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'VPN നിലയ്ക്കും, നിങ്ങൾ വീണ്ടും സൈൻ ഇൻ ചെയ്യേണ്ടിവരും. അടുത്ത കണക്ഷനായി നിങ്ങളുടെ എൻക്രിപ്റ്റ് ചെയ്ത VPN കീകൾ ഈ ഫോണിൽ തന്നെ തുടരും.';
+      'VPN നിലയ്ക്കും, നിങ്ങൾ വീണ്ടും സൈൻ ഇൻ ചെയ്യേണ്ടിവരും. അടുത്ത കണക്ഷനായി നിങ്ങളുടെ എൻക്രിപ്റ്റ് ചെയ്ത VPN കീകൾ ഈ ഉപകരണത്തിൽ തന്നെ തുടരും.';
 
   @override
   String get action_cancel => 'റദ്ദാക്കുക';
@@ -833,8 +833,7 @@ class AppLocalizationsMl extends AppLocalizations {
           'സമയത്തിനുള്ളിൽ VPN നിർത്തിയതായി Android സ്ഥിരീകരിച്ചില്ല. വീണ്ടും നിർത്താൻ ശ്രമിക്കുക.',
       'flutter_disconnect_unexpected':
           'ടണൽ നിർത്തിയതായി സ്ഥിരീകരിക്കുന്നത് ഒരു അപ്രതീക്ഷിത പിശക് തടഞ്ഞു.',
-      'device_revoked':
-          'ഉപകരണത്തിന്റെ VPN ആക്‌സസ് റദ്ദാക്കി, ഉപകരണത്തിലെ രഹസ്യ വിവരങ്ങൾ നീക്കം ചെയ്തു.',
+      'device_revoked': 'ഉപകരണത്തിന്റെ VPN ആക്‌സസ് റദ്ദാക്കി.',
       'revoke_unexpected':
           'ഉപകരണം നീക്കം ചെയ്യാനായില്ല. പട്ടിക പുതുക്കി വീണ്ടും ശ്രമിക്കുക.',
       'identity_renewal_unexpected':
@@ -910,6 +909,7 @@ class AppLocalizationsMl extends AppLocalizations {
       'network_captive_portal': 'നെറ്റ്‌വർക്കിൽ സൈൻ ഇൻ ചെയ്യണം',
       'network_unvalidated': 'ഇന്റർനെറ്റില്ലാത്ത നെറ്റ്‌വർക്ക്',
       'api_unreachable': 'FuzeVPN പ്രതികരിക്കുന്നില്ല',
+      'guest_claim_pending': 'പൂർത്തിയാക്കേണ്ട വാങ്ങൽ',
       'other': 'സേവനം ലഭ്യമല്ല',
     });
     return '$_temp0';
@@ -986,6 +986,8 @@ class AppLocalizationsMl extends AppLocalizations {
           'ഈ നെറ്റ്‌വർക്ക് ഇന്റർനെറ്റ് ആക്‌സസ് നൽകുന്നില്ലെന്ന് തോന്നുന്നു. മറ്റൊരു നെറ്റ്‌വർക്ക് പരീക്ഷിക്കുക.',
       'api_unreachable':
           'ഈ നെറ്റ്‌വർക്കിൽ നിന്ന് FuzeVPN പ്രതികരിക്കുന്നില്ല. പിന്നീട് വീണ്ടും ശ്രമിക്കുക അല്ലെങ്കിൽ മറ്റൊരു നെറ്റ്‌വർക്ക് ഉപയോഗിക്കുക.',
+      'guest_claim_pending':
+          'വെബ്‌സൈറ്റിൽ നടത്തിയ ഒരു വാങ്ങൽ ഈ വിലാസത്തിനായി പൂർത്തിയാക്കാനുണ്ട്. ഞങ്ങൾ ഇപ്പോൾ നിങ്ങൾക്ക് അയച്ച ഇമെയിൽ തുറക്കുക.',
       'other': 'ഒരു സെർവർ പിശക് സംഭവിച്ചു. പിന്നീട് വീണ്ടും ശ്രമിക്കുക.',
     });
     return '$_temp0';
@@ -1151,6 +1153,7 @@ class AppLocalizationsMl extends AppLocalizations {
       'stealth_engine_unavailable': 'Stealth ലഭ്യമല്ല',
       'stealth_handshake_timeout': 'Stealth പ്രതികരിച്ചില്ല',
       'cached_profile_unavailable': 'സംരക്ഷിച്ച കണക്ഷനില്ല',
+      'start_requires_app': 'ആപ്പിൽ നിന്ന് കണക്ഷൻ ആരംഭിക്കുക',
       'other': 'തരംതിരിക്കാത്ത നേറ്റീവ് VPN പിശക്',
     });
     return '$_temp0';
@@ -1216,7 +1219,7 @@ class AppLocalizationsMl extends AppLocalizations {
       'wireguard_stop_timeout':
           'നിശ്ചിത സമയപരിധിക്കുള്ളിൽ VPN ഇന്റർഫേസ് റിലീസ് ചെയ്തതായി WireGuard സേവനം സ്ഥിരീകരിച്ചില്ല.',
       'wireguard_handshake_timeout':
-          'നിശ്ചിത സമയത്തിനുള്ളിൽ സെർവറുമായുള്ള ഹാൻഡ്‌ഷേക്ക് ടണൽ സ്ഥിരീകരിച്ചില്ല.',
+          'സെർവർ നിശ്ചിത സമയത്തിനുള്ളിൽ പ്രതികരിച്ചില്ല. മറ്റൊരു പ്രോട്ടോക്കോളോ ലൊക്കേഷനോ പരീക്ഷിക്കുക.',
       'openvpn_connection_timeout':
           'നിശ്ചിത സമയത്തിനുള്ളിൽ സെർവറുമായുള്ള കണക്ഷൻ OpenVPN സ്ഥിരീകരിച്ചില്ല.',
       'openvpn_core_unavailable':
@@ -1246,7 +1249,7 @@ class AppLocalizationsMl extends AppLocalizations {
       'openvpn_profile_rejected':
           'സെർവറിൽ നിന്ന് ലഭിച്ച പ്രൊഫൈൽ അനുയോജ്യമല്ല. ഈ ഉപകരണം വീണ്ടും സൃഷ്ടിച്ച ശേഷം വീണ്ടും ശ്രമിക്കുക.',
       'openvpn_identity_inconsistent':
-          'സർട്ടിഫിക്കറ്റ് ഈ ഫോണിന്റെ സുരക്ഷിത ഐഡന്റിറ്റിയുമായി പൊരുത്തപ്പെടുന്നില്ല. ഉപകരണത്തിലെ പ്രൊഫൈലൊന്നും മാറ്റിയിട്ടില്ല.',
+          'സർട്ടിഫിക്കറ്റ് ഈ ഉപകരണത്തിന്റെ സുരക്ഷിത ഐഡന്റിറ്റിയുമായി പൊരുത്തപ്പെടുന്നില്ല. ഉപകരണത്തിലെ പ്രൊഫൈലൊന്നും മാറ്റിയിട്ടില്ല.',
       'tls_handshake_failed':
           'സെർവർ TLS നെഗോഷ്യേഷൻ നിരസിച്ചു. പ്രശ്നം തുടരുന്നെങ്കിൽ പ്രൊഫൈൽ വീണ്ടും സൃഷ്ടിക്കുക.',
       'tls_alert_unknown_ca':
@@ -1368,6 +1371,8 @@ class AppLocalizationsMl extends AppLocalizations {
           'Stealth വഴി ടണൽ പ്രതികരിച്ചില്ല. പിന്നീട് വീണ്ടും ശ്രമിക്കുക അല്ലെങ്കിൽ മറ്റൊരു ലൊക്കേഷൻ തിരഞ്ഞെടുക്കുക.',
       'cached_profile_unavailable':
           'FuzeVPN-ൽ എത്താനാകുന്നില്ല, ഈ ലൊക്കേഷനുമായി പൊരുത്തപ്പെടുന്ന സംരക്ഷിച്ച കണക്ഷനുമില്ല. പിന്നീട് വീണ്ടും ശ്രമിക്കുക.',
+      'start_requires_app':
+          'ക്രമീകരണങ്ങളിൽ നിന്ന് VPN ആരംഭിക്കാനാവില്ല. FuzeVPN-ൽ നിന്ന് കണക്ഷൻ ആരംഭിക്കുക.',
       'other':
           'ഡോക്യുമെന്റ് ചെയ്യാത്ത ഒരു നേറ്റീവ് കോഡ് ഭാഗം പരാജയപ്പെട്ടു. താഴെ കാണിച്ചിരിക്കുന്ന ഡയഗ്നോസ്റ്റിക് കോഡ് പിന്തുണാ ടീമിന് അയയ്ക്കുക.',
     });
@@ -1519,7 +1524,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'ആപ്പ് അടച്ചതിന് ശേഷവും ഈ റിപ്പോർട്ട് സൂക്ഷിക്കാൻ അത് നിങ്ങളുടെ ഫോണിൽ സംരക്ഷിക്കുക.';
+      'ആപ്പ് അടച്ചതിന് ശേഷവും ഈ റിപ്പോർട്ട് സൂക്ഷിക്കാൻ അത് ഈ ഉപകരണത്തിൽ സംരക്ഷിക്കുക.';
 
   @override
   String get diagnostics_run => 'ഡയഗ്നോസ്റ്റിക്‌സ് പ്രവർത്തിപ്പിക്കുക';
@@ -2572,4 +2577,72 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'പ്രിയപ്പെട്ടവ ലോഡ് ചെയ്യുന്നു…';
+
+  @override
+  String get devices_outdated => 'ഈ ലിസ്റ്റ് കാലഹരണപ്പെട്ടതായിരിക്കാം.';
+
+  @override
+  String get devices_removed =>
+      'ഈ ഉപകരണം നിങ്ങളുടെ അക്കൗണ്ടിൽ നിന്ന് നീക്കം ചെയ്തു. ഇത് വീണ്ടും രജിസ്റ്റർ ചെയ്യാൻ VPN ബന്ധിപ്പിക്കുക.';
+
+  @override
+  String get devices_removedVpnOn =>
+      'ഈ ഉപകരണം നിങ്ങളുടെ അക്കൗണ്ടിൽ നിന്ന് നീക്കം ചെയ്തതിനാൽ ഇതിന്റെ VPN ഇനി പ്രവർത്തിക്കില്ല. VPN നിർത്തുക, തുടർന്ന് ഉപകരണം വീണ്ടും രജിസ്റ്റർ ചെയ്യാൻ ഒന്നുകൂടി ബന്ധിപ്പിക്കുക.';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'അടുത്ത മാറ്റം സാധ്യമാകുന്നത്: $date';
+  }
+
+  @override
+  String get connection_protocolLocked =>
+      'പ്രോട്ടോക്കോൾ മാറ്റാൻ VPN വിച്ഛേദിക്കുക.';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return '$name ലൊക്കേഷൻ ഇപ്പോൾ ലഭ്യമല്ല. മറ്റൊരു ലൊക്കേഷൻ തിരഞ്ഞെടുക്കുക അല്ലെങ്കിൽ പിന്നീട് വീണ്ടും ശ്രമിക്കുക.';
+  }
+
+  @override
+  String get settings_contactSupport => 'പിന്തുണയുമായി ബന്ധപ്പെടുക';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'ഈ സബ്‌സ്‌ക്രിപ്‌ഷൻ ഇതിനകം $limit ഉപകരണങ്ങളിൽ ഉപയോഗത്തിലുണ്ട്. അവ കാണാനും ഒന്ന് നീക്കം ചെയ്യാനും നിങ്ങളുടെ അക്കൗണ്ട് സൃഷ്ടിക്കുക.';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'അക്കൗണ്ട് ഇല്ലെങ്കിൽ, നീക്കം ചെയ്ത ശേഷം ഈ ഉപകരണം വീണ്ടും രജിസ്റ്റർ ചെയ്യാനാവില്ല. നിങ്ങളുടെ VPN ആക്‌സസ് നിലനിർത്താൻ ആദ്യം നിങ്ങളുടെ അക്കൗണ്ട് സൃഷ്ടിക്കുക.';
+
+  @override
+  String get guest_deviceRemoved =>
+      'ഈ ഉപകരണം നിങ്ങളുടെ സബ്‌സ്‌ക്രിപ്‌ഷനിൽ നിന്ന് നീക്കം ചെയ്തു. ഇത് വീണ്ടും രജിസ്റ്റർ ചെയ്യാൻ നിങ്ങളുടെ അക്കൗണ്ട് സൃഷ്ടിക്കുക.';
+
+  @override
+  String get notice_tryAgainLater => 'പിന്നീട് വീണ്ടും ശ്രമിക്കുക.';
+
+  @override
+  String get billing_purchaseRefused =>
+      'ഈ അക്കൗണ്ടിൽ ഇപ്പോൾ സബ്‌സ്‌ക്രിപ്‌ഷൻ എടുക്കാനാവില്ല. പിന്നീട് വീണ്ടും ശ്രമിക്കുക.';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'നിങ്ങളുടെ നിലവിലെ സബ്‌സ്‌ക്രിപ്‌ഷന്റെ പേയ്‌മെന്റ് ബാക്കിയുണ്ട്. പുതിയത് എടുക്കുന്നതിന് മുമ്പ് അത് അടയ്ക്കുക.';
+
+  @override
+  String get account_deletionPassword =>
+      'നിങ്ങളുടെ അക്കൗണ്ട് ഇല്ലാതാക്കുന്നത് സ്ഥിരീകരിക്കാൻ നിങ്ങളുടെ പാസ്‌വേഡ് നൽകുക.';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'പാസ്‌വേഡ് തെറ്റാണ്. നിങ്ങളുടെ അക്കൗണ്ട് ഇല്ലാതാക്കിയിട്ടില്ല.';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'ഈ അക്കൗണ്ടിൽ ഒരു പേയ്‌മെന്റ് നടപടി പുരോഗമിക്കുകയാണ്. അത് പൂർത്തിയായ ശേഷം വീണ്ടും ശ്രമിക്കുക.';
+
+  @override
+  String get account_deletionUnavailable =>
+      'ഈ അക്കൗണ്ട് ആപ്പിൽ ഇല്ലാതാക്കാൻ ഇപ്പോൾ സാധ്യമല്ല. ഇത് അഭ്യർത്ഥിക്കാൻ പിന്തുണയുമായി ബന്ധപ്പെടുക.';
 }

@@ -44,6 +44,10 @@ class DeviceProfile {
       if (raw is Map &&
           raw['television'] is bool &&
           raw['amazon'] is bool) {
+        PlatformFeatures.isIpad = switch (raw['ipad']) {
+          final bool ipad => ipad,
+          _ => null,
+        };
         return DeviceProfile(
           television: raw['television'] as bool,
           amazon: raw['amazon'] as bool,

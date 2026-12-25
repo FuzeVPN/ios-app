@@ -15,6 +15,9 @@ import 'whole_words.dart';
 /// A TV goes straight to the address and its QR code. Android TV answers
 /// links with a stub that shows nothing, so a launch there seems to succeed
 /// while no page opens; and a page is not read from a sofa anyway.
+///
+/// A `mailto:` link opens the mail app. Without one, the bare address is
+/// offered to copy: it is written to, not opened in a browser.
 Future<void> openExternalLink(BuildContext context, Uri url) async {
   final bool television = DeviceProfile.of(context).television;
   bool opened = false;
@@ -30,7 +33,11 @@ Future<void> openExternalLink(BuildContext context, Uri url) async {
     context: context,
     builder: (_) => _ExternalLinkFailureDialog(
       url: url,
-      titleKey: television ? 'externalLink.elsewhere' : 'externalLink.failed',
+      titleKey: url.isScheme('mailto')
+          ? 'settings.contactSupport'
+          : television
+          ? 'externalLink.elsewhere'
+          : 'externalLink.failed',
     ),
   );
 }
@@ -47,12 +54,13 @@ class _ExternalLinkFailureDialog extends StatefulWidget {
 
 /// The outcome of a copy. It stays displayed while the next copy runs.
 enum _CopyResult {
-  copied('externalLink.copied'),
-  failed('externalLink.copyFailed');
+  copied('externalLink.copied', mailKey: 'action.copied'),
+  failed('externalLink.copyFailed', mailKey: 'action.copyFailed');
 
-  const _CopyResult(this.messageKey);
+  const _CopyResult(this.messageKey, {required this.mailKey});
 
   final String messageKey;
+  final String mailKey;
 }
 
 class _ExternalLinkFailureDialogState
@@ -60,11 +68,14 @@ class _ExternalLinkFailureDialogState
   bool _copying = false;
   _CopyResult? _copyResult;
 
+  bool get _mail => widget.url.isScheme('mailto');
+  String get _address => _mail ? widget.url.path : widget.url.toString();
+
   Future<void> _copy() async {
     setState(() => _copying = true);
     _CopyResult result;
     try {
-      await Clipboard.setData(ClipboardData(text: widget.url.toString()));
+      await Clipboard.setData(ClipboardData(text: _address));
       result = _CopyResult.copied;
     } on Exception {
       result = _CopyResult.failed;
@@ -111,7 +122,7 @@ class _ExternalLinkFailureDialogState
           tone: FuzePanelTone.wash,
           padding: const EdgeInsets.all(14),
           child: SelectableText(
-            widget.url.toString(),
+            _address,
             textDirection: TextDirection.ltr,
             style: FuzeVpnTheme.mono(
               fontSize: 12,
@@ -120,27 +131,31 @@ class _ExternalLinkFailureDialogState
             ),
           ),
         ),
-        const SizedBox(height: 16),
-        Center(
-          child: LinkQrCode(
-            url: widget.url,
-            size: DeviceProfile.of(context).television ? 144 : 168,
+        if (!_mail) ...<Widget>[
+          const SizedBox(height: 16),
+          Center(
+            child: LinkQrCode(
+              url: widget.url,
+              size: DeviceProfile.of(context).television ? 144 : 168,
+            ),
           ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          context.copy('externalLink.scan'),
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          const SizedBox(height: 8),
+          Text(
+            context.copy('externalLink.scan'),
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
-        ),
+        ],
         if (_copyResult != null) ...<Widget>[
           const SizedBox(height: 12),
           Semantics(
             liveRegion: true,
             child: Text(
-              context.copy(_copyResult!.messageKey),
+              context.copy(
+                _mail ? _copyResult!.mailKey : _copyResult!.messageKey,
+              ),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: _copyResult == _CopyResult.failed
                     ? Theme.of(context).colorScheme.error
@@ -160,7 +175,11 @@ class _ExternalLinkFailureDialogState
         key: const ValueKey('copy-external-link'),
         onPressed: _copying ? null : _copy,
         icon: const Icon(Icons.copy_outlined),
-        label: WholeWords(child: Text(context.copy('externalLink.copy'))),
+        label: WholeWords(
+          child: Text(
+            context.copy(_mail ? 'action.copy' : 'externalLink.copy'),
+          ),
+        ),
       ),
     ],
   );

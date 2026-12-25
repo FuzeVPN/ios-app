@@ -12,6 +12,7 @@ import '../../widgets/fuze_brand.dart';
 import '../../widgets/fuze_design.dart';
 import '../../widgets/language_settings.dart';
 import '../../widgets/notice_card.dart';
+import '../../widgets/whole_words.dart';
 import '../billing/subscription_card.dart';
 import 'auth_page.dart';
 import 'google_auth_page.dart';
@@ -147,12 +148,14 @@ class WelcomePage extends StatelessWidget {
 
   Widget _heading(BuildContext context, {bool wide = false}) => Semantics(
     header: true,
-    child: Text(
-      context.copy('welcome.title'),
-      textAlign: wide ? TextAlign.start : TextAlign.center,
-      style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-        fontSize: wide ? 40 : 32,
-        height: 1.15,
+    child: WholeWords(
+      child: Text(
+        context.copy('welcome.title'),
+        textAlign: wide ? TextAlign.start : TextAlign.center,
+        style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+          fontSize: wide ? 40 : 32,
+          height: 1.15,
+        ),
       ),
     ),
   );
@@ -179,15 +182,30 @@ class WelcomePage extends StatelessWidget {
     ],
   );
 
-  Widget _actions(BuildContext context) {
+  // Billing notifies on its own, apart from the controller.
+  Widget _actions(BuildContext context) => AnimatedBuilder(
+    animation: controller.billing,
+    builder: (context, _) => _actionList(context),
+  );
+
+  Widget _actionList(BuildContext context) {
     final google = controller.googleAuth;
+    final billing = controller.billing;
     final guestBusy = controller.isGuestActionBusy;
     final busy = guestBusy || google.hasPendingIntent;
     final DeviceProfile device = DeviceProfile.of(context);
     final restoreFailed = const {
       'billing.restoreEmpty',
+      'billing.restoreError',
       'guest.restoreError',
     }.contains(controller.guestMessageKey);
+    // A guest who paid here, or asked for an approval, must not read an
+    // invitation to subscribe instead.
+    final messageKey =
+        controller.guestMessageKey ??
+        (billing.hasUnsettledPurchase && billing.subscription?.hasAccess != true
+            ? 'billing.pending'
+            : null);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -202,7 +220,10 @@ class WelcomePage extends StatelessWidget {
                 Semantics(
                   liveRegion: true,
                   child: Text(
-                    context.copy(google.state.messageKey ?? 'google.uncertain'),
+                    context.copy(
+                      google.state.messageKey ?? 'google.uncertain',
+                      arguments: google.state.messageArguments,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -234,8 +255,8 @@ class WelcomePage extends StatelessWidget {
           ),
           const SizedBox(height: 16),
         ],
-        if (controller.guestMessageKey != null) ...[
-          GuestActionMessage(messageKey: controller.guestMessageKey!),
+        if (messageKey != null) ...[
+          GuestActionMessage(messageKey: messageKey),
           const SizedBox(height: 16),
         ],
         if (controller.canManageUnlinkedGuestReceipt) ...[
@@ -283,11 +304,17 @@ class WelcomePage extends StatelessWidget {
           const SizedBox(height: 4),
           TextButton(
             key: const ValueKey('welcome-restore'),
-            onPressed: busy ? null : controller.restoreGuestPurchases,
+            // A restoration cannot start while billing works, for example on
+            // the plans of a page just left.
+            onPressed: busy || billing.isBusy
+                ? null
+                : controller.restoreGuestPurchases,
             child: Text(
               context.copy(
                 guestBusy
                     ? 'billing.restoring'
+                    : billing.isBusy
+                    ? 'billing.verifying'
                     : restoreFailed
                     ? 'action.retry'
                     : 'welcome.alreadyPurchased',

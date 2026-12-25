@@ -1113,26 +1113,23 @@ class LocationRow extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(2, 8, 8, 8),
-            child: Semantics(
-              toggled: favorite,
-              child: IconButton(
-                key: ValueKey('favorite-location-${location.id}'),
-                tooltip: context.copy(
-                  favorite
-                      ? 'locations.removeFavorite'
-                      : 'locations.addFavorite',
-                  arguments: {'name': location.displayName},
-                ),
-                onPressed:
-                    controller.favoritesSaving || !controller.canChangeFavorites
-                    ? null
-                    : () => controller.toggleFavoriteLocation(location),
-                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                icon: Icon(
-                  favorite ? Icons.star_rounded : Icons.star_border_rounded,
-                  color: favorite ? scheme.secondary : scheme.onSurfaceVariant,
-                  size: 22,
-                ),
+            // Its name says whether it is a favorite. A toggled state would
+            // go to the row, which iOS would then present as a switch.
+            child: IconButton(
+              key: ValueKey('favorite-location-${location.id}'),
+              tooltip: context.copy(
+                favorite ? 'locations.removeFavorite' : 'locations.addFavorite',
+                arguments: {'name': location.displayName},
+              ),
+              onPressed:
+                  controller.favoritesSaving || !controller.canChangeFavorites
+                  ? null
+                  : () => controller.toggleFavoriteLocation(location),
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              icon: Icon(
+                favorite ? Icons.star_rounded : Icons.star_border_rounded,
+                color: favorite ? scheme.secondary : scheme.onSurfaceVariant,
+                size: 22,
               ),
             ),
           ),

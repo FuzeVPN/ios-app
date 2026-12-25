@@ -387,7 +387,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'ยืนยันที่อยู่อีเมลของคุณเพื่อใช้ VPN บนโทรศัพท์เครื่องนี้';
+      'ยืนยันที่อยู่อีเมลของคุณเพื่อใช้ VPN บนอุปกรณ์นี้';
 
   @override
   String get verification_resend => 'ส่งอีเมลอีกครั้ง';
@@ -522,7 +522,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get devices_firstConnection =>
-      'โทรศัพท์ของคุณจะถูกเพิ่มเมื่อเชื่อมต่อครั้งแรก';
+      'อุปกรณ์นี้จะถูกเพิ่มเมื่อเชื่อมต่อครั้งแรก';
 
   @override
   String get devices_thisDevice => 'อุปกรณ์นี้';
@@ -594,7 +594,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get theme_dark => 'มืด';
 
   @override
-  String get language_system => 'ภาษาของโทรศัพท์';
+  String get language_system => 'ภาษาของอุปกรณ์';
 
   @override
   String get language_fr => 'Français';
@@ -613,7 +613,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'โทรศัพท์เครื่องนี้จะตัดการเชื่อมต่อจาก VPN และไม่สามารถเข้าถึงได้อีก ข้อมูลการเชื่อมต่อ VPN จะถูกลบหลังจากเซิร์ฟเวอร์ยืนยัน';
+      'อุปกรณ์นี้จะตัดการเชื่อมต่อจาก VPN และไม่สามารถเข้าถึงได้อีก ข้อมูลการเชื่อมต่อ VPN จะถูกลบหลังจากเซิร์ฟเวอร์ยืนยัน';
 
   @override
   String dialog_removeOther(Object name) {
@@ -625,7 +625,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'VPN จะหยุดทำงาน และคุณจะต้องเข้าสู่ระบบอีกครั้ง คีย์ VPN ที่เข้ารหัสของคุณจะยังอยู่ในโทรศัพท์เครื่องนี้เพื่อใช้เชื่อมต่อครั้งถัดไป';
+      'VPN จะหยุดทำงาน และคุณจะต้องเข้าสู่ระบบอีกครั้ง คีย์ VPN ที่เข้ารหัสของคุณจะยังอยู่ในอุปกรณ์นี้เพื่อใช้เชื่อมต่อครั้งถัดไป';
 
   @override
   String get action_cancel => 'ยกเลิก';
@@ -825,8 +825,7 @@ class AppLocalizationsTh extends AppLocalizations {
           'Android ไม่ยืนยันว่า VPN หยุดทำงานทันเวลา ลองหยุดอีกครั้ง',
       'flutter_disconnect_unexpected':
           'เกิดข้อผิดพลาดที่ไม่คาดคิด ทำให้ยืนยันการหยุดอุโมงค์ไม่ได้',
-      'device_revoked':
-          'การเข้าถึง VPN ของอุปกรณ์ถูกเพิกถอน และข้อมูลลับภายในเครื่องถูกนำออกแล้ว',
+      'device_revoked': 'การเข้าถึง VPN ของอุปกรณ์ถูกเพิกถอนแล้ว',
       'revoke_unexpected': 'นำอุปกรณ์ออกไม่ได้ รีเฟรชรายการแล้วลองอีกครั้ง',
       'identity_renewal_unexpected':
           'สร้างข้อมูลระบุตัวตน VPN ใหม่ไม่ได้ รีเฟรชอุปกรณ์แล้วลองอีกครั้ง',
@@ -901,6 +900,7 @@ class AppLocalizationsTh extends AppLocalizations {
       'network_captive_portal': 'ต้องลงชื่อเข้าใช้เครือข่าย',
       'network_unvalidated': 'เครือข่ายที่ไม่มีอินเทอร์เน็ต',
       'api_unreachable': 'FuzeVPN ไม่ตอบสนอง',
+      'guest_claim_pending': 'การซื้อยังไม่เสร็จสมบูรณ์',
       'other': 'บริการไม่พร้อมใช้งาน',
     });
     return '$_temp0';
@@ -967,6 +967,8 @@ class AppLocalizationsTh extends AppLocalizations {
           'ดูเหมือนว่าเครือข่ายนี้ไม่ให้การเข้าถึงอินเทอร์เน็ต ลองใช้เครือข่ายอื่น',
       'api_unreachable':
           'FuzeVPN ไม่ตอบสนองจากเครือข่ายนี้ ลองอีกครั้งภายหลังหรือใช้เครือข่ายอื่น',
+      'guest_claim_pending':
+          'มีการซื้อบนเว็บไซต์ที่รอดำเนินการให้เสร็จสำหรับที่อยู่อีเมลนี้ เปิดอีเมลที่เราเพิ่งส่งให้คุณ',
       'other': 'เกิดข้อผิดพลาดที่เซิร์ฟเวอร์ ลองใหม่ภายหลัง',
     });
     return '$_temp0';
@@ -1132,6 +1134,7 @@ class AppLocalizationsTh extends AppLocalizations {
       'stealth_engine_unavailable': 'Stealth ไม่พร้อมใช้งาน',
       'stealth_handshake_timeout': 'Stealth ไม่ตอบสนอง',
       'cached_profile_unavailable': 'ไม่มีการเชื่อมต่อที่บันทึกไว้',
+      'start_requires_app': 'เริ่มการเชื่อมต่อจากแอป',
       'other': 'ข้อผิดพลาด VPN ภายในเครื่องที่ไม่จัดประเภท',
     });
     return '$_temp0';
@@ -1196,7 +1199,7 @@ class AppLocalizationsTh extends AppLocalizations {
       'wireguard_stop_timeout':
           'บริการ WireGuard ไม่ยืนยันการปล่อยอินเทอร์เฟซ VPN ภายในเวลาที่กำหนด',
       'wireguard_handshake_timeout':
-          'อุโมงค์ไม่ยืนยันการจับมือกับเซิร์ฟเวอร์ทันเวลา',
+          'เซิร์ฟเวอร์ไม่ตอบสนองทันเวลา ลองใช้โปรโตคอลหรือตำแหน่งอื่น',
       'openvpn_connection_timeout':
           'OpenVPN ไม่ยืนยันการเชื่อมต่อกับเซิร์ฟเวอร์ทันเวลา',
       'openvpn_core_unavailable':
@@ -1226,7 +1229,7 @@ class AppLocalizationsTh extends AppLocalizations {
       'openvpn_profile_rejected':
           'โปรไฟล์ที่ได้รับจากเซิร์ฟเวอร์ใช้งานร่วมกันไม่ได้ สร้างอุปกรณ์นี้ใหม่แล้วลองอีกครั้ง',
       'openvpn_identity_inconsistent':
-          'ใบรับรองไม่ตรงกับข้อมูลระบุตัวตนที่ปลอดภัยของโทรศัพท์นี้ ไม่มีการแทนที่โปรไฟล์ภายในเครื่อง',
+          'ใบรับรองไม่ตรงกับข้อมูลระบุตัวตนที่ปลอดภัยของอุปกรณ์นี้ ไม่มีการแทนที่โปรไฟล์ภายในเครื่อง',
       'tls_handshake_failed':
           'เซิร์ฟเวอร์ปฏิเสธการเจรจา TLS สร้างโปรไฟล์ใหม่หากยังมีปัญหา',
       'tls_alert_unknown_ca':
@@ -1346,6 +1349,8 @@ class AppLocalizationsTh extends AppLocalizations {
           'อุโมงค์ไม่ตอบสนองผ่าน Stealth ลองอีกครั้งภายหลังหรือเลือกตำแหน่งอื่น',
       'cached_profile_unavailable':
           'เข้าถึง FuzeVPN ไม่ได้และไม่มีการเชื่อมต่อที่บันทึกไว้ที่ตรงกับตำแหน่งนี้ ลองอีกครั้งภายหลัง',
+      'start_requires_app':
+          'ไม่สามารถเริ่ม VPN จากการตั้งค่าได้ เริ่มการเชื่อมต่อจาก FuzeVPN',
       'other':
           'สาขาภายในเครื่องที่ไม่มีเอกสารล้มเหลว ส่งรหัสการวินิจฉัยด้านล่างให้ฝ่ายสนับสนุน',
     });
@@ -1495,7 +1500,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'บันทึกรายงานนี้ไว้ในโทรศัพท์เพื่อเก็บไว้หลังปิดแอป';
+      'บันทึกรายงานนี้ไว้ในอุปกรณ์นี้เพื่อเก็บไว้หลังปิดแอป';
 
   @override
   String get diagnostics_run => 'เรียกใช้การวินิจฉัย';
@@ -2528,4 +2533,72 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'กำลังโหลดรายการโปรด…';
+
+  @override
+  String get devices_outdated => 'รายการนี้อาจไม่เป็นปัจจุบัน';
+
+  @override
+  String get devices_removed =>
+      'อุปกรณ์นี้ถูกนำออกจากบัญชีของคุณแล้ว เชื่อมต่อ VPN เพื่อลงทะเบียนอุปกรณ์อีกครั้ง';
+
+  @override
+  String get devices_removedVpnOn =>
+      'อุปกรณ์นี้ถูกนำออกจากบัญชีของคุณแล้ว VPN บนอุปกรณ์จึงใช้งานไม่ได้อีกต่อไป ให้หยุด VPN แล้วเชื่อมต่อใหม่เพื่อลงทะเบียนอุปกรณ์นี้อีกครั้ง';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'เปลี่ยนได้อีกครั้ง: $date';
+  }
+
+  @override
+  String get connection_protocolLocked =>
+      'ตัดการเชื่อมต่อ VPN เพื่อเปลี่ยนโปรโตคอล';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return 'ตำแหน่ง $name ไม่พร้อมใช้งานในขณะนี้ เลือกตำแหน่งอื่นหรือลองใหม่ภายหลัง';
+  }
+
+  @override
+  String get settings_contactSupport => 'ติดต่อฝ่ายสนับสนุน';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'การสมัครสมาชิกนี้ใช้งานอยู่บนอุปกรณ์ $limit เครื่องแล้ว สร้างบัญชีของคุณเพื่อดูอุปกรณ์และนำออกหนึ่งเครื่อง';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'หากไม่มีบัญชี จะลงทะเบียนอุปกรณ์นี้อีกครั้งไม่ได้หลังจากนำออก สร้างบัญชีของคุณก่อนเพื่อรักษาการเข้าถึง VPN';
+
+  @override
+  String get guest_deviceRemoved =>
+      'อุปกรณ์นี้ถูกนำออกจากการสมัครสมาชิกของคุณแล้ว สร้างบัญชีของคุณเพื่อลงทะเบียนอุปกรณ์อีกครั้ง';
+
+  @override
+  String get notice_tryAgainLater => 'ลองใหม่ภายหลัง';
+
+  @override
+  String get billing_purchaseRefused =>
+      'บัญชีนี้ยังไม่สามารถสมัครใช้บริการได้ในขณะนี้ โปรดลองใหม่ภายหลัง';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'การสมัครใช้บริการปัจจุบันของคุณมียอดค้างชำระ โปรดชำระก่อนเริ่มการสมัครใช้บริการใหม่';
+
+  @override
+  String get account_deletionPassword =>
+      'ป้อนรหัสผ่านของคุณเพื่อยืนยันการลบบัญชี';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'รหัสผ่านไม่ถูกต้อง บัญชีของคุณยังไม่ถูกลบ';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'มีการชำระเงินที่กำลังดำเนินการอยู่ในบัญชีนี้ โปรดลองอีกครั้งเมื่อเสร็จสิ้น';
+
+  @override
+  String get account_deletionUnavailable =>
+      'ยังไม่สามารถลบบัญชีนี้ในแอปได้ โปรดติดต่อฝ่ายสนับสนุนเพื่อขอลบบัญชี';
 }

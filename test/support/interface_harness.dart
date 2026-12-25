@@ -135,6 +135,21 @@ Future<void> scrollToSee(
   expect(fullySeen(tester, target), isTrue, reason: '$target');
 }
 
+/// Types the password of the registered account and confirms its deletion.
+Future<void> confirmDeletion(
+  WidgetTester tester, {
+  String password = 'account-password',
+}) async {
+  final field = find.byKey(const ValueKey('delete-account-password'));
+  await tester.ensureVisible(field);
+  await tester.enterText(field, password);
+  final confirm = find.byKey(const ValueKey('delete-account-continue'));
+  await tester.ensureVisible(confirm);
+  await tester.pumpAndSettle();
+  await tester.tap(confirm);
+  await tester.pumpAndSettle();
+}
+
 Future<void> tapKey(WidgetTester tester, String key) async {
   await tester.tap(find.byKey(ValueKey(key)));
   await tester.pumpAndSettle();
@@ -205,9 +220,18 @@ class _NoTransport extends ApiHttpTransport {
 
 class InterfaceApi extends SessionApi implements AccountDeletionRepository {
   bool canUseVpn = true;
+
+  /// False for an account opened with Google alone; null on an older API.
+  bool? hasPassword;
   Object? profileFailure;
+
+  /// The account of a guest's token: a registered one once it is claimed.
+  UserProfile guestAccount = guestA;
   Object? deletionFailure;
   int deletions = 0;
+
+  /// The passwords sent to confirm the deletion of the registered account.
+  final deletionPasswords = <String>[];
 
   @override
   Future<UserProfile> me(String token) async {
@@ -217,14 +241,34 @@ class InterfaceApi extends SessionApi implements AccountDeletionRepository {
             userId: 'registered-b',
             email: 'b@example.test',
             emailVerified: true,
+            hasPassword: hasPassword,
             canUseVpn: canUseVpn,
           )
-        : guestA;
+        : guestAccount;
+  }
+
+  @override
+  Future<void> deleteAccount(String token, {required String currentPassword}) {
+    deletionPasswords.add(currentPassword);
+    return requestAccountDeletion(token);
+  }
+
+  /// Holds the answers to the deletion requests.
+  Future<void>? deletionGate;
+
+  /// The addresses that were sent a link to choose a password.
+  final resetEmails = <String>[];
+
+  @override
+  Future<void> requestPasswordReset(String email) {
+    resetEmails.add(email);
+    return super.requestPasswordReset(email);
   }
 
   @override
   Future<void> requestAccountDeletion(String token) async {
     deletions++;
+    await deletionGate;
     if (deletionFailure != null) throw deletionFailure!;
   }
 }
@@ -317,12 +361,16 @@ class InterfaceHarness {
   late final VpnAppController controller;
 
   /// The registered account, with or without the VPN right.
-  static Future<InterfaceHarness> account({bool canUseVpn = true}) async {
+  static Future<InterfaceHarness> account({
+    bool canUseVpn = true,
+    bool? hasPassword,
+  }) async {
     final h = InterfaceHarness._();
     h.store.activeUser = 'registered-b';
     h.store.accountSessions['registered-b'] = session('token-b');
-    h.store.deviceIds['registered-b'] = 'device-a';
+    // No device yet: the app says that one the API does not list was removed.
     h.api.canUseVpn = canUseVpn;
+    h.api.hasPassword = hasPassword;
     await h.controller.initialize();
     expect(h.controller.isSignedIn, isTrue);
     expect(h.controller.notice, isNull);

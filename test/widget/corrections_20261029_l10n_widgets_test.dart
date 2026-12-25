@@ -257,6 +257,9 @@ class _DeviceController extends ChangeNotifier implements VpnAppController {
   String? currentDeviceId = 'current-device';
 
   @override
+  UserProfile? get profile => null;
+
+  @override
   bool isRevoking = false;
 
   @override

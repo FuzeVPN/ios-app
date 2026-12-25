@@ -1,13 +1,16 @@
 # Contrat d’abonnement App Store
 
 Ce document décrit **le contrat attendu par le client iOS**. Les trois routes
-`app-store` restent à déployer sur le service FuzeVPN. Sans contexte d’achat
+`app-store` restent à déployer sur le service FuzeVPN, et des
+[contrôles communs](#contrôles-communs-à-étendre) doivent être étendus, sans
+quoi un invité qui paie n’a aucun accès. Sans contexte d’achat
 valide, l’application peut afficher les prix mais elle ne lance aucun paiement.
 Elle continue de lire les droits existants sur la route commune. Elle n’envoie
 jamais un justificatif Apple à une route Google Play.
 
-La [demande de suppression de compte](ACCOUNT_DELETION.md) dépend aussi
-d’une route à déployer. La suppression ne résilie pas un abonnement.
+La [suppression d’un compte invité](ACCOUNT_DELETION.md#compte-invité) dépend
+aussi d’une route à déployer ; celle d’un compte inscrit utilise une route
+existante. La suppression ne résilie pas un abonnement.
 
 ## Catalogue à créer dans App Store Connect
 
@@ -47,6 +50,19 @@ l’écran d’abonnement applique donc ces règles :
 et en anglais, à la taille de texte par défaut, et le résultat d’un achat ou
 d’une restauration en français, avec un texte agrandi aussi.
 L’App Review reste seule juge de cette présentation.
+
+### Achats multipostes à refuser
+
+App Store Connect autorise **par défaut** l’achat de plusieurs sièges d’un
+abonnement, y compris par une organisation. La personne qui reçoit un siège
+obtient une transaction de type `assigned`, qui peut n’avoir aucun
+`appAccountToken`. L’app ne la reconnaît pas : elle ne l’envoie pas au service,
+et **Déjà acheté ?** ne trouve rien. L’organisation paierait donc sans que la
+personne ait accès.
+
+Sur `com.fuzevpn.premium.monthly` et sur `com.fuzevpn.premium.yearly`, choisir
+**No, don’t allow multiseat purchases** dans les options d’achat, avant de
+soumettre les produits à l’approbation.
 
 ### Partage familial et codes d’offre interdits
 
@@ -110,6 +126,23 @@ le Web ou `null` en l’absence de fournisseur. Un incident de paiement Apple
 peut être signalé avec `past_due`. Seul le booléen `has_access` détermine les
 droits d’abonnement. Le profil de compte doit également autoriser le VPN.
 
+### Contrôles communs à étendre
+
+Dans le service actuel, les droits d’un invité viennent uniquement de Google
+Play. Ajouter les trois routes ne suffit donc pas. Un achat `app_store` vérifié
+doit aussi compter :
+
+- dans la liste des routes permises à une session invitée, pour
+  `purchase-context` et `purchases/verify` ;
+- dans `can_use_vpn` de `GET /v1/me` ;
+- dans `GET /v1/billing/subscription`, et dans l’objet `subscription` rendu par
+  la vérification et la restauration ;
+- dans le contrôle commun à la création d’un appareil, aux profils WireGuard,
+  AmneziaWG et OpenVPN, à leur renouvellement et aux entrées Furtif.
+
+La même règle vaut après la création du compte, tant que l’adresse e-mail n’est
+pas confirmée.
+
 ### Contexte avant achat
 
 `GET /v1/billing/providers/app-store/purchase-context` requiert une session.
@@ -127,10 +160,34 @@ y compris pour un invité. Il le renvoie en minuscules avec tirets. StoreKit
 reçoit cet UUID dans `appAccountToken`. Conserver cette liaison lors de la
 conversion d’un compte invité en compte personnel. Refuser un second achat
 avec `purchase_allowed: false` si le compte possède déjà un abonnement actif,
-quelle que soit la boutique, ou attend le règlement d’un achat précédent.
+quelle que soit la boutique, ou attend le règlement d’un achat précédent. Un
+compte inscrit dont l’adresse n’est pas confirmée le reçoit aussi, sauf s’il
+vient d’un invité : l’app lui demande alors de confirmer son adresse au lieu
+de proposer un abonnement.
+
+Refuser aussi tant qu’un autre fournisseur doit encore retenter le paiement d’un
+abonnement (`past_due`) : le client paierait chez Apple, puis serait débité par
+la relance. De son côté, une relance par carte ne doit débiter aucun compte qui
+a un autre abonnement actif, comme c’est déjà le cas des relances PayPal. Une
+fois l’abonnement `expired`, l’achat est de nouveau permis.
+
+Quand l’achat est refusé, l’app n’ouvre aucune feuille de paiement et le dit :
+
+- `billing.otherPaymentDue` si l’abonnement lu est `past_due` chez un autre
+  fournisseur que l’App Store. L’app applique ce refus même si le service
+  répond `purchase_allowed: true` ;
+- `verification.message` si l’adresse du compte reste à confirmer, avec
+  **Renvoyer l’e-mail** et le résultat de ce renvoi ;
+- `billing.purchaseRefused` dans les autres cas.
+
+L’écran d’abonnement propose alors **Réessayer**, qui relit les droits, le
+contexte et les offres.
 
 Si cette lecture ou celle des droits échoue, l’app n’ouvre aucun paiement et
-choisit son message d’après la réponse :
+choisit son message d’après la réponse. Elle ne dit rien si l’accès vient d’être
+confirmé et que seul le contexte manque, car un abonné n’a rien à acheter. Une
+restauration demandée par l’utilisateur a besoin de ce contexte : son échec est
+toujours annoncé.
 
 | Échec | Message affiché |
 |---|---|
@@ -138,10 +195,18 @@ choisit son message d’après la réponse :
 | HTTP 404 (route absente) | `billing.comingSoon` : les abonnements ne sont pas encore proposés. |
 | Toute autre réponse, dont 429 et 5xx | `guest.serviceUnavailable` : le service est momentanément indisponible. |
 
+Quand c’est StoreKit qui ne rend pas les offres, l’app affiche
+`billing.catalogError` pour une panne de réseau et `billing.storeUnavailable`
+pour tout autre échec. Si l’offre choisie a changé entre-temps, elle affiche
+`billing.offerChanged` et présente les nouvelles offres.
+
 Un achat peut donner les droits d’abonnement sans que le profil de compte ait
 pu être relu. Tant que ce profil n’autorise pas le VPN, l’app relit `/v1/me` au
 retour au premier plan, à l’événement de facturation suivant et par
-**Actualiser l’accès**. Un échec n’est pas répété en boucle.
+**Actualiser l’accès**. Un échec n’est pas répété en boucle. À l’inverse, la
+fin d’un abonnement lue par `GET /v1/billing/subscription`, quelle que soit la
+boutique, fait relire `/v1/me` une fois : un droit retiré se voit sans
+redémarrer l’app.
 
 ### Vérification d’une transaction
 
@@ -309,7 +374,9 @@ contenir aucune copie du reçu ou du contexte d’achat.
 
 Le canal `com.fuzevpn/billing` garde les cinq méthodes communes. Sur iOS,
 `syncPurchases` sans argument déclenche `AppStore.sync()` uniquement à la
-demande de l’utilisateur. Les lectures automatiques au démarrage ou au retour
+demande de l’utilisateur. Si cette synchronisation échoue ou si l’utilisateur
+la ferme, l’app lit quand même les reçus déjà présents sur l’iPhone. Elle
+n’annonce l’échec que si elle n’en trouve aucun. Les lectures automatiques au démarrage ou au retour
 au premier plan restent silencieuses. Le retour au premier plan ne relit les
 achats qu’après un vrai passage en arrière-plan : la feuille de paiement
 StoreKit rend seulement l’app inactive et ne déclenche aucune restauration.
@@ -346,8 +413,10 @@ est finalisée et que A ne les retrouve pas. Vérifier aussi qu’un compte B ne
 peut pas payer tant que l’abonnement de A est actif, et qu’il voit le message
 de blocage.
 
-Avant soumission, vérifier dans App Store Connect que le partage familial
-est désactivé sur `com.fuzevpn.premium.monthly` et sur
+Avant soumission, vérifier dans App Store Connect que les achats multipostes
+sont refusés (voir
+[Achats multipostes à refuser](#achats-multipostes-à-refuser)) et que le partage
+familial est désactivé sur `com.fuzevpn.premium.monthly` et sur
 `com.fuzevpn.premium.yearly`, et qu’aucun code d’offre ni aucune offre autre
 que l’essai gratuit de 14 jours n’existe pour ces produits (voir
 [Partage familial et codes d’offre interdits](#partage-familial-et-codes-doffre-interdits)).
@@ -363,6 +432,8 @@ invité, sans compte FuzeVPN, sur la même build et le même serveur : l’app c
 la session invitée puis fait vérifier la transaction par `purchases/verify`.
 Réinstaller ensuite l’app et restaurer en mode invité : la route
 `POST /v1/auth/guest/app-store/restore` doit accepter la transaction
-`Sandbox` et rendre la session invitée avec les droits. Vérifier enfin
+`Sandbox` et rendre la session invitée avec les droits. Dans les deux cas,
+établir une vraie connexion VPN : le message de réussite ne prouve pas que les
+contrôles communs ont été étendus. Vérifier enfin
 qu’une transaction locale Xcode reçoit ce refus et que l’app l’affiche, sans
 paiement en attente.

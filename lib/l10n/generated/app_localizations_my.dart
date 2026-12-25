@@ -392,7 +392,7 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'ဤဖုန်းတွင် VPN သုံးရန် သင့်အီးမေးလ်လိပ်စာကို အတည်ပြုပါ။';
+      'ဤစက်ပစ္စည်းတွင် VPN သုံးရန် သင့်အီးမေးလ်လိပ်စာကို အတည်ပြုပါ။';
 
   @override
   String get verification_resend => 'အီးမေးလ် ပြန်ပို့ရန်';
@@ -530,7 +530,7 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String get devices_firstConnection =>
-      'ပထမဆုံး ချိတ်ဆက်သည့်အခါ သင့်ဖုန်းကို ထည့်သွင်းပေးပါမည်။';
+      'ပထမဆုံး ချိတ်ဆက်သည့်အခါ ဤစက်ပစ္စည်းကို ထည့်သွင်းပေးပါမည်။';
 
   @override
   String get devices_thisDevice => 'ဤစက်ပစ္စည်း';
@@ -603,7 +603,7 @@ class AppLocalizationsMy extends AppLocalizations {
   String get theme_dark => 'အမှောင်';
 
   @override
-  String get language_system => 'ဖုန်း ဘာသာစကား';
+  String get language_system => 'စက်ပစ္စည်း ဘာသာစကား';
 
   @override
   String get language_fr => 'Français';
@@ -622,7 +622,7 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'ဤဖုန်းသည် VPN မှ ချိတ်ဆက်မှု ဖြတ်ပြီး အသုံးပြုခွင့်ကို ဆုံးရှုံးပါမည်။ ဆာဗာက အတည်ပြုပြီးနောက် ၎င်း၏ VPN ချိတ်ဆက်မှု ဒေတာကို ဖယ်ရှားပါမည်။';
+      'ဤစက်ပစ္စည်းသည် VPN မှ ချိတ်ဆက်မှု ဖြတ်ပြီး အသုံးပြုခွင့်ကို ဆုံးရှုံးပါမည်။ ဆာဗာက အတည်ပြုပြီးနောက် ၎င်း၏ VPN ချိတ်ဆက်မှု ဒေတာကို ဖယ်ရှားပါမည်။';
 
   @override
   String dialog_removeOther(Object name) {
@@ -634,7 +634,7 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'VPN ရပ်သွားပြီး အကောင့်ပြန်ဝင်ရန် လိုအပ်ပါမည်။ သင့်ကုဒ်ဝှက်ထားသော VPN သော့များသည် နောက်တစ်ကြိမ် ချိတ်ဆက်ရန်အတွက် ဤဖုန်းတွင် ဆက်လက်ရှိနေပါမည်။';
+      'VPN ရပ်သွားပြီး အကောင့်ပြန်ဝင်ရန် လိုအပ်ပါမည်။ သင့်ကုဒ်ဝှက်ထားသော VPN သော့များသည် နောက်တစ်ကြိမ် ချိတ်ဆက်ရန်အတွက် ဤစက်ပစ္စည်းတွင် ဆက်လက်ရှိနေပါမည်။';
 
   @override
   String get action_cancel => 'ပယ်ဖျက်ရန်';
@@ -839,8 +839,7 @@ class AppLocalizationsMy extends AppLocalizations {
           'Android က VPN ရပ်တန့်ကြောင်း အချိန်မီ အတည်မပြုနိုင်ပါ။ ထပ်မံ ရပ်တန့်ကြည့်ပါ။',
       'flutter_disconnect_unexpected':
           'မမျှော်လင့်သော အမှားတစ်ခုကြောင့် တန်နယ် ရပ်တန့်ကြောင်း အတည်ပြု၍ မရခဲ့ပါ။',
-      'device_revoked':
-          'ဤစက်ပစ္စည်း၏ VPN အသုံးပြုခွင့်ကို ရုပ်သိမ်းပြီး စက်ပေါ်ရှိ လျှို့ဝှက်ချက်များကို ဖျက်ပြီးပါပြီ။',
+      'device_revoked': 'ဤစက်ပစ္စည်း၏ VPN အသုံးပြုခွင့်ကို ရုပ်သိမ်းပြီးပါပြီ။',
       'revoke_unexpected':
           'စက်ပစ္စည်းကို ဖယ်ရှား၍ မရခဲ့ပါ။ စာရင်းကို ပြန်လည်ဆန်းသစ်ပြီး ထပ်ကြိုးစားပါ။',
       'identity_renewal_unexpected':
@@ -918,6 +917,7 @@ class AppLocalizationsMy extends AppLocalizations {
       'network_captive_portal': 'ကွန်ရက်သို့ ဝင်ရောက်ရန် လိုအပ်သည်',
       'network_unvalidated': 'အင်တာနက်မရှိသော ကွန်ရက်',
       'api_unreachable': 'FuzeVPN တုံ့ပြန်မှု မရှိပါ',
+      'guest_claim_pending': 'ဝယ်ယူမှု မပြီးဆုံးသေးပါ',
       'other': 'ဝန်ဆောင်မှု မရရှိနိုင်ပါ',
     });
     return '$_temp0';
@@ -997,6 +997,8 @@ class AppLocalizationsMy extends AppLocalizations {
           'ဤကွန်ရက်သည် အင်တာနက်ကို အသုံးပြုခွင့် မပေးပုံရသည်။ အခြားကွန်ရက်ကို စမ်းကြည့်ပါ။',
       'api_unreachable':
           'ဤကွန်ရက်မှ FuzeVPN တုံ့ပြန်မှု မရှိပါ။ နောက်မှ ထပ်ကြိုးစားပါ သို့မဟုတ် အခြားကွန်ရက်ကို သုံးပါ။',
+      'guest_claim_pending':
+          'ဝက်ဘ်ဆိုဒ်တွင် ပြုလုပ်ထားသော ဝယ်ယူမှုတစ်ခုကို ဤလိပ်စာအတွက် အပြီးသတ်ရန် ကျန်ပါသည်။ ကျွန်ုပ်တို့ ယခုလေးတင် ပို့လိုက်သော အီးမေးလ်ကို ဖွင့်ပါ။',
       'other': 'ဆာဗာ အမှား ဖြစ်ပွားခဲ့သည်။ နောက်မှ ထပ်ကြိုးစားပါ။',
     });
     return '$_temp0';
@@ -1161,6 +1163,7 @@ class AppLocalizationsMy extends AppLocalizations {
       'stealth_engine_unavailable': 'Stealth မရနိုင်ပါ',
       'stealth_handshake_timeout': 'Stealth တုံ့ပြန်မှု မရှိခဲ့ပါ',
       'cached_profile_unavailable': 'သိမ်းထားသော ချိတ်ဆက်မှု မရှိပါ',
+      'start_requires_app': 'အက်ပ်မှ ချိတ်ဆက်မှုကို စတင်ပါ',
       'other': 'အမျိုးအစားခွဲခြားမထားသော အတွင်းပိုင်း VPN အမှား',
     });
     return '$_temp0';
@@ -1226,7 +1229,7 @@ class AppLocalizationsMy extends AppLocalizations {
       'wireguard_stop_timeout':
           'WireGuard ဝန်ဆောင်မှုက သတ်မှတ်ချိန်အတွင်း VPN အင်တာဖေ့စ် လွှတ်ပေးခြင်းကို အတည်မပြုနိုင်ပါ။',
       'wireguard_handshake_timeout':
-          'တန်နယ်က ဆာဗာနှင့် လုံခြုံသော ဖလှယ်မှုကို အချိန်မီ အတည်မပြုနိုင်ပါ။',
+          'ဆာဗာက အချိန်မီ မတုံ့ပြန်ပါ။ အခြားပရိုတိုကော သို့မဟုတ် တည်နေရာတစ်ခုကို စမ်းသုံးကြည့်ပါ။',
       'openvpn_connection_timeout':
           'OpenVPN က ဆာဗာသို့ ချိတ်ဆက်မှုကို အချိန်မီ အတည်မပြုနိုင်ပါ။',
       'openvpn_core_unavailable':
@@ -1256,7 +1259,7 @@ class AppLocalizationsMy extends AppLocalizations {
       'openvpn_profile_rejected':
           'ဆာဗာမှ လက်ခံရရှိသော ပရိုဖိုင် မကိုက်ညီပါ။ ဤစက်ပစ္စည်းကို ပြန်ဖန်တီးပြီး ထပ်ကြိုးစားပါ။',
       'openvpn_identity_inconsistent':
-          'လက်မှတ်သည် ဤဖုန်း၏ လုံခြုံသော အထောက်အထားနှင့် မကိုက်ညီပါ။ စက်ပေါ်ရှိ ပရိုဖိုင်ကို အစားထိုးခြင်း မပြုလုပ်ပါ။',
+          'လက်မှတ်သည် ဤစက်ပစ္စည်း၏ လုံခြုံသော အထောက်အထားနှင့် မကိုက်ညီပါ။ စက်ပေါ်ရှိ ပရိုဖိုင်ကို အစားထိုးခြင်း မပြုလုပ်ပါ။',
       'tls_handshake_failed':
           'ဆာဗာက TLS ညှိနှိုင်းမှုကို ပယ်ချလိုက်ပါသည်။ ပြဿနာ ဆက်ဖြစ်နေပါက ပရိုဖိုင်ကို ပြန်ဖန်တီးပါ။',
       'tls_alert_unknown_ca':
@@ -1381,6 +1384,8 @@ class AppLocalizationsMy extends AppLocalizations {
           'Stealth မှတစ်ဆင့် ဥမင်လိုဏ်ခေါင်း တုံ့ပြန်မှု မရှိခဲ့ပါ။ နောက်မှ ထပ်ကြိုးစားပါ သို့မဟုတ် အခြားတည်နေရာကို ရွေးပါ။',
       'cached_profile_unavailable':
           'FuzeVPN ကို ဆက်သွယ်၍ မရပါ၊ ဤတည်နေရာနှင့် ကိုက်ညီသော သိမ်းထားသည့် ချိတ်ဆက်မှုလည်း မရှိပါ။ နောက်မှ ထပ်ကြိုးစားပါ။',
+      'start_requires_app':
+          'ဆက်တင်များမှ VPN ကို စတင်၍ မရပါ။ FuzeVPN မှ ချိတ်ဆက်မှုကို စတင်ပါ။',
       'other':
           'မှတ်တမ်းမတင်ထားသော အတွင်းပိုင်း လုပ်ငန်းစဉ်လမ်းကြောင်း တစ်ခု မအောင်မြင်ပါ။ အောက်တွင် ပြထားသော ပြဿနာ ရှာဖွေမှု ကုဒ်ကို ပံ့ပိုးမှု အဖွဲ့သို့ ပို့ပါ။',
     });
@@ -1530,7 +1535,7 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'အက်ပ်ကို ပိတ်ပြီးနောက်ပါ ထိန်းသိမ်းထားရန် ဤအစီရင်ခံစာကို သင့်ဖုန်းတွင် သိမ်းပါ။';
+      'အက်ပ်ကို ပိတ်ပြီးနောက်ပါ ထိန်းသိမ်းထားရန် ဤအစီရင်ခံစာကို ဤစက်ပစ္စည်းတွင် သိမ်းပါ။';
 
   @override
   String get diagnostics_run => 'ပြဿနာ ရှာဖွေမှု လုပ်ရန်';
@@ -2575,4 +2580,72 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'အကြိုက်ဆုံးများကို တင်နေသည်…';
+
+  @override
+  String get devices_outdated => 'ဤစာရင်းသည် အဟောင်း ဖြစ်နေနိုင်ပါသည်။';
+
+  @override
+  String get devices_removed =>
+      'ဤစက်ပစ္စည်းကို သင့်အကောင့်မှ ဖယ်ရှားလိုက်ပါပြီ။ ပြန်လည်မှတ်ပုံတင်ရန် VPN ကို ချိတ်ဆက်ပါ။';
+
+  @override
+  String get devices_removedVpnOn =>
+      'ဤစက်ပစ္စည်းကို သင့်အကောင့်မှ ဖယ်ရှားလိုက်သဖြင့် ၎င်း၏ VPN အလုပ်မလုပ်နိုင်တော့ပါ။ VPN ကို ရပ်ပါ။ ထို့နောက် စက်ပစ္စည်းကို ပြန်လည်မှတ်ပုံတင်ရန် ပြန်ချိတ်ဆက်ပါ။';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'နောက်တစ်ကြိမ် ပြောင်းနိုင်မည့်အချိန်: $date';
+  }
+
+  @override
+  String get connection_protocolLocked =>
+      'ပရိုတိုကော ပြောင်းရန် VPN ချိတ်ဆက်မှုကို ဖြတ်ပါ။';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return '$name တည်နေရာကို လောလောဆယ် အသုံးမပြုနိုင်ပါ။ အခြားတည်နေရာ ရွေးချယ်ပါ သို့မဟုတ် နောက်မှ ထပ်ကြိုးစားပါ။';
+  }
+
+  @override
+  String get settings_contactSupport => 'ပံ့ပိုးမှု အဖွဲ့ကို ဆက်သွယ်ရန်';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'ဤစာရင်းသွင်းမှုကို စက်ပစ္စည်း $limit ခုတွင် အသုံးပြုနေပြီး ဖြစ်ပါသည်။ ၎င်းတို့ကို ကြည့်ပြီး တစ်ခုကို ဖယ်ရှားရန် သင့်အကောင့်ကို ဖန်တီးပါ။';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'အကောင့်မရှိပါက ဤစက်ပစ္စည်းကို ဖယ်ရှားပြီးနောက် ပြန်လည်မှတ်ပုံတင်၍ မရတော့ပါ။ သင့် VPN အသုံးပြုခွင့်ကို ဆက်လက်ထားရှိရန် သင့်အကောင့်ကို အရင်ဖန်တီးပါ။';
+
+  @override
+  String get guest_deviceRemoved =>
+      'ဤစက်ပစ္စည်းကို သင့်စာရင်းသွင်းမှုမှ ဖယ်ရှားလိုက်ပါပြီ။ ပြန်လည်မှတ်ပုံတင်ရန် သင့်အကောင့်ကို ဖန်တီးပါ။';
+
+  @override
+  String get notice_tryAgainLater => 'နောက်မှ ထပ်ကြိုးစားပါ။';
+
+  @override
+  String get billing_purchaseRefused =>
+      'လောလောဆယ် ဤအကောင့်ဖြင့် စာရင်းသွင်း၍ မရပါ။ နောက်မှ ထပ်ကြိုးစားပါ။';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'သင့်လက်ရှိ စာရင်းသွင်းမှုအတွက် ငွေပေးချေရန် ကျန်ရှိနေပါသည်။ အသစ် စာရင်းမသွင်းမီ ၎င်းကို ပေးချေပါ။';
+
+  @override
+  String get account_deletionPassword =>
+      'အကောင့်ဖျက်ခြင်းကို အတည်ပြုရန် သင့်စကားဝှက်ကို ရိုက်ထည့်ပါ။';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'စကားဝှက် မမှန်ကန်ပါ။ သင့်အကောင့်ကို မဖျက်ရသေးပါ။';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'ဤအကောင့်တွင် ငွေပေးချေမှု လုပ်ဆောင်နေဆဲ ဖြစ်ပါသည်။ ပြီးဆုံးသွားသည်နှင့် ထပ်ကြိုးစားပါ။';
+
+  @override
+  String get account_deletionUnavailable =>
+      'ဤအကောင့်ကို အက်ပ်တွင် ဖျက်၍ မရသေးပါ။ ဖျက်ရန် တောင်းဆိုလိုပါက ပံ့ပိုးမှု အဖွဲ့ကို ဆက်သွယ်ပါ။';
 }

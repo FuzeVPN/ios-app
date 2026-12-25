@@ -8,7 +8,10 @@ git apply --unidiff-zero. The build script checks the SHA-256 of every
 patched file and refuses to build if one differs.
 
 - app/proxyman/inbound/worker.go: larger UDP queue and hub for WireGuard
-  bursts (bounded for the packet tunnel extension).
+  bursts, bounded in bytes and in buffers for the packet tunnel extension.
+- transport/pipe/pipe.go and impl.go: WithBufferLimit. A queued packet keeps a
+  buffer of 8 KiB whatever its size, so the size limit alone lets small
+  packets hold about 80 times the memory it announces.
 - transport/internet/reality/reality.go: close the entry connection when a
   REALITY handshake fails; abort on a genuine certificate when SpiderX is
   empty (no page is fetched over the entry).
@@ -21,10 +24,30 @@ patched file and refuses to build if one differs.
 +++ b/app/proxyman/inbound/worker.go
 @@ -289 +289 @@
 -	pReader, pWriter := pipe.New(pipe.DiscardOverflow(), pipe.WithSizeLimit(16*1024))
-+	pReader, pWriter := pipe.New(pipe.DiscardOverflow(), pipe.WithSizeLimit(256*1024))
++	pReader, pWriter := pipe.New(pipe.DiscardOverflow(), pipe.WithSizeLimit(256*1024), pipe.WithBufferLimit(256))
 @@ -416 +416 @@
 -	h, err := udp.ListenUDP(ctx, w.address, w.port, w.stream, udp.HubCapacity(256))
 +	h, err := udp.ListenUDP(ctx, w.address, w.port, w.stream, udp.HubCapacity(512))
+--- a/transport/pipe/pipe.go
++++ b/transport/pipe/pipe.go
+@@ -27,0 +28,8 @@
++// WithBufferLimit returns an Option for Pipe to hold at most limit buffers
++// (FuzeVPN). The size limit counts packet bytes, not the memory behind them.
++func WithBufferLimit(limit int) Option {
++	return func(opt *pipeOption) {
++		opt.bufferLimit = limit
++	}
++}
++
+--- a/transport/pipe/impl.go
++++ b/transport/pipe/impl.go
+@@ -24,0 +25 @@
++	bufferLimit     int   // FuzeVPN: maximum number of buffers, 0 for none
+@@ -134,0 +136,4 @@
++	// FuzeVPN: a buffer holds 8 KiB whatever the size of its packet.
++	if p.option.bufferLimit > 0 && len(p.data) >= p.option.bufferLimit {
++		return errBufferFull
++	}
 --- a/transport/internet/reality/reality.go
 +++ b/transport/internet/reality/reality.go
 @@ -142 +142,7 @@

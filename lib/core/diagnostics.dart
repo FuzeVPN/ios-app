@@ -322,8 +322,10 @@ class DiagnosticService extends ChangeNotifier {
     return _lastTick;
   }
 
+  /// Nothing is queued or sent without it, whatever consent was stored.
   bool get _sessionUsable =>
       !_disposed &&
+      PlatformFeatures.supportsDiagnosticUpload &&
       _account != null &&
       _token != null &&
       (_expiresAt == null || _now().isBefore(_expiresAt!));

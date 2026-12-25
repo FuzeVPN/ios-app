@@ -48,6 +48,17 @@ un arbre propre. Pour réutiliser les caches déjà alimentés,
 exécuter `bash tools/bootstrap-ios.sh --offline`. Dans un nouveau terminal, recharger
 `source .toolchain/env.sh`.
 
+Limite connue de Flutter 3.47.8 sous iOS 27 : avec VoiceOver, le balayage à un
+doigt s’arrête au dernier élément visible d’une page qui défile (inscription,
+Compte, liste des lieux). Le geste à trois doigts fait défiler la page, puis le
+balayage reprend. iOS 26 n’est pas touché, et le code Dart de l’app ne peut pas
+corriger ce comportement
+([flutter/flutter#192774](https://github.com/flutter/flutter/issues/192774)).
+Le correctif est dans Flutter 3.50.3. La mise à jour prévue vers cette version
+ou une plus récente change `.flutter-version`, `tools/flutter-pins.json`,
+`pubspec.yaml`, les notices et les images de référence. Refaire ensuite l’essai
+VoiceOver de la liste des scénarios ci-dessous.
+
 | Commande | Résultat |
 |---|---|
 | `bash tools/build-ios.sh` | Release sans signature dans `build/ios/iphoneos/Runner.app` |
@@ -117,12 +128,24 @@ sans Google, laisser les identifiants OAuth vides.
 Créer les produits mensuel et annuel dans un groupe d’abonnements et déployer
 [le contrat App Store](APP_STORE.md) avant les essais de bout en bout. Les seules
 routes Google Play du service existant ne permettent pas la validation d’un achat
-Apple. La feuille d’achat exige un contexte serveur valide. Le client finalise les
+Apple, et ses droits d’invité ne reconnaissent que Google Play (voir [Contrôles
+communs à étendre](APP_STORE.md#contrôles-communs-à-étendre)). La feuille d’achat exige un contexte serveur valide. Le client finalise les
 transactions après la vérification serveur.
 
-Pour l’ouverture de la fiche de mise à jour, définir la variable d’environnement
-`FUZE_APP_STORE_ID` avec l’identifiant numérique de l’app avant la compilation.
-Sans cette valeur, le lien lance une recherche FuzeVPN sur l’App Store.
+Pour l’ouverture de la fiche de mise à jour, compiler l’identifiant numérique de
+l’app dans la build :
+
+```bash
+flutter build ipa --dart-define=FUZE_APP_STORE_ID=<id>
+```
+
+Pour une archive lancée depuis Xcode, écrire d’abord la configuration avec
+`flutter build ios --config-only --release --dart-define=FUZE_APP_STORE_ID=<id>`,
+sans autre commande Flutter ensuite : chacune réécrit
+`ios/Flutter/Generated.xcconfig`. La variable d’environnement `FUZE_APP_STORE_ID`
+n’est lue que par `tools/build-ios.sh`, qui ne produit pas d’archive. Sans cette
+valeur, le lien lance une recherche FuzeVPN sur l’App Store et l’archive affiche
+l’avertissement « no --dart-define=FUZE_APP_STORE_ID=<id> » dans le journal Xcode.
 
 ### Sources MPL
 
@@ -215,20 +238,45 @@ sont essayées toutes les 250 ms sans abandonner l’essai précédent. La tenta
 parallèle commence par une autre adresse. Sans route IPv4, le client essaie
 d’abord les adresses NAT64 décrites ci-dessous, puis passe par le nom d’hôte : le
 service répond alors que SmartDNS exige IPv4, et la page l’indique au lieu d’une
-erreur réseau. Un DNS64 ne synthétise pas d’adresse
+erreur réseau. Chaque requête ouvre sa propre connexion : une connexion gardée
+resterait sur le réseau quitté, et le service lirait l’adresse de celui-ci.
+Un DNS64 ne synthétise pas d’adresse
 quand le nom publie déjà une adresse IPv6, ce qui est le cas de l’API. Si aucune
 adresse ne convient, ou si les adresses IPv4 échouent faute de route, le client
 découvre le préfixe NAT64 par `ipv4only.arpa`, demande les adresses IPv4 de l’API
 et construit lui-même les adresses IPv6 (RFC 6052, préfixes /32 à /96). Si elles
 échouent ou ne répondent pas en 5 s, la requête passe par le nom d’hôte.
 
-Les diagnostics locaux et leur export passent par le schéma v1. Le client indique
-`platform=ios` et `os_family=ios` sur `POST /v1/diagnostics`. Vérifier ces deux valeurs
-sur le service. Un envoi automatique exige le consentement du compte actif. La
-route native de renouvellement de session utilise `https://api.fuzevpn.com/` et
-la route réseau par défaut d’iOS. Une interruption conserve la demande chiffrée
-et son identifiant pour la prochaine tentative. Les déconnexions non confirmées
-sont rejouées au lancement.
+Les diagnostics locaux et leur export passent par le schéma v1, avec `platform=ios`
+et `os_family=ios`. Leur envoi est coupé sur iOS, voir
+[Envoi des diagnostics](#envoi-des-diagnostics). La route native de renouvellement
+de session utilise `https://api.fuzevpn.com/` et la route réseau par défaut d’iOS.
+Une interruption conserve la demande chiffrée et son identifiant pour la prochaine
+tentative. Les déconnexions non confirmées sont rejouées au lancement.
+
+### Envoi des diagnostics
+
+`POST /v1/diagnostics` refuse aujourd’hui tout rapport `platform=ios`. Sur iOS,
+l’app ne propose donc ni la case d’envoi ni l’envoi automatique, et n’envoie rien,
+même si un accord a été enregistré par une version antérieure. L’utilisateur prépare
+le rapport et l’enregistre dans un fichier. Tout dépend d’une seule condition,
+`PlatformFeatures.supportsDiagnosticUpload` (`lib/core/platform_features.dart`).
+
+Avant de la rouvrir, le service doit :
+
+- accepter `platform` = `ios` dans le contrôle du rapport, dans l’enregistrement et
+  dans une migration qui élargit la contrainte SQL de la colonne `platform` ;
+- accepter `environment.os_family` = `ios` ;
+- accepter `environment.build_mode` pour `ios` ;
+- fixer le nombre d’événements admis pour `ios` : l’app en envoie 1 000 au plus ;
+- ajouter `ios` au contrat des diagnostics et à ses tests, qui le citent comme
+  plateforme refusée.
+
+Le rapport iOS ne contient ni `always_on` ni `lockdown`, réservés à Android. La route
+refuse la session d’un invité (`account_login_required`) : l’app ne lui propose pas
+l’envoi. Ne jamais annoncer `android` pour contourner le refus. Une fois le service
+déployé, faire accepter un rapport iOS réel par un compte de test, puis retirer la
+restriction de cette condition.
 
 ## Moteurs et stockage
 
@@ -248,6 +296,12 @@ sont rejouées au lancement.
   nœud si disponible, puis les entrées Furtif valides. Une preuve de connexion est
   requise avant d’afficher l’état connecté. Les routes de veille couvrent les deux
   familles IP entre essais. Le client ne configure pas le démarrage à la demande.
+- Le VPN ne démarre que depuis l’app, seule à détenir les clés. Allumé depuis
+  Réglages ou le Centre de contrôle, il s’arrête aussitôt : l’extension refuse
+  ce départ avec le code `start_requires_app`. Si l’app était suspendue ou
+  fermée quand le VPN a été coupé, l’accueil affiche ensuite « Déconnecté » et
+  un avis demande de lancer la connexion depuis FuzeVPN. Si elle était active,
+  elle a déjà oublié le tunnel et affiche seulement « Déconnecté ».
 - Certains réseaux laissent passer la poignée de main et quelques paquets, puis
   bloquent le reste. Pendant les premières secondes d’un tunnel WireGuard,
   AmneziaWG ou Furtif, l’extension suit donc les données reçues, sans compter les
@@ -255,18 +309,61 @@ sont rejouées au lancement.
   début, puis après 5 et 10 s. Un serveur sain répond à toute donnée en 10 s au
   plus : des envois restés 15 s sans réponse indiquent un blocage. Un tunnel au
   repos n’est jamais jugé figé. Un changement de réseau termine ce suivi, une
-  veille de l’iPhone le fait repartir de zéro.
+  veille de l’iPhone le fait repartir de zéro. Le suivi recommence quand une
+  reprise aboutit, car une poignée de main suffit à la terminer. Il recommence
+  aussi quand deux poignées de main se suivent de moins de 100 s sans données
+  entre elles : le moteur les refait alors faute de réponse.
   - En Automatique, l’app joint les étapes suivantes au message de connexion.
     L’extension les garde scellées en mémoire. Elle passe seule à l’étape
     suivante, même app suspendue ou fermée. En Furtif, elle passe à l’entrée
     suivante. Quand tout est figé, elle recommence avec un délai croissant,
-    de 5 à 60 s. L’app affiche ensuite le protocole annoncé par l’extension.
-  - L’app retient les protocoles directs figés. La connexion Automatique
-    suivante les saute, sur ce réseau et pendant 24 h. Cette mémoire n’est pas
+    de 5 à 60 s, et de 20 s au plus quand elle a quitté un protocole direct.
+    L’app affiche ensuite le protocole annoncé par l’extension.
+  - Après un changement de réseau, un protocole direct garde son moteur. En
+    Automatique, si des paquets partent pendant 20 s sans aucune réponse,
+    l’extension passe à l’étape suivante. Elle fait de même quand le serveur se
+    tait sur le même réseau, ce qu’elle constate après 240 s de trafic sans
+    réponse. En Furtif, un tel silence mène à l’entrée suivante, un autre réseau
+    à la première.
+  - Une entrée Furtif en XHTTP qui se fige rouvre seule sa connexion après
+    environ 60 s de silence. Si des données repassent à chaque fois, les 240 s
+    ne sont jamais atteintes et l’extension reste sur cette entrée. Se
+    reconnecter repart de la première entrée ; changer de lieu ou de réseau
+    contourne le problème.
+  - Si le réseau change alors que l’extension a déjà quitté un protocole direct
+    et cherche encore une étape qui passe, elle recommence aussitôt par ce
+    protocole, puis reprend l’ordre habituel. Un simple réveil sur le même
+    réseau ne change pas l’ordre. Deux limites : un essai AmneziaWG ou Furtif
+    déjà en cours à ce moment est gardé s’il aboutit, et si le nouveau réseau
+    bloque aussi le protocole direct, le passage en Furtif prend environ 5 s
+    de plus, ou environ 15 s si ce réseau laisse passer la poignée de main.
+  - Les étapes gardent les accès Furtif reçus à la connexion : l’app ne les
+    renouvelle que dans un tunnel Furtif. Passé leur validité, un tunnel direct
+    ne peut plus passer en Furtif sans nouvelle connexion. Un tunnel passé en
+    Furtif n’essaie pas de revenir à WireGuard ou AmneziaWG tant que ses accès
+    sont valables, même sur un réseau qui bloque Furtif.
+  - L’app retient les protocoles directs bloqués : ceux qui échouent à la
+    connexion ou que ce suivi juge figés, une fois qu’une autre étape a réussi
+    sur le même réseau. Si toutes échouent, le serveur ou le réseau est en
+    cause et rien n’est retenu. La connexion Automatique suivante saute ces
+    protocoles, sur ce réseau et pendant 24 h. Cette mémoire n’est pas
     enregistrée. Un blocage survenu pendant que l’app est suspendue ou fermée
     n’est retenu que si elle est rouverte avant la déconnexion ou le changement
     de réseau.
-  - Un protocole figé n’est plus sauté dès que ses données passent de nouveau :
+  - Un protocole quitté après 20 s sans aucune réponse, poignée de main
+    comprise, n’est pas retenu, car une simple coupure du réseau a le même
+    effet. S’il est vraiment bloqué, la connexion Automatique suivante l’essaie
+    encore une fois, environ 8 s, avant de le retenir.
+  - L’app suspendue ne voit pas tous les changements de réseau. Tunnel en
+    place, l’extension les compte et donne ce nombre à chaque relevé
+    (`networkChanges`). S’il a changé, l’app oublie les blocages, puis ajoute
+    ceux du nouveau réseau. Perdre puis retrouver le même Wi-Fi compte aussi
+    comme un changement : la connexion Automatique suivante réessaie alors une
+    fois les protocoles bloqués. VPN coupé, l’app compare seulement les
+    passerelles : deux box de même adresse restent alors indiscernables.
+    L’extension ne les distingue pas non plus si l’iPhone a dormi pendant tout
+    le trajet et ne lui a signalé aucun état intermédiaire.
+  - Un protocole bloqué n’est plus sauté dès que ses données passent de nouveau :
     elles reprennent avant que l’extension le quitte, ou elle y revient et le
     serveur répond pendant les premières secondes. Une poignée de main seule ne
     suffit pas. La dernière option n’est jamais retirée.
@@ -304,38 +401,62 @@ sont rejouées au lancement.
   profil reçu au démarrage. L’application le renouvelle de façon transparente,
   à la connexion et, pour un tunnel OpenVPN connecté, au démarrage de l’app et
   à chaque retour au premier plan, quand le certificat expire dans 7 jours ou
-  moins ou a expiré (même fenêtre que l’API et qu’Android). Le nouveau
-  certificat est obtenu à travers le tunnel, avant de l’arrêter : accès, liste
-  des appareils et familles d’adresses vérifiés, nouvelle CSR, puis
-  renouvellement. Le code natif prépare cette CSR à côté de l’identité en
-  service, sans toucher à ses clés. Ensuite, un seul appel natif arrête le
-  tunnel et se reconnecte au même lieu, sous une même tâche d’arrière-plan :
-  l’app peut être masquée pendant ce temps. Le tunnel n’est coupé que pendant
-  cet appel. Si l’app est masquée avant la demande de renouvellement, rien
-  n’est envoyé et le retour suivant recommence.
-  Un refus de l’API, une limite horaire ou une réponse perdue laissent le
-  tunnel actif, avec un message. Si l’app a été masquée pendant l’opération,
-  que personne n’a demandée, l’échec est seulement noté dans les journaux ; un
-  message n’est affiché que si le renouvellement a coupé le tunnel. Une réponse
-  est perdue si le réseau l’interrompt, si elle est illisible, ou si une
-  passerelle répond `502`, `503` ou `504` à la place de l’API, sans code
-  d’erreur de celle-ci. Le serveur a alors pu délivrer le certificat et
-  révoquer l’ancien : le retour suivant dans l’app renvoie la même CSR, que le
-  serveur reconnaît. Il en va de même si le certificat est reçu mais que le
-  code natif refuse la reconnexion avant d’avoir arrêté le tunnel. Un retour
-  qui a lieu pendant que la demande est encore en cours n’en envoie pas une
-  seconde : il est traité dès qu’elle se termine. Si la connexion est coupée
-  avant, la suivante renouvelle : une fois la CSR de renouvellement préparée,
-  l’ancien certificat ne peut plus démarrer un tunnel. Deux cas arrêtent encore
-  le tunnel : un profil révoqué (`openvpn_profile_revoked`), dont l’identité
-  est nettoyée, et une erreur OpenVPN dont l’arrêt n’est pas confirmé, qui est
-  arrêtée avant la demande. Un tunnel arrêté entre-temps depuis les Réglages
-  d’iOS n’est pas relancé. Si seule la reconnexion échoue, le message donne
-  l’erreur de connexion, pas un échec du renouvellement.
+  moins ou a expiré (même fenêtre que l’API et qu’Android). La demande part à
+  travers le tunnel, avant de l’arrêter, pour qu’un refus ne coûte rien :
+  accès, liste des appareils et familles d’adresses vérifiés, nouvelle CSR,
+  puis renouvellement. Le code natif prépare cette CSR à côté de l’identité en
+  service, sans toucher à ses clés. Si l’app est masquée avant la demande de
+  renouvellement, rien n’est envoyé et le retour suivant recommence.
+  L’API révoque l’ancien certificat, puis attend jusqu’à 8 s que le nœud
+  l’applique avant de répondre. Le nœud ferme alors la session de ce
+  certificat : la réponse ne peut plus passer par ce tunnel. Sans réponse au
+  bout de 10 s, ou sur `409 openvpn_operation_pending`, l’app arrête donc le
+  tunnel et renvoie la même CSR hors de lui. Le serveur la reconnaît, ne la
+  compte pas dans sa limite horaire et redonne le certificat. Elle est
+  renvoyée trois fois au plus, à 2 s d’intervalle, puis le tunnel est
+  reconnecté au même lieu. Il est coupé pendant ces quelques secondes. Pendant
+  tout ce travail, l’app garde une tâche d’arrière-plan (`setAppRequest`) :
+  elle peut être masquée, dans la limite du temps qu’iOS lui laisse (environ
+  30 s).
+  Un refus de l’API ou une limite horaire laissent le tunnel actif, avec un
+  message, comme une demande qui n’a pas pu partir (aucune connexion à l’API).
+  Si l’app a été masquée pendant l’opération, que personne n’a demandée,
+  l’échec est seulement noté dans les journaux ; un message n’est affiché que
+  si le renouvellement a coupé le tunnel. Une réponse est perdue si le réseau
+  l’interrompt, si elle est illisible, ou si une passerelle répond `502`,
+  `503` ou `504` à la place de l’API, sans code d’erreur de celle-ci. Si aucun
+  renvoi n’aboutit, le VPN reste arrêté, avec un message, et le retour suivant
+  dans l’app reprend le renouvellement puis la connexion. Il ne le fait pas si
+  l’utilisateur s’est connecté, a arrêté le VPN ou a choisi un autre lieu ou
+  un autre protocole entre-temps, ni après la fermeture de l’app : la
+  connexion suivante renouvelle alors. La même CSR est aussi redemandée si le
+  certificat est reçu mais que le code natif refuse la reconnexion avant
+  d’avoir arrêté le tunnel. Un retour qui a lieu pendant que la demande est
+  encore en cours n’en envoie pas une seconde : il est traité dès qu’elle se
+  termine. Si la connexion est coupée avant, la suivante renouvelle : une fois
+  la CSR de renouvellement préparée, l’ancien certificat ne peut plus démarrer
+  un tunnel. Deux autres cas arrêtent le tunnel : un profil révoqué
+  (`openvpn_profile_revoked`), dont l’identité est nettoyée, et une erreur
+  OpenVPN dont l’arrêt n’est pas confirmé, qui est arrêtée avant la demande.
+  Un tunnel arrêté entre-temps depuis les Réglages d’iOS n’est pas relancé. Si
+  seule la reconnexion échoue, le message donne l’erreur de connexion, pas un
+  échec du renouvellement.
   Hors de ces cas, le même certificat est retenté au plus une fois par
   heure. Un certificat obtenu depuis la dernière tentative n’est renouvelé
   qu’une fois expiré ou passé la moitié de sa durée de vie. Un Retry-After de
   l’API est attendu sans message.
+  **Limite non corrigée** : si le réseau se coupe juste après l’envoi de la
+  demande et que l’app est masquée au même moment, l’app arrête le tunnel au
+  bout de 10 s et le VPN reste coupé jusqu’au retour dans l’app. Rien ne le
+  signale avant ce retour, car l’app n’envoie aucune notification, et le trafic
+  sort sans VPN dès que le réseau revient. Garder le tunnel tant que l’iPhone
+  est hors ligne demanderait de reconnaître une vraie coupure à travers le VPN.
+  Ce n’est pas sûr : VPN actif, le chemin réseau donné par iOS peut être celui
+  du tunnel et ne nommer aucune interface physique alors que le réseau marche.
+  Lu à tort comme hors ligne, il laisserait en place un tunnel mort dans le cas
+  courant, où la réponse se perd parce que le serveur a déjà révoqué l’ancien
+  certificat. Ce que répond iOS dans ces deux cas est à mesurer sur iPhone avant
+  tout changement.
   **Limite non corrigée** : une session OpenVPN laissée active sans ouvrir
   l’app pendant les 7 derniers jours du certificat se coupe sans prévenir. À
   l’échéance, le serveur refuse le certificat à la renégociation TLS suivante
@@ -381,6 +502,85 @@ flutter test --no-pub --reporter expanded --exclude-tags golden
 Sous Windows, avec la même révision de Flutter et les dépendances du fichier
 `pubspec.lock`, exécuter `flutter test --no-pub --reporter expanded --tags golden`.
 
+### Routes et réseau local à mesurer sur iPhone
+
+L’app demande `enforceRoutes = true`, `includeAllNetworks = false` et
+`excludeLocalNetworks = false` (`TunnelManager.configure`), et ses plans ne
+contiennent que les routes par défaut `0.0.0.0/0` et `::/0`. Rien n’établit ici
+si iOS impose ces routes par défaut comme les routes plus précises. S’il ne les
+impose pas, des connexions pourraient sortir hors du VPN. S’il les impose, le
+réseau local pourrait être coupé. Une seule campagne répond aux deux questions.
+Ne modifier ni les routes ni ces réglages avant d’avoir ses résultats.
+
+Matériel : un iPhone sous iOS 27 et un autre sous la plus ancienne version
+disponible, une carte SIM avec données cellulaires, un routeur de test qui sait
+perdre des paquets (`tc netem` sous Linux ou OpenWrt) et envoyer l’option DHCP
+121 (`dnsmasq`), un serveur qui renvoie l’adresse IP vue et note l’heure de
+chaque requête, un Mac pour lire les diagnostics. Pour le réseau local : une
+enceinte AirPlay, une Apple TV, une imprimante AirPrint, un NAS, la page de la
+box et, si possible, une voiture avec CarPlay sans fil.
+
+Pour chaque ligne, noter le modèle, la version d’iOS, la build de FuzeVPN et le
+protocole. Refaire la partie A en WireGuard, Furtif et OpenVPN, la partie B dans
+les quatre protocoles.
+
+**A. Sorties hors du VPN**
+
+1. VPN coupé, relever l’adresse IP vue en Wi-Fi (`IP-W`), puis en cellulaire
+   seul (`IP-C`). VPN connecté en Wi-Fi, relever celle du nœud (`IP-N`).
+2. Activer les données cellulaires et l’Assistance à la connectivité (Réglages >
+   Wi-Fi). Se connecter au VPN en Wi-Fi.
+3. Lancer dans Safari une page qui interroge le serveur chaque seconde avec une
+   nouvelle connexion (`Connection: close`, URL unique), en IPv4 puis en IPv6.
+   La laisser au premier plan 10 minutes.
+4. Au bout d’une minute, dégrader le Wi-Fi : 30 % de pertes et 800 ms de latence
+   pendant 4 minutes, puis 80 % de pertes pendant 2 minutes, puis retour à la
+   normale.
+5. Produire un sysdiagnose juste après. Y chercher les connexions des apps
+   ouvertes sur `pdp_ip0` pendant l’essai. Celles de l’extension FuzeVPN vers le
+   nœud sont normales.
+6. Refaire les étapes 2 à 5 avec l’Assistance à la connectivité désactivée. Cet
+   essai sert de témoin.
+7. Refaire l’étape 3 sur un Wi-Fi sain dont le DHCP annonce, par l’option 121,
+   `0.0.0.0/1` et `128.0.0.0/1` vers le routeur de test. Capturer le trafic sur
+   ce routeur.
+8. Refaire l’étape 7 en coupant le nœud pendant l’essai, pour couvrir la veille
+   entre deux essais de reprise.
+
+Attendu : le serveur ne voit que `IP-N`, aucune connexion d’app ne passe par
+`pdp_ip0` et le routeur de test ne voit que le trafic chiffré vers le nœud, plus
+le contrôle de portail et le DHCP. Une requête perdue est acceptable, une requête
+venue de `IP-W` ou de `IP-C` ne l’est pas.
+
+**B. Réseau local**
+
+Sur un Wi-Fi sain, VPN coupé puis connecté : lecture AirPlay audio vers
+l’enceinte, AirPlay vidéo vers l’Apple TV, impression AirPrint, page de la box
+(`http://192.168.x.x`), fichier du NAS par SMB, CarPlay sans fil. Lancer chaque
+usage après la connexion du VPN, puis refaire en le lançant avant. Noter
+« fonctionne », « coupé » ou « reprend après N secondes ».
+
+**Décision**
+
+| Résultat | Suite |
+| --- | --- |
+| A sans fuite, B sans coupure | Aucun changement. Noter les versions mesurées ici. |
+| A sans fuite, B coupé | Choisir entre exclure la liste fixe `IpPrefix.localNetworkPrefixes` (sans les DNS du VPN) et garder la coupure en l’écrivant dans l’aide. Ne pas mettre `excludeLocalNetworks` à `true` : un Wi-Fi malveillant pourrait faire passer des adresses publiques pour locales. |
+| A avec fuite (étape 4, 7 ou 8) | Bloquer la publication. Essayer la suite ci-dessous, puis refaire A et B en entier. |
+
+En cas de fuite, essayer dans cet ordre, une modification à la fois :
+
+1. Garder les routes par défaut et ajouter à côté les deux moitiés de chaque
+   famille (`0.0.0.0/1`, `128.0.0.0/1`, `::/1`, `8000::/1`) dans tous les plans :
+   tunnel, veille entre deux essais et IPv6 retenu en mode IPv4 seul. Fixer
+   aussi `allowFailover` à `false` pour le DNS si la version d’iOS le permet. Les
+   retours publiés se contredisent sur cet ajout : c’est un essai, pas une
+   solution connue, et il peut couper le réseau local.
+2. Sinon, `includeAllNetworks = true`, à valider avec les quatre protocoles, les
+   coupures, les passages entre Wi-Fi et cellulaire et la mise à jour de l’app.
+3. Si aucun des deux ne suffit, conseiller dans l’app de couper l’Assistance à
+   la connectivité sur les versions d’iOS concernées.
+
 ### Vulnérabilités du moteur Go
 
 `bash tools/govulncheck-engine.sh` analyse `ios/engine` pour la cible iOS arm64
@@ -403,7 +603,11 @@ Sur iPhone ou iPad signé, contrôler notamment les scénarios suivants.
 1. Refus puis acceptation du VPN, arrêt depuis Réglages, annulation pendant la
    connexion, relance de l’app avec tunnel actif et après redémarrage du téléphone.
    Après un arrêt depuis Réglages, l’accueil affiche « Déconnecté » sans avis
-   d’erreur. Refaire cet arrêt pendant la connexion : pendant la poignée de main
+   d’erreur. Couper puis rallumer le VPN dans Réglages, puis dans le Centre de
+   contrôle, app suspendue puis app balayée : à la réouverture, l’accueil
+   affiche « Déconnecté » et l’avis « Connexion à lancer depuis
+   l’application », une seule fois. Noter aussi ce qu’iOS affiche au moment du
+   refus. Refaire l’arrêt pendant la connexion : pendant la poignée de main
    WireGuard, un essai Furtif puis la négociation OpenVPN. L’accueil doit aussi
    revenir à « Déconnecté », sans erreur. Activer ensuite le VPN d’une autre app
    pendant la connexion : l’accueil doit dire qu’un autre VPN a pris la place.
@@ -434,6 +638,27 @@ Sur iPhone ou iPad signé, contrôler notamment les scénarios suivants.
      en Furtif et le tunnel n’est pas arrêté.
    - Sans blocage, laisser l’iPhone au repos une minute après la connexion, dans
      chaque protocole : l’état Reconnexion ne doit pas apparaître.
+   - En Automatique, connecté en WireGuard en 4G depuis une minute, rejoindre un
+     Wi-Fi qui bloque l’UDP vers le nœud, app suspendue. Attendu : Connecté en
+     Furtif sans aucun geste, en moins d’une minute. Avec WireGuard choisi à la
+     main, l’accueil reste sur Reconnexion, puis revient à Connecté de retour en
+     4G.
+   - Même départ, vers un réseau de test qui jette les paquets de données de
+     WireGuard (premier octet 4), laisse passer ses poignées de main et bloque
+     AmneziaWG. Attendu : « Connecté » pendant 20 s au plus, puis Reconnexion et
+     Connecté en Furtif. Avec WireGuard choisi à la main : Reconnexion, et non
+     « Connecté ».
+   - En Furtif avec deux entrées, attendre 20 s après « Connecté », puis bloquer
+     l’adresse de la première entrée seulement et garder une page qui se
+     recharge. Attendu : reprise sur la deuxième entrée en moins de 5 minutes.
+   - En Furtif choisi à la main, bloquer le port 443 vers toutes les entrées
+     pendant une minute : Reconnexion, sans avis « Furtif n’est pas prêt ».
+   - Couper le nœud, échouer une connexion en Automatique, rallumer le nœud et
+     se reconnecter sans changer de réseau : WireGuard est essayé en premier.
+   - Sur un Wi-Fi qui bloque l’UDP, se connecter en Automatique, verrouiller
+     deux minutes, passer sur un Wi-Fi ouvert dont la box a une autre adresse,
+     rouvrir FuzeVPN, se déconnecter, puis se reconnecter : WireGuard est essayé
+     en premier.
 3. Veille, réveil, passage Wi-Fi vers cellulaire, perte complète du réseau,
    récupération Furtif et consommation mémoire de l’extension sous charge. En
    OpenVPN, couper le réseau pendant 60 s puis le rétablir : le tunnel doit se
@@ -500,9 +725,10 @@ Sur iPhone ou iPad signé, contrôler notamment les scénarios suivants.
    automatique du certificat OpenVPN :
    - émettre un certificat de 2 heures (donc proche de l’échéance dès
      l’émission), connecter OpenVPN, passer l’app en arrière-plan puis la
-     rouvrir. Attendu : une brève reconnexion au même lieu, sans message, et
-     un nouveau NotAfter dans les journaux. Les réouvertures suivantes,
-     pendant la première heure, ne reconnectent pas ;
+     rouvrir. Attendu : une coupure de quelques secondes (10 s d’attente au
+     plus avant elle), puis une reconnexion au même lieu, sans message, et un
+     nouveau NotAfter dans les journaux. Les réouvertures suivantes, pendant
+     la première heure, ne reconnectent pas ;
    - recommencer en mode avion avant la réouverture. Attendu : le tunnel reste
      actif avec un message réseau, et rien n’est retenté avant une heure ;
    - rouvrir l’app puis la quitter aussitôt, pendant la vérification.
@@ -510,9 +736,24 @@ Sur iPhone ou iPad signé, contrôler notamment les scénarios suivants.
      réouverture suivante, sans message ;
    - rouvrir l’app, la quitter dès que la demande est partie, attendre une
      minute puis revenir. Attendu : aucun message réseau, et un nouveau
-     NotAfter peu après ce retour, sans quitter de nouveau l’app.
+     NotAfter, obtenu pendant que l’app était masquée ou peu après ce retour,
+     sans quitter de nouveau l’app ;
+   - rouvrir l’app et passer en mode avion dès que la demande est partie.
+     Attendu : le VPN s’arrête avec un message réseau. Quitter le mode avion,
+     masquer l’app puis y revenir : le VPN se reconnecte sans autre geste et
+     le message disparaît ;
+   - recommencer en masquant l’app juste après le passage en mode avion, puis
+     quitter le mode avion une minute plus tard, sans rouvrir l’app. Attendu
+     (limite connue) : le VPN reste arrêté et rien ne le signale. Rouvrir
+     l’app : il se reconnecte sans autre geste.
 6. Authentification, invité, renouvellement de session interrompu, déconnexion hors
    ligne et reprise après déverrouillage. Contrôler le navigateur OAuth et Turnstile.
+   Connecter un iPhone puis un iPad au même compte : la liste des appareils montre
+   « FuzeVPN — iPhone » et « FuzeVPN — iPad ». Un appareil déjà inscrit garde son
+   ancien nom jusqu’à sa prochaine inscription WireGuard. Dans Compte,
+   « Contacter le support » ouvre Mail avec l’adresse ; sans app d’e-mail, une
+   boîte donne l’adresse à copier. Ouvrir Diagnostic depuis le bas de Compte,
+   puis toucher le haut du bouton Retour : Compte garde sa place.
 7. Achats sandbox, essai, paiement différé, restauration explicite, renouvellement,
    changement de compte, refus serveur et gestion des abonnements. En
    allemand, ouvrir la suppression de compte d’un abonné App Store : le texte
@@ -523,7 +764,8 @@ Sur iPhone ou iPad signé, contrôler notamment les scénarios suivants.
    sur appareil sans activer le partage familial sur un produit, ce qui est
    interdit.
 8. Affichage, masquage des réglages Android et export d’un rapport sans identifiant
-   de compte, adresse, secret ou profil.
+   de compte, adresse, secret ou profil. Fermer aussi la feuille d’enregistrement
+   en la glissant vers le bas, puis exporter de nouveau : la feuille se rouvre.
 9. Sur une build TestFlight, ouvrir Compte > Licences des composants. Le lien
    doit viser `https://github.com/FuzeVPN/ios-app/tree/ios-v<version>-<build>`
    avec la version et le build installés, et l’adresse doit répondre
@@ -531,6 +773,12 @@ Sur iPhone ou iPad signé, contrôler notamment les scénarios suivants.
 10. Après la première archive, le journal Xcode affiche l’avertissement « no
     valid ITSEncryptionExportComplianceCode » tant que le code manque. Il
     disparaît une fois le code ajouté à `Info.plist`.
+11. Sous iOS 27, VoiceOver activé, balayer à un doigt du premier au dernier
+    élément de Compte, de l’inscription et de la liste des lieux, puis revenir
+    depuis la barre d’onglets. Avec Flutter 3.47.8, le balayage s’arrête au
+    dernier élément visible : vérifier que le geste à trois doigts permet de
+    continuer. Après la mise à jour de Flutter, tout doit être atteint sans ce
+    geste.
 
 Avant soumission, exécuter `python3 tools/check_source_url.py --require-head
 --build-name <version> --build-number <build>` avec la version et le numéro
@@ -542,25 +790,34 @@ contrôle le tag d’une autre build si le numéro de build a été passé à
 aussi `govulncheck` sur le moteur Go (voir « Vulnérabilités du moteur
 Go »). Suivre la procédure de « Conformité d’export du chiffrement ».
 Dans App Store Connect, ouvrir `com.fuzevpn.premium.monthly` et
-`com.fuzevpn.premium.yearly` et vérifier que le partage familial est
-désactivé. Ce réglage est irréversible : ne jamais l’activer, même pour un
+`com.fuzevpn.premium.yearly` et vérifier que les achats multipostes, autorisés
+par défaut, sont refusés (voir [Achats multipostes à
+refuser](APP_STORE.md#achats-multipostes-à-refuser)) et que le partage familial
+est désactivé. Ce dernier réglage est irréversible : ne jamais l’activer, même pour un
 test. Vérifier aussi qu’il n’existe ni code d’offre ni aucune offre autre que
 l’essai gratuit de 14 jours (voir [Partage familial et codes d’offre
 interdits](APP_STORE.md#partage-familial-et-codes-doffre-interdits)).
 Vérifier ensuite les déclarations de confidentialité des deux produits avec
-les traitements réels. L’inscription envoie le nom, le téléphone et l’adresse
-postale, liés au compte. Le manifeste de Runner les
-déclare (`Name`, `PhoneNumber`, `PhysicalAddress`, sans suivi, pour le
-fonctionnement de l’app). `validate_project.py` compare les champs de
-`RegisterAccountRequest` à ce manifeste. Reporter ces trois types dans
-l’étiquette App Store Connect et dans la politique de confidentialité.
+les traitements réels. Le manifeste de Runner déclare ce que l’app envoie, lié
+au compte, sans suivi, pour le fonctionnement de l’app : adresse e-mail, nom,
+identifiants de compte et d’appareil, achats et diagnostics. Reporter ces types,
+et eux seuls, dans l’étiquette App Store Connect et dans la politique de
+confidentialité.
 
-L’inscription par e-mail demande un téléphone au format international et une
-adresse postale complète, comme sur Android. Les autres parcours n’en demandent
-pas : invité, conversion d’un invité par e-mail et mot de passe, inscription
-Google avec le pays et les consentements. L’accès invité permet donc d’utiliser
-le VPN sans les fournir. Indiquer la finalité de ces données dans la politique
-de confidentialité.
+Le nom n’est envoyé que par la connexion Google : le jeton d’identité transmis
+au service peut le contenir (portée `profile`). `Name` reste donc déclaré, car
+la configuration de build peut activer Google (voir [Google et
+Turnstile](#google-et-turnstile)). Dans l’étiquette d’une version sans Google,
+le nom peut être omis.
+
+L’app ne demande ni téléphone ni adresse postale. L’accès invité ne demande
+rien, la conversion d’un invité demande une adresse e-mail et un mot de passe,
+et la conversion ou l’inscription avec Google ajoute le pays. Le formulaire
+d’inscription complet, partagé avec Android, est encore dans le code mais
+aucune page iOS ne l’ouvre : toutes passent `loginOnly: true`. L’ouvrir
+obligerait à déclarer `PhoneNumber` et `PhysicalAddress` dans le manifeste et
+dans l’étiquette.
+`audit2_compliance_privacy_manifest_test.dart` vérifie les deux points.
 
 La [règle 5.4 d’Apple](https://developer.apple.com/app-store/review/guidelines/#vpn-apps)
 impose notamment un compte d’organisation et une information sur les données et

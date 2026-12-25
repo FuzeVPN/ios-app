@@ -18,8 +18,12 @@ class NoticeCard extends StatelessWidget {
     if (current == null) return const SizedBox.shrink();
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final bool confirmation =
-        current.messageKey == 'account.deletionAccepted' ||
+        const {
+          'account.deletionAccepted',
+          'guest.claimSuccess',
+        }.contains(current.messageKey) ||
         current.titleKey == 'notice.controller.title' &&
+            current.messageKey == 'notice.controller.message' &&
             const {
               'password_reset_sent',
               'verification_email_sent',
@@ -97,7 +101,7 @@ class NoticeCard extends StatelessWidget {
             ],
           ),
         ),
-        if (current.diagnosticCode != null) ...<Widget>[
+        if (current.supportReference case final String reference) ...<Widget>[
           const SizedBox(height: 10),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
@@ -108,14 +112,14 @@ class NoticeCard extends StatelessWidget {
             child: SelectableText(
               context.copy(
                 'notice.diagnosticCode',
-                arguments: <String, Object?>{'code': current.diagnosticCode!},
+                arguments: <String, Object?>{'code': reference},
               ),
               style: FuzeVpnTheme.mono(fontSize: 12, color: foreground),
             ),
           ),
           _CopyReference(
-            key: ValueKey<String>(current.diagnosticCode!),
-            reference: current.diagnosticCode!,
+            key: ValueKey<String>(reference),
+            reference: reference,
             color: foreground,
           ),
         ],

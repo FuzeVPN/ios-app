@@ -391,7 +391,7 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'Осы телефонда VPN-ді пайдалану үшін электрондық пошта мекенжайыңызды растаңыз.';
+      'Осы құрылғыда VPN-ді пайдалану үшін электрондық пошта мекенжайыңызды растаңыз.';
 
   @override
   String get verification_resend => 'Хатты қайта жіберу';
@@ -523,7 +523,7 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get devices_firstConnection =>
-      'Телефоныңыз алғашқы қосылым кезінде тізімге қосылады.';
+      'Бұл құрылғы алғашқы қосылым кезінде тізімге қосылады.';
 
   @override
   String get devices_thisDevice => 'Осы құрылғы';
@@ -596,7 +596,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get theme_dark => 'Қараңғы';
 
   @override
-  String get language_system => 'Телефон тілі';
+  String get language_system => 'Құрылғы тілі';
 
   @override
   String get language_fr => 'Français';
@@ -615,7 +615,7 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'Бұл телефон VPN-нен ажырап, қолжетімділігін жоғалтады. Оның VPN қосылымының деректері сервер растағаннан кейін өшіріледі.';
+      'Бұл құрылғы VPN-нен ажырап, қолжетімділігін жоғалтады. Оның VPN қосылымының деректері сервер растағаннан кейін өшіріледі.';
 
   @override
   String dialog_removeOther(Object name) {
@@ -627,7 +627,7 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'VPN тоқтайды, ал аккаунтыңызға қайтадан кіру қажет болады. Шифрланған VPN кілттеріңіз келесі қосылым үшін осы телефонда сақталады.';
+      'VPN тоқтайды, ал аккаунтыңызға қайтадан кіру қажет болады. Шифрланған VPN кілттеріңіз келесі қосылым үшін осы құрылғыда сақталады.';
 
   @override
   String get action_cancel => 'Бас тарту';
@@ -827,8 +827,7 @@ class AppLocalizationsKk extends AppLocalizations {
           'Android VPN-нің уақытында тоқтағанын растамады. Оны қайтадан тоқтатып көріңіз.',
       'flutter_disconnect_unexpected':
           'Күтпеген қате туннельдің тоқтағанын растауға кедергі болды.',
-      'device_revoked':
-          'Құрылғының VPN қолжетімділігі жойылды, оның жергілікті құпия деректері өшірілді.',
+      'device_revoked': 'Құрылғының VPN қолжетімділігі жойылды.',
       'revoke_unexpected':
           'Құрылғыны алып тастау мүмкін болмады. Тізімді жаңартып, қайталап көріңіз.',
       'identity_renewal_unexpected':
@@ -904,6 +903,7 @@ class AppLocalizationsKk extends AppLocalizations {
       'network_captive_portal': 'Желіге кіру қажет',
       'network_unvalidated': 'Интернетсіз желі',
       'api_unreachable': 'FuzeVPN жауап бермейді',
+      'guest_claim_pending': 'Аяқталмаған сатып алу',
       'other': 'Қызмет қолжетімсіз',
     });
     return '$_temp0';
@@ -979,6 +979,8 @@ class AppLocalizationsKk extends AppLocalizations {
           'Бұл желі интернетке қол жеткізу бермейтін сияқты. Басқа желіні қолданып көріңіз.',
       'api_unreachable':
           'FuzeVPN бұл желіден жауап бермейді. Кейінірек қайталаңыз немесе басқа желіні пайдаланыңыз.',
+      'guest_claim_pending':
+          'Веб-сайтта жасалған сатып алу осы мекенжай үшін әлі аяқталмаған. Біз сізге жаңа ғана жіберген хатты ашыңыз.',
       'other': 'Сервер қатесі орын алды. Кейінірек қайталап көріңіз.',
     });
     return '$_temp0';
@@ -1145,6 +1147,7 @@ class AppLocalizationsKk extends AppLocalizations {
       'stealth_engine_unavailable': 'Stealth қолжетімсіз',
       'stealth_handshake_timeout': 'Stealth жауап бермеді',
       'cached_profile_unavailable': 'Сақталған қосылым жоқ',
+      'start_requires_app': 'Қосылымды қолданбадан бастаңыз',
       'other': 'Жіктелмеген VPN қатесі',
     });
     return '$_temp0';
@@ -1209,7 +1212,7 @@ class AppLocalizationsKk extends AppLocalizations {
       'wireguard_stop_timeout':
           'WireGuard қызметі белгіленген уақыт ішінде VPN интерфейсінің босатылғанын растаған жоқ.',
       'wireguard_handshake_timeout':
-          'Туннель сервермен уақтылы байланыс орнатуды растаған жоқ.',
+          'Сервер уақтылы жауап бермеді. Басқа протоколды немесе орынды қолданып көріңіз.',
       'openvpn_connection_timeout':
           'OpenVPN серверге қосылуды уақтылы растаған жоқ.',
       'openvpn_core_unavailable':
@@ -1239,7 +1242,7 @@ class AppLocalizationsKk extends AppLocalizations {
       'openvpn_profile_rejected':
           'Серверден алынған профиль үйлеспейді. Осы құрылғыны қайта жасап, қайталап көріңіз.',
       'openvpn_identity_inconsistent':
-          'Сертификат осы телефонның қауіпсіз сәйкестендіруіне сәйкес келмейді. Жергілікті профиль ауыстырылмады.',
+          'Сертификат осы құрылғының қауіпсіз сәйкестендіруіне сәйкес келмейді. Жергілікті профиль ауыстырылмады.',
       'tls_handshake_failed':
           'Сервер TLS келіссөзін қабылдамады. Мәселе сақталса, профильді қайта жасаңыз.',
       'tls_alert_unknown_ca':
@@ -1362,6 +1365,8 @@ class AppLocalizationsKk extends AppLocalizations {
           'Туннель Stealth арқылы жауап бермеді. Кейінірек қайталаңыз немесе басқа орынды таңдаңыз.',
       'cached_profile_unavailable':
           'FuzeVPN қолжетімсіз және ешбір сақталған қосылым бұл орынға сәйкес келмейді. Кейінірек қайталаңыз.',
+      'start_requires_app':
+          'VPN-ді параметрлерден іске қосу мүмкін емес. Қосылымды FuzeVPN қолданбасынан бастаңыз.',
       'other':
           'Құжатталмаған жергілікті бөлім сәтсіз аяқталды. Төменде көрсетілген диагностика кодын қолдау қызметіне жіберіңіз.',
     });
@@ -1510,7 +1515,7 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'Есеп қолданбаны жапқаннан кейін де сақталуы үшін оны телефонға сақтаңыз.';
+      'Есеп қолданбаны жапқаннан кейін де сақталуы үшін оны құрылғыға сақтаңыз.';
 
   @override
   String get diagnostics_run => 'Диагностиканы іске қосу';
@@ -2552,4 +2557,72 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'Таңдаулылар жүктелуде…';
+
+  @override
+  String get devices_outdated => 'Бұл тізім ескірген болуы мүмкін.';
+
+  @override
+  String get devices_removed =>
+      'Бұл құрылғы аккаунтыңыздан алып тасталды. Оны қайта тіркеу үшін VPN-ді қосыңыз.';
+
+  @override
+  String get devices_removedVpnOn =>
+      'Бұл құрылғы аккаунтыңыздан алып тасталды, сондықтан оның VPN-і енді жұмыс істей алмайды. VPN-ді тоқтатыңыз, содан кейін құрылғыны қайта тіркеу үшін қайтадан қосылыңыз.';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'Келесі өзгерту мүмкіндігі: $date';
+  }
+
+  @override
+  String get connection_protocolLocked =>
+      'Протоколды өзгерту үшін VPN-ді ажыратыңыз.';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return '$name орны қазір қолжетімсіз. Басқа орынды таңдаңыз немесе кейінірек қайталап көріңіз.';
+  }
+
+  @override
+  String get settings_contactSupport => 'Қолдау қызметіне хабарласу';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'Бұл жазылым қазірдің өзінде $limit құрылғыда пайдаланылып жатыр. Оларды көру және біреуін алып тастау үшін аккаунтыңызды жасаңыз.';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'Аккаунт болмаса, бұл құрылғыны алып тастағаннан кейін қайта тіркеу мүмкін болмайды. VPN қолжетімділігіңізді сақтау үшін алдымен аккаунтыңызды жасаңыз.';
+
+  @override
+  String get guest_deviceRemoved =>
+      'Бұл құрылғы жазылымыңыздан алып тасталды. Оны қайта тіркеу үшін аккаунтыңызды жасаңыз.';
+
+  @override
+  String get notice_tryAgainLater => 'Кейінірек қайталап көріңіз.';
+
+  @override
+  String get billing_purchaseRefused =>
+      'Бұл аккаунтпен қазір жазылу мүмкін емес. Кейінірек қайталап көріңіз.';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'Ағымдағы жазылымыңыздың ақысы әлі төленбеген. Жаңасын бастамас бұрын оны төлеңіз.';
+
+  @override
+  String get account_deletionPassword =>
+      'Есептік жазбаңызды жоюды растау үшін құпия сөзіңізді енгізіңіз.';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'Құпия сөз дұрыс емес. Есептік жазбаңыз жойылған жоқ.';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'Бұл есептік жазбада төлем операциясы орындалып жатыр. Ол аяқталғаннан кейін қайталап көріңіз.';
+
+  @override
+  String get account_deletionUnavailable =>
+      'Бұл есептік жазбаны қолданбада жою әзірге мүмкін емес. Жоюды сұрау үшін қолдау қызметіне хабарласыңыз.';
 }

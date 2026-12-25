@@ -70,6 +70,7 @@
 		98B20FF9FA9D3832B67D0333 /* WireGuardConnect.swift in Sources */ = {isa = PBXBuildFile; fileRef = E220470C97EDFE0B642C0A2A /* WireGuardConnect.swift */; };
 		9AF5D592884DCACAC64E06D6 /* SessionLifecycle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A7939D6635D52E4CC98EF80 /* SessionLifecycle.swift */; };
 		9CB31B372F2F30B89703D6DE /* PacketTunnelProvider+Messages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8815F57356E28068872FE462 /* PacketTunnelProvider+Messages.swift */; };
+		9F7926B2C4DB0886AE0A3B47 /* NetworkGateways.swift in Sources */ = {isa = PBXBuildFile; fileRef = A51E31ABC7880837D9DEB733 /* NetworkGateways.swift */; };
 		A028DB9BF49D403A5FCE8420 /* CoreFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 31BC13AEBB4C49752AB926C7 /* CoreFoundation.framework */; };
 		A1C1DCB3FD7E662063AFA570 /* AuthenticationServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0ABBA81DC5AE71C51A52E5BF /* AuthenticationServices.framework */; };
 		A328D594A6C151580D3B73DE /* LocalTrace.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A9B429F94BAE745863940DC /* LocalTrace.swift */; };
@@ -85,6 +86,7 @@
 		B9B5077DE8154C5EFBCD480A /* OpenVpnController.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBEE23C1E56626D1A296E451 /* OpenVpnController.swift */; };
 		BFC41604B7C66DB015BC73F7 /* BridgeReply.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00A16932CF29FBAF6D93B32D /* BridgeReply.swift */; };
 		C03CFC55976609E698CF2ABF /* WireGuardProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 752505C7CDC13BE878E24408 /* WireGuardProbe.swift */; };
+		C11B66E571B57B66535F643F /* NetworkGateways.swift in Sources */ = {isa = PBXBuildFile; fileRef = A51E31ABC7880837D9DEB733 /* NetworkGateways.swift */; };
 		C24D29BDBE47CECC4CF08139 /* SessionRecords.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7BC3B7DDE1D0FC7E346076E /* SessionRecords.swift */; };
 		C360DB80F485ABB2DF084A08 /* CryptoKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2E51D493F41512255BC3794C /* CryptoKit.framework */; };
 		C377CBF5347419BAFBEE978D /* WireGuardController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D324A394C55BC1BB2C76344E /* WireGuardController.swift */; };
@@ -230,6 +232,7 @@
 		A3CB78AFFA2B26118853610A /* DiagnosticExporter.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DiagnosticExporter.swift; sourceTree = "<group>"; };
 		A439D54F2E5B1A056BB24D9F /* FZOpenVPNClient.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = FZOpenVPNClient.h; sourceTree = "<group>"; };
 		A43B321770EF55B6D0238126 /* AutomaticRoutes.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AutomaticRoutes.swift; sourceTree = "<group>"; };
+		A51E31ABC7880837D9DEB733 /* NetworkGateways.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = NetworkGateways.swift; sourceTree = "<group>"; };
 		A5F687153A72AA20B4D9D05E /* PacketTunnel-Bridging-Header.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "PacketTunnel-Bridging-Header.h"; sourceTree = "<group>"; };
 		A62CC403A171A8D932B90A14 /* ConnectCancellation.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ConnectCancellation.swift; sourceTree = "<group>"; };
 		AA9D90AF848ADCBD230F9A96 /* LogoutQueue.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LogoutQueue.swift; sourceTree = "<group>"; };
@@ -391,6 +394,7 @@
 		76924CC728DACAD3F1BE5EDC /* Shared */ = {
 			isa = PBXGroup;
 			children = (
+				A51E31ABC7880837D9DEB733 /* NetworkGateways.swift */,
 				F617540B0821AC1275BEB7B6 /* TunnelIPC.swift */,
 			);
 			path = Shared;
@@ -811,6 +815,7 @@
 				6E94D8E64D111999418ECA3D /* WireGuardPeerHealth.swift in Sources */,
 				C03CFC55976609E698CF2ABF /* WireGuardProbe.swift in Sources */,
 				F58CFA2339308836BA988AB0 /* WireGuardRecovery.swift in Sources */,
+				C11B66E571B57B66535F643F /* NetworkGateways.swift in Sources */,
 				E4B0E0D30111E72D41F326CF /* TunnelIPC.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -867,6 +872,7 @@
 				4A7A18842865AE62F53E8AD4 /* TunnelModule.swift in Sources */,
 				030225AD439A38C351180EA7 /* TunnelMonitoring.swift in Sources */,
 				CEF79117216AD4D194DD306E /* TunnelState.swift in Sources */,
+				9F7926B2C4DB0886AE0A3B47 /* NetworkGateways.swift in Sources */,
 				6D6E8AF2D4E7ACCCA11468A1 /* TunnelIPC.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

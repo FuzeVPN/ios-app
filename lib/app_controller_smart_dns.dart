@@ -123,7 +123,8 @@ extension VpnSmartDns on VpnAppController {
     final _SmartDnsState state =
         _smartDns ?? (_smartDnsState = _SmartDnsState(operation.lineage));
     if (state.absent || state.busy) return;
-    state.loading = true;
+    final Completer<void> reading = Completer<void>();
+    state.reading = reading.future;
     state.loadFailed = false;
     notifyListeners();
     try {
@@ -131,7 +132,8 @@ extension VpnSmartDns on VpnAppController {
       // The refusal of an earlier change says nothing of the state just read.
       if (!state.loadFailed) state.failure = null;
     } finally {
-      state.loading = false;
+      state.reading = null;
+      reading.complete();
       if (!_disposed) notifyListeners();
     }
   }
@@ -177,8 +179,10 @@ extension VpnSmartDns on VpnAppController {
     );
   }
 
-  /// One change at a time, on a state that was read. When its answer is
-  /// lost, the server may hold the change: the state is read again instead.
+  /// One change at a time, on a state that was read. A read under way ends
+  /// first: a return to the app starts one, also behind a confirmation. When
+  /// the answer of the change is lost, the server may hold it: the state is
+  /// read again instead.
   Future<void> _changeSmartDns(
     Future<SmartDnsStatus> Function(SmartDnsApiRepository api, String token)
     request, {
@@ -186,24 +190,36 @@ extension VpnSmartDns on VpnAppController {
     required bool Function(SmartDnsStatus status) applied,
   }) async {
     final SmartDnsApiRepository? api = _smartDnsApi;
-    final SessionOperation operation = _sessionOperation;
     final _SmartDnsState? state = _smartDns;
     if (_disposed ||
         api == null ||
         state == null ||
         state.status == null ||
         state.absent ||
-        state.busy) {
+        state.saving) {
       return;
     }
     begin(state);
     state.failure = null;
     notifyListeners();
     try {
+      while (state.reading != null) {
+        await state.reading;
+      }
+      // The session may have ended with that read, or the state it read may
+      // already be the one asked for.
+      final SmartDnsStatus? current = state.status;
+      if (_disposed ||
+          !identical(state, _smartDns) ||
+          state.absent ||
+          current == null ||
+          applied(current)) {
+        return;
+      }
       final bool throughVpn = smartDnsThroughVpn;
       final _AccountSettingAnswer<SmartDnsStatus> answer =
           await _accountSettingRequest(
-            operation,
+            _sessionOperation,
             (String token) => request(api, token),
           );
       if (answer.value case final SmartDnsStatus status) {
@@ -337,13 +353,16 @@ class _SmartDnsState {
   String? pendingChoice;
   bool authorizingIp = false;
   bool removingIp = false;
-  bool loading = false;
+
+  /// The read under way.
+  Future<void>? reading;
   bool loadFailed = false;
   SmartDnsFailure? failure;
 
   /// The server does not offer it to this session.
   bool absent = false;
 
-  bool get busy =>
-      loading || pendingChoice != null || authorizingIp || removingIp;
+  bool get saving => pendingChoice != null || authorizingIp || removingIp;
+
+  bool get busy => reading != null || saving;
 }

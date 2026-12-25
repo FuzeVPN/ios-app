@@ -8,7 +8,11 @@ export 'session_lifecycle.dart';
 
 /// Requests permanent deletion of the account identified by this session.
 abstract interface class AccountDeletionRepository {
+  /// A guest: it has no password, its session alone carries the request.
   Future<void> requestAccountDeletion(String token);
+
+  /// A registered account, confirmed by its password.
+  Future<void> deleteAccount(String token, {required String currentPassword});
 }
 
 /// Optional: an API client that keeps its connections open between requests.
@@ -18,6 +22,24 @@ abstract interface class ApiConnectionReuse {
   /// whole timeout. The next request opens a connection of its own; requests
   /// in flight are left alone.
   void dropIdleConnections();
+}
+
+/// Optional: the WireGuard enrolments that name IPv4 as the only family. The
+/// API then takes the device's IPv6 away, for all its profiles: they are sent
+/// only once it refused to serve IPv6 at that location.
+abstract interface class Ipv4EnrollmentRepository {
+  Future<DeviceConfiguration> registerIpv4Device({
+    required String token,
+    required String name,
+    required String publicKey,
+    required String locationId,
+  });
+
+  Future<DeviceConfiguration> attachIpv4WireGuardProfile({
+    required String token,
+    required String deviceId,
+    required String publicKey,
+  });
 }
 
 /// Dependency boundary for controllers. `ApiClient` implements this interface;
@@ -444,7 +466,8 @@ class OpenVpnCertificateStatus {
 /// Optional native capability: the application says when it is carrying a
 /// connection request of its own (its exchanges with the API before the
 /// command that connects), so the quick tile shows an operation under way in
-/// place of offering the saved profile that request is replacing.
+/// place of offering the saved profile that request is replacing. iOS keeps
+/// the application running for a while if it is hidden meanwhile.
 abstract interface class VpnAppRequestGateway {
   Future<void> setAppRequest({required bool pending});
 }
@@ -604,6 +627,11 @@ class VpnRuntimeState {
 
   /// What native code publishes for [isStealthRecoveryStalled].
   static const String stealthRecoveryStalledCode = 'stealth_recovery_stalled';
+
+  /// iOS: the VPN was turned on from the system settings, without the request
+  /// only the app can make. Nothing started: the tunnel is off, no error.
+  bool get isStartLeftToApp =>
+      phase == VpnRuntimePhase.idle && messageCode == 'start_requires_app';
 
   factory VpnRuntimeState.fromWire(Map<Object?, Object?> value) {
     final Object? rawPhase = value['phase'] ?? value['status'];

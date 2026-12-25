@@ -379,7 +379,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get verification_title => '이메일 주소 확인';
 
   @override
-  String get verification_message => '이 휴대전화에서 VPN을 사용하려면 이메일 주소를 확인하세요.';
+  String get verification_message => '이 기기에서 VPN을 사용하려면 이메일 주소를 확인하세요.';
 
   @override
   String get verification_resend => '이메일 다시 보내기';
@@ -507,7 +507,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get devices_empty => '아직 등록된 VPN 기기가 없습니다.';
 
   @override
-  String get devices_firstConnection => '처음 연결할 때 휴대전화가 추가됩니다.';
+  String get devices_firstConnection => '처음 연결할 때 이 기기가 추가됩니다.';
 
   @override
   String get devices_thisDevice => '이 기기';
@@ -578,7 +578,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get theme_dark => '어둡게';
 
   @override
-  String get language_system => '휴대전화 언어';
+  String get language_system => '기기 언어';
 
   @override
   String get language_fr => '프랑스어';
@@ -597,7 +597,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      '이 휴대전화의 VPN 연결이 해제되고 접근 권한이 사라집니다. 서버에서 확인한 후 이 기기의 VPN 연결 데이터가 삭제됩니다.';
+      '이 기기의 VPN 연결이 해제되고 접근 권한이 사라집니다. 서버에서 확인한 후 이 기기의 VPN 연결 데이터가 삭제됩니다.';
 
   @override
   String dialog_removeOther(Object name) {
@@ -609,7 +609,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'VPN이 중지되며 다시 로그인해야 합니다. 다음 연결을 위해 암호화된 VPN 키는 이 휴대전화에 보관됩니다.';
+      'VPN이 중지되며 다시 로그인해야 합니다. 다음 연결을 위해 암호화된 VPN 키는 이 기기에 보관됩니다.';
 
   @override
   String get action_cancel => '취소';
@@ -798,7 +798,7 @@ class AppLocalizationsKo extends AppLocalizations {
       'flutter_disconnect_timeout':
           'Android에서 제때 VPN 중지를 확인하지 못했습니다. 다시 중지해 보세요.',
       'flutter_disconnect_unexpected': '예기치 않은 오류로 터널 중지 확인에 실패했습니다.',
-      'device_revoked': '기기의 VPN 접근 권한이 취소되고 로컬 보안 정보가 삭제되었습니다.',
+      'device_revoked': '기기의 VPN 접근 권한이 취소되었습니다.',
       'revoke_unexpected': '기기를 삭제하지 못했습니다. 목록을 새로 고치고 다시 시도하세요.',
       'identity_renewal_unexpected':
           '새 VPN 신원을 만들지 못했습니다. 기기를 새로 고치고 다시 시도하세요.',
@@ -870,6 +870,7 @@ class AppLocalizationsKo extends AppLocalizations {
       'network_captive_portal': '네트워크 로그인 필요',
       'network_unvalidated': '인터넷이 없는 네트워크',
       'api_unreachable': 'FuzeVPN 응답 없음',
+      'guest_claim_pending': '구매가 완료되지 않음',
       'other': '서비스를 사용할 수 없음',
     });
     return '$_temp0';
@@ -922,6 +923,8 @@ class AppLocalizationsKo extends AppLocalizations {
       'network_unvalidated': '이 네트워크는 인터넷에 연결되지 않는 것 같습니다. 다른 네트워크를 사용해 보세요.',
       'api_unreachable':
           '이 네트워크에서 FuzeVPN이 응답하지 않습니다. 나중에 다시 시도하거나 다른 네트워크를 사용하세요.',
+      'guest_claim_pending':
+          '웹사이트에서 진행한 구매가 이 주소로 완료 대기 중입니다. 방금 보내 드린 이메일을 여세요.',
       'other': '서버 오류가 발생했습니다. 나중에 다시 시도하세요.',
     });
     return '$_temp0';
@@ -1078,6 +1081,7 @@ class AppLocalizationsKo extends AppLocalizations {
       'stealth_engine_unavailable': 'Stealth 사용 불가',
       'stealth_handshake_timeout': 'Stealth 응답 없음',
       'cached_profile_unavailable': '저장된 연결 없음',
+      'start_requires_app': '앱에서 연결을 시작하세요',
       'other': '분류되지 않은 네이티브 VPN 오류',
     });
     return '$_temp0';
@@ -1132,7 +1136,8 @@ class AppLocalizationsKo extends AppLocalizations {
       'wireguard_start_failed': 'WireGuard 엔진이 구성 활성화를 거부했습니다.',
       'wireguard_stop_timeout':
           'WireGuard 서비스가 제한 시간 내에 VPN 인터페이스 해제를 확인하지 않았습니다.',
-      'wireguard_handshake_timeout': '터널이 제때 서버와의 핸드셰이크를 확인하지 못했습니다.',
+      'wireguard_handshake_timeout':
+          '서버가 제때 응답하지 않았습니다. 다른 프로토콜이나 위치를 사용해 보세요.',
       'openvpn_connection_timeout': 'OpenVPN에서 제때 서버 연결을 확인하지 못했습니다.',
       'openvpn_core_unavailable': '이 앱 버전에는 사용할 수 있는 OpenVPN 엔진이 없습니다.',
       'openvpn_operation_pending':
@@ -1156,7 +1161,7 @@ class AppLocalizationsKo extends AppLocalizations {
       'openvpn_cipher_invalid': '서버가 허용 목록에 없는 암호화 알고리즘을 제공했습니다.',
       'openvpn_profile_rejected': '서버에서 받은 프로필이 호환되지 않습니다. 이 기기를 다시 만들고 시도하세요.',
       'openvpn_identity_inconsistent':
-          '인증서가 이 휴대전화의 보안 신원과 일치하지 않습니다. 로컬 프로필을 교체하지 않았습니다.',
+          '인증서가 이 기기의 보안 신원과 일치하지 않습니다. 로컬 프로필을 교체하지 않았습니다.',
       'tls_handshake_failed': '서버가 TLS 협상을 거부했습니다. 문제가 계속되면 프로필을 다시 만드세요.',
       'tls_alert_unknown_ca':
           '서버가 이 기기 인증서의 인증 기관을 인식하지 못합니다. OpenVPN 서버를 확인해야 합니다.',
@@ -1253,6 +1258,7 @@ class AppLocalizationsKo extends AppLocalizations {
           'Stealth를 통해 터널이 응답하지 않았습니다. 나중에 다시 시도하거나 다른 위치를 선택하세요.',
       'cached_profile_unavailable':
           'FuzeVPN에 연결할 수 없으며 이 위치와 일치하는 저장된 연결도 없습니다. 나중에 다시 시도하세요.',
+      'start_requires_app': '설정에서는 VPN을 시작할 수 없습니다. FuzeVPN에서 연결을 시작하세요.',
       'other': '문서화되지 않은 네이티브 분기에서 오류가 발생했습니다. 아래에 표시된 진단 코드를 지원팀에 보내세요.',
     });
     return '$_temp0';
@@ -1392,7 +1398,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get diagnostics_signedOut => '보고서를 보내려면 계정에 로그인하세요.';
 
   @override
-  String get diagnostics_localLifetime => '앱을 닫은 후에도 보관하려면 이 보고서를 휴대전화에 저장하세요.';
+  String get diagnostics_localLifetime => '앱을 닫은 후에도 보관하려면 이 보고서를 이 기기에 저장하세요.';
 
   @override
   String get diagnostics_run => '진단 실행';
@@ -2372,4 +2378,67 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => '즐겨찾기 불러오는 중…';
+
+  @override
+  String get devices_outdated => '이 목록은 최신 상태가 아닐 수 있습니다.';
+
+  @override
+  String get devices_removed => '이 기기가 계정에서 삭제되었습니다. 다시 등록하려면 VPN을 연결하세요.';
+
+  @override
+  String get devices_removedVpnOn =>
+      '이 기기가 계정에서 삭제되어 VPN이 더 이상 작동할 수 없습니다. 기기를 다시 등록하려면 VPN을 중지한 다음 다시 연결하세요.';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return '다음 변경 가능 시간: $date';
+  }
+
+  @override
+  String get connection_protocolLocked => '프로토콜을 변경하려면 VPN 연결을 해제하세요.';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return '현재 $name 위치를 사용할 수 없습니다. 다른 위치를 선택하거나 나중에 다시 시도하세요.';
+  }
+
+  @override
+  String get settings_contactSupport => '지원팀에 문의';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return '이 구독은 이미 $limit개 기기에서 사용 중입니다. 기기를 확인하고 하나를 삭제하려면 계정을 만드세요.';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      '계정이 없으면 이 기기를 삭제한 후 다시 등록할 수 없습니다. VPN 접근 권한을 유지하려면 먼저 계정을 만드세요.';
+
+  @override
+  String get guest_deviceRemoved => '이 기기가 구독에서 삭제되었습니다. 다시 등록하려면 계정을 만드세요.';
+
+  @override
+  String get notice_tryAgainLater => '나중에 다시 시도하세요.';
+
+  @override
+  String get billing_purchaseRefused => '현재 이 계정으로는 구독할 수 없습니다. 나중에 다시 시도하세요.';
+
+  @override
+  String get billing_otherPaymentDue =>
+      '현재 구독에 미결제 금액이 있습니다. 새 구독을 시작하기 전에 먼저 결제하세요.';
+
+  @override
+  String get account_deletionPassword => '계정 삭제를 확인하려면 비밀번호를 입력하세요.';
+
+  @override
+  String get account_deletionWrongPassword =>
+      '비밀번호가 올바르지 않습니다. 계정이 삭제되지 않았습니다.';
+
+  @override
+  String get account_deletionPaymentPending =>
+      '이 계정에서 결제 작업이 진행 중입니다. 작업이 끝난 후 다시 시도해 주세요.';
+
+  @override
+  String get account_deletionUnavailable =>
+      '아직 앱에서 이 계정을 삭제할 수 없습니다. 삭제를 요청하려면 지원팀에 문의하세요.';
 }

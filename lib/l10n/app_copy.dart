@@ -115,6 +115,11 @@ abstract final class AppCopy {
       'guest.claimError' => localizations.guest_claimError,
       'guest.secureStorageError' => localizations.guest_secureStorageError,
       'guest.premiumRequired' => localizations.guest_premiumRequired,
+      'guest.deviceLimit' => localizations.guest_deviceLimit(
+        arguments['limit'] ?? '',
+      ),
+      'guest.removeDeviceWarning' => localizations.guest_removeDeviceWarning,
+      'guest.deviceRemoved' => localizations.guest_deviceRemoved,
       'billing.acceptance' => localizations.billing_acceptance,
       'billing.title' => localizations.billing_title,
       'billing.subtitle' => localizations.billing_subtitle,
@@ -165,6 +170,13 @@ abstract final class AppCopy {
         localizations.billing_externalDeletionWarning,
       'account.deletionConfirm' => localizations.account_deletionConfirm,
       'account.deletionFailed' => localizations.account_deletionFailed,
+      'account.deletionPassword' => localizations.account_deletionPassword,
+      'account.deletionWrongPassword' =>
+        localizations.account_deletionWrongPassword,
+      'account.deletionPaymentPending' =>
+        localizations.account_deletionPaymentPending,
+      'account.deletionUnavailable' =>
+        localizations.account_deletionUnavailable,
       'account.deletionAccepted' => localizations.account_deletionAccepted,
       'account.deletionProbablyProcessed' =>
         localizations.account_deletionProbablyProcessed,
@@ -193,6 +205,8 @@ abstract final class AppCopy {
       'billing.checkingAccess' => localizations.billing_checkingAccess,
       'billing.restoring' => localizations.billing_restoring,
       'billing.pending' => localizations.billing_pending,
+      'billing.purchaseRefused' => localizations.billing_purchaseRefused,
+      'billing.otherPaymentDue' => localizations.billing_otherPaymentDue,
       'billing.cancelled' => localizations.billing_cancelled,
       'billing.verifying' => localizations.billing_verifying,
       'billing.success' => localizations.billing_success,
@@ -286,6 +300,9 @@ abstract final class AppCopy {
       'smartDns.notPublic' => localizations.smartDns_notPublic,
       'smartDns.taken' => localizations.smartDns_taken,
       'smartDns.changeLimited' => localizations.smartDns_changeLimited,
+      'smartDns.nextChange' => localizations.smartDns_nextChange(
+        arguments['date'] as String? ?? '',
+      ),
       'smartDns.setup' => localizations.smartDns_setup,
       'smartDns.fallback' => localizations.smartDns_fallback,
       'smartDns.nodeUnavailable' => localizations.smartDns_nodeUnavailable,
@@ -315,6 +332,7 @@ abstract final class AppCopy {
       'settings.personalization' => localizations.settings_personalization,
       'settings.safety' => localizations.settings_safety,
       'settings.help' => localizations.settings_help,
+      'settings.contactSupport' => localizations.settings_contactSupport,
       'settings.about' => localizations.settings_about,
       'diagnostics.heading' => localizations.diagnostics_heading,
       'locations.searchLabel' => localizations.locations_searchLabel,
@@ -494,6 +512,11 @@ abstract final class AppCopy {
       'connection.location' => localizations.connection_location,
       'connection.chooseLocation' => localizations.connection_chooseLocation,
       'connection.protocol' => localizations.connection_protocol,
+      'connection.protocolLocked' => localizations.connection_protocolLocked,
+      'connection.locationUnavailable' =>
+        localizations.connection_locationUnavailable(
+          arguments['name'] as String? ?? '',
+        ),
       'connection.protocolAutomatic' =>
         localizations.connection_protocolAutomatic,
       'connection.protocolAutomaticHint' =>
@@ -591,6 +614,9 @@ abstract final class AppCopy {
       ),
       'devices.refresh' => localizations.devices_refresh,
       'devices.empty' => localizations.devices_empty,
+      'devices.outdated' => localizations.devices_outdated,
+      'devices.removed' => localizations.devices_removed,
+      'devices.removedVpnOn' => localizations.devices_removedVpnOn,
       'devices.firstConnection' => localizations.devices_firstConnection,
       'devices.thisDevice' => localizations.devices_thisDevice,
       'devices.added' => localizations.devices_added(arguments['date'] ?? ''),
@@ -715,6 +741,7 @@ abstract final class AppCopy {
       'notice.apiUnreachable.stealth' =>
         localizations.notice_apiUnreachable_stealth,
       'notice.retryLater' => localizations.notice_retryLater,
+      'notice.tryAgainLater' => localizations.notice_tryAgainLater,
       'notice.retryAfter' => _retryAfter(
         localizations,
         _wholeNumber(arguments['seconds']),

@@ -391,7 +391,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'برای استفاده از وی‌پی‌ان در این تلفن، نشانی ایمیل خود را تأیید کنید.';
+      'برای استفاده از وی‌پی‌ان در این دستگاه، نشانی ایمیل خود را تأیید کنید.';
 
   @override
   String get verification_resend => 'ارسال دوباره ایمیل';
@@ -527,7 +527,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get devices_firstConnection =>
-      'تلفن شما در نخستین اتصال اضافه می‌شود.';
+      'این دستگاه در نخستین اتصال اضافه می‌شود.';
 
   @override
   String get devices_thisDevice => 'این دستگاه';
@@ -599,7 +599,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get theme_dark => 'تیره';
 
   @override
-  String get language_system => 'زبان تلفن';
+  String get language_system => 'زبان دستگاه';
 
   @override
   String get language_fr => 'فرانسوی';
@@ -618,7 +618,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'اتصال این تلفن به وی‌پی‌ان قطع و دسترسی آن لغو می‌شود. داده‌های اتصال وی‌پی‌ان پس از تأیید سرور حذف خواهند شد.';
+      'اتصال این دستگاه به وی‌پی‌ان قطع و دسترسی آن لغو می‌شود. داده‌های اتصال وی‌پی‌ان پس از تأیید سرور حذف خواهند شد.';
 
   @override
   String dialog_removeOther(Object name) {
@@ -630,7 +630,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'وی‌پی‌ان متوقف می‌شود و باید دوباره وارد شوید. کلیدهای رمزگذاری‌شده وی‌پی‌ان شما برای اتصال بعدی روی این تلفن باقی می‌مانند.';
+      'وی‌پی‌ان متوقف می‌شود و باید دوباره وارد شوید. کلیدهای رمزگذاری‌شده وی‌پی‌ان شما برای اتصال بعدی روی این دستگاه باقی می‌مانند.';
 
   @override
   String get action_cancel => 'لغو';
@@ -826,8 +826,7 @@ class AppLocalizationsFa extends AppLocalizations {
           'Android به‌موقع توقف وی‌پی‌ان را تأیید نکرد. دوباره تلاش کنید آن را متوقف کنید.',
       'flutter_disconnect_unexpected':
           'خطایی پیش‌بینی‌نشده مانع تأیید توقف تونل شد.',
-      'device_revoked':
-          'دسترسی وی‌پی‌ان دستگاه لغو شد و اسرار محلی آن حذف شدند.',
+      'device_revoked': 'دسترسی وی‌پی‌ان دستگاه لغو شد.',
       'revoke_unexpected':
           'دستگاه حذف نشد. فهرست را تازه‌سازی و دوباره تلاش کنید.',
       'identity_renewal_unexpected':
@@ -903,6 +902,7 @@ class AppLocalizationsFa extends AppLocalizations {
       'network_captive_portal': 'ورود به شبکه لازم است',
       'network_unvalidated': 'شبکه بدون اینترنت',
       'api_unreachable': 'FuzeVPN پاسخ نمی‌دهد',
+      'guest_claim_pending': 'خرید تکمیل نشده است',
       'other': 'سرویس در دسترس نیست',
     });
     return '$_temp0';
@@ -971,6 +971,8 @@ class AppLocalizationsFa extends AppLocalizations {
           'به نظر می‌رسد این شبکه دسترسی به اینترنت نمی‌دهد. شبکه دیگری را امتحان کنید.',
       'api_unreachable':
           'FuzeVPN از این شبکه پاسخ نمی‌دهد. بعداً دوباره تلاش کنید یا از شبکه دیگری استفاده کنید.',
+      'guest_claim_pending':
+          'خریدی که در وب‌سایت انجام شده، برای این نشانی در انتظار تکمیل است. ایمیلی را که همین حالا برایتان فرستادیم باز کنید.',
       'other': 'خطایی در سرور رخ داد. بعداً دوباره تلاش کنید.',
     });
     return '$_temp0';
@@ -1130,6 +1132,7 @@ class AppLocalizationsFa extends AppLocalizations {
       'stealth_engine_unavailable': 'Stealth در دسترس نیست',
       'stealth_handshake_timeout': 'Stealth پاسخ نداد',
       'cached_profile_unavailable': 'اتصال ذخیره‌شده‌ای وجود ندارد',
+      'start_requires_app': 'اتصال را از برنامه آغاز کنید',
       'other': 'خطای طبقه‌بندی‌نشده وی‌پی‌ان محلی',
     });
     return '$_temp0';
@@ -1194,7 +1197,7 @@ class AppLocalizationsFa extends AppLocalizations {
       'wireguard_stop_timeout':
           'سرویس WireGuard آزادسازی رابط وی‌پی‌ان را در مهلت مقرر تأیید نکرد.',
       'wireguard_handshake_timeout':
-          'تونل به‌موقع برقراری دست‌دهی با سرور را تأیید نکرد.',
+          'سرور به‌موقع پاسخ نداد. پروتکل یا مکان دیگری را امتحان کنید.',
       'openvpn_connection_timeout':
           'OpenVPN به‌موقع اتصال به سرور را تأیید نکرد.',
       'openvpn_core_unavailable':
@@ -1224,7 +1227,7 @@ class AppLocalizationsFa extends AppLocalizations {
       'openvpn_profile_rejected':
           'نمایه دریافت‌شده از سرور ناسازگار است. این دستگاه را دوباره ایجاد و تلاش کنید.',
       'openvpn_identity_inconsistent':
-          'گواهی با هویت امن این تلفن مطابقت ندارد. هیچ نمایه محلی جایگزین نشد.',
+          'گواهی با هویت امن این دستگاه مطابقت ندارد. هیچ نمایه محلی جایگزین نشد.',
       'tls_handshake_failed':
           'سرور مذاکره TLS را رد کرد. اگر مشکل ادامه داشت، نمایه را دوباره ایجاد کنید.',
       'tls_alert_unknown_ca':
@@ -1340,6 +1343,8 @@ class AppLocalizationsFa extends AppLocalizations {
           'تونل از طریق Stealth پاسخ نداد. بعداً دوباره تلاش کنید یا مکان دیگری را انتخاب کنید.',
       'cached_profile_unavailable':
           'FuzeVPN در دسترس نیست و هیچ اتصال ذخیره‌شده‌ای با این مکان مطابقت ندارد. بعداً دوباره تلاش کنید.',
+      'start_requires_app':
+          'وی‌پی‌ان را نمی‌توان از تنظیمات شروع کرد. اتصال را از FuzeVPN آغاز کنید.',
       'other':
           'یک شاخه محلی مستندنشده ناموفق بود. کد تشخیص نمایش‌داده‌شده در زیر را برای پشتیبانی ارسال کنید.',
     });
@@ -1488,7 +1493,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'برای نگه داشتن این گزارش پس از بستن برنامه، آن را روی تلفن خود ذخیره کنید.';
+      'برای نگه داشتن این گزارش پس از بستن برنامه، آن را روی دستگاه خود ذخیره کنید.';
 
   @override
   String get diagnostics_run => 'اجرای تشخیص‌ها';
@@ -2520,4 +2525,72 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'در حال بارگیری موارد دلخواه…';
+
+  @override
+  String get devices_outdated => 'این فهرست ممکن است به‌روز نباشد.';
+
+  @override
+  String get devices_removed =>
+      'این دستگاه از حساب شما حذف شده است. برای ثبت دوبارهٔ آن، وی‌پی‌ان را متصل کنید.';
+
+  @override
+  String get devices_removedVpnOn =>
+      'این دستگاه از حساب شما حذف شده است، بنابراین وی‌پی‌ان آن دیگر نمی‌تواند کار کند. وی‌پی‌ان را متوقف کنید، سپس دوباره متصل شوید تا دستگاه از نو ثبت شود.';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'امکان تغییر بعدی: $date';
+  }
+
+  @override
+  String get connection_protocolLocked =>
+      'برای تغییر پروتکل، اتصال وی‌پی‌ان را قطع کنید.';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return 'مکان $name فعلاً در دسترس نیست. مکان دیگری انتخاب کنید یا بعداً دوباره تلاش کنید.';
+  }
+
+  @override
+  String get settings_contactSupport => 'تماس با پشتیبانی';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'این اشتراک هم‌اکنون در $limit دستگاه استفاده می‌شود. برای دیدن آن‌ها و حذف یکی، حساب خود را بسازید.';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'بدون حساب، این دستگاه پس از حذف دیگر قابل ثبت نخواهد بود. برای حفظ دسترسی VPN، ابتدا حساب خود را بسازید.';
+
+  @override
+  String get guest_deviceRemoved =>
+      'این دستگاه از اشتراک شما حذف شده است. برای ثبت دوبارهٔ آن، حساب خود را بسازید.';
+
+  @override
+  String get notice_tryAgainLater => 'بعداً دوباره تلاش کنید.';
+
+  @override
+  String get billing_purchaseRefused =>
+      'این حساب فعلاً نمی‌تواند اشتراک تهیه کند. بعداً دوباره تلاش کنید.';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'اشتراک فعلی شما یک پرداخت معوق دارد. پیش از تهیهٔ اشتراک جدید، آن را تسویه کنید.';
+
+  @override
+  String get account_deletionPassword =>
+      'برای تأیید حذف حساب، گذرواژهٔ خود را وارد کنید.';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'گذرواژه نادرست است. حساب شما حذف نشد.';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'یک عملیات پرداخت در این حساب در جریان است. پس از پایان آن دوباره تلاش کنید.';
+
+  @override
+  String get account_deletionUnavailable =>
+      'حذف این حساب هنوز در برنامه ممکن نیست. برای درخواست حذف، با پشتیبانی تماس بگیرید.';
 }

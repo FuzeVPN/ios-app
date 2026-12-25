@@ -388,7 +388,7 @@ class AppLocalizationsPs extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'په دې تلیفون کې د VPN کارولو لپاره د خپل برېښنالیک پته تایید کړئ.';
+      'په دې وسیله کې د VPN کارولو لپاره د خپل برېښنالیک پته تایید کړئ.';
 
   @override
   String get verification_resend => 'برېښنالیک بیا ولېږئ';
@@ -521,7 +521,7 @@ class AppLocalizationsPs extends AppLocalizations {
 
   @override
   String get devices_firstConnection =>
-      'ستاسو تلیفون به د لومړي اتصال پر مهال اضافه شي.';
+      'دا وسیله به د لومړي اتصال پر مهال اضافه شي.';
 
   @override
   String get devices_thisDevice => 'دا وسیله';
@@ -594,7 +594,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get theme_dark => 'تیاره';
 
   @override
-  String get language_system => 'د تلیفون ژبه';
+  String get language_system => 'د وسیلې ژبه';
 
   @override
   String get language_fr => 'Français';
@@ -613,7 +613,7 @@ class AppLocalizationsPs extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'دا تلیفون به له VPN څخه قطع شي او لاسرسی به له لاسه ورکړي. د VPN د اتصال معلومات به د سرور له تایید وروسته لرې شي.';
+      'دا وسیله به له VPN څخه قطع شي او لاسرسی به له لاسه ورکړي. د VPN د اتصال معلومات به د سرور له تایید وروسته لرې شي.';
 
   @override
   String dialog_removeOther(Object name) {
@@ -625,7 +625,7 @@ class AppLocalizationsPs extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'VPN به بند شي او تاسو به بیا ننوتلو ته اړتیا ولرئ. ستاسو کوډ شوي VPN کلیډونه به د راتلونکي اتصال لپاره په همدې تلیفون کې پاتې شي.';
+      'VPN به بند شي او تاسو به بیا ننوتلو ته اړتیا ولرئ. ستاسو کوډ شوي VPN کلیډونه به د راتلونکي اتصال لپاره په همدې وسیله کې پاتې شي.';
 
   @override
   String get action_cancel => 'لغوه کړئ';
@@ -821,8 +821,7 @@ class AppLocalizationsPs extends AppLocalizations {
           'Android په ټاکلي وخت کې تایید نه کړ چې VPN بند شو. بیا یې د بندولو هڅه وکړئ.',
       'flutter_disconnect_unexpected':
           'یوې ناڅاپي تېروتنې د تونل د بندېدو د تایید مخه ونیوله.',
-      'device_revoked':
-          'د وسیلې د VPN لاسرسی لغوه شو او محلي پټ معلومات لرې شول.',
+      'device_revoked': 'د وسیلې د VPN لاسرسی لغوه شو.',
       'revoke_unexpected':
           'وسیله نشي لرې کېدای. لېست تازه کړئ او بیا هڅه وکړئ.',
       'identity_renewal_unexpected':
@@ -897,6 +896,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'network_captive_portal': 'شبکې ته ننوتل اړین دي',
       'network_unvalidated': 'له انټرنېټ پرته شبکه',
       'api_unreachable': 'FuzeVPN ځواب نه ورکوي',
+      'guest_claim_pending': 'د بشپړولو په تمه پیرود',
       'other': 'خدمت شتون نلري',
     });
     return '$_temp0';
@@ -962,6 +962,8 @@ class AppLocalizationsPs extends AppLocalizations {
           'داسې ښکاري چې دا شبکه انټرنېټ ته لاسرسی نه ورکوي. بله شبکه وازمویئ.',
       'api_unreachable':
           'FuzeVPN له دې شبکې ځواب نه ورکوي. وروسته بیا هڅه وکړئ یا بله شبکه وکاروئ.',
+      'guest_claim_pending':
+          'په وېب پاڼه کې شوی یو پیرود د دې پتې لپاره د بشپړولو په تمه دی. هغه برېښنالیک خلاص کړئ چې همدا اوس مو درولېږه.',
       'other': 'د سرور تېروتنه رامنځته شوه. وروسته بیا هڅه وکړئ.',
     });
     return '$_temp0';
@@ -1118,6 +1120,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'stealth_engine_unavailable': 'Stealth شتون نلري',
       'stealth_handshake_timeout': 'Stealth ځواب ورنکړ',
       'cached_profile_unavailable': 'خوندي شوی اتصال نشته',
+      'start_requires_app': 'اتصال له اپلیکیشن څخه پیل کړئ',
       'other': 'نامعلومه بومي VPN تېروتنه',
     });
     return '$_temp0';
@@ -1182,7 +1185,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'wireguard_stop_timeout':
           'د WireGuard خدمت په ټاکلې موده کې د VPN د انټرفېس خوشې کېدل تایید نه کړ.',
       'wireguard_handshake_timeout':
-          'تونل په ټاکلې موده کې د سرور سره هینډشیک تایید نه کړ.',
+          'سرور په ټاکلې موده کې ځواب ورنه کړ. بل پروتوکول یا بل ځای وازمویئ.',
       'openvpn_connection_timeout':
           'OpenVPN په ټاکلې موده کې له سرور سره اتصال تایید نه کړ.',
       'openvpn_core_unavailable':
@@ -1212,7 +1215,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'openvpn_profile_rejected':
           'له سرور څخه ترلاسه شوی پروفایل ناسازګار دی. دا وسیله بیا جوړه کړئ او بیا هڅه وکړئ.',
       'openvpn_identity_inconsistent':
-          'سرټیفیکېټ د دې تلیفون له خوندي هویت سره نه سمېږي. هېڅ محلي پروفایل نه دی بدل شوی.',
+          'سرټیفیکېټ د دې وسیلې له خوندي هویت سره نه سمېږي. هېڅ محلي پروفایل نه دی بدل شوی.',
       'tls_handshake_failed':
           'سرور د TLS خبرې اترې رد کړې. که ستونزه دوام وکړي، پروفایل بیا جوړ کړئ.',
       'tls_alert_unknown_ca':
@@ -1328,6 +1331,8 @@ class AppLocalizationsPs extends AppLocalizations {
           'تونل د Stealth له لارې ځواب ورنکړ. وروسته بیا هڅه وکړئ یا بل ځای وټاکئ.',
       'cached_profile_unavailable':
           'FuzeVPN ته لاسرسی نشته او هېڅ خوندي شوی اتصال له دې ځای سره سمون نه خوري. وروسته بیا هڅه وکړئ.',
+      'start_requires_app':
+          'VPN له تنظیماتو څخه نه شي پیلېدای. اتصال له FuzeVPN څخه پیل کړئ.',
       'other':
           'یوه نامستند بومي برخه ناکامه شوه. لاندې ښودل شوی د تشخیص کوډ ملاتړ ته ولېږئ.',
     });
@@ -1476,7 +1481,7 @@ class AppLocalizationsPs extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'د اپلیکیشن له تړلو وروسته د ساتلو لپاره دا راپور په خپل تلیفون کې وساتئ.';
+      'د اپلیکیشن له تړلو وروسته د ساتلو لپاره دا راپور په دې وسیله کې وساتئ.';
 
   @override
   String get diagnostics_run => 'تشخیص پیل کړئ';
@@ -2506,4 +2511,72 @@ class AppLocalizationsPs extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'خوښې بارول کېږي…';
+
+  @override
+  String get devices_outdated => 'ښايي دا لېست تازه نه وي.';
+
+  @override
+  String get devices_removed =>
+      'دا وسیله ستاسو له حساب څخه لرې شوې ده. د دې د بیا ثبتولو لپاره VPN وصل کړئ.';
+
+  @override
+  String get devices_removedVpnOn =>
+      'دا وسیله ستاسو له حساب څخه لرې شوې ده، نو VPN یې نور کار نه شي کولای. VPN بند کړئ، بیا یې وصل کړئ، ترڅو وسیله له سره ثبت شي.';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'راتلونکی ممکن بدلون: $date';
+  }
+
+  @override
+  String get connection_protocolLocked =>
+      'د پروتوکول بدلولو لپاره VPN قطع کړئ.';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return 'د $name ځای اوس مهال شتون نلري. بل ځای وټاکئ یا وروسته بیا هڅه وکړئ.';
+  }
+
+  @override
+  String get settings_contactSupport => 'له ملاتړ سره اړیکه ونیسئ';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'دا ګډون لا دمخه په $limit وسیلو کې کارول کېږي. د هغو د لیدلو او د یوې د لرې کولو لپاره خپل حساب جوړ کړئ.';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'له حساب پرته، دا وسیله له لرې کولو وروسته بیا نه شي ثبتېدای. د خپل VPN لاسرسي د ساتلو لپاره لومړی خپل حساب جوړ کړئ.';
+
+  @override
+  String get guest_deviceRemoved =>
+      'دا وسیله ستاسو له ګډون څخه لرې شوې ده. د دې د بیا ثبتولو لپاره خپل حساب جوړ کړئ.';
+
+  @override
+  String get notice_tryAgainLater => 'وروسته بیا هڅه وکړئ.';
+
+  @override
+  String get billing_purchaseRefused =>
+      'په دې حساب کې اوس مهال ګډون نه شي اخیستل کېدای. وروسته بیا هڅه وکړئ.';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'ستاسو د اوسني ګډون تادیه پاتې ده. د نوي ګډون له پیلولو مخکې یې ادا کړئ.';
+
+  @override
+  String get account_deletionPassword =>
+      'د خپل حساب د ړنګولو د تایید لپاره خپل پټنوم ولیکئ.';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'پټنوم سم نه دی. ستاسو حساب ړنګ نه شو.';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'په دې حساب کې د تادیې یوه کړنه روانه ده. کله چې پای ته ورسېږي، بیا هڅه وکړئ.';
+
+  @override
+  String get account_deletionUnavailable =>
+      'د دې حساب ړنګول لا په اپلیکیشن کې ممکن نه دي. د ړنګولو د غوښتنې لپاره له ملاتړ سره اړیکه ونیسئ.';
 }

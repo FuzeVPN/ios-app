@@ -78,8 +78,10 @@ class ConnectionPage extends StatelessWidget {
           controller: controller,
           showAlternatives:
               _manualSelectionUnavailable(controller) ||
-              (controller.selectedProtocol == VpnProtocol.amneziaWg &&
-                  controller.tunnelState.phase == VpnRuntimePhase.error),
+              (controller.tunnelState.phase == VpnRuntimePhase.error &&
+                  (controller.selectedProtocol == VpnProtocol.amneziaWg ||
+                      controller.protocolPreference ==
+                          ProtocolPreference.stealth)),
         ),
         const SizedBox(height: 12),
         const TunnelTrustNote(),
@@ -138,6 +140,21 @@ class _ConnectionNotice extends StatelessWidget {
           ],
         ),
       ],
+      // Its reminder may be further down, out of sight.
+      if (controller.notice?.titleKey == 'notice.api.title' &&
+          controller.notice?.arguments['code'] ==
+              'email_verification_required') ...<Widget>[
+        const SizedBox(height: 8),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            key: const ValueKey('connection-error-resend-verification'),
+            onPressed: controller.resendVerification,
+            icon: const Icon(Icons.send_outlined),
+            label: Text(context.copy('verification.resend')),
+          ),
+        ),
+      ],
       // The offer, where this account can buy it.
       if (controller.notice?.messageKey == 'guest.premiumRequired' &&
           controller.billing.subscription?.hasAccess != true &&
@@ -151,6 +168,27 @@ class _ConnectionNotice extends StatelessWidget {
           label: WholeWords(
             child: Text(
               context.copy('billing.subscribe'),
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      ],
+      // What the API refuses a guest's device, an account gets past.
+      if (const {
+            'guest.deviceLimit',
+            'guest.deviceRemoved',
+          }.contains(controller.notice?.messageKey) &&
+          controller.profile?.canClaimAccount == true) ...<Widget>[
+        const SizedBox(height: 8),
+        FilledButton.icon(
+          key: const ValueKey('connection-error-create-account'),
+          onPressed: controller.isGuestActionBusy
+              ? null
+              : () => _openGuestClaim(Navigator.of(context), controller),
+          icon: const Icon(Icons.person_add_alt_1_outlined),
+          label: WholeWords(
+            child: Text(
+              context.copy('action.createMyAccount'),
               textAlign: TextAlign.center,
             ),
           ),

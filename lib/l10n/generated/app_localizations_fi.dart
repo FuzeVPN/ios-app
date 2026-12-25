@@ -392,7 +392,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'Vahvista sähköpostiosoitteesi, jotta voit käyttää VPN:ää tällä puhelimella.';
+      'Vahvista sähköpostiosoitteesi, jotta voit käyttää VPN:ää tällä laitteella.';
 
   @override
   String get verification_resend => 'Lähetä sähköposti uudelleen';
@@ -527,7 +527,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get devices_firstConnection =>
-      'Puhelimesi lisätään, kun yhdistät ensimmäisen kerran.';
+      'Tämä laite lisätään, kun yhdistät ensimmäisen kerran.';
 
   @override
   String get devices_thisDevice => 'Tämä laite';
@@ -599,7 +599,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get theme_dark => 'Tumma';
 
   @override
-  String get language_system => 'Puhelimen kieli';
+  String get language_system => 'Laitteen kieli';
 
   @override
   String get language_fr => 'Français';
@@ -618,7 +618,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'Tämän puhelimen VPN-yhteys katkaistaan, ja puhelin menettää käyttöoikeutensa. VPN-yhteyden tiedot poistetaan, kun palvelin on vahvistanut poiston.';
+      'Tämän laitteen VPN-yhteys katkaistaan, ja laite menettää käyttöoikeutensa. VPN-yhteyden tiedot poistetaan, kun palvelin on vahvistanut poiston.';
 
   @override
   String dialog_removeOther(Object name) {
@@ -630,7 +630,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'VPN pysäytetään, ja sinun on kirjauduttava sisään uudelleen. Salatut VPN-avaimesi pysyvät tällä puhelimella seuraavaa yhteyttä varten.';
+      'VPN pysäytetään, ja sinun on kirjauduttava sisään uudelleen. Salatut VPN-avaimesi pysyvät tällä laitteella seuraavaa yhteyttä varten.';
 
   @override
   String get action_cancel => 'Peruuta';
@@ -832,8 +832,7 @@ class AppLocalizationsFi extends AppLocalizations {
           'Android ei vahvistanut VPN:n pysähtymistä ajoissa. Yritä pysäyttää se uudelleen.',
       'flutter_disconnect_unexpected':
           'Odottamaton virhe esti tunnelin pysähtymisen vahvistamisen.',
-      'device_revoked':
-          'Laitteen VPN-käyttöoikeus peruutettiin ja sen paikalliset salaiset tiedot poistettiin.',
+      'device_revoked': 'Laitteen VPN-käyttöoikeus peruutettiin.',
       'revoke_unexpected':
           'Laitetta ei voitu poistaa. Päivitä luettelo ja yritä uudelleen.',
       'identity_renewal_unexpected':
@@ -909,6 +908,7 @@ class AppLocalizationsFi extends AppLocalizations {
       'network_captive_portal': 'Verkkoon kirjautuminen vaaditaan',
       'network_unvalidated': 'Verkko ilman internetiä',
       'api_unreachable': 'FuzeVPN ei vastaa',
+      'guest_claim_pending': 'Viimeistelyä odottava ostos',
       'other': 'Palvelu ei ole käytettävissä',
     });
     return '$_temp0';
@@ -979,6 +979,8 @@ class AppLocalizationsFi extends AppLocalizations {
           'Tämä verkko ei näytä tarjoavan internetyhteyttä. Kokeile toista verkkoa.',
       'api_unreachable':
           'FuzeVPN ei vastaa tästä verkosta. Yritä myöhemmin uudelleen tai käytä toista verkkoa.',
+      'guest_claim_pending':
+          'Verkkosivustolla tehty ostos odottaa viimeistelyä tälle osoitteelle. Avaa sähköposti, jonka juuri lähetimme sinulle.',
       'other': 'Palvelimessa tapahtui virhe. Yritä myöhemmin uudelleen.',
     });
     return '$_temp0';
@@ -1150,6 +1152,7 @@ class AppLocalizationsFi extends AppLocalizations {
       'stealth_engine_unavailable': 'Stealth ei ole käytettävissä',
       'stealth_handshake_timeout': 'Stealth ei vastannut',
       'cached_profile_unavailable': 'Ei tallennettua yhteyttä',
+      'start_requires_app': 'Aloita yhteys sovelluksesta',
       'other': 'Luokittelematon natiivi VPN-virhe',
     });
     return '$_temp0';
@@ -1215,7 +1218,7 @@ class AppLocalizationsFi extends AppLocalizations {
       'wireguard_stop_timeout':
           'WireGuard-palvelu ei vahvistanut VPN-verkkoliitännän vapautumista määräajassa.',
       'wireguard_handshake_timeout':
-          'Tunneli ei vahvistanut kättelyä palvelimen kanssa ajoissa.',
+          'Palvelin ei vastannut ajoissa. Kokeile toista protokollaa tai sijaintia.',
       'openvpn_connection_timeout':
           'OpenVPN ei vahvistanut yhteyttä palvelimeen ajoissa.',
       'openvpn_core_unavailable':
@@ -1245,7 +1248,7 @@ class AppLocalizationsFi extends AppLocalizations {
       'openvpn_profile_rejected':
           'Palvelimelta saatu profiili ei ole yhteensopiva. Luo laite uudelleen ja yritä sitten uudestaan.',
       'openvpn_identity_inconsistent':
-          'Varmenne ei vastaa tämän puhelimen suojattua identiteettiä. Paikallista profiilia ei korvattu.',
+          'Varmenne ei vastaa tämän laitteen suojattua identiteettiä. Paikallista profiilia ei korvattu.',
       'tls_handshake_failed':
           'Palvelin hylkäsi TLS-neuvottelun. Luo profiili uudelleen, jos ongelma jatkuu.',
       'tls_alert_unknown_ca':
@@ -1368,6 +1371,8 @@ class AppLocalizationsFi extends AppLocalizations {
           'Tunneli ei vastannut Stealthin kautta. Yritä myöhemmin uudelleen tai valitse toinen sijainti.',
       'cached_profile_unavailable':
           'FuzeVPN:ää ei tavoiteta, eikä mikään tallennettu yhteys vastaa tätä sijaintia. Yritä myöhemmin uudelleen.',
+      'start_requires_app':
+          'VPN ei voi käynnistyä asetuksista. Aloita yhteys FuzeVPN:stä.',
       'other':
           'Dokumentoimaton natiivihaara epäonnistui. Lähetä alla näkyvä diagnostiikkakoodi tukeen.',
     });
@@ -1518,7 +1523,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'Tallenna tämä raportti puhelimeesi, jotta se säilyy sovelluksen sulkemisen jälkeen.';
+      'Tallenna tämä raportti tälle laitteelle, jotta se säilyy sovelluksen sulkemisen jälkeen.';
 
   @override
   String get diagnostics_run => 'Suorita diagnostiikka';
@@ -2561,4 +2566,72 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'Ladataan suosikkeja…';
+
+  @override
+  String get devices_outdated => 'Tämä luettelo ei ehkä ole ajan tasalla.';
+
+  @override
+  String get devices_removed =>
+      'Tämä laite on poistettu tililtäsi. Yhdistä VPN, niin laite rekisteröidään uudelleen.';
+
+  @override
+  String get devices_removedVpnOn =>
+      'Tämä laite on poistettu tililtäsi, joten sen VPN ei voi enää toimia. Pysäytä VPN ja yhdistä sitten uudelleen, niin laite rekisteröidään taas.';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'Seuraava vaihto mahdollinen: $date';
+  }
+
+  @override
+  String get connection_protocolLocked =>
+      'Katkaise VPN-yhteys vaihtaaksesi protokollaa.';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return 'Sijainti $name ei ole juuri nyt käytettävissä. Valitse toinen sijainti tai yritä myöhemmin uudelleen.';
+  }
+
+  @override
+  String get settings_contactSupport => 'Ota yhteyttä tukeen';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'Tämä tilaus on jo käytössä $limit laitteella. Luo tilisi, niin näet laitteet ja voit poistaa niistä yhden.';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'Ilman tiliä tätä laitetta ei voi rekisteröidä uudelleen poistamisen jälkeen. Luo ensin tilisi, niin VPN-käyttöoikeutesi säilyy.';
+
+  @override
+  String get guest_deviceRemoved =>
+      'Tämä laite on poistettu tilauksestasi. Luo tilisi, niin voit rekisteröidä laitteen uudelleen.';
+
+  @override
+  String get notice_tryAgainLater => 'Yritä myöhemmin uudelleen.';
+
+  @override
+  String get billing_purchaseRefused =>
+      'Tällä tilillä ei voi tehdä tilausta juuri nyt. Yritä myöhemmin uudelleen.';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'Nykyisestä tilauksestasi on maksu maksamatta. Hoida se ennen uuden tilauksen aloittamista.';
+
+  @override
+  String get account_deletionPassword =>
+      'Vahvista tilisi poistaminen antamalla salasanasi.';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'Virheellinen salasana. Tiliäsi ei poistettu.';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'Tällä tilillä on maksutapahtuma kesken. Yritä uudelleen, kun se on valmis.';
+
+  @override
+  String get account_deletionUnavailable =>
+      'Tätä tiliä ei voi vielä poistaa sovelluksessa. Pyydä poistamista ottamalla yhteyttä tukeen.';
 }

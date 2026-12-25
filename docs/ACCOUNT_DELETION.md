@@ -1,8 +1,17 @@
 # Demande de suppression de compte sur iOS
 
-**Contrat proposé, en attente de déploiement serveur.** Confirmer le chemin,
-le corps, les réponses et les exigences de réauthentification avec le service
-avant de soumettre l’app. Les tests du dépôt simulent l’API.
+Deux contrats, selon le compte :
+
+| Compte | Route | État |
+|---|---|---|
+| Inscrit, avec un mot de passe | `POST /v1/account/delete` | Présente dans le code du service |
+| Invité | `POST /v1/me/deletion-requests` | **Proposée, à ajouter au service** |
+
+Les tests du dépôt simulent l’API. Tant que la route de l’invité manque, un
+invité ne peut pas supprimer son compte dans l’app : elle le renvoie au
+support. La [règle 5.1.1(v)](https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage)
+demande que la suppression se lance dans l’app : déployer cette route avant de
+soumettre.
 
 ## Parcours
 
@@ -18,14 +27,55 @@ l’avertissement reste neutre. Un abonnement souscrit sur le site n’a pas de
 lien dans l’app iOS : la boîte indique seulement qu’il se gère sur le site
 FuzeVPN, sans lien vers le portail de paiement (règle 3.1.1 de l’App Store).
 Annuler la boîte ou ouvrir la gestion des abonnements n’envoie aucune demande
-de suppression.
+de suppression. La confirmation reste valable si la page change derrière la
+boîte, par exemple quand un avis y apparaît ou en disparaît.
+
+Un inscrit saisit en plus son mot de passe FuzeVPN. L’app l’envoie à la seule
+route de suppression, ne l’inscrit nulle part et l’efface du champ dès la
+confirmation : chaque nouvel essai le redemande. **Mot de passe oublié ?**
+demande au service un lien de réinitialisation pour l’adresse du compte.
+
+Un compte ouvert avec Google seul n’a pas de mot de passe (`has_password` faux
+dans `/v1/me`). La boîte ne montre alors ni champ, pour que personne n’y tape
+son mot de passe Google, ni bouton de suppression, mais ce même lien. Le
+service l’accepte pour un tel compte. Choisir le mot de passe ferme toutes les
+sessions : il faut se reconnecter avec l’adresse et ce mot de passe, puis
+recommencer. Si l’envoi du lien échoue, la boîte ajoute **Contacter le
+support**. Le service accepte aussi une preuve Google
+(`reauth_token`, défi `delete`) ; l’app ne l’utilise pas, car la connexion
+Google n’est pas activée dans la version destinée à l’App Store.
 
 Si la demande échoue et que le compte est toujours connecté, une seconde boîte
 le dit aussitôt, quelle que soit la position de la page. **Réessayer** envoie
-une nouvelle demande. **Fermer** n’envoie rien. L’avis partagé reste affiché en
-haut de la page.
+une nouvelle demande, après une nouvelle saisie du mot de passe pour un
+inscrit. **Fermer** n’envoie rien. L’avis partagé reste affiché en haut de la
+page. Un mot de passe refusé rouvre directement la première boîte, avec
+l’erreur sous le champ.
 
-## Requête et réponses
+## Requêtes et réponses
+
+### Compte inscrit
+
+```http
+POST /v1/account/delete
+Authorization: Bearer <jeton de la session confirmée>
+Content-Type: application/json; charset=utf-8
+Cache-Control: no-store
+
+{"current_password":"<mot de passe saisi>"}
+```
+
+| Réponse | Comportement |
+|---|---|
+| 202 | Le service a supprimé l’identité et les sessions, et nettoie le reste en différé. L’app indique l’acceptation et termine la session. |
+| 401 `invalid_current_password` | La session est valide, le mot de passe est faux. L’app garde la session, ne la renouvelle pas, ne renvoie rien et redemande le mot de passe. |
+| 401 `unauthorized` | La session est refusée : un seul renouvellement, puis un seul nouvel envoi. Sans autre jeton, la demande échoue. |
+| 409 `billing_operation_in_progress` | Une opération de paiement est en cours. L’app le dit et propose un nouvel essai. |
+| 429 | Trop de demandes : le service en accepte trois par heure et par compte, mots de passe faux compris, et dix par heure et par adresse IP. L’app affiche le délai de `Retry-After` ou `retry_after_seconds`, sinon « Réessayez plus tard ». Le service n’envoie pas encore ce délai sur cette route. |
+| 404 ou 409 `account_login_required` | La suppression n’est pas possible pour cette session. L’app le dit et propose le support, sans nouvel essai. |
+| Autre statut, délai dépassé ou erreur réseau | L’app ne confirme aucune suppression, l’indique dans une boîte et propose un nouvel essai. |
+
+### Compte invité
 
 ```http
 POST /v1/me/deletion-requests
@@ -36,16 +86,39 @@ Cache-Control: no-store
 {"confirm":true}
 ```
 
-Le service déduit le compte de la session. Il doit autoriser l’invité
-propriétaire sans conversion, contrôler les permissions des inscrits et
-traiter les répétitions de façon idempotente, y compris si une réponse se
-perd. Aucun identifiant de compte ne vient du corps de la requête.
-
 | Réponse | Comportement |
 |---|---|
 | 202 | Le service a enregistré la demande de manière durable. L’app indique son acceptation. |
 | 204 | La suppression est terminée. L’app indique l’acceptation de la demande. |
-| Autre statut, délai dépassé ou erreur réseau | L’app ne confirme aucune suppression, l’indique dans une boîte et propose un nouvel essai. Les règles habituelles d’expiration de session restent applicables, sauf la répétition après révocation décrite plus bas. |
+| 404 ou 409 `account_login_required` | La route manque ou refuse les invités. L’app indique que la suppression n’est pas encore possible et ouvre un e-mail au support, sans nouvel essai. |
+| 409 `billing_operation_in_progress`, 429, autre statut, délai dépassé ou erreur réseau | Comme pour un inscrit. |
+
+Le service actuel n’a aucune voie pour un invité : cette route n’existe pas
+(404), et `/v1/account/delete` lui est fermée (409 `account_login_required`).
+Il doit ajouter :
+
+1. **Route et autorisation.** `POST /v1/me/deletion-requests`, ouverte aux
+   sessions invitées (liste `guestRouteAllowed`). Le compte vient de la session,
+   jamais du corps. `{"confirm":true}` est exigé, sinon 400. Un inscrit y reçoit
+   un refus : il passe par la route avec mot de passe. `beginAccountDeletion`
+   refuse aujourd’hui tout client sans mot de passe ni preuve Google : il faut
+   une autorisation propre à l’invité, fondée sur sa session en cours et
+   revérifiée sous le verrou du compte.
+2. **Gardes financières.** Les mêmes que pour un inscrit, avec le même 409
+   `billing_operation_in_progress`.
+3. **Révocation.** Dans la même transaction, supprimer toutes les sessions du
+   compte, révoquer ses identifiants invités et mettre en file le nettoyage des
+   appareils et des paiements. L’identifiant invité est ensuite refusé en 401,
+   403, 404 ou 410, et un achat restauré ne rouvre pas le compte supprimé.
+4. **Réponse.** 202 avec `Cache-Control: no-store` une fois la demande
+   enregistrée de façon durable. Une répétition avec le même jeton reçoit 401,
+   puisque la session est supprimée : l’app en déduit une suppression
+   probablement traitée (voir plus bas).
+5. **Limites de fréquence.** Par compte et par adresse IP, avec un 429
+   `rate_limited` et `Retry-After`. Ajouter aussi `Retry-After` à
+   `/v1/account/delete`.
+
+### Réponse perdue
 
 Si un jeton invité a expiré, le client vérifie le nouveau jeton auprès de
 `/v1/me`. Il ne renvoie la demande qu’une fois, pour le même invité et
@@ -57,9 +130,9 @@ réponse s’est perdue, le nouvel essai arrive avec une session déjà révoqu�
 Le client mémorise donc, en mémoire et pour ce seul compte, un échec ambigu,
 c’est-à-dire un délai dépassé, une coupure pendant l’échange HTTP ou une
 réponse 5xx. Un échec avant l’envoi (résolution, connexion, TLS, défaut du
-client) n’en est pas un. Au nouvel essai de ce compte, une réponse 401 suivie
-d’un refus explicite du renouvellement vaut traitement probable. Pour un
-invité, le service refuse l’identifiant invité en 401, 403, 404 ou 410. Pour
+client) n’en est pas un. Au nouvel essai de ce compte, une réponse 401
+`unauthorized` suivie d’un refus explicite du renouvellement vaut traitement
+probable. Pour un invité, le service refuse l’identifiant invité en 401, 403, 404 ou 410. Pour
 un inscrit, le service refuse le jeton de renouvellement de sa session
 renouvelable (`session_unauthorized` ou `session_refresh_expired`). Une
 session classique, une conversion encore due, un renouvellement
@@ -67,8 +140,9 @@ momentanément impossible ou qui rend le même jeton laissent l’échec en
 l’état. Le client termine alors la session comme après une acceptation, avec
 les causes de suppression décrites plus bas, et indique que la demande a
 probablement déjà été traitée. Sans échec ambigu préalable, le même refus
-reste un échec. Une réponse explicite autre que 401, 429 ou 5xx efface la
-mémoire de l’échec ambigu.
+reste un échec. Une réponse explicite autre que 401 `unauthorized`, 429 ou 5xx
+efface la mémoire de l’échec ambigu. C’est le cas d’un mot de passe refusé
+(401 `invalid_current_password`) : le service vient de répondre pour ce compte.
 
 Une preuve que le compte existe encore l’efface aussi : une requête de ce
 compte envoyée après l’échec et réussie, une nouvelle connexion au même compte,
@@ -195,12 +269,14 @@ suppression qui rejoint une fin déjà purgée et l’attente d’un arrêt conf
 ## Validation avant diffusion
 
 1. Utiliser des comptes de test dédiés, invité avant et après activation,
-   inscrit et profil restreint. Vérifier les réponses de l’API et la perte
-   de l’accès après redémarrage.
+   inscrit, inscrit avec Google seul et profil restreint. Vérifier les réponses
+   de l’API et la perte de l’accès après redémarrage. Pour un inscrit, essayer
+   d’abord un mot de passe faux : la session reste ouverte.
 2. Vérifier le traitement effectif côté serveur, les données supprimées,
    les éventuels délais et la confirmation finale communiquée au titulaire.
 3. Vérifier qu’aucune suppression ne résilie par erreur une souscription et
    que les liens de gestion correspondent au fournisseur.
 
-Les tests automatisés sont dans [account_deletion_test.dart](../test/core/account_deletion_test.dart)
-et [onboarding_return_test.dart](../test/widget/onboarding_return_test.dart).
+Les tests automatisés sont dans [account_deletion_test.dart](../test/core/account_deletion_test.dart),
+[onboarding_return_test.dart](../test/widget/onboarding_return_test.dart) et
+[audit6_suppression_test.dart](../test/audit6_suppression_test.dart).

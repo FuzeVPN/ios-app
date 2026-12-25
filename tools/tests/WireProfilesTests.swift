@@ -91,6 +91,7 @@ struct WireProfilesTests {
     }
 
     static func main() throws {
+        physicalNetwork()
         let identity = try WireIdentity()
         let restored = try WireIdentity(reading: identity.encoded)
         precondition(restored.publicKey == identity.publicKey, "Export changed the identity")
@@ -266,6 +267,35 @@ struct WireProfilesTests {
         precondition(next(after: status) == .amneziawg)
         precondition(next(after: sample(.wireguard, frozen: nil)) == .wireguard)
 
+        // The phone reached a network whose gateway has the same address while
+        // the app was suspended: only the extension counted the change.
+        var roamed = AutomaticRoutes()
+        func reopened(changes: Int?, frozen: [TunnelOwner]? = nil) -> TunnelOwner? {
+            var status = sample(.stealth, frozen: frozen)
+            status.networkChanges = changes
+            roamed.countNetworks(status)
+            roamed.follow(status, accountId: plan[0].accountId, deviceId: plan[0].deviceId,
+                          locationId: plan[0].locationId, before: moved, after: moved)
+            return roamed.plan(plan, path: moved).first?.owner
+        }
+        precondition(reopened(changes: 7) == .wireguard)
+        roamed.observe(plan[0], success: false, before: moved, after: moved)
+        // The next tunnel has its own extension, which counts from zero.
+        var proof = sample(.stealth, frozen: nil)
+        proof.networkChanges = 0
+        roamed.begin(proof)
+        precondition(reopened(changes: 0) == .amneziawg)
+        precondition(reopened(changes: nil) == .amneziawg)
+        precondition(reopened(changes: 2) == .wireguard)
+        // What froze on the new network is known from the same sample.
+        precondition(reopened(changes: 2, frozen: [.wireguard]) == .amneziawg)
+        precondition(reopened(changes: 4, frozen: [.wireguard]) == .amneziawg)
+        precondition(reopened(changes: 5) == .wireguard)
+        // A tunnel found again after a relaunch: its first sample is trusted.
+        roamed = AutomaticRoutes()
+        precondition(reopened(changes: 5, frozen: [.wireguard]) == .amneziawg)
+        precondition(reopened(changes: 5) == .amneziawg)
+
         // On the same path, a server that changed its address or its key was
         // never tried. The other protocol keeps its own result.
         precondition(plan[0].connect.args?["endpoint"]?.stringValue == endpoint)
@@ -285,6 +315,17 @@ struct WireProfilesTests {
             precondition(again.plan(renewed, path: path).prefix(2).map(\.owner) == [.wireguard, .stealth])
         }
 
+        // Every stage failed, as with a server that restarts: the next
+        // connection starts again from the first protocol. One that failed
+        // where another passed stays skipped.
+        var down = AutomaticRoutes()
+        down.observe(plan[0], success: false, before: path, after: path)
+        down.observe(plan[1], success: false, before: path, after: path)
+        down.observe(plan[2], success: true, before: path, after: path)
+        precondition(down.plan(plan, path: path).first?.owner == .stealth)
+        down.forget(plan[2])
+        precondition(down.plan(plan, path: path).map(\.owner) == plan.map(\.owner))
+
         var cached = target
         cached["transport"] = "stealth"
         let fallback = BridgeCall(method: "connectCachedWireGuard", arguments: cached)
@@ -300,6 +341,26 @@ struct WireProfilesTests {
         try module.didConnect(plan[0], call: call)
         // rotate checks that a new key forgets the entries: bring them back.
         try stealth()
+    }
+
+    /// The memory of Automatic lives as long as the network it was made on.
+    static func physicalNetwork() {
+        var network = PhysicalNetwork()
+        let office = ["192.168.1.1"]
+        let home = ["192.168.0.254"]
+        precondition(network.update(online: true, indices: [4], preferred: [4], gateways: office))
+        precondition(!network.update(online: true, indices: [4], preferred: [4], gateways: office))
+        // A VPN comes up, then goes: its path names no gateway of the network.
+        precondition(!network.update(online: true, indices: [4], preferred: [], gateways: []))
+        precondition(!network.update(online: true, indices: [4], preferred: [4], gateways: office))
+        // Another Wi-Fi joined while the app was suspended, VPN down or up.
+        precondition(network.update(online: true, indices: [4], preferred: [4], gateways: home))
+        precondition(!network.update(online: true, indices: [4], preferred: [], gateways: []))
+        precondition(network.update(online: true, indices: [4], preferred: [4], gateways: office))
+        // Cellular alone, no network, and back.
+        precondition(network.update(online: true, indices: [7], preferred: [7], gateways: []))
+        precondition(network.update(online: false, indices: [], preferred: [], gateways: []))
+        precondition(network.update(online: true, indices: [4], preferred: [4], gateways: office))
     }
 
     static func changed(_ stage: TunnelStage, field: String, to value: String) -> TunnelStage {

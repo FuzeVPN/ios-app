@@ -1,6 +1,7 @@
 import Flutter
 import UIKit
 
+@MainActor
 final class DeviceBridge {
     private let channel: FlutterMethodChannel
 
@@ -16,6 +17,7 @@ final class DeviceBridge {
                 "amazon": false,
                 "play_install": false,
                 "google_auth": GoogleOAuthConfiguration.current != nil,
+                "ipad": UIDevice.current.userInterfaceIdiom == .pad,
             ])
         }
     }

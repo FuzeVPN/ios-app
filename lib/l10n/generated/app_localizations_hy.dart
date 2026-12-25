@@ -391,7 +391,7 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'Հաստատեք ձեր էլփոստի հասցեն՝ այս հեռախոսում VPN-ն օգտագործելու համար։';
+      'Հաստատեք ձեր էլփոստի հասցեն՝ այս սարքում VPN-ն օգտագործելու համար։';
 
   @override
   String get verification_resend => 'Նորից ուղարկել նամակը';
@@ -524,7 +524,7 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get devices_firstConnection =>
-      'Ձեր հեռախոսը կավելացվի առաջին միացման ժամանակ։';
+      'Այս սարքը կավելացվի առաջին միացման ժամանակ։';
 
   @override
   String get devices_thisDevice => 'Այս սարքը';
@@ -596,7 +596,7 @@ class AppLocalizationsHy extends AppLocalizations {
   String get theme_dark => 'Մուգ';
 
   @override
-  String get language_system => 'Հեռախոսի լեզուն';
+  String get language_system => 'Սարքի լեզուն';
 
   @override
   String get language_fr => 'Français';
@@ -615,7 +615,7 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'Այս հեռախոսը VPN-ից կանջատվի և կկորցնի հասանելիությունը։ Դրա VPN կապի տվյալները կհեռացվեն սերվերի հաստատումից հետո։';
+      'Այս սարքը VPN-ից կանջատվի և կկորցնի հասանելիությունը։ Դրա VPN կապի տվյալները կհեռացվեն սերվերի հաստատումից հետո։';
 
   @override
   String dialog_removeOther(Object name) {
@@ -627,7 +627,7 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'VPN-ը կդադարեցվի, և դուք պետք է նորից մուտք գործեք։ Ձեր գաղտնագրված VPN բանալիները կմնան այս հեռախոսում՝ հաջորդ միացման համար։';
+      'VPN-ը կդադարեցվի, և դուք պետք է նորից մուտք գործեք։ Ձեր գաղտնագրված VPN բանալիները կմնան այս սարքում՝ հաջորդ միացման համար։';
 
   @override
   String get action_cancel => 'Չեղարկել';
@@ -829,8 +829,7 @@ class AppLocalizationsHy extends AppLocalizations {
           'Android-ը ժամանակին չհաստատեց, որ VPN-ը դադարել է։ Նորից փորձեք այն դադարեցնել։',
       'flutter_disconnect_unexpected':
           'Անսպասելի սխալի պատճառով չհաջողվեց հաստատել թունելի դադարեցումը։',
-      'device_revoked':
-          'Սարքի VPN հասանելիությունը չեղարկվել է, և դրա տեղական գաղտնի տվյալները հեռացվել են։',
+      'device_revoked': 'Սարքի VPN հասանելիությունը չեղարկվել է։',
       'revoke_unexpected':
           'Սարքը չհաջողվեց հեռացնել։ Թարմացրեք ցանկը և նորից փորձեք։',
       'identity_renewal_unexpected':
@@ -906,6 +905,7 @@ class AppLocalizationsHy extends AppLocalizations {
       'network_captive_portal': 'Անհրաժեշտ է մուտք գործել ցանց',
       'network_unvalidated': 'Ցանց առանց ինտերնետի',
       'api_unreachable': 'FuzeVPN-ը չի պատասխանում',
+      'guest_claim_pending': 'Չավարտված գնում',
       'other': 'Ծառայությունը հասանելի չէ',
     });
     return '$_temp0';
@@ -977,6 +977,8 @@ class AppLocalizationsHy extends AppLocalizations {
           'Թվում է՝ այս ցանցը ինտերնետ հասանելիություն չի տալիս։ Փորձեք այլ ցանց։',
       'api_unreachable':
           'FuzeVPN-ը չի պատասխանում այս ցանցից։ Փորձեք ավելի ուշ կամ օգտագործեք այլ ցանց։',
+      'guest_claim_pending':
+          'Կայքում կատարված գնումն այս հասցեի համար դեռ ավարտված չէ։ Բացեք նամակը, որը հենց նոր ուղարկեցինք ձեզ։',
       'other': 'Սերվերում սխալ է տեղի ունեցել։ Նորից փորձեք ավելի ուշ։',
     });
     return '$_temp0';
@@ -1144,6 +1146,7 @@ class AppLocalizationsHy extends AppLocalizations {
       'stealth_engine_unavailable': 'Stealth-ը հասանելի չէ',
       'stealth_handshake_timeout': 'Stealth-ը չպատասխանեց',
       'cached_profile_unavailable': 'Պահված կապ չկա',
+      'start_requires_app': 'Սկսեք միացումը հավելվածից',
       'other': 'Չդասակարգված VPN սխալ',
     });
     return '$_temp0';
@@ -1209,7 +1212,7 @@ class AppLocalizationsHy extends AppLocalizations {
       'wireguard_stop_timeout':
           'WireGuard ծառայությունը սահմանված ժամանակում չհաստատեց VPN միջերեսի ազատումը։',
       'wireguard_handshake_timeout':
-          'Թունելը ժամանակին չհաստատեց սերվերի հետ կապի հաստատումը։',
+          'Սերվերը ժամանակին չպատասխանեց։ Փորձեք այլ պրոտոկոլ կամ վայր։',
       'openvpn_connection_timeout':
           'OpenVPN-ը ժամանակին չհաստատեց միացումը սերվերի հետ։',
       'openvpn_core_unavailable':
@@ -1239,7 +1242,7 @@ class AppLocalizationsHy extends AppLocalizations {
       'openvpn_profile_rejected':
           'Սերվերից ստացված պրոֆիլն անհամատեղելի է։ Վերստեղծեք այս սարքը և նորից փորձեք։',
       'openvpn_identity_inconsistent':
-          'Վկայագիրը չի համապատասխանում այս հեռախոսի անվտանգ ինքնությանը։ Տեղական պրոֆիլը չի փոխարինվել։',
+          'Վկայագիրը չի համապատասխանում այս սարքի անվտանգ ինքնությանը։ Տեղական պրոֆիլը չի փոխարինվել։',
       'tls_handshake_failed':
           'Սերվերը մերժեց TLS բանակցությունը։ Եթե խնդիրը շարունակվում է, վերստեղծեք պրոֆիլը։',
       'tls_alert_unknown_ca':
@@ -1363,6 +1366,8 @@ class AppLocalizationsHy extends AppLocalizations {
           'Թունելը չպատասխանեց Stealth-ի միջոցով։ Փորձեք ավելի ուշ կամ ընտրեք այլ վայր։',
       'cached_profile_unavailable':
           'FuzeVPN-ը հասանելի չէ, և ոչ մի պահված կապ չի համապատասխանում այս վայրին։ Փորձեք ավելի ուշ։',
+      'start_requires_app':
+          'VPN-ը հնարավոր չէ գործարկել կարգավորումներից։ Սկսեք միացումը FuzeVPN-ից։',
       'other':
           'Չփաստաթղթավորված համակարգային ճյուղում սխալ է տեղի ունեցել։ Ստորև ցուցադրված ախտորոշման կոդն ուղարկեք աջակցության ծառայությանը։',
     });
@@ -1513,7 +1518,7 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'Պահեք այս հաշվետվությունը ձեր հեռախոսում, որպեսզի հավելվածը փակելուց հետո այն մնա։';
+      'Պահեք այս հաշվետվությունը ձեր սարքում, որպեսզի հավելվածը փակելուց հետո այն մնա։';
 
   @override
   String get diagnostics_run => 'Գործարկել ախտորոշումը';
@@ -2558,4 +2563,72 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'Ընտրյալները բեռնվում են…';
+
+  @override
+  String get devices_outdated => 'Այս ցանկը կարող է հնացած լինել։';
+
+  @override
+  String get devices_removed =>
+      'Այս սարքը հեռացվել է ձեր հաշվից։ Միացրեք VPN-ը՝ սարքը նորից գրանցելու համար։';
+
+  @override
+  String get devices_removedVpnOn =>
+      'Այս սարքը հեռացվել է ձեր հաշվից, ուստի դրա VPN-ն այլևս չի կարող աշխատել։ Անջատեք VPN-ը, ապա նորից միացեք՝ սարքը կրկին գրանցելու համար։';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'Հաջորդ հնարավոր փոփոխությունը՝ $date';
+  }
+
+  @override
+  String get connection_protocolLocked =>
+      'Պրոտոկոլը փոխելու համար անջատեք VPN-ը։';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return '$name վայրն այս պահին հասանելի չէ։ Ընտրեք այլ վայր կամ նորից փորձեք ավելի ուշ։';
+  }
+
+  @override
+  String get settings_contactSupport => 'Դիմել աջակցության ծառայությանը';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'Այս բաժանորդագրությունն արդեն օգտագործվում է $limit սարքում։ Ստեղծեք ձեր հաշիվը՝ դրանք տեսնելու և մեկը հեռացնելու համար։';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'Առանց հաշվի այս սարքը հեռացնելուց հետո այլևս հնարավոր չի լինի նորից գրանցել։ Նախ ստեղծեք ձեր հաշիվը՝ VPN հասանելիությունը պահպանելու համար։';
+
+  @override
+  String get guest_deviceRemoved =>
+      'Այս սարքը հեռացվել է ձեր բաժանորդագրությունից։ Ստեղծեք ձեր հաշիվը՝ սարքը նորից գրանցելու համար։';
+
+  @override
+  String get notice_tryAgainLater => 'Նորից փորձեք ավելի ուշ։';
+
+  @override
+  String get billing_purchaseRefused =>
+      'Այս հաշվով այս պահին հնարավոր չէ բաժանորդագրվել։ Նորից փորձեք ավելի ուշ։';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'Ձեր ընթացիկ բաժանորդագրության համար կա չկատարված վճարում։ Կատարեք այն նախքան նորը սկսելը։';
+
+  @override
+  String get account_deletionPassword =>
+      'Մուտքագրեք ձեր գաղտնաբառը՝ հաշվի ջնջումը հաստատելու համար։';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'Գաղտնաբառը սխալ է։ Ձեր հաշիվը չի ջնջվել։';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'Այս հաշվում վճարման գործողություն է ընթանում։ Նորից փորձեք, երբ այն ավարտվի։';
+
+  @override
+  String get account_deletionUnavailable =>
+      'Այս հաշիվը հավելվածում ջնջել դեռ հնարավոր չէ։ Ջնջման հարցում ուղարկելու համար դիմեք աջակցության ծառայությանը։';
 }

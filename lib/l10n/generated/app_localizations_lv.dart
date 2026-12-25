@@ -391,7 +391,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'Apstipriniet e-pasta adresi, lai šajā tālrunī izmantotu VPN.';
+      'Apstipriniet e-pasta adresi, lai šajā ierīcē izmantotu VPN.';
 
   @override
   String get verification_resend => 'Nosūtīt e-pastu vēlreiz';
@@ -530,7 +530,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get devices_firstConnection =>
-      'Jūsu tālrunis tiks pievienots pirmā savienojuma laikā.';
+      'Šī ierīce tiks pievienota pirmā savienojuma laikā.';
 
   @override
   String get devices_thisDevice => 'Šī ierīce';
@@ -602,7 +602,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get theme_dark => 'Tumšs';
 
   @override
-  String get language_system => 'Tālruņa valoda';
+  String get language_system => 'Ierīces valoda';
 
   @override
   String get language_fr => 'Français';
@@ -621,7 +621,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'Šis tālrunis tiks atvienots no VPN un zaudēs piekļuvi. Tā VPN savienojuma dati tiks noņemti pēc servera apstiprinājuma.';
+      'Šī ierīce tiks atvienota no VPN un zaudēs piekļuvi. Tās VPN savienojuma dati tiks noņemti pēc servera apstiprinājuma.';
 
   @override
   String dialog_removeOther(Object name) {
@@ -633,7 +633,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'VPN tiks apturēts, un jums būs jāpierakstās vēlreiz. Šifrētās VPN atslēgas paliks šajā tālrunī nākamajam savienojumam.';
+      'VPN tiks apturēts, un jums būs jāpierakstās vēlreiz. Šifrētās VPN atslēgas paliks šajā ierīcē nākamajam savienojumam.';
 
   @override
   String get action_cancel => 'Atcelt';
@@ -834,8 +834,7 @@ class AppLocalizationsLv extends AppLocalizations {
           'Android noteiktajā laikā neapstiprināja VPN apturēšanu. Mēģiniet to apturēt vēlreiz.',
       'flutter_disconnect_unexpected':
           'Negaidīta kļūda neļāva apstiprināt, ka tunelis ir apturēts.',
-      'device_revoked':
-          'Ierīces VPN piekļuve tika atsaukta, un tās vietējie drošības dati tika noņemti.',
+      'device_revoked': 'Ierīces VPN piekļuve tika atsaukta.',
       'revoke_unexpected':
           'Ierīci neizdevās noņemt. Atsvaidziniet sarakstu un mēģiniet vēlreiz.',
       'identity_renewal_unexpected':
@@ -911,6 +910,7 @@ class AppLocalizationsLv extends AppLocalizations {
       'network_captive_portal': 'Nepieciešama pieteikšanās tīklā',
       'network_unvalidated': 'Tīkls bez interneta',
       'api_unreachable': 'FuzeVPN neatbild',
+      'guest_claim_pending': 'Nepabeigts pirkums',
       'other': 'Pakalpojums nav pieejams',
     });
     return '$_temp0';
@@ -986,6 +986,8 @@ class AppLocalizationsLv extends AppLocalizations {
           'Šķiet, ka šis tīkls nenodrošina piekļuvi internetam. Izmēģiniet citu tīklu.',
       'api_unreachable':
           'FuzeVPN neatbild no šī tīkla. Mēģiniet vēlāk vai izmantojiet citu tīklu.',
+      'guest_claim_pending':
+          'Vietnē veikts pirkums šai adresei vēl nav pabeigts. Atveriet e-pastu, ko jums tikko nosūtījām.',
       'other': 'Radās servera kļūda. Mēģiniet vēlāk.',
     });
     return '$_temp0';
@@ -1148,6 +1150,7 @@ class AppLocalizationsLv extends AppLocalizations {
       'stealth_engine_unavailable': 'Stealth nav pieejams',
       'stealth_handshake_timeout': 'Stealth neatbildēja',
       'cached_profile_unavailable': 'Nav saglabāta savienojuma',
+      'start_requires_app': 'Sāciet savienojumu lietotnē',
       'other': 'Neklasificēta natīvā VPN kļūda',
     });
     return '$_temp0';
@@ -1213,7 +1216,7 @@ class AppLocalizationsLv extends AppLocalizations {
       'wireguard_stop_timeout':
           'WireGuard pakalpojums noteiktajā laikā neapstiprināja VPN saskarnes atbrīvošanu.',
       'wireguard_handshake_timeout':
-          'Tunelis noteiktajā laikā neapstiprināja rokasspiedienu ar serveri.',
+          'Serveris laikus neatbildēja. Izmēģiniet citu protokolu vai atrašanās vietu.',
       'openvpn_connection_timeout':
           'OpenVPN noteiktajā laikā neapstiprināja savienojumu ar serveri.',
       'openvpn_core_unavailable':
@@ -1243,7 +1246,7 @@ class AppLocalizationsLv extends AppLocalizations {
       'openvpn_profile_rejected':
           'No servera saņemtais profils nav saderīgs. Atkārtoti izveidojiet šo ierīci un mēģiniet vēlreiz.',
       'openvpn_identity_inconsistent':
-          'Sertifikāts neatbilst šī tālruņa drošajai identitātei. Neviens vietējais profils netika aizstāts.',
+          'Sertifikāts neatbilst šīs ierīces drošajai identitātei. Neviens vietējais profils netika aizstāts.',
       'tls_handshake_failed':
           'Serveris noraidīja TLS saskaņošanu. Ja problēma saglabājas, atkārtoti izveidojiet profilu.',
       'tls_alert_unknown_ca':
@@ -1369,6 +1372,8 @@ class AppLocalizationsLv extends AppLocalizations {
           'Tunelis neatbildēja caur Stealth. Mēģiniet vēlāk vai izvēlieties citu atrašanās vietu.',
       'cached_profile_unavailable':
           'FuzeVPN nav sasniedzams, un neviens saglabātais savienojums neatbilst šai atrašanās vietai. Mēģiniet vēlāk.',
+      'start_requires_app':
+          'VPN nevar palaist no iestatījumiem. Sāciet savienojumu lietotnē FuzeVPN.',
       'other':
           'Kļūda nedokumentētā natīvā koda zarā. Nosūtiet tālāk redzamo diagnostikas kodu atbalsta dienestam.',
     });
@@ -1519,7 +1524,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'Saglabājiet šo pārskatu tālrunī, lai tas būtu pieejams arī pēc lietotnes aizvēršanas.';
+      'Saglabājiet šo pārskatu šajā ierīcē, lai tas būtu pieejams arī pēc lietotnes aizvēršanas.';
 
   @override
   String get diagnostics_run => 'Palaist diagnostiku';
@@ -2562,4 +2567,72 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'Ielādē izlasi…';
+
+  @override
+  String get devices_outdated => 'Šis saraksts, iespējams, nav aktuāls.';
+
+  @override
+  String get devices_removed =>
+      'Šī ierīce ir noņemta no jūsu konta. Izveidojiet VPN savienojumu, lai ierīci reģistrētu vēlreiz.';
+
+  @override
+  String get devices_removedVpnOn =>
+      'Šī ierīce ir noņemta no jūsu konta, tāpēc tās VPN vairs nevar darboties. Apturiet VPN un pēc tam izveidojiet savienojumu vēlreiz, lai ierīci atkal reģistrētu.';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'Nākamā maiņa iespējama: $date';
+  }
+
+  @override
+  String get connection_protocolLocked =>
+      'Lai mainītu protokolu, atvienojiet VPN.';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return 'Atrašanās vieta $name pašlaik nav pieejama. Izvēlieties citu atrašanās vietu vai mēģiniet vēlāk.';
+  }
+
+  @override
+  String get settings_contactSupport => 'Sazināties ar atbalsta dienestu';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'Šis abonements jau tiek izmantots $limit ierīcēs. Izveidojiet kontu, lai tās redzētu un vienu noņemtu.';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'Bez konta šo ierīci pēc noņemšanas vairs nevarēs reģistrēt. Vispirms izveidojiet kontu, lai saglabātu VPN piekļuvi.';
+
+  @override
+  String get guest_deviceRemoved =>
+      'Šī ierīce ir noņemta no jūsu abonementa. Izveidojiet kontu, lai ierīci reģistrētu vēlreiz.';
+
+  @override
+  String get notice_tryAgainLater => 'Vēlāk mēģiniet vēlreiz.';
+
+  @override
+  String get billing_purchaseRefused =>
+      'Ar šo kontu pašlaik nevar noformēt abonementu. Vēlāk mēģiniet vēlreiz.';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'Jūsu pašreizējam abonementam ir neveikts maksājums. Nokārtojiet to, pirms sākat jaunu abonementu.';
+
+  @override
+  String get account_deletionPassword =>
+      'Ievadiet savu paroli, lai apstiprinātu konta dzēšanu.';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'Parole ir nepareiza. Jūsu konts netika dzēsts.';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'Šajā kontā notiek maksājuma apstrāde. Mēģiniet vēlreiz, kad tā būs pabeigta.';
+
+  @override
+  String get account_deletionUnavailable =>
+      'Šo kontu lietotnē vēl nevar dzēst. Lai pieprasītu dzēšanu, sazinieties ar atbalsta dienestu.';
 }

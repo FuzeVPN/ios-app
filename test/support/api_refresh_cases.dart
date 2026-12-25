@@ -238,6 +238,8 @@ void apiRefreshTests() {
       () async {
         final h = await _refreshHarness();
         addTearDown(h.close);
+        h.api.deviceListResult = const DeviceList(limit: 2, devices: []);
+        await h.refresh(true);
         final pending = h.defer(false);
         final refresh = h.controller.refreshLocations();
         pending.reply.complete('available');
@@ -245,6 +247,17 @@ void apiRefreshTests() {
         expect(h.controller.selectedLocation?.id, 'available');
       },
     );
+
+    test('it never takes this device from where it is registered', () async {
+      final h = await _refreshHarness();
+      addTearDown(h.close);
+      final pending = h.defer(false);
+      final refresh = h.controller.refreshLocations();
+      pending.reply.complete('available');
+      await refresh;
+      expect(h.controller.selectedLocation?.id, _frankfurt.id);
+      expect(h.controller.selectedLocationUnlisted, isTrue);
+    });
 
     for (final publicFirst in [false, true]) {
       test(
@@ -410,7 +423,19 @@ class _QueuedRefreshApi extends _FakeApi {
     callsAfterInitialize++;
     return deviceReplies.isEmpty
         ? super.listDevices(token)
-        : deviceReplies.removeAt(0).receive().then(_devices);
+        : deviceReplies
+              .removeAt(0)
+              .receive()
+              .then(
+                // This device is still there: its list tells no removal.
+                (id) => DeviceList(
+                  limit: 2,
+                  devices: [
+                    ..._devices(id).devices,
+                    ..._devices('device-current').devices,
+                  ],
+                ),
+              );
   }
 
   @override

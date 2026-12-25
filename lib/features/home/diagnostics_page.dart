@@ -43,23 +43,31 @@ class _DiagnosticsSettingsCardState extends State<_DiagnosticsSettingsCard> {
           ),
           const SizedBox(height: 16),
           const Divider(height: 1),
-          const SizedBox(height: 6),
-          SwitchListTile.adaptive(
-            key: const ValueKey('automatic-diagnostics-toggle'),
-            contentPadding: EdgeInsets.zero,
-            title: Text(context.copy('diagnostics.automaticTitle')),
-            subtitle: Text(context.copy('diagnostics.automaticDescription')),
-            value: widget.controller.automaticDiagnostics,
-            onChanged: _saving ? null : _setAutomatic,
-          ),
-          const SizedBox(height: 8),
-          _DiagnosticPrivacyNote(text: context.copy('diagnostics.privacy')),
-          if (widget.controller.diagnosticsPreferenceFailed) ...[
-            const SizedBox(height: 10),
-            _DiagnosticMessage(
-              text: context.copy('diagnostics.preferenceFailed'),
-              error: true,
+          if (PlatformFeatures.supportsDiagnosticUpload) ...[
+            const SizedBox(height: 6),
+            SwitchListTile.adaptive(
+              key: const ValueKey('automatic-diagnostics-toggle'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(context.copy('diagnostics.automaticTitle')),
+              subtitle: Text(context.copy('diagnostics.automaticDescription')),
+              value: widget.controller.automaticDiagnostics,
+              onChanged: _saving || !widget.controller.canSendDiagnosticReport
+                  ? null
+                  : _setAutomatic,
             ),
+            const SizedBox(height: 8),
+            _DiagnosticPrivacyNote(text: context.copy('diagnostics.privacy')),
+            if (!widget.controller.canSendDiagnosticReport) ...[
+              const SizedBox(height: 10),
+              Text(context.copy('diagnostics.signedOut')),
+            ],
+            if (widget.controller.diagnosticsPreferenceFailed) ...[
+              const SizedBox(height: 10),
+              _DiagnosticMessage(
+                text: context.copy('diagnostics.preferenceFailed'),
+                error: true,
+              ),
+            ],
           ],
           const SizedBox(height: 20),
           OutlinedButton.icon(
@@ -103,7 +111,7 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
   Future<void> _run() async {
     widget.controller.clearDiagnosticReport();
     await widget.controller.runDiagnostics(
-      sendReport: _sendReport && widget.controller.isSignedIn,
+      sendReport: _sendReport && widget.controller.canSendDiagnosticReport,
     );
   }
 
@@ -115,7 +123,7 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
       final report = controller.diagnosticReport;
       final status = controller.diagnosticStatus;
       final busy = controller.diagnosticsBusy;
-      final canSend = controller.isSignedIn;
+      final canSend = controller.canSendDiagnosticReport;
       final account = controller.profile?.userId;
       if (account != _consentAccount || !canSend) {
         _sendReport = false;
@@ -138,32 +146,34 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      CheckboxListTile(
-                        key: const ValueKey('diagnostics-send-report'),
-                        contentPadding: EdgeInsets.zero,
-                        controlAffinity: ListTileControlAffinity.leading,
-                        title: Text(context.copy('diagnostics.sendReport')),
-                        subtitle: Text(context.copy('diagnostics.sendHint')),
-                        value: _sendReport && canSend,
-                        onChanged: !canSend || (busy && !_sendReport)
-                            ? null
-                            : (value) {
-                                final enabled = value ?? false;
-                                setState(() => _sendReport = enabled);
-                                if (!enabled) {
-                                  controller.cancelDiagnosticSending();
-                                }
-                              },
-                      ),
-                      const SizedBox(height: 8),
-                      _DiagnosticPrivacyNote(
-                        text: context.copy('diagnostics.privacy'),
-                      ),
-                      if (!canSend) ...[
-                        const SizedBox(height: 10),
-                        Text(context.copy('diagnostics.signedOut')),
+                      if (PlatformFeatures.supportsDiagnosticUpload) ...[
+                        CheckboxListTile(
+                          key: const ValueKey('diagnostics-send-report'),
+                          contentPadding: EdgeInsets.zero,
+                          controlAffinity: ListTileControlAffinity.leading,
+                          title: Text(context.copy('diagnostics.sendReport')),
+                          subtitle: Text(context.copy('diagnostics.sendHint')),
+                          value: _sendReport && canSend,
+                          onChanged: !canSend || (busy && !_sendReport)
+                              ? null
+                              : (value) {
+                                  final enabled = value ?? false;
+                                  setState(() => _sendReport = enabled);
+                                  if (!enabled) {
+                                    controller.cancelDiagnosticSending();
+                                  }
+                                },
+                        ),
+                        const SizedBox(height: 8),
+                        _DiagnosticPrivacyNote(
+                          text: context.copy('diagnostics.privacy'),
+                        ),
+                        if (!canSend) ...[
+                          const SizedBox(height: 10),
+                          Text(context.copy('diagnostics.signedOut')),
+                        ],
+                        const SizedBox(height: 20),
                       ],
-                      const SizedBox(height: 20),
                       FilledButton.icon(
                         key: const ValueKey('run-diagnostics'),
                         onPressed: busy ? null : _run,

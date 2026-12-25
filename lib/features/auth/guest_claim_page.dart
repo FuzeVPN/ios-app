@@ -13,6 +13,7 @@ import '../../widgets/fuze_design.dart';
 import '../../widgets/google_sign_in_button.dart';
 import '../../widgets/notice_card.dart';
 import '../../widgets/validation_error.dart';
+import '../../widgets/whole_words.dart';
 import 'auth_page.dart';
 import 'google_auth_page.dart';
 
@@ -296,7 +297,13 @@ class _GuestClaimPageState extends State<GuestClaimPage> {
       );
       // Leaving while the claim runs would drop the credentials the account
       // is about to hold: Back waits for the answer, as for the login.
-      return PopScope(canPop: !_claiming, child: page);
+      return PopScope(
+        canPop: !_claiming,
+        onPopInvokedWithResult: (didPop, _) {
+          if (didPop) widget.controller.leaveGuestClaim();
+        },
+        child: page,
+      );
     },
   );
 }
@@ -331,7 +338,7 @@ class OnboardingLegalLinks extends StatelessWidget {
               context,
               PublicLinks.terms(Localizations.localeOf(context)),
             ),
-            child: Text(context.copy('auth.termsLink')),
+            child: WholeWords(child: Text(context.copy('auth.termsLink'))),
           ),
           TextButton(
             key: const ValueKey('onboarding-privacy'),
@@ -339,7 +346,7 @@ class OnboardingLegalLinks extends StatelessWidget {
               context,
               PublicLinks.privacy(Localizations.localeOf(context)),
             ),
-            child: Text(context.copy('auth.privacyLink')),
+            child: WholeWords(child: Text(context.copy('auth.privacyLink'))),
           ),
         ],
       ),

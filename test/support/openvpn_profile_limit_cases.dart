@@ -25,6 +25,11 @@ void openVpnProfileLimitTests() {
             notAfter: DateTime.utc(2026, 11, 20, 12),
             renewalPending: false,
           );
+    // The API lists the profile it is asked to renew.
+    h.api.deviceListResult = _devices(
+      'device-current',
+      openVpn: mode != 'create',
+    );
     return h;
   }
 

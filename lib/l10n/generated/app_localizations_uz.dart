@@ -391,7 +391,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'Bu telefonda VPN’dan foydalanish uchun e-pochta manzilingizni tasdiqlang.';
+      'Bu qurilmada VPN’dan foydalanish uchun e-pochta manzilingizni tasdiqlang.';
 
   @override
   String get verification_resend => 'Xatni qayta yuborish';
@@ -528,7 +528,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get devices_firstConnection =>
-      'Telefoningiz birinchi ulanishda qoʻshiladi.';
+      'Bu qurilma birinchi ulanishda qoʻshiladi.';
 
   @override
   String get devices_thisDevice => 'Bu qurilma';
@@ -600,7 +600,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String get theme_dark => 'Qorongʻi';
 
   @override
-  String get language_system => 'Telefon tili';
+  String get language_system => 'Qurilma tili';
 
   @override
   String get language_fr => 'Français';
@@ -619,7 +619,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'Bu telefon VPN’dan uziladi va kirish huquqini yoʻqotadi. Uning VPN ulanish maʼlumotlari server tasdiqlaganidan soʻng oʻchiriladi.';
+      'Bu qurilma VPN’dan uziladi va kirish huquqini yoʻqotadi. Uning VPN ulanish maʼlumotlari server tasdiqlaganidan soʻng oʻchiriladi.';
 
   @override
   String dialog_removeOther(Object name) {
@@ -631,7 +631,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'VPN toʻxtaydi va hisobingizga qaytadan kirishingiz kerak boʻladi. Shifrlangan VPN kalitlaringiz keyingi ulanish uchun shu telefonda qoladi.';
+      'VPN toʻxtaydi va hisobingizga qaytadan kirishingiz kerak boʻladi. Shifrlangan VPN kalitlaringiz keyingi ulanish uchun shu qurilmada qoladi.';
 
   @override
   String get action_cancel => 'Bekor qilish';
@@ -836,8 +836,7 @@ class AppLocalizationsUz extends AppLocalizations {
           'Android VPN’ning oʻz vaqtida toʻxtaganini tasdiqlamadi. Uni qayta toʻxtatib koʻring.',
       'flutter_disconnect_unexpected':
           'Kutilmagan xatolik tunnel toʻxtaganini tasdiqlashga toʻsqinlik qildi.',
-      'device_revoked':
-          'Qurilmaning VPN kirish huquqi bekor qilindi va uning mahalliy maxfiy maʼlumotlari oʻchirildi.',
+      'device_revoked': 'Qurilmaning VPN kirish huquqi bekor qilindi.',
       'revoke_unexpected':
           'Qurilmani olib tashlab boʻlmadi. Roʻyxatni yangilab, qayta urinib koʻring.',
       'identity_renewal_unexpected':
@@ -914,6 +913,7 @@ class AppLocalizationsUz extends AppLocalizations {
       'network_captive_portal': 'Tarmoqqa kirish talab qilinadi',
       'network_unvalidated': 'Internetsiz tarmoq',
       'api_unreachable': 'FuzeVPN javob bermayapti',
+      'guest_claim_pending': 'Xarid hali yakunlanmagan',
       'other': 'Xizmat mavjud emas',
     });
     return '$_temp0';
@@ -992,6 +992,8 @@ class AppLocalizationsUz extends AppLocalizations {
           'Bu tarmoq internetga kirish bermayotganga oʻxshaydi. Boshqa tarmoqni sinab koʻring.',
       'api_unreachable':
           'FuzeVPN bu tarmoqdan javob bermayapti. Keyinroq qayta urinib koʻring yoki boshqa tarmoqdan foydalaning.',
+      'guest_claim_pending':
+          'Veb-saytda qilingan xarid ushbu manzil uchun yakunlanishini kutmoqda. Hozirgina sizga yuborgan xatimizni oching.',
       'other': 'Serverda xatolik yuz berdi. Keyinroq qayta urinib koʻring.',
     });
     return '$_temp0';
@@ -1164,6 +1166,7 @@ class AppLocalizationsUz extends AppLocalizations {
       'stealth_engine_unavailable': 'Stealth mavjud emas',
       'stealth_handshake_timeout': 'Stealth javob bermadi',
       'cached_profile_unavailable': 'Saqlangan ulanish yoʻq',
+      'start_requires_app': 'Ulanishni ilovadan boshlang',
       'other': 'Tasniflanmagan ichki VPN xatosi',
     });
     return '$_temp0';
@@ -1229,7 +1232,7 @@ class AppLocalizationsUz extends AppLocalizations {
       'wireguard_stop_timeout':
           'WireGuard xizmati belgilangan vaqt ichida VPN interfeysini boʻshatganini tasdiqlamadi.',
       'wireguard_handshake_timeout':
-          'Tunnel belgilangan vaqtda server bilan xavfsiz almashinuvni tasdiqlamadi.',
+          'Server oʻz vaqtida javob bermadi. Boshqa protokol yoki joylashuvni sinab koʻring.',
       'openvpn_connection_timeout':
           'OpenVPN belgilangan vaqtda serverga ulanishni tasdiqlamadi.',
       'openvpn_core_unavailable':
@@ -1259,7 +1262,7 @@ class AppLocalizationsUz extends AppLocalizations {
       'openvpn_profile_rejected':
           'Serverdan olingan profil mos emas. Qurilmani qayta yaratib, yana urinib koʻring.',
       'openvpn_identity_inconsistent':
-          'Sertifikat bu telefonning xavfsiz identifikatoriga mos kelmaydi. Mahalliy profil almashtirilmadi.',
+          'Sertifikat bu qurilmaning xavfsiz identifikatoriga mos kelmaydi. Mahalliy profil almashtirilmadi.',
       'tls_handshake_failed':
           'Server TLS muzokarasini rad etdi. Muammo davom etsa, profilni qayta yarating.',
       'tls_alert_unknown_ca':
@@ -1383,6 +1386,8 @@ class AppLocalizationsUz extends AppLocalizations {
           'Tunnel Stealth orqali javob bermadi. Keyinroq qayta urinib koʻring yoki boshqa joylashuvni tanlang.',
       'cached_profile_unavailable':
           'FuzeVPN mavjud emas va hech bir saqlangan ulanish bu joylashuvga mos kelmaydi. Keyinroq qayta urinib koʻring.',
+      'start_requires_app':
+          'VPN’ni sozlamalardan ishga tushirib boʻlmaydi. Ulanishni FuzeVPN’dan boshlang.',
       'other':
           'Hujjatlashtirilmagan ichki kod yoʻli ishlamay qoldi. Quyida koʻrsatilgan diagnostika kodini qoʻllab-quvvatlash xizmatiga yuboring.',
     });
@@ -1533,7 +1538,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'Ilova yopilgandan keyin ham saqlanib qolishi uchun hisobotni telefoningizga saqlang.';
+      'Ilova yopilgandan keyin ham saqlanib qolishi uchun hisobotni qurilmangizga saqlang.';
 
   @override
   String get diagnostics_run => 'Diagnostikani ishga tushirish';
@@ -2584,4 +2589,73 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'Sevimlilar yuklanmoqda…';
+
+  @override
+  String get devices_outdated => 'Bu roʻyxat eskirgan boʻlishi mumkin.';
+
+  @override
+  String get devices_removed =>
+      'Bu qurilma hisobingizdan olib tashlandi. Uni qayta roʻyxatdan oʻtkazish uchun VPN’ga ulaning.';
+
+  @override
+  String get devices_removedVpnOn =>
+      'Bu qurilma hisobingizdan olib tashlandi, shuning uchun uning VPN’i endi ishlay olmaydi. VPN’ni toʻxtating, soʻng qurilmani qayta roʻyxatdan oʻtkazish uchun yana ulaning.';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'Keyingi oʻzgartirish imkoniyati: $date';
+  }
+
+  @override
+  String get connection_protocolLocked =>
+      'Protokolni oʻzgartirish uchun VPN’ni uzing.';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return '$name joylashuvi hozircha mavjud emas. Boshqa joylashuvni tanlang yoki keyinroq qayta urinib koʻring.';
+  }
+
+  @override
+  String get settings_contactSupport =>
+      'Qoʻllab-quvvatlash xizmatiga murojaat qilish';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'Bu obunadan allaqachon $limit ta qurilmada foydalanilmoqda. Ularni koʻrish va birini olib tashlash uchun hisobingizni yarating.';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'Hisobsiz bu qurilmani olib tashlangandan soʻng qayta roʻyxatdan oʻtkazib boʻlmaydi. VPN kirish huquqini saqlab qolish uchun avval hisobingizni yarating.';
+
+  @override
+  String get guest_deviceRemoved =>
+      'Bu qurilma obunangizdan olib tashlandi. Uni qayta roʻyxatdan oʻtkazish uchun hisobingizni yarating.';
+
+  @override
+  String get notice_tryAgainLater => 'Keyinroq qayta urinib koʻring.';
+
+  @override
+  String get billing_purchaseRefused =>
+      'Bu hisob hozircha obuna boʻla olmaydi. Keyinroq qayta urinib koʻring.';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'Joriy obunangiz uchun toʻlanmagan toʻlov bor. Yangi obunani boshlashdan oldin uni toʻlang.';
+
+  @override
+  String get account_deletionPassword =>
+      'Hisobingizni oʻchirishni tasdiqlash uchun parolingizni kiriting.';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'Parol notoʻgʻri. Hisobingiz oʻchirilmadi.';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'Bu hisobda toʻlov amali bajarilmoqda. Amal tugagach, qayta urinib koʻring.';
+
+  @override
+  String get account_deletionUnavailable =>
+      'Bu hisobni hozircha ilovada oʻchirib boʻlmaydi. Oʻchirishni soʻrash uchun qoʻllab-quvvatlash xizmatiga murojaat qiling.';
 }

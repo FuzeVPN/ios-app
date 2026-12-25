@@ -69,6 +69,17 @@ const deviceConfiguration = DeviceConfiguration(
   endpoint: '192.0.2.1:51820',
   allowedIps: <String>['0.0.0.0/0'],
 );
+
+/// This device in its account's list, once it is registered.
+const registeredDevice = VpnDevice(
+  deviceId: 'device-a',
+  name: 'FuzeVPN',
+  location: frankfurt,
+  createdAt: null,
+  profiles: <VpnProfile>[
+    VpnProfile(protocol: VpnProtocol.wireGuard, status: 'active'),
+  ],
+);
 const unauthorized = ApiException(statusCode: 401, errorCode: 'unauthorized');
 const smartDnsLondon = SmartDnsNode(
   id: 'london-01',
@@ -125,6 +136,9 @@ class SessionApi extends Fake
   Future<DeviceConfiguration> Function(String token, String locationId)?
   onRegister;
   Future<DeviceList> Function(String token)? onDevices;
+
+  /// Whether this app holds a registered device: the account lists it.
+  bool Function() deviceRegistered = () => false;
 
   /// Scripted /me answers per token, consumed in order (profile or error).
   final meScript = <String, List<Object>>{};
@@ -208,7 +222,10 @@ class SessionApi extends Fake
     deviceTokens.add(token);
     return onDevices != null
         ? await onDevices!(token)
-        : const DeviceList(limit: 2, devices: <VpnDevice>[]);
+        : DeviceList(
+            limit: 2,
+            devices: <VpnDevice>[if (deviceRegistered()) registeredDevice],
+          );
   }
 
   @override
@@ -722,6 +739,7 @@ class SessionHarness {
     DiagnosticService? diagnostics,
   }) {
     store = SessionStore(tunnel, nativeModel: nativeModel);
+    api.deviceRegistered = () => store.deviceIds.containsValue('device-a');
     controller = VpnAppController(
       api: api,
       sessionStore: store,

@@ -3453,7 +3453,7 @@ void main() {
     });
 
     testWidgets(
-      'affiche la progression et désactive la connexion pendant migration',
+      'affiche la progression et reprend une migration que rien ne suit plus',
       (WidgetTester tester) async {
         final _UiHarness harness = _UiHarness(migrationMaxPollAttempts: 1);
         addTearDown(harness.close);
@@ -3480,10 +3480,11 @@ void main() {
 
         final Finder button = find.widgetWithText(
           FilledButton,
-          'Changement d’emplacement…',
+          'Reprendre le changement',
         );
         expect(button, findsOneWidget);
-        expect(tester.widget<FilledButton>(button).onPressed, isNull);
+        expect(tester.widget<FilledButton>(button).onPressed, isNotNull);
+        expect(find.text('Changement d’emplacement…'), findsNothing);
         await _scrollTo(
           tester,
           find.text('Changement d’emplacement'),
@@ -3500,7 +3501,11 @@ void main() {
           find.text('Délai entre deux vérifications : 7 s.'),
           findsOneWidget,
         );
-        expect(find.text('Reprendre le changement'), findsOneWidget);
+        // The card leaves it to the main button.
+        expect(
+          find.widgetWithText(OutlinedButton, 'Reprendre le changement'),
+          findsNothing,
+        );
       },
     );
 

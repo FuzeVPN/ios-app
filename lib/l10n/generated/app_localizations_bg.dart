@@ -392,7 +392,7 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'Потвърдете имейл адреса си, за да използвате VPN на този телефон.';
+      'Потвърдете имейл адреса си, за да използвате VPN на това устройство.';
 
   @override
   String get verification_resend => 'Изпратете имейла отново';
@@ -527,7 +527,7 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get devices_firstConnection =>
-      'Телефонът ви ще бъде добавен при първата връзка.';
+      'Това устройство ще бъде добавено при първата връзка.';
 
   @override
   String get devices_thisDevice => 'Това устройство';
@@ -600,7 +600,7 @@ class AppLocalizationsBg extends AppLocalizations {
   String get theme_dark => 'Тъмна';
 
   @override
-  String get language_system => 'Език на телефона';
+  String get language_system => 'Език на устройството';
 
   @override
   String get language_fr => 'Français';
@@ -619,7 +619,7 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'Този телефон ще прекъсне връзката с VPN и ще загуби достъп. Данните за VPN връзката му ще бъдат премахнати, след като сървърът потвърди.';
+      'Това устройство ще прекъсне връзката с VPN и ще загуби достъп. Данните за VPN връзката му ще бъдат премахнати, след като сървърът потвърди.';
 
   @override
   String dialog_removeOther(Object name) {
@@ -631,7 +631,7 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'VPN ще спре и ще трябва отново да влезете в акаунта си. Криптираните ви VPN ключове ще останат на този телефон за следващата ви връзка.';
+      'VPN ще спре и ще трябва отново да влезете в акаунта си. Криптираните ви VPN ключове ще останат на това устройство за следващата ви връзка.';
 
   @override
   String get action_cancel => 'Отказ';
@@ -837,8 +837,7 @@ class AppLocalizationsBg extends AppLocalizations {
           'Android не потвърди навреме, че VPN е спрян. Опитайте да го спрете отново.',
       'flutter_disconnect_unexpected':
           'Непредвидена грешка попречи да се потвърди спирането на тунела.',
-      'device_revoked':
-          'VPN достъпът на устройството е отнет и локалните му секретни данни са премахнати.',
+      'device_revoked': 'VPN достъпът на устройството е отнет.',
       'revoke_unexpected':
           'Устройството не можа да бъде премахнато. Обновете списъка и опитайте отново.',
       'identity_renewal_unexpected':
@@ -916,6 +915,7 @@ class AppLocalizationsBg extends AppLocalizations {
       'network_captive_portal': 'Нужно е влизане в мрежата',
       'network_unvalidated': 'Мрежа без интернет',
       'api_unreachable': 'FuzeVPN не отговаря',
+      'guest_claim_pending': 'Покупка за завършване',
       'other': 'Услугата е недостъпна',
     });
     return '$_temp0';
@@ -987,6 +987,8 @@ class AppLocalizationsBg extends AppLocalizations {
           'Изглежда, че тази мрежа не дава достъп до интернет. Опитайте друга мрежа.',
       'api_unreachable':
           'FuzeVPN не отговаря от тази мрежа. Опитайте по-късно или използвайте друга мрежа.',
+      'guest_claim_pending':
+          'Покупка, направена на уебсайта, очаква да бъде завършена за този адрес. Отворете имейла, който току-що ви изпратихме.',
       'other': 'Възникна грешка в сървъра. Опитайте отново по-късно.',
     });
     return '$_temp0';
@@ -1165,6 +1167,7 @@ class AppLocalizationsBg extends AppLocalizations {
       'stealth_engine_unavailable': 'Stealth не е наличен',
       'stealth_handshake_timeout': 'Stealth не отговори',
       'cached_profile_unavailable': 'Няма запазена връзка',
+      'start_requires_app': 'Стартирайте връзката от приложението',
       'other': 'Некласифицирана нативна VPN грешка',
     });
     return '$_temp0';
@@ -1230,7 +1233,7 @@ class AppLocalizationsBg extends AppLocalizations {
       'wireguard_stop_timeout':
           'Услугата WireGuard не потвърди освобождаването на VPN интерфейса в рамките на допустимото време.',
       'wireguard_handshake_timeout':
-          'Тунелът не потвърди ръкостискане със сървъра навреме.',
+          'Сървърът не отговори навреме. Опитайте с друг протокол или друго местоположение.',
       'openvpn_connection_timeout':
           'OpenVPN не потвърди връзката със сървъра навреме.',
       'openvpn_core_unavailable':
@@ -1260,7 +1263,7 @@ class AppLocalizationsBg extends AppLocalizations {
       'openvpn_profile_rejected':
           'Профилът, получен от сървъра, е несъвместим. Създайте отново устройството и опитайте пак.',
       'openvpn_identity_inconsistent':
-          'Сертификатът не съответства на защитената идентичност на този телефон. Не е заменен локален профил.',
+          'Сертификатът не съответства на защитената идентичност на това устройство. Не е заменен локален профил.',
       'tls_handshake_failed':
           'Сървърът отхвърли TLS договарянето. Ако проблемът продължава, създайте отново профила.',
       'tls_alert_unknown_ca':
@@ -1386,6 +1389,8 @@ class AppLocalizationsBg extends AppLocalizations {
           'Тунелът не отговори през Stealth. Опитайте по-късно или изберете друго местоположение.',
       'cached_profile_unavailable':
           'FuzeVPN е недостъпен и никоя запазена връзка не съответства на това местоположение. Опитайте по-късно.',
+      'start_requires_app':
+          'VPN не може да се стартира от настройките. Стартирайте връзката от FuzeVPN.',
       'other':
           'Възникна грешка в недокументиран нативен клон на кода. Изпратете диагностичния код, показан по-долу, до поддръжката.',
     });
@@ -1537,7 +1542,7 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'Запазете този доклад на телефона си, за да остане след затваряне на приложението.';
+      'Запазете този доклад на това устройство, за да остане след затваряне на приложението.';
 
   @override
   String get diagnostics_run => 'Стартиране на диагностика';
@@ -2581,4 +2586,72 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'Зареждане на любимите…';
+
+  @override
+  String get devices_outdated => 'Този списък може да не е актуален.';
+
+  @override
+  String get devices_removed =>
+      'Това устройство е премахнато от акаунта ви. Свържете VPN, за да регистрирате устройството отново.';
+
+  @override
+  String get devices_removedVpnOn =>
+      'Това устройство е премахнато от акаунта ви, затова неговият VPN вече не може да работи. Спрете VPN, след което се свържете отново, за да регистрирате устройството пак.';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'Следваща възможна промяна: $date';
+  }
+
+  @override
+  String get connection_protocolLocked =>
+      'Прекъснете VPN връзката, за да смените протокола.';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return 'Местоположението $name в момента не е налично. Изберете друго местоположение или опитайте отново по-късно.';
+  }
+
+  @override
+  String get settings_contactSupport => 'Свързване с поддръжката';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'Този абонамент вече се използва на $limit устройства. Създайте акаунта си, за да ги видите и да премахнете някое от тях.';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'Без акаунт това устройство няма да може да се регистрира отново, след като бъде премахнато. Първо създайте акаунта си, за да запазите VPN достъпа си.';
+
+  @override
+  String get guest_deviceRemoved =>
+      'Това устройство е премахнато от абонамента ви. Създайте акаунта си, за да го регистрирате отново.';
+
+  @override
+  String get notice_tryAgainLater => 'Опитайте отново по-късно.';
+
+  @override
+  String get billing_purchaseRefused =>
+      'В момента не може да се направи абонамент с този акаунт. Опитайте отново по-късно.';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'Имате неизвършено плащане по текущия си абонамент. Уредете го, преди да започнете нов.';
+
+  @override
+  String get account_deletionPassword =>
+      'Въведете паролата си, за да потвърдите изтриването на акаунта си.';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'Неправилна парола. Акаунтът ви не е изтрит.';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'По този акаунт тече платежна операция. Опитайте отново, когато приключи.';
+
+  @override
+  String get account_deletionUnavailable =>
+      'Този акаунт все още не може да бъде изтрит в приложението. Свържете се с поддръжката, за да заявите изтриването му.';
 }

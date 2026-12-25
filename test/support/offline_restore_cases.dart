@@ -7,6 +7,35 @@ class _OfflineStore extends _FakeSessionStore implements PendingAdmissionStore {
   Future<bool> readStoredSessionIsPendingAdmission() async => pending;
 }
 
+/// The bridge of a renewable session: [failure] answers its renewals.
+class _RenewableOfflineStore extends _OfflineStore
+    implements SessionRenewalStore {
+  SessionRenewalError failure = SessionRenewalError.unavailable;
+  int asked = 0;
+
+  /// Held until completed, like a request on a silent network.
+  Completer<void>? gate;
+
+  @override
+  Future<SessionRenewal> ensureFreshSession({
+    String? userId,
+    bool force = false,
+    String? refusedAccessToken,
+  }) async {
+    asked++;
+    await gate?.future;
+    throw SessionRenewalFailure(failure);
+  }
+
+  @override
+  Future<SessionRenewal> upgradeSession({required String userId}) async =>
+      SessionRenewal(renewable: true, session: storedSession!);
+
+  @override
+  Future<bool> logoutSession({String? userId, String? accessToken}) async =>
+      true;
+}
+
 class _OfflineTunnel extends _PreparedTunnel implements OfflinePreparedGateway {
   PreparedTarget? target = const PreparedTarget(
     accountId: 'user-a',
@@ -39,6 +68,7 @@ void offlineRestoreTests() {
     String? selected = location,
     ApiFailure failure = offline,
     void Function(_OfflineStore)? prepare,
+    _OfflineStore? store,
   }) async {
     tunnel
       ..keepEntries(device)
@@ -51,7 +81,7 @@ void offlineRestoreTests() {
         locationId: location,
         locationName: 'Frankfurt 1',
       );
-    final offlineStore = _OfflineStore();
+    final offlineStore = store ?? _OfflineStore();
     final h = await _restoredHarness(
       events: [],
       withTunnel: tunnel,
@@ -280,6 +310,128 @@ void offlineRestoreTests() {
         expect(h.controller.isConnecting, isFalse);
         expect(h.controller.isSignedIn, isFalse);
         if (logout) expect(h.controller.offlinePreparedTarget, isNull);
+      });
+    }
+
+    // The access lasts an hour; the right to renew it, a year.
+    void expire(_OfflineStore store) => store.storedSession = AuthSession(
+      accessToken: 'session-a',
+      expiresAt: DateTime.now().toUtc().subtract(const Duration(minutes: 30)),
+    );
+
+    test('an access expired while the API is out of reach still offers the '
+        'prepared node, at launch and after each retry', () async {
+      final tunnel = _OfflineTunnel();
+      final store = _RenewableOfflineStore();
+      final h = await restore(tunnel, store: store, prepare: expire);
+      expect(h.controller.offlinePreparedTarget?.locationName, 'Frankfurt 1');
+      expect(h.controller.notice, isNotNull);
+      tunnel.target = null;
+      await h.controller.retryAccountRestoration();
+      expect(h.controller.offlinePreparedTarget, isNull);
+      tunnel.target = const PreparedTarget(
+        accountId: account,
+        deviceId: device,
+        locationId: location,
+        locationName: 'Frankfurt 1',
+      );
+      await h.controller.retryAccountRestoration();
+      expect(store.asked, 3);
+      expect(h.controller.offlinePreparedTarget?.locationName, 'Frankfurt 1');
+      expect(h.controller.hasPendingAccountRestoration, isTrue);
+      await h.controller.connectOfflinePrepared();
+      expect(tunnel.starts, [
+        (account, device, location, ProtocolPreference.automatic),
+      ]);
+      expect(h.controller.isConnected, isTrue);
+      // Never signed in by that connection: /me alone admits the account.
+      expect(h.controller.isSignedIn, isFalse);
+      expect(h.api.meTokens, isEmpty);
+    });
+
+    for (final refusal in [
+      SessionRenewalError.unauthorized,
+      SessionRenewalError.refreshExpired,
+    ]) {
+      test('a renewal refused (${refusal.name}) ends the session and offers '
+          'nothing', () async {
+        final tunnel = _OfflineTunnel();
+        final store = _RenewableOfflineStore();
+        final h = await restore(tunnel, store: store, prepare: expire);
+        expect(h.controller.offlinePreparedTarget, isNotNull);
+        store.failure = refusal;
+        await h.controller.retryAccountRestoration();
+        expect(h.controller.offlinePreparedTarget, isNull);
+        expect(h.controller.sessionIdentity, isNull);
+        await h.controller.connectOfflinePrepared();
+        expect(tunnel.starts, isEmpty);
+      });
+    }
+
+    test('an access being renewed shows the retry under way, and neither '
+        'another retry nor a connection starts meanwhile', () async {
+      final tunnel = _OfflineTunnel();
+      final store = _RenewableOfflineStore();
+      final h = await restore(tunnel, store: store, prepare: expire);
+      store.gate = Completer<void>();
+      final retry = h.controller.retryAccountRestoration();
+      await pumpEventQueue();
+      expect(h.controller.isRestoringAccount, isTrue);
+      expect(h.controller.offlinePreparedTarget, isNull);
+      await h.controller.retryAccountRestoration();
+      await h.controller.connectOfflinePrepared();
+      expect(store.asked, 2);
+      expect(tunnel.starts, isEmpty);
+      store.gate!.complete();
+      await retry;
+      expect(h.controller.isRestoringAccount, isFalse);
+      expect(h.controller.offlinePreparedTarget, isNotNull);
+    });
+
+    test('signing out while the access is being renewed offers nothing '
+        'afterwards', () async {
+      final tunnel = _OfflineTunnel();
+      final store = _RenewableOfflineStore();
+      final h = await restore(tunnel, store: store, prepare: expire);
+      store.gate = Completer<void>();
+      final retry = h.controller.retryAccountRestoration();
+      await pumpEventQueue();
+      final leaving = h.controller.signOut();
+      store.gate!.complete();
+      await Future.wait([retry, leaving]);
+      expect(h.controller.offlinePreparedTarget, isNull);
+      expect(h.controller.hasPendingAccountRestoration, isFalse);
+      expect(h.controller.isRestoringAccount, isFalse);
+      expect(h.controller.notice, isNull);
+    });
+
+    for (final (name, failure, offered) in <(String, ApiFailure, bool)>[
+      ('429', const ApiException(statusCode: 429, errorCode: 'rate'), true),
+      ('500', const ApiException(statusCode: 500, errorCode: 'server'), true),
+      ('503', const ApiException(statusCode: 503, errorCode: 'proxy'), true),
+      (
+        'an unreadable answer',
+        const ApiProtocolException(statusCode: 200),
+        true,
+      ),
+      (
+        '401',
+        const ApiException(statusCode: 401, errorCode: 'unauthorized'),
+        false,
+      ),
+      (
+        '403',
+        const ApiException(statusCode: 403, errorCode: 'forbidden'),
+        false,
+      ),
+    ]) {
+      test('a launch answered by $name '
+          '${offered ? 'offers' : 'withdraws'} the prepared node', () async {
+        final tunnel = _OfflineTunnel();
+        final h = await restore(tunnel, failure: failure);
+        expect(h.controller.offlinePreparedTarget != null, offered);
+        await h.controller.connectOfflinePrepared();
+        expect(tunnel.starts, hasLength(offered ? 1 : 0));
       });
     }
 

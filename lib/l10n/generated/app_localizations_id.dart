@@ -390,7 +390,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'Konfirmasikan alamat email Anda untuk menggunakan VPN di ponsel ini.';
+      'Konfirmasikan alamat email Anda untuk menggunakan VPN di perangkat ini.';
 
   @override
   String get verification_resend => 'Kirim ulang email';
@@ -525,7 +525,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get devices_firstConnection =>
-      'Ponsel Anda akan ditambahkan saat koneksi pertama.';
+      'Perangkat ini akan ditambahkan saat koneksi pertama.';
 
   @override
   String get devices_thisDevice => 'Perangkat ini';
@@ -599,7 +599,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get theme_dark => 'Gelap';
 
   @override
-  String get language_system => 'Bahasa ponsel';
+  String get language_system => 'Bahasa perangkat';
 
   @override
   String get language_fr => 'Français';
@@ -618,7 +618,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'Ponsel ini akan terputus dari VPN dan kehilangan akses. Data koneksi VPN-nya akan dihapus setelah server mengonfirmasi.';
+      'Perangkat ini akan terputus dari VPN dan kehilangan akses. Data koneksi VPN-nya akan dihapus setelah server mengonfirmasi.';
 
   @override
   String dialog_removeOther(Object name) {
@@ -630,7 +630,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'VPN akan dihentikan dan Anda harus masuk kembali. Kunci VPN terenkripsi Anda akan tetap berada di ponsel ini untuk koneksi berikutnya.';
+      'VPN akan dihentikan dan Anda harus masuk kembali. Kunci VPN terenkripsi Anda akan tetap berada di perangkat ini untuk koneksi berikutnya.';
 
   @override
   String get action_cancel => 'Batal';
@@ -831,8 +831,7 @@ class AppLocalizationsId extends AppLocalizations {
           'Android tidak mengonfirmasi bahwa VPN berhenti tepat waktu. Coba hentikan lagi.',
       'flutter_disconnect_unexpected':
           'Kesalahan tak terduga menghalangi konfirmasi bahwa tunnel telah berhenti.',
-      'device_revoked':
-          'Akses VPN perangkat telah dicabut dan rahasia lokalnya telah dihapus.',
+      'device_revoked': 'Akses VPN perangkat telah dicabut.',
       'revoke_unexpected':
           'Perangkat tidak dapat dihapus. Segarkan daftar dan coba lagi.',
       'identity_renewal_unexpected':
@@ -908,6 +907,7 @@ class AppLocalizationsId extends AppLocalizations {
       'network_captive_portal': 'Perlu masuk ke jaringan',
       'network_unvalidated': 'Jaringan tanpa internet',
       'api_unreachable': 'FuzeVPN tidak merespons',
+      'guest_claim_pending': 'Pembelian belum selesai',
       'other': 'Layanan tidak tersedia',
     });
     return '$_temp0';
@@ -980,6 +980,8 @@ class AppLocalizationsId extends AppLocalizations {
           'Jaringan ini tampaknya tidak memberi akses internet. Coba jaringan lain.',
       'api_unreachable':
           'FuzeVPN tidak merespons dari jaringan ini. Coba lagi nanti atau gunakan jaringan lain.',
+      'guest_claim_pending':
+          'Pembelian yang dilakukan di situs web masih menunggu diselesaikan untuk alamat ini. Buka email yang baru saja kami kirimkan kepada Anda.',
       'other': 'Terjadi kesalahan server. Coba lagi nanti.',
     });
     return '$_temp0';
@@ -1141,6 +1143,7 @@ class AppLocalizationsId extends AppLocalizations {
       'stealth_engine_unavailable': 'Stealth tidak tersedia',
       'stealth_handshake_timeout': 'Stealth tidak merespons',
       'cached_profile_unavailable': 'Tidak ada koneksi tersimpan',
+      'start_requires_app': 'Mulai koneksi dari aplikasi',
       'other': 'Kesalahan VPN asli yang tidak terklasifikasi',
     });
     return '$_temp0';
@@ -1205,7 +1208,7 @@ class AppLocalizationsId extends AppLocalizations {
       'wireguard_stop_timeout':
           'Layanan WireGuard tidak mengonfirmasi pelepasan antarmuka VPN dalam batas waktu.',
       'wireguard_handshake_timeout':
-          'Tunnel tidak mengonfirmasi handshake dengan server tepat waktu.',
+          'Server tidak merespons tepat waktu. Coba protokol atau lokasi lain.',
       'openvpn_connection_timeout':
           'OpenVPN tidak mengonfirmasi koneksi ke server tepat waktu.',
       'openvpn_core_unavailable':
@@ -1235,7 +1238,7 @@ class AppLocalizationsId extends AppLocalizations {
       'openvpn_profile_rejected':
           'Profil yang diterima dari server tidak kompatibel. Buat ulang perangkat ini dan coba lagi.',
       'openvpn_identity_inconsistent':
-          'Sertifikat tidak cocok dengan identitas aman ponsel ini. Tidak ada profil lokal yang diganti.',
+          'Sertifikat tidak cocok dengan identitas aman perangkat ini. Tidak ada profil lokal yang diganti.',
       'tls_handshake_failed':
           'Server menolak negosiasi TLS. Buat ulang profil jika masalah berlanjut.',
       'tls_alert_unknown_ca':
@@ -1359,6 +1362,8 @@ class AppLocalizationsId extends AppLocalizations {
           'Terowongan tidak merespons melalui Stealth. Coba lagi nanti atau pilih lokasi lain.',
       'cached_profile_unavailable':
           'FuzeVPN tidak dapat dijangkau dan tidak ada koneksi tersimpan yang cocok dengan lokasi ini. Coba lagi nanti.',
+      'start_requires_app':
+          'VPN tidak dapat dimulai dari pengaturan. Mulai koneksi dari FuzeVPN.',
       'other':
           'Cabang asli yang tidak terdokumentasi gagal. Kirim kode diagnostik yang ditampilkan di bawah kepada dukungan.',
     });
@@ -1509,7 +1514,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'Simpan laporan ini di ponsel agar tetap ada setelah aplikasi ditutup.';
+      'Simpan laporan ini di perangkat ini agar tetap ada setelah aplikasi ditutup.';
 
   @override
   String get diagnostics_run => 'Jalankan diagnostik';
@@ -2553,4 +2558,72 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'Memuat favorit…';
+
+  @override
+  String get devices_outdated => 'Daftar ini mungkin bukan yang terbaru.';
+
+  @override
+  String get devices_removed =>
+      'Perangkat ini telah dihapus dari akun Anda. Hubungkan VPN untuk mendaftarkannya lagi.';
+
+  @override
+  String get devices_removedVpnOn =>
+      'Perangkat ini telah dihapus dari akun Anda, sehingga VPN-nya tidak dapat berfungsi lagi. Hentikan VPN, lalu hubungkan kembali untuk mendaftarkan perangkat ini lagi.';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'Dapat diubah lagi pada: $date';
+  }
+
+  @override
+  String get connection_protocolLocked =>
+      'Putuskan VPN untuk mengubah protokol.';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return 'Lokasi $name saat ini tidak tersedia. Pilih lokasi lain atau coba lagi nanti.';
+  }
+
+  @override
+  String get settings_contactSupport => 'Hubungi dukungan';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'Langganan ini sudah digunakan di $limit perangkat. Buat akun Anda untuk melihatnya dan menghapus salah satunya.';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'Tanpa akun, perangkat ini tidak dapat didaftarkan lagi setelah dihapus. Buat akun Anda terlebih dahulu untuk mempertahankan akses VPN.';
+
+  @override
+  String get guest_deviceRemoved =>
+      'Perangkat ini telah dihapus dari langganan Anda. Buat akun Anda untuk mendaftarkannya lagi.';
+
+  @override
+  String get notice_tryAgainLater => 'Coba lagi nanti.';
+
+  @override
+  String get billing_purchaseRefused =>
+      'Akun ini tidak dapat berlangganan saat ini. Coba lagi nanti.';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'Ada pembayaran yang belum lunas untuk langganan Anda saat ini. Lunasi dulu sebelum memulai langganan baru.';
+
+  @override
+  String get account_deletionPassword =>
+      'Masukkan kata sandi Anda untuk mengonfirmasi penghapusan akun.';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'Kata sandi salah. Akun Anda tidak dihapus.';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'Ada proses pembayaran yang sedang berlangsung di akun ini. Coba lagi setelah selesai.';
+
+  @override
+  String get account_deletionUnavailable =>
+      'Akun ini belum dapat dihapus di aplikasi. Hubungi dukungan untuk memintanya.';
 }

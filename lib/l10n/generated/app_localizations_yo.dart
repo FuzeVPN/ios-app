@@ -390,7 +390,7 @@ class AppLocalizationsYo extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'Ẹ jẹ́rìí sí àdírẹ́sì ímẹ́lì yín láti lo VPN lórí fóònù yìí.';
+      'Ẹ jẹ́rìí sí àdírẹ́sì ímẹ́lì yín láti lo VPN lórí ẹ̀rọ yìí.';
 
   @override
   String get verification_resend => 'Tún ímẹ́lì ránṣẹ́';
@@ -523,7 +523,7 @@ class AppLocalizationsYo extends AppLocalizations {
 
   @override
   String get devices_firstConnection =>
-      'A ó ṣàfikún fóònù yín nígbà àsopọ̀ àkọ́kọ́.';
+      'A ó ṣàfikún ẹ̀rọ yìí nígbà àsopọ̀ àkọ́kọ́.';
 
   @override
   String get devices_thisDevice => 'Ẹ̀rọ yìí';
@@ -596,7 +596,7 @@ class AppLocalizationsYo extends AppLocalizations {
   String get theme_dark => 'Òkùnkùn';
 
   @override
-  String get language_system => 'Èdè fóònù';
+  String get language_system => 'Èdè ẹ̀rọ';
 
   @override
   String get language_fr => 'Français';
@@ -615,7 +615,7 @@ class AppLocalizationsYo extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'Fóònù yìí yóò gé àsopọ̀ VPN, yóò sì pàdánù ìwọlé. A ó yọ dátà àsopọ̀ VPN rẹ̀ kúrò lẹ́yìn tí olùpín bá jẹ́rìí sí i.';
+      'Ẹ̀rọ yìí yóò gé àsopọ̀ VPN, yóò sì pàdánù ìwọlé. A ó yọ dátà àsopọ̀ VPN rẹ̀ kúrò lẹ́yìn tí olùpín bá jẹ́rìí sí i.';
 
   @override
   String dialog_removeOther(Object name) {
@@ -627,7 +627,7 @@ class AppLocalizationsYo extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'VPN yóò dúró, ẹ ó sì nílò láti wọlé lẹ́ẹ̀kan sí i. Àwọn kọ́kọ́rọ́ VPN yín tí a fi ìkọ̀kọ̀ pamọ́ yóò wà lórí fóònù yìí fún àsopọ̀ tó tẹ̀lé.';
+      'VPN yóò dúró, ẹ ó sì nílò láti wọlé lẹ́ẹ̀kan sí i. Àwọn kọ́kọ́rọ́ VPN yín tí a fi ìkọ̀kọ̀ pamọ́ yóò wà lórí ẹ̀rọ yìí fún àsopọ̀ tó tẹ̀lé.';
 
   @override
   String get action_cancel => 'Fagilé';
@@ -825,8 +825,7 @@ class AppLocalizationsYo extends AppLocalizations {
           'Android kò jẹ́rìí sí pé VPN dúró ní àkókò tó yẹ. Ẹ tún gbìyànjú láti dá a dúró.',
       'flutter_disconnect_unexpected':
           'Àṣìṣe tí a kò retí dènà ìjẹ́rìísí pé ọ̀nà ìsopọ̀ ti dúró.',
-      'device_revoked':
-          'A ti fagilé ìwọlé VPN ẹ̀rọ náà, a sì ti yọ àwọn àṣírí rẹ̀ tó wà lórí ẹ̀rọ kúrò.',
+      'device_revoked': 'A ti fagilé ìwọlé VPN ẹ̀rọ náà.',
       'revoke_unexpected':
           'A kò lè yọ ẹ̀rọ náà kúrò. Ẹ sọdọ̀tun àtòjọ, kí ẹ sì tún gbìyànjú.',
       'identity_renewal_unexpected':
@@ -902,6 +901,7 @@ class AppLocalizationsYo extends AppLocalizations {
       'network_captive_portal': 'Ẹ gbọ́dọ̀ wọlé sí nẹ́tíwọ̀ọ̀kì',
       'network_unvalidated': 'Nẹ́tíwọ̀ọ̀kì láìsí Íńtánẹ́ẹ̀tì',
       'api_unreachable': 'FuzeVPN kò dáhùn',
+      'guest_claim_pending': 'Rírà tí ẹ ní láti parí',
       'other': 'Iṣẹ́ kò sí',
     });
     return '$_temp0';
@@ -976,6 +976,8 @@ class AppLocalizationsYo extends AppLocalizations {
           'Ó dàbí pé nẹ́tíwọ̀ọ̀kì yìí kò fúnni ní ààyè sí Íńtánẹ́ẹ̀tì. Ẹ gbìyànjú nẹ́tíwọ̀ọ̀kì míì.',
       'api_unreachable':
           'FuzeVPN kò dáhùn láti inú nẹ́tíwọ̀ọ̀kì yìí. Ẹ tún gbìyànjú nígbà míì tàbí ẹ lo nẹ́tíwọ̀ọ̀kì míì.',
+      'guest_claim_pending':
+          'Rírà kan tí a ṣe lórí ojú òpó náà ń dúró de ìparí fún àdírẹ́sì yìí. Ẹ ṣí ímẹ́lì tí a ṣẹ̀ṣẹ̀ fi ránṣẹ́ sí yín.',
       'other': 'Àṣìṣe kan wáyé lórí olùpín. Ẹ tún gbìyànjú lẹ́yìn ìgbà díẹ̀.',
     });
     return '$_temp0';
@@ -1130,6 +1132,7 @@ class AppLocalizationsYo extends AppLocalizations {
       'stealth_engine_unavailable': 'Stealth kò sí',
       'stealth_handshake_timeout': 'Stealth kò dáhùn',
       'cached_profile_unavailable': 'Kò sí àsopọ̀ tí a fi pamọ́',
+      'start_requires_app': 'Ẹ bẹ̀rẹ̀ àsopọ̀ láti inú ohun èlò náà',
       'other': 'Àṣìṣe VPN ti ẹ̀rọ tí a kò tíì pín sí ẹ̀ka',
     });
     return '$_temp0';
@@ -1194,7 +1197,7 @@ class AppLocalizationsYo extends AppLocalizations {
       'wireguard_stop_timeout':
           'Iṣẹ́ WireGuard kò jẹ́rìí sí ìtúsílẹ̀ atọ́kun VPN láàárín àkókò tí a fi lélẹ̀.',
       'wireguard_handshake_timeout':
-          'Ọ̀nà ìsopọ̀ ààbò kò jẹ́rìí sí ìdúnàádúrà pẹ̀lú olùpín ní àkókò.',
+          'Olùpín kò dáhùn ní àkókò. Ẹ gbìyànjú ìlànà mìíràn tàbí ibi mìíràn.',
       'openvpn_connection_timeout':
           'OpenVPN kò jẹ́rìí sí àsopọ̀ pẹ̀lú olùpín ní àkókò.',
       'openvpn_core_unavailable':
@@ -1224,7 +1227,7 @@ class AppLocalizationsYo extends AppLocalizations {
       'openvpn_profile_rejected':
           'Pírófáìlì tí olùpín fi ránṣẹ́ kò báramu. Ẹ tún ẹ̀rọ yìí ṣẹ̀dá, kí ẹ sì tún gbìyànjú.',
       'openvpn_identity_inconsistent':
-          'Ìwé-ẹ̀rí kò bá ìdánimọ̀ láàbò ti fóònù yìí mu. A kò rọ́pò pírófáìlì orí ẹ̀rọ kankan.',
+          'Ìwé-ẹ̀rí kò bá ìdánimọ̀ láàbò ti ẹ̀rọ yìí mu. A kò rọ́pò pírófáìlì orí ẹ̀rọ kankan.',
       'tls_handshake_failed':
           'Olùpín kọ̀ ìdúnàádúrà TLS. Ẹ tún pírófáìlì ṣẹ̀dá tí ìṣòro náà bá ń bá a nìṣó.',
       'tls_alert_unknown_ca':
@@ -1343,6 +1346,8 @@ class AppLocalizationsYo extends AppLocalizations {
           'Ọ̀nà àbẹ́lẹ̀ kò dáhùn nípasẹ̀ Stealth. Ẹ tún gbìyànjú nígbà míì tàbí ẹ yan ibòmíì.',
       'cached_profile_unavailable':
           'A kò lè dé FuzeVPN, kò sì sí àsopọ̀ tí a fi pamọ́ tó bá ibí yìí mu. Ẹ tún gbìyànjú nígbà míì.',
+      'start_requires_app':
+          'VPN kò lè bẹ̀rẹ̀ láti inú ìṣètò. Ẹ bẹ̀rẹ̀ àsopọ̀ láti inú FuzeVPN.',
       'other':
           'Ẹ̀ka ẹ̀rọ kan tí a kò kọ sílẹ̀ kùnà. Ẹ fi kóòdù àyẹ̀wò tí a fihàn nísàlẹ̀ ránṣẹ́ sí ẹgbẹ́ atìlẹ́yìn.',
     });
@@ -1493,7 +1498,7 @@ class AppLocalizationsYo extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'Ẹ fi ìròyìn yìí pamọ́ sórí fóònù yín láti tọ́jú rẹ̀ lẹ́yìn tí ẹ bá ti pa ohun èlò náà.';
+      'Ẹ fi ìròyìn yìí pamọ́ sórí ẹ̀rọ yìí láti tọ́jú rẹ̀ lẹ́yìn tí ẹ bá ti pa ohun èlò náà.';
 
   @override
   String get diagnostics_run => 'Ṣe àyẹ̀wò';
@@ -2529,4 +2534,71 @@ class AppLocalizationsYo extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'Ń gbé àwọn àyànfẹ́ wá…';
+
+  @override
+  String get devices_outdated => 'Ó ṣeé ṣe kí a má tíì sọ àtòjọ yìí dọ̀tun.';
+
+  @override
+  String get devices_removed =>
+      'A ti yọ ẹ̀rọ yìí kúrò nínú àkántì yín. Ẹ so VPN pọ̀ láti tún forúkọ rẹ̀ sílẹ̀.';
+
+  @override
+  String get devices_removedVpnOn =>
+      'A ti yọ ẹ̀rọ yìí kúrò nínú àkántì yín, nítorí náà VPN rẹ̀ kò lè ṣiṣẹ́ mọ́. Ẹ dá a dúró, lẹ́yìn náà kí ẹ tún sopọ̀ láti tún forúkọ ẹ̀rọ náà sílẹ̀.';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'Ìyípadà tó kàn ṣeé ṣe: $date';
+  }
+
+  @override
+  String get connection_protocolLocked => 'Ẹ gé àsopọ̀ VPN láti yí ìlànà padà.';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return 'Ibi $name kò sí lọ́wọ́lọ́wọ́. Ẹ yan ibi mìíràn tàbí ẹ tún gbìyànjú lẹ́yìn ìgbà díẹ̀.';
+  }
+
+  @override
+  String get settings_contactSupport => 'Kàn sí ẹgbẹ́ atìlẹ́yìn';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'Ìforúkọsílẹ̀ yìí ti wà ní lílo lórí ẹ̀rọ $limit. Ẹ ṣẹ̀dá àkántì yín láti rí wọn, kí ẹ sì yọ ọ̀kan kúrò.';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'Láìsí àkántì, a kò ní lè tún forúkọ ẹ̀rọ yìí sílẹ̀ lẹ́yìn tí a bá yọ ọ́ kúrò. Ẹ kọ́kọ́ ṣẹ̀dá àkántì yín láti pa ìwọlé VPN yín mọ́.';
+
+  @override
+  String get guest_deviceRemoved =>
+      'A ti yọ ẹ̀rọ yìí kúrò nínú ìforúkọsílẹ̀ yín. Ẹ ṣẹ̀dá àkántì yín láti tún forúkọ rẹ̀ sílẹ̀.';
+
+  @override
+  String get notice_tryAgainLater => 'Ẹ tún gbìyànjú lẹ́yìn ìgbà díẹ̀.';
+
+  @override
+  String get billing_purchaseRefused =>
+      'Àkántì yìí kò lè ṣe ìforúkọsílẹ̀ lọ́wọ́lọ́wọ́. Ẹ tún gbìyànjú lẹ́yìn ìgbà díẹ̀.';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'Ìsanwó kan ṣì wà tí ẹ kò tíì san fún ìforúkọsílẹ̀ yín lọ́wọ́lọ́wọ́. Ẹ san án kí ẹ tó bẹ̀rẹ̀ tuntun.';
+
+  @override
+  String get account_deletionPassword =>
+      'Ẹ tẹ̀ ọ̀rọ̀ aṣínà yín wọlé láti jẹ́rìí sí pípa àkántì yín rẹ́.';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'Ọ̀rọ̀ aṣínà kò tọ̀nà. A kò pa àkántì yín rẹ́.';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'Ìsanwó kan ń lọ lọ́wọ́ lórí àkántì yìí. Ẹ tún gbìyànjú nígbà tí ó bá parí.';
+
+  @override
+  String get account_deletionUnavailable =>
+      'A kò tíì lè pa àkántì yìí rẹ́ nínú ohun èlò náà. Ẹ kàn sí ẹgbẹ́ atìlẹ́yìn láti béèrè fún un.';
 }

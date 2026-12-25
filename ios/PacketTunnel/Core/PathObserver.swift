@@ -147,21 +147,8 @@ final class PathObserver {
             name.hasPrefix("lo") || interface.type == .loopback
     }
 
-    /// Sorted IPv4 gateways, or the IPv6 ones on a network without IPv4
-    /// gateway: an IPv6 router appearing on an IPv4 network is not a new
-    /// attachment.
     static func gatewaySignature(_ gateways: [Network.NWEndpoint]) -> [String] {
-        var ipv4: [String] = []
-        var ipv6: [String] = []
-        for gateway in gateways {
-            guard case let .hostPort(host, _) = gateway else { continue }
-            if case let .ipv4(address) = host {
-                ipv4.append(address.rawValue.map { String($0) }.joined(separator: "."))
-            } else if case let .ipv6(address) = host {
-                ipv6.append(address.rawValue.map { String(format: "%02x", $0) }.joined())
-            }
-        }
-        return (ipv4.isEmpty ? ipv6 : ipv4).sorted()
+        NetworkGateways.signature(gateways)
     }
 
     private func update(_ path: Network.NWPath, source: NWPathMonitor) {

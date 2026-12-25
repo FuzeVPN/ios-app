@@ -391,7 +391,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'Patvirtinkite el. pašto adresą, kad galėtumėte naudoti VPN šiame telefone.';
+      'Patvirtinkite el. pašto adresą, kad galėtumėte naudoti VPN šiame įrenginyje.';
 
   @override
   String get verification_resend => 'Siųsti laišką iš naujo';
@@ -526,7 +526,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get devices_firstConnection =>
-      'Jūsų telefonas bus pridėtas pirmą kartą prisijungus.';
+      'Šis įrenginys bus pridėtas pirmą kartą prisijungus.';
 
   @override
   String get devices_thisDevice => 'Šis įrenginys';
@@ -600,7 +600,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get theme_dark => 'Tamsi';
 
   @override
-  String get language_system => 'Telefono kalba';
+  String get language_system => 'Įrenginio kalba';
 
   @override
   String get language_fr => 'Français';
@@ -619,7 +619,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'Šis telefonas bus atjungtas nuo VPN ir neteks prieigos. Jo VPN ryšio duomenys bus pašalinti po serverio patvirtinimo.';
+      'Šis įrenginys bus atjungtas nuo VPN ir neteks prieigos. Jo VPN ryšio duomenys bus pašalinti po serverio patvirtinimo.';
 
   @override
   String dialog_removeOther(Object name) {
@@ -631,7 +631,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'VPN bus sustabdytas, o jums reikės prisijungti dar kartą. Užšifruoti VPN raktai liks šiame telefone kitam prisijungimui.';
+      'VPN bus sustabdytas, o jums reikės prisijungti dar kartą. Užšifruoti VPN raktai liks šiame įrenginyje kitam prisijungimui.';
 
   @override
   String get action_cancel => 'Atšaukti';
@@ -831,8 +831,7 @@ class AppLocalizationsLt extends AppLocalizations {
           'Android laiku nepatvirtino, kad VPN sustojo. Bandykite jį sustabdyti dar kartą.',
       'flutter_disconnect_unexpected':
           'Dėl netikėtos klaidos nepavyko patvirtinti, kad tunelis sustojo.',
-      'device_revoked':
-          'Įrenginio VPN prieiga panaikinta, o jo vietiniai slaptieji duomenys pašalinti.',
+      'device_revoked': 'Įrenginio VPN prieiga panaikinta.',
       'revoke_unexpected':
           'Įrenginio nepavyko pašalinti. Atnaujinkite sąrašą ir bandykite dar kartą.',
       'identity_renewal_unexpected':
@@ -908,6 +907,7 @@ class AppLocalizationsLt extends AppLocalizations {
       'network_captive_portal': 'Reikia prisijungti prie tinklo',
       'network_unvalidated': 'Tinklas be interneto',
       'api_unreachable': 'FuzeVPN neatsako',
+      'guest_claim_pending': 'Neužbaigtas pirkimas',
       'other': 'Paslauga nepasiekiama',
     });
     return '$_temp0';
@@ -980,6 +980,8 @@ class AppLocalizationsLt extends AppLocalizations {
           'Atrodo, kad šis tinklas nesuteikia prieigos prie interneto. Išbandykite kitą tinklą.',
       'api_unreachable':
           'FuzeVPN neatsako iš šio tinklo. Bandykite vėliau arba naudokite kitą tinklą.',
+      'guest_claim_pending':
+          'Svetainėje atliktas pirkimas šiam adresui dar neužbaigtas. Atidarykite ką tik jums išsiųstą el. laišką.',
       'other': 'Įvyko serverio klaida. Bandykite vėliau.',
     });
     return '$_temp0';
@@ -1139,6 +1141,7 @@ class AppLocalizationsLt extends AppLocalizations {
       'stealth_engine_unavailable': 'Stealth nepasiekiamas',
       'stealth_handshake_timeout': 'Stealth neatsakė',
       'cached_profile_unavailable': 'Nėra išsaugoto ryšio',
+      'start_requires_app': 'Pradėkite ryšį programoje',
       'other': 'Neklasifikuota vietinė VPN klaida',
     });
     return '$_temp0';
@@ -1204,7 +1207,7 @@ class AppLocalizationsLt extends AppLocalizations {
       'wireguard_stop_timeout':
           'WireGuard paslauga per nustatytą laiką nepatvirtino VPN sąsajos atlaisvinimo.',
       'wireguard_handshake_timeout':
-          'Tunelis per nustatytą laiką nepatvirtino ryšio užmezgimo su serveriu.',
+          'Serveris laiku neatsakė. Išbandykite kitą protokolą arba kitą vietą.',
       'openvpn_connection_timeout':
           'OpenVPN per nustatytą laiką nepatvirtino ryšio su serveriu.',
       'openvpn_core_unavailable':
@@ -1234,7 +1237,7 @@ class AppLocalizationsLt extends AppLocalizations {
       'openvpn_profile_rejected':
           'Iš serverio gautas profilis nesuderinamas. Sukurkite šį įrenginį iš naujo ir bandykite dar kartą.',
       'openvpn_identity_inconsistent':
-          'Sertifikatas neatitinka šio telefono saugios tapatybės. Vietinis profilis nebuvo pakeistas.',
+          'Sertifikatas neatitinka šio įrenginio saugios tapatybės. Vietinis profilis nebuvo pakeistas.',
       'tls_handshake_failed':
           'Serveris atmetė TLS derybas. Jei problema išlieka, sukurkite profilį iš naujo.',
       'tls_alert_unknown_ca':
@@ -1355,6 +1358,8 @@ class AppLocalizationsLt extends AppLocalizations {
           'Tunelis neatsakė per Stealth. Bandykite vėliau arba pasirinkite kitą vietą.',
       'cached_profile_unavailable':
           'FuzeVPN nepasiekiamas ir joks išsaugotas ryšys neatitinka šios vietos. Bandykite vėliau.',
+      'start_requires_app':
+          'VPN negalima paleisti iš nustatymų. Pradėkite ryšį FuzeVPN programoje.',
       'other':
           'Įvyko nedokumentuota vietinė klaida. Išsiųskite toliau rodomą diagnostikos kodą palaikymo tarnybai.',
     });
@@ -1505,7 +1510,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'Išsaugokite šią ataskaitą telefone, kad ji liktų uždarius programą.';
+      'Išsaugokite šią ataskaitą šiame įrenginyje, kad ji liktų uždarius programą.';
 
   @override
   String get diagnostics_run => 'Paleisti diagnostiką';
@@ -2554,4 +2559,72 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'Įkeliamos mėgstamiausios vietos…';
+
+  @override
+  String get devices_outdated => 'Šis sąrašas gali būti pasenęs.';
+
+  @override
+  String get devices_removed =>
+      'Šis įrenginys pašalintas iš jūsų paskyros. Prisijunkite prie VPN, kad įrenginį vėl užregistruotumėte.';
+
+  @override
+  String get devices_removedVpnOn =>
+      'Šis įrenginys pašalintas iš jūsų paskyros, todėl jo VPN nebegali veikti. Sustabdykite VPN, tada prisijunkite iš naujo, kad įrenginį vėl užregistruotumėte.';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'Kitas keitimas galimas: $date';
+  }
+
+  @override
+  String get connection_protocolLocked =>
+      'Norėdami keisti protokolą, atjunkite VPN.';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return 'Vieta $name šiuo metu nepasiekiama. Pasirinkite kitą vietą arba bandykite vėliau.';
+  }
+
+  @override
+  String get settings_contactSupport => 'Susisiekti su palaikymo tarnyba';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'Pasiekta šios prenumeratos įrenginių riba ($limit). Sukurkite paskyrą, kad matytumėte įrenginius ir galėtumėte vieną pašalinti.';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'Pašalinus šį įrenginį, be paskyros jo nebebus galima vėl užregistruoti. Pirmiausia sukurkite paskyrą, kad išsaugotumėte VPN prieigą.';
+
+  @override
+  String get guest_deviceRemoved =>
+      'Šis įrenginys pašalintas iš jūsų prenumeratos. Sukurkite paskyrą, kad įrenginį vėl užregistruotumėte.';
+
+  @override
+  String get notice_tryAgainLater => 'Bandykite dar kartą vėliau.';
+
+  @override
+  String get billing_purchaseRefused =>
+      'Su šia paskyra šiuo metu negalima užsiprenumeruoti. Bandykite dar kartą vėliau.';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'Už dabartinę prenumeratą dar nesumokėta. Sumokėkite prieš pradėdami naują.';
+
+  @override
+  String get account_deletionPassword =>
+      'Įveskite savo slaptažodį, kad patvirtintumėte paskyros ištrynimą.';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'Neteisingas slaptažodis. Jūsų paskyra neištrinta.';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'Šioje paskyroje vykdoma mokėjimo operacija. Bandykite dar kartą, kai ji bus baigta.';
+
+  @override
+  String get account_deletionUnavailable =>
+      'Šios paskyros programoje ištrinti dar negalima. Norėdami to paprašyti, susisiekite su palaikymo tarnyba.';
 }

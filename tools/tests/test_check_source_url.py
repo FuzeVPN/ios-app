@@ -10,6 +10,7 @@ No test makes a network request: curl is replaced by a recorder, and the
 git tests use local repositories only.
 """
 
+import base64
 import io
 import os
 from pathlib import Path
@@ -467,7 +468,7 @@ class ArchivePhaseTests(unittest.TestCase):
                 tool.write_text(STUB_TOOL, encoding="utf-8", newline="\n")
                 tool.chmod(tool.stat().st_mode | stat.S_IXUSR)
             env = {key: value for key, value in os.environ.items()
-                   if key not in ("ACTION", "CONFIGURATION", "PLATFORM_NAME", "STUB_FAIL",
+                   if key not in ("ACTION", "CONFIGURATION", "PLATFORM_NAME", "STUB_FAIL", "DART_DEFINES",
                                   "FUZE_SKIP_SOURCE_URL_CHECK", "FUZE_ALLOW_BUILD_NAME_OVERRIDE",
                                   "FUZE_REQUIRE_EXPORT_COMPLIANCE") + VERSION_SETTINGS}
             env.update(ARCHS="arm64", **environment)
@@ -534,6 +535,34 @@ class ArchivePhaseTests(unittest.TestCase):
         self.assertNotEqual(0, result.returncode)
         self.assertEqual(2, len(log), log)
 
+    def test_archive_warns_when_the_app_store_id_is_not_compiled_in(self):
+        warning = "warning: no --dart-define=FUZE_APP_STORE_ID=<id>"
+
+        def defines(*values):
+            # As Flutter writes them in Generated.xcconfig.
+            return ",".join(base64.b64encode(value.encode()).decode() for value in values)
+
+        flutter = "FLUTTER_VERSION=3.47.8"
+        for values in ((), (flutter,), (flutter, "FUZE_APP_STORE_ID="), ("FUZE_APP_STORE_ID=abc",),
+                       ("OTHER_FUZE_APP_STORE_ID=1234567890",)):
+            with self.subTest(values=values):
+                # The variable of tools/build-ios.sh does not reach the app.
+                result, log = self.archive(DART_DEFINES=defines(*values), FUZE_APP_STORE_ID="1234567890")
+                self.assertEqual(0, result.returncode, result.stderr)
+                self.assertIn(warning, result.stderr)
+                self.assertIn("build-engine.sh", " ".join(log))
+        result, _ = self.archive()
+        self.assertIn(warning, result.stderr)
+        for values in (("FUZE_APP_STORE_ID=1234567890",),
+                       (flutter, "FUZE_APP_STORE_ID=1234567890", "FLUTTER_CHANNEL=stable")):
+            with self.subTest(values=values):
+                result, _ = self.archive(DART_DEFINES=defines(*values))
+                self.assertEqual(0, result.returncode, result.stderr)
+                self.assertNotIn("warning", result.stderr)
+        # Development builds may keep the search.
+        result, _ = self.run_phase(ACTION="build", CONFIGURATION="Release", PLATFORM_NAME="iphoneos")
+        self.assertNotIn(warning, result.stderr)
+
     def test_override_skips_the_check_with_a_warning(self):
         result, log = self.archive(FUZE_SKIP_SOURCE_URL_CHECK="1")
         self.assertEqual(0, result.returncode, result.stderr)
@@ -569,6 +598,10 @@ class ReleasePathTests(unittest.TestCase):
         # The Xcode build phase calls this script for every build, Archive included.
         generator = (ROOT / "tools/xcode/generate_project.py").read_text(encoding="utf-8")
         self.assertIn('/bin/bash "$PROJECT_DIR/../tools/build-native.sh" --from-xcode', generator)
+
+    def test_procedure_compiles_the_app_store_id_into_the_archive(self):
+        text = " ".join((ROOT / "docs/IOS.md").read_text(encoding="utf-8").split())
+        self.assertIn("flutter build ipa --dart-define=FUZE_APP_STORE_ID=<id>", text)
 
     def test_signed_development_builds_do_not_require_public_sources(self):
         # build-ios.sh --signed installs on development devices; the archive is gated.

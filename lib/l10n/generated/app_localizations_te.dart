@@ -390,7 +390,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'ఈ ఫోన్‌లో VPNను ఉపయోగించడానికి మీ ఇమెయిల్ చిరునామాను నిర్ధారించండి.';
+      'ఈ పరికరంలో VPNను ఉపయోగించడానికి మీ ఇమెయిల్ చిరునామాను నిర్ధారించండి.';
 
   @override
   String get verification_resend => 'ఇమెయిల్‌ను మళ్లీ పంపండి';
@@ -526,7 +526,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get devices_firstConnection =>
-      'మొదటి కనెక్షన్‌లో మీ ఫోన్ జోడించబడుతుంది.';
+      'మొదటి కనెక్షన్‌లో ఈ పరికరం జోడించబడుతుంది.';
 
   @override
   String get devices_thisDevice => 'ఈ పరికరం';
@@ -598,7 +598,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get theme_dark => 'డార్క్';
 
   @override
-  String get language_system => 'ఫోన్ భాష';
+  String get language_system => 'పరికరం భాష';
 
   @override
   String get language_fr => 'Français';
@@ -617,7 +617,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'ఈ ఫోన్ VPN నుండి డిస్‌కనెక్ట్ అవుతుంది మరియు దాని యాక్సెస్ కోల్పోతుంది. సర్వర్ నిర్ధారించిన తర్వాత దాని VPN కనెక్షన్ డేటా తొలగించబడుతుంది.';
+      'ఈ పరికరం VPN నుండి డిస్‌కనెక్ట్ అవుతుంది మరియు దాని యాక్సెస్ కోల్పోతుంది. సర్వర్ నిర్ధారించిన తర్వాత దాని VPN కనెక్షన్ డేటా తొలగించబడుతుంది.';
 
   @override
   String dialog_removeOther(Object name) {
@@ -629,7 +629,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'VPN ఆగిపోతుంది, మీరు మళ్లీ సైన్ ఇన్ చేయాలి. మీ ఎన్‌క్రిప్ట్ చేసిన VPN కీలు మీ తదుపరి కనెక్షన్ కోసం ఈ ఫోన్‌లోనే ఉంటాయి.';
+      'VPN ఆగిపోతుంది, మీరు మళ్లీ సైన్ ఇన్ చేయాలి. మీ ఎన్‌క్రిప్ట్ చేసిన VPN కీలు మీ తదుపరి కనెక్షన్ కోసం ఈ పరికరంలోనే ఉంటాయి.';
 
   @override
   String get action_cancel => 'రద్దు చేయండి';
@@ -830,8 +830,7 @@ class AppLocalizationsTe extends AppLocalizations {
           'VPN నిర్ణీత సమయంలో ఆగిపోయినట్లు Android నిర్ధారించలేదు. దాన్ని మళ్లీ ఆపడానికి ప్రయత్నించండి.',
       'flutter_disconnect_unexpected':
           'ఊహించని లోపం వల్ల టన్నెల్ ఆగిపోయిందని నిర్ధారించడం సాధ్యం కాలేదు.',
-      'device_revoked':
-          'పరికరం యొక్క VPN యాక్సెస్ రద్దు చేయబడింది, దాని స్థానిక రహస్య సమాచారం తొలగించబడింది.',
+      'device_revoked': 'పరికరం యొక్క VPN యాక్సెస్ రద్దు చేయబడింది.',
       'revoke_unexpected':
           'పరికరాన్ని తీసివేయడం సాధ్యం కాలేదు. జాబితాను రిఫ్రెష్ చేసి మళ్లీ ప్రయత్నించండి.',
       'identity_renewal_unexpected':
@@ -907,6 +906,7 @@ class AppLocalizationsTe extends AppLocalizations {
       'network_captive_portal': 'నెట్‌వర్క్‌కు సైన్ ఇన్ అవసరం',
       'network_unvalidated': 'ఇంటర్నెట్ లేని నెట్‌వర్క్',
       'api_unreachable': 'FuzeVPN స్పందించడం లేదు',
+      'guest_claim_pending': 'పూర్తి చేయాల్సిన కొనుగోలు',
       'other': 'సేవ అందుబాటులో లేదు',
     });
     return '$_temp0';
@@ -983,6 +983,8 @@ class AppLocalizationsTe extends AppLocalizations {
           'ఈ నెట్‌వర్క్ ఇంటర్నెట్ యాక్సెస్ ఇవ్వడం లేదనిపిస్తోంది. మరో నెట్‌వర్క్‌ను ప్రయత్నించండి.',
       'api_unreachable':
           'ఈ నెట్‌వర్క్ నుండి FuzeVPN స్పందించడం లేదు. తర్వాత మళ్లీ ప్రయత్నించండి లేదా మరో నెట్‌వర్క్‌ను ఉపయోగించండి.',
+      'guest_claim_pending':
+          'వెబ్‌సైట్‌లో చేసిన ఒక కొనుగోలు ఈ చిరునామా కోసం ఇంకా పూర్తి కావాల్సి ఉంది. మేము ఇప్పుడే మీకు పంపిన ఇమెయిల్‌ను తెరవండి.',
       'other': 'సర్వర్ లోపం ఏర్పడింది. కొంత సేపటి తర్వాత మళ్లీ ప్రయత్నించండి.',
     });
     return '$_temp0';
@@ -1147,6 +1149,7 @@ class AppLocalizationsTe extends AppLocalizations {
       'stealth_engine_unavailable': 'Stealth అందుబాటులో లేదు',
       'stealth_handshake_timeout': 'Stealth స్పందించలేదు',
       'cached_profile_unavailable': 'సేవ్ చేసిన కనెక్షన్ లేదు',
+      'start_requires_app': 'యాప్ నుండి కనెక్షన్‌ను ప్రారంభించండి',
       'other': 'వర్గీకరించని నేటివ్ VPN లోపం',
     });
     return '$_temp0';
@@ -1212,7 +1215,7 @@ class AppLocalizationsTe extends AppLocalizations {
       'wireguard_stop_timeout':
           'నిర్ణీత సమయంలోగా VPN ఇంటర్‌ఫేస్ విడుదలను WireGuard సేవ నిర్ధారించలేదు.',
       'wireguard_handshake_timeout':
-          'నిర్ణీత సమయంలోగా సర్వర్‌తో హ్యాండ్‌షేక్‌ను టన్నెల్ నిర్ధారించలేదు.',
+          'సర్వర్ నిర్ణీత సమయంలోగా స్పందించలేదు. వేరే ప్రోటోకాల్ లేదా స్థానంతో ప్రయత్నించండి.',
       'openvpn_connection_timeout':
           'నిర్ణీత సమయంలోగా సర్వర్‌కు కనెక్షన్‌ను OpenVPN నిర్ధారించలేదు.',
       'openvpn_core_unavailable':
@@ -1242,7 +1245,7 @@ class AppLocalizationsTe extends AppLocalizations {
       'openvpn_profile_rejected':
           'సర్వర్ నుండి అందుకున్న ప్రొఫైల్ అనుకూలంగా లేదు. ఈ పరికరాన్ని మళ్లీ సృష్టించి, ఆపై ప్రయత్నించండి.',
       'openvpn_identity_inconsistent':
-          'ఈ ఫోన్ యొక్క సురక్షిత గుర్తింపుతో సర్టిఫికెట్ సరిపోలడం లేదు. స్థానిక ప్రొఫైల్ ఏదీ భర్తీ చేయబడలేదు.',
+          'ఈ పరికరం యొక్క సురక్షిత గుర్తింపుతో సర్టిఫికెట్ సరిపోలడం లేదు. స్థానిక ప్రొఫైల్ ఏదీ భర్తీ చేయబడలేదు.',
       'tls_handshake_failed':
           'TLS నెగోషియేషన్‌ను సర్వర్ తిరస్కరించింది. సమస్య కొనసాగితే ప్రొఫైల్‌ను మళ్లీ సృష్టించండి.',
       'tls_alert_unknown_ca':
@@ -1367,6 +1370,8 @@ class AppLocalizationsTe extends AppLocalizations {
           'టన్నెల్ Stealth ద్వారా స్పందించలేదు. తర్వాత మళ్లీ ప్రయత్నించండి లేదా మరో లొకేషన్ ఎంచుకోండి.',
       'cached_profile_unavailable':
           'FuzeVPN అందుబాటులో లేదు, ఈ లొకేషన్‌కు సరిపోయే సేవ్ చేసిన కనెక్షన్ ఏదీ లేదు. తర్వాత మళ్లీ ప్రయత్నించండి.',
+      'start_requires_app':
+          'సెట్టింగ్‌ల నుండి VPNను ప్రారంభించడం సాధ్యం కాదు. FuzeVPN నుండి కనెక్షన్‌ను ప్రారంభించండి.',
       'other':
           'డాక్యుమెంట్ చేయని నేటివ్ బ్రాంచ్ విఫలమైంది. దిగువ చూపిన డయాగ్నస్టిక్ కోడ్‌ను సపోర్ట్ బృందానికి పంపండి.',
     });
@@ -1519,7 +1524,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'యాప్‌ను మూసిన తర్వాత కూడా ఈ నివేదికను ఉంచడానికి దాన్ని మీ ఫోన్‌లో సేవ్ చేయండి.';
+      'యాప్‌ను మూసిన తర్వాత కూడా ఈ నివేదికను ఉంచడానికి దాన్ని ఈ పరికరంలో సేవ్ చేయండి.';
 
   @override
   String get diagnostics_run => 'డయాగ్నస్టిక్స్‌ను ప్రారంభించండి';
@@ -2569,4 +2574,72 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'ఇష్టమైనవి లోడ్ అవుతున్నాయి…';
+
+  @override
+  String get devices_outdated => 'ఈ జాబితా అప్‌డేట్ అయి ఉండకపోవచ్చు.';
+
+  @override
+  String get devices_removed =>
+      'ఈ పరికరం మీ ఖాతా నుండి తీసివేయబడింది. దీన్ని మళ్లీ నమోదు చేయడానికి VPNను కనెక్ట్ చేయండి.';
+
+  @override
+  String get devices_removedVpnOn =>
+      'ఈ పరికరం మీ ఖాతా నుండి తీసివేయబడింది, కాబట్టి దీని VPN ఇకపై పని చేయదు. VPNను ఆపి, పరికరాన్ని తిరిగి నమోదు చేయడానికి మళ్లీ కనెక్ట్ చేయండి.';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'తదుపరి మార్పు సాధ్యమయ్యే తేదీ: $date';
+  }
+
+  @override
+  String get connection_protocolLocked =>
+      'ప్రోటోకాల్‌ను మార్చడానికి VPNను డిస్‌కనెక్ట్ చేయండి.';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return '$name స్థానం ప్రస్తుతం అందుబాటులో లేదు. మరో స్థానాన్ని ఎంచుకోండి లేదా తర్వాత మళ్లీ ప్రయత్నించండి.';
+  }
+
+  @override
+  String get settings_contactSupport => 'సపోర్ట్ బృందాన్ని సంప్రదించండి';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'ఈ సబ్‌స్క్రిప్షన్ ఇప్పటికే $limit పరికరాల్లో ఉపయోగంలో ఉంది. వాటిని చూడటానికి, ఒకదాన్ని తీసివేయడానికి మీ ఖాతాను సృష్టించండి.';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'ఖాతా లేకపోతే, తీసివేసిన తర్వాత ఈ పరికరాన్ని మళ్లీ నమోదు చేయడం సాధ్యం కాదు. మీ VPN యాక్సెస్‌ను కొనసాగించడానికి ముందుగా మీ ఖాతాను సృష్టించండి.';
+
+  @override
+  String get guest_deviceRemoved =>
+      'ఈ పరికరం మీ సబ్‌స్క్రిప్షన్ నుండి తీసివేయబడింది. దీన్ని మళ్లీ నమోదు చేయడానికి మీ ఖాతాను సృష్టించండి.';
+
+  @override
+  String get notice_tryAgainLater => 'తర్వాత మళ్లీ ప్రయత్నించండి.';
+
+  @override
+  String get billing_purchaseRefused =>
+      'ఈ ఖాతాతో ప్రస్తుతం సబ్‌స్క్రిప్షన్ తీసుకోవడం సాధ్యం కాదు. తర్వాత మళ్లీ ప్రయత్నించండి.';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'మీ ప్రస్తుత సబ్‌స్క్రిప్షన్‌కు చెల్లింపు బకాయి ఉంది. కొత్తది తీసుకునే ముందు దాన్ని చెల్లించండి.';
+
+  @override
+  String get account_deletionPassword =>
+      'మీ ఖాతా తొలగింపును నిర్ధారించడానికి మీ పాస్‌వర్డ్‌ను నమోదు చేయండి.';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'పాస్‌వర్డ్ సరిగ్గా లేదు. మీ ఖాతా తొలగించబడలేదు.';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'ఈ ఖాతాలో ఒక చెల్లింపు ప్రక్రియ జరుగుతోంది. అది పూర్తయిన తర్వాత మళ్లీ ప్రయత్నించండి.';
+
+  @override
+  String get account_deletionUnavailable =>
+      'ఈ ఖాతాను యాప్‌లో తొలగించడం ఇంకా సాధ్యం కాదు. తొలగించమని అభ్యర్థించడానికి సపోర్ట్ బృందాన్ని సంప్రదించండి.';
 }

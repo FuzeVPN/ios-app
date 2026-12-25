@@ -205,7 +205,7 @@ class _FuzeVpnAppState extends State<FuzeVpnApp> with WidgetsBindingObserver {
         ),
         _RootScope.app =>
           _controller.isInitializing
-              ? const _StartupPage()
+              ? _StartupPage(controller: _controller)
               : _controller.hasPendingAccountRestoration
               ? _AccountRestorationPage(controller: _controller)
               : _controller.canShowHome
@@ -263,6 +263,86 @@ enum _RootScope {
   final String key;
 }
 
+/// Something of this app to stop: a tunnel (or one that may still run), or a
+/// VPN host native code keeps without one. An error that left neither has
+/// nothing to stop.
+bool _hasTunnelToStop(VpnAppController controller) {
+  final VpnRuntimePhase phase = controller.presentedTunnelPhase;
+  return phase != VpnRuntimePhase.idle &&
+      !(phase == VpnRuntimePhase.error &&
+          controller.tunnelState.noTunnelLeft &&
+          !controller.canStopHostWithoutTunnel);
+}
+
+/// The tunnel's state on a page shown before any account is open.
+class _TunnelStatus extends StatelessWidget {
+  const _TunnelStatus({required this.phase, required this.textKey});
+
+  final VpnRuntimePhase phase;
+  final Key textKey;
+
+  @override
+  Widget build(BuildContext context) => FuzePanel(
+    tone: FuzePanelTone.wash,
+    padding: const EdgeInsets.all(14),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(
+          Icons.shield_outlined,
+          size: 20,
+          color: Theme.of(context).colorScheme.secondary,
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            context.copy(switch (phase) {
+              VpnRuntimePhase.connected => 'status.connected',
+              VpnRuntimePhase.idle => 'status.idle',
+              VpnRuntimePhase.disconnecting => 'status.disconnecting',
+              VpnRuntimePhase.error => 'status.error',
+              _ => 'status.connecting',
+            }),
+            key: textKey,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Stops the tunnel [_hasTunnelToStop] found, without an open account.
+class _TunnelStopButton extends StatelessWidget {
+  const _TunnelStopButton({required this.controller, required this.buttonKey});
+
+  final VpnAppController controller;
+  final Key buttonKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool compact =
+        MediaQuery.sizeOf(context).width < 360 &&
+        MediaQuery.textScalerOf(context).scale(16) > 24;
+    return OutlinedButton.icon(
+      key: buttonKey,
+      style: compact
+          ? OutlinedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
+            )
+          : null,
+      onPressed:
+          controller.presentedTunnelPhase == VpnRuntimePhase.disconnecting
+          ? null
+          : controller.requestUserDisconnect,
+      icon: compact ? null : const Icon(Icons.link_off),
+      label: Text(
+        context.copy('connection.disconnect'),
+        textAlign: TextAlign.center,
+      ),
+    );
+  }
+}
+
 class _AccountRestorationPage extends StatelessWidget {
   const _AccountRestorationPage({required this.controller});
 
@@ -283,17 +363,6 @@ class _AccountRestorationPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final VpnRuntimePhase phase = controller.presentedTunnelPhase;
-    final bool compactDisconnect =
-        MediaQuery.sizeOf(context).width < 360 &&
-        MediaQuery.textScalerOf(context).scale(16) > 24;
-    final String statusKey = switch (phase) {
-      VpnRuntimePhase.connected => 'status.connected',
-      VpnRuntimePhase.idle => 'status.idle',
-      VpnRuntimePhase.disconnecting => 'status.disconnecting',
-      VpnRuntimePhase.error => 'status.error',
-      _ => 'status.connecting',
-    };
     return _ApplicationStateFrame(
       key: const ValueKey('account-restoration-page'),
       title: context.copy('accountRestoration.title'),
@@ -306,26 +375,9 @@ class _AccountRestorationPage extends StatelessWidget {
         compact: true,
       ),
       children: [
-        FuzePanel(
-          tone: FuzePanelTone.wash,
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(
-                Icons.shield_outlined,
-                size: 20,
-                color: Theme.of(context).colorScheme.secondary,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  context.copy(statusKey),
-                  key: const ValueKey('restoration-vpn-status'),
-                ),
-              ),
-            ],
-          ),
+        _TunnelStatus(
+          phase: controller.presentedTunnelPhase,
+          textKey: const ValueKey('restoration-vpn-status'),
         ),
         const SizedBox(height: 20),
         if (controller.offlinePreparedTarget case final target?) ...[
@@ -365,32 +417,11 @@ class _AccountRestorationPage extends StatelessWidget {
           const SizedBox(height: 8),
           _RetryCountdown(deadline: controller.guestRetryAfter!),
         ],
-        // Something of this app to stop: a tunnel (or one that may still run),
-        // or a VPN host native code keeps without one. An error that left
-        // neither has nothing to stop.
-        if (phase != VpnRuntimePhase.idle &&
-            !(phase == VpnRuntimePhase.error &&
-                controller.tunnelState.noTunnelLeft &&
-                !controller.canStopHostWithoutTunnel)) ...[
+        if (_hasTunnelToStop(controller)) ...[
           const SizedBox(height: 12),
-          OutlinedButton.icon(
-            key: const ValueKey('restoration-disconnect-vpn'),
-            style: compactDisconnect
-                ? OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 14,
-                    ),
-                  )
-                : null,
-            onPressed: phase == VpnRuntimePhase.disconnecting
-                ? null
-                : controller.requestUserDisconnect,
-            icon: compactDisconnect ? null : const Icon(Icons.link_off),
-            label: Text(
-              context.copy('connection.disconnect'),
-              textAlign: TextAlign.center,
-            ),
+          _TunnelStopButton(
+            controller: controller,
+            buttonKey: const ValueKey('restoration-disconnect-vpn'),
           ),
         ],
         // A TV has no VPN settings to open.
@@ -611,7 +642,9 @@ class _SessionTerminationPage extends StatelessWidget {
 }
 
 class _StartupPage extends StatelessWidget {
-  const _StartupPage();
+  const _StartupPage({required this.controller});
+
+  final VpnAppController controller;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -621,38 +654,64 @@ class _StartupPage extends StatelessWidget {
           padding: const EdgeInsets.all(24),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 440),
-            child: FuzePanel(
-              tone: FuzePanelTone.dark,
-              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 40),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  const Center(
-                    child: FuzeBrand(emblemSize: 44, color: FuzeVpnTheme.paper),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                FuzePanel(
+                  tone: FuzePanelTone.dark,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 28,
+                    vertical: 40,
                   ),
-                  const SizedBox(height: 36),
-                  const Center(
-                    child: SizedBox(
-                      width: 24,
-                      height: 24,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: FuzeVpnTheme.signal,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      const Center(
+                        child: FuzeBrand(
+                          emblemSize: 44,
+                          color: FuzeVpnTheme.paper,
+                        ),
                       ),
-                    ),
+                      const SizedBox(height: 36),
+                      const Center(
+                        child: SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: FuzeVpnTheme.signal,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      Text(
+                        context.copy('startup'),
+                        textAlign: TextAlign.center,
+                        style: FuzeVpnTheme.mono(
+                          fontSize: 12,
+                          color: FuzeVpnTheme.paper,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 20),
-                  Text(
-                    context.copy('startup'),
-                    textAlign: TextAlign.center,
-                    style: FuzeVpnTheme.mono(
-                      fontSize: 12,
-                      color: FuzeVpnTheme.paper,
-                    ),
+                ),
+                // A silent network holds this page: the tunnel is not
+                // hidden behind it meanwhile.
+                if (_hasTunnelToStop(controller)) ...[
+                  const SizedBox(height: 16),
+                  _TunnelStatus(
+                    phase: controller.presentedTunnelPhase,
+                    textKey: const ValueKey('startup-vpn-status'),
+                  ),
+                  const SizedBox(height: 12),
+                  _TunnelStopButton(
+                    controller: controller,
+                    buttonKey: const ValueKey('startup-disconnect-vpn'),
                   ),
                 ],
-              ),
+              ],
             ),
           ),
         ),

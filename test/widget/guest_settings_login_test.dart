@@ -443,6 +443,8 @@ class _SettingsLoginController extends WelcomeUiController {
   @override
   DeviceList get deviceList => const DeviceList(limit: 2, devices: []);
   @override
+  bool get deviceListMayBeOutdated => false;
+  @override
   ThemeMode get themeMode => ThemeMode.light;
   @override
   SystemVpnProtection get systemProtection => const SystemVpnProtection();

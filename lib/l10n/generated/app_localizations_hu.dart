@@ -392,7 +392,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'Erősítse meg e-mail-címét, hogy használhassa a VPN-t ezen a telefonon.';
+      'Erősítse meg e-mail-címét, hogy használhassa a VPN-t ezen az eszközön.';
 
   @override
   String get verification_resend => 'E-mail újraküldése';
@@ -528,7 +528,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get devices_firstConnection =>
-      'A telefonja az első csatlakozáskor kerül az eszközei közé.';
+      'Ez az eszköz az első csatlakozáskor kerül az eszközei közé.';
 
   @override
   String get devices_thisDevice => 'Ez az eszköz';
@@ -600,7 +600,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get theme_dark => 'Sötét';
 
   @override
-  String get language_system => 'A telefon nyelve';
+  String get language_system => 'Az eszköz nyelve';
 
   @override
   String get language_fr => 'Français';
@@ -619,7 +619,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'Ez a telefon lekapcsolódik a VPN-ről, és elveszíti a hozzáférését. A VPN-kapcsolat adatai a szerver megerősítése után törlődnek.';
+      'Ez az eszköz lekapcsolódik a VPN-ről, és elveszíti a hozzáférését. A VPN-kapcsolat adatai a szerver megerősítése után törlődnek.';
 
   @override
   String dialog_removeOther(Object name) {
@@ -631,7 +631,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'A VPN leáll, és újra be kell jelentkeznie. A titkosított VPN-kulcsai a következő csatlakozáshoz ezen a telefonon maradnak.';
+      'A VPN leáll, és újra be kell jelentkeznie. A titkosított VPN-kulcsai a következő csatlakozáshoz ezen az eszközön maradnak.';
 
   @override
   String get action_cancel => 'Mégse';
@@ -836,8 +836,7 @@ class AppLocalizationsHu extends AppLocalizations {
           'Az Android nem erősítette meg időben, hogy a VPN leállt. Próbálja meg újra leállítani.',
       'flutter_disconnect_unexpected':
           'Váratlan hiba miatt nem lehetett megerősíteni, hogy az alagút leállt.',
-      'device_revoked':
-          'Az eszköz VPN-hozzáférését visszavonták, a helyi titkos adatait pedig eltávolították.',
+      'device_revoked': 'Az eszköz VPN-hozzáférését visszavonták.',
       'revoke_unexpected':
           'Az eszközt nem sikerült eltávolítani. Frissítse a listát, és próbálja újra.',
       'identity_renewal_unexpected':
@@ -913,6 +912,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'network_captive_portal': 'Bejelentkezés szükséges a hálózatba',
       'network_unvalidated': 'Internet nélküli hálózat',
       'api_unreachable': 'A FuzeVPN nem válaszol',
+      'guest_claim_pending': 'Befejezésre váró vásárlás',
       'other': 'A szolgáltatás nem érhető el',
     });
     return '$_temp0';
@@ -989,6 +989,8 @@ class AppLocalizationsHu extends AppLocalizations {
           'Úgy tűnik, ez a hálózat nem ad hozzáférést az internethez. Próbáljon másik hálózatot.',
       'api_unreachable':
           'A FuzeVPN nem válaszol erről a hálózatról. Próbálja újra később, vagy használjon másik hálózatot.',
+      'guest_claim_pending':
+          'Egy, a weboldalon végzett vásárlás befejezésre vár ennél a címnél. Nyissa meg az imént küldött e-mailünket.',
       'other': 'Szerverhiba történt. Próbálja újra később.',
     });
     return '$_temp0';
@@ -1158,6 +1160,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'stealth_engine_unavailable': 'A Stealth nem érhető el',
       'stealth_handshake_timeout': 'A Stealth nem válaszolt',
       'cached_profile_unavailable': 'Nincs mentett kapcsolat',
+      'start_requires_app': 'Indítsa el a kapcsolatot az alkalmazásból',
       'other': 'Besorolatlan natív VPN-hiba',
     });
     return '$_temp0';
@@ -1223,7 +1226,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'wireguard_stop_timeout':
           'A WireGuard-szolgáltatás a megadott időn belül nem erősítette meg a VPN-interfész felszabadítását.',
       'wireguard_handshake_timeout':
-          'Az alagút nem erősítette meg időben a kézfogást a szerverrel.',
+          'A szerver nem válaszolt időben. Próbáljon másik protokollt vagy helyet.',
       'openvpn_connection_timeout':
           'Az OpenVPN nem erősítette meg időben a kapcsolatot a szerverrel.',
       'openvpn_core_unavailable':
@@ -1253,7 +1256,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'openvpn_profile_rejected':
           'A szervertől kapott profil nem kompatibilis. Hozza létre újra ezt az eszközt, és próbálja újra.',
       'openvpn_identity_inconsistent':
-          'A tanúsítvány nem egyezik ennek a telefonnak a biztonságos identitásával. Egyik helyi profilt sem cserélték le.',
+          'A tanúsítvány nem egyezik ennek az eszköznek a biztonságos identitásával. Egyik helyi profilt sem cserélték le.',
       'tls_handshake_failed':
           'A szerver elutasította a TLS-egyeztetést. Ha a probléma továbbra is fennáll, hozza létre újra a profilt.',
       'tls_alert_unknown_ca':
@@ -1379,6 +1382,8 @@ class AppLocalizationsHu extends AppLocalizations {
           'Az alagút nem válaszolt a Stealthen keresztül. Próbálja újra később, vagy válasszon másik helyszínt.',
       'cached_profile_unavailable':
           'A FuzeVPN nem érhető el, és egyik mentett kapcsolat sem felel meg ennek a helyszínnek. Próbálja újra később.',
+      'start_requires_app':
+          'A VPN nem indítható el a beállításokból. Indítsa el a kapcsolatot a FuzeVPN-ből.',
       'other':
           'Egy dokumentálatlan natív ágban hiba történt. Küldje el az alábbi diagnosztikai kódot az ügyfélszolgálatnak.',
     });
@@ -1529,7 +1534,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'Mentse el a jelentést a telefonjára, hogy az alkalmazás bezárása után is megmaradjon.';
+      'Mentse el a jelentést erre az eszközre, hogy az alkalmazás bezárása után is megmaradjon.';
 
   @override
   String get diagnostics_run => 'Diagnosztika futtatása';
@@ -2571,4 +2576,73 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'Kedvencek betöltése…';
+
+  @override
+  String get devices_outdated => 'Előfordulhat, hogy ez a lista nem naprakész.';
+
+  @override
+  String get devices_removed =>
+      'Ezt az eszközt eltávolították a fiókjából. Az újbóli regisztráláshoz csatlakozzon a VPN-hez.';
+
+  @override
+  String get devices_removedVpnOn =>
+      'Ezt az eszközt eltávolították a fiókjából, ezért a VPN-je már nem tud működni. Állítsa le a VPN-t, majd csatlakozzon újra az eszköz ismételt regisztrálásához.';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'Legközelebb módosítható: $date';
+  }
+
+  @override
+  String get connection_protocolLocked =>
+      'A protokoll váltásához válassza le a VPN-t.';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return 'A(z) $name hely jelenleg nem érhető el. Válasszon másik helyet, vagy próbálja újra később.';
+  }
+
+  @override
+  String get settings_contactSupport =>
+      'Kapcsolatfelvétel az ügyfélszolgálattal';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'Ez az előfizetés már $limit eszközön használatban van. Hozza létre fiókját, hogy megtekinthesse az eszközöket, és eltávolíthasson egyet.';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'Fiók nélkül ez az eszköz az eltávolítása után már nem regisztrálható újra. Először hozza létre fiókját, hogy megtartsa a VPN-hozzáférését.';
+
+  @override
+  String get guest_deviceRemoved =>
+      'Ezt az eszközt eltávolították az előfizetéséből. Az újbóli regisztráláshoz hozza létre fiókját.';
+
+  @override
+  String get notice_tryAgainLater => 'Próbálja újra később.';
+
+  @override
+  String get billing_purchaseRefused =>
+      'Ezzel a fiókkal jelenleg nem lehet előfizetni. Próbálja újra később.';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'A jelenlegi előfizetéséhez rendezetlen fizetés tartozik. Rendezze, mielőtt új előfizetést indítana.';
+
+  @override
+  String get account_deletionPassword =>
+      'Adja meg jelszavát a fiókja törlésének megerősítéséhez.';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'Helytelen jelszó. A fiókját nem töröltük.';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'Ezen a fiókon fizetési művelet van folyamatban. Próbálja újra, amikor befejeződött.';
+
+  @override
+  String get account_deletionUnavailable =>
+      'Ez a fiók még nem törölhető az alkalmazásban. A törlés kéréséhez forduljon az ügyfélszolgálathoz.';
 }

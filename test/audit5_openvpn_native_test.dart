@@ -109,7 +109,7 @@ void main() {
       'clearActive()',
       'TunnelState.unseenEnd(',
       'session.lifecycle.current(ticket)',
-      'publish("error", code, owner: record.owner)',
+      'publish(end.status, code, owner:',
     ]);
     expect(
       _body(

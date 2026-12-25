@@ -3,23 +3,39 @@
 import Foundation
 
 /// Confined to PacketTunnelProvider.workQueue. Roaming leaves a direct
-/// engine intact and waits for new inbound traffic or a new handshake.
-/// Stealth can also rebuild its relay and peer on the existing utun. A
-/// tunnel frozen right after its proof gives way at once: Stealth to its next
-/// entry, Automatic to the next stage the application handed over. The
-/// provider holds both default routes throughout all recovery attempts.
+/// engine intact and waits for new inbound traffic or a new handshake; when
+/// none comes (WireGuardRecoveryWindow), Automatic moves on to the next stage
+/// the application handed over. Stealth can also rebuild its relay and peer
+/// on the existing utun. A tunnel frozen right after its proof gives way at
+/// once: Stealth to its next entry, Automatic to the next stage. The provider
+/// holds both default routes throughout all recovery attempts.
 final class WireGuardRecovery {
     private static let backoff: [UInt64] = [5_000, 10_000, 20_000, 40_000, 60_000]
+    /// Longest pause once Automatic left a direct protocol: its engine would
+    /// have come back by itself with the network.
+    private static let leavingPause: UInt64 = 20_000
     private var owner = TunnelOwner.none
     private var replay: StealthReplay?
     private var generation: UInt64 = 0
     private var nextAttempt: UInt64 = 0
     private var candidate = 0
     private var rounds = 0
+    /// Attempts failed since the rotation started or its last full turn.
+    private var failures = 0
     /// Tunnels frozen in a row since the last connect or change of network.
     private var freezes = 0
     /// Automatic is leaving a direct protocol.
     private var leaving = false
+    /// The protocol left froze although its handshake had passed, right after
+    /// the connection or a recovery: it is blocked here if another one
+    /// connects. One left without any answer, not even a handshake, may have
+    /// met a short outage and blocks nothing. A full turn of failures clears
+    /// it: the network or the server was down.
+    private var suspect = false
+    /// Network of the rotation in progress.
+    private var network: PathObserver.State?
+    /// Wait of a direct protocol before Automatic leaves it.
+    private var window: WireGuardRecoveryWindow?
     /// The handshakes still pass on a frozen path: only data ends its recovery.
     private var needsData = false
     private var probe: WireGuardProbe?
@@ -38,7 +54,9 @@ final class WireGuardRecovery {
         probe?.stop()
         probe = nil
         baseline = nil
+        window = nil
         leaving = false
+        suspect = false
         needsData = false
         provider.setRecovery(owner: nil)
     }
@@ -76,6 +94,7 @@ final class WireGuardRecovery {
             if baseline != nil {
                 candidate = 0
                 rounds = 0
+                failures = 0
                 nextAttempt = MonotonicClock.nowMs() + 1_000
                 provider.setRecovery(owner: owner)
             }
@@ -85,19 +104,51 @@ final class WireGuardRecovery {
         }
     }
 
+    /// Another network, or one that has to be proven again: Stealth starts
+    /// from its first entry, Automatic from the direct protocol it had left.
     func pathChanged(_ provider: PacketTunnelProvider) {
+        restart(provider, silent: false)
+    }
+
+    /// The server stopped answering on the same network (WireGuardPeerHealth):
+    /// Stealth goes on to the entry after the one in use.
+    func silent(_ provider: PacketTunnelProvider) {
+        guard !provider.isRecovering else { return }
+        restart(provider, silent: true)
+    }
+
+    private func restart(_ provider: PacketTunnelProvider, silent: Bool) {
         guard !provider.isStopping, owner.isWireGuardFamily else { return }
         generation &+= 1
         probe?.stop()
         provider.setRecovery(owner: owner)
-        candidate = 0
-        rounds = 0
-        freezes = 0
-        // A direct engine still up gets its chance on the new network.
-        if provider.currentPhase == .tunnel { leaving = false }
-        needsData = false
-        provider.forgetBlockedOwners()
-        nextAttempt = MonotonicClock.nowMs() + 5_000
+        let now = MonotonicClock.nowMs()
+        let path = provider.pathObserver.current
+        let running = provider.currentPhase == .tunnel
+        if running || network?.sameAttachment(as: path) != true {
+            candidate = 0
+            if silent, let next = replay?.following(ipv6: path.supportsIPv6) { candidate = next.index }
+            rounds = 0
+            failures = 0
+            freezes = 0
+            suspect = false
+            // A direct engine still up gets its chance first.
+            if running { leaving = false }
+            needsData = false
+            if !silent { provider.forgetBlockedOwners() }
+            nextAttempt = now + 5_000
+            // One already left has no engine to come back by itself: it is
+            // tried first, at once, before the stages that follow it.
+            if leaving {
+                candidate = StealthReplay.last
+                nextAttempt = now
+            }
+        } else {
+            // A wake between two attempts: the rotation goes on, sooner.
+            nextAttempt = min(nextAttempt, now + 5_000)
+        }
+        network = path
+        window = WireGuardRecoveryWindow(nowMs: now)
         baseline = provider.wireGuard.trafficStatistics()
         probe = provider.wireGuard.recoveryProbe()
         schedule(provider)
@@ -109,25 +160,42 @@ final class WireGuardRecovery {
     /// one chosen by the user, is only observed until the server answers.
     func frozen(_ provider: PacketTunnelProvider) {
         guard !provider.isStopping, !provider.isRecovering, owner.isWireGuardFamily else { return }
-        let next = replay?.following(ipv6: provider.pathObserver.current.supportsIPv6) ?? (index: 0, count: 0)
-        if owner != .stealth { provider.blockOwner(owner) }
+        let path = provider.pathObserver.current
+        let next = replay?.following(ipv6: path.supportsIPv6) ?? (index: 0, count: 0)
         leaving = owner != .stealth && next.count > 1
+        suspect = leaving
         needsData = true
         freezes += 1
         let turns = next.count > 0 ? freezes / next.count : 0
         generation &+= 1
         probe?.stop()
-        provider.setRecovery(owner: owner, stalled: turns > 0)
+        provider.setRecovery(owner: owner)
         candidate = next.index
         rounds = turns
-        nextAttempt = MonotonicClock.nowMs() + Self.pause(turns)
+        failures = 0
+        nextAttempt = MonotonicClock.nowMs() + pause(turns)
+        network = path
+        window = nil
         baseline = provider.wireGuard.trafficStatistics()
         probe = provider.wireGuard.recoveryProbe()
         schedule(provider)
     }
 
-    private static func pause(_ rounds: Int) -> UInt64 {
-        rounds == 0 ? 0 : backoff[min(rounds - 1, backoff.count - 1)]
+    /// The server left the packets of a direct protocol unanswered: Automatic
+    /// goes on to the next stage. Nothing follows a protocol the user chose.
+    private func leaveIfUnanswered(_ counters: JSONValue, ipv6: Bool) {
+        guard owner != .stealth, !leaving, let sent = counters["sentPackets"]?.intValue,
+              window?.expired(sent: sent, nowMs: MonotonicClock.nowMs()) == true,
+              let next = replay?.following(ipv6: ipv6), next.count > 1 else { return }
+        leaving = true
+        candidate = next.index
+        nextAttempt = 0
+    }
+
+    private func pause(_ rounds: Int) -> UInt64 {
+        guard rounds > 0 else { return 0 }
+        let delay = Self.backoff[min(rounds - 1, Self.backoff.count - 1)]
+        return leaving ? min(delay, Self.leavingPause) : delay
     }
 
     private func schedule(_ provider: PacketTunnelProvider) {
@@ -154,12 +222,15 @@ final class WireGuardRecovery {
                     if needsData { provider.unblockOwner(owner) }
                     provider.updatePeerHealth(true)
                     finishObservation(provider)
+                    // A handshake proves no data: watch for a freeze again.
+                    provider.wireGuard.watchTrafficAgain()
                     return
                 }
             } else {
                 baseline = counters
             }
         }
+        leaveIfUnanswered(counters, ipv6: path.supportsIPv6)
         probe?.tick()
         if (owner == .stealth || leaving) && MonotonicClock.nowMs() >= nextAttempt {
             retry(provider, ipv6: path.supportsIPv6)
@@ -170,6 +241,7 @@ final class WireGuardRecovery {
 
     private func retry(_ provider: PacketTunnelProvider, ipv6: Bool) {
         guard let attempt = replay?.request(index: candidate, ipv6: ipv6) else {
+            // Only a missing access is worth a notice: the user has to act.
             provider.setRecovery(owner: owner, stalled: true)
             nextAttempt = MonotonicClock.nowMs() + 60_000
             schedule(provider)
@@ -178,19 +250,29 @@ final class WireGuardRecovery {
         probe?.stop()
         probe = nil
         let started = MonotonicClock.nowMs()
+        let path = provider.pathObserver.current
         let reply = provider.route(attempt.request)
         guard !provider.isStopping else { return }
         if reply.ok && provider.currentPhase == .tunnel {
-            if provider.currentOwner != owner { provider.replaceOwner(owner) }
+            if provider.currentOwner != owner {
+                provider.replaceOwner(owner)
+                // The same network lets another protocol through.
+                if suspect && provider.pathObserver.current.sameAttachment(as: path) { provider.blockOwner(owner) }
+            }
             keep(attempt.request, provider: provider)
             finishObservation(provider)
             return
         }
         if reply.error?.code == "connection_cancelled" { return }
         candidate = (candidate + 1) % attempt.count
-        if candidate == 0 { rounds += 1 }
-        nextAttempt = started + 8_000 + Self.pause(rounds)
-        provider.setRecovery(owner: owner, stalled: rounds > 0)
+        failures += 1
+        if failures >= attempt.count {
+            failures = 0
+            rounds += 1
+            suspect = false
+        }
+        nextAttempt = started + 8_000 + pause(rounds)
+        provider.setRecovery(owner: owner)
         schedule(provider)
     }
 }

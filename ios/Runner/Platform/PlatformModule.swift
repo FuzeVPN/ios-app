@@ -8,6 +8,8 @@ final class PlatformModule: VpnMethodModule {
     private let monitor = NWPathMonitor()
     private var path: NWPath?
     private let export: DiagnosticExporter
+    // Main queue only.
+    private var appRequest: TunnelBackgroundActivity?
 
     @MainActor
     init(state: VpnStatePublisher) {
@@ -42,7 +44,12 @@ final class PlatformModule: VpnMethodModule {
                         else { reply.failure(BridgeError("vpn_settings_unavailable")) }
                     }
                 case "setAppRequest":
-                    _ = try call.bool("pending")
+                    // The exchanges with the API between the stop of a tunnel
+                    // and the next connection run in Dart, outside the periods
+                    // the tunnel module asks for itself.
+                    let pending = try call.bool("pending")
+                    appRequest?.end()
+                    appRequest = pending ? TunnelBackgroundActivity("FuzeVPN connection request") : nil
                     reply.success(nil)
                 case "setNotificationLocale":
                     _ = try call.optionalString("language_code")

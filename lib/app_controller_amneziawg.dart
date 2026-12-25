@@ -9,9 +9,10 @@ bool _hasAmnezia(VpnDevice? device) =>
     false;
 
 extension VpnAmneziaWg on VpnAppController {
-  Location? get _amneziaLocation => locations
-      .where((location) => location.id == selectedLocation?.id)
-      .firstOrNull;
+  /// The catalogue row of the selected location, or what is known of it once
+  /// the catalogue leaves it out: the server then answers for itself.
+  Location? get _amneziaLocation =>
+      _listed(selectedLocation?.id) ?? selectedLocation;
 
   bool get amneziaProposable =>
       _api is AmneziaApiRepository &&
@@ -379,37 +380,64 @@ extension VpnAmneziaWg on VpnAppController {
     String publicKey,
     Location location, {
     bool renewRevokedKey = true,
+    bool mayGiveUpIpv6 = true,
     String? removedDeviceId,
   }) async {
-    Future<DeviceConfiguration> request(String key) => attempt.request(
-      (ipv6) => _authorized((access) {
-        attempt.check();
-        if (amneziaDevice != null) {
-          if (_api is! AmneziaApiRepository) {
-            throw const _ControllerFailure('protocol_unavailable_at_location');
-          }
-          return (_api as AmneziaApiRepository).attachWireGuardProfile(
-            token: access,
-            deviceId: amneziaDevice.deviceId,
-            publicKey: key,
-            requestIpv6: ipv6,
-          );
+    final ipv4Api = mayGiveUpIpv6 && _api is Ipv4EnrollmentRepository
+        ? _api as Ipv4EnrollmentRepository
+        : null;
+    // [ipv4Only]: through [ipv4Api], once the API refused IPv6 there.
+    Future<DeviceConfiguration> send(
+      String key, {
+      bool ipv6 = false,
+      bool ipv4Only = false,
+    }) => _authorized((access) {
+      attempt.check();
+      if (amneziaDevice != null) {
+        if (_api is! AmneziaApiRepository) {
+          throw const _ControllerFailure('protocol_unavailable_at_location');
         }
-        Future<DeviceConfiguration> register() => _api.registerDevice(
-          token: access,
-          name: PlatformFeatures.deviceName,
-          publicKey: key,
-          locationId: location.id,
-          requestIpv6: ipv6,
-        );
-        return currentDevice?.location?.id == location.id
-            ? register()
-            : _changingDevice(register);
-      }),
+        return ipv4Only
+            ? ipv4Api!.attachIpv4WireGuardProfile(
+                token: access,
+                deviceId: amneziaDevice.deviceId,
+                publicKey: key,
+              )
+            : (_api as AmneziaApiRepository).attachWireGuardProfile(
+                token: access,
+                deviceId: amneziaDevice.deviceId,
+                publicKey: key,
+                requestIpv6: ipv6,
+              );
+      }
+      Future<DeviceConfiguration> register() => ipv4Only
+          ? ipv4Api!.registerIpv4Device(
+              token: access,
+              name: PlatformFeatures.deviceName,
+              publicKey: key,
+              locationId: location.id,
+            )
+          : _api.registerDevice(
+              token: access,
+              name: PlatformFeatures.deviceName,
+              publicKey: key,
+              locationId: location.id,
+              requestIpv6: ipv6,
+            );
+      return currentDevice?.location?.id == location.id
+          ? register()
+          : _changingDevice(register);
+    });
+    Future<DeviceConfiguration> request(String key) => attempt.request(
+      (ipv6) => send(key, ipv6: ipv6),
+      sendIpv4: ipv4Api == null ? null : () => send(key, ipv4Only: true),
     );
     late final DeviceConfiguration configuration;
+    Future<DeviceConfiguration> enroll() => amneziaDevice == null
+        ? _registeringDevice(() => request(publicKey))
+        : request(publicKey);
     try {
-      configuration = await request(publicKey);
+      configuration = await enroll();
     } on ApiFailure catch (error) {
       attempt.check();
       final holder = amneziaDevice?.deviceId ?? removedDeviceId;
@@ -435,7 +463,7 @@ extension VpnAmneziaWg on VpnAppController {
       // A second refusal propagates without replacing the device or its
       // AmneziaWG identity, even when the account is at quota.
       publicKey = replacement;
-      configuration = await request(publicKey);
+      configuration = await enroll();
     }
     attempt.check();
     if (amneziaDevice != null) {
@@ -482,7 +510,8 @@ extension VpnAmneziaWg on VpnAppController {
       // the confirmation kept for the AmneziaWG key.
       removedDeviceId: currentDeviceId,
     );
-    attempt.requestIpv6 = amneziaIpv6;
+    // The location just refused IPv6: asking for it again would fail alike.
+    attempt.requestIpv6 = amneziaIpv6 && !attempt.fellBack;
     await _rememberDevice(
       account.userId,
       registration.configuration,
@@ -502,6 +531,7 @@ extension VpnAmneziaWg on VpnAppController {
     IpActivationAttempt attempt,
     _MigrationContext? migration, {
     required bool missingDevice,
+    bool registersFirst = false,
     SessionOperation? preparation,
   }) async {
     final operation = _sessionOperation;
@@ -541,7 +571,10 @@ extension VpnAmneziaWg on VpnAppController {
       accountId: account.userId,
     );
     check();
-    if (bound == null && _registersBeforeAmnezia(location)) {
+    // Also the move of a device to this location, when nothing else holds it
+    // where it is.
+    if (registersFirst ||
+        (bound == null && _registersBeforeAmnezia(location))) {
       bound = await _registerBeforeAmnezia(
         account,
         attempt,
@@ -563,12 +596,14 @@ extension VpnAmneziaWg on VpnAppController {
       result = await _authorized((token) {
         check();
         return device == null
-            ? api.createAmneziaDevice(
-                token: token,
-                name: PlatformFeatures.deviceName,
-                locationId: location.id,
-                publicKey: key,
-                requestIpv6: requireDual,
+            ? _registeringDevice(
+                () => api.createAmneziaDevice(
+                  token: token,
+                  name: PlatformFeatures.deviceName,
+                  locationId: location.id,
+                  publicKey: key,
+                  requestIpv6: requireDual,
+                ),
               )
             : api.attachAmneziaProfile(
                 token: token,
@@ -598,6 +633,7 @@ extension VpnAmneziaWg on VpnAppController {
     }
 
     validate();
+    _guestRefusal = null;
     currentDeviceId = id;
     attempt.deviceId = id;
     attempt.deviceEpoch = _deviceEpoch;
@@ -632,7 +668,11 @@ extension VpnAmneziaWg on VpnAppController {
           wait.wait(_migrationDelay(Duration(seconds: seconds))),
         );
         check();
-        result = await read(id);
+        result = await _readThroughFailures(
+          () => read(id),
+          wait: (pending) => operation.wait(wait.wait(pending)),
+          check: check,
+        );
         check();
         validate();
       }
@@ -653,17 +693,14 @@ extension VpnAmneziaWg on VpnAppController {
       check();
     }
     if (preparation != null) return;
-    mayNeedEmailVerification = false;
-    await _sessionWrite(
+    await _settleVerificationReminder(
       operation,
-      () => _preferences.writeVerificationNeeded(
-        userId: account.userId,
-        value: false,
-      ),
+      account.userId,
       migrationContext: migration,
       networkAttempt: attempt,
     );
     check();
+    _showIpv4Fallback(attempt, dualStack: result.dualStack);
     await gateway.connectAmneziaWg(
       accountId: account.userId,
       profile: result,

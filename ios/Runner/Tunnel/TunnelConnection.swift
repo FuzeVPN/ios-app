@@ -89,6 +89,8 @@ extension TunnelModule {
         var before = path
         var pending = automatic ? routes.plan(stages, path: before) : stages
         var retriedNetwork = false
+        // Direct stages that failed, and the network each one failed on.
+        var failures = [(stage: TunnelStage, path: TunnelPaths.Snapshot)]()
         while !pending.isEmpty {
             guard !cancelled() else { throw BridgeError.cancelled }
             let stage = pending.removeFirst()
@@ -138,7 +140,7 @@ extension TunnelModule {
                 let after = paths.current
                 if after.online == false { throw BridgeError("network_unavailable") }
                 if automatic {
-                    routes.observe(stage, success: false, before: before, after: after)
+                    failures.append((stage, before))
                     if !retriedNetwork, after.online == true, after.generation != before.generation {
                         retriedNetwork = true
                         before = after
@@ -146,7 +148,12 @@ extension TunnelModule {
                         pending = routes.plan(refreshed, path: after)
                     }
                 }
-                guard !pending.isEmpty else { throw error }
+                guard !pending.isEmpty else {
+                    // Nothing passed: the network or the server was down, not
+                    // one protocol. The next connection tries them all.
+                    if automatic { routes.forget(stage) }
+                    throw error
+                }
                 let status = try client.status(timeout: 1.5)
                 guard !status.engineRunning, status.phase == .standby, !status.connectInFlight else {
                     throw error
@@ -197,8 +204,14 @@ extension TunnelModule {
                 lastSample = .now()
                 publish(observation, sample: proof)
             }
+            routes.begin(proof)
             if automatic, observation == .connected {
-                routes.observe(proven, success: true, before: before, after: paths.current)
+                // This stage passed where the ones before it failed.
+                let after = paths.current
+                for failure in failures {
+                    routes.observe(failure.stage, success: false, before: failure.path, after: after)
+                }
+                routes.observe(proven, success: true, before: before, after: after)
             }
             scheduleCheck()
             return

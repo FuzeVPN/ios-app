@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show File;
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
@@ -35,6 +36,9 @@ part 'support/amneziawg_controller_cases.dart';
 part 'support/amneziawg_interface_cases.dart';
 part 'support/api_refresh_cases.dart';
 part 'support/audit5_openvpn_settings_stop_cases.dart';
+part 'support/audit6_tunnel_cases.dart';
+part 'support/audit6_lieux_cases.dart';
+part 'support/audit6_openvpn_lieux_cases.dart';
 part 'support/audit_regression_cases.dart';
 part 'support/device_doubt_cases.dart';
 part 'support/diagnostics_controller_cases.dart';
@@ -85,21 +89,26 @@ UserProfile _profile(String userId) => UserProfile(
 AuthSession _session(String token) =>
     AuthSession(accessToken: token, expiresAt: DateTime.utc(2099, 1, 1));
 
-DeviceList _devices(String deviceId, {Location location = _frankfurt}) =>
-    DeviceList(
-      limit: 2,
-      devices: <VpnDevice>[
-        VpnDevice(
-          deviceId: deviceId,
-          name: 'FuzeVPN Android',
-          location: location,
-          createdAt: DateTime.utc(2026, 8, 10),
-          profiles: const <VpnProfile>[
-            VpnProfile(protocol: VpnProtocol.wireGuard, status: 'active'),
-          ],
-        ),
+DeviceList _devices(
+  String deviceId, {
+  Location location = _frankfurt,
+  bool openVpn = false,
+}) => DeviceList(
+  limit: 2,
+  devices: <VpnDevice>[
+    VpnDevice(
+      deviceId: deviceId,
+      name: 'FuzeVPN Android',
+      location: location,
+      createdAt: DateTime.utc(2026, 8, 10),
+      profiles: <VpnProfile>[
+        const VpnProfile(protocol: VpnProtocol.wireGuard, status: 'active'),
+        if (openVpn)
+          const VpnProfile(protocol: VpnProtocol.openVpn, status: 'active'),
       ],
-    );
+    ),
+  ],
+);
 
 const DeviceConfiguration _wireGuardConfiguration = DeviceConfiguration(
   deviceId: 'device-android',
@@ -165,7 +174,10 @@ void main() {
   openVpnCertificateTests();
   openVpnProfileLimitTests();
   openVpnSettingsStopTests();
+  audit6TunnelTests();
+  audit6OpenVpnLieuxTests();
   openVpnRenewalOrderTests();
+  audit6LieuxTests();
   preparedProfilesControllerTests();
   deviceDoubtTests();
   splitTunnelControllerTests();
@@ -1320,6 +1332,8 @@ void main() {
             'device-current',
           );
           h.api.openVpnActivation = _openVpnActivation('device-current');
+          // Listed when the connection starts, revoked before its request.
+          h.api.deviceListResult = _devices('device-current', openVpn: true);
           await h.controller.selectProtocol(VpnProtocol.openVpn);
           h.tunnel.openVpnCertificateStatus = OpenVpnCertificateStatus(
             phase: mode == 'automatic-renewal'

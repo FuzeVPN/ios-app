@@ -129,11 +129,39 @@ L'erreur initiale reste visible si cette actualisation échoue. Une actualisatio
 ultérieure réussie peut réadmettre la destination. Le client ne choisit pas
 automatiquement un autre serveur pour relancer la connexion.
 
+Si l'emplacement choisi n'est plus dans le catalogue, celui où cet appareil est
+enregistré avec au moins un profil actif est sélectionné, ou à défaut le premier
+de la liste. En sélectionner un autre d'office déplacerait l'appareil à la
+connexion suivante. L'emplacement de l'appareil reste donc sélectionné même s'il
+est absent du catalogue, ou si le catalogue est vide : l'API y accepte encore
+ses profils, mais pas de nouvel appareil. L'app en garde alors la dernière ligne
+lue au catalogue et laisse l'API répondre pour chaque protocole. Sans cette
+ligne, après un lancement par exemple, il ne propose que les protocoles de ces
+profils. La page Connexion indique qu'il est indisponible tant que le VPN est
+arrêté. Le choix d'un autre emplacement ou le retrait de l'appareil y met fin.
+D'ici là, le catalogue est relu à l'arrêt du VPN et à chaque retour dans l'app.
+Il en va de même si l'emplacement quitte le catalogue pendant une connexion, ou
+s'il en est retiré par un refus de capacité.
+
+Retrouver l'emplacement de l'appareil suppose de connaître la liste des
+appareils. Si sa lecture échoue au lancement, elle est refaite une fois, sans
+message. Si elle échoue encore, un autre emplacement peut être sélectionné. La
+connexion relit alors la liste avant tout retrait ou toute inscription, et n'y
+déplace pas l'appareil : sauf si l'emplacement sélectionné est le dernier choisi
+par l'utilisateur, la sélection revient à celui où l'appareil est enregistré.
+L'app s'y connecte aussitôt s'il est de nouveau proposé. Sinon, l'essai
+s'arrête, la page Connexion indique que l'emplacement est indisponible, et
+l'appui suivant tente quand même de s'y connecter.
+
+Tant qu'aucun emplacement n'est connu, l'appui sur « Se connecter » relit
+d'abord le catalogue, puis connecte. Cette attente s'affiche et peut être
+annulée comme une connexion.
+
 Les drapeaux, polices et noms de pays sont embarqués. Un pays inconnu utilise un
 globe ; son libellé reste accessible. Le compte donne accès aux appareils, à
-l'apparence, à la langue, à la protection Android, aux diagnostics et aux
-informations. Le panneau des appareils conserve son état ouvert pendant le
-défilement grâce au stockage de page. L'application et les surfaces Android suivent la même préférence
+l'apparence, à la langue, à la protection Android, aux diagnostics, à l'adresse
+du support et aux informations. Le panneau des appareils conserve son état
+ouvert pendant le défilement grâce au stockage de page. L'application et les surfaces Android suivent la même préférence
 de langue ; voir [la procédure de localisation](DEVELOPMENT.md#localisation).
 
 ### Demande d'avis Google Play
@@ -224,6 +252,7 @@ quatre réponses intermédiaires.
 | Déconnexion et renvoi de vérification | `POST /v1/auth/logout` et `/v1/auth/email/resend` : `204` |
 | Confirmation d'e-mail | `POST /v1/auth/email/verify` : `200` avec `email_verified: true` |
 | Réinitialisation de mot de passe | `/v1/auth/password/reset/request` : `202` ; `/confirm` : `204` |
+| Suppression du compte | `POST /v1/account/delete` : `202` (inscrit, avec son mot de passe) ; `POST /v1/me/deletion-requests` : `202` ou `204` (invité, route à déployer). Voir [Suppression de compte](ACCOUNT_DELETION.md#requêtes-et-réponses). |
 | Profil du compte | `GET` et `PUT /v1/me` : `200`. L'absence de `email_verified` signifie inconnu, pas faux. |
 | Catalogue | `GET /v1/locations` : `200`. `supported_protocols` détermine les protocoles proposés. `supported_ip_families` n'est qu'un indice : IPv6 n'est proposé que si la valeur est une liste qui contient à la fois `ipv4` et `ipv6` (comparaison exacte, casse comprise), quel que soit l'ordre ; ses autres éléments (doublons, familles inconnues ou futures, autre casse, valeurs non textuelles) sont ignorés. Une liste à laquelle manque l'une de ces deux valeurs, ou une forme inattendue (champ absent, texte, objet), laisse l'emplacement en IPv4. Aucune de ces formes n'invalide le catalogue ni la liste des appareils. Une ligne dont `display_name` est un texte que le natif refuserait (vide ou blanc, plus de 96 unités UTF-16, caractère de contrôle ISO) n'est pas proposée ; les autres lignes restent disponibles. Un `display_name` absent ou non textuel et des identifiants dupliqués refusent toujours tout le catalogue. `p2p_allowed` (choix du propriétaire du nœud) n'autorise le P2P que s'il vaut exactement `true` ; absent ou d'une autre forme, il vaut `false` sans invalider la ligne. |
 | Activation WireGuard | `POST /v1/devices` : `201`. Envoie nom, clé publique locale et `location_id`, puis importe l'activation dans le composant natif. |
@@ -237,7 +266,17 @@ quatre réponses intermédiaires.
 | Migration OpenVPN | `POST /v1/devices/{id}/location-migrations` : `200` ou `202` ; suivi `GET .../{migration_id}` : `200` |
 
 Une demande double pile ajoute `ip_families: ["ipv4", "ipv6"]` aux activations
-qui le permettent. Le modèle valide la cohérence des adresses et familles
+qui le permettent, quand le catalogue annonce IPv6 à l'emplacement. Sinon, les
+activations WireGuard et OpenVPN omettent ce champ : l'API garde les familles
+de l'appareil. `["ipv4"]` lui retire son IPv6, pour tous ses profils. Pour
+WireGuard, le client ne l'envoie qu'une fois, après un refus
+`503 ipv6_unavailable`, quand l'utilisateur se connecte à un emplacement dont
+l'IPv6 est en panne ; la préparation en arrière-plan ne l'envoie jamais.
+AmneziaWG nomme toujours les familles : l'API refuse elle-même de retirer
+l'IPv6 d'un tel profil. Quand sa connexion inscrit d'abord la clé WireGuard et
+que l'emplacement refuse l'IPv6, elle ne le redemande pas pour AmneziaWG. Dans
+tous les modes, l'app annonce ce repli si le tunnel obtenu n'a que l'IPv4. Le
+modèle valide la cohérence des adresses et familles
 retournées ; aucune route IPv6 n'est déduite d'une donnée manquante. Familles,
 adresses et routes d'une activation sont lues comme des ensembles, dans
 l'ordre choisi par le serveur : IPv4 obligatoire, IPv6 facultatif, aucun
@@ -251,12 +290,16 @@ Un appareil logique peut porter les profils WireGuard, AmneziaWG et OpenVPN
 au même emplacement. La liste accepte aussi un appareil navigateur avec `location: null`
 et un profil `browser_proxy` : il reste gérable, mais n'est pas un protocole VPN
 sélectionnable. Un refus `device_limit` doit conduire à la gestion des appareils,
-pas à une création supplémentaire. Le libellé textuel d'emplacement d'un
+pas à une création supplémentaire ; un invité, qui n'y voit que le sien, est
+conduit à la création de son compte (voir [Appareils d’un
+invité](GUEST_ACCOUNTS.md#appareils-dun-invité)). Le libellé textuel d'emplacement d'un
 appareil existant, quelle que soit sa longueur, est ramené à une forme acceptée
 par le natif (contrôles remplacés, 96 unités au plus, identifiant de
 l'emplacement s'il est vide ou blanc) sans écarter l'appareil. Un nom d'appareil
 absent ou vide reste vide dans le modèle ; l'interface affiche alors un libellé
-traduit.
+traduit. L'app iOS inscrit son appareil sous le nom « FuzeVPN — iPhone » ou
+« FuzeVPN — iPad ». Plusieurs appareils peuvent porter le même nom : la liste et
+la confirmation d'un retrait montrent aussi leur emplacement et leur date d'ajout.
 
 ### AmneziaWG direct
 
@@ -364,6 +407,11 @@ partage Internet NAT64 de macOS reste à faire pour les quatre protocoles.
 
 La connexion, sa préparation et l'arrêt demandent à iOS le délai
 d'exécution en arrière-plan (`beginBackgroundTask`, sur le fil principal).
+Les échanges avec l'API entre l'arrêt d'un tunnel et la connexion suivante
+sont couverts de la même façon : Flutter annonce le début et la fin de ce
+travail (`setAppRequest`). iOS limite ce délai (environ 30 s) : un
+changement d'emplacement plus long peut encore être suspendu, puis reprend
+au retour dans l'app.
 À l'expiration de ce délai, la tâche est rendue proprement et iOS peut
 suspendre l'app. L'extension, elle, poursuit la connexion. Trois mécanismes
 évitent alors de couper un tunnel qui fonctionne :
@@ -377,7 +425,7 @@ suspendre l'app. L'extension, elle, poursuit la connexion. Trois mécanismes
   reprise en cours (que l'extension n'arme qu'après un `connect` réussi), même
   si le pair n'est pas encore sain ou si OpenVPN se reconnecte. Une seule
   exception au même moteur : en Automatique, l'extension peut changer d'elle-même
-  de protocole. Elle quitte un protocole figé juste après la connexion (voir
+  de protocole. Elle quitte un protocole figé ou muet (voir
   [IOS.md](IOS.md)) et reconstruit un tunnel Furtif en WireGuard direct quand ses
   entrées ont expiré. Elle annonce alors le moteur remplacé (`replacedOwner`) :
   le nouveau moteur prouve la tentative, et c'est lui qui est enregistré.
@@ -482,7 +530,8 @@ d’emplacement le signale avant d’arrêter son tunnel. Tant qu’aucun tunnel
 « Opération VPN en cours… », inactive, au lieu de proposer le profil
 enregistré que cette demande est en train de remplacer, et un clic ne
 connecte rien. Le signal ne vit qu’en mémoire et tombe avec l’activité qui
-l’a posé.
+l’a posé. iOS n’a pas de tuile : le même signal y garde le délai d’exécution
+en arrière-plan.
 
 Ensuite, WireGuard tente directement
 `POST /v1/devices` avec la destination. Si le serveur renvoie
@@ -490,6 +539,29 @@ Ensuite, WireGuard tente directement
 Après le `204`, il efface atomiquement l'identité OpenVPN locale et
 retente WireGuard une seule fois. La session, le `device_id` et la clé WireGuard
 restent préservés. Ce chemin ne lance pas de migration d'appareil.
+
+Cette inscription déplace l'appareil aussitôt, sans attendre le nœud quitté.
+AmneziaWG et OpenVPN choisis à la main la prennent aussi, si l'appareil a un
+profil WireGuard et que la destination propose WireGuard, dans trois cas :
+
+- AmneziaWG, sans profil OpenVPN actif : la clé WireGuard est inscrite à la
+  destination, puis AmneziaWG y est rattaché. Un nœud quitté en panne ne
+  retient donc plus l'appareil ;
+- le certificat OpenVPN expire dans moins de dix minutes, ou a expiré,
+  d'après l'`expires_at` de la liste des appareils. L'API refuse une migration
+  sous cinq minutes (`409 location_migration_blocked`) et le vérifie encore
+  quand l'ancien nœud libère l'appareil, où elle reste alors bloquée pour de
+  bon : la marge double couvre la durée du déplacement. Le profil OpenVPN est
+  d'abord révoqué ; OpenVPN en crée un nouveau à la destination, avec une clé
+  neuve ;
+- l'API refuse la migration par `503 target_unavailable`, ne l'a pas
+  enregistrée, et le nœud quitté n'est plus au catalogue : il ne confirmera
+  peut-être jamais son départ. Le profil OpenVPN est révoqué de même (l'API ne
+  demande rien à ce nœud). Si le nœud quitté est encore proposé, l'échec est
+  affiché et rien n'est révoqué.
+
+Dans tous les autres cas, le profil OpenVPN est gardé et l'appareil passe par
+la migration décrite plus bas.
 
 **Appareil à vérifier.** La réponse à une demande qui déplace ou retire
 l'appareil peut se perdre, ou arriver après une annulation. L'app marque
@@ -528,6 +600,22 @@ changement est terminé ; ailleurs, il est abandonné. Une panne de réseau, un
 `429`, une erreur du serveur ou une liste illisible ne font rien oublier, et
 la restauration du compte n'efface rien à elle seule.
 
+La demande de migration part elle aussi une fois le tunnel arrêté. Si sa
+réponse se perd (réseau, réponse illisible, `502`, `503` ou `504` d'une
+passerelle, sans code de l'API), elle est renvoyée après 0,4 s, puis 1,2 s :
+l'API rend la migration déjà commencée. Un délai dépassé ou un refus de l'API,
+comme `503 target_unavailable`, ne sont pas renvoyés.
+
+Pendant le suivi, le tunnel est déjà arrêté alors que le serveur continue. Une
+lecture qui échoue pour une raison passagère (réseau, `429`, `5xx`) est donc
+refaite, après le délai demandé par l'API ou deux secondes : lecture de la
+migration, liste des appareils après `ready`, activation AmneziaWG. Le suivi
+s'arrête au quatrième échec de suite, ou si l'API demande plus de 30 s. La
+migration reste alors enregistrée, l'erreur s'affiche et le bouton principal
+devient « Reprendre le changement », comme quand le nombre de vérifications
+est atteint. La carte de migration ne garde son propre bouton de reprise que si
+le bouton principal sert à autre chose, par exemple à arrêter un tunnel.
+
 Une migration mémorisée encore en attente n'est suivie d'elle-même, à la
 restauration du compte ou au renouvellement du jeton invité, que sans tunnel
 à couper : tunnel au repos, erreur hors OpenVPN (que le suivi n'arrête pas),
@@ -556,7 +644,32 @@ bloqué. « Reprendre le changement » fait de même.
 La migration normale conserve l'identité OpenVPN. Après une révocation ciblée,
 la prochaine création OpenVPN produit une nouvelle clé P-256 et un nouveau CSR.
 Une révocation distante échouée ne vaut pas autorisation d'effacer les secrets
-locaux nécessaires à sa reprise.
+locaux nécessaires à sa reprise. Cette révocation est idempotente : si sa
+réponse se perd (transport, réponse illisible, `502`, `503` ou `504` d'une
+passerelle), le client la renvoie après 0,4 s puis 1,2 s, sauf délai dépassé.
+Si aucune réponse n'arrive, ou si l'app est fermée entre-temps, la connexion
+OpenVPN suivante tranche : quand la liste des appareils qu'elle vient de lire
+ne montre plus de profil OpenVPN alors qu'un certificat local existe, elle
+efface cette identité et crée un profil avec une clé neuve. L'API refuserait
+l'ancienne à chaque essai.
+
+**Limite, côté serveur.** Une migration acceptée attend sans échéance la
+confirmation du nœud quitté. S'il ne répond plus, elle reste en `draining` :
+l'API refuse alors l'inscription, le retrait du profil et celui de l'appareil
+(`409 location_migration_pending`), et l'app ne peut rien faire d'autre que
+reprendre l'attente. Le serveur doit :
+
+- terminer la migration sans cette confirmation quand le nœud quitté n'a rien
+  signalé depuis quelques minutes, ou qu'il est désactivé ou retiré (le
+  certificat reste à révoquer pour ce nœud), ou l'annuler et rendre l'appareil
+  à son ancien état ;
+- accepter le retrait de l'appareil pendant `draining` ;
+- ne pas exiger que le nœud quitté soit à jour pour accepter une migration
+  quand il est muet, désactivé ou retiré. L'app contourne ce refus
+  (`503 target_unavailable`) seulement si ce nœud a quitté le catalogue ;
+- répondre `409 openvpn_profile_revoked`, que l'app sait traiter, au CSR d'un
+  certificat révoqué, au lieu de `503 openvpn_signer_invalid_response`
+  (création) ou `404 not_found` (renouvellement).
 
 ### Profil et renouvellement OpenVPN
 
@@ -705,7 +818,9 @@ un tunnel resté connecté n'est donc pas interrompu pour renouveler : il l'est
 à sa prochaine reconnexion. Sur iOS, l'extension ne peut pas renouveler
 elle-même : au démarrage de l'app et à chaque retour au premier plan, l'app
 renouvelle le certificat d'un tunnel OpenVPN connecté qui expire dans 7 jours
-ou moins, ou qui a expiré, puis se reconnecte
+ou moins, ou qui a expiré, puis se reconnecte. Le nœud ferme la session de
+l'ancien certificat avant que l'API réponde : l'app arrête alors le tunnel et
+renvoie la même demande hors de lui
 ([IOS.md](IOS.md#moteurs-et-stockage)).
 
 Les options de connexion n'affichent ni l'échéance du certificat ni action de
@@ -716,24 +831,25 @@ appareils pour connaître l'emplacement de l'appareil actuel. Si le lieu reste
 inconnu ou si le catalogue y exclut OpenVPN, le renouvellement est suspendu.
 Si la liste est injoignable et qu'aucun tunnel n'est actif, la demande reste
 en attente dans le pont et la prochaine connexion renouvelle. Sinon, il
-obtient le nouveau certificat pendant que le tunnel fonctionne, puis demande
-au pont d'arrêter ce tunnel et de reconnecter OpenVPN au lieu confirmé, même
-si la préférence mémorisée désigne un autre lieu.
+demande le nouveau certificat pendant que le tunnel fonctionne, ou sans lui si
+la réponse se perd, puis demande au pont de reconnecter OpenVPN au lieu
+confirmé, même si la préférence mémorisée désigne un autre lieu.
 
 ### Erreurs et reprises
 
 | Code ou situation | Réaction du client |
 | --- | --- |
 | `401 unauthorized` sur le contrôle du compte | Session renouvelable : un seul renouvellement forcé puis une seule reprise de l'appel ; un refus du renouvellement termine la session. Session classique ou refus : termine la session et le tunnel concerné, puis demande une reconnexion. |
-| `403 email_verification_required` | Affiche l'encadré « Confirmez votre adresse e-mail » et son bouton de renvoi, avec le délai de renvoi applicable. Après une connexion par e-mail, cet encadré s'affiche déjà quand le profil (`GET /v1/me`) porte `email_verified: false` pour un compte inscrit. |
+| `403 email_verification_required` | Affiche l'encadré « Confirmez votre adresse e-mail » et son bouton de renvoi, avec le délai de renvoi applicable. Après une connexion par e-mail, cet encadré s'affiche déjà quand le profil (`GET /v1/me`) porte `email_verified: false` pour un compte inscrit. Il ne part que lorsque le profil relu porte une adresse confirmée : une connexion VPN réussie ne la prouve pas. Sans droit VPN ni achat permis, **Se connecter** affiche ce même motif et le bouton de renvoi, avant toute offre d'abonnement. |
+| `403 subscription_required` | Affiche l'offre (`guest.premiumRequired`) à la place d'une erreur d'API, puis relit `GET /v1/me`. Pendant une préparation en arrière-plan, relit le profil sans rien afficher ; si le droit y est toujours, la préparation suivante attend 60 s. |
 | `device_identity_revoked`, `openvpn_profile_revoked` | Invalide l'identité concernée et exige une action explicite. |
 | `openvpn_profile_exists` | Réutilise l'état local idempotent ; ne régénère pas une clé par défaut. |
 | `409 openvpn_renewal_expired` | Le certificat obtenu par ce CSR a expiré : nouvelle clé et nouveau CSR, puis un seul renouvellement aussitôt, y compris après une création. |
 | `429 rate_limited` sur une création ou un renouvellement OpenVPN | Affiche le délai de `Retry-After` (« Réessayez dans X minutes ») ; le pont garde l'échéance de l'appareil et rien n'est envoyé avant, par l'app ou sans elle. |
-| `openvpn_operation_pending`, `location_migration_pending` | Garde une attente contrôlée et l'opération en cours, sans multiplier les activations. |
-| `location_migration_blocked`, `target_ca_mismatch` | Conserve l'état et indique l'intervention nécessaire. |
+| `openvpn_operation_pending`, `location_migration_pending` | Garde une attente contrôlée et l'opération en cours, sans multiplier les activations. Un renouvellement OpenVPN renvoie le même CSR, tunnel arrêté, trois fois au plus à 2 s d'intervalle. |
+| `location_migration_blocked`, `target_ca_mismatch` | Conserve l'état et indique l'intervention nécessaire. Un certificat OpenVPN trop près de son échéance n'arrive plus à ce refus : son profil est révoqué avant la demande (voir [Déplacement et révocation](#déplacement-et-révocation)). |
 | `location_migration_conflict` | Actualise les appareils avant un nouvel essai contrôlé. |
-| `target_unavailable`, `node_unavailable`, `openvpn_signer_unavailable` | Affiche l'indisponibilité et respecte les délais applicables sans recréer l'appareil. |
+| `target_unavailable`, `node_unavailable`, `openvpn_signer_unavailable` | Affiche l'indisponibilité et respecte les délais applicables sans recréer l'appareil. Un `target_unavailable` à une demande de migration mène à l'inscription directe si le nœud quitté n'est plus au catalogue. |
 | `stealth_entries_unavailable` | Furtif exige des accès valables pour le profil WireGuard actif du nœud sélectionné. S’ils manquent, la tentative échoue, y compris sans API. Le choix reste Furtif. Automatique peut essayer ses étapes directes sans ces accès. |
 
 Le `Retry-After` d'une erreur accepte des secondes ou une HTTP-date (mesurée
@@ -1511,12 +1627,19 @@ donnent le même échec (`wireguard_handshake_timeout` ou
 `stealth_handshake_timeout`). Après cet échec, l’app relit une fois la liste
 des appareils, puis redemande les profils WireGuard et AmneziaWG de cet
 emplacement. L’ancien profil reste en place tant que l’API n’a pas répondu.
-Si l’appareil n’est plus dans la liste, ses profils sont écartés et l’appui
-suivant l’inscrit de nouveau, ou annonce la limite d’appareils. Chaque échec
-donne lieu à une seule vérification. Si elle n’a pas pu se faire, l’appui
-suivant s’en charge, dans la limite de quatre secondes. Un emplacement sans
-WireGuard n’est pas préparé en arrière-plan : dès que la liste est relue,
-l’appui suivant redemande le profil AmneziaWG et se connecte avec lui.
+Si l’appareil n’est plus dans la liste, ses profils sont écartés, l’app dit
+qu’il a été retiré du compte et l’appui suivant l’inscrit de nouveau, ou annonce
+la limite d’appareils. Chaque échec donne lieu à une seule vérification. Si elle n’a pas pu se faire, l’appui
+suivant s’en charge, dans la limite de quatre secondes. Il en va de même pour un
+emplacement gardé alors que le catalogue ne le propose plus. Un emplacement
+sans WireGuard n’est pas préparé en arrière-plan : dès que la liste est relue,
+l’appui suivant redemande le profil et se connecte avec lui.
+
+**Appareil retiré ailleurs.** Une liste lue avec succès qui ne contient plus
+l’appareil courant annonce son retrait une fois : au lancement, à
+l’actualisation ou après un échec. L’avis remplace l’échec de connexion qu’il
+explique, jamais un autre avis. Si un tunnel tourne, il demande de l’arrêter ;
+l’app ne l’arrête pas d’elle-même.
 
 **Disponibilité de Furtif.** Le moteur
 [Xray-core](NATIVE_DEPENDENCIES.md#moteur-furtif-xray-core) doit atteindre
@@ -1524,6 +1647,17 @@ la version minimale de l’offre (`min_version`). L’app tient compte des
 emplacements annoncés (`location_ids`), de l’appareil courant et des
 accès encore valables (`valid_until`). Si le mode enregistré est Furtif
 et qu’il est indisponible, la connexion échoue sans changer de mode.
+Trois états en découlent (`_stealthOffer`) :
+
+- refusé : application sans moteur, moteur trop ancien, appareil refusé,
+  connexion au compte exigée, API sans ce mode ou offre fermée
+  (`available: false`). Le choix et « Se connecter » sont inactifs ;
+- inconnu : offre pas encore lue, ou `409 stealth_unavailable` sans accès encore
+  valables. Le choix reste actif et la connexion suivante redemande l’offre ou
+  les entrées. L’app ne propose ni n’utilise Furtif d’elle-même, et un tunnel
+  en place n’est pas quitté pour un emplacement Furtif ;
+- offert.
+
 Un moteur trop ancien (minimum de l'API plus
 élevé, ou `409 stealth_engine_outdated`) fait afficher dans les options qu'une
 mise à jour est nécessaire. Les deux liens de mise à jour ouvrent la fiche
@@ -1623,7 +1757,15 @@ redémarrage du processus efface aussi cette mémoire. Les échecs hors
 réseau ou pendant un changement de réseau ne marquent aucune étape.
 Si les blocages excluent toutes les étapes encore disponibles, le pont
 rétablit l’ordre initial. Une sélection manuelle ignore ces blocages.
-Sur iOS, un blocage vaut pour l’adresse et la clé publique du nœud essayé :
+Sur iOS, un protocole qui échoue à la connexion, ou que le suivi des données
+juge figé juste après la connexion ou après une reprise, n’est retenu qu’une
+fois une autre étape réussie sur le même réseau. Un protocole quitté après 20 s
+sans aucune réponse, poignée de main comprise, ne l’est pas : le réseau a pu
+être coupé un moment. Si toutes les étapes échouent, les blocages de ce lieu sont oubliés : le
+serveur ou le réseau était en panne. Une autre passerelle, ou un changement
+compté par l’extension pendant que l’app était suspendue, compte comme un autre
+réseau (voir [IOS.md](IOS.md)).
+Un blocage vaut pour l’adresse et la clé publique du nœud essayé :
 si le profil en reçoit d’autres, l’étape est de nouveau tentée. Exception :
 pour un tunnel retrouvé après un relancement de l’app, l’extension ne redonne
 que le nom du protocole figé. L’étape est alors sautée quel que soit le nœud,
@@ -1668,14 +1810,19 @@ Un cache incohérent ou absent ne permet jamais d’emprunter la configuration
 d’un autre appareil ou d’un autre nœud. OpenVPN conserve son parcours de
 certificat et de renouvellement séparé.
 
-Au démarrage à froid, si une erreur réseau empêche la lecture de
-`GET /v1/me`, l’écran de restauration peut proposer de se connecter
-à l’emplacement enregistré. L’accès local doit être encore valide, lié
-au compte de l’appareil, sans migration en attente. `readPreparedTarget`
-renvoie uniquement les identifiants de compte, d’appareil et d’emplacement
-et le nom de l’emplacement. Le pont vérifie de nouveau la cible au démarrage
-du tunnel. L’app relance la lecture de `/me` après la poignée de main.
-Un refus explicite du service exclut ce parcours.
+Au démarrage à froid, l’écran de restauration peut proposer de se connecter
+à l’emplacement enregistré tant que l’API ne permet pas de conclure sur le
+compte : réseau muet, 429, 5xx ou réponse illisible à `GET /v1/me`, ou accès
+d’une heure expiré dont le renouvellement échoue temporairement. L’accès local
+doit être lié au compte de l’appareil, sans migration en attente, et encore
+valide si la session n’est pas renouvelable. `readPreparedTarget` renvoie
+uniquement les identifiants de compte, d’appareil et d’emplacement et le nom
+de l’emplacement. Le pont vérifie de nouveau la cible au démarrage du tunnel.
+L’app relance la lecture de `/me` après la poignée de main. Un refus explicite
+du service (4xx autre que 429, renouvellement refusé) exclut ce parcours.
+
+Pendant ces lectures, la page de démarrage montre l’état d’un tunnel déjà
+actif et son bouton **Déconnecter**.
 
 ## Sessions renouvelables
 
@@ -1787,7 +1934,11 @@ AmneziaWG. Ils excluent les clés et les paramètres du profil.
 La référence affichée suit la forme `<étape> · <code stable>`, par exemple
 `WG-STOP · wireguard_stop_timeout`. Le mapping est défini par
 `_diagnosticStage()` dans `lib/app_controller.dart` et les erreurs API par
-`lib/core/api_exception.dart`.
+`lib/core/api_exception.dart`. Quand une erreur `500` porte un
+`request_id`, la carte l'ajoute à la fin de la référence et le bouton **Copier**
+le prend aussi : l'assistance s'en sert pour retrouver l'erreur sur le serveur.
+Il disparaît avec le message et n'entre ni dans les journaux, ni dans les
+rapports de diagnostic, ni dans le stockage.
 
 | Étape | Origine |
 | --- | --- |
@@ -1805,6 +1956,10 @@ Le code original reste disponible même si plusieurs codes partagent une
 traduction. Pour reproduire un défaut, relever ce code, le protocole, la version
 et les étapes ; aucun secret n'est nécessaire.
 
+Sur iOS, l'envoi décrit ci-dessous est coupé tant que le service refuse cette
+plateforme : le rapport est seulement préparé et exporté (voir
+[Envoi des diagnostics](IOS.md#envoi-des-diagnostics)).
+
 Dans Compte > Diagnostics, l'envoi automatique des erreurs importantes est
 désactivé par défaut. Le réglage chiffré contient l'empreinte du compte qui a
 donné son accord. Au démarrage, seule une session restaurée et vérifiée par
@@ -1820,7 +1975,8 @@ signale l'échec. Le même compte peut alors retrouver son ancien choix après
 redémarrage. Un autre compte ne peut pas utiliser cet accord.
 
 Le diagnostic manuel et sa case d'envoi sont indépendants. Un utilisateur
-déconnecté peut préparer et exporter un rapport, mais ne peut pas l'envoyer.
+déconnecté ou invité peut préparer et exporter un rapport, mais ne peut pas
+l'envoyer : la route exige un compte.
 L'export utilise le sélecteur de fichiers Android et un JSON lisible.
 
 Le rapport contient des champs et codes autorisés, des observations et des
@@ -1933,7 +2089,14 @@ alors de l'écran. Un compte sans abonnement y trouve un bouton vers l'offre. La
 même règle amène à l'écran le refus d'une adresse ou d'un serveur SmartDNS et
 l'échec d'enregistrement du rapport de diagnostic. Dans Compte, l'avis est loin
 des actions : le retrait d'un appareil et la suppression du compte annoncent
-leur échec dans une boîte, avec un nouvel essai.
+leur échec dans une boîte, avec un nouvel essai, ou le support quand un nouvel
+essai serait refusé de la même façon.
+
+Dans Compte, l'actualisation des appareils annonce son échec de la même façon.
+Un retrait confirmé pendant une connexion ou un changement d'emplacement n'envoie
+rien : la boîte demande d'attendre et propose un nouvel essai. Un appareil que
+l'API a retiré quitte la liste aussitôt. Quand la liste n'a pas pu être relue,
+une ligne dit qu'elle n'est peut-être pas à jour, jusqu'à la lecture suivante.
 
 Un avis d'échec part quand il ne vaut plus. Une lecture réussie des emplacements
 ou des appareils retire l'avis posé par l'échec de cette même lecture, et aucun

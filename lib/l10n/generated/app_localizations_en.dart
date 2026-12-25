@@ -389,7 +389,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'Confirm your email address to use the VPN on this phone.';
+      'Confirm your email address to use the VPN on this device.';
 
   @override
   String get verification_resend => 'Resend email';
@@ -523,7 +523,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get devices_firstConnection =>
-      'Your phone will be added on the first connection.';
+      'This device will be added on the first connection.';
 
   @override
   String get devices_thisDevice => 'This device';
@@ -596,7 +596,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get theme_dark => 'Dark';
 
   @override
-  String get language_system => 'Phone language';
+  String get language_system => 'Device language';
 
   @override
   String get language_fr => 'Français';
@@ -615,7 +615,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'This phone will disconnect from the VPN and lose access. Its VPN connection data will be removed after the server confirms.';
+      'This device will disconnect from the VPN and lose access. Its VPN connection data will be removed after the server confirms.';
 
   @override
   String dialog_removeOther(Object name) {
@@ -627,7 +627,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'The VPN will stop and you will need to sign in again. Your encrypted VPN keys will stay on this phone for your next connection.';
+      'The VPN will stop and you will need to sign in again. Your encrypted VPN keys will stay on this device for your next connection.';
 
   @override
   String get action_cancel => 'Cancel';
@@ -826,8 +826,7 @@ class AppLocalizationsEn extends AppLocalizations {
           'Android did not confirm that the VPN stopped in time. Try stopping it again.',
       'flutter_disconnect_unexpected':
           'An unexpected error prevented confirmation that the tunnel stopped.',
-      'device_revoked':
-          'The device’s VPN access was revoked and its local secrets were removed.',
+      'device_revoked': 'The device’s VPN access was revoked.',
       'revoke_unexpected':
           'The device could not be removed. Refresh the list and try again.',
       'identity_renewal_unexpected':
@@ -903,6 +902,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'network_captive_portal': 'Network sign-in required',
       'network_unvalidated': 'Network without Internet',
       'api_unreachable': 'FuzeVPN not responding',
+      'guest_claim_pending': 'Purchase to complete',
       'other': 'Service unavailable',
     });
     return '$_temp0';
@@ -974,6 +974,8 @@ class AppLocalizationsEn extends AppLocalizations {
           'This network does not seem to give access to the Internet. Try another network.',
       'api_unreachable':
           'FuzeVPN is not responding from this network. Try again later or use another network.',
+      'guest_claim_pending':
+          'A purchase made on the website is waiting to be completed for this address. Open the email we just sent you.',
       'other': 'A server error occurred. Try again later.',
     });
     return '$_temp0';
@@ -1132,6 +1134,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'stealth_engine_unavailable': 'Stealth unavailable',
       'stealth_handshake_timeout': 'Stealth did not respond',
       'cached_profile_unavailable': 'No saved connection',
+      'start_requires_app': 'Start the connection from the app',
       'other': 'Unclassified native VPN error',
     });
     return '$_temp0';
@@ -1197,7 +1200,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'wireguard_stop_timeout':
           'The WireGuard service did not confirm release of the VPN interface within the time limit.',
       'wireguard_handshake_timeout':
-          'The tunnel did not confirm a handshake with the server in time.',
+          'The server did not respond in time. Try a different protocol or location.',
       'openvpn_connection_timeout':
           'OpenVPN did not confirm the connection to the server in time.',
       'openvpn_core_unavailable':
@@ -1227,7 +1230,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'openvpn_profile_rejected':
           'The profile received from the server is incompatible. Recreate this device and try again.',
       'openvpn_identity_inconsistent':
-          'The certificate does not match this phone’s secure identity. No local profile was replaced.',
+          'The certificate does not match this device’s secure identity. No local profile was replaced.',
       'tls_handshake_failed':
           'The server rejected the TLS negotiation. Recreate the profile if the problem persists.',
       'tls_alert_unknown_ca':
@@ -1350,6 +1353,8 @@ class AppLocalizationsEn extends AppLocalizations {
           'The tunnel did not respond through Stealth. Try again later or choose another location.',
       'cached_profile_unavailable':
           'FuzeVPN cannot be reached and no saved connection matches this location. Try again later.',
+      'start_requires_app':
+          'The VPN cannot start from the settings. Start the connection from FuzeVPN.',
       'other':
           'An undocumented native branch failed. Send the diagnostic code shown below to support.',
     });
@@ -1500,7 +1505,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'Save this report on your phone to keep it after closing the app.';
+      'Save this report on this device to keep it after closing the app.';
 
   @override
   String get diagnostics_run => 'Run diagnostics';
@@ -2540,4 +2545,72 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'Loading favorites…';
+
+  @override
+  String get devices_outdated => 'This list may be out of date.';
+
+  @override
+  String get devices_removed =>
+      'This device was removed from your account. Connect the VPN to register it again.';
+
+  @override
+  String get devices_removedVpnOn =>
+      'This device was removed from your account, so its VPN can no longer work. Stop it, then connect again to register the device again.';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'Next change possible: $date';
+  }
+
+  @override
+  String get connection_protocolLocked =>
+      'Disconnect the VPN to change protocol.';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return 'The location $name is unavailable for now. Choose another location or try again later.';
+  }
+
+  @override
+  String get settings_contactSupport => 'Contact support';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'This subscription is already used on $limit devices. Create your account to see them and remove one.';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'Without an account, this device cannot be registered again once removed. Create your account first to keep your VPN access.';
+
+  @override
+  String get guest_deviceRemoved =>
+      'This device was removed from your subscription. Create your account to register it again.';
+
+  @override
+  String get notice_tryAgainLater => 'Try again later.';
+
+  @override
+  String get billing_purchaseRefused =>
+      'This account cannot subscribe right now. Try again later.';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'A payment is due for your current subscription. Settle it before starting a new one.';
+
+  @override
+  String get account_deletionPassword =>
+      'Enter your password to confirm that you want to delete your account.';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'Incorrect password. Your account was not deleted.';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'A payment operation is in progress on this account. Try again once it is finished.';
+
+  @override
+  String get account_deletionUnavailable =>
+      'This account cannot be deleted in the app yet. Contact support to request it.';
 }

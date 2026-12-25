@@ -378,7 +378,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get verification_title => 'メールアドレスを確認';
 
   @override
-  String get verification_message => 'このスマートフォンでVPNを使用するには、メールアドレスを確認してください。';
+  String get verification_message => 'このデバイスでVPNを使用するには、メールアドレスを確認してください。';
 
   @override
   String get verification_resend => 'メールを再送信';
@@ -505,7 +505,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get devices_empty => 'VPNデバイスはまだ登録されていません。';
 
   @override
-  String get devices_firstConnection => '最初の接続時にスマートフォンが追加されます。';
+  String get devices_firstConnection => '最初の接続時にこのデバイスが追加されます。';
 
   @override
   String get devices_thisDevice => 'このデバイス';
@@ -576,7 +576,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get theme_dark => 'ダーク';
 
   @override
-  String get language_system => 'スマートフォンの言語';
+  String get language_system => 'デバイスの言語';
 
   @override
   String get language_fr => 'Français';
@@ -595,7 +595,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'このスマートフォンはVPNから切断され、アクセスできなくなります。サーバーが確認した後、VPN接続データが削除されます。';
+      'このデバイスはVPNから切断され、アクセスできなくなります。サーバーが確認した後、VPN接続データが削除されます。';
 
   @override
   String dialog_removeOther(Object name) {
@@ -607,7 +607,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'VPNが停止し、再度サインインする必要があります。暗号化されたVPNキーは次回の接続のため、このスマートフォンに保存されます。';
+      'VPNが停止し、再度サインインする必要があります。暗号化されたVPNキーは次回の接続のため、このデバイスに保存されます。';
 
   @override
   String get action_cancel => 'キャンセル';
@@ -796,7 +796,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'flutter_disconnect_timeout':
           'AndroidはVPNが時間内に停止したことを確認しませんでした。もう一度停止してください。',
       'flutter_disconnect_unexpected': '予期しないエラーにより、トンネルが停止したことを確認できませんでした。',
-      'device_revoked': 'デバイスのVPNアクセスが取り消され、ローカルの秘密情報が削除されました。',
+      'device_revoked': 'デバイスのVPNアクセスが取り消されました。',
       'revoke_unexpected': 'デバイスを削除できませんでした。リストを更新して、もう一度試してください。',
       'identity_renewal_unexpected':
           '新しいVPN IDを作成できませんでした。デバイスを更新して、もう一度試してください。',
@@ -867,6 +867,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'network_captive_portal': 'ネットワークへのログインが必要です',
       'network_unvalidated': 'インターネットに接続できないネットワーク',
       'api_unreachable': 'FuzeVPN が応答しません',
+      'guest_claim_pending': '購入が完了していません',
       'other': 'サービスを利用できません',
     });
     return '$_temp0';
@@ -920,6 +921,8 @@ class AppLocalizationsJa extends AppLocalizations {
       'network_unvalidated': 'このネットワークはインターネットに接続できないようです。別のネットワークをお試しください。',
       'api_unreachable':
           'このネットワークから FuzeVPN が応答しません。しばらくしてからもう一度お試しいただくか、別のネットワークをご利用ください。',
+      'guest_claim_pending':
+          'ウェブサイトでの購入が、このメールアドレスで完了待ちになっています。先ほどお送りしたメールを開いてください。',
       'other': 'サーバーエラーが発生しました。後でもう一度試してください。',
     });
     return '$_temp0';
@@ -1076,6 +1079,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'stealth_engine_unavailable': 'Stealth は利用できません',
       'stealth_handshake_timeout': 'Stealth が応答しませんでした',
       'cached_profile_unavailable': '保存された接続がありません',
+      'start_requires_app': 'アプリから接続を開始してください',
       'other': '分類されていないネイティブVPNエラー',
     });
     return '$_temp0';
@@ -1124,7 +1128,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'wireguard_operation_pending': '前回のWireGuard操作はまだネイティブサービスを解放していません。',
       'wireguard_start_failed': 'WireGuardエンジンが設定の有効化を拒否しました。',
       'wireguard_stop_timeout': 'WireGuardサービスは制限時間内にVPNインターフェースの解放を確認しませんでした。',
-      'wireguard_handshake_timeout': 'トンネルは制限時間内にサーバーとのハンドシェイクを確認できませんでした。',
+      'wireguard_handshake_timeout': 'サーバーが時間内に応答しませんでした。別のプロトコルまたは場所をお試しください。',
       'openvpn_connection_timeout': 'OpenVPNは制限時間内にサーバーへの接続を確認しませんでした。',
       'openvpn_core_unavailable': 'このアプリのバージョンには使用できるOpenVPNエンジンが含まれていません。',
       'openvpn_operation_pending':
@@ -1147,7 +1151,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'openvpn_profile_rejected':
           'サーバーから受け取ったプロファイルは互換性がありません。このデバイスを作り直して、もう一度試してください。',
       'openvpn_identity_inconsistent':
-          '証明書がこのスマートフォンの安全なIDと一致しません。ローカルプロファイルは置き換えられていません。',
+          '証明書がこのデバイスの安全なIDと一致しません。ローカルプロファイルは置き換えられていません。',
       'tls_handshake_failed':
           'サーバーがTLSネゴシエーションを拒否しました。問題が続く場合はプロファイルを作り直してください。',
       'tls_alert_unknown_ca':
@@ -1242,6 +1246,7 @@ class AppLocalizationsJa extends AppLocalizations {
           'Stealth 経由でトンネルが応答しませんでした。しばらくしてからもう一度お試しいただくか、別のロケーションを選択してください。',
       'cached_profile_unavailable':
           'FuzeVPN に接続できず、このロケーションに一致する保存済みの接続もありません。しばらくしてからもう一度お試しください。',
+      'start_requires_app': '設定からVPNを起動することはできません。FuzeVPNから接続を開始してください。',
       'other': '未文書化のネイティブ分岐が失敗しました。下に表示された診断コードをサポートに送信してください。',
     });
     return '$_temp0';
@@ -1382,7 +1387,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'アプリを閉じた後も保持するには、このレポートをスマートフォンに保存してください。';
+      'アプリを閉じた後も保持するには、このレポートをこのデバイスに保存してください。';
 
   @override
   String get diagnostics_run => '診断を実行';
@@ -2359,4 +2364,69 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'お気に入りを読み込み中…';
+
+  @override
+  String get devices_outdated => 'このリストは最新でない可能性があります。';
+
+  @override
+  String get devices_removed =>
+      'このデバイスはアカウントから削除されました。もう一度登録するには、VPNに接続してください。';
+
+  @override
+  String get devices_removedVpnOn =>
+      'このデバイスはアカウントから削除されたため、VPNは機能しなくなりました。デバイスをもう一度登録するには、VPNを停止してから接続し直してください。';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return '次に変更できる日時：$date';
+  }
+
+  @override
+  String get connection_protocolLocked => 'プロトコルを変更するにはVPNを切断してください。';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return '場所「$name」は現在利用できません。別の場所を選択するか、後でもう一度試してください。';
+  }
+
+  @override
+  String get settings_contactSupport => 'サポートに連絡';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'このサブスクリプションはすでに$limit台のデバイスで使用されています。デバイスを確認して1台を削除するには、アカウントを作成してください。';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'アカウントがない場合、削除後にこのデバイスをもう一度登録することはできません。VPNアクセスを維持するには、先にアカウントを作成してください。';
+
+  @override
+  String get guest_deviceRemoved =>
+      'このデバイスはサブスクリプションから削除されました。もう一度登録するには、アカウントを作成してください。';
+
+  @override
+  String get notice_tryAgainLater => '後でもう一度試してください。';
+
+  @override
+  String get billing_purchaseRefused =>
+      '現在、このアカウントではサブスクリプションを開始できません。後でもう一度お試しください。';
+
+  @override
+  String get billing_otherPaymentDue =>
+      '現在のサブスクリプションに未払いがあります。新しいサブスクリプションを始める前に、お支払いを済ませてください。';
+
+  @override
+  String get account_deletionPassword => 'アカウントの削除を確定するには、パスワードを入力してください。';
+
+  @override
+  String get account_deletionWrongPassword => 'パスワードが正しくありません。アカウントは削除されていません。';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'このアカウントで支払い処理が進行中です。完了してからもう一度お試しください。';
+
+  @override
+  String get account_deletionUnavailable =>
+      'このアカウントはまだアプリから削除できません。削除を申請するには、サポートに連絡してください。';
 }

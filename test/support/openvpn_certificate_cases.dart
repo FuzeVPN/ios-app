@@ -28,8 +28,12 @@ Location _listed(Location location) => Location(
 /// from the first refresh after its registration.
 Future<_RestoredHarness> _certificateHarness({
   void Function(_FakeApi, _FakeSessionStore, _FakeTunnel)? prepare,
+  Future<void> Function(Duration)? migrationDelay,
+  _FakeTunnel? withTunnel,
 }) => _restoredHarness(
   events: [],
+  withTunnel: withTunnel,
+  migrationDelay: migrationDelay,
   prepare: (api, store, tunnel) {
     api.deviceListResult = _devices(
       'device-current',

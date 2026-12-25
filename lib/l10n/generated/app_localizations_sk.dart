@@ -390,7 +390,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'Potvrďte svoju e-mailovú adresu, aby ste mohli používať VPN v tomto telefóne.';
+      'Potvrďte svoju e-mailovú adresu, aby ste mohli používať VPN v tomto zariadení.';
 
   @override
   String get verification_resend => 'Znova odoslať e-mail';
@@ -528,7 +528,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get devices_firstConnection =>
-      'Váš telefón sa pridá pri prvom pripojení.';
+      'Toto zariadenie sa pridá pri prvom pripojení.';
 
   @override
   String get devices_thisDevice => 'Toto zariadenie';
@@ -600,7 +600,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get theme_dark => 'Tmavý';
 
   @override
-  String get language_system => 'Jazyk telefónu';
+  String get language_system => 'Jazyk zariadenia';
 
   @override
   String get language_fr => 'Français';
@@ -619,7 +619,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'Tento telefón sa odpojí od VPN a stratí prístup. Údaje o jeho pripojení k VPN sa odstránia po potvrdení zo strany servera.';
+      'Toto zariadenie sa odpojí od VPN a stratí prístup. Údaje o jeho pripojení k VPN sa odstránia po potvrdení zo strany servera.';
 
   @override
   String dialog_removeOther(Object name) {
@@ -631,7 +631,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'VPN sa zastaví a budete sa musieť znova prihlásiť. Vaše šifrované kľúče VPN zostanú v tomto telefóne na ďalšie pripojenie.';
+      'VPN sa zastaví a budete sa musieť znova prihlásiť. Vaše šifrované kľúče VPN zostanú v tomto zariadení na ďalšie pripojenie.';
 
   @override
   String get action_cancel => 'Zrušiť';
@@ -830,8 +830,7 @@ class AppLocalizationsSk extends AppLocalizations {
           'Android včas nepotvrdil zastavenie VPN. Skúste ju zastaviť znova.',
       'flutter_disconnect_unexpected':
           'Neočakávaná chyba zabránila potvrdeniu zastavenia tunela.',
-      'device_revoked':
-          'Prístup tohto zariadenia k VPN bol odobratý a jeho lokálne tajné údaje boli odstránené.',
+      'device_revoked': 'Prístup tohto zariadenia k VPN bol odobratý.',
       'revoke_unexpected':
           'Zariadenie sa nepodarilo odstrániť. Obnovte zoznam a skúste to znova.',
       'identity_renewal_unexpected':
@@ -907,6 +906,7 @@ class AppLocalizationsSk extends AppLocalizations {
       'network_captive_portal': 'Vyžaduje sa prihlásenie do siete',
       'network_unvalidated': 'Sieť bez internetu',
       'api_unreachable': 'FuzeVPN neodpovedá',
+      'guest_claim_pending': 'Nákup čaká na dokončenie',
       'other': 'Služba nie je k dispozícii',
     });
     return '$_temp0';
@@ -980,6 +980,8 @@ class AppLocalizationsSk extends AppLocalizations {
           'Zdá sa, že táto sieť neposkytuje prístup na internet. Skúste inú sieť.',
       'api_unreachable':
           'FuzeVPN z tejto siete neodpovedá. Skúste to neskôr alebo použite inú sieť.',
+      'guest_claim_pending':
+          'Nákup uskutočnený na webovej stránke čaká na dokončenie pre túto adresu. Otvorte e-mail, ktorý sme vám práve poslali.',
       'other': 'Došlo k chybe servera. Skúste to neskôr.',
     });
     return '$_temp0';
@@ -1149,6 +1151,7 @@ class AppLocalizationsSk extends AppLocalizations {
       'stealth_engine_unavailable': 'Stealth nie je dostupný',
       'stealth_handshake_timeout': 'Stealth neodpovedal',
       'cached_profile_unavailable': 'Žiadne uložené pripojenie',
+      'start_requires_app': 'Spustite pripojenie z aplikácie',
       'other': 'Nezaradená natívna chyba VPN',
     });
     return '$_temp0';
@@ -1214,7 +1217,7 @@ class AppLocalizationsSk extends AppLocalizations {
       'wireguard_stop_timeout':
           'Služba WireGuard v stanovenom čase nepotvrdila uvoľnenie rozhrania VPN.',
       'wireguard_handshake_timeout':
-          'Tunel v stanovenom čase nepotvrdil bezpečnú výmenu so serverom.',
+          'Server neodpovedal včas. Skúste iný protokol alebo inú lokalitu.',
       'openvpn_connection_timeout':
           'OpenVPN v stanovenom čase nepotvrdil pripojenie k serveru.',
       'openvpn_core_unavailable':
@@ -1244,7 +1247,7 @@ class AppLocalizationsSk extends AppLocalizations {
       'openvpn_profile_rejected':
           'Profil prijatý od servera je nekompatibilný. Vytvorte toto zariadenie nanovo a skúste to znova.',
       'openvpn_identity_inconsistent':
-          'Certifikát nezodpovedá bezpečnej identite tohto telefónu. Nebol nahradený žiadny lokálny profil.',
+          'Certifikát nezodpovedá bezpečnej identite tohto zariadenia. Nebol nahradený žiadny lokálny profil.',
       'tls_handshake_failed':
           'Server odmietol vyjednávanie TLS. Ak problém pretrváva, znova vytvorte profil.',
       'tls_alert_unknown_ca':
@@ -1364,6 +1367,8 @@ class AppLocalizationsSk extends AppLocalizations {
           'Tunel cez Stealth neodpovedal. Skúste to neskôr alebo zvoľte iné umiestnenie.',
       'cached_profile_unavailable':
           'FuzeVPN je nedostupný a žiadne uložené pripojenie nezodpovedá tomuto umiestneniu. Skúste to neskôr.',
+      'start_requires_app':
+          'VPN sa nedá spustiť z nastavení. Spustite pripojenie z aplikácie FuzeVPN.',
       'other':
           'Nezdokumentovaná natívna vetva zlyhala. Pošlite podpore diagnostický kód zobrazený nižšie.',
     });
@@ -1514,7 +1519,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'Uložte toto hlásenie do telefónu, aby vám zostalo aj po zatvorení aplikácie.';
+      'Uložte toto hlásenie do zariadenia, aby vám zostalo aj po zatvorení aplikácie.';
 
   @override
   String get diagnostics_run => 'Spustiť diagnostiku';
@@ -2565,4 +2570,72 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'Načítavanie obľúbených položiek…';
+
+  @override
+  String get devices_outdated => 'Tento zoznam nemusí byť aktuálny.';
+
+  @override
+  String get devices_removed =>
+      'Toto zariadenie bolo odstránené z vášho účtu. Pripojte VPN, aby sa znova zaregistrovalo.';
+
+  @override
+  String get devices_removedVpnOn =>
+      'Toto zariadenie bolo odstránené z vášho účtu, takže jeho VPN už nemôže fungovať. Zastavte ju a potom sa znova pripojte, aby sa zariadenie opäť zaregistrovalo.';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'Ďalšia možná zmena: $date';
+  }
+
+  @override
+  String get connection_protocolLocked =>
+      'Ak chcete zmeniť protokol, odpojte VPN.';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return 'Lokalita $name momentálne nie je k dispozícii. Vyberte inú lokalitu alebo to skúste neskôr.';
+  }
+
+  @override
+  String get settings_contactSupport => 'Kontaktovať podporu';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'Toto predplatné sa už používa na $limit zariadeniach. Vytvorte si účet, aby ste ich videli a mohli jedno odstrániť.';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'Bez účtu sa toto zariadenie po odstránení už nebude dať znova zaregistrovať. Najprv si vytvorte účet, aby ste si zachovali prístup k VPN.';
+
+  @override
+  String get guest_deviceRemoved =>
+      'Toto zariadenie bolo odstránené z vášho predplatného. Vytvorte si účet, aby ste ho mohli znova zaregistrovať.';
+
+  @override
+  String get notice_tryAgainLater => 'Skúste to znova neskôr.';
+
+  @override
+  String get billing_purchaseRefused =>
+      'S týmto účtom si momentálne nemôžete zriadiť predplatné. Skúste to znova neskôr.';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'Za vaše súčasné predplatné evidujeme neuhradenú platbu. Uhraďte ju skôr, než si zriadite nové.';
+
+  @override
+  String get account_deletionPassword =>
+      'Zadajte svoje heslo a potvrďte odstránenie účtu.';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'Nesprávne heslo. Váš účet nebol odstránený.';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'Na tomto účte práve prebieha platobná operácia. Skúste to znova, keď sa dokončí.';
+
+  @override
+  String get account_deletionUnavailable =>
+      'Tento účet zatiaľ nie je možné odstrániť v aplikácii. Ak chcete požiadať o jeho odstránenie, kontaktujte podporu.';
 }

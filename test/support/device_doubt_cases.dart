@@ -18,6 +18,12 @@ class _Cloud {
   // The address the nodes serve now: a profile naming another one is silent.
   String node = '198.51.100.10';
   bool reachable = true;
+
+  /// The network lets nothing through to the nodes.
+  bool nodesCut = false;
+
+  /// The node of an AmneziaWG profile sent no recent report.
+  bool amneziaPending = false;
   final requests = <String>[];
 
   /// Run once as the named request arrives, then once it is processed. A
@@ -108,18 +114,27 @@ class _CloudApi extends _StealthApi implements AmneziaApiRepository {
     allowedIps: const <String>['0.0.0.0/0'],
   );
 
+  bool get amneziaDualStack => false;
+
   AmneziaProfile _amnezia(_CloudDevice device) => AmneziaProfile.fromJson({
     'schema_version': 1,
     'protocol': 'amneziawg',
     'protocol_version': '3.1',
     'device_id': device.id,
     'location_id': device.location,
-    'state': 'ready',
+    'state': cloud.amneziaPending ? 'activating' : 'ready',
+    if (!cloud.amneziaPending) ..._amneziaTunnel(device),
+  });
+
+  Map<String, Object?> _amneziaTunnel(_CloudDevice device) => {
     'endpoint': '${cloud.node}:51821',
     'server_public_key': '3p7bfXt9wbTTW2HC7OQ1Nz+DQ8hbeGdNrfx+FG+IK08=',
-    'ip_families': ['ipv4'],
-    'addresses': ['10.240.0.2/32'],
-    'allowed_ips': ['0.0.0.0/0'],
+    'ip_families': ['ipv4', if (amneziaDualStack) 'ipv6'],
+    'addresses': [
+      '10.240.0.2/32',
+      if (amneziaDualStack) 'fd0d:295d:995b:1234::2/128',
+    ],
+    'allowed_ips': ['0.0.0.0/0', if (amneziaDualStack) '::/0'],
     'dns': ['10.240.0.1'],
     'mtu': 1280,
     'persistent_keepalive_seconds': 25,
@@ -130,7 +145,7 @@ class _CloudApi extends _StealthApi implements AmneziaApiRepository {
       'RandomTrailers': true,
       'DisableCookies': false,
     },
-  });
+  };
 
   @override
   Future<DeviceConfiguration> registerDevice({
@@ -239,6 +254,8 @@ class _Handset {
   String? wireGuardKey;
   String? amneziaKey;
   bool releasePending = false;
+  // Delays the end of the write of the current device.
+  Future<void>? binding;
   // Device, location, key and node of each prepared profile.
   final prepared = <VpnProtocol, (String, String, String, String)>{};
   int _keys = 0;
@@ -275,7 +292,10 @@ class _HandsetStore extends _FakeSessionStore implements AmneziaIdentityStore {
   Future<void> writeCurrentDeviceId({
     required String userId,
     required String deviceId,
-  }) async => handset.bind(deviceId);
+  }) async {
+    handset.bind(deviceId);
+    await handset.binding;
+  }
 
   @override
   Future<void> writeAmneziaDeviceId({
@@ -427,7 +447,8 @@ class _HandsetTunnel extends _StealthTunnel
   bool _answers(VpnProtocol protocol) {
     final (deviceId, location, key, node) = handset.prepared[protocol]!;
     final device = cloud.devices[deviceId];
-    return device != null &&
+    return !cloud.nodesCut &&
+        device != null &&
         device.location == location &&
         node == cloud.node &&
         key ==
@@ -813,6 +834,63 @@ void deviceDoubtTests() {
         app.expectBothProfilesReady();
       });
     }
+
+    for (final preference in [automatic, wireGuard, stealth, amnezia]) {
+      test('$preference: the failure it explains gives way to it', () async {
+        final app = await _cloudApp(preference);
+        app.cloud.removeElsewhere();
+        final told = <String?>[];
+        app.controller.addListener(
+          () => told.add(app.controller.notice?.titleKey),
+        );
+        await app.tap();
+        expect(told, contains('notice.native.title'));
+        final notice = app.controller.notice!;
+        expect(notice.messageKey, 'devices.removed');
+        expect(notice.titleKey, 'notice.controller.title');
+        expect(notice.arguments['code'], 'device_revoked');
+      });
+    }
+
+    test('it is told at the launch that finds it gone', () async {
+      final app = await _cloudApp(automatic);
+      app.cloud.removeElsewhere();
+      app.close();
+      await app.open();
+      expect(app.controller.notice?.messageKey, 'devices.removed');
+      await app.tap();
+      app.expectConnected('frankfurt-01');
+    });
+
+    test('a list asked for before the first registration does not tell a '
+        'removal', () async {
+      final app = _CloudApp(automatic);
+      addTearDown(app.close);
+      app.cloud.beforeRequest['register'] = () async => throw lost;
+      await app.open();
+      expect(app.controller.currentDeviceId, isNull);
+      final registering = Completer<void>(), list = Completer<void>();
+      app.cloud.beforeRequest['register'] = () => registering.future;
+      await app.controller.refreshDevices();
+      await app.settle();
+      // The API reads it before the device exists; its answer comes while the
+      // new device is being written down.
+      app.cloud.afterRequest['list'] = () => list.future;
+      final reading = app.controller.refreshDevices();
+      await app.settle();
+      final written = Completer<void>();
+      app.handset.binding = written.future;
+      registering.complete();
+      await app.settle();
+      expect(app.controller.currentDeviceId, isNotNull);
+      list.complete();
+      await reading;
+      expect(app.controller.notice, isNull);
+      written.complete();
+      await app.settle();
+      expect(app.controller.notice, isNull);
+      expect(app.controller.currentDevice, isNotNull);
+    });
 
     test('AmneziaWG asks to renew its key once, and only that', () async {
       final app = await _cloudApp(amnezia);

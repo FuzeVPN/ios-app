@@ -396,7 +396,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get verification_message =>
-      'Επιβεβαιώστε τη διεύθυνση ηλεκτρονικού ταχυδρομείου σας για να χρησιμοποιήσετε το VPN σε αυτό το τηλέφωνο.';
+      'Επιβεβαιώστε τη διεύθυνση ηλεκτρονικού ταχυδρομείου σας για να χρησιμοποιήσετε το VPN σε αυτή τη συσκευή.';
 
   @override
   String get verification_resend =>
@@ -535,7 +535,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get devices_firstConnection =>
-      'Το τηλέφωνό σας θα προστεθεί κατά την πρώτη σύνδεση.';
+      'Αυτή η συσκευή θα προστεθεί κατά την πρώτη σύνδεση.';
 
   @override
   String get devices_thisDevice => 'Αυτή η συσκευή';
@@ -609,7 +609,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get theme_dark => 'Σκοτεινό';
 
   @override
-  String get language_system => 'Γλώσσα τηλεφώνου';
+  String get language_system => 'Γλώσσα συσκευής';
 
   @override
   String get language_fr => 'Français';
@@ -628,7 +628,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get dialog_removeCurrent =>
-      'Αυτό το τηλέφωνο θα αποσυνδεθεί από το VPN και θα χάσει την πρόσβαση. Τα δεδομένα σύνδεσης VPN θα αφαιρεθούν αφού το επιβεβαιώσει ο διακομιστής.';
+      'Αυτή η συσκευή θα αποσυνδεθεί από το VPN και θα χάσει την πρόσβαση. Τα δεδομένα σύνδεσης VPN θα αφαιρεθούν αφού το επιβεβαιώσει ο διακομιστής.';
 
   @override
   String dialog_removeOther(Object name) {
@@ -640,7 +640,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get dialog_signOutMessage =>
-      'Το VPN θα σταματήσει και θα χρειαστεί να συνδεθείτε ξανά. Τα κρυπτογραφημένα κλειδιά VPN σας θα παραμείνουν σε αυτό το τηλέφωνο για την επόμενη σύνδεσή σας.';
+      'Το VPN θα σταματήσει και θα χρειαστεί να συνδεθείτε ξανά. Τα κρυπτογραφημένα κλειδιά VPN σας θα παραμείνουν σε αυτή τη συσκευή για την επόμενη σύνδεσή σας.';
 
   @override
   String get action_cancel => 'Ακύρωση';
@@ -849,8 +849,7 @@ class AppLocalizationsEl extends AppLocalizations {
           'Το Android δεν επιβεβαίωσε εγκαίρως ότι το VPN σταμάτησε. Δοκιμάστε να το σταματήσετε ξανά.',
       'flutter_disconnect_unexpected':
           'Ένα απρόσμενο σφάλμα εμπόδισε την επιβεβαίωση ότι η σήραγγα σταμάτησε.',
-      'device_revoked':
-          'Η πρόσβαση VPN της συσκευής ανακλήθηκε και τα τοπικά μυστικά της αφαιρέθηκαν.',
+      'device_revoked': 'Η πρόσβαση VPN της συσκευής ανακλήθηκε.',
       'revoke_unexpected':
           'Δεν ήταν δυνατή η αφαίρεση της συσκευής. Ανανεώστε τη λίστα και δοκιμάστε ξανά.',
       'identity_renewal_unexpected':
@@ -928,6 +927,7 @@ class AppLocalizationsEl extends AppLocalizations {
       'network_captive_portal': 'Απαιτείται σύνδεση στο δίκτυο',
       'network_unvalidated': 'Δίκτυο χωρίς διαδίκτυο',
       'api_unreachable': 'Το FuzeVPN δεν αποκρίνεται',
+      'guest_claim_pending': 'Αγορά προς ολοκλήρωση',
       'other': 'Η υπηρεσία δεν είναι διαθέσιμη',
     });
     return '$_temp0';
@@ -1010,6 +1010,8 @@ class AppLocalizationsEl extends AppLocalizations {
           'Αυτό το δίκτυο δεν φαίνεται να δίνει πρόσβαση στο διαδίκτυο. Δοκιμάστε άλλο δίκτυο.',
       'api_unreachable':
           'Το FuzeVPN δεν αποκρίνεται από αυτό το δίκτυο. Δοκιμάστε αργότερα ή χρησιμοποιήστε άλλο δίκτυο.',
+      'guest_claim_pending':
+          'Μια αγορά που έγινε στον ιστότοπο περιμένει να ολοκληρωθεί για αυτή τη διεύθυνση. Ανοίξτε το email που μόλις σας στείλαμε.',
       'other': 'Παρουσιάστηκε σφάλμα διακομιστή. Δοκιμάστε ξανά αργότερα.',
     });
     return '$_temp0';
@@ -1190,6 +1192,7 @@ class AppLocalizationsEl extends AppLocalizations {
       'stealth_engine_unavailable': 'Το Stealth δεν είναι διαθέσιμο',
       'stealth_handshake_timeout': 'Το Stealth δεν απάντησε',
       'cached_profile_unavailable': 'Καμία αποθηκευμένη σύνδεση',
+      'start_requires_app': 'Ξεκινήστε τη σύνδεση από την εφαρμογή',
       'other': 'Μη ταξινομημένο εγγενές σφάλμα VPN',
     });
     return '$_temp0';
@@ -1255,7 +1258,7 @@ class AppLocalizationsEl extends AppLocalizations {
       'wireguard_stop_timeout':
           'Η υπηρεσία WireGuard δεν επιβεβαίωσε την απελευθέρωση της διεπαφής VPN εντός του χρονικού ορίου.',
       'wireguard_handshake_timeout':
-          'Η σήραγγα δεν επιβεβαίωσε εγκαίρως χειραψία με τον διακομιστή.',
+          'Ο διακομιστής δεν απάντησε εγκαίρως. Δοκιμάστε άλλο πρωτόκολλο ή άλλη τοποθεσία.',
       'openvpn_connection_timeout':
           'Το OpenVPN δεν επιβεβαίωσε εγκαίρως τη σύνδεση με τον διακομιστή.',
       'openvpn_core_unavailable':
@@ -1285,7 +1288,7 @@ class AppLocalizationsEl extends AppLocalizations {
       'openvpn_profile_rejected':
           'Το προφίλ που ελήφθη από τον διακομιστή δεν είναι συμβατό. Δημιουργήστε ξανά αυτή τη συσκευή και δοκιμάστε ξανά.',
       'openvpn_identity_inconsistent':
-          'Το πιστοποιητικό δεν αντιστοιχεί στην ασφαλή ταυτότητα αυτού του τηλεφώνου. Κανένα τοπικό προφίλ δεν αντικαταστάθηκε.',
+          'Το πιστοποιητικό δεν αντιστοιχεί στην ασφαλή ταυτότητα αυτής της συσκευής. Κανένα τοπικό προφίλ δεν αντικαταστάθηκε.',
       'tls_handshake_failed':
           'Ο διακομιστής απέρριψε τη διαπραγμάτευση TLS. Δημιουργήστε ξανά το προφίλ αν το πρόβλημα συνεχιστεί.',
       'tls_alert_unknown_ca':
@@ -1411,6 +1414,8 @@ class AppLocalizationsEl extends AppLocalizations {
           'Η σήραγγα δεν απάντησε μέσω Stealth. Δοκιμάστε αργότερα ή επιλέξτε άλλη τοποθεσία.',
       'cached_profile_unavailable':
           'Το FuzeVPN δεν είναι προσβάσιμο και καμία αποθηκευμένη σύνδεση δεν ταιριάζει σε αυτή την τοποθεσία. Δοκιμάστε αργότερα.',
+      'start_requires_app':
+          'Το VPN δεν μπορεί να ξεκινήσει από τις ρυθμίσεις. Ξεκινήστε τη σύνδεση από το FuzeVPN.',
       'other':
           'Απέτυχε ένας μη τεκμηριωμένος εγγενής κλάδος. Στείλτε στην υποστήριξη τον διαγνωστικό κωδικό που εμφανίζεται παρακάτω.',
     });
@@ -1562,7 +1567,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get diagnostics_localLifetime =>
-      'Αποθηκεύστε αυτή την αναφορά στο τηλέφωνό σας για να τη διατηρήσετε μετά το κλείσιμο της εφαρμογής.';
+      'Αποθηκεύστε αυτή την αναφορά σε αυτή τη συσκευή για να τη διατηρήσετε μετά το κλείσιμο της εφαρμογής.';
 
   @override
   String get diagnostics_run => 'Εκτέλεση διαγνωστικού ελέγχου';
@@ -2613,4 +2618,73 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get locations_favoritesLoading => 'Φόρτωση αγαπημένων…';
+
+  @override
+  String get devices_outdated =>
+      'Αυτή η λίστα ενδέχεται να μην είναι ενημερωμένη.';
+
+  @override
+  String get devices_removed =>
+      'Αυτή η συσκευή αφαιρέθηκε από τον λογαριασμό σας. Συνδέστε το VPN για να την καταχωρίσετε ξανά.';
+
+  @override
+  String get devices_removedVpnOn =>
+      'Αυτή η συσκευή αφαιρέθηκε από τον λογαριασμό σας, επομένως το VPN της δεν μπορεί πλέον να λειτουργήσει. Σταματήστε το και συνδεθείτε ξανά για να καταχωρίσετε πάλι τη συσκευή.';
+
+  @override
+  String smartDns_nextChange(Object date) {
+    return 'Επόμενη δυνατή αλλαγή: $date';
+  }
+
+  @override
+  String get connection_protocolLocked =>
+      'Αποσυνδέστε το VPN για να αλλάξετε πρωτόκολλο.';
+
+  @override
+  String connection_locationUnavailable(Object name) {
+    return 'Η τοποθεσία $name δεν είναι διαθέσιμη αυτή τη στιγμή. Επιλέξτε άλλη τοποθεσία ή δοκιμάστε ξανά αργότερα.';
+  }
+
+  @override
+  String get settings_contactSupport => 'Επικοινωνία με την υποστήριξη';
+
+  @override
+  String guest_deviceLimit(Object limit) {
+    return 'Αυτή η συνδρομή χρησιμοποιείται ήδη σε $limit συσκευές. Δημιούργησε τον λογαριασμό σου για να τις δεις και να αφαιρέσεις μία.';
+  }
+
+  @override
+  String get guest_removeDeviceWarning =>
+      'Χωρίς λογαριασμό, αυτή η συσκευή δεν θα μπορεί να καταχωριστεί ξανά μετά την αφαίρεσή της. Δημιούργησε πρώτα τον λογαριασμό σου για να διατηρήσεις την πρόσβαση VPN.';
+
+  @override
+  String get guest_deviceRemoved =>
+      'Αυτή η συσκευή αφαιρέθηκε από τη συνδρομή σου. Δημιούργησε τον λογαριασμό σου για να την καταχωρίσεις ξανά.';
+
+  @override
+  String get notice_tryAgainLater => 'Δοκιμάστε ξανά αργότερα.';
+
+  @override
+  String get billing_purchaseRefused =>
+      'Αυτός ο λογαριασμός δεν μπορεί να αποκτήσει συνδρομή αυτή τη στιγμή. Δοκιμάστε ξανά αργότερα.';
+
+  @override
+  String get billing_otherPaymentDue =>
+      'Εκκρεμεί μια πληρωμή για την τρέχουσα συνδρομή σας. Εξοφλήστε την πριν ξεκινήσετε νέα.';
+
+  @override
+  String get account_deletionPassword =>
+      'Εισαγάγετε τον κωδικό πρόσβασής σας για να επιβεβαιώσετε τη διαγραφή του λογαριασμού σας.';
+
+  @override
+  String get account_deletionWrongPassword =>
+      'Λανθασμένος κωδικός πρόσβασης. Ο λογαριασμός σας δεν διαγράφηκε.';
+
+  @override
+  String get account_deletionPaymentPending =>
+      'Μια πληρωμή βρίσκεται σε εξέλιξη σε αυτόν τον λογαριασμό. Δοκιμάστε ξανά μόλις ολοκληρωθεί.';
+
+  @override
+  String get account_deletionUnavailable =>
+      'Η διαγραφή αυτού του λογαριασμού δεν είναι ακόμη δυνατή στην εφαρμογή. Επικοινωνήστε με την υποστήριξη για να τη ζητήσετε.';
 }

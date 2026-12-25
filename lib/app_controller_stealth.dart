@@ -41,36 +41,53 @@ extension VpnStealth on VpnAppController {
     return _stealthState = _StealthState(operation.lineage, account);
   }
 
-  /// The mode can be offered (contract §0): this build links an engine the
-  /// API still accepts, and the API offers the mode to the account or the
-  /// current device keeps entries still valid. Never for a device whose
-  /// entries the API refused for good.
-  bool get stealthProposable {
-    final StealthEngineVersion? engine = _stealthEngineStatus?.version;
+  /// What is known of the offer (contract §0). Refused: this build has no
+  /// engine or one the API no longer accepts, or the API refused the mode to
+  /// the account or its entries to the device for good. Unknown: neither the
+  /// API nor this device's entries said yet, or the API has no entry to give
+  /// for now (409 stealth_unavailable); the next connection asks again.
+  _StealthOffer get _stealthOffer {
+    final StealthEngineStatus? status = _stealthEngineStatus;
+    final StealthEngineVersion? engine = status?.version;
     final _StealthState? state = _stealth;
-    if (engine == null ||
-        _stealthApi == null ||
+    if (_stealthApi == null ||
         _stealthGateway == null ||
-        state == null ||
-        state.loginRequired) {
-      return false;
+        (status != null && engine == null) ||
+        (state?.loginRequired ?? false)) {
+      return _StealthOffer.refused;
     }
+    if (engine == null || state == null) return _StealthOffer.unknown;
     final String? device = currentDeviceId;
+    // The API also refuses its entries to a device that was removed: the next
+    // connection registers another one, even after one that failed.
+    final bool removed = _deviceListKnown && currentDevice == null;
     if (device != null &&
-        (state.refusedDevices.contains(device) ||
+        (!removed && state.refusedDevices.contains(device) ||
             state.outdatedEngines[device] == engine)) {
-      return false;
+      return _StealthOffer.refused;
     }
     final StealthEngineVersion? minimum = state.engineMinimum;
-    if (minimum != null && !engine.isAtLeast(minimum)) return false;
-    final bool cached = _stealthCacheValid(state, device);
-    if (device != null &&
-        state.unavailableDevices.contains(device) &&
-        !cached) {
-      return false;
+    if (minimum != null && !engine.isAtLeast(minimum)) {
+      return _StealthOffer.refused;
     }
-    return (state.availability?.available ?? false) || cached;
+    if (_stealthCacheValid(state, device)) return _StealthOffer.made;
+    if (state.availability?.available != true) {
+      return state.availabilityAnswered
+          ? _StealthOffer.refused
+          : _StealthOffer.unknown;
+    }
+    return device != null && state.unavailableDevices.contains(device)
+        ? _StealthOffer.unknown
+        : _StealthOffer.made;
   }
+
+  /// Known to be refused, whatever the location.
+  bool get stealthRefused => _stealthOffer == _StealthOffer.refused;
+
+  /// The mode is offered: the API offers it to the account, or the current
+  /// device keeps entries still valid. Only then does the app use or suggest
+  /// it by itself.
+  bool get stealthProposable => _stealthOffer == _StealthOffer.made;
 
   /// An unavailable manual choice stays selected. Only Automatic can
   /// negotiate a different engine or transport.
@@ -93,12 +110,20 @@ extension VpnStealth on VpnAppController {
   /// A location Stealth may serve (contract §3.2): it offers WireGuard and is
   /// open to a new enrolment with an entry, or it is the device's current
   /// location, or the one its cached entries serve. The entries request
-  /// decides.
+  /// decides, and an offer not read yet refuses no location: the choice stays
+  /// open to the user unless it is known to be refused. A tunnel in place is
+  /// not given up for what only a connection can tell.
   bool isStealthLocation(Location location) {
-    if (!location.supports(VpnProtocol.wireGuard) || !stealthProposable) {
+    final _StealthOffer offer = _stealthOffer;
+    if (!location.supports(VpnProtocol.wireGuard) ||
+        offer == _StealthOffer.refused ||
+        (offer == _StealthOffer.unknown && isConnected)) {
       return false;
     }
-    final _StealthState state = _stealth!;
+    final _StealthState? state = _stealth;
+    if (state == null || (!state.availabilityAnswered && !isConnected)) {
+      return true;
+    }
     final _StealthCache? cache = state.cache;
     return (state.availability?.locationIds.contains(location.id) ?? false) ||
         activeDeviceLocation?.id == location.id ||
@@ -775,6 +800,9 @@ extension VpnStealth on VpnAppController {
     );
   }
 }
+
+/// See [VpnStealth._stealthOffer].
+enum _StealthOffer { refused, unknown, made }
 
 /// What this app knows of the stealth mode during one account session.
 class _StealthState {

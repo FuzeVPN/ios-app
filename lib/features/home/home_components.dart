@@ -13,11 +13,19 @@ class _HomeDestination {
 }
 
 class _PageBody extends StatelessWidget {
-  const _PageBody({required this.children, this.onRefresh, this.controller});
+  const _PageBody({
+    required this.children,
+    this.onRefresh,
+    this.controller,
+    this.primary,
+  });
 
   final List<Widget> children;
   final Future<void> Function()? onRefresh;
   final ScrollController? controller;
+
+  /// False: a tap on the iOS status bar does not scroll this page to its top.
+  final bool? primary;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -29,6 +37,7 @@ class _PageBody extends StatelessWidget {
           : 24;
       final Widget list = ListView(
         controller: controller,
+        primary: primary,
         physics: const AlwaysScrollableScrollPhysics(),
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: EdgeInsets.fromLTRB(horizontal, 12, horizontal, 32),
@@ -255,9 +264,13 @@ bool _manualSelectionUnavailable(VpnAppController controller) {
   if (controller.isTunnelActive) return false;
   final location = controller.selectedLocation;
   return switch (controller.protocolPreference) {
-    ProtocolPreference.amneziaWg => !controller.amneziaProposable,
+    // Without a location, only the catalogue is missing: a tap reads it.
+    ProtocolPreference.amneziaWg =>
+      location != null && !controller.amneziaProposable,
     ProtocolPreference.stealth =>
-      location == null || !controller.isStealthLocation(location),
+      location == null
+          ? controller.stealthRefused
+          : !controller.isStealthLocation(location),
     _ => false,
   };
 }
@@ -325,6 +338,51 @@ String _deviceName(BuildContext context, String? name) =>
     ? context.copy('devices.unnamed')
     : name;
 
+/// Reads the device list again for the button above it. The notice of a
+/// failure is at the top of the page, often off screen: it is also said here,
+/// unless another page or tab was opened meanwhile.
+Future<void> _refreshDeviceList(
+  BuildContext context,
+  VpnAppController controller,
+) async {
+  final NavigatorState navigator = Navigator.of(context, rootNavigator: true);
+  final String? account = controller.profile?.userId;
+  bool shown() =>
+      context.mounted &&
+      Visibility.of(context) &&
+      (ModalRoute.isCurrentOf(context) ?? true);
+  while (true) {
+    final AppNotice? before = controller.deviceListFailure;
+    await controller.refreshDevices();
+    final AppNotice? failure = controller.deviceListFailure;
+    // Read, or overtaken by another read or by the end of the session.
+    if (failure == null ||
+        identical(failure, before) ||
+        !shown() ||
+        !navigator.mounted ||
+        controller.profile?.userId != account) {
+      return;
+    }
+    final bool retry = await showFailureDialog(
+      navigator.context,
+      key: const ValueKey('refresh-devices-failure'),
+      notice: failure,
+    );
+    if (!retry || controller.profile?.userId != account) return;
+  }
+}
+
+/// Opens the creation of an account for this guest, which gets past what the
+/// API refuses a guest's device.
+Future<void> _openGuestClaim(
+  NavigatorState navigator,
+  VpnAppController controller,
+) => navigator.push<void>(
+  MaterialPageRoute<void>(
+    builder: (_) => GuestClaimPage(controller: controller),
+  ),
+);
+
 Future<void> _confirmRevocation(
   BuildContext context,
   VpnAppController controller,
@@ -333,6 +391,10 @@ Future<void> _confirmRevocation(
   // The notice at the top of the page moves this row, which also leaves the
   // tree while the list is read again: the navigator stays.
   final NavigatorState navigator = Navigator.of(context, rootNavigator: true);
+  final bool current = device.deviceId == controller.currentDeviceId;
+  // Once its device is removed, the API registers no other for a guest.
+  final bool guest = controller.profile?.isGuest == true;
+  bool createAccount = false;
   final bool? confirm = await showDialog<bool>(
     context: context,
     builder: (BuildContext context) => AlertDialog(
@@ -342,23 +404,45 @@ Future<void> _confirmRevocation(
         color: Theme.of(context).colorScheme.error,
       ),
       title: WholeWords(child: Text(context.copy('dialog.removeDevice'))),
-      content: WholeWords(
-        child: Text(
-          device.deviceId == controller.currentDeviceId
-              ? context.copy('dialog.removeCurrent')
-              : context.copy(
-                  'dialog.removeOther',
-                  arguments: <String, Object?>{
-                    'name': _deviceName(context, device.name),
-                  },
-                ),
-        ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          WholeWords(
+            child: Text(
+              current
+                  ? context.copy('dialog.removeCurrent')
+                  : context.copy(
+                      'dialog.removeOther',
+                      arguments: <String, Object?>{
+                        'name': _deviceName(context, device.name),
+                      },
+                    ),
+            ),
+          ),
+          if (!current) _DeviceDetails(device: device),
+          if (guest) ...<Widget>[
+            const SizedBox(height: 12),
+            WholeWords(child: Text(context.copy('guest.removeDeviceWarning'))),
+          ],
+        ],
       ),
       actions: <Widget>[
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
           child: WholeWords(child: Text(context.copy('action.cancel'))),
         ),
+        if (guest && controller.profile?.canClaimAccount == true)
+          TextButton(
+            key: const ValueKey('remove-device-create-account'),
+            onPressed: () {
+              createAccount = true;
+              Navigator.of(context).pop(false);
+            },
+            child: WholeWords(
+              child: Text(context.copy('action.createMyAccount')),
+            ),
+          ),
         FilledButton(
           style: FilledButton.styleFrom(
             backgroundColor: Theme.of(context).colorScheme.error,
@@ -370,6 +454,10 @@ Future<void> _confirmRevocation(
       ],
     ),
   );
+  if (createAccount) {
+    if (navigator.mounted) await _openGuestClaim(navigator, controller);
+    return;
+  }
   if (confirm != true) return;
   final String? account = controller.profile?.userId;
   bool signedIn() =>
@@ -378,13 +466,16 @@ Future<void> _confirmRevocation(
   while (true) {
     final AppNotice? before = controller.notice;
     if (await controller.revokeDevice(device)) return;
-    final AppNotice? failure = controller.notice;
-    // Refused without a word (other work is running), or the session ended.
-    if (failure == null ||
-        identical(failure, before) ||
-        !signedIn() ||
-        !navigator.mounted) {
-      return;
+    if (!signedIn() || !navigator.mounted) return;
+    AppNotice? failure = controller.notice;
+    if (failure == null || identical(failure, before)) {
+      // Refused without a word: nothing was sent while a connection or a
+      // location change runs. Anything else ended this removal by itself.
+      if (!controller.isConnecting && !controller.isChangingLocation) return;
+      failure = const AppNotice(
+        titleKey: 'status.connecting',
+        messageKey: 'google.rateLimited',
+      );
     }
     final bool retry = await showFailureDialog(
       navigator.context,

@@ -49,6 +49,8 @@ const _paidPurchase = PlayPurchase(
   acknowledged: false,
 );
 
+const _password = 'account-password';
+
 void main() {
   final ios = TargetPlatformVariant.only(TargetPlatform.iOS);
   Future<_Harness> mountAccount(
@@ -97,6 +99,7 @@ void main() {
       expect(h.controller.isSignedIn, isTrue);
       h.api.refuseDeletion = true;
       await _tap(tester, 'delete-account');
+      if (h.api.registered) await _typePassword(tester);
       await _tap(tester, 'delete-account-continue');
       await tester.pumpAndSettle();
       expect(h.api.deletions, ['onboarding-token']);
@@ -115,6 +118,7 @@ void main() {
       await tester.pumpAndSettle();
       h.api.refuseDeletion = false;
       await _tap(tester, 'delete-account');
+      if (h.api.registered) await _typePassword(tester);
       await _tap(tester, 'delete-account-continue');
       await tester.pumpAndSettle();
       expect(h.api.deletions, ['onboarding-token', 'onboarding-token']);
@@ -138,7 +142,7 @@ void main() {
         '(registered: $registered)', (tester) async {
       final h = await mountAccount(tester, registered: registered);
       h.controller.currentDeviceId = 'deleted-device';
-      await h.controller.requestAccountDeletion(h.controller.sessionIdentity!);
+      await h.requestDeletion();
       await tester.pumpAndSettle();
       expect(h.controller.notice?.messageKey, 'account.deletionAccepted');
       expect(h.controller.isSignedIn, isFalse);
@@ -163,13 +167,13 @@ void main() {
         store: store,
       );
       h.api.refuseDeletion = true;
-      await h.controller.requestAccountDeletion(h.controller.sessionIdentity!);
+      await h.requestDeletion();
       await tester.pumpAndSettle();
       expect(h.controller.notice?.messageKey, 'account.deletionFailed');
       expect(h.controller.isSignedIn, isTrue);
       expect(store.causes, isEmpty);
       h.api.refuseDeletion = false;
-      await h.controller.requestAccountDeletion(h.controller.sessionIdentity!);
+      await h.requestDeletion();
       await tester.pumpAndSettle();
       expect(h.controller.notice?.messageKey, 'account.deletionAccepted');
       expect(h.controller.isSignedIn, isFalse);
@@ -209,7 +213,7 @@ void main() {
         store: store,
       );
       h.api.deletionFailure = const ApiNetworkException(stage: 'http');
-      await h.controller.requestAccountDeletion(h.controller.sessionIdentity!);
+      await h.requestDeletion();
       await tester.pumpAndSettle();
       expect(h.controller.notice?.messageKey, 'account.deletionFailed');
       expect(store.causes, isEmpty);
@@ -218,7 +222,7 @@ void main() {
       if (store is _CauseRenewingStore) {
         store.refusal = SessionRenewalError.refreshExpired;
       }
-      await h.controller.requestAccountDeletion(h.controller.sessionIdentity!);
+      await h.requestDeletion();
       await tester.pumpAndSettle();
       expect(
         h.controller.notice?.messageKey,
@@ -243,9 +247,7 @@ void main() {
         h.api.deletionFailure = const ApiNetworkException(
           code: 'network_timeout',
         );
-        await h.controller.requestAccountDeletion(
-          h.controller.sessionIdentity!,
-        );
+        await h.requestDeletion();
         await tester.pumpAndSettle();
         expect(store.causes, isEmpty);
       }
@@ -277,7 +279,7 @@ void main() {
       h.controller.currentDeviceId = 'deleted-device';
       h.store.storedDevice = 'stored-device';
       h.tunnel.clearIdentityFailures = 1;
-      await h.controller.requestAccountDeletion(h.controller.sessionIdentity!);
+      await h.requestDeletion();
       await tester.pumpAndSettle();
       expect(h.controller.notice?.messageKey, 'account.deletionAccepted');
       expect(h.controller.isSignedIn, isFalse);
@@ -300,7 +302,7 @@ void main() {
       h.controller.currentDeviceId = 'deleted-device';
       h.tunnel.clearIdentityFailures = 2;
       h.store.failClearDevice = true;
-      await h.controller.requestAccountDeletion(h.controller.sessionIdentity!);
+      await h.requestDeletion();
       await tester.pumpAndSettle();
       expect(h.controller.notice?.messageKey, 'account.deletionAccepted');
       expect(h.controller.isSignedIn, isFalse);
@@ -325,7 +327,7 @@ void main() {
       final h = await mountAccount(tester, registered: registered);
       h.controller.currentDeviceId = 'deleted-device';
       h.tunnel.clearIdentityFailures = 2;
-      await h.controller.requestAccountDeletion(h.controller.sessionIdentity!);
+      await h.requestDeletion();
       await tester.pumpAndSettle();
       expect(h.controller.notice?.messageKey, 'account.deletionAccepted');
       expect(h.controller.isSignedIn, isFalse);
@@ -349,9 +351,7 @@ void main() {
         final h = await mountAccount(tester);
         h.api.expiredToken = true;
         h.api.renewedUser = sameGuest ? 'onboarding-guest' : 'other-guest';
-        await h.controller.requestAccountDeletion(
-          h.controller.sessionIdentity!,
-        );
+        await h.requestDeletion();
         await tester.pumpAndSettle();
         expect(h.api.createdCredentials, ['saved-credential']);
         expect(h.api.deletions, [
@@ -384,7 +384,7 @@ void main() {
         store: registered ? renewing : null,
       );
       h.api.deletionFailure = const ApiNetworkException(stage: 'http');
-      await h.controller.requestAccountDeletion(h.controller.sessionIdentity!);
+      await h.requestDeletion();
       await tester.pumpAndSettle();
       expect(h.controller.notice?.messageKey, 'account.deletionFailed');
       expect(h.controller.isSignedIn, isTrue);
@@ -392,7 +392,7 @@ void main() {
       h.api.deletionFailure = null;
       h.api.accountDeleted = true;
       renewing.refusal = SessionRenewalError.refreshExpired;
-      await h.controller.requestAccountDeletion(h.controller.sessionIdentity!);
+      await h.requestDeletion();
       await tester.pumpAndSettle();
       expect(h.api.deletions, ['onboarding-token', 'onboarding-token']);
       expect(
@@ -435,15 +435,13 @@ void main() {
       final h = await mountAccount(tester);
       for (final failure in earlier) {
         h.api.deletionFailure = failure;
-        await h.controller.requestAccountDeletion(
-          h.controller.sessionIdentity!,
-        );
+        await h.requestDeletion();
         await tester.pumpAndSettle();
         expect(h.controller.notice?.messageKey, 'account.deletionFailed');
       }
       h.api.deletionFailure = null;
       h.api.accountDeleted = true;
-      await h.controller.requestAccountDeletion(h.controller.sessionIdentity!);
+      await h.requestDeletion();
       await tester.pumpAndSettle();
       expect(h.api.deletions, hasLength(earlier.length + 1));
       expect(h.api.createdCredentials, ['saved-credential']);
@@ -472,12 +470,12 @@ void main() {
         store: renewable ? renewing : null,
       );
       h.api.deletionFailure = const ApiNetworkException(stage: 'http');
-      await h.controller.requestAccountDeletion(h.controller.sessionIdentity!);
+      await h.requestDeletion();
       await tester.pumpAndSettle();
       h.api.deletionFailure = null;
       h.api.accountDeleted = true;
       renewing.refusal = refusal;
-      await h.controller.requestAccountDeletion(h.controller.sessionIdentity!);
+      await h.requestDeletion();
       await tester.pumpAndSettle();
       expect(h.api.deletions, ['onboarding-token', 'onboarding-token']);
       expect(
@@ -502,9 +500,7 @@ void main() {
         h.api.deletionFailure = const ApiNetworkException(
           code: 'network_timeout',
         );
-        await h.controller.requestAccountDeletion(
-          h.controller.sessionIdentity!,
-        );
+        await h.requestDeletion();
         await tester.pumpAndSettle();
         expect(h.controller.notice?.messageKey, 'account.deletionFailed');
       }
@@ -553,9 +549,7 @@ void main() {
           h.api.deletionFailure = const ApiNetworkException(
             code: 'network_timeout',
           );
-          await h.controller.requestAccountDeletion(
-            h.controller.sessionIdentity!,
-          );
+          await h.requestDeletion();
           await tester.pumpAndSettle();
           expect(h.controller.notice?.messageKey, 'account.deletionFailed');
           expect(h.controller.isSignedIn, isTrue);
@@ -619,7 +613,7 @@ void main() {
       final h = await mountAccount(tester);
       h.store.pendingCredential = 'pending-credential';
       h.store.failClearCredentials = true;
-      await h.controller.requestAccountDeletion(h.controller.sessionIdentity!);
+      await h.requestDeletion();
       await tester.pumpAndSettle();
       expect(h.controller.sessionTermination?.sessionCleared, isFalse);
       expect(h.store.credential, isNotNull);
@@ -1019,6 +1013,11 @@ Future<void> _tap(WidgetTester tester, String key) async {
   await tester.pump(const Duration(milliseconds: 400));
 }
 
+Future<void> _typePassword(WidgetTester tester) => tester.enterText(
+  find.byKey(const ValueKey('delete-account-password')),
+  _password,
+);
+
 Future<void> _back(WidgetTester tester) async {
   // Match Android's system Back independently of the custom app bar artwork.
   await tester.binding.handlePopRoute();
@@ -1066,6 +1065,12 @@ class _Harness {
     await mount(tester);
   }
 
+  /// The confirmed request of the current account.
+  Future<void> requestDeletion() => controller.requestAccountDeletion(
+    controller.sessionIdentity!,
+    password: api.registered ? _password : null,
+  );
+
   void dispose() => controller.dispose();
 }
 
@@ -1089,7 +1094,19 @@ class _Api extends Fake
   bool devicesRevoked = false;
 
   @override
-  Future<void> requestAccountDeletion(String token) async {
+  Future<void> deleteAccount(String token, {required String currentPassword}) {
+    expect(registered, isTrue);
+    expect(currentPassword, _password);
+    return _delete(token);
+  }
+
+  @override
+  Future<void> requestAccountDeletion(String token) {
+    expect(registered, isFalse);
+    return _delete(token);
+  }
+
+  Future<void> _delete(String token) async {
     deletions.add(token);
     if (accountDeleted || (expiredToken && token == 'onboarding-token')) {
       throw const ApiException(statusCode: 401, errorCode: 'unauthorized');

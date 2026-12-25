@@ -9,8 +9,22 @@ abstract final class PlatformFeatures {
   static bool get supportsQuickTile => !isIos;
   static bool get supportsVpnNotifications => !isIos;
 
+  /// Whether `POST /v1/diagnostics` takes the reports of this platform. It
+  /// refuses `ios`: reports are only prepared and saved to a file there.
+  /// docs/IOS.md lists what the server must accept before this is true.
+  static bool get supportsDiagnosticUpload => !isIos;
+
   static String get platformName => isIos ? 'iOS' : 'Android';
-  static String get deviceName => 'FuzeVPN — $platformName';
+
+  /// Whether native code said that this device is an iPad; null when it did
+  /// not say. Read once at startup, with the device profile.
+  static bool? isIpad;
+
+  /// The name of this device in its account's list.
+  static String get deviceName => switch (isIpad) {
+    final bool ipad when isIos => 'FuzeVPN — ${ipad ? 'iPad' : 'iPhone'}',
+    _ => 'FuzeVPN — $platformName',
+  };
 
   /// Localized, static copy only. Never rewrite a device name, a price,
   /// an address or any other value supplied by a user or the server.

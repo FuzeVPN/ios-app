@@ -8,9 +8,11 @@ class _ReusingApi extends _FakeApi implements ApiConnectionReuse {
   void dropIdleConnections() => _events.add('api.drop');
 }
 
-/// An automatic renewal obtains its certificate through the running OpenVPN
+/// An automatic renewal asks for its certificate through the running OpenVPN
 /// tunnel. Only then does the native connection stop that tunnel, in the call
-/// which reconnects: a request lost or refused costs nobody the VPN.
+/// which reconnects: a request refused costs nobody the VPN. An answer lost,
+/// the rule since the node drops that tunnel first, is asked for again with
+/// the tunnel stopped.
 void openVpnRenewalOrderTests() {
   final DateTime soon = DateTime.utc(2026, 11, 15, 12);
   final DateTime renewed = DateTime.utc(2027, 2, 13, 12);
@@ -18,8 +20,14 @@ void openVpnRenewalOrderTests() {
   /// A tunnel connected with a certificate that is due, native calls and API
   /// requests in order in the returned log, and a native connection that
   /// stops the previous tunnel itself.
-  Future<(_RestoredHarness, List<String>)> dueHarness() async {
+  final waits = <Duration>[];
+  Future<(_RestoredHarness, List<String>)> dueHarness({
+    _FakeTunnel? withTunnel,
+  }) async {
+    waits.clear();
     final h = await _certificateHarness(
+      withTunnel: withTunnel,
+      migrationDelay: (wait) async => waits.add(wait),
       prepare: (api, store, tunnel) {
         api.openVpnActivation = _openVpnActivation('device-current');
         tunnel.openVpnCertificateStatus = _certificate(
@@ -81,6 +89,23 @@ void openVpnRenewalOrderTests() {
     'api.renewOpenVpnProfile',
     'native.connectOpenVpn',
   ];
+  const resentRenewal = [
+    'api.locations',
+    'native.getOrCreateOpenVpnCsr',
+    'api.renewOpenVpnProfile',
+    'native.disconnect',
+    'native.getOrCreateOpenVpnCsr',
+    'api.renewOpenVpnProfile',
+    'native.connectOpenVpn',
+  ];
+
+  // iOS suspends the app: its request only fails once it runs again.
+  const suspended = ApiNetworkException(code: 'network_timeout');
+  const pending = ApiException(
+    statusCode: 409,
+    errorCode: 'openvpn_operation_pending',
+    retryAfterSeconds: 2,
+  );
 
   group('OpenVPN renewal through the running tunnel', () {
     test('the certificate comes first, and one native call stops and '
@@ -119,60 +144,241 @@ void openVpnRenewalOrderTests() {
       expect(h.controller.isConnected, isTrue);
     });
 
-    for (final (String name, ApiNetworkException lost) in [
-      ('at once', const ApiNetworkException(stage: 'http', family: 'ipv4')),
-      ('after its timeout', const ApiNetworkException(code: 'network_timeout')),
+    for (final (String name, ApiFailure lost) in [
+      (
+        'a connection cut',
+        const ApiNetworkException(stage: 'http', family: 'ipv4'),
+      ),
+      ('a timeout', const ApiNetworkException(code: 'network_timeout')),
+      ('a 502', const ApiException(statusCode: 502, errorCode: 'api_error')),
+      ('a 503', const ApiException(statusCode: 503, errorCode: 'api_error')),
+      ('a 504', const ApiException(statusCode: 504, errorCode: 'api_error')),
+      ('an unreadable 201', const ApiProtocolException(statusCode: 201)),
+      ('a node not done yet', pending),
     ]) {
-      test('a request lost $name keeps the tunnel, and the next return sends '
-          'the same CSR', () async {
+      // The node ends the session of the replaced certificate before the API
+      // answers: nothing crosses this tunnel any more.
+      test('$name in place of the answer stops the tunnel, and the same CSR '
+          'is sent again without it', () async {
         final (h, log) = await dueHarness();
-        h.api.renewOpenVpnFailure = lost;
+        h.api.ipFailures['renewOpenVpnProfile'] = [lost];
         await comeBack(h);
-        expectStillProtected(h, log);
-        expect(h.api.renewOpenVpnCalls, 1);
-        expect(h.controller.notice?.diagnosticCode, startsWith('API-NETWORK'));
-
-        // The server may have issued it already: the answer is asked again.
-        h.api.renewOpenVpnFailure = null;
-        h.controller.clearNotice();
-        await comeBack(h);
-        expect(h.api.renewOpenVpnCalls, 2);
+        expect(log, resentRenewal);
         expect(h.api.csrRequests.map((call) => call.$2).toSet(), hasLength(1));
         expect(
           h.tunnel.openVpnCsrCalls.where((call) => call.replacePending),
           isEmpty,
         );
-        expect(log, isNot(contains('native.disconnect')));
-        expect(h.tunnel.openVpnConnections, hasLength(1));
         expect(h.controller.isConnected, isTrue);
+        expect(h.controller.openVpnCertificate?.notAfter, renewed);
         expect(h.controller.notice, isNull);
+        expect(waits, isEmpty);
+
+        await comeBack(h);
+        expect(log, resentRenewal);
       });
     }
 
-    for (final (String name, ApiFailure lost) in [
-      ('a 502', const ApiException(statusCode: 502, errorCode: 'api_error')),
-      ('a 503', const ApiException(statusCode: 503, errorCode: 'api_error')),
-      ('a 504', const ApiException(statusCode: 504, errorCode: 'api_error')),
-      ('an unreadable 201', const ApiProtocolException(statusCode: 201)),
-    ]) {
-      test('$name in place of the answer is asked for again at the next '
-          'return', () async {
+    test('a node still not done is asked again, two seconds apart', () async {
+      final (h, log) = await dueHarness();
+      h.api.ipFailures['renewOpenVpnProfile'] = [pending, pending, pending];
+      await comeBack(h);
+      expect(waits, const [Duration(seconds: 2), Duration(seconds: 2)]);
+      expect(h.api.csrRequests, hasLength(4));
+      expect(log.where((call) => call == 'native.disconnect'), hasLength(1));
+      expect(h.controller.isConnected, isTrue);
+      expect(h.controller.notice, isNull);
+    });
+
+    for (final String stage in ['dns', 'connect', 'tls']) {
+      test('a request that never left ($stage) keeps the tunnel, and the next '
+          'return sends it', () async {
         final (h, log) = await dueHarness();
-        h.api.renewOpenVpnFailure = lost;
+        h.api.ipFailures['renewOpenVpnProfile'] = [
+          ApiNetworkException(stage: stage),
+        ];
         await comeBack(h);
         expectStillProtected(h, log);
-        expect(h.api.renewOpenVpnCalls, 1);
-        expect(h.controller.notice, isNotNull);
+        expect(h.api.csrRequests, hasLength(1));
+        expect(h.controller.notice?.diagnosticCode, startsWith('API-NETWORK'));
 
-        h.api.renewOpenVpnFailure = null;
         h.controller.clearNotice();
         await comeBack(h);
-        expect(h.api.renewOpenVpnCalls, 2);
-        expect(h.api.csrRequests.map((call) => call.$2).toSet(), hasLength(1));
+        expect(h.api.csrRequests, hasLength(2));
+        expect(log, isNot(contains('native.disconnect')));
         expect(h.tunnel.openVpnConnections, hasLength(1));
         expect(h.controller.notice, isNull);
       });
     }
+
+    testWidgets('an answer that does not come is given up after ten '
+        'seconds', (tester) async {
+      late final (_RestoredHarness, List<String>) due;
+      await tester.runAsync(() async => due = await dueHarness());
+      final (h, log) = due;
+      final silence = Completer<void>();
+      h.api.hooks['renewOpenVpnProfile'] = () {
+        log.add('api.renewOpenVpnProfile');
+        h.api.hooks['renewOpenVpnProfile'] = () async =>
+            log.add('api.renewOpenVpnProfile');
+        return silence.future;
+      };
+      await h.controller.onAppResumed();
+      await tester.pump(const Duration(milliseconds: 9900));
+      expect(log.last, 'api.renewOpenVpnProfile');
+      expect(h.controller.isConnected, isTrue);
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pumpAndSettle();
+      expect(log, resentRenewal);
+      expect(h.controller.isConnected, isTrue);
+      expect(h.controller.notice, isNull);
+      silence.complete();
+      await tester.pumpAndSettle();
+      expect(log, resentRenewal);
+    });
+
+    test('iOS is told of the whole renewal, the requests without the tunnel '
+        'included', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final tunnel = _AmneziaTunnel();
+      final (h, log) = await dueHarness(withTunnel: tunnel);
+      tunnel.appRequests.clear();
+      final told = <String, List<bool>>{};
+      for (final step in ['disconnect', 'connectOpenVpn']) {
+        final run = tunnel.hooks[step]!;
+        tunnel.hooks[step] = () {
+          told[step] = List.of(tunnel.appRequests);
+          return run();
+        };
+      }
+      h.api.ipFailures['renewOpenVpnProfile'] = [suspended];
+      await comeBack(h);
+      expect(log, resentRenewal);
+      expect(told, {
+        'disconnect': [true],
+        'connectOpenVpn': [true],
+      });
+      expect(tunnel.appRequests, [true, false]);
+    });
+
+    /// Every answer lost, with the tunnel then without it.
+    Future<(_RestoredHarness, List<String>)> interruptedHarness() async {
+      final (h, log) = await dueHarness();
+      h.api.renewOpenVpnFailure = suspended;
+      await comeBack(h);
+      expect(h.api.renewOpenVpnCalls, 4);
+      expect(log.last, 'api.renewOpenVpnProfile');
+      expect(h.controller.isConnecting, isFalse);
+      expect(h.controller.tunnelState.phase, VpnRuntimePhase.idle);
+      expect(h.controller.notice?.diagnosticCode, startsWith('API-NETWORK'));
+      log.clear();
+      return (h, log);
+    }
+
+    test('a renewal that could not end is taken up again at each '
+        'return', () async {
+      final (h, log) = await interruptedHarness();
+      // Still no network: the device list is not even read.
+      h.api.listDevicesFailure = const ApiNetworkException(stage: 'dns');
+      await comeBack(h);
+      expect(h.api.renewOpenVpnCalls, 4);
+      expect(h.controller.notice, isNotNull);
+
+      h.api
+        ..listDevicesFailure = null
+        ..renewOpenVpnFailure = null;
+      await comeBack(h);
+      expect(log.last, 'native.connectOpenVpn');
+      expect(log, isNot(contains('native.disconnect')));
+      expect(h.api.renewOpenVpnCalls, 5);
+      expect(h.api.csrRequests.map((call) => call.$2).toSet(), hasLength(1));
+      expect(h.controller.isConnected, isTrue);
+      expect(h.controller.notice, isNull);
+    });
+
+    test('a refusal met without the tunnel ends the renewal', () async {
+      final (h, log) = await interruptedHarness();
+      h.api.renewOpenVpnFailure = const ApiException(
+        statusCode: 402,
+        errorCode: 'subscription_required',
+      );
+      h.api.profilesByToken['session-a'] = const UserProfile(
+        userId: 'user-a',
+        emailVerified: true,
+        canUseVpn: false,
+      );
+      await comeBack(h);
+      expect(h.api.renewOpenVpnCalls, 5);
+      expect(h.controller.notice?.messageKey, 'guest.premiumRequired');
+      h.controller.clearNotice();
+      await comeBack(h);
+      expect(h.api.renewOpenVpnCalls, 5);
+      expect(log, isNot(contains('native.connectOpenVpn')));
+      expect(h.controller.notice, isNull);
+    });
+
+    for (final (String name, Future<void> Function(VpnAppController) act) in [
+      ('a stop', (c) => c.disconnect()),
+      ('another location', (c) => c.selectLocation(_frankfurt02)),
+      ('another protocol', (c) => c.selectProtocol(VpnProtocol.wireGuard)),
+      (
+        'a new session',
+        (c) async {
+          await c.signOut();
+          await c.signIn(email: 'client@example.test', password: 'secret');
+        },
+      ),
+    ]) {
+      test('$name leaves the VPN off at the next return', () async {
+        final (h, log) = await interruptedHarness();
+        h.api.renewOpenVpnFailure = null;
+        await act(h.controller);
+        await pumpEventQueue();
+        await comeBack(h);
+        expect(h.api.renewOpenVpnCalls, 4);
+        expect(log, isNot(contains('native.connectOpenVpn')));
+        expect(h.controller.isConnected, isFalse);
+      });
+    }
+
+    test('a tunnel started, then stopped, from Settings is not started '
+        'again', () async {
+      final (h, log) = await interruptedHarness();
+      h.api.renewOpenVpnFailure = null;
+      h.tunnel.emitConnected(VpnProtocol.openVpn);
+      await pumpEventQueue();
+      h.tunnel.emitState(const VpnRuntimeState(phase: VpnRuntimePhase.idle));
+      await pumpEventQueue();
+      await comeBack(h);
+      expect(h.api.renewOpenVpnCalls, 4);
+      expect(log, isNot(contains('native.connectOpenVpn')));
+      expect(h.controller.isConnected, isFalse);
+    });
+
+    test('a cancellation while the tunnel is stopped sends and starts nothing '
+        'more', () async {
+      final (h, log) = await dueHarness();
+      final answer = Completer<void>();
+      h.api.ipFailures['renewOpenVpnProfile'] = [suspended];
+      h.tunnel.hooks['disconnect'] = () async {
+        log.add('native.disconnect');
+        h.api.hooks['renewOpenVpnProfile'] = () => answer.future;
+      };
+      await h.controller.onAppResumed();
+      await pumpEventQueue();
+      expect(h.controller.isConnecting, isTrue);
+      expect(h.controller.tunnelState.phase, VpnRuntimePhase.idle);
+      expect(h.controller.canCancelConnectionAttempt, isTrue);
+      await h.controller.cancelConnectionAttempt();
+      answer.complete();
+      await settle(h);
+      await comeBack(h);
+      expect(h.api.csrRequests, hasLength(2));
+      expect(h.tunnel.openVpnConnections, isEmpty);
+      expect(h.controller.tunnelState.phase, VpnRuntimePhase.idle);
+      expect(h.controller.notice, isNull);
+    });
 
     test('a refusal of the API with a gateway status waits its hour', () async {
       final (h, log) = await dueHarness();
@@ -204,11 +410,8 @@ void openVpnRenewalOrderTests() {
       return (h, log, answer);
     }
 
-    // iOS suspends the app: its request only fails once it runs again.
-    const suspended = ApiNetworkException(code: 'network_timeout');
-
-    test('a request lost while the app was hidden is sent again by the return '
-        'that found it under way', () async {
+    test('a request lost while the app was hidden is sent again once, '
+        'whatever returns found it under way', () async {
       final (h, log, answer) = await requestedHarness();
       // The second leave and return are answered by the same new request.
       for (var returns = 0; returns < 2; returns++) {
@@ -226,15 +429,13 @@ void openVpnRenewalOrderTests() {
         h.tunnel.openVpnCsrCalls.where((call) => call.replacePending),
         isEmpty,
       );
-      expect(
-        log.where((call) => call == 'native.connectOpenVpn'),
-        hasLength(1),
-      );
+      expect(log, resentRenewal);
       expect(h.controller.isConnected, isTrue);
       expect(h.controller.notice, isNull);
     });
 
-    test('that return sends it once, and tells a second failure', () async {
+    test('a return that found it under way takes it up again, and tells a '
+        'second failure', () async {
       final (h, log, answer) = await requestedHarness();
       h.controller.onAppPaused();
       await h.controller.onAppResumed();
@@ -245,26 +446,28 @@ void openVpnRenewalOrderTests() {
       answer.completeError(suspended);
       await settle(h);
       await settle(h);
-      expectStillProtected(h, log);
-      expect(h.tunnel.openVpnCsrCalls, hasLength(2));
+      expect(log.where((call) => call == 'native.disconnect'), hasLength(1));
+      expect(h.tunnel.openVpnCsrCalls, hasLength(8));
+      expect(h.tunnel.openVpnConnections, isEmpty);
+      expect(h.controller.isConnecting, isFalse);
+      expect(h.controller.tunnelState.phase, VpnRuntimePhase.idle);
       expect(h.controller.notice?.diagnosticCode, startsWith('API-NETWORK'));
     });
 
-    test('a request lost while the app is still hidden waits for the next '
-        'return, without a notice', () async {
+    // iOS lets the work under way end ([VpnAppRequestGateway]).
+    test('a request lost while the app is still hidden is sent again then, '
+        'without a notice', () async {
       final (h, log, answer) = await requestedHarness();
       h.controller.onAppPaused();
+      h.api.hooks['renewOpenVpnProfile'] = () async =>
+          log.add('api.renewOpenVpnProfile');
       answer.completeError(suspended);
       await settle(h);
-      expectStillProtected(h, log);
-      expect(h.tunnel.openVpnCsrCalls, hasLength(1));
+      expect(log, resentRenewal);
+      expect(h.controller.isConnected, isTrue);
       expect(h.controller.notice, isNull);
-
-      h.api.hooks.remove('renewOpenVpnProfile');
       await comeBack(h);
-      expect(h.tunnel.openVpnCsrCalls, hasLength(2));
-      expect(h.tunnel.openVpnConnections, hasLength(1));
-      expect(h.controller.notice, isNull);
+      expect(log, resentRenewal);
     });
 
     test('a refusal received by a hidden app is neither shown nor '
