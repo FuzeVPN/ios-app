@@ -295,7 +295,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'מומלץ. FuzeVPN משתמש בחיבור המהיר ביותר ומחליף פרוטוקול רק אם הרשת שלך חוסמת אותו. אין צורך להגדיר דבר.';
+      'מומלץ. אם החיבור נכשל או מפסיק להגיב, FuzeVPN יכול לנסות פרוטוקול אחר. אין צורך להגדיר דבר.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -388,6 +388,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get verification_resend => 'שלח שוב אימייל';
+
+  @override
+  String get verification_requestReceived => 'הבקשה שלך התקבלה.';
 
   @override
   String get migration_title => 'שינוי מיקום';
@@ -885,6 +888,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'network_captive_portal': 'נדרשת התחברות לרשת',
       'network_unvalidated': 'רשת בלי אינטרנט',
       'api_unreachable': 'FuzeVPN לא מגיב',
+      'guest_checkout_pending': 'תשלום בתהליך',
       'guest_claim_pending': 'רכישה שממתינה להשלמה',
       'other': 'השירות אינו זמין',
     });
@@ -946,8 +950,10 @@ class AppLocalizationsHe extends AppLocalizations {
           'נראה שהרשת הזו לא מספקת גישה לאינטרנט. נסה רשת אחרת.',
       'api_unreachable':
           'FuzeVPN לא מגיב מהרשת הזו. נסה שוב מאוחר יותר או השתמש ברשת אחרת.',
+      'guest_checkout_pending':
+          'מתבצעת באתר פעולת תשלום עבור הכתובת הזו. כדאי לנסות שוב לאחר שתסתיים.',
       'guest_claim_pending':
-          'רכישה שבוצעה באתר ממתינה להשלמה עבור הכתובת הזו. פתח את האימייל ששלחנו לך זה עתה.',
+          'רכישה שבוצעה באתר ממתינה להשלמה עבור הכתובת הזו. פתח את הקישור שקיבלת באימייל או פנה לתמיכה.',
       'other': 'אירעה שגיאה בשרת. נסה שוב מאוחר יותר.',
     });
     return '$_temp0';

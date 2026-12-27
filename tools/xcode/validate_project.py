@@ -138,10 +138,38 @@ def check_source(require_export_compliance=False):
     print("Source project verified")
 
 
-def check_bundle(app: Path, require_export_compliance=False):
+def check_signed_target(folder, identifier, keychain_group):
+    """Read the actual signature. Source entitlements alone do not describe an exported app."""
+    subprocess.run(["codesign", "--verify", "--strict", folder], check=True)
+    raw = subprocess.check_output(
+        ["codesign", "-d", "--entitlements", "-", folder], stderr=subprocess.DEVNULL)
+    try:
+        signed = plistlib.loads(raw)
+    except plistlib.InvalidFileException:
+        raise SystemExit(f"error: missing or unreadable signed entitlements for {folder}")
+    check(isinstance(signed, dict), f"invalid signed entitlements for {folder}")
+    for key, value in (("com.apple.developer.networking.networkextension", "packet-tunnel-provider"),
+                       ("com.apple.security.application-groups", "group." + APP_ID)):
+        values = signed.get(key)
+        check(isinstance(values, list) and value in values, f"{folder} signature lacks {key} {value}")
+
+    app_id = signed.get("application-identifier")
+    check(isinstance(app_id, str) and re.fullmatch(r"[A-Za-z0-9]+\." + re.escape(identifier), app_id),
+          f"wrong signed application-identifier for {folder}")
+    groups = signed.get("keychain-access-groups", [])
+    check(isinstance(groups, list), f"invalid signed Keychain groups for {folder}")
+    if identifier == APP_ID:
+        check(keychain_group == app_id and app_id in groups, "Runner signature lacks its Keychain group")
+    else:
+        # Xcode can add the extension's own implicit group, but never Runner's.
+        check(all(group == app_id for group in groups), "unexpected signed extension Keychain group")
+
+
+def check_bundle(app: Path, require_export_compliance=False, *, require_signed=False, expected_version=None):
     extension = app / "PlugIns/PacketTunnel.appex"
     versions, architectures = set(), set()
     keychain_group = None
+    verify_signatures = require_signed
     for folder, identifier in ((app, APP_ID), (extension, TUNNEL_ID)):
         data = read_plist(folder / "Info.plist")
         check(data["CFBundleIdentifier"] == identifier, f"invalid bundle ID for {folder}")
@@ -155,30 +183,28 @@ def check_bundle(app: Path, require_export_compliance=False):
         check(data["MinimumOSVersion"] == "16.0", f"unexpected deployment target in {folder}")
         check(data["CFBundleShortVersionString"] and data["CFBundleVersion"], "missing version")
         versions.add((data["CFBundleShortVersionString"], data["CFBundleVersion"]))
+        if require_signed:
+            check(data["DTPlatformName"] == "iphoneos", f"expected a device product for {folder}")
         read_plist(folder / "PrivacyInfo.xcprivacy")
         binary = folder / data["CFBundleExecutable"]
         archs = subprocess.check_output(["xcrun", "lipo", "-archs", binary], text=True)
         architectures.add(frozenset(archs.split()))
         if data["DTPlatformName"] == "iphoneos":
             check(archs.strip() == "arm64", f"invalid device architecture in {binary}")
+            # A device export can retain its signature without an embedded profile.
+            if (folder / "embedded.mobileprovision").is_file() or (folder / "_CodeSignature").is_dir():
+                verify_signatures = True
         if folder == extension:
             info = data["NSExtension"]
             check(info["NSExtensionPointIdentifier"] == EXTENSION_POINT, "invalid extension point")
             check(info["NSExtensionPrincipalClass"] == "FuzeTunnel.PacketTunnelProvider", "invalid provider")
     check(len(versions) == 1, "bundle versions differ")
+    if expected_version is not None:
+        check(versions == {expected_version}, f"expected {expected_version}, found {versions}")
     check(len(architectures) == 1, "app and tunnel slices differ")
-    if (app / "embedded.mobileprovision").is_file():
-        check(keychain_group.endswith("." + APP_ID) and "$(" not in keychain_group,
-              "signed build has no Keychain application identifier prefix")
-        for folder in (extension, app):
-            subprocess.run(["codesign", "--verify", "--strict", folder], check=True)
-        signed = plistlib.loads(subprocess.check_output(
-            ["codesign", "-d", "--entitlements", ":-", extension], stderr=subprocess.DEVNULL))
-        # Xcode signs each target with its own implicit group (TEAMID.<bundle ID>);
-        # only the app's group, which holds the key of the store, is refused.
-        groups = signed.get("keychain-access-groups", [])
-        check(keychain_group not in groups and all(group.endswith("." + TUNNEL_ID) for group in groups),
-              "signed extension can reach the app's Keychain group")
+    if verify_signatures:
+        check_signed_target(extension, TUNNEL_ID, keychain_group)
+        check_signed_target(app, APP_ID, keychain_group)
     for name in ("App", "Flutter"):
         check((app / f"Frameworks/{name}.framework/{name}").is_file(), f"missing {name}.framework")
     print(f"Verified {app} including {extension.name}")
@@ -187,11 +213,14 @@ def check_bundle(app: Path, require_export_compliance=False):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bundle", type=Path)
+    parser.add_argument("--require-signed", action="store_true",
+                        help="verify both signatures even when no provisioning profile is embedded")
     parser.add_argument("--export-compliance", action="store_true",
                         help="only check the export compliance keys of ios/Runner/Info.plist")
     parser.add_argument("--require-export-compliance", action="store_true",
                         help="fail instead of warning without ITSEncryptionExportComplianceCode")
     args = parser.parse_args(argv)
+    check(not args.require_signed or args.bundle is not None, "--require-signed requires --bundle")
     if args.export_compliance:
         check(args.bundle is None, "--export-compliance does not take --bundle")
         check_export_compliance(read_plist(IOS / "Runner/Info.plist"), "ios/Runner/Info.plist",
@@ -199,7 +228,7 @@ def main(argv=None):
         return 0
     check_source(args.require_export_compliance)
     if args.bundle:
-        check_bundle(args.bundle, args.require_export_compliance)
+        check_bundle(args.bundle, args.require_export_compliance, require_signed=args.require_signed)
     return 0
 
 

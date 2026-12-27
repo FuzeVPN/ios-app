@@ -30,6 +30,13 @@ struct StealthReplay {
         return try? TunnelRequest.decode(data)
     }
 
+    /// Promote a direct stage skipped by the app on the previous network.
+    /// Keep the original plan intact if sealing the replacement fails.
+    mutating func networkChanged() {
+        guard let request = open()?.afterRoaming(), let replacement = StealthReplay(request) else { return }
+        self = replacement
+    }
+
     /// The app can refresh or remove its entries while the tunnel is up.
     /// Never change the destination, binding or the user's transport choice.
     func replacingEntries(_ update: TunnelRequest) throws -> (plan: StealthReplay, changed: Bool)? {
@@ -75,7 +82,7 @@ struct StealthReplay {
     }
 
     /// Stealth rotates through its entries. On expiry only Automatic may fall
-    /// back to the original direct endpoint. A direct protocol gives way to
+    /// back to the direct protocols of its original node. A direct protocol gives way to
     /// the stages that follow it, then comes last. Each direct attempt keeps
     /// the others, in case it freezes in turn.
     private func attempts(ipv6: Bool) -> [TunnelRequest] {
@@ -83,23 +90,34 @@ struct StealthReplay {
         let stages = request.automaticStages
         guard stages.isEmpty else {
             let ring = stages + [request]
+            // The extension can reach Stealth before the app sees a proof.
+            // Keep the alternate even if it was skipped on this network.
+            let amnezia = ring.first { $0.method == TunnelMethod.wireguard("connectAmneziaWg") }
+                ?? request.afterRoaming()?.automaticStages.first
             return ring.indices.flatMap { index -> [TunnelRequest] in
                 let stage = ring[index]
                 if stage.method == TunnelMethod.wireguard("connectStealth") {
-                    return StealthReplay.relayed(stage, ipv6: ipv6) ?? []
+                    return StealthReplay.relayed(stage.reservingAmnezia(amnezia), ipv6: ipv6) ?? []
                 }
                 return [stage.handingOver(Array(ring[(index + 1)...]) + Array(ring[..<index]))]
             }
         }
         guard let relayed = StealthReplay.relayed(request, ipv6: ipv6) else { return [] }
         guard relayed.isEmpty else { return relayed }
-        guard request.secret?["stealthAutomatic"]?.boolValue == true,
+        guard var fields = request.secret?.objectValue, fields["stealthAutomatic"]?.boolValue == true,
               var args = request.args?.objectValue else { return [] }
         var direct = request
         direct.method = TunnelMethod.wireguard("connect")
         args.removeValue(forKey: "stealth")
+        args.removeValue(forKey: "clientPublicKey")
         direct.args = .object(args)
-        return [direct]
+        fields.removeValue(forKey: "stealthCandidates")
+        fields.removeValue(forKey: "stealthValidUntil")
+        fields.removeValue(forKey: "stealthAutomatic")
+        direct.secret = .object(fields)
+        guard let alternate = direct.automaticStages.first,
+              alternate.method == TunnelMethod.wireguard("connectAmneziaWg") else { return [direct] }
+        return [direct, alternate.handingOver([direct])]
     }
 
     /// One request per entry usable now; nil when the list is malformed.

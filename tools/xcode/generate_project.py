@@ -181,6 +181,8 @@ def discover(folder: pathlib.Path) -> list[pathlib.Path]:
         if p.is_file()
         and not any(part.startswith(".") for part in p.relative_to(IOS).parts)
         and not p.name.endswith(".local.xcconfig")
+        # Manual signing uses this local file only for xcodebuild -exportArchive.
+        and p != IOS / "Configs" / "ExportOptions.plist"
         and not any(part.endswith(".xcassets") for part in p.parts)
         and p.suffix in {**SOURCE_SUFFIXES, **HEADER_SUFFIXES, **OTHER_TYPES}
     )

@@ -302,7 +302,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Ajánlott. A FuzeVPN a leggyorsabb kapcsolatot használja, és csak akkor vált protokollt, ha a hálózata blokkolja azt. Önnek semmit sem kell beállítania.';
+      'Ajánlott. Ha a kapcsolat nem jön létre vagy nem válaszol, a FuzeVPN másik protokollt is kipróbálhat. Önnek semmit sem kell beállítania.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -396,6 +396,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get verification_resend => 'E-mail újraküldése';
+
+  @override
+  String get verification_requestReceived => 'Megkaptuk a kérését.';
 
   @override
   String get migration_title => 'Hely váltása';
@@ -912,6 +915,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'network_captive_portal': 'Bejelentkezés szükséges a hálózatba',
       'network_unvalidated': 'Internet nélküli hálózat',
       'api_unreachable': 'A FuzeVPN nem válaszol',
+      'guest_checkout_pending': 'Fizetés folyamatban',
       'guest_claim_pending': 'Befejezésre váró vásárlás',
       'other': 'A szolgáltatás nem érhető el',
     });
@@ -989,8 +993,10 @@ class AppLocalizationsHu extends AppLocalizations {
           'Úgy tűnik, ez a hálózat nem ad hozzáférést az internethez. Próbáljon másik hálózatot.',
       'api_unreachable':
           'A FuzeVPN nem válaszol erről a hálózatról. Próbálja újra később, vagy használjon másik hálózatot.',
+      'guest_checkout_pending':
+          'Ehhez a címhez fizetés van folyamatban a weboldalon. Próbálja újra, amikor befejeződött.',
       'guest_claim_pending':
-          'Egy, a weboldalon végzett vásárlás befejezésre vár ennél a címnél. Nyissa meg az imént küldött e-mailünket.',
+          'Egy, a weboldalon végzett vásárlás befejezésre vár ennél a címnél. Nyissa meg az e-mailben kapott hivatkozást, vagy forduljon az ügyfélszolgálathoz.',
       'other': 'Szerverhiba történt. Próbálja újra később.',
     });
     return '$_temp0';

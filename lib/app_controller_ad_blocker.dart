@@ -172,7 +172,14 @@ extension VpnAdBlocker on VpnAppController {
         return const _AccountSettingAnswer.failed(null);
       }
       operation.check();
-      final T value = await _authorized(request);
+      // A connection can open after sign-out. Each retry, including a guest
+      // renewal, must use the operation that authorized this particular send.
+      final T value = await _authorized(
+        (token) => ApiRequestDeadline.guarded(
+          () => request(token),
+          beforeWrite: operation.check,
+        ),
+      );
       // A guest token renewed meanwhile keeps the account: the answer holds.
       if (_settingRenewal(operation) == null) operation.check();
       return _AccountSettingAnswer.value(value);

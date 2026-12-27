@@ -301,7 +301,7 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Ұсынылады. FuzeVPN ең жылдам қосылымды пайдаланады және желіңіз оны бұғаттаған жағдайда ғана протоколды ауыстырады. Ештеңе баптаудың қажеті жоқ.';
+      'Ұсынылады. Қосылым орнатылмаса немесе жауап бермей қалса, FuzeVPN басқа протоколды қолданып көре алады. Ештеңе баптаудың қажеті жоқ.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -395,6 +395,9 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get verification_resend => 'Хатты қайта жіберу';
+
+  @override
+  String get verification_requestReceived => 'Сұрауыңыз қабылданды.';
 
   @override
   String get migration_title => 'Орынды өзгерту';
@@ -903,6 +906,7 @@ class AppLocalizationsKk extends AppLocalizations {
       'network_captive_portal': 'Желіге кіру қажет',
       'network_unvalidated': 'Интернетсіз желі',
       'api_unreachable': 'FuzeVPN жауап бермейді',
+      'guest_checkout_pending': 'Төлем өңделуде',
       'guest_claim_pending': 'Аяқталмаған сатып алу',
       'other': 'Қызмет қолжетімсіз',
     });
@@ -979,8 +983,10 @@ class AppLocalizationsKk extends AppLocalizations {
           'Бұл желі интернетке қол жеткізу бермейтін сияқты. Басқа желіні қолданып көріңіз.',
       'api_unreachable':
           'FuzeVPN бұл желіден жауап бермейді. Кейінірек қайталаңыз немесе басқа желіні пайдаланыңыз.',
+      'guest_checkout_pending':
+          'Веб-сайтта осы мекенжай бойынша төлем өңделуде. Ол аяқталғаннан кейін қайталап көріңіз.',
       'guest_claim_pending':
-          'Веб-сайтта жасалған сатып алу осы мекенжай үшін әлі аяқталмаған. Біз сізге жаңа ғана жіберген хатты ашыңыз.',
+          'Веб-сайтта жасалған сатып алу осы мекенжай үшін әлі аяқталмаған. Электрондық пошта арқылы алған сілтемені ашыңыз немесе қолдау қызметіне хабарласыңыз.',
       'other': 'Сервер қатесі орын алды. Кейінірек қайталап көріңіз.',
     });
     return '$_temp0';

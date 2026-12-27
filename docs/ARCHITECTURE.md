@@ -129,8 +129,17 @@ L'erreur initiale reste visible si cette actualisation échoue. Une actualisatio
 ultérieure réussie peut réadmettre la destination. Le client ne choisit pas
 automatiquement un autre serveur pour relancer la connexion.
 
-Si l'emplacement choisi n'est plus dans le catalogue, celui où cet appareil est
-enregistré avec au moins un profil actif est sélectionné, ou à défaut le premier
+Sur iOS, avant la première inscription WireGuard, l'app conserve l'emplacement
+dans le stockage chiffré du compte avec l'empreinte de la clé publique. Si
+l'écriture échoue, elle n'envoie rien. Si la réponse de l'API se perd, la
+préparation et la connexion gardent cet emplacement, même hors catalogue ou
+au quota. Un autre choix explicite peut le remplacer. La nouvelle inscription
+avec la même clé donne l'identifiant de l'appareil, sans le déduire du nom ni
+de l'ordre des appareils. L'enregistrement de cet identifiant et l'effacement
+du lieu en attente sont atomiques. Un changement de clé invalide aussi ce lieu.
+
+Hors de cette première inscription, si l'emplacement choisi quitte le catalogue,
+l'app sélectionne celui où cet appareil a un profil actif ou, à défaut, le premier
 de la liste. En sélectionner un autre d'office déplacerait l'appareil à la
 connexion suivante. L'emplacement de l'appareil reste donc sélectionné même s'il
 est absent du catalogue, ou si le catalogue est vide : l'API y accepte encore
@@ -765,9 +774,9 @@ retenu pendant une reprise rejette tout paquet routé par le VPN ; Android le
 permet à l'application propriétaire du VPN, y compris avec « Bloquer les
 connexions sans VPN ». Elle n'est jamais répétée : après une réponse perdue, la
 tentative suivante présente le même CSR, auquel le serveur répond par le
-certificat déjà émis. Si ce certificat a expiré depuis, le serveur ne retrouve
-plus le profil et répond `409 openvpn_renewal_expired` (avant, `503` à chaque
-fois) : le pont jette la clé en attente, en crée une nouvelle et renouvelle
+certificat déjà émis. Si le serveur vérifie que le certificat de ce même CSR
+a expiré, il répond `409 openvpn_renewal_expired`. Le pont jette la clé en
+attente, en crée une nouvelle et renouvelle
 aussitôt avec son CSR, une seule fois. Une commande reçue entre-temps
 l'abandonne aussitôt.
 
@@ -843,7 +852,7 @@ confirmé, même si la préférence mémorisée désigne un autre lieu.
 | `403 email_verification_required` | Affiche l'encadré « Confirmez votre adresse e-mail » et son bouton de renvoi, avec le délai de renvoi applicable. Après une connexion par e-mail, cet encadré s'affiche déjà quand le profil (`GET /v1/me`) porte `email_verified: false` pour un compte inscrit. Il ne part que lorsque le profil relu porte une adresse confirmée : une connexion VPN réussie ne la prouve pas. Sans droit VPN ni achat permis, **Se connecter** affiche ce même motif et le bouton de renvoi, avant toute offre d'abonnement. |
 | `403 subscription_required` | Affiche l'offre (`guest.premiumRequired`) à la place d'une erreur d'API, puis relit `GET /v1/me`. Pendant une préparation en arrière-plan, relit le profil sans rien afficher ; si le droit y est toujours, la préparation suivante attend 60 s. |
 | `device_identity_revoked`, `openvpn_profile_revoked` | Invalide l'identité concernée et exige une action explicite. |
-| `openvpn_profile_exists` | Réutilise l'état local idempotent ; ne régénère pas une clé par défaut. |
+| `openvpn_profile_exists` | Conserve la clé locale. Même si la liste des appareils indique une échéance passée, ce refus ne prouve pas que le certificat correspond au CSR présenté. |
 | `409 openvpn_renewal_expired` | Le certificat obtenu par ce CSR a expiré : nouvelle clé et nouveau CSR, puis un seul renouvellement aussitôt, y compris après une création. |
 | `429 rate_limited` sur une création ou un renouvellement OpenVPN | Affiche le délai de `Retry-After` (« Réessayez dans X minutes ») ; le pont garde l'échéance de l'appareil et rien n'est envoyé avant, par l'app ou sans elle. |
 | `openvpn_operation_pending`, `location_migration_pending` | Garde une attente contrôlée et l'opération en cours, sans multiplier les activations. Un renouvellement OpenVPN renvoie le même CSR, tunnel arrêté, trois fois au plus à 2 s d'intervalle. |

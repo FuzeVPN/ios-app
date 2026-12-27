@@ -31,7 +31,10 @@ void main() {
         const UserProfile(userId: 'registered-user', emailVerified: true);
 
     /// A verified purchase whose /v1/me then fails on the network.
-    Future<AccountsHarness> purchased({required Object failure}) async {
+    Future<AccountsHarness> purchased({
+      required Object failure,
+      bool fromSheet = true,
+    }) async {
       final h = await started(AccountsHarness.registered(canUseVpn: false));
       final billing = h.controller.billing;
       await billing.loadPlans();
@@ -42,11 +45,15 @@ void main() {
       h.shop.emit(
         PlayBillingEvent(
           type: 'purchases',
+          // BillingBridge.publish attaches a launch owner only to the
+          // result of purchase(). Transaction.updates carries none.
+          obfuscatedAccountId: fromSheet ? storeOwner : null,
           purchases: [storePurchase('1', acknowledged: false)],
         ),
       );
       await pumpEventQueue();
       expect(billing.messageKey, 'billing.success');
+      expect(billing.awaitingPaymentDecision, !fromSheet);
       expect(h.controller.profile?.canUseVpn, isFalse);
       grant(h);
       return h;
@@ -60,6 +67,32 @@ void main() {
         await pumpEventQueue();
         expect(h.controller.profile?.canUseVpn, isTrue);
       });
+
+      test(
+        'is read again after $failure with only Transaction.updates',
+        () async {
+          final h = await purchased(failure: failure, fromSheet: false);
+          final billing = h.controller.billing;
+          final before = h.server.count('subscription');
+          h.server.down.remove('me');
+          await billing.refreshSubscription();
+          await pumpEventQueue();
+          expect(h.server.count('subscription'), before + 1);
+          expect(h.controller.profile?.canUseVpn, isTrue);
+          expect(billing.awaitingPaymentDecision, isTrue);
+          expect(billing.isBusy, isTrue);
+          expect(h.shop.launches, 1);
+          h.shop.emit(
+            const PlayBillingEvent(
+              type: 'pending',
+              obfuscatedAccountId: storeOwner,
+            ),
+          );
+          await pumpEventQueue();
+          expect(billing.approvalAsked, isTrue);
+          expect(billing.isBusy, isFalse);
+        },
+      );
     }
 
     test('fails repeatedly without a loop of requests', () async {
@@ -166,6 +199,30 @@ void main() {
         expectProbableDeletion(h, 'registered-user');
       });
     }
+
+    test('audit7 fresh rotation after a 503 lifts deletion doubt', () async {
+      final h = await started(AccountsHarness.registered());
+      await askDeletion(h, refusal(503));
+
+      // The service accepts a fresh rotation requested after the 503.
+      h.store.rotateOnce = () {
+        h.server.sessions['rotated'] = h.server.sessions.remove(
+          'stored-token',
+        )!;
+        return AuthSession(
+          accessToken: 'rotated',
+          expiresAt: DateTime.now().toUtc().add(const Duration(hours: 1)),
+        );
+      };
+      h.controller.billing.onAppLifecycleLeft(hidden: false);
+      await h.controller.onAppResumed();
+      await pumpEventQueue();
+      expect(h.controller.token, 'rotated');
+      expect(h.server.sessions['rotated']?.userId, 'registered-user');
+
+      await revoke(h);
+      expectOrdinaryExpiry(h);
+    });
 
     test(
       'an access returned without asking the server proves nothing',

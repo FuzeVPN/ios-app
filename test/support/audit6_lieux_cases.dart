@@ -270,6 +270,134 @@ void audit6LieuxTests() {
   const openVpn = ProtocolPreference.openVpn;
   const stealth = ProtocolPreference.stealth;
 
+  for (final limit in [1, 2]) {
+    test(
+      'audit7 missing registration reply, unlisted node, limit $limit',
+      () async {
+        final app = _PlacesApp(wireGuard);
+        addTearDown(app.close);
+        app.cloud.limit = limit;
+        app.cloud.afterRequest['register'] = () async =>
+            throw const ApiNetworkException(stage: 'http');
+        await app.open();
+        expect(app.cloud.only.location, here);
+        expect(app.handset.device, isNull);
+        expect(app.handset.wireGuardKey, app.cloud.only.wireGuardKey);
+        app.close();
+        app.hide(here);
+        await app.open();
+        if (limit == 1) await app.tap();
+        expect(app.cloud.only.location, here);
+      },
+    );
+  }
+
+  group('Unanswered first registration', () {
+    Future<_PlacesApp> unanswered({int limit = 2}) async {
+      final app = _PlacesApp(wireGuard);
+      addTearDown(app.close);
+      app.cloud.limit = limit;
+      app.cloud.afterRequest['register'] = () async =>
+          throw const ApiNetworkException(stage: 'http');
+      await app.open();
+      expect(app.cloud.only.location, here);
+      expect(app.handset.device, isNull);
+      expect(app.handset.firstRegistrations['user-a']?.$2.id, here);
+      app.close();
+      app.hide(here);
+      return app;
+    }
+
+    for (final limit in [1, 2]) {
+      test('recovers the exact device and binds it at quota $limit', () async {
+        final app = await unanswered(limit: limit);
+        final firstId = app.cloud.only.id;
+        // A global UI preference is not proof of a new choice for this key.
+        app.preferences.selectedLocation = there;
+        await app.open();
+        app.expectKept(here);
+        expect(app.controller.currentDeviceId, isNull);
+        expect(app.cloud.count('register'), 1);
+        await app.tap();
+        app.expectConnected(here, VpnProtocol.wireGuard);
+        expect(app.handset.device, firstId);
+        expect(app.handset.firstRegistrations, isEmpty);
+      });
+
+      test('honours an explicit move at quota $limit', () async {
+        final app = await unanswered(limit: limit);
+        final firstId = app.cloud.only.id;
+        await app.open();
+        await app.controller.changeLocationAndConnect(app.location(there));
+        await app.settle();
+        app.expectConnected(there, VpnProtocol.wireGuard);
+        expect(app.handset.device, firstId);
+        expect(app.handset.firstRegistrations, isEmpty);
+      });
+    }
+
+    for (final others in [3, 4]) {
+      test('limit five with $others other devices at the same node', () async {
+        final app = _PlacesApp(wireGuard);
+        addTearDown(app.close);
+        app.cloud.limit = 5;
+        for (var i = 0; i < others; i++) {
+          app.cloud.create(here).wireGuardKey = 'other-$i';
+        }
+        app.cloud.afterRequest['register'] = () async =>
+            throw const ApiNetworkException(stage: 'http');
+        await app.open();
+        final ours = app.cloud.devices.values.last;
+        expect(ours.wireGuardKey, app.handset.wireGuardKey);
+        expect(app.handset.device, isNull);
+        app.close();
+        app.hide(here);
+        await app.open();
+        app.expectKept(here);
+        expect(app.cloud.count('register'), 1);
+        expect(app.controller.currentDeviceId, isNull);
+        await app.tap();
+        expect(app.controller.isConnected, isTrue);
+        expect(app.handset.device, ours.id);
+        expect(app.cloud.devices, hasLength(others + 1));
+        expect(ours.location, here);
+      });
+    }
+
+    test('a fresh list after two lost reads prevents a move', () async {
+      final app = await unanswered();
+      app.loseLists(2);
+      await app.open();
+      app.expectKept(here);
+      await app.tap();
+      expect(app.cloud.only.location, here);
+      app.expectKept(here);
+      app.expectConnected(here, VpnProtocol.wireGuard);
+    });
+
+    test('a different key cannot inherit an old pending location', () async {
+      final app = await unanswered();
+      app.handset.wireGuardKey = app.handset.newKey('replacement');
+      await app.open();
+      expect(app.controller.selectedLocation?.id, there);
+      expect(app.cloud.devices, hasLength(2));
+      expect(app.cloud.devices['device-1']?.location, here);
+      expect(app.cloud.devices['device-2']?.location, there);
+    });
+
+    test('a failed local commit sends no registration', () async {
+      final app = await _placesApp(
+        wireGuard,
+        prepare: (app) => app.handset.failRegistrationWrite = true,
+      );
+      await app.tap();
+      expect(app.cloud.count('register'), 0);
+      app.handset.failRegistrationWrite = false;
+      await app.tap();
+      app.expectConnected(here, VpnProtocol.wireGuard);
+    });
+  });
+
   group('A location the catalogue leaves out', () {
     for (final preference in ProtocolPreference.values) {
       test('$preference: this device reconnects where it is '

@@ -300,7 +300,7 @@ class AppLocalizationsYo extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'A dámọ̀ràn rẹ̀. FuzeVPN máa ń lo ìsopọ̀ tó yára jù lọ, ó sì máa ń yí ìlànà padà kìkì tí nẹ́tíwọ́ọ̀kì yín bá dí i. Ẹ kò nílò láti ṣètò ohunkóhun.';
+      'A dámọ̀ràn rẹ̀. Bí ìsopọ̀ bá kùnà tàbí tí kò dáhùn mọ́, FuzeVPN lè dán ìlànà mìíràn wò. Ẹ kò nílò láti ṣètò ohunkóhun.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -394,6 +394,9 @@ class AppLocalizationsYo extends AppLocalizations {
 
   @override
   String get verification_resend => 'Tún ímẹ́lì ránṣẹ́';
+
+  @override
+  String get verification_requestReceived => 'A ti gba ìbéèrè yín.';
 
   @override
   String get migration_title => 'Yíyí ibi padà';
@@ -901,6 +904,7 @@ class AppLocalizationsYo extends AppLocalizations {
       'network_captive_portal': 'Ẹ gbọ́dọ̀ wọlé sí nẹ́tíwọ̀ọ̀kì',
       'network_unvalidated': 'Nẹ́tíwọ̀ọ̀kì láìsí Íńtánẹ́ẹ̀tì',
       'api_unreachable': 'FuzeVPN kò dáhùn',
+      'guest_checkout_pending': 'Ìsanwó ń lọ lọ́wọ́',
       'guest_claim_pending': 'Rírà tí ẹ ní láti parí',
       'other': 'Iṣẹ́ kò sí',
     });
@@ -976,8 +980,10 @@ class AppLocalizationsYo extends AppLocalizations {
           'Ó dàbí pé nẹ́tíwọ̀ọ̀kì yìí kò fúnni ní ààyè sí Íńtánẹ́ẹ̀tì. Ẹ gbìyànjú nẹ́tíwọ̀ọ̀kì míì.',
       'api_unreachable':
           'FuzeVPN kò dáhùn láti inú nẹ́tíwọ̀ọ̀kì yìí. Ẹ tún gbìyànjú nígbà míì tàbí ẹ lo nẹ́tíwọ̀ọ̀kì míì.',
+      'guest_checkout_pending':
+          'Ìsanwó kan ń lọ lọ́wọ́ lórí ojú òpó náà fún àdírẹ́sì yìí. Ẹ tún gbìyànjú nígbà tí ó bá parí.',
       'guest_claim_pending':
-          'Rírà kan tí a ṣe lórí ojú òpó náà ń dúró de ìparí fún àdírẹ́sì yìí. Ẹ ṣí ímẹ́lì tí a ṣẹ̀ṣẹ̀ fi ránṣẹ́ sí yín.',
+          'Rírà kan tí a ṣe lórí ojú òpó náà ń dúró de ìparí fún àdírẹ́sì yìí. Ẹ ṣí ìjápọ̀ tí ẹ gbà nínú ímẹ́lì tàbí kí ẹ kàn sí ẹgbẹ́ ìrànlọ́wọ́.',
       'other': 'Àṣìṣe kan wáyé lórí olùpín. Ẹ tún gbìyànjú lẹ́yìn ìgbà díẹ̀.',
     });
     return '$_temp0';

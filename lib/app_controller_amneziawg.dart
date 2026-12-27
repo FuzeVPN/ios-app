@@ -195,10 +195,16 @@ extension VpnAmneziaWg on VpnAppController {
           profile.protocol != VpnProtocol.amneziaWg &&
           profile.status == 'active',
     );
+    void checkRelease() {
+      context.check();
+      networkAttempt.check();
+      _checkP2pChoice();
+    }
+
+    checkRelease();
     _cancelProfilePreparation();
     await _stopActiveTunnelBeforeChange();
-    context.check();
-    networkAttempt.check();
+    checkRelease();
     // As the tunnel stops, Android destroys the sockets of the VPN's network,
     // and for a moment a new connection still leaves by it: the first request
     // after the stop can die before it reaches the API, which left the user
@@ -212,19 +218,17 @@ extension VpnAmneziaWg on VpnAppController {
       migrationContext: context,
       networkAttempt: networkAttempt,
     );
-    context.check();
-    networkAttempt.check();
+    checkRelease();
     for (var sent = 0; ; sent++) {
       try {
         await _changingDevice(
-          () => _authorized((access) {
-            context.check();
-            networkAttempt.check();
-            return (_api as AmneziaApiRepository).revokeAmneziaProfile(
+          () => _authorizedLocationMutation(
+            (access) => (_api as AmneziaApiRepository).revokeAmneziaProfile(
               token: access,
               deviceId: deviceId,
-            );
-          }),
+            ),
+            check: checkRelease,
+          ),
         );
         break;
       } on ApiNetworkException catch (error) {
@@ -383,6 +387,30 @@ extension VpnAmneziaWg on VpnAppController {
     bool mayGiveUpIpv6 = true,
     String? removedDeviceId,
   }) async {
+    final registration = _tunnel;
+    if (amneziaDevice == null &&
+        attempt.deviceId == null &&
+        registration is WireGuardRegistrationGateway) {
+      // The response can be lost, including during background preparation.
+      // Commit the intended location under this key before any request.
+      attempt.check();
+      final account = profile!.userId;
+      await _sessionWrite(
+        _sessionOperation,
+        () => (registration as WireGuardRegistrationGateway)
+            .rememberWireGuardRegistration(
+              accountId: account,
+              publicKey: publicKey,
+              location: location,
+            ),
+        networkAttempt: attempt,
+      );
+      attempt.check();
+      _firstRegistration = (
+        at: location,
+        generation: _locationSelectionGeneration,
+      );
+    }
     final ipv4Api = mayGiveUpIpv6 && _api is Ipv4EnrollmentRepository
         ? _api as Ipv4EnrollmentRepository
         : null;
@@ -391,8 +419,7 @@ extension VpnAmneziaWg on VpnAppController {
       String key, {
       bool ipv6 = false,
       bool ipv4Only = false,
-    }) => _authorized((access) {
-      attempt.check();
+    }) => _authorizedLocationMutation((access) {
       if (amneziaDevice != null) {
         if (_api is! AmneziaApiRepository) {
           throw const _ControllerFailure('protocol_unavailable_at_location');
@@ -427,7 +454,7 @@ extension VpnAmneziaWg on VpnAppController {
       return currentDevice?.location?.id == location.id
           ? register()
           : _changingDevice(register);
-    });
+    }, check: attempt.check);
     Future<DeviceConfiguration> request(String key) => attempt.request(
       (ipv6) => send(key, ipv6: ipv6),
       sendIpv4: ipv4Api == null ? null : () => send(key, ipv4Only: true),
@@ -593,8 +620,7 @@ extension VpnAmneziaWg on VpnAppController {
 
     AmneziaProfile result;
     try {
-      result = await _authorized((token) {
-        check();
+      result = await _authorizedLocationMutation((token) {
         return device == null
             ? _registeringDevice(
                 () => api.createAmneziaDevice(
@@ -611,7 +637,7 @@ extension VpnAmneziaWg on VpnAppController {
                 publicKey: key,
                 requestIpv6: requireDual,
               );
-      });
+      }, check: check);
     } on ApiFailure catch (error) {
       check();
       if (device == null ||
@@ -701,6 +727,7 @@ extension VpnAmneziaWg on VpnAppController {
     );
     check();
     _showIpv4Fallback(attempt, dualStack: result.dualStack);
+    _checkP2pChoice();
     await gateway.connectAmneziaWg(
       accountId: account.userId,
       profile: result,

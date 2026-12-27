@@ -304,7 +304,7 @@ class AppLocalizationsRw extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Ni byo dusaba. FuzeVPN ikoresha ihuza ryihuta kurusha ayandi, igahindura porotokole gusa iyo umuyoboro wanyu uribujije. Nta cyo mukeneye gutunganya.';
+      'Ni byo dusaba. Iyo ihuza ridakunze cyangwa ritagisubiza, FuzeVPN ishobora kugerageza indi porotokole. Nta cyo mukeneye gutunganya.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -399,6 +399,9 @@ class AppLocalizationsRw extends AppLocalizations {
 
   @override
   String get verification_resend => 'Kongera kohereza imeyili';
+
+  @override
+  String get verification_requestReceived => 'Ubusabe bwanyu bwakiriwe.';
 
   @override
   String get migration_title => 'Guhindura ahantu';
@@ -917,6 +920,7 @@ class AppLocalizationsRw extends AppLocalizations {
       'network_captive_portal': 'Birasaba kwinjira mu muyoboro',
       'network_unvalidated': 'Umuyoboro udafite interineti',
       'api_unreachable': 'FuzeVPN ntisubiza',
+      'guest_checkout_pending': 'Kwishyura biracyakorwa',
       'guest_claim_pending': 'Ukugura kugomba kurangizwa',
       'other': 'Serivisi ntiboneka',
     });
@@ -995,8 +999,10 @@ class AppLocalizationsRw extends AppLocalizations {
           'Bigaragara ko uyu muyoboro udatanga interineti. Mugerageze undi muyoboro.',
       'api_unreachable':
           'FuzeVPN ntisubiza kuri uyu muyoboro. Mwongere mugerageze nyuma cyangwa mukoreshe undi muyoboro.',
+      'guest_checkout_pending':
+          'Hari igikorwa cyo kwishyura kirimo gukorwa ku rubuga kuri iyi aderesi. Mwongere mugerageze nikirangira.',
       'guest_claim_pending':
-          'Hari ukugura kwakorewe ku rubuga gutegereje kurangizwa kuri iyi aderesi. Mufungure imeyili tumaze kuboherereza.',
+          'Hari ukugura kwakorewe ku rubuga gutegereje kurangizwa kuri iyi aderesi. Mufungure ihuza mwakiriye kuri imeyili cyangwa muvugane n’abashinzwe kubafasha.',
       'other': 'Habaye ikosa rya seriveri. Mwongere mugerageze nyuma.',
     });
     return '$_temp0';

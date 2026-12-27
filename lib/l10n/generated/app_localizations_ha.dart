@@ -302,7 +302,7 @@ class AppLocalizationsHa extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'An ba da shawara. FuzeVPN yana amfani da haɗi mafi sauri, kuma yana sauya protocol ne kawai idan hanyar sadarwarku ta toshe shi. Ba kwa buƙatar saita komai.';
+      'An ba da shawara. Idan haɗin ya kasa ko ya daina amsawa, FuzeVPN na iya gwada wani protocol. Ba kwa buƙatar saita komai.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -395,6 +395,9 @@ class AppLocalizationsHa extends AppLocalizations {
 
   @override
   String get verification_resend => 'Sake aika imel';
+
+  @override
+  String get verification_requestReceived => 'An karɓi buƙatarku.';
 
   @override
   String get migration_title => 'Canjin wuri';
@@ -903,6 +906,7 @@ class AppLocalizationsHa extends AppLocalizations {
       'network_captive_portal': 'Ana buƙatar shiga cibiyar sadarwa',
       'network_unvalidated': 'Cibiyar sadarwa ba tare da intanet ba',
       'api_unreachable': 'FuzeVPN ba ta amsawa',
+      'guest_checkout_pending': 'Ana biyan kuɗi',
       'guest_claim_pending': 'Sayayyar da za a kammala',
       'other': 'Sabis ba ya samuwa',
     });
@@ -979,8 +983,10 @@ class AppLocalizationsHa extends AppLocalizations {
           'Da alama wannan cibiyar sadarwa ba ta ba da damar shiga intanet. Ku gwada wata cibiyar sadarwa.',
       'api_unreachable':
           'FuzeVPN ba ta amsawa daga wannan cibiyar sadarwa. Ku sake gwadawa daga baya ko ku yi amfani da wata cibiyar sadarwa.',
+      'guest_checkout_pending':
+          'Ana kan aiwatar da biyan kuɗi a gidan yanar gizon don wannan adireshi. Ku sake gwadawa idan an kammala.',
       'guest_claim_pending':
-          'Wata sayayya da aka yi a gidan yanar gizon tana jiran a kammala ta don wannan adireshi. Ku buɗe imel ɗin da muka aiko muku yanzu.',
+          'Wata sayayya da aka yi a gidan yanar gizon tana jiran a kammala ta don wannan adireshi. Ku buɗe hanyar haɗin da kuka samu ta imel ko ku tuntuɓi ƙungiyar tallafi.',
       'other': 'An samu matsalar sabar. Ku sake gwadawa daga baya.',
     });
     return '$_temp0';

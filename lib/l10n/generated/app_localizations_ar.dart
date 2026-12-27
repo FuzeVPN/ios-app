@@ -296,7 +296,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'موصى به. يستخدم FuzeVPN الاتصال الأسرع، ولا يغيّر البروتوكول إلا إذا حظرته شبكتك. لا تحتاج إلى ضبط أي شيء.';
+      'موصى به. إذا تعذّر الاتصال أو توقف عن الاستجابة، يمكن لـ FuzeVPN تجربة بروتوكول آخر. لا تحتاج إلى ضبط أي شيء.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -389,6 +389,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get verification_resend => 'إعادة إرسال البريد الإلكتروني';
+
+  @override
+  String get verification_requestReceived => 'تم استلام طلبك.';
 
   @override
   String get migration_title => 'تغيير الموقع';
@@ -888,6 +891,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'network_captive_portal': 'يلزم تسجيل الدخول إلى الشبكة',
       'network_unvalidated': 'شبكة بلا إنترنت',
       'api_unreachable': 'FuzeVPN لا يستجيب',
+      'guest_checkout_pending': 'الدفع قيد التنفيذ',
       'guest_claim_pending': 'عملية شراء لم تكتمل',
       'other': 'الخدمة غير متاحة',
     });
@@ -955,8 +959,10 @@ class AppLocalizationsAr extends AppLocalizations {
           'يبدو أن هذه الشبكة لا توفر الوصول إلى الإنترنت. جرّب شبكة أخرى.',
       'api_unreachable':
           'لا يستجيب FuzeVPN من هذه الشبكة. حاول لاحقًا أو استخدم شبكة أخرى.',
+      'guest_checkout_pending':
+          'توجد عملية دفع قيد التنفيذ على الموقع الإلكتروني لهذا العنوان. حاول مرة أخرى بعد انتهائها.',
       'guest_claim_pending':
-          'توجد عملية شراء من الموقع الإلكتروني بانتظار الإكمال لهذا العنوان. افتح رسالة البريد الإلكتروني التي أرسلناها إليك للتو.',
+          'توجد عملية شراء من الموقع الإلكتروني بانتظار الإكمال لهذا العنوان. افتح الرابط الذي تلقيته عبر البريد الإلكتروني أو تواصل مع فريق الدعم.',
       'other': 'حدث خطأ في الخادم. حاول مرة أخرى لاحقًا.',
     });
     return '$_temp0';

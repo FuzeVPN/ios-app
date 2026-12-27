@@ -302,7 +302,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Рекомендуется. FuzeVPN использует самое быстрое подключение и меняет протокол, только если ваша сеть его блокирует. Ничего настраивать не нужно.';
+      'Рекомендуется. Если подключиться не удаётся или соединение перестаёт отвечать, FuzeVPN может попробовать другой протокол. Ничего настраивать не нужно.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -396,6 +396,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get verification_resend => 'Отправить письмо повторно';
+
+  @override
+  String get verification_requestReceived => 'Ваш запрос получен.';
 
   @override
   String get migration_title => 'Изменение локации';
@@ -913,6 +916,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'network_captive_portal': 'Требуется вход в сеть',
       'network_unvalidated': 'Сеть без интернета',
       'api_unreachable': 'FuzeVPN не отвечает',
+      'guest_checkout_pending': 'Платёж в обработке',
       'guest_claim_pending': 'Покупка не завершена',
       'other': 'Служба недоступна',
     });
@@ -989,8 +993,10 @@ class AppLocalizationsRu extends AppLocalizations {
           'Похоже, эта сеть не даёт доступа в интернет. Попробуйте другую сеть.',
       'api_unreachable':
           'FuzeVPN не отвечает из этой сети. Повторите попытку позже или используйте другую сеть.',
+      'guest_checkout_pending':
+          'На сайте обрабатывается платёж, связанный с этим адресом. Повторите попытку после его завершения.',
       'guest_claim_pending':
-          'Покупка, сделанная на сайте, ожидает завершения для этого адреса. Откройте письмо, которое мы только что вам отправили.',
+          'Покупка, сделанная на сайте, ожидает завершения для этого адреса. Откройте ссылку из письма или обратитесь в службу поддержки.',
       'other': 'Произошла ошибка сервера. Повторите попытку позже.',
     });
     return '$_temp0';

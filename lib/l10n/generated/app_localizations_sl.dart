@@ -300,7 +300,7 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Priporočeno. FuzeVPN uporablja najhitrejšo povezavo in protokol zamenja le, če jo vaše omrežje blokira. Ničesar vam ni treba nastavljati.';
+      'Priporočeno. Če povezava ne uspe ali se preneha odzivati, lahko FuzeVPN poskusi z drugim protokolom. Ničesar vam ni treba nastavljati.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -394,6 +394,9 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get verification_resend => 'Pošlji e-pošto znova';
+
+  @override
+  String get verification_requestReceived => 'Vašo zahtevo smo prejeli.';
 
   @override
   String get migration_title => 'Sprememba lokacije';
@@ -905,6 +908,7 @@ class AppLocalizationsSl extends AppLocalizations {
       'network_captive_portal': 'Potrebna je prijava v omrežje',
       'network_unvalidated': 'Omrežje brez interneta',
       'api_unreachable': 'FuzeVPN se ne odziva',
+      'guest_checkout_pending': 'Plačilo je v teku',
       'guest_claim_pending': 'Nakup čaka na dokončanje',
       'other': 'Storitev ni na voljo',
     });
@@ -977,8 +981,10 @@ class AppLocalizationsSl extends AppLocalizations {
           'Zdi se, da to omrežje ne omogoča dostopa do interneta. Poskusite drugo omrežje.',
       'api_unreachable':
           'FuzeVPN se v tem omrežju ne odziva. Poskusite pozneje ali uporabite drugo omrežje.',
+      'guest_checkout_pending':
+          'Na spletnem mestu poteka plačilo za ta naslov. Poskusite znova, ko bo končano.',
       'guest_claim_pending':
-          'Nakup, opravljen na spletnem mestu, čaka na dokončanje za ta naslov. Odprite e-poštno sporočilo, ki smo vam ga pravkar poslali.',
+          'Nakup, opravljen na spletnem mestu, čaka na dokončanje za ta naslov. Odprite povezavo, ki ste jo prejeli po e-pošti, ali se obrnite na podporo.',
       'other': 'Prišlo je do napake strežnika. Poskusite znova pozneje.',
     });
     return '$_temp0';

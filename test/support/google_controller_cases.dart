@@ -1051,7 +1051,11 @@ class _GoogleRenewalSessionStore extends _GoogleGuestSessionStore
   }) async => _classic();
 
   @override
-  Future<bool> logoutSession({String? userId, String? accessToken}) async {
+  Future<bool> logoutSession({
+    String? userId,
+    String? accessToken,
+    SessionEndCause? deletion,
+  }) async {
     logouts.add('logout:$userId:$accessToken');
     return true;
   }

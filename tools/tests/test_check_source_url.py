@@ -69,6 +69,8 @@ class FakeTools:
             return subprocess.CompletedProcess(command, 0, self.head + "\n", "")
         if arguments[0] == "status":
             return subprocess.CompletedProcess(command, 0, self.changes, "")
+        if arguments[0] == "ls-files":
+            return subprocess.CompletedProcess(command, 0, "H ios/engine/main.go\0", "")
         if arguments[0] == "rev-parse":
             if self.local_tag is None:
                 return subprocess.CompletedProcess(command, 1, "", "")
@@ -101,7 +103,7 @@ class RequireHeadTests(unittest.TestCase):
         self.assertEqual(0, self.run_main(tools))
         names = [command[0] if command[0] == "curl" else command[3] for command, _ in tools.commands]
         # Local checks come before any network request.
-        self.assertEqual(["rev-parse", "status", "rev-parse", "curl", "ls-remote"], names)
+        self.assertEqual(["rev-parse", "status", "rev-parse", "ls-files", "curl", "ls-remote"], names)
         ls_remote = tools.commands[-1][0]
         self.assertEqual(["git", "-c", "credential.helper=", "ls-remote", "--tags",
                           "https://github.com/Example/ios"], ls_remote)
@@ -293,6 +295,50 @@ class RealGitTests(unittest.TestCase):
         self.git(self.work, "tag", "ios-v1.4.0-2")
         (self.work / "untracked.txt").write_text("x\n", encoding="utf-8")
         check_source_url.clean_head("ios-v1.4.0-2", subprocess.run, self.work)
+
+    def test_engine_inputs_must_come_from_the_tag_even_if_ignored(self):
+        engine = self.work / "ios/engine"
+        (engine / "include").mkdir(parents=True)
+        (engine / "main.go").write_text("package main\n", encoding="utf-8")
+        (self.work / ".gitignore").write_text("ignored.go\n*.h\n*.local.xcconfig\n", encoding="utf-8")
+        self.git(self.work, "add", "ios", ".gitignore")
+        self.git(self.work, "commit", "-qm", "engine")
+        self.git(self.work, "tag", "build")
+        for path in ("ios/Configs/Signing.local.xcconfig", "ios/Flutter/Generated.xcconfig",
+                     "ios/Runner/GeneratedPluginRegistrant.m", "build/ios-native/include/fuzeengine.h"):
+            output = self.work / path
+            output.parent.mkdir(exist_ok=True, parents=True)
+            output.touch()
+        check_source_url.clean_head("build", subprocess.run, self.work)
+        for path in ("ios/engine/local trace.go", "ios/engine/ignored.go", "ios/engine/include/extra.h",
+                     "ios/engine/new.patch", "ios/engine/testdata/amneziawg/conn/ios_test.go",
+                     "ios/engine/testdata/amneziawg/device/ios_test.go", "tools/lib/patch_engine_modules.py",
+                     "tools/build-engine.sh", "tools/lib/common.sh"):
+            with self.subTest(path=path):
+                source = self.work / path
+                source.parent.mkdir(parents=True, exist_ok=True)
+                source.touch()
+                try:
+                    with self.assertRaisesRegex(SystemExit, re.escape(path)):
+                        check_source_url.clean_head("build", subprocess.run, self.work)
+                finally:
+                    source.unlink()
+
+    def test_hidden_index_flags_cannot_hide_changes_to_a_go_source(self):
+        source = self.work / "ios/engine/main.go"
+        source.parent.mkdir(parents=True)
+        source.write_text("package main\n", encoding="utf-8")
+        self.git(self.work, "add", "ios")
+        self.git(self.work, "commit", "-qm", "engine")
+        self.git(self.work, "tag", "build")
+        for flag in ("assume-unchanged", "skip-worktree"):
+            with self.subTest(flag=flag):
+                self.git(self.work, "update-index", "--" + flag, "ios/engine/main.go")
+                source.write_text("package main\nfunc init() {}\n", encoding="utf-8")
+                with self.assertRaisesRegex(SystemExit, "main.go"):
+                    check_source_url.clean_head("build", subprocess.run, self.work)
+                source.write_text("package main\n", encoding="utf-8")
+                self.git(self.work, "update-index", "--no-" + flag, "ios/engine/main.go")
 
     def test_two_successive_builds_of_one_version(self):
         """A first build, then a second one of the same version after a fix:

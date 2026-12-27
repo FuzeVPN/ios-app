@@ -115,6 +115,7 @@ jobs:
           python3 tools/xcode/validate_project.py
           python3 -B tools/tests/test_openvpn_build.py
           python3 -B tools/tests/test_ios_release_checks.py
+          python3 -B tools/tests/test_ipa_export.py
           python3 -B tools/tests/test_check_source_url.py
           plutil -lint ios/Runner.xcodeproj/project.pbxproj
           plutil -lint ios/{Runner,PacketTunnel}/{Info.plist,*.entitlements,PrivacyInfo.xcprivacy}
@@ -146,7 +147,7 @@ jobs:
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: bash tools/build-ios.sh
 
-      - name: Vet and test Go with patched Xray
+      - name: Vet and test Go with patched Xray and AmneziaWG
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: bash tools/build-engine.sh --test-only
 

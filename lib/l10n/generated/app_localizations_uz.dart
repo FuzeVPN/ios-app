@@ -301,7 +301,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Tavsiya etiladi. FuzeVPN eng tezkor ulanishdan foydalanadi va protokolni faqat tarmog‘ingiz bu ulanishni bloklasa almashtiradi. Hech narsani sozlashingiz shart emas.';
+      'Tavsiya etiladi. Agar ulanish amalga oshmasa yoki javob bermay qolsa, FuzeVPN boshqa protokolni sinab koʻrishi mumkin. Hech narsani sozlashingiz shart emas.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -395,6 +395,9 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get verification_resend => 'Xatni qayta yuborish';
+
+  @override
+  String get verification_requestReceived => 'Soʻrovingiz qabul qilindi.';
 
   @override
   String get migration_title => 'Joylashuvni oʻzgartirish';
@@ -913,6 +916,7 @@ class AppLocalizationsUz extends AppLocalizations {
       'network_captive_portal': 'Tarmoqqa kirish talab qilinadi',
       'network_unvalidated': 'Internetsiz tarmoq',
       'api_unreachable': 'FuzeVPN javob bermayapti',
+      'guest_checkout_pending': 'Toʻlov amalga oshirilmoqda',
       'guest_claim_pending': 'Xarid hali yakunlanmagan',
       'other': 'Xizmat mavjud emas',
     });
@@ -992,8 +996,10 @@ class AppLocalizationsUz extends AppLocalizations {
           'Bu tarmoq internetga kirish bermayotganga oʻxshaydi. Boshqa tarmoqni sinab koʻring.',
       'api_unreachable':
           'FuzeVPN bu tarmoqdan javob bermayapti. Keyinroq qayta urinib koʻring yoki boshqa tarmoqdan foydalaning.',
+      'guest_checkout_pending':
+          'Veb-saytda ushbu manzil uchun toʻlov amali bajarilmoqda. Amal tugagach, qayta urinib koʻring.',
       'guest_claim_pending':
-          'Veb-saytda qilingan xarid ushbu manzil uchun yakunlanishini kutmoqda. Hozirgina sizga yuborgan xatimizni oching.',
+          'Veb-saytda qilingan xarid ushbu manzil uchun yakunlanishini kutmoqda. Elektron pochta orqali olgan havolani oching yoki yordam xizmatiga murojaat qiling.',
       'other': 'Serverda xatolik yuz berdi. Keyinroq qayta urinib koʻring.',
     });
     return '$_temp0';

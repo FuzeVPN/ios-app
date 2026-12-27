@@ -302,7 +302,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'প্রস্তাবিত। FuzeVPN দ্রুততম সংযোগ ব্যবহার করে এবং শুধু আপনার নেটওয়ার্ক সেটি ব্লক করলেই প্রোটোকল পরিবর্তন করে। আপনাকে কিছুই সেট করতে হবে না।';
+      'প্রস্তাবিত। সংযোগ স্থাপন করা না গেলে বা সংযোগ থেকে আর সাড়া না পেলে FuzeVPN অন্য প্রোটোকল চেষ্টা করতে পারে। আপনাকে কিছুই সেট করতে হবে না।';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -396,6 +396,9 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get verification_resend => 'ইমেল আবার পাঠান';
+
+  @override
+  String get verification_requestReceived => 'আপনার অনুরোধ পাওয়া গেছে।';
 
   @override
   String get migration_title => 'অবস্থান পরিবর্তন';
@@ -910,6 +913,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'network_captive_portal': 'নেটওয়ার্কে সাইন ইন প্রয়োজন',
       'network_unvalidated': 'ইন্টারনেটবিহীন নেটওয়ার্ক',
       'api_unreachable': 'FuzeVPN সাড়া দিচ্ছে না',
+      'guest_checkout_pending': 'পেমেন্ট প্রক্রিয়া চলছে',
       'guest_claim_pending': 'কেনাকাটা সম্পূর্ণ করা বাকি',
       'other': 'পরিষেবা উপলব্ধ নেই',
     });
@@ -983,8 +987,10 @@ class AppLocalizationsBn extends AppLocalizations {
           'মনে হচ্ছে এই নেটওয়ার্ক ইন্টারনেটে অ্যাক্সেস দেয় না। অন্য নেটওয়ার্ক চেষ্টা করুন।',
       'api_unreachable':
           'এই নেটওয়ার্ক থেকে FuzeVPN সাড়া দিচ্ছে না। পরে আবার চেষ্টা করুন বা অন্য নেটওয়ার্ক ব্যবহার করুন।',
+      'guest_checkout_pending':
+          'এই ঠিকানার জন্য ওয়েবসাইটে একটি পেমেন্ট প্রক্রিয়া চলছে। সেটি শেষ হলে আবার চেষ্টা করুন।',
       'guest_claim_pending':
-          'ওয়েবসাইটে করা একটি কেনাকাটা এই ঠিকানার জন্য সম্পূর্ণ হওয়ার অপেক্ষায় আছে। আমরা এইমাত্র আপনাকে যে ইমেল পাঠিয়েছি, সেটি খুলুন।',
+          'ওয়েবসাইটে করা একটি কেনাকাটা এই ঠিকানার জন্য সম্পূর্ণ হওয়ার অপেক্ষায় আছে। ইমেলে পাওয়া লিঙ্কটি খুলুন অথবা সহায়তা দলের সঙ্গে যোগাযোগ করুন।',
       'other': 'একটি সার্ভার ত্রুটি ঘটেছে। পরে আবার চেষ্টা করুন।',
     });
     return '$_temp0';

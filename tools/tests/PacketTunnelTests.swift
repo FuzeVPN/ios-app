@@ -8,10 +8,13 @@ import NetworkExtension
 struct PacketTunnelTests {
     static func main() throws {
         standbyAndTunnel()
+        settingsReplyOrder()
         validateServer()
         pathAttachment()
         engineRebind()
         wakeCheck()
+        failedWrites()
+        stoppedPeer()
         initialWatch()
         silentHandshakes()
         recoveryWindow()
@@ -46,6 +49,70 @@ struct PacketTunnelTests {
         let dual = RoutePlanner.tunnelPlan(settings, addressing: addressing, learned: [])
         precondition(dual.ipv6?.address == "fd00:5678::2")
         precondition(dual.ipv6?.included == [.ipv6Default])
+    }
+
+    /// Simulate a delayed system apply. Expiring its caller must not let
+    /// another apply overtake it or a late reply publish the standby phase.
+    private static func settingsReplyOrder() {
+        let queue = TunnelSettingsQueue()
+        let started = DispatchSemaphore(value: 0)
+        let timedOut = DispatchSemaphore(value: 0)
+        let discarded = DispatchSemaphore(value: 0)
+        let confirmed = DispatchSemaphore(value: 0)
+        var oldReply: ((Error?) -> Void)?
+        var system = [String]()
+        var reported = [String]()
+
+        queue.submit(timeout: 0.3) { done in
+            oldReply = done
+            started.signal()
+        } completion: { result in
+            guard case .unconfirmed = result else { preconditionFailure("Accepted a late standby") }
+            reported.append("timeout")
+            timedOut.signal()
+        }
+        precondition(started.wait(timeout: .now() + 5) == .success)
+        queue.submit(timeout: 0.05) { _ in
+            preconditionFailure("Applied an expired request")
+        } completion: { result in
+            guard case .expiredBeforeStart = result else { preconditionFailure("Wrong queued timeout") }
+            discarded.signal()
+        }
+        queue.submit(timeout: 5) { done in
+            // The first real system callback is the only event that can
+            // release this barrier, even after both deadlines have passed.
+            precondition(system == ["standby"])
+            system.append("tunnel")
+            done(nil)
+        } completion: { result in
+            guard case .completed(nil) = result else { preconditionFailure("The new tunnel was lost") }
+            reported.append("tunnel")
+            confirmed.signal()
+        }
+
+        precondition(discarded.wait(timeout: .now() + 5) == .success)
+        precondition(timedOut.wait(timeout: .now() + 5) == .success)
+        precondition(system.isEmpty && reported == ["timeout"])
+        system.append("standby")
+        oldReply?(nil)
+        precondition(confirmed.wait(timeout: .now() + 5) == .success)
+        oldReply?(nil)
+
+        // A system error must also release the queue. This last round trip
+        // waits for any duplicate reply before checking the final history.
+        let finished = DispatchSemaphore(value: 0)
+        queue.submit(timeout: 5) { done in
+            done(NSError(domain: "test", code: 123))
+        } completion: { result in
+            guard case .completed(let error?) = result, (error as NSError).code == 123 else {
+                preconditionFailure("Lost the system refusal")
+            }
+            finished.signal()
+        }
+        precondition(finished.wait(timeout: .now() + 5) == .success)
+        precondition(system == ["standby", "tunnel"])
+        precondition(reported == ["timeout", "tunnel"])
+        withExtendedLifetime(queue) {}
     }
 
     private static func validateServer() {
@@ -323,6 +390,72 @@ struct PacketTunnelTests {
         precondition(health.observe(sent, nowMs: window))
     }
 
+    /// UDP can reject every local write while the utun keeps delivering
+    /// packets and the physical network remains available.
+    private static func failedWrites() {
+        let baseline = WireGuardPeerStats(tx: 500, rx: 100, handshake: 42, sentPackets: 10)
+        var silent = WireGuardActivePeer()
+        silent.activate(publicKey: "test", stats: baseline, nowMs: 0)
+        var idle = silent
+        var answering = silent
+        var remote = silent
+        var attempted = baseline
+        var delivered = baseline
+        var sent = baseline
+        for second in UInt64(1)...300 {
+            let now = second * 1_000
+            attempted.sentPackets += 1
+            sent.tx += 80
+            delivered.sentPackets += 1
+            if second.isMultiple(of: 10) { delivered.rx += 100 }
+            let stalled = now >= WireGuardPeerHealth.stallMs + 1_000
+            precondition(silent.observe(attempted, nowMs: now) == !stalled)
+            // A concurrent status read of the previous counters ends late.
+            var late = attempted
+            late.sentPackets -= 1
+            precondition(silent.observe(late, nowMs: now) == !stalled)
+            precondition(silent.needsRebind == stalled)
+            precondition(idle.observe(baseline, nowMs: now) && !idle.needsRebind)
+            precondition(answering.observe(delivered, nowMs: now) && !answering.needsRebind)
+            // A successful write without a response still detects a remote
+            // silence, and leaves the working socket alone.
+            precondition(remote.observe(sent, nowMs: now) == !stalled && !remote.needsRebind)
+        }
+        attempted.rx += 100
+        precondition(silent.observe(attempted, nowMs: 301_000) && !silent.needsRebind)
+        // Isolated attempts separated by long pauses do not add up.
+        for second in UInt64(1)...6 {
+            attempted.sentPackets += 1
+            precondition(silent.observe(attempted, nowMs: 301_000 + second * 61_000))
+        }
+        // A same-network wake can see the same local failure.
+        var check = WireGuardWakeCheck()
+        let token = check.pathEvent(wake: true, moved: false, satisfied: true)!
+        precondition(check.arm(token, stats: baseline, nowMs: 0))
+        var failed = baseline
+        failed.sentPackets += 1
+        precondition(check.observe(failed, nowMs: WireGuardWakeCheck.windowMs) == .unanswered)
+    }
+
+    /// The engine keeps its last counters when the utun fails. The cached
+    /// byte must never complete a pending connect or prove a healthy peer.
+    private static func stoppedPeer() {
+        let first = WireGuardPeerStats(tx: 500, rx: 100, handshake: 42)
+        var peer = WireGuardActivePeer()
+        peer.activate(publicKey: "test", stats: first, nowMs: 0)
+        var next = first
+        next.rx += 1
+        precondition(next.hasHandshake && next.receivedTraffic(since: first))
+        next.stoppedCode = -5
+        precondition(!next.hasHandshake && !next.receivedTraffic(since: first))
+        precondition(!peer.observe(next, nowMs: 100))
+        next.stoppedCode = 0
+        next.handshake += 1
+        precondition(!next.receivedTraffic(since: first))
+        next.handshake = 0
+        precondition(!next.hasHandshake)
+    }
+
     /// The first seconds after a connection, one sample a second: the cases
     /// of InitialTunnelWatchTest on Android. The counters leave the
     /// handshakes out, so a network that lets only these through is the
@@ -515,11 +648,105 @@ struct PacketTunnelTests {
         precondition(expired.request(index: StealthReplay.last, ipv6: true)?.request.method == direct.method)
         precondition(StealthReplay(direct)!.following(ipv6: true).count == 0)
 
+        // The app, rather than the extension, fell back to AmneziaWG on
+        // network A. The previous direct protocol can return only on B.
+        for remaining in [[], [stealth(first, expiry: 1)], [stealth(first)]] {
+            let deferred = amnezia.handingOver(remaining, onRoaming: direct)
+            var fallback = StealthReplay(try TunnelRequest.decode(deferred.encoded()))!
+            precondition(deferred.hasRoamingStage)
+            // Runner can see B first while prepare starts the provider.
+            // Activate the reserve before sending the direct connect.
+            let moved = try TunnelRequest.decode(deferred.afterRoaming()!.encoded())
+            var preparedOnB = StealthReplay(moved)!
+            preparedOnB.networkChanged() // the provider sees the same move later
+            precondition(preparedOnB.request(index: 0, ipv6: true)?.request.method == direct.method)
+            if let attempt = fallback.request(index: 0, ipv6: true) {
+                precondition(attempt.request.method != direct.method)
+                // A failed rotation on A can retry the original protocol.
+                let retry = fallback.request(index: StealthReplay.last, ipv6: true)!
+                precondition(retry.request.hasRoamingStage)
+            }
+            fallback.networkChanged()
+            fallback.networkChanged() // repeated notifications are idempotent
+            var window = WireGuardRecoveryWindow(nowMs: 0)
+            for second in 1...21 {
+                let past = window.expired(sent: Int64(second), nowMs: UInt64(second) * 1_000)
+                precondition(past == (second == 21))
+            }
+            let nextStage = fallback.following(ipv6: true)
+            precondition(nextStage.count > 1)
+            let restored = fallback.request(index: nextStage.index, ipv6: true)!.request
+            precondition(restored.method == direct.method && !restored.hasRoamingStage)
+            precondition(restored.secret?["privateKey"] == direct.secret?["privateKey"])
+            precondition(restored.automaticStages.last?.method == amnezia.method)
+            precondition(fallback.request(index: StealthReplay.last, ipv6: true)?.request.method == amnezia.method)
+        }
+        var manual = StealthReplay(amnezia)!
+        manual.networkChanged()
+        precondition(manual.following(ipv6: true).count == 0)
+
+        // The same change can arrive at either side of the provider's
+        // connect. A frozen proof must give way in both orderings.
+        let deferred = amnezia.handingOver([], onRoaming: direct)
+        for timing in ["before", "after", "reset", "none"] {
+            let provider = PacketTunnelProvider()
+            let recovery = WireGuardRecovery()
+            provider.currentPhase = .standby
+            if timing == "before" || timing == "reset" {
+                recovery.networkChanged()
+                recovery.pathChanged(provider)
+            }
+            if timing == "reset" { recovery.reset(provider) }
+            provider.currentPhase = .tunnel
+            recovery.finished(deferred, reply: .success(deferred.id), provider: provider)
+            if timing == "after" { recovery.networkChanged() }
+            recovery.frozen(provider)
+            provider.workQueue.advance()
+            let moved = timing == "before" || timing == "after"
+            precondition(provider.attempts.map { $0.method } == (moved ? [direct.method] : []))
+            precondition(provider.isRecovering == !moved)
+        }
+
         // A message too large for the provider goes out without its stages.
         let large = TunnelRequest(method: "wireguard.connectAmneziaWg",
                                   args: .string(String(repeating: "x", count: TunnelIPC.maximumMessageBytes)),
                                   secret: .object([:]))
         precondition(direct.handingOver([large]).automaticStages.isEmpty)
+        let bounded = direct.handingOver([stealth(first)], onRoaming: large)
+        precondition(!bounded.hasRoamingStage && bounded.automaticStages.count == 1)
+
+        // A live Automatic relay keeps rotating its entries. If they
+        // expire, try both direct protocols, no matter who chose Stealth.
+        let fromRunner = stealth(first).reservingAmnezia(amnezia)
+        let fromExtension = plan.request(index: 1, ipv6: true)!.request
+        let skipped = direct.handingOver([stealth(first)], onRoaming: amnezia)
+        let fromFiltered = StealthReplay(skipped)!.request(index: 0, ipv6: true)!.request
+        for relay in [fromRunner, fromExtension, fromFiltered] {
+            let active = StealthReplay(try TunnelRequest.decode(relay.encoded()))!
+            precondition(active.following(ipv6: true).count == 3)
+            let rotated = active.request(index: 2, ipv6: true)!.request
+            precondition(rotated.method == relay.method && rotated.args?["stealth"] == third)
+            var stale = rotated
+            var fields = stale.secret!.objectValue!
+            fields["stealthValidUntil"] = .int(1)
+            stale.secret = .object(fields)
+            let entriesExpired = StealthReplay(stale)!
+            let primary = entriesExpired.request(index: 0, ipv6: true)!
+            let alternate = entriesExpired.request(index: 1, ipv6: true)!
+            precondition(primary.count == 2 && primary.request.method == direct.method)
+            precondition(primary.request.args?["stealth"] == nil && primary.request.secret?["stealthCandidates"] == nil)
+            precondition(primary.request.automaticStages.map { $0.method } == [amnezia.method])
+            precondition(alternate.request.method == amnezia.method)
+            precondition(alternate.request.secret?["privateKey"] == amnezia.secret?["privateKey"])
+            precondition(alternate.request.automaticStages.map { $0.method } == [direct.method])
+            precondition(alternate.request.automaticStages[0].secret?["automaticStages"] == nil)
+        }
+        var explicit = stealth(first, expiry: 1)
+        var fields = explicit.secret!.objectValue!
+        fields["stealthAutomatic"] = .bool(false)
+        explicit.secret = .object(fields)
+        precondition(explicit.reservingAmnezia(amnezia).secret == explicit.secret)
+        precondition(StealthReplay(explicit)!.request(index: 0, ipv6: true) == nil)
     }
 
     private static func recoveryCandidates() throws {
@@ -601,4 +828,54 @@ struct PacketTunnelTests {
         let failure = TunnelError("network_protection_failed")
         precondition(TunnelError(nsError: failure.nsError)?.code == failure.code)
     }
+}
+
+// Only the provider boundary is simulated. The recovery, its queue
+// callbacks and the sealed plan all use production code.
+final class WireGuardProbe {
+    func stop() {}
+    func tick() {}
+}
+
+final class PacketTunnelProvider {
+    static let cancellableMethods: Set<String> = ["wireguard.connect", "wireguard.connectAmneziaWg",
+                                                 "wireguard.connectStealth"]
+    struct Path { var current = PathObserver.State(satisfied: true) }
+    struct Peer {
+        func trafficStatistics() -> JSONValue { .object(["receivedMessages": .int(0)]) }
+        func recoveryProbe() -> WireGuardProbe? { nil }
+        func rebindIfWritesFailed() {}
+        func watchTrafficAgain() {}
+    }
+    final class Queue {
+        private var pending = [() -> Void]()
+        func asyncAfter(deadline: DispatchTime, execute: @escaping () -> Void) { pending.append(execute) }
+        func advance() {
+            let batch = pending
+            pending.removeAll()
+            batch.forEach { $0() }
+        }
+    }
+
+    let pathObserver = Path()
+    let wireGuard = Peer()
+    let workQueue = Queue()
+    var attempts = [TunnelRequest]()
+    var currentPhase: TunnelPhase = .standby
+    var currentOwner: TunnelOwner = .amneziawg
+    var isRecovering = false
+    var isStopping = false
+
+    func setRecovery(owner: TunnelOwner?, stalled: Bool = false) { isRecovering = owner != nil }
+    func route(_ request: TunnelRequest) -> TunnelReply {
+        attempts.append(request)
+        currentOwner = .wireguard
+        return .success(request.id)
+    }
+    func forgetAutomaticMoves() {}
+    func forgetBlockedOwners() {}
+    func replaceOwner(_ owner: TunnelOwner) {}
+    func unblockOwner(_ owner: TunnelOwner) {}
+    func blockOwner(_ owner: TunnelOwner) {}
+    func updatePeerHealth(_ healthy: Bool) {}
 }

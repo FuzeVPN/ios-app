@@ -301,7 +301,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'सिफारिस गरिएको। FuzeVPN ले सबैभन्दा छिटो जडान प्रयोग गर्छ र तपाईंको नेटवर्कले त्यसलाई रोकेमा मात्र प्रोटोकल बदल्छ। तपाईंले केही पनि मिलाउनुपर्दैन।';
+      'सिफारिस गरिएको। जडान असफल भएमा वा प्रतिक्रिया दिन छाडेमा FuzeVPN ले अर्को प्रोटोकल प्रयोग गरेर हेर्न सक्छ। तपाईंले केही पनि मिलाउनुपर्दैन।';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -395,6 +395,9 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get verification_resend => 'इमेल फेरि पठाउनुहोस्';
+
+  @override
+  String get verification_requestReceived => 'तपाईंको अनुरोध प्राप्त भयो।';
 
   @override
   String get migration_title => 'स्थान परिवर्तन';
@@ -904,6 +907,7 @@ class AppLocalizationsNe extends AppLocalizations {
       'network_captive_portal': 'नेटवर्कमा साइन इन आवश्यक छ',
       'network_unvalidated': 'इन्टरनेटविनाको नेटवर्क',
       'api_unreachable': 'FuzeVPN ले जवाफ दिइरहेको छैन',
+      'guest_checkout_pending': 'भुक्तानी प्रक्रिया जारी छ',
       'guest_claim_pending': 'खरिद पूरा गर्न बाँकी',
       'other': 'सेवा उपलब्ध छैन',
     });
@@ -976,8 +980,10 @@ class AppLocalizationsNe extends AppLocalizations {
           'यो नेटवर्कले इन्टरनेट पहुँच नदिने जस्तो देखिन्छ। अर्को नेटवर्क प्रयोग गरेर हेर्नुहोस्।',
       'api_unreachable':
           'FuzeVPN ले यो नेटवर्कबाट जवाफ दिइरहेको छैन। पछि फेरि प्रयास गर्नुहोस् वा अर्को नेटवर्क प्रयोग गर्नुहोस्।',
+      'guest_checkout_pending':
+          'यो ठेगानाका लागि वेबसाइटमा भुक्तानी प्रक्रिया चलिरहेको छ। त्यो सकिएपछि फेरि प्रयास गर्नुहोस्।',
       'guest_claim_pending':
-          'वेबसाइटमा गरिएको एउटा खरिद यो ठेगानाका लागि पूरा हुन बाँकी छ। हामीले भर्खरै तपाईंलाई पठाएको इमेल खोल्नुहोस्।',
+          'वेबसाइटमा गरिएको एउटा खरिद यो ठेगानाका लागि पूरा हुन बाँकी छ। इमेलमा प्राप्त लिङ्क खोल्नुहोस् वा सहायता टोलीलाई सम्पर्क गर्नुहोस्।',
       'other': 'सर्भरमा त्रुटि भयो। पछि फेरि प्रयास गर्नुहोस्।',
     });
     return '$_temp0';

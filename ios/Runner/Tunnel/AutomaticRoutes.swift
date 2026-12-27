@@ -155,7 +155,7 @@ struct AutomaticRoutes {
         refresh(after)
         let key = Scope(stage)
         if success {
-            remove(stage.owner, for: key)
+            remove(stage.owner, for: key, server: Server(stage))
         } else {
             insert(stage.owner, server: Server(stage), for: key)
         }
@@ -169,8 +169,13 @@ struct AutomaticRoutes {
 
     /// The sample that proves a connection. Each extension counts from zero:
     /// the count of the previous tunnel says nothing about this one.
-    mutating func begin(_ proof: TunnelSessionStatus) {
+    mutating func begin(_ proof: TunnelSessionStatus, manual: TunnelStage? = nil) {
         networkChanges = proof.networkChanges
+        // A manual proof can first arrive during recovery. Retain the
+        // server, never the request or identity, until a healthy sample.
+        if let stage = manual {
+            planned = (Scope(stage), [stage.owner: Server(stage)])
+        }
     }
 
     /// Every sample of the extension, before `follow`. A new count means that
@@ -186,18 +191,21 @@ struct AutomaticRoutes {
     /// one passed (blockedOwners) are skipped. The one in use is not, once it
     /// works and has left that list.
     mutating func follow(_ sample: TunnelSessionStatus, accountId: String, deviceId: String, locationId: String,
-                         before: TunnelPaths.Snapshot, after: TunnelPaths.Snapshot) {
+                         before: TunnelPaths.Snapshot, after: TunnelPaths.Snapshot, automatic: Bool = true) {
         guard before.online == true, after.online == true, before.generation == after.generation else { return }
         refresh(after)
         let key = Scope(accountId: accountId, deviceId: deviceId, locationId: locationId)
         let servers = planned?.scope == key ? planned?.servers : nil
-        let frozen = sample.blockedOwners ?? []
+        // A successful manual connection can clear one matching blockage.
+        // It never teaches Automatic a failure.
+        let frozen = automatic ? (sample.blockedOwners ?? []) : []
         for owner in frozen where owner == .wireguard || owner == .amneziawg {
             insert(owner, server: servers?[owner] ?? .any, for: key)
         }
-        guard sample.phase == .tunnel, sample.engineRunning, sample.peerHealthy == true,
+        guard sample.phase == .tunnel, sample.engineRunning, sample.peerHealthy == true, !sample.connectInFlight,
               sample.recovering != true, !frozen.contains(sample.owner) else { return }
-        remove(sample.owner, for: key)
+        if !automatic && servers?[sample.owner] == nil { return }
+        remove(sample.owner, for: key, server: servers?[sample.owner])
     }
 
     private mutating func insert(_ owner: TunnelOwner, server: Server, for key: Scope) {
@@ -208,7 +216,9 @@ struct AutomaticRoutes {
         blocked[key, default: Blockage(started: ContinuousClock().now)].servers[owner] = server
     }
 
-    private mutating func remove(_ owner: TunnelOwner, for key: Scope) {
+    private mutating func remove(_ owner: TunnelOwner, for key: Scope, server: Server?) {
+        guard let known = blocked[key]?.servers[owner],
+              known == .any || known == server else { return }
         blocked[key]?.servers.removeValue(forKey: owner)
         if blocked[key]?.servers.isEmpty == true { blocked.removeValue(forKey: key) }
     }

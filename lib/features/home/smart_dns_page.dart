@@ -82,8 +82,6 @@ class SmartDnsPage extends StatefulWidget {
 }
 
 class _SmartDnsPageState extends State<SmartDnsPage> {
-  // The section the last change came from shows its refusal.
-  bool _serverChange = false;
   // Waits for the moment the service allows another change of address.
   Timer? _nextChange;
   DateTime? _nextChangeAt;
@@ -135,51 +133,72 @@ class _SmartDnsPageState extends State<SmartDnsPage> {
     );
   }
 
-  Future<void> _authorize() {
-    setState(() => _serverChange = false);
-    return widget.controller.authorizeSmartDnsIp();
-  }
-
-  Future<void> _choose(String node) {
-    setState(() => _serverChange = true);
-    return widget.controller.chooseSmartDnsNode(node);
-  }
-
-  Future<void> _remove() async {
+  Future<void> _remove(String? address) async {
+    if (address == null) return;
+    final controller = widget.controller;
+    final userId = controller.profile?.userId;
+    bool stillOffered() =>
+        controller.supportsSmartDns &&
+        controller.profile?.userId == userId &&
+        controller.smartDns?.ip == address;
+    if (!stillOffered()) return;
     final bool? confirm = await showDialog<bool>(
       context: context,
-      builder: (BuildContext context) => AlertDialog(
-        key: const ValueKey('smart-dns-remove-dialog'),
-        scrollable: true,
-        icon: Icon(
-          Icons.dns_outlined,
-          color: Theme.of(context).colorScheme.error,
-        ),
-        title: WholeWords(child: Text(context.copy('smartDns.title'))),
-        content: WholeWords(
-          child: Text(context.copy('smartDns.removeConfirm')),
-        ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: WholeWords(child: Text(context.copy('action.cancel'))),
+      builder: (BuildContext context) => ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) => AlertDialog(
+          key: const ValueKey('smart-dns-remove-dialog'),
+          scrollable: true,
+          icon: Icon(
+            Icons.dns_outlined,
+            color: Theme.of(context).colorScheme.error,
           ),
-          FilledButton(
-            key: const ValueKey('smart-dns-remove-confirm'),
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.error,
-              foregroundColor: Theme.of(context).colorScheme.onError,
+          title: WholeWords(child: Text(context.copy('smartDns.title'))),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _SmartDnsValue(address),
+              const SizedBox(height: 8),
+              WholeWords(
+                child: Text(
+                  stillOffered()
+                      ? context.copy('smartDns.removeConfirm')
+                      : _unavailable(context),
+                ),
+              ),
+            ],
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: WholeWords(child: Text(context.copy('action.cancel'))),
             ),
-            onPressed: () => Navigator.of(context).pop(true),
-            child: WholeWords(child: Text(context.copy('action.remove'))),
-          ),
-        ],
+            FilledButton(
+              key: const ValueKey('smart-dns-remove-confirm'),
+              style: FilledButton.styleFrom(
+                backgroundColor: Theme.of(context).colorScheme.error,
+                foregroundColor: Theme.of(context).colorScheme.onError,
+              ),
+              onPressed: stillOffered()
+                  ? () => Navigator.of(context).pop(true)
+                  : null,
+              child: WholeWords(child: Text(context.copy('action.remove'))),
+            ),
+          ],
+        ),
       ),
     );
-    if (confirm != true || !mounted) return;
-    setState(() => _serverChange = false);
-    await widget.controller.removeSmartDnsIp();
+    if (confirm != true || !mounted || controller.profile?.userId != userId) {
+      return;
+    }
+    await controller.removeSmartDnsIp(confirmedIp: address);
   }
+
+  String _unavailable(BuildContext context) => context.copy(
+    'notice.api.message',
+    arguments: const {'code': 'not_found'},
+  );
 
   String? _failure(BuildContext context) =>
       switch (widget.controller.smartDnsFailure) {
@@ -207,9 +226,14 @@ class _SmartDnsPageState extends State<SmartDnsPage> {
           (_) => controller.loadSmartDns(),
         );
       }
-      final SmartDnsStatus? state = controller.smartDns;
+      final SmartDnsStatus? state = controller.supportsSmartDns
+          ? controller.smartDns
+          : null;
       _awaitNextChange(state);
       final String? failure = _failure(context);
+      final String? nodeFailure = controller.smartDnsNodeFailed
+          ? failure
+          : null;
       return Scaffold(
         key: const ValueKey('smart-dns-page'),
         appBar: AppBar(
@@ -235,7 +259,12 @@ class _SmartDnsPageState extends State<SmartDnsPage> {
                 ),
               ),
               const SizedBox(height: 16),
-              if (controller.smartDnsLoadFailed) ...<Widget>[
+              if (!controller.supportsSmartDns)
+                _SmartDnsError(
+                  key: const ValueKey('smart-dns-unavailable'),
+                  text: _unavailable(context),
+                )
+              else if (controller.smartDnsLoadFailed) ...<Widget>[
                 _SmartDnsError(
                   key: const ValueKey('smart-dns-load-failed'),
                   text: context.copy('adBlocker.loadFailed'),
@@ -269,9 +298,10 @@ class _SmartDnsPageState extends State<SmartDnsPage> {
                 _SmartDnsAddressCard(
                   controller: controller,
                   state: state,
-                  failure: _serverChange ? null : failure,
-                  onAuthorize: _authorize,
-                  onRemove: _remove,
+                  failure: controller.smartDnsNodeFailed ? null : failure,
+                  onAuthorize: () =>
+                      controller.authorizeSmartDnsIp(displayed: state),
+                  onRemove: () => _remove(state.ip),
                 ),
                 if (state.dnsServers.isNotEmpty) ...<Widget>[
                   const SizedBox(height: 12),
@@ -285,8 +315,18 @@ class _SmartDnsPageState extends State<SmartDnsPage> {
                   _SmartDnsNodeCard(
                     controller: controller,
                     state: state,
-                    failure: _serverChange ? failure : null,
-                    onChoose: _choose,
+                    failure: nodeFailure,
+                    onChoose: controller.chooseSmartDnsNode,
+                  ),
+                ] else if (nodeFailure != null) ...<Widget>[
+                  const SizedBox(height: 12),
+                  _SmartDnsError(
+                    key: const ValueKey('smart-dns-node-failure'),
+                    text:
+                        controller.smartDnsFailure ==
+                            SmartDnsFailure.nodeUnavailable
+                        ? context.copy('locations.noCompatibleServer')
+                        : nodeFailure,
                   ),
                 ],
                 if (state.services.isNotEmpty) ...<Widget>[
@@ -512,7 +552,8 @@ class _SmartDnsServersCard extends StatelessWidget {
             padding: const EdgeInsetsDirectional.only(end: 12, bottom: 8),
             child: Text(context.copy('smartDns.setup')),
           ),
-          for (final String server in servers) _SmartDnsServer(server),
+          for (final (index, server) in servers.indexed)
+            _SmartDnsServer(server, key: ValueKey((index, server))),
         ],
       ),
     ),
@@ -520,7 +561,7 @@ class _SmartDnsServersCard extends StatelessWidget {
 }
 
 class _SmartDnsServer extends StatefulWidget {
-  const _SmartDnsServer(this.address);
+  const _SmartDnsServer(this.address, {required super.key});
 
   final String address;
 

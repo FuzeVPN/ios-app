@@ -303,7 +303,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Empfohlen. FuzeVPN nutzt die schnellste Verbindung und wechselt das Protokoll nur, wenn Ihr Netzwerk diese blockiert. Sie müssen nichts einstellen.';
+      'Empfohlen. Wenn die Verbindung fehlschlägt oder nicht mehr reagiert, kann FuzeVPN ein anderes Protokoll ausprobieren. Sie müssen nichts einstellen.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -396,6 +396,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get verification_resend => 'E-Mail erneut senden';
+
+  @override
+  String get verification_requestReceived => 'Ihre Anfrage ist eingegangen.';
 
   @override
   String get migration_title => 'Standortwechsel';
@@ -916,6 +919,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'network_captive_portal': 'Anmeldung im Netzwerk erforderlich',
       'network_unvalidated': 'Netzwerk ohne Internet',
       'api_unreachable': 'FuzeVPN antwortet nicht',
+      'guest_checkout_pending': 'Zahlung wird verarbeitet',
       'guest_claim_pending': 'Kauf noch nicht abgeschlossen',
       'other': 'Dienst nicht verfügbar',
     });
@@ -996,8 +1000,10 @@ class AppLocalizationsDe extends AppLocalizations {
           'Dieses Netzwerk scheint keinen Internetzugang zu bieten. Versuchen Sie ein anderes Netzwerk.',
       'api_unreachable':
           'FuzeVPN antwortet in diesem Netzwerk nicht. Versuchen Sie es später erneut oder nutzen Sie ein anderes Netzwerk.',
+      'guest_checkout_pending':
+          'Für diese Adresse läuft auf der Website gerade ein Zahlungsvorgang. Versuchen Sie es erneut, sobald er abgeschlossen ist.',
       'guest_claim_pending':
-          'Ein Kauf auf der Website muss für diese Adresse noch abgeschlossen werden. Öffnen Sie die E-Mail, die wir Ihnen soeben gesendet haben.',
+          'Ein Kauf auf der Website muss für diese Adresse noch abgeschlossen werden. Öffnen Sie den Link in der E-Mail oder wenden Sie sich an den Support.',
       'other':
           'Ein Serverfehler ist aufgetreten. Versuchen Sie es später erneut.',
     });

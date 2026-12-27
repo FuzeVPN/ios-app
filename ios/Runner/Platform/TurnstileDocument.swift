@@ -1,8 +1,8 @@
-/// Only a freshly generated CSP nonce enters the document. No account data or channel parameters.
+/// Only a fresh CSP nonce and a native action constant enter the document.
 enum TurnstileDocument {
     private static let scriptURL = "https://challenges.cloudflare.com/turnstile/v0/api.js"
 
-    static func html() throws -> String {
+    static func html(action: TurnstilePolicy.Action) throws -> String {
         let nonce = try AuthEntropy.randomString(byteCount: 24)
         return """
         <!doctype html>
@@ -34,7 +34,7 @@ enum TurnstileDocument {
             ready = true;
             try {
               turnstile.render('#challenge', {
-                sitekey: '0x4AAAAAAE-cdqxPJMG4iuq4', action: 'signup',
+                sitekey: '0x4AAAAAAE-cdqxPJMG4iuq4', action: '\(action.rawValue)',
                 size: 'compact',
                 'response-field': false,
                 callback: function(token) {

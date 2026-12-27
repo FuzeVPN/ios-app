@@ -81,6 +81,11 @@ architectures Go `arm64` et `amd64`.
 | `golang.org/x/crypto` / `net` / `sys` / `text` / `sync` | v0.60.0 / v0.64.0 / v0.50.0 / v0.44.0 / v0.25.0 | BSD-3-Clause |
 | `golang.org/x/exp` / `golang.org/x/crypto/x509roots/fallback` | v0.0.0-20240506185415-9bf2ced13842 / v0.0.0-20261020153306-9f2b28d4331a | BSD-3-Clause |
 
+Le [correctif AmneziaWG](ios/engine/amneziawg-ios.patch) s’applique à deux
+fichiers du module MIT. `conn/bind_std.go` rétablit la longueur de l’adresse
+avant de copier une destination IPv6. `device/timers.go` synchronise la prise
+en compte de l’échéance lors du réarmement.
+
 Le [correctif Xray-core](ios/engine/xray-ios.patch) s’applique à six fichiers
 sous MPL-2.0. Les empreintes des fichiers obtenus figurent dans
 [tools/dependency-pins.json](tools/dependency-pins.json).

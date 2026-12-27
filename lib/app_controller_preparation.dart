@@ -149,6 +149,8 @@ extension _PreparedProfiles on VpnAppController {
             _silentProfile != (currentDeviceId, location.id))) {
       return;
     }
+    final pending = _firstRegistrationLocation;
+    if (pending != null && pending.id != location.id) return;
     final running = _profilePreparation;
     if (running?.session == operation && running?.locationId == location.id) {
       return;
@@ -670,6 +672,7 @@ extension _PreparedProfiles on VpnAppController {
     );
     attempt.check();
     if (!granted) throw _ControllerFailure(await _vpnPermissionRefusal());
+    _checkP2pChoice();
     try {
       await _preparedGateway!.connectPreparedProfile(
         accountId: account.userId,

@@ -296,7 +296,7 @@ class AppLocalizationsKm extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'ណែនាំ។ FuzeVPN ប្រើការតភ្ជាប់ដែលលឿនបំផុត ហើយប្ដូរប្រូតូកូលតែនៅពេលបណ្ដាញរបស់អ្នករារាំងការតភ្ជាប់នោះប៉ុណ្ណោះ។ អ្នកមិនចាំបាច់កំណត់អ្វីទេ។';
+      'ណែនាំ។ បើការតភ្ជាប់បរាជ័យ ឬលែងឆ្លើយតប FuzeVPN អាចសាកល្បងប្រូតូកូលផ្សេង។ អ្នកមិនចាំបាច់កំណត់អ្វីទេ។';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -390,6 +390,9 @@ class AppLocalizationsKm extends AppLocalizations {
 
   @override
   String get verification_resend => 'ផ្ញើអ៊ីមែលឡើងវិញ';
+
+  @override
+  String get verification_requestReceived => 'សំណើរបស់អ្នកត្រូវបានទទួលហើយ។';
 
   @override
   String get migration_title => 'ការប្តូរទីតាំង';
@@ -902,6 +905,7 @@ class AppLocalizationsKm extends AppLocalizations {
       'network_captive_portal': 'ត្រូវចូលបណ្ដាញ',
       'network_unvalidated': 'បណ្ដាញគ្មានអ៊ីនធឺណិត',
       'api_unreachable': 'FuzeVPN មិនឆ្លើយតប',
+      'guest_checkout_pending': 'កំពុងដំណើរការការទូទាត់',
       'guest_claim_pending': 'ការទិញមិនទាន់បានបញ្ចប់',
       'other': 'សេវាមិនអាចប្រើបាន',
     });
@@ -974,8 +978,10 @@ class AppLocalizationsKm extends AppLocalizations {
           'បណ្ដាញនេះហាក់ដូចជាមិនផ្ដល់ការចូលប្រើអ៊ីនធឺណិតទេ។ សូមសាកល្បងបណ្ដាញផ្សេង។',
       'api_unreachable':
           'FuzeVPN មិនឆ្លើយតបពីបណ្ដាញនេះទេ។ សូមព្យាយាមម្តងទៀតពេលក្រោយ ឬប្រើបណ្ដាញផ្សេង។',
+      'guest_checkout_pending':
+          'ការទូទាត់សម្រាប់អាសយដ្ឋាននេះកំពុងដំណើរការនៅលើគេហទំព័រ។ សូមព្យាយាមម្តងទៀតនៅពេលវាបញ្ចប់។',
       'guest_claim_pending':
-          'ការទិញដែលបានធ្វើនៅលើគេហទំព័រ កំពុងរង់ចាំការបញ្ចប់សម្រាប់អាសយដ្ឋាននេះ។ សូមបើកអ៊ីមែលដែលយើងទើបតែផ្ញើជូនអ្នក។',
+          'ការទិញដែលបានធ្វើនៅលើគេហទំព័រ កំពុងរង់ចាំការបញ្ចប់សម្រាប់អាសយដ្ឋាននេះ។ សូមបើកតំណដែលអ្នកបានទទួលតាមអ៊ីមែល ឬទាក់ទងផ្នែកជំនួយ។',
       'other': 'មានកំហុសម៉ាស៊ីនមេកើតឡើង។ សូមព្យាយាមម្តងទៀតនៅពេលក្រោយ។',
     });
     return '$_temp0';

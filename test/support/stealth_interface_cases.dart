@@ -78,8 +78,8 @@ List<String> _protocolOptionsShown(WidgetTester tester) => tester
 
 void stealthInterfaceTests() {
   const automatic =
-      'Recommandé. FuzeVPN utilise la connexion la plus rapide et ne change '
-      'de protocole que si votre réseau la bloque. Vous n’avez rien à régler.';
+      'Recommandé. Si la connexion échoue ou ne répond plus, FuzeVPN peut '
+      'essayer un autre protocole. Vous n’avez rien à régler.';
   const stealthHint =
       'En dernier recours, pour les réseaux qui bloquent tous les VPN. Plus '
       'lent que les autres protocoles : à utiliser seulement si aucun autre '

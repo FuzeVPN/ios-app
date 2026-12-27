@@ -151,7 +151,12 @@ final class StorageModule: VpnMethodModule {
                 do {
                     // Pending admission is readable after a completed logout, but
                     // an account switch or incomplete purge invalidates this read.
-                    let value = try lifecycle.mutate(ticket) { try store.snapshot(body) }
+                    let value = try lifecycle.mutate(ticket) {
+                        try store.snapshot { snapshot in
+                            try snapshot.checkRestoration()
+                            return body(snapshot)
+                        }
+                    }
                     DispatchQueue.main.async {
                         guard lifecycle.ticket() == ticket else {
                             reply.failure(BridgeError.cancelled)
@@ -276,6 +281,7 @@ final class StorageModule: VpnMethodModule {
                 if previous != nil || device == nil {
                     transaction.removeAmneziaKey(account, unlessEnrolled: enrolled)
                 }
+                transaction.remove(StoreKeys.wireGuardRegistration(account))
                 if let device { transaction.write(slot, device) }
                 else { transaction.remove(slot) }
             }

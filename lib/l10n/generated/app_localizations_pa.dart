@@ -299,7 +299,7 @@ class AppLocalizationsPa extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'ਸਿਫ਼ਾਰਸ਼ੀ। FuzeVPN ਸਭ ਤੋਂ ਤੇਜ਼ ਕਨੈਕਸ਼ਨ ਵਰਤਦਾ ਹੈ ਅਤੇ ਪ੍ਰੋਟੋਕੋਲ ਸਿਰਫ਼ ਤਾਂ ਹੀ ਬਦਲਦਾ ਹੈ ਜੇ ਤੁਹਾਡਾ ਨੈੱਟਵਰਕ ਉਸਨੂੰ ਬਲੌਕ ਕਰਦਾ ਹੈ। ਤੁਹਾਨੂੰ ਕੁਝ ਵੀ ਸੈੱਟ ਕਰਨ ਦੀ ਲੋੜ ਨਹੀਂ।';
+      'ਸਿਫ਼ਾਰਸ਼ੀ। ਜੇ ਕਨੈਕਸ਼ਨ ਨਹੀਂ ਬਣਦਾ ਜਾਂ ਜਵਾਬ ਦੇਣਾ ਬੰਦ ਕਰ ਦਿੰਦਾ ਹੈ, ਤਾਂ FuzeVPN ਕੋਈ ਹੋਰ ਪ੍ਰੋਟੋਕੋਲ ਅਜ਼ਮਾ ਸਕਦਾ ਹੈ। ਤੁਹਾਨੂੰ ਕੁਝ ਵੀ ਸੈੱਟ ਕਰਨ ਦੀ ਲੋੜ ਨਹੀਂ।';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -392,6 +392,9 @@ class AppLocalizationsPa extends AppLocalizations {
 
   @override
   String get verification_resend => 'ਈਮੇਲ ਮੁੜ ਭੇਜੋ';
+
+  @override
+  String get verification_requestReceived => 'ਤੁਹਾਡੀ ਬੇਨਤੀ ਮਿਲ ਗਈ ਹੈ।';
 
   @override
   String get migration_title => 'ਟਿਕਾਣਾ ਬਦਲਣਾ';
@@ -901,6 +904,7 @@ class AppLocalizationsPa extends AppLocalizations {
       'network_captive_portal': 'ਨੈੱਟਵਰਕ ਵਿੱਚ ਸਾਈਨ ਇਨ ਲੋੜੀਂਦਾ ਹੈ',
       'network_unvalidated': 'ਇੰਟਰਨੈੱਟ ਤੋਂ ਬਿਨਾਂ ਨੈੱਟਵਰਕ',
       'api_unreachable': 'FuzeVPN ਜਵਾਬ ਨਹੀਂ ਦੇ ਰਿਹਾ',
+      'guest_checkout_pending': 'ਭੁਗਤਾਨ ਦੀ ਕਾਰਵਾਈ ਜਾਰੀ ਹੈ',
       'guest_claim_pending': 'ਪੂਰੀ ਕਰਨ ਵਾਲੀ ਖ਼ਰੀਦ',
       'other': 'ਸੇਵਾ ਉਪਲਬਧ ਨਹੀਂ',
     });
@@ -973,8 +977,10 @@ class AppLocalizationsPa extends AppLocalizations {
           'ਲੱਗਦਾ ਹੈ ਇਹ ਨੈੱਟਵਰਕ ਇੰਟਰਨੈੱਟ ਦੀ ਪਹੁੰਚ ਨਹੀਂ ਦਿੰਦਾ। ਕੋਈ ਹੋਰ ਨੈੱਟਵਰਕ ਅਜ਼ਮਾਓ।',
       'api_unreachable':
           'FuzeVPN ਇਸ ਨੈੱਟਵਰਕ ਤੋਂ ਜਵਾਬ ਨਹੀਂ ਦੇ ਰਿਹਾ। ਬਾਅਦ ਵਿੱਚ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜਾਂ ਕੋਈ ਹੋਰ ਨੈੱਟਵਰਕ ਵਰਤੋ।',
+      'guest_checkout_pending':
+          'ਇਸ ਪਤੇ ਲਈ ਵੈੱਬਸਾਈਟ ’ਤੇ ਭੁਗਤਾਨ ਦੀ ਕਾਰਵਾਈ ਚੱਲ ਰਹੀ ਹੈ। ਇਸ ਦੇ ਪੂਰਾ ਹੋਣ ਤੋਂ ਬਾਅਦ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
       'guest_claim_pending':
-          'ਵੈੱਬਸਾਈਟ ’ਤੇ ਕੀਤੀ ਗਈ ਇੱਕ ਖ਼ਰੀਦ ਇਸ ਪਤੇ ਲਈ ਪੂਰੀ ਹੋਣੀ ਬਾਕੀ ਹੈ। ਸਾਡੇ ਵੱਲੋਂ ਤੁਹਾਨੂੰ ਹੁਣੇ ਭੇਜੀ ਗਈ ਈਮੇਲ ਖੋਲ੍ਹੋ।',
+          'ਵੈੱਬਸਾਈਟ ’ਤੇ ਕੀਤੀ ਗਈ ਇੱਕ ਖ਼ਰੀਦ ਇਸ ਪਤੇ ਲਈ ਪੂਰੀ ਹੋਣੀ ਬਾਕੀ ਹੈ। ਈਮੇਲ ਵਿੱਚ ਮਿਲਿਆ ਲਿੰਕ ਖੋਲ੍ਹੋ ਜਾਂ ਸਹਾਇਤਾ ਟੀਮ ਨਾਲ ਸੰਪਰਕ ਕਰੋ।',
       'other': 'ਸਰਵਰ ’ਤੇ ਗ਼ਲਤੀ ਹੋ ਗਈ। ਬਾਅਦ ਵਿੱਚ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
     });
     return '$_temp0';

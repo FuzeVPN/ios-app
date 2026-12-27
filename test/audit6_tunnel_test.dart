@@ -208,11 +208,12 @@ void main() {
     );
     expect('success: false'.allMatches(attempt), hasLength(1));
     _inOrder(attempt, [
+      'if automatic {',
       'failures.append((stage, before))',
       'guard !pending.isEmpty else {',
       'if automatic { routes.forget(stage) }',
       'throw error',
-      'if automatic, observation == .connected {',
+      'if observation == .connected {',
       'routes.observe(failure.stage, success: false, before: failure.path, after: after)',
       'routes.observe(proven, success: true, before: before, after: after)',
     ]);
@@ -288,8 +289,8 @@ void main() {
     _inOrder(
       _body(_source('$runner/TunnelConnection.swift'), 'private func attempt('),
       [
-        '\n            routes.begin(proof)\n',
-        'if automatic, observation == .connected {',
+        'routes.begin(proof, manual: automatic ? nil : proven)',
+        'if observation == .connected {',
       ],
     );
     _inOrder(_source('$runner/TunnelMonitoring.swift'), [

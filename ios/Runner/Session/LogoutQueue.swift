@@ -45,17 +45,20 @@ actor LogoutQueue {
     }
 
     func enqueue(_ named: String?, accessToken: String?, ticket: UInt64,
-                 lifecycle: SessionLifecycle) throws -> Bool {
+                 lifecycle: SessionLifecycle, cause: SessionEndCause = .voluntary) throws -> Bool {
         // Resolve the account on this side of the actor hop. A delayed call
         // from the previous session cannot enqueue a subsequent login's grant.
         try lifecycle.mutate(ticket) {
             let account = try store.read(StoreKeys.activeUser)
             if let named, named != account { throw BridgeError.invalidArguments }
+            guard cause == .voluntary ||
+                    (named != nil && (cause == .deletedGuest || cause == .deletedAccount)) else {
+                throw BridgeError.invalidArguments
+            }
             let entries = tokens(account, accessToken: accessToken)
-            guard !entries.isEmpty else { return false }
-            let durable = synchronize(adding: entries).durable
+            let durable = synchronize(adding: entries, signingOut: cause).durable
             resume()
-            return durable
+            return durable && !entries.isEmpty
         }
     }
 
@@ -81,6 +84,14 @@ actor LogoutQueue {
            let stored = SessionGrant(.access, stored: raw), stored.token != accessToken {
             result.append(Entry(token: stored.token, grant: .access))
         }
+        // Before /me binds a registered admission, Dart may not have been
+        // able to read even its pending payload at launch. This payload has
+        // an extra admission field, unlike the stored two-field grant.
+        if account == nil, let raw = try? store.read(StoreKeys.pendingSession),
+           let fields = try? JSONSerialization.jsonObject(with: Data(raw.utf8)) as? [String: Any],
+           let stored = SessionGrant(.access, object: fields, issued: false), stored.token != accessToken {
+            result.append(Entry(token: stored.token, grant: .access))
+        }
         return result
     }
 
@@ -91,13 +102,25 @@ actor LogoutQueue {
 
     // Merge additions and acknowledgements with a fresh transaction, so an
     // enqueue while the sender awaits a response can never be lost.
-    private func synchronize(adding additions: [Entry] = []) -> (owed: [Entry], durable: Bool) {
+    private func synchronize(adding additions: [Entry] = [], signingOut: SessionEndCause? = nil)
+        -> (owed: [Entry], durable: Bool) {
         var owed = bounded(unsaved + additions)
         do {
             try store.commit { tx in
                 let slot = StoreKeys.sessionLogoutPending
                 let stored = tx.read(slot).flatMap(Entry.decode) ?? []
                 owed = bounded(stored + unsaved + additions)
+                // Only a new sign-out, never a retry of an old delivery, can
+                // close the local session. The marker survives a server ack.
+                if let signingOut {
+                    // A joining sign-out cannot weaken an accepted deletion.
+                    let previous = tx.read(StoreKeys.signOutInProgress)
+                    if previous != SessionEndCause.deletedGuest.rawValue &&
+                        (previous != SessionEndCause.deletedAccount.rawValue || signingOut == .deletedGuest) {
+                        tx.write(StoreKeys.signOutInProgress, signingOut.rawValue)
+                    }
+                    tx.remove(StoreKeys.guestAutoResume)
+                }
                 if owed.isEmpty { tx.remove(slot) }
                 else { tx.write(slot, try Entry.encode(owed)) }
             }

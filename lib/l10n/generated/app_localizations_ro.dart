@@ -301,7 +301,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Recomandat. FuzeVPN folosește cea mai rapidă conexiune și schimbă protocolul doar dacă rețeaua dumneavoastră o blochează. Nu trebuie să configurați nimic.';
+      'Recomandat. Dacă nu se poate stabili conexiunea sau dacă aceasta nu mai răspunde, FuzeVPN poate încerca alt protocol. Nu trebuie să configurați nimic.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -395,6 +395,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get verification_resend => 'Retrimite e-mailul';
+
+  @override
+  String get verification_requestReceived => 'Solicitarea ta a fost primită.';
 
   @override
   String get migration_title => 'Schimbarea locației';
@@ -916,6 +919,7 @@ class AppLocalizationsRo extends AppLocalizations {
       'network_captive_portal': 'Este necesară autentificarea în rețea',
       'network_unvalidated': 'Rețea fără internet',
       'api_unreachable': 'FuzeVPN nu răspunde',
+      'guest_checkout_pending': 'Plată în curs',
       'guest_claim_pending': 'Achiziție de finalizat',
       'other': 'Serviciu indisponibil',
     });
@@ -994,8 +998,10 @@ class AppLocalizationsRo extends AppLocalizations {
           'Această rețea nu pare să ofere acces la internet. Încearcă altă rețea.',
       'api_unreachable':
           'FuzeVPN nu răspunde din această rețea. Încearcă mai târziu sau folosește altă rețea.',
+      'guest_checkout_pending':
+          'Pe site se procesează o plată pentru această adresă. Încearcă din nou după ce se termină.',
       'guest_claim_pending':
-          'O achiziție făcută pe site așteaptă să fie finalizată pentru această adresă. Deschide e-mailul pe care tocmai ți l-am trimis.',
+          'O achiziție făcută pe site așteaptă să fie finalizată pentru această adresă. Deschide linkul primit prin e-mail sau contactează echipa de asistență.',
       'other': 'A apărut o eroare a serverului. Încearcă din nou mai târziu.',
     });
     return '$_temp0';

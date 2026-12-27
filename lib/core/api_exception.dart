@@ -111,7 +111,12 @@ class ApiNetworkException extends ApiFailure {
     super.code = 'network_unavailable',
     this.stage,
     this.family,
+    this.definitelyNotSent = false,
   });
+
+  /// True only if the operation failed before any HTTP write could start.
+  /// A timeout after a write leaves the outcome of a mutation unknown.
+  final bool definitelyNotSent;
 
   /// Layer that failed, when known: `dns`, `connect`, `tls`, `http`, or
   /// `client` for a defect of the client itself. Diagnostic only: it never

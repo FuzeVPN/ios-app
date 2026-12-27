@@ -15,6 +15,35 @@ import 'package:fuzevpn_ios/native_vpn_bridge.dart';
 // access and keeps the session's identity across renewals.
 void main() {
   group('startup', () {
+    for (final read in ['session', 'binding']) {
+      test(
+        'audit7 sign out after a transient $read read revokes before clear',
+        () async {
+          final h = _Harness();
+          addTearDown(h.close);
+          h.native
+            ..renewable = true
+            ..stored = _session('access-old', const Duration(minutes: 25))
+            ..readErrorOnce = read;
+          await h.controller.initialize();
+          expect(h.controller.hasPendingAccountRestoration, isTrue);
+          expect(h.native.readErrorOnce, isNull);
+          expect(h.native.stored?.accessToken, 'access-old');
+          expect(h.controller.token, isNull);
+
+          await h.controller.signOut();
+          await pumpEventQueue();
+          expect(h.native.stored, isNull);
+          expect(h.controller.hasPendingAccountRestoration, isFalse);
+          expect(h.api.calls, isNot(contains(startsWith('logout:'))));
+          expect(
+            h.native.calls,
+            containsAllInOrder([startsWith('logout:'), 'clear']),
+          );
+        },
+      );
+    }
+
     test('an expired access is renewed before its expiry is judged', () async {
       final h = _Harness();
       addTearDown(h.close);
@@ -1184,7 +1213,8 @@ class _Harness {
   }
 }
 
-class _Native extends Fake implements SecureSessionStore, SessionRenewalStore {
+class _Native extends Fake
+    implements SecureSessionStore, SessionRenewalStore, PendingAdmissionStore {
   AuthSession? stored;
   String? deviceId;
   bool renewable = false;
@@ -1210,8 +1240,26 @@ class _Native extends Fake implements SecureSessionStore, SessionRenewalStore {
   AuthSession rotate() =>
       stored = _session('access-r${++_rotations}', accessLifetime);
 
+  String? readErrorOnce;
+
+  void _requireReadable(String key) {
+    if (readErrorOnce == key) {
+      readErrorOnce = null;
+      throw const NativeVpnException('secure_storage_read_failed');
+    }
+  }
+
   @override
-  Future<AuthSession?> readSession() async => stored;
+  Future<AuthSession?> readSession() async {
+    _requireReadable('session');
+    return stored;
+  }
+
+  @override
+  Future<bool> readStoredSessionIsPendingAdmission() async {
+    _requireReadable('binding');
+    return false;
+  }
 
   @override
   Future<void> writeSession(AuthSession session, {String? userId}) async {
@@ -1282,7 +1330,11 @@ class _Native extends Fake implements SecureSessionStore, SessionRenewalStore {
   }
 
   @override
-  Future<bool> logoutSession({String? userId, String? accessToken}) async {
+  Future<bool> logoutSession({
+    String? userId,
+    String? accessToken,
+    SessionEndCause? deletion,
+  }) async {
     calls.add('logout:$userId');
     logoutTokens.add(accessToken);
     await logoutGate?.future;

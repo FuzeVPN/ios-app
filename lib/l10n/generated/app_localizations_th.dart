@@ -296,7 +296,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'แนะนำ FuzeVPN จะใช้การเชื่อมต่อที่เร็วที่สุด และจะเปลี่ยนโปรโตคอลก็ต่อเมื่อเครือข่ายของคุณบล็อกการเชื่อมต่อนั้นเท่านั้น คุณไม่ต้องตั้งค่าใดๆ เลย';
+      'แนะนำ หากเชื่อมต่อไม่สำเร็จหรือการเชื่อมต่อหยุดตอบสนอง FuzeVPN อาจลองใช้โปรโตคอลอื่น คุณไม่ต้องตั้งค่าใดๆ เลย';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -391,6 +391,9 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get verification_resend => 'ส่งอีเมลอีกครั้ง';
+
+  @override
+  String get verification_requestReceived => 'ได้รับคำขอของคุณแล้ว';
 
   @override
   String get migration_title => 'การเปลี่ยนตำแหน่ง';
@@ -900,6 +903,7 @@ class AppLocalizationsTh extends AppLocalizations {
       'network_captive_portal': 'ต้องลงชื่อเข้าใช้เครือข่าย',
       'network_unvalidated': 'เครือข่ายที่ไม่มีอินเทอร์เน็ต',
       'api_unreachable': 'FuzeVPN ไม่ตอบสนอง',
+      'guest_checkout_pending': 'กำลังดำเนินการชำระเงิน',
       'guest_claim_pending': 'การซื้อยังไม่เสร็จสมบูรณ์',
       'other': 'บริการไม่พร้อมใช้งาน',
     });
@@ -967,8 +971,10 @@ class AppLocalizationsTh extends AppLocalizations {
           'ดูเหมือนว่าเครือข่ายนี้ไม่ให้การเข้าถึงอินเทอร์เน็ต ลองใช้เครือข่ายอื่น',
       'api_unreachable':
           'FuzeVPN ไม่ตอบสนองจากเครือข่ายนี้ ลองอีกครั้งภายหลังหรือใช้เครือข่ายอื่น',
+      'guest_checkout_pending':
+          'มีการชำระเงินสำหรับที่อยู่อีเมลนี้ที่กำลังดำเนินการอยู่บนเว็บไซต์ โปรดลองอีกครั้งเมื่อเสร็จสิ้น',
       'guest_claim_pending':
-          'มีการซื้อบนเว็บไซต์ที่รอดำเนินการให้เสร็จสำหรับที่อยู่อีเมลนี้ เปิดอีเมลที่เราเพิ่งส่งให้คุณ',
+          'มีการซื้อบนเว็บไซต์ที่รอดำเนินการให้เสร็จสำหรับที่อยู่อีเมลนี้ เปิดลิงก์ที่ได้รับทางอีเมลหรือติดต่อฝ่ายสนับสนุน',
       'other': 'เกิดข้อผิดพลาดที่เซิร์ฟเวอร์ ลองใหม่ภายหลัง',
     });
     return '$_temp0';

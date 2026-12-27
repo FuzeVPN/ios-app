@@ -9,6 +9,7 @@ import '../../core/platform_features.dart';
 import '../../core/play_billing.dart';
 import '../../l10n/app_copy.dart';
 import '../../l10n/app_formats.dart';
+import '../../l10n/generated/app_localizations.dart';
 import '../../widgets/fuze_brand.dart';
 import '../../widgets/fuze_design.dart';
 import '../../widgets/notice_card.dart';
@@ -43,6 +44,22 @@ class SubscriptionCard extends StatelessWidget {
     builder: (context, _) {
       final subscription = controller.subscription;
       final hasAccess = subscription?.hasAccess ?? false;
+      final message = controller.messageKey;
+      // Access can be confirmed at checkout too. Do not repeat the title or
+      // provider as a second message below the card.
+      final repeated =
+          hasAccess &&
+          (message == 'billing.active' ||
+              message == _subscriptionManagerKey(subscription));
+      final subtitle = controller.isCheckingAccess
+          ? context.copy('billing.checkingAccess')
+          : hasAccess
+          ? _subscriptionManager(context, subscription)
+          : context.copy(
+              controller.supportsPlay
+                  ? 'billing.subtitle'
+                  : 'billing.otherStore',
+            );
       final scheme = Theme.of(context).colorScheme;
       return Card(
         key: const ValueKey('account-subscription'),
@@ -58,21 +75,15 @@ class SubscriptionCard extends StatelessWidget {
                 context.copy(hasAccess ? 'billing.active' : 'billing.title'),
                 style: Theme.of(context).textTheme.titleLarge,
               ),
-              const SizedBox(height: 8),
-              Text(
-                context.copy(
-                  controller.isCheckingAccess
-                      ? 'billing.checkingAccess'
-                      : hasAccess
-                      ? _subscriptionManagerKey(subscription)
-                      : controller.supportsPlay
-                      ? 'billing.subtitle'
-                      : 'billing.otherStore',
+              if (subtitle != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  subtitle,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ),
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
+              ],
               if (hasAccess && subscription?.expiresAt != null) ...<Widget>[
                 const SizedBox(height: 8),
                 Text(
@@ -88,9 +99,9 @@ class SubscriptionCard extends StatelessWidget {
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ],
-              if (controller.messageKey != null) ...<Widget>[
+              if (message != null && !repeated) ...<Widget>[
                 const SizedBox(height: 16),
-                _BillingMessage(messageKey: controller.messageKey!),
+                _BillingMessage(messageKey: message),
               ] else if (controller.playCheckoutBlockedMessageKey
                   case final String blockKey) ...<Widget>[
                 const SizedBox(height: 16),
@@ -120,7 +131,7 @@ class SubscriptionCard extends StatelessWidget {
                   !controller.playCheckoutBlocked)
                 FilledButton.icon(
                   key: const ValueKey('subscription-open'),
-                  onPressed: controller.isBusy
+                  onPressed: controller.isBusy || controller.deletingAccount
                       ? null
                       : () => appController == null
                             ? _showSubscriptionSelection(context, controller)
@@ -174,7 +185,9 @@ class SubscriptionCard extends StatelessWidget {
                     ),
                   TextButton(
                     key: const ValueKey('subscription-refresh'),
-                    onPressed: controller.isBusy ? null : _refreshAccess,
+                    onPressed: controller.canRefreshSubscription
+                        ? _refreshAccess
+                        : null,
                     child: Text(
                       context.copy('billing.refresh'),
                       textAlign: TextAlign.center,
@@ -492,6 +505,12 @@ class _SubscriptionPaywallPageState extends State<SubscriptionPaywallPage> {
       final loadingCatalog = !_catalogRequested || billing.isLoadingCatalog;
       final busy =
           loadingCatalog || controller.isGuestActionBusy || billing.isBusy;
+      // An external transaction can already grant access before the open
+      // sheet returns. The server check and the VPN remain usable meanwhile.
+      final accessBusy =
+          loadingCatalog ||
+          controller.isGuestActionBusy ||
+          !billing.canRefreshSubscription;
       final selected = _offeredPlan(billing, _selectedOffer);
       final canPurchase =
           !busy &&
@@ -556,7 +575,7 @@ class _SubscriptionPaywallPageState extends State<SubscriptionPaywallPage> {
                                 key: const ValueKey(
                                   'subscription-access-refresh',
                                 ),
-                                onPressed: busy ? null : _refreshAccess,
+                                onPressed: accessBusy ? null : _refreshAccess,
                                 icon: const Icon(Icons.refresh),
                                 label: Text(context.copy('billing.refresh')),
                               ),
@@ -656,7 +675,7 @@ class _SubscriptionPaywallPageState extends State<SubscriptionPaywallPage> {
                                 label: Text(context.copy('action.retry')),
                               ),
                             ],
-                            if (busy && !loadingCatalog) ...[
+                            if (accessBusy && !loadingCatalog) ...[
                               const SizedBox(height: 16),
                               _BillingProgress(
                                 label: context.copy(
@@ -687,7 +706,7 @@ class _SubscriptionPaywallPageState extends State<SubscriptionPaywallPage> {
                               const SizedBox(height: 16),
                               FilledButton(
                                 key: const ValueKey('subscription-use-vpn'),
-                                onPressed: busy
+                                onPressed: accessBusy
                                     ? null
                                     : () => Navigator.of(
                                         context,
@@ -776,7 +795,7 @@ class _SubscriptionPaywallPageState extends State<SubscriptionPaywallPage> {
       onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst),
       child: Text(context.copy('guest.useVpn'), textAlign: TextAlign.center),
     ),
-    if (widget.controller.profile?.canClaimAccount == true) ...[
+    if (widget.controller.canSubmitGuestClaim) ...[
       const SizedBox(height: 12),
       OutlinedButton(
         key: const ValueKey('guest-activation-create-account'),
@@ -815,6 +834,19 @@ bool _offerWithdrawn(BillingController billing, PlaySubscriptionPlan? offer) =>
 
 bool _managedHere(BillingSubscription? subscription) =>
     subscription?.managedByLocalStore == true;
+
+/// The title already reports the access. Name its provider when known,
+/// without translating the external store's name to the local one.
+String? _subscriptionManager(
+  BuildContext context,
+  BillingSubscription? subscription,
+) => switch (subscription?.provider) {
+  'google_play' => AppLocalizations.of(context).billing_playManaged,
+  'paypal' => 'PayPal',
+  'app_store' when !PlatformFeatures.isIos => 'App Store',
+  'app_store' || 'sumup' => context.copy(_subscriptionManagerKey(subscription)),
+  _ => null,
+};
 
 String _subscriptionManagerKey(BillingSubscription? subscription) =>
     _managedHere(subscription)

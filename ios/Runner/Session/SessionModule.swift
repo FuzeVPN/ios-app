@@ -105,6 +105,8 @@ final class SessionModule: SessionAccess, VpnMethodModule {
         let payload = admission.payload
         var saved = false
         try store.commit { tx in
+            // Do not change the account a durable sign-out must still purge.
+            try tx.checkRestoration()
             let active = tx.read(StoreKeys.activeUser)
             let current = StoreKeys.accountSession(account)
             let refresh = StoreKeys.accountSessionRefresh(account)
@@ -175,7 +177,8 @@ final class SessionModule: SessionAccess, VpnMethodModule {
             do {
                 let token = try call.optionalString("access_token")
                 let account = try call.optionalString("account_id")
-                let queued = try await logouts.enqueue(account, accessToken: token, ticket: ticket, lifecycle: lifecycle)
+                let queued = try await logouts.enqueue(account, accessToken: token, ticket: ticket,
+                                                       lifecycle: lifecycle, cause: SessionEndCause(call))
                 reply.success(["logout": queued ? "queued" : "unsent"])
             } catch { reply.failure(error) }
         }

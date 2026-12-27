@@ -301,7 +301,7 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Inapendekezwa. FuzeVPN hutumia muunganisho wenye kasi zaidi na hubadilisha itifaki tu ikiwa mtandao wako unauzuia. Huna haja ya kurekebisha chochote.';
+      'Inapendekezwa. Muunganisho ukishindwa au ukiacha kuitikia, FuzeVPN inaweza kujaribu itifaki nyingine. Huna haja ya kurekebisha chochote.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -395,6 +395,9 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get verification_resend => 'Tuma barua pepe tena';
+
+  @override
+  String get verification_requestReceived => 'Ombi lako limepokelewa.';
 
   @override
   String get migration_title => 'Mabadiliko ya eneo';
@@ -913,6 +916,7 @@ class AppLocalizationsSw extends AppLocalizations {
       'network_captive_portal': 'Unahitaji kuingia kwenye mtandao',
       'network_unvalidated': 'Mtandao usio na intaneti',
       'api_unreachable': 'FuzeVPN haijibu',
+      'guest_checkout_pending': 'Malipo yanaendelea',
       'guest_claim_pending': 'Ununuzi haujakamilika',
       'other': 'Huduma haipatikani',
     });
@@ -984,8 +988,10 @@ class AppLocalizationsSw extends AppLocalizations {
           'Inaonekana mtandao huu hautoi ufikiaji wa intaneti. Jaribu mtandao mwingine.',
       'api_unreachable':
           'FuzeVPN haijibu kutoka kwenye mtandao huu. Jaribu tena baadaye au tumia mtandao mwingine.',
+      'guest_checkout_pending':
+          'Kuna malipo yanayoendelea kwenye tovuti kwa anwani hii. Jaribu tena yakishakamilika.',
       'guest_claim_pending':
-          'Ununuzi uliofanywa kwenye tovuti unasubiri kukamilishwa kwa anwani hii. Fungua barua pepe ambayo tumekutumia sasa hivi.',
+          'Ununuzi uliofanywa kwenye tovuti unasubiri kukamilishwa kwa anwani hii. Fungua kiungo ulichopokea kwa barua pepe au uwasiliane na timu ya usaidizi.',
       'other': 'Hitilafu ya seva imetokea. Jaribu tena baadaye.',
     });
     return '$_temp0';

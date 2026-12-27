@@ -38,6 +38,36 @@ struct OpenVpnIdentity: Hashable {
 
     var revocation: SecureStore.Slot { slot("revocation_pending") }
 
+    /// A DELETE may finish after a replacement CSR was submitted or even
+    /// activated. The two reusable slot names alone cannot identify its keys.
+    private func releaseId(in transaction: SecureStore.Transaction) throws -> String {
+        let (active, pending) = try generations(transaction)
+        func reference(_ generation: Generation) -> String {
+            let csr = transaction.read(slot("csr", generation))
+            return generation.rawValue + ":" + (csr.map(Self.digest) ?? "-")
+        }
+        let keys = reference(active) + "|" + (pending.map(reference) ?? "-")
+        return Self.digest(account + "|" + device + "|" + keys)
+    }
+
+    func markRelease(in transaction: inout SecureStore.Transaction) throws -> String {
+        let id = try releaseId(in: transaction)
+        transaction.write(slot("release_pending"), id)
+        return id
+    }
+
+    func pendingRelease(in transaction: SecureStore.Transaction) throws -> String? {
+        guard let id = transaction.read(slot("release_pending")),
+              id == (try releaseId(in: transaction)) else { return nil }
+        return id
+    }
+
+    func permitsRelease(_ call: BridgeCall, in transaction: SecureStore.Transaction) throws -> Bool {
+        let id = try call.string("release_id")
+        guard Self.validDigest(id) else { throw BridgeError.invalidArguments }
+        return try pendingRelease(in: transaction) == id
+    }
+
     func generations(_ transaction: SecureStore.Transaction) throws -> (active: Generation, pending: Generation?) {
         guard let active = Generation(rawValue: transaction.read(slot("active_generation")) ?? "a") else {
             throw BridgeError("openvpn_renewal_state_invalid")
@@ -95,6 +125,7 @@ struct OpenVpnIdentity: Hashable {
         }
         transaction.write(keySlot, created.privateKeyPem)
         transaction.write(csrSlot, created.csrPem)
+        transaction.remove(slot("release_pending"))
         if renewal {
             transaction.write(slot("renewal_pending"), generation.rawValue)
             transaction.remove(slot("retired_generation"))
@@ -104,8 +135,10 @@ struct OpenVpnIdentity: Hashable {
 
     func status(_ transaction: SecureStore.Transaction) throws -> [String: Any] {
         let (active, pending) = try generations(transaction)
+        var result: [String: Any] = ["status": "missing", "renewal_pending": pending != nil]
+        if let id = try pendingRelease(in: transaction) { result["pending_release"] = id }
         guard let pem = transaction.read(slot("certificate", active)) else {
-            return ["status": "missing", "renewal_pending": pending != nil]
+            return result
         }
         guard let certificate = try? OpenVpnCertificate(pem: pem) else {
             throw BridgeError("openvpn_profile_unavailable")
@@ -114,10 +147,9 @@ struct OpenVpnIdentity: Hashable {
               abs(certificate.notAfter.timeIntervalSince(date)) <= 1 else {
             throw BridgeError("openvpn_certificate_expiry_mismatch")
         }
-        return [
-            "status": certificate.status(at: Date()), "not_after": certificate.expiration,
-            "renewal_pending": pending != nil,
-        ]
+        result["status"] = certificate.status(at: Date())
+        result["not_after"] = certificate.expiration
+        return result
     }
 
     /// The signer revokes the previous certificate when it issues a renewal.
@@ -171,6 +203,7 @@ struct OpenVpnIdentity: Hashable {
             transaction.write(slot("active_generation"), target.rawValue)
             transaction.write(slot("retired_generation"), active.rawValue)
             transaction.remove(slot("renewal_pending"))
+            transaction.remove(slot("release_pending"))
         }
         return stage
     }

@@ -24,7 +24,7 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
     let workQueue = DispatchQueue(label: "com.fuzevpn.ios.tunnel.work", qos: .userInitiated)
     let statusQueue = DispatchQueue(label: "com.fuzevpn.ios.tunnel.status", qos: .userInitiated,
                                     attributes: .concurrent)
-    private let settingsQueue = DispatchQueue(label: "com.fuzevpn.ios.tunnel.settings", qos: .userInitiated)
+    private let settingsQueue = TunnelSettingsQueue()
 
     // Created once in init, after super.init (they refer to the provider).
     private(set) var resolver: DirectResolver!
@@ -53,6 +53,8 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
     /// Changes of physical attachment since this process started.
     private(set) var networkChanges = 0
     private var lastStandbyPlan: RoutePlan?
+    private var settingsGeneration: UInt64 = 0
+    private var prepared = false
     private(set) var appliedDns: [String] = []
     /// Interface addresses of the last settings applied without error.
     private(set) var appliedIpv4: [String] = []
@@ -165,65 +167,89 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
     }
 
     func applyNetworkSettings(_ settings: NEPacketTunnelNetworkSettings?, completion: @escaping (Error?) -> Void) {
-        stateLock.lock()
-        lastStandbyPlan = nil
-        stateLock.unlock()
         applySerialized(settings, completion: completion)
     }
 
-    /// Applies settings one at a time; completions run on NE's queue.
-    private func applySerialized(_ settings: NEPacketTunnelNetworkSettings?,
+    private func applySerialized(_ settings: NEPacketTunnelNetworkSettings?, standby: RoutePlan? = nil,
                                  completion: @escaping (Error?) -> Void) {
-        settingsQueue.async { [weak self] in
-            guard let self = self, !self.isStopping else {
-                completion(NSError(domain: TunnelIPC.errorDomain, code: Int(ECANCELED)))
+        let cancelled = NSError(domain: TunnelIPC.errorDomain, code: Int(ECANCELED))
+        stateLock.lock()
+        let generation = settingsGeneration
+        let ending = stopping
+        stateLock.unlock()
+        guard !ending else { completion(cancelled); return }
+        settingsQueue.submit(timeout: Self.settingsTimeout) { [weak self] done in
+            guard let self else { done(cancelled); return }
+            self.stateLock.lock()
+            let current = !self.stopping && self.settingsGeneration == generation
+            // A queued tunnel change can invalidate a previously cached
+            // standby plan. Decide reuse only after the actual system reply.
+            let unchanged = standby != nil && self.lastStandbyPlan == standby
+            if current { self.lastStandbyPlan = nil }
+            self.stateLock.unlock()
+            guard current else { done(cancelled); return }
+            if unchanged { done(nil); return }
+            self.setTunnelNetworkSettings(settings) { done($0) }
+        } completion: { [weak self] outcome in
+            guard let self else { completion(cancelled); return }
+            let timeout = NSError(domain: TunnelIPC.errorDomain, code: Int(ETIMEDOUT))
+            switch outcome {
+            case .expiredBeforeStart:
+                completion(timeout)
+                return
+            case .unconfirmed:
+                // There is no system cancellation for an individual apply.
+                // An initial prepare fails through its own start completion.
+                // Once started, end the provider with the last routes unknown.
+                TunnelLog.provider.error("provider settings_timeout")
+                self.stateLock.lock()
+                let end = self.prepared && !self.stopping && self.settingsGeneration == generation
+                if end {
+                    self.stopping = true
+                    self.engineRunning = false
+                    self.peerHealthy = nil
+                    self.recoveringOwner = nil
+                }
+                self.stateLock.unlock()
+                if end {
+                    self.cancellation.request()
+                    self.cancelTunnelWithError(Self.settingsFailure(timeout).nsError)
+                }
+                completion(timeout)
+                return
+            case .completed(let error):
+                if let error { completion(error); return }
+            }
+            let fd = standby == nil ? nil : self.utunFileDescriptor()
+            self.stateLock.lock()
+            guard !self.stopping, self.settingsGeneration == generation else {
+                self.stateLock.unlock()
+                completion(cancelled)
                 return
             }
-            let done = DispatchSemaphore(value: 0)
-            let servers = settings?.dnsSettings?.servers ?? []
-            let ipv4 = settings?.ipv4Settings?.addresses ?? []
-            let ipv6 = settings?.ipv6Settings?.addresses ?? []
-            self.setTunnelNetworkSettings(settings) { [weak self] error in
-                if error == nil, let self = self {
-                    self.stateLock.lock()
-                    self.appliedDns = servers
-                    self.appliedIpv4 = ipv4
-                    self.appliedIpv6 = ipv6
-                    self.stateLock.unlock()
-                }
-                completion(error)
-                done.signal()
+            self.appliedDns = settings?.dnsSettings?.servers ?? []
+            self.appliedIpv4 = settings?.ipv4Settings?.addresses ?? []
+            self.appliedIpv6 = settings?.ipv6Settings?.addresses ?? []
+            self.lastStandbyPlan = standby
+            if standby != nil {
+                self.phase = .standby
+                self.engineRunning = false
+                self.peerHealthy = nil
+                if let fd { self.drain.start(fileDescriptor: fd) }
             }
-            if done.wait(timeout: .now() + PacketTunnelProvider.settingsTimeout) == .timedOut {
-                TunnelLog.provider.error("provider settings_timeout")
-            }
+            self.stateLock.unlock()
+            completion(nil)
         }
     }
 
     func enterStandby(completion: @escaping (TunnelError?) -> Void) {
         let plan = RoutePlanner.standbyPlan()
-        stateLock.lock()
-        let unchanged = lastStandbyPlan == plan
-        stateLock.unlock()
-        if unchanged {
-            markStandby()
-            completion(nil)
-            return
-        }
-        applySerialized(RoutePlanner.networkSettings(plan)) { [weak self] error in
-            guard let self = self else {
-                completion(TunnelError("tunnel_failure"))
-                return
-            }
+        applySerialized(RoutePlanner.networkSettings(plan), standby: plan) { error in
             if let error = error {
                 TunnelLog.provider.error("provider standby_settings_failed")
                 completion(PacketTunnelProvider.settingsFailure(error))
                 return
             }
-            self.stateLock.lock()
-            self.lastStandbyPlan = plan
-            self.stateLock.unlock()
-            self.markStandby()
             completion(nil)
         }
     }
@@ -231,14 +257,6 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
     /// network_protection_failed with the `setTunnelNetworkSettings` error.
     static func settingsFailure(_ error: Error) -> TunnelError {
         WireGuardFailure.networkProtectionFailure(osError: (error as NSError).code).error()
-    }
-
-    private func markStandby() {
-        stateLock.lock()
-        let currentOwner = owner
-        stateLock.unlock()
-        updateSession(owner: currentOwner, phase: .standby, engineRunning: false)
-        updatePeerHealth(nil)
     }
 
     /// Standby re-application from the provider's own handlers; waits.
@@ -356,6 +374,8 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
         networkChanges &+= 1
         blockedOwners = []
         stateLock.unlock()
+        // Enqueued before recoverPath, including a move during a connect.
+        workQueue.async { [weak self] in self?.recovery.networkChanged() }
     }
 
     func forgetAutomaticMoves() {
@@ -447,8 +467,13 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
         localTrace.stage("broker_ready")
         stateLock.lock()
         stopping = false
+        settingsGeneration &+= 1
+        prepared = false
         cachedUtun = -1
         lastStandbyPlan = nil
+        appliedDns = []
+        appliedIpv4 = []
+        appliedIpv6 = []
         owner = .none
         phase = .standby
         engineRunning = false
@@ -475,12 +500,14 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
     /// First request of the session (a prepare-class request).
     private func startWithRequest(_ request: TunnelRequest, completion: @escaping (Error?) -> Void) {
         processSerial(request) { reply in
-            if reply.ok && !self.isStopping {
+            self.stateLock.lock()
+            self.prepared = reply.ok && !self.stopping
+            let ready = self.prepared
+            if !ready { self.stopping = true }
+            self.stateLock.unlock()
+            if ready {
                 completion(nil)
             } else {
-                self.stateLock.lock()
-                self.stopping = true
-                self.stateLock.unlock()
                 self.pathObserver.stop()
                 self.drain.stop()
                 // Without an error, only a stop refuses a prepared session.

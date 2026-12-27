@@ -302,7 +302,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Rekomenduojama. FuzeVPN naudoja greičiausią ryšį ir protokolą keičia tik tuo atveju, jei jūsų tinklas šį ryšį blokuoja. Jums nieko nereikia nustatyti.';
+      'Rekomenduojama. Jei nepavyksta prisijungti arba ryšys nutrūksta, FuzeVPN gali išbandyti kitą protokolą. Jums nieko nereikia nustatyti.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -395,6 +395,9 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get verification_resend => 'Siųsti laišką iš naujo';
+
+  @override
+  String get verification_requestReceived => 'Jūsų užklausa gauta.';
 
   @override
   String get migration_title => 'Vietos keitimas';
@@ -907,6 +910,7 @@ class AppLocalizationsLt extends AppLocalizations {
       'network_captive_portal': 'Reikia prisijungti prie tinklo',
       'network_unvalidated': 'Tinklas be interneto',
       'api_unreachable': 'FuzeVPN neatsako',
+      'guest_checkout_pending': 'Vyksta mokėjimas',
       'guest_claim_pending': 'Neužbaigtas pirkimas',
       'other': 'Paslauga nepasiekiama',
     });
@@ -980,8 +984,10 @@ class AppLocalizationsLt extends AppLocalizations {
           'Atrodo, kad šis tinklas nesuteikia prieigos prie interneto. Išbandykite kitą tinklą.',
       'api_unreachable':
           'FuzeVPN neatsako iš šio tinklo. Bandykite vėliau arba naudokite kitą tinklą.',
+      'guest_checkout_pending':
+          'Svetainėje vykdoma su šiuo adresu susijusi mokėjimo operacija. Bandykite dar kartą, kai ji bus baigta.',
       'guest_claim_pending':
-          'Svetainėje atliktas pirkimas šiam adresui dar neužbaigtas. Atidarykite ką tik jums išsiųstą el. laišką.',
+          'Svetainėje atliktas pirkimas šiam adresui dar neužbaigtas. Atidarykite el. paštu gautą nuorodą arba kreipkitės į pagalbos tarnybą.',
       'other': 'Įvyko serverio klaida. Bandykite vėliau.',
     });
     return '$_temp0';

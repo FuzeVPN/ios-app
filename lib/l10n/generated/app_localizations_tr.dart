@@ -301,7 +301,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Önerilen. FuzeVPN en hızlı bağlantıyı kullanır ve yalnızca ağınız bu bağlantıyı engellerse protokol değiştirir. Hiçbir ayar yapmanız gerekmez.';
+      'Önerilen. Bağlantı kurulamazsa veya yanıt vermeyi bırakırsa FuzeVPN başka bir protokol deneyebilir. Hiçbir ayar yapmanız gerekmez.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -394,6 +394,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get verification_resend => 'E-postayı yeniden gönder';
+
+  @override
+  String get verification_requestReceived => 'İsteğiniz alındı.';
 
   @override
   String get migration_title => 'Konum değişikliği';
@@ -908,6 +911,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'network_captive_portal': 'Ağda oturum açmanız gerekiyor',
       'network_unvalidated': 'İnternetsiz ağ',
       'api_unreachable': 'FuzeVPN yanıt vermiyor',
+      'guest_checkout_pending': 'Ödeme devam ediyor',
       'guest_claim_pending': 'Tamamlanmamış satın alma',
       'other': 'Hizmet kullanılamıyor',
     });
@@ -983,8 +987,10 @@ class AppLocalizationsTr extends AppLocalizations {
           'Bu ağ internete erişim sağlamıyor gibi görünüyor. Başka bir ağ deneyin.',
       'api_unreachable':
           'FuzeVPN bu ağdan yanıt vermiyor. Daha sonra tekrar deneyin veya başka bir ağ kullanın.',
+      'guest_checkout_pending':
+          'Web sitesinde bu adres için bir ödeme işlemi devam ediyor. İşlem bittiğinde tekrar deneyin.',
       'guest_claim_pending':
-          'Web sitesinde yapılan bir satın alma, bu adres için tamamlanmayı bekliyor. Az önce size gönderdiğimiz e-postayı açın.',
+          'Web sitesinde yapılan bir satın alma, bu adres için tamamlanmayı bekliyor. E-postayla aldığınız bağlantıyı açın veya destek ekibiyle iletişime geçin.',
       'other': 'Bir sunucu hatası oluştu. Daha sonra tekrar deneyin.',
     });
     return '$_temp0';

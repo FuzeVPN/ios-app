@@ -299,7 +299,7 @@ class AppLocalizationsIg extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'A na-akwado ya. FuzeVPN na-eji njikọ kachasị ọsọ, ọ na-agbanwekwa protocol naanị ma ọ bụrụ na netwọk gị egbochie ya. Ọ dịghị ihe ị ga-edozi.';
+      'A na-akwado ya. Ọ bụrụ na njikọ ahụ arụghị ọrụ ma ọ bụ kwụsị ịza, FuzeVPN nwere ike ịnwale protocol ọzọ. Ọ dịghị ihe ị ga-edozi.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -393,6 +393,9 @@ class AppLocalizationsIg extends AppLocalizations {
 
   @override
   String get verification_resend => 'Zipụ e-mail ọzọ';
+
+  @override
+  String get verification_requestReceived => 'Natara arịrịọ gị.';
 
   @override
   String get migration_title => 'Mgbanwe ebe';
@@ -895,6 +898,7 @@ class AppLocalizationsIg extends AppLocalizations {
       'network_captive_portal': 'Ọ dị mkpa ịbanye na netwọk',
       'network_unvalidated': 'Netwọk na-enweghị ịntanetị',
       'api_unreachable': 'FuzeVPN anaghị aza',
+      'guest_checkout_pending': 'Ịkwụ ụgwọ na-aga n’ihu',
       'guest_claim_pending': 'Nzụta a ga-emecha',
       'other': 'Ọrụ adịghị dị',
     });
@@ -962,8 +966,10 @@ class AppLocalizationsIg extends AppLocalizations {
           'Ọ dị ka netwọk a anaghị enye ohere ịntanetị. Nwaa netwọk ọzọ.',
       'api_unreachable':
           'FuzeVPN anaghị aza site na netwọk a. Nwaa ọzọ ma emechaa ma ọ bụ jiri netwọk ọzọ.',
+      'guest_checkout_pending':
+          'Ịkwụ ụgwọ maka adreesị a na-aga n’ihu na weebụsaịtị. Nwaa ọzọ mgbe ọ gwụchara.',
       'guest_claim_pending':
-          'Nzụta e mere na weebụsaịtị na-echere ka e mechaa ya maka adreesị a. Mepee e-mail anyị zitere gị ugbu a.',
+          'Nzụta e mere na weebụsaịtị na-echere ka e mechaa ya maka adreesị a. Mepee njikọ ị nwetara n’e-mail ma ọ bụ kpọtụrụ ndị enyemaka.',
       'other': 'Njehie sava mere. Nwaa ọzọ mgbe e mesịrị.',
     });
     return '$_temp0';

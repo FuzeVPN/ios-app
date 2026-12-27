@@ -40,7 +40,7 @@ extension _GoogleAccountOperations on VpnAppController {
       return false;
     }
     if (purpose == GoogleAuthPurpose.claim) {
-      return profile?.isGuest == true && profile?.canClaimAccount == true;
+      return canSubmitGuestClaim;
     }
     // Association from the profile is a separate future screen. Authenticate
     // may deliberately replace a guest or restricted Play session after proof.

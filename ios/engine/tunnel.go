@@ -113,7 +113,9 @@ type tunnel struct {
 	lastExpiry time.Time // wall clock, guarded by expiryMu
 
 	pathPending atomic.Bool
+	pathWake    chan struct{} // one pending change, also interrupts backoff
 	pathMu      sync.Mutex
+	retryAfter  func(time.Duration) <-chan time.Time // time.After, controlled by tests
 	// Guarded by pathMu once the tunnel runs: the profile's IPv4 address
 	// (invalid when never re-resolved) and the address the peer uses.
 	bind     *endpointBind
@@ -130,7 +132,8 @@ func openTunnel(config *tunnelConfig, fd int32, relay *stealthInstance) (*tunnel
 		return nil, codeTun
 	}
 	// An IPv4 endpoint goes through the NAT64 synthesis of the current path.
-	config.endpoint = nat64Transport(config.origin, config.endpoint)
+	endpoint, resolved := resolveTransport(config.origin, config.endpoint)
+	config.endpoint = endpoint
 	bind := &endpointBind{Bind: newTunnelBind(), endpoint: config.endpoint.String(), relay: relay}
 	uapi := config.uapi()
 	data := &dataCounters{}
@@ -148,6 +151,7 @@ func openTunnel(config *tunnelConfig, fd int32, relay *stealthInstance) (*tunnel
 		kind: config.kind, dev: dev, data: data, peerKey: config.peerHex(), ifIndex: ifIndex,
 		addresses: config.addresses, resolvers: config.resolvers,
 		bind: bind, origin: config.origin, endpoint: config.endpoint,
+		pathWake: make(chan struct{}, 1), retryAfter: time.After,
 	}
 	if config.kind == kindAmneziaWG {
 		// The tunnel's IPv4 host and resolvers: a profile always carries
@@ -164,6 +168,7 @@ func openTunnel(config *tunnelConfig, fd int32, relay *stealthInstance) (*tunnel
 			}
 		}()
 	}
+	go t.watchPaths(resolved)
 	go func() {
 		<-dev.Wait()
 		if !t.stopping.Load() {
@@ -449,57 +454,102 @@ func (t *tunnel) renewStaleSession(interval time.Duration) {
 	}
 }
 
-// pathChanged re-resolves an IPv4 endpoint for the new path, rebinds the
-// UDP sockets and sends keepalives with the current keypair (withReresolvedIP
-// and wgBumpSockets of WireGuardKit), in the background. A stale session is
-// expired first: its keepalive then starts a new handshake on the new path. A
-// burst of changes collapses into one pending update.
+// Coalesce a burst of path changes. Only the worker clears pathPending,
+// after consuming the wakeup, so sending to the one-slot channel never blocks.
 func (t *tunnel) pathChanged() {
-	if t.pathPending.Swap(true) {
-		return
+	if !t.pathPending.Swap(true) {
+		t.pathWake <- struct{}{}
 	}
-	go func() {
-		t.pathMu.Lock()
-		defer t.pathMu.Unlock()
-		t.pathPending.Store(false)
-		t.refreshEndpoint()
-		for attempt := 0; attempt < 10; attempt++ {
-			if t.stopping.Load() || t.selfStopped.Load() {
-				return
+}
+
+func bindRetryDelay(failures int) time.Duration {
+	if failures < 10 {
+		return 500 * time.Millisecond
+	}
+	return min(30*time.Second, time.Second<<min(failures-10, 5))
+}
+
+// BindUpdate closes the old sockets even if opening their replacements
+// fails. Keep retrying for this tunnel's lifetime, without holding pathMu
+// between attempts. A new path immediately restarts resolution and backoff.
+func (t *tunnel) watchPaths(resolved bool) {
+	var retry <-chan time.Time
+	failures := 0
+	needsBind := false
+	if !resolved {
+		failures = 1
+		retry = time.After(bindRetryDelay(failures))
+	}
+	for {
+		select {
+		case <-t.dev.Wait():
+			return
+		case <-t.pathWake:
+			needsBind = true
+			failures = 0
+		case <-retry:
+			if t.pathPending.Load() {
+				continue
 			}
+		}
+		t.pathMu.Lock()
+		if failures == 0 {
+			t.pathPending.Store(false)
+		}
+		// NAT64 synthesis may be unavailable until the network finishes
+		// coming up, without a second change notification from iOS.
+		previous := t.endpoint
+		resolved = t.refreshEndpoint()
+		if t.stopping.Load() || t.selfStopped.Load() {
+			t.pathMu.Unlock()
+			return
+		}
+		// If only the lookup failed, keep working sockets while the answer
+		// is unavailable and when it confirms the current address.
+		if !needsBind && previous != t.endpoint {
+			needsBind = true
+			failures = 0
+		}
+		if needsBind {
 			if t.dev.BindUpdate() == nil {
 				// The answer to a handshake started on the closed sockets
 				// is lost: renew whatever the last expiry.
 				t.renewStaleSession(0)
 				t.dev.SendKeepalivesToPeersWithCurrentKeypair()
-				return
-			}
-			if attempt == 0 {
+				needsBind = false
+				failures = 0
+			} else if failures == 0 {
 				logCode(logWarn, logWGBind)
 			}
-			time.Sleep(500 * time.Millisecond)
 		}
-	}()
+		retry = nil
+		if needsBind || !resolved {
+			failures++
+			retry = t.retryAfter(bindRetryDelay(failures))
+		}
+		t.pathMu.Unlock()
+	}
 }
 
 // refreshEndpoint moves the peer to the address the current path gives for
 // the profile's IPv4 endpoint (pathMu held). A refused update keeps the
-// previous address.
-func (t *tunnel) refreshEndpoint() {
+// previous address and leaves resolution pending.
+func (t *tunnel) refreshEndpoint() bool {
 	if !t.origin.IsValid() || t.stopping.Load() || t.selfStopped.Load() {
-		return
+		return true
 	}
-	next := nat64Transport(t.origin, t.endpoint)
+	next, resolved := resolveTransport(t.origin, t.endpoint)
 	if next == t.endpoint {
-		return
+		return resolved
 	}
 	t.bind.setEndpoint(next.String())
 	update := "public_key=" + t.peerKey + "\nupdate_only=true\nendpoint=" + next.String() + "\n"
 	if t.dev.IpcSet(update) != nil {
 		t.bind.setEndpoint(t.endpoint.String())
-		return
+		return false
 	}
 	t.endpoint = next
+	return true
 }
 
 // stop is idempotent: cancel the probe, close the device (which closes the

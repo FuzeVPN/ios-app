@@ -15,8 +15,16 @@ class ConnectionPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool compact = _compactConnectionLayout(context);
+    final protocolFailure =
+        controller.notice?.messageKey == 'notice.preferenceSave.message' &&
+        controller.notice?.arguments['preference'] == 'protocol';
+    final notice = _ConnectionNotice(
+      controller: controller,
+      onBrowseLocations: onBrowseLocations,
+    );
     return _PageBody(
       controller: scrollController,
+      feedback: protocolFailure ? notice : null,
       children: <Widget>[
         FuzePageHeader(
           title: context.copy('connection.title'),
@@ -34,15 +42,13 @@ class ConnectionPage extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             _RevealOnChange(
-              value: controller.notice,
-              child: _ConnectionNotice(
-                controller: controller,
-                onBrowseLocations: onBrowseLocations,
-              ),
+              value: protocolFailure ? null : controller.notice,
+              child: protocolFailure ? const SizedBox.shrink() : notice,
             ),
           ],
         ),
-        if (controller.notice != null) const SizedBox(height: 12),
+        if (controller.notice != null && !protocolFailure)
+          const SizedBox(height: 12),
         if (controller.mayNeedEmailVerification) ...<Widget>[
           if (controller.profile?.hasSessionCapabilities == true &&
               controller.profile?.canUseVpn == true &&
@@ -56,7 +62,9 @@ class ConnectionPage extends StatelessWidget {
                   Text(context.copy('guest.verifyEmailReminder')),
                   const SizedBox(height: 8),
                   TextButton(
-                    onPressed: controller.resendVerification,
+                    onPressed: controller.isResendingVerification
+                        ? null
+                        : controller.resendVerification,
                     child: Text(context.copy('verification.resend')),
                   ),
                 ],
@@ -149,7 +157,9 @@ class _ConnectionNotice extends StatelessWidget {
           alignment: AlignmentDirectional.centerStart,
           child: TextButton.icon(
             key: const ValueKey('connection-error-resend-verification'),
-            onPressed: controller.resendVerification,
+            onPressed: controller.isResendingVerification
+                ? null
+                : controller.resendVerification,
             icon: const Icon(Icons.send_outlined),
             label: Text(context.copy('verification.resend')),
           ),
@@ -178,7 +188,7 @@ class _ConnectionNotice extends StatelessWidget {
             'guest.deviceLimit',
             'guest.deviceRemoved',
           }.contains(controller.notice?.messageKey) &&
-          controller.profile?.canClaimAccount == true) ...<Widget>[
+          controller.canSubmitGuestClaim) ...<Widget>[
         const SizedBox(height: 8),
         FilledButton.icon(
           key: const ValueKey('connection-error-create-account'),

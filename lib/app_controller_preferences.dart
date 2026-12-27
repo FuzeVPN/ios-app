@@ -9,6 +9,7 @@ extension _UiPreferences on VpnAppController {
   ) async {
     final epoch = (_uiPreferenceEpochs[key] ?? 0) + 1;
     _uiPreferenceEpochs[key] = epoch;
+    if (key == 'protocol') _protocolSaveFailed = false;
     if (notice?.messageKey == 'notice.preferenceSave.message' &&
         notice?.arguments['preference'] == key) {
       notice = null;
@@ -19,6 +20,7 @@ extension _UiPreferences on VpnAppController {
         await persist();
       } catch (_) {
         if (!_disposed && epoch == _uiPreferenceEpochs[key]) {
+          if (key == 'protocol') _protocolSaveFailed = true;
           notice = AppNotice(
             titleKey: 'notice.preferenceSave.title',
             messageKey: 'notice.preferenceSave.message',

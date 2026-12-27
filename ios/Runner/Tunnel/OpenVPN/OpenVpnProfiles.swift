@@ -19,6 +19,7 @@ final class OpenVpnProfiles: VpnMethodModule {
             "getOrCreateOpenVpnCsr": handle,
             "getOpenVpnCertificateStatus": handle,
             "deferOpenVpnProfileRequests": handle,
+            "markOpenVpnRelease": handle,
             "clearOpenVpnIdentity": handle,
             "getOpenVpnRevocation": handle,
             "cleanRevokedOpenVpnIdentity": handle,
@@ -51,13 +52,22 @@ final class OpenVpnProfiles: VpnMethodModule {
                 let deadline = ContinuousClock().now.advanced(by: .seconds(min(86_400, seconds)))
                 deadlines[identity] = max(deadline, deadlines[identity] ?? deadline)
                 reply.success(nil)
+            case "markOpenVpnRelease":
+                var release: String?
+                try update(identity, ticket: ticket, checkDevice: true) { transaction in
+                    release = try identity.markRelease(in: &transaction)
+                }
+                reply.success(release)
             case "clearOpenVpnIdentity":
-                try update(identity, ticket: ticket, checkDevice: false, deleting: true) { transaction in
+                var cleared = false
+                try update(identity, ticket: ticket, checkDevice: true, deleting: true) { transaction in
+                    guard try identity.permitsRelease(call, in: transaction) else { return }
                     try Self.clearIdentity(
                         accountId: identity.account, deviceId: identity.device, transaction: &transaction
                     )
+                    cleared = true
                 }
-                pending[identity] = nil
+                if cleared { pending[identity] = nil }
                 reply.success(nil)
             case "getOpenVpnRevocation":
                 let result = try session.lifecycle.current(ticket) {
@@ -107,6 +117,18 @@ final class OpenVpnProfiles: VpnMethodModule {
             throw error
         } catch {
             throw BridgeError(deleting ? "openvpn_identity_clear_failed" : "openvpn_identity_store_failed")
+        }
+    }
+
+    /// Run on the tunnel queue before the caller considers stopping a
+    /// provider. The commit checks the same marker again after the stop.
+    func permitsRelease(_ call: BridgeCall, ticket: UInt64) throws -> Bool {
+        let identity = try OpenVpnIdentity(call)
+        return try session.lifecycle.current(ticket) {
+            try self.store.snapshot { transaction in
+                try identity.verifySession(transaction, checkDevice: true)
+                return try identity.permitsRelease(call, in: transaction)
+            }
         }
     }
 

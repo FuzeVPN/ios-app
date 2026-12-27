@@ -65,19 +65,27 @@ extension OfflineTunnel on VpnAppController {
     if (start == null) return _authorized(_api.me);
     final expectedAccount = start.target?.accountId;
     start.target = null;
-    final result = await _authorized((token) async {
+    // A 401 can reject only the old access. If native code renews it, the
+    // second /me decides. A failed renewal alone never undoes a refusal.
+    bool refused = false;
+    Future<UserProfile> read(String token) async {
       try {
         return await _api.me(token);
       } on ApiFailure catch (error) {
         check();
-        if (_refusesOfflineStart(error)) {
-          _offlineStart = null;
-        } else {
-          await _findOfflineTarget(start);
-        }
+        refused = _refusesOfflineStart(error);
+        if (!refused) await _findOfflineTarget(start);
         rethrow;
       }
-    });
+    }
+
+    final UserProfile result;
+    try {
+      result = await _authorized(read, check: check);
+    } on ApiFailure {
+      if (refused && identical(start, _offlineStart)) _offlineStart = null;
+      rethrow;
+    }
     check();
     _offlineStart = null;
     if (expectedAccount != null && result.userId != expectedAccount) {

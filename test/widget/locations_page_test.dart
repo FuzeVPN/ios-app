@@ -81,8 +81,214 @@ const _profile = UserProfile(
 );
 
 void main() {
+  final ios = TargetPlatformVariant.only(TargetPlatform.iOS);
+  _locationsTest(
+    'audit7 refus favori en bas de liste',
+    (tester, h) async {
+      tester.view.physicalSize = const Size(390, 844);
+      await h.mount(tester);
+      h.preferences.failWrite = true;
+      await _tap(tester, 'favorite-location-paris-29');
+      await tester.pumpAndSettle();
+      expect(h.controller.favoritesSaveFailed, isTrue);
+      expect(h.controller.isFavoriteLocation('paris-29'), isFalse);
+      final error = find.byKey(const ValueKey('locations-favorite-error'));
+      final visible = error.hitTestable().evaluate().isNotEmpty;
+      // Positive control. Only a manual scroll towards the top reveals it.
+      await _ensureVisible(tester, error);
+      expect(error.hitTestable(), findsOneWidget);
+      expect(visible, isTrue, reason: 'Notice hidden after rollback');
+    },
+    variant: ios,
+    setup: (h) => h.api.catalog = List.generate(
+      30,
+      (i) => Location(
+        id: 'paris-$i',
+        city: 'Paris',
+        countryCode: 'FR',
+        displayName: 'Paris $i',
+        supportedProtocols: {VpnProtocol.wireGuard},
+      ),
+    ),
+  );
+
+  _locationsTest(
+    'audit7 retrait du P2P avant confirmation',
+    (tester, h) async {
+      await h.mount(tester, searchAll: false);
+      await _tap(tester, 'locations-filter-p2p');
+      await tester.pumpAndSettle();
+      final gate = Completer<List<Location>>();
+      h.api.next = gate.future;
+      final reload = h.controller.refreshLocations();
+      await tester.pump();
+      await _tap(tester, 'select-country-MD');
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(
+        find.byKey(const ValueKey('location-change-dialog')),
+        findsOneWidget,
+      );
+      gate.complete([
+        _paris,
+        const Location(
+          id: 'chisinau-01',
+          city: 'Chisinau',
+          countryCode: 'MD',
+          displayName: 'Chisinau 01',
+          supportedProtocols: {VpnProtocol.wireGuard, VpnProtocol.openVpn},
+        ),
+        _frankfurt,
+        _frankfurtP2p,
+      ]);
+      await reload;
+      await tester.pumpAndSettle();
+      expect(
+        h.controller.locations
+            .singleWhere((item) => item.id == _chisinau.id)
+            .p2pAllowed,
+        isFalse,
+      );
+      await _tap(tester, 'location-change-confirm');
+      await tester.pumpAndSettle();
+      expect(h.api.registeredLocations, isEmpty);
+      expect(h.tunnel.actions, isEmpty);
+    },
+    variant: ios,
+    setup: (h) => h.api.catalog = _p2pCatalog,
+  );
+
+  _locationsTest('audit7 confirmation devenue impossible expliquée', (
+    tester,
+    h,
+  ) async {
+    await h.mount(tester, searchAll: false);
+    await _tap(tester, 'select-country-DE');
+    await tester.pumpAndSettle();
+    h.api.catalog = [_paris, _saoPaulo];
+    await h.controller.refreshLocations();
+    await tester.pumpAndSettle();
+    await _tap(tester, 'location-change-confirm');
+    await tester.pumpAndSettle();
+    expect(h.api.registeredLocations, isEmpty);
+    expect(h.tunnel.actions, isEmpty);
+    expect(h.controller.notice, isNotNull);
+  }, variant: ios);
+
+  _locationsTest('audit7 réessayer la sauvegarde du protocole', (
+    tester,
+    h,
+  ) async {
+    h.preferences.failFirstProtocolSave = true;
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('fr'),
+        localizationsDelegates: AppLocalizationDelegates.all,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: AnimatedBuilder(
+            animation: h.controller,
+            builder: (_, _) => SingleChildScrollView(
+              child: ProtocolOptions(
+                controller: h.controller,
+                showAlternatives: true,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _tap(tester, 'protocol-option-openvpn');
+    await tester.pumpAndSettle();
+    expect(h.controller.notice?.arguments['preference'], 'protocol');
+    expect(h.controller.protocolPreference, ProtocolPreference.openVpn);
+    await _tap(tester, 'protocol-option-openvpn');
+    await tester.pumpAndSettle();
+    expect(h.preferences.protocolSaves, 2);
+    expect(h.controller.notice, isNull);
+  }, variant: ios);
+
+  _locationsTest(
+    'a dismissed protocol write failure can retry once without a new choice',
+    (tester, h) async {
+      h.preferences.failFirstProtocolSave = true;
+      await h.controller.selectProtocolPreference(ProtocolPreference.openVpn);
+      h.controller.clearNotice();
+      expect(h.controller.protocolSaveFailed, isTrue);
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('fr'),
+          localizationsDelegates: AppLocalizationDelegates.all,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: ProtocolOptions(
+                controller: h.controller,
+                showAlternatives: true,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _tap(tester, 'protocol-option-openvpn');
+      await tester.pumpAndSettle();
+      expect(h.controller.protocolSaveFailed, isFalse);
+      expect(h.preferences.protocolSaves, 2);
+      await _tap(tester, 'protocol-option-openvpn');
+      await tester.pumpAndSettle();
+      expect(h.preferences.protocolSaves, 2);
+      expect(h.tunnel.actions, isEmpty);
+    },
+    variant: ios,
+  );
+
   group('P2P', () {
     Finder badge(String id) => find.byKey(ValueKey('p2p-$id'));
+
+    for (final withdraw in [false, true]) {
+      _locationsTest(
+        withdraw
+            ? 'a P2P destination removed during permission is not enrolled'
+            : 'a P2P destination still listed during permission connects',
+        (tester, h) async {
+          await h.mount(tester, searchAll: false);
+          await _tap(tester, 'locations-filter-p2p');
+          await tester.pumpAndSettle();
+          await _tap(tester, 'select-country-MD');
+          await tester.pumpAndSettle();
+          final permission = Completer<bool>();
+          h.tunnel.permissionGate = permission.future;
+          await _tap(tester, 'location-change-confirm');
+          await tester.pump();
+          expect(h.tunnel.actions, ['permission']);
+          if (withdraw) h.api.catalog = [_paris, _frankfurtP2p];
+          await h.controller.refreshLocations();
+          permission.complete(true);
+          await tester.pumpAndSettle();
+          expect(h.controller.isChangingLocation, isFalse);
+          expect(h.controller.isConnecting, isFalse);
+          if (withdraw) {
+            expect(h.tunnel.actions, ['permission']);
+            expect(h.api.registeredLocations, isEmpty);
+            expect(
+              h.controller.notice?.messageKey,
+              'connection.locationUnavailable',
+            );
+            h.api.catalog = _p2pCatalog;
+            await h.controller.refreshLocations();
+            await tester.pumpAndSettle();
+            expect(h.controller.notice, isNull);
+          } else {
+            expect(h.api.registeredLocations, [_chisinau.id]);
+            expect(h.tunnel.actions, ['permission', 'connect:${_chisinau.id}']);
+          }
+        },
+        setup: (h) => h.api.catalog = _p2pCatalog,
+        variant: ios,
+      );
+    }
 
     _locationsTest(
       'the P2P chip browses only P2P servers, with the gold badge at each step',
@@ -1638,6 +1844,7 @@ void _locationsTest(
   String name,
   Future<void> Function(WidgetTester, _LocationsHarness) body, {
   void Function(_LocationsHarness)? setup,
+  TestVariant<Object?> variant = const DefaultTestVariant(),
 }) {
   testWidgets(name, (tester) async {
     tester.view.physicalSize = const Size(900, 1400);
@@ -1654,7 +1861,7 @@ void _locationsTest(
       h.controller.dispose();
       await h.tunnel.dispose();
     }
-  });
+  }, variant: variant);
 }
 
 Future<void> _tap(WidgetTester tester, String key) async {
@@ -1899,6 +2106,17 @@ class _LocationsPreferences
   bool failWrite = false;
   bool failRead = false;
   bool failSelectedWrite = false;
+  bool failFirstProtocolSave = false;
+  int protocolSaves = 0;
+  @override
+  Future<void> writeSelectedProtocol(String value) async {
+    if (!failFirstProtocolSave) throw UnimplementedError();
+    protocolSaves++;
+    if (protocolSaves == 1) {
+      throw const NativeVpnException('secure_storage_write_failed');
+    }
+  }
+
   @override
   Future<Set<String>> readFavoriteLocations() async {
     if (failRead) throw const NativeVpnException('fixture_read_failed');

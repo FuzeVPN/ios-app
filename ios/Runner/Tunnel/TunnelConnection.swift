@@ -86,6 +86,7 @@ extension TunnelModule {
 
     private func attempt(stages: [TunnelStage], automatic: Bool, path: TunnelPaths.Snapshot,
                          call: BridgeCall, ticket: UInt64, cancelled: () -> Bool) throws {
+        var stages = stages
         var before = path
         var pending = automatic ? routes.plan(stages, path: before) : stages
         var retriedNetwork = false
@@ -104,16 +105,26 @@ extension TunnelModule {
             marker.automatic = automatic
             marker.stealthEndpoint = marker.stealthEndpoint ?? relayed
             try session.lifecycle.current(ticket) {
-                try? marker.persistPending(in: store)
-                return
+                try marker.persistPending(in: store)
             }
             try manager.prepare(stage.prepare, cancelled: cancelled)
             guard let client = manager.client else { throw TunnelError("broker_unavailable") }
+            var sampledAt: Int?
+            func readProof() throws -> TunnelSessionStatus {
+                sampledAt = TunnelState.now
+                return try client.status(timeout: 1.5)
+            }
             var late: TunnelSessionStatus?
             do {
                 // The extension can move on by itself from a protocol that
                 // freezes right after its proof.
-                let request = automatic ? stage.connect.handingOver(pending.map { $0.connect }) : stage.connect
+                var request = stage.request(automatic: automatic, pending: pending, plan: stages)
+                // A newly started provider may first see the new network.
+                // Only Runner then knows the plan was filtered on another one.
+                if request.hasRoamingStage, paths.current.generation != before.generation,
+                   let moved = request.afterRoaming() {
+                    request = moved
+                }
                 try client.send(request, timeout: 80, cancelled: cancelled)
             } catch let error as TunnelError where error.code == "broker_response_timeout" {
                 // A suspended process can miss connect's reply although the
@@ -122,11 +133,11 @@ extension TunnelModule {
                 // attempt completed its connect, as a relaunch would: observe
                 // below then tells a healthy peer from a recovering one.
                 guard !cancelled() else { throw BridgeError.cancelled }
-                var reply = try? client.status(timeout: 1.5)
+                var reply = try? readProof()
                 if reply == nil, !cancelled() {
                     // Ask a missed first sample again, as after connect's reply.
                     publish(.checking, sample: nil)
-                    reply = try? client.status(timeout: 1.5)
+                    reply = try? readProof()
                 }
                 guard let sample = reply, !cancelled(),
                       marker.completedOwner(sample) != nil else { throw error }
@@ -144,8 +155,8 @@ extension TunnelModule {
                     if !retriedNetwork, after.online == true, after.generation != before.generation {
                         retriedNetwork = true
                         before = after
-                        let refreshed = try wireProfiles.stages(for: call, ipv6: after.ipv6)
-                        pending = routes.plan(refreshed, path: after)
+                        stages = try wireProfiles.stages(for: call, ipv6: after.ipv6)
+                        pending = routes.plan(stages, path: after)
                     }
                 }
                 guard !pending.isEmpty else {
@@ -169,13 +180,13 @@ extension TunnelModule {
                 proof = late
             } else {
                 do {
-                    proof = try client.status(timeout: 1.5)
+                    proof = try readProof()
                 } catch let error as TunnelError where error.code == "broker_response_timeout" {
                     // Retry a delayed first sample without trusting a late reply
                     // or saving an association before ownership is confirmed.
                     guard !cancelled() else { throw BridgeError.cancelled }
                     publish(.checking, sample: nil)
-                    proof = try client.status(timeout: 1.5)
+                    proof = try readProof()
                 }
             }
             // After a suspension, Automatic may already have moved to another
@@ -198,15 +209,16 @@ extension TunnelModule {
                 record.automatic = automatic
                 record.stealthEndpoint = record.stealthEndpoint ?? relayed
                 try record.persist(in: store)
-                ActiveTunnel.clearPending(in: store)
                 guard !cancelled() else { throw BridgeError.cancelled }
                 state.active = record
                 lastSample = .now()
-                publish(observation, sample: proof)
+                publish(observation, sample: proof, sampledAt: sampledAt)
             }
-            routes.begin(proof)
-            if automatic, observation == .connected {
+            routes.begin(proof, manual: automatic ? nil : proven)
+            if observation == .connected {
                 // This stage passed where the ones before it failed.
+                // Only Automatic records failures; a manual success also
+                // clears a blockage of the very same direct server.
                 let after = paths.current
                 for failure in failures {
                     routes.observe(failure.stage, success: false, before: failure.path, after: after)

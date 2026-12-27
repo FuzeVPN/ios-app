@@ -59,8 +59,12 @@ void main() {
         end: '} catch let error as TunnelError {',
       );
       expect(
-        'reply = try? client.status(timeout: 1.5)'.allMatches(timeout).length,
+        'reply = try? readProof()'.allMatches(timeout).length,
         2,
+      );
+      expect(
+        _body(connection, 'func readProof() throws', end: '\n            }'),
+        contains('return try client.status(timeout: 1.5)'),
       );
       expect(timeout, contains('publish(.checking, sample: nil)'));
       expect(timeout, contains('marker.completedOwner(sample) != nil'));

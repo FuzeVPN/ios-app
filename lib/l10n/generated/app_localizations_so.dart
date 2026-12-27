@@ -303,7 +303,7 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Waa lagu talinayaa. FuzeVPN waxay isticmaashaa xiriirka ugu xawaaraha badan, waxayna beddeshaa borotokoolka oo keliya haddii shabakaddaadu xannibto. Uma baahnid inaad wax dejiso.';
+      'Waa lagu talinayaa. Haddii xiriirku fashilmo ama uu joojiyo ka jawaabista, FuzeVPN waxay isku dayi kartaa borotokool kale. Uma baahnid inaad wax dejiso.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -398,6 +398,9 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get verification_resend => 'Dib u dir iimaylka';
+
+  @override
+  String get verification_requestReceived => 'Codsigaaga waa la helay.';
 
   @override
   String get migration_title => 'Beddelka goobta';
@@ -917,6 +920,7 @@ class AppLocalizationsSo extends AppLocalizations {
       'network_captive_portal': 'Waa inaad gasho shabakadda',
       'network_unvalidated': 'Shabakad aan internet lahayn',
       'api_unreachable': 'FuzeVPN ma jawaabayso',
+      'guest_checkout_pending': 'Lacag bixin ayaa socota',
       'guest_claim_pending': 'Iibsi u baahan in la dhammaystiro',
       'other': 'Adeegga lama heli karo',
     });
@@ -996,8 +1000,10 @@ class AppLocalizationsSo extends AppLocalizations {
           'Waxay u muuqataa in shabakaddan aysan bixin gelitaanka internetka. Isku day shabakad kale.',
       'api_unreachable':
           'FuzeVPN kama jawaabayso shabakaddan. Isku day mar dambe ama isticmaal shabakad kale.',
+      'guest_checkout_pending':
+          'Lacag bixin ayaa ka socota mareegta oo ku saabsan cinwaankan. Mar kale isku day marka ay dhammaato.',
       'guest_claim_pending':
-          'Iibsi lagu sameeyay mareegta ayaa sugaya in loo dhammaystiro cinwaankan. Fur iimaylka aan hadda kuu dirnay.',
+          'Iibsi lagu sameeyay mareegta ayaa sugaya in loo dhammaystiro cinwaankan. Fur xiriiriyaha aad iimaylka ku heshay ama la xiriir kooxda taageerada.',
       'other': 'Khalad dhinaca server-ka ah ayaa dhacay. Mar dambe isku day.',
     });
     return '$_temp0';

@@ -301,7 +301,7 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Խորհուրդ է տրվում։ FuzeVPN-ն օգտագործում է ամենաարագ կապը և փոխում է արձանագրությունը միայն այն դեպքում, եթե Ձեր ցանցն այն արգելափակում է։ Դուք ոչինչ կարգավորելու կարիք չունեք։';
+      'Խորհուրդ է տրվում։ Եթե կապը չի հաստատվում կամ դադարում է արձագանքել, FuzeVPN-ը կարող է փորձել մեկ այլ արձանագրություն։ Դուք ոչինչ կարգավորելու կարիք չունեք։';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -395,6 +395,9 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get verification_resend => 'Նորից ուղարկել նամակը';
+
+  @override
+  String get verification_requestReceived => 'Ձեր հարցումը ստացվել է։';
 
   @override
   String get migration_title => 'Վայրի փոփոխություն';
@@ -905,6 +908,7 @@ class AppLocalizationsHy extends AppLocalizations {
       'network_captive_portal': 'Անհրաժեշտ է մուտք գործել ցանց',
       'network_unvalidated': 'Ցանց առանց ինտերնետի',
       'api_unreachable': 'FuzeVPN-ը չի պատասխանում',
+      'guest_checkout_pending': 'Վճարումն ընթացքի մեջ է',
       'guest_claim_pending': 'Չավարտված գնում',
       'other': 'Ծառայությունը հասանելի չէ',
     });
@@ -977,8 +981,10 @@ class AppLocalizationsHy extends AppLocalizations {
           'Թվում է՝ այս ցանցը ինտերնետ հասանելիություն չի տալիս։ Փորձեք այլ ցանց։',
       'api_unreachable':
           'FuzeVPN-ը չի պատասխանում այս ցանցից։ Փորձեք ավելի ուշ կամ օգտագործեք այլ ցանց։',
+      'guest_checkout_pending':
+          'Կայքում այս հասցեի համար վճարման գործողություն է ընթանում։ Նորից փորձեք, երբ այն ավարտվի։',
       'guest_claim_pending':
-          'Կայքում կատարված գնումն այս հասցեի համար դեռ ավարտված չէ։ Բացեք նամակը, որը հենց նոր ուղարկեցինք ձեզ։',
+          'Կայքում կատարված գնումն այս հասցեի համար դեռ ավարտված չէ։ Բացեք էլեկտրոնային փոստով ստացած հղումը կամ դիմեք աջակցության ծառայությանը։',
       'other': 'Սերվերում սխալ է տեղի ունեցել։ Նորից փորձեք ավելի ուշ։',
     });
     return '$_temp0';

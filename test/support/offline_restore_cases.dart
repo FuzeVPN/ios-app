@@ -12,6 +12,7 @@ class _RenewableOfflineStore extends _OfflineStore
     implements SessionRenewalStore {
   SessionRenewalError failure = SessionRenewalError.unavailable;
   int asked = 0;
+  AuthSession? replay;
 
   /// Held until completed, like a request on a silent network.
   Completer<void>? gate;
@@ -23,6 +24,10 @@ class _RenewableOfflineStore extends _OfflineStore
     String? refusedAccessToken,
   }) async {
     asked++;
+    if (force && refusedAccessToken == 'session-a' && replay != null) {
+      storedSession = replay;
+      return SessionRenewal(renewable: true, session: storedSession!);
+    }
     await gate?.future;
     throw SessionRenewalFailure(failure);
   }
@@ -32,8 +37,11 @@ class _RenewableOfflineStore extends _OfflineStore
       SessionRenewal(renewable: true, session: storedSession!);
 
   @override
-  Future<bool> logoutSession({String? userId, String? accessToken}) async =>
-      true;
+  Future<bool> logoutSession({
+    String? userId,
+    String? accessToken,
+    SessionEndCause? deletion,
+  }) async => true;
 }
 
 class _OfflineTunnel extends _PreparedTunnel implements OfflinePreparedGateway {
@@ -100,6 +108,98 @@ void offlineRestoreTests() {
   }
 
   group('Cold offline restoration', () {
+    for (final status in [401, 403]) {
+      test(
+        'a $status on the renewed access still forbids offline use',
+        () async {
+          final tunnel = _OfflineTunnel()..keepEntries(device);
+          final store = _RenewableOfflineStore()
+            ..replay = AuthSession(
+              accessToken: 'rotated',
+              expiresAt: DateTime.now().toUtc().add(const Duration(hours: 1)),
+            );
+          int sent = 0;
+          final h = await _restoredHarness(
+            events: [],
+            withTunnel: tunnel,
+            withStore: store,
+            preferences: _FakePreferences()..selectedLocation = location,
+            prepare: (api, _, _) {
+              api.locationsFailure = offline;
+              api.hooks['me'] = () async {
+                if (++sent == 1) {
+                  throw const ApiException(
+                    statusCode: 401,
+                    errorCode: 'unauthorized',
+                  );
+                }
+                if (sent == 2) {
+                  throw ApiException(statusCode: status, errorCode: 'refused');
+                }
+                throw offline;
+              };
+            },
+          );
+          addTearDown(h.close);
+          expect(sent, 2);
+          expect(store.asked, 1);
+          expect(h.controller.offlinePreparedTarget, isNull);
+          await h.controller.retryAccountRestoration();
+          expect(h.controller.offlinePreparedTarget, isNull);
+          await h.controller.connectOfflinePrepared();
+          expect(tunnel.starts, isEmpty);
+        },
+      );
+    }
+
+    test(
+      'audit7 offline profile after 401, conversion replay and 503',
+      () async {
+        final tunnel = _OfflineTunnel()..keepEntries(device);
+        final store = _RenewableOfflineStore()
+          ..replay = AuthSession(
+            accessToken: 'rotated',
+            expiresAt: DateTime.now().toUtc().add(const Duration(hours: 1)),
+          );
+        var sent = 0;
+        final h = await _restoredHarness(
+          events: [],
+          withTunnel: tunnel,
+          withStore: store,
+          preferences: _FakePreferences()..selectedLocation = location,
+          prepare: (api, _, _) {
+            api.locationsFailure = offline;
+            api.hooks['me'] = () async {
+              if (++sent == 1) {
+                throw const ApiException(
+                  statusCode: 401,
+                  errorCode: 'unauthorized',
+                );
+              }
+              throw const ApiException(
+                statusCode: 503,
+                errorCode: 'unavailable',
+              );
+            };
+          },
+        );
+        addTearDown(h.close);
+        expect(sent, 2);
+        expect(store.asked, 1);
+        expect(h.controller.token, 'rotated');
+        expect(h.controller.hasPendingAccountRestoration, isTrue);
+        final offered = h.controller.offlinePreparedTarget != null;
+        await h.controller.retryAccountRestoration();
+        expect(sent, 3);
+        expect(h.controller.token, 'rotated');
+        expect(h.controller.hasPendingAccountRestoration, isTrue);
+        expect(
+          [offered, h.controller.offlinePreparedTarget != null],
+          [true, true],
+        );
+      },
+    );
+
     for (final preference in [
       ProtocolPreference.automatic,
       ProtocolPreference.wireGuard,

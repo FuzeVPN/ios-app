@@ -298,7 +298,7 @@ class AppLocalizationsLo extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'ແນະນຳ. FuzeVPN ຈະໃຊ້ການເຊື່ອມຕໍ່ທີ່ໄວທີ່ສຸດ ແລະ ຈະປ່ຽນໂປໂຕຄອນສະເພາະເມື່ອເຄືອຂ່າຍຂອງທ່ານປິດກັ້ນການເຊື່ອມຕໍ່ນັ້ນເທົ່ານັ້ນ. ທ່ານບໍ່ຈຳເປັນຕ້ອງຕັ້ງຄ່າຫຍັງເລີຍ.';
+      'ແນະນຳ. ຖ້າການເຊື່ອມຕໍ່ລົ້ມເຫຼວ ຫຼື ບໍ່ຕອບສະໜອງ FuzeVPN ອາດລອງໃຊ້ໂປໂຕຄອນອື່ນ. ທ່ານບໍ່ຈຳເປັນຕ້ອງຕັ້ງຄ່າຫຍັງເລີຍ.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -391,6 +391,9 @@ class AppLocalizationsLo extends AppLocalizations {
 
   @override
   String get verification_resend => 'ສົ່ງອີເມວອີກຄັ້ງ';
+
+  @override
+  String get verification_requestReceived => 'ໄດ້ຮັບຄຳຂໍຂອງທ່ານແລ້ວ.';
 
   @override
   String get migration_title => 'ການປ່ຽນສະຖານທີ່';
@@ -901,6 +904,7 @@ class AppLocalizationsLo extends AppLocalizations {
       'network_captive_portal': 'ຕ້ອງເຂົ້າສູ່ລະບົບເຄືອຂ່າຍ',
       'network_unvalidated': 'ເຄືອຂ່າຍທີ່ບໍ່ມີອິນເຕີເນັດ',
       'api_unreachable': 'FuzeVPN ບໍ່ຕອບສະໜອງ',
+      'guest_checkout_pending': 'ກຳລັງຊຳລະເງິນ',
       'guest_claim_pending': 'ການຊື້ທີ່ລໍຖ້າໃຫ້ສຳເລັດ',
       'other': 'ບໍລິການບໍ່ພ້ອມໃຊ້ງານ',
     });
@@ -969,8 +973,10 @@ class AppLocalizationsLo extends AppLocalizations {
           'ເບິ່ງຄືວ່າເຄືອຂ່າຍນີ້ບໍ່ໃຫ້ການເຂົ້າເຖິງອິນເຕີເນັດ. ລອງໃຊ້ເຄືອຂ່າຍອື່ນ.',
       'api_unreachable':
           'FuzeVPN ບໍ່ຕອບສະໜອງຈາກເຄືອຂ່າຍນີ້. ລອງໃໝ່ພາຍຫຼັງ ຫຼື ໃຊ້ເຄືອຂ່າຍອື່ນ.',
+      'guest_checkout_pending':
+          'ການຊຳລະເງິນສຳລັບທີ່ຢູ່ນີ້ກຳລັງດຳເນີນຢູ່ໃນເວັບໄຊ. ກະລຸນາລອງໃໝ່ເມື່ອສຳເລັດແລ້ວ.',
       'guest_claim_pending':
-          'ການຊື້ໃນເວັບໄຊສຳລັບທີ່ຢູ່ນີ້ຍັງບໍ່ທັນສຳເລັດ. ກະລຸນາເປີດອີເມວທີ່ພວກເຮົາຫາກໍສົ່ງໃຫ້ທ່ານ.',
+          'ການຊື້ໃນເວັບໄຊສຳລັບທີ່ຢູ່ນີ້ຍັງບໍ່ທັນສຳເລັດ. ກະລຸນາເປີດລິ້ງທີ່ທ່ານໄດ້ຮັບທາງອີເມວ ຫຼື ຕິດຕໍ່ຝ່າຍຊ່ວຍເຫຼືອ.',
       'other': 'ເກີດຂໍ້ຜິດພາດຂອງເຊີບເວີ. ກະລຸນາລອງໃໝ່ໃນພາຍຫຼັງ.',
     });
     return '$_temp0';

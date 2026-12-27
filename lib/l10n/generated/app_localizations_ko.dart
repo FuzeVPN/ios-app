@@ -291,7 +291,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      '권장. FuzeVPN이 가장 빠른 연결을 사용하며, 사용 중인 네트워크에서 이 연결을 차단하는 경우에만 프로토콜을 변경합니다. 따로 설정할 필요가 없습니다.';
+      '권장. 연결에 실패하거나 응답이 없으면 FuzeVPN이 다른 프로토콜을 시도할 수 있습니다. 따로 설정할 필요가 없습니다.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -383,6 +383,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get verification_resend => '이메일 다시 보내기';
+
+  @override
+  String get verification_requestReceived => '요청을 받았습니다.';
 
   @override
   String get migration_title => '위치 변경';
@@ -870,6 +873,7 @@ class AppLocalizationsKo extends AppLocalizations {
       'network_captive_portal': '네트워크 로그인 필요',
       'network_unvalidated': '인터넷이 없는 네트워크',
       'api_unreachable': 'FuzeVPN 응답 없음',
+      'guest_checkout_pending': '결제 처리 중',
       'guest_claim_pending': '구매가 완료되지 않음',
       'other': '서비스를 사용할 수 없음',
     });
@@ -923,8 +927,10 @@ class AppLocalizationsKo extends AppLocalizations {
       'network_unvalidated': '이 네트워크는 인터넷에 연결되지 않는 것 같습니다. 다른 네트워크를 사용해 보세요.',
       'api_unreachable':
           '이 네트워크에서 FuzeVPN이 응답하지 않습니다. 나중에 다시 시도하거나 다른 네트워크를 사용하세요.',
+      'guest_checkout_pending':
+          '웹사이트에서 이 이메일 주소로 결제가 진행 중입니다. 결제가 완료된 후 다시 시도해 주세요.',
       'guest_claim_pending':
-          '웹사이트에서 진행한 구매가 이 주소로 완료 대기 중입니다. 방금 보내 드린 이메일을 여세요.',
+          '웹사이트에서 진행한 구매가 이 주소로 완료 대기 중입니다. 이메일로 받은 링크를 열거나 고객 지원팀에 문의하세요.',
       'other': '서버 오류가 발생했습니다. 나중에 다시 시도하세요.',
     });
     return '$_temp0';

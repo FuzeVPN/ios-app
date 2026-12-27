@@ -299,7 +299,7 @@ class AppLocalizationsPs extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'سپارښتل شوی. FuzeVPN تر ټولو چټک اتصال کاروي او پروتوکول یوازې هغه وخت بدلوي چې ستاسو شبکه یې بند کړي. تاسو ته د هېڅ شي د تنظیمولو اړتیا نشته.';
+      'سپارښتل شوی. که اتصال ناکام شي یا ځواب ورکول ودروي، FuzeVPN بل پروتوکول ازمویلی شي. تاسو ته د هېڅ شي د تنظیمولو اړتیا نشته.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -392,6 +392,9 @@ class AppLocalizationsPs extends AppLocalizations {
 
   @override
   String get verification_resend => 'برېښنالیک بیا ولېږئ';
+
+  @override
+  String get verification_requestReceived => 'ستاسو غوښتنه ترلاسه شوه.';
 
   @override
   String get migration_title => 'د ځای بدلون';
@@ -896,6 +899,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'network_captive_portal': 'شبکې ته ننوتل اړین دي',
       'network_unvalidated': 'له انټرنېټ پرته شبکه',
       'api_unreachable': 'FuzeVPN ځواب نه ورکوي',
+      'guest_checkout_pending': 'تادیه روانه ده',
       'guest_claim_pending': 'د بشپړولو په تمه پیرود',
       'other': 'خدمت شتون نلري',
     });
@@ -962,8 +966,10 @@ class AppLocalizationsPs extends AppLocalizations {
           'داسې ښکاري چې دا شبکه انټرنېټ ته لاسرسی نه ورکوي. بله شبکه وازمویئ.',
       'api_unreachable':
           'FuzeVPN له دې شبکې ځواب نه ورکوي. وروسته بیا هڅه وکړئ یا بله شبکه وکاروئ.',
+      'guest_checkout_pending':
+          'په وېب پاڼه کې د دې پتې لپاره تادیه روانه ده. کله چې پای ته ورسېږي، بیا هڅه وکړئ.',
       'guest_claim_pending':
-          'په وېب پاڼه کې شوی یو پیرود د دې پتې لپاره د بشپړولو په تمه دی. هغه برېښنالیک خلاص کړئ چې همدا اوس مو درولېږه.',
+          'په وېب پاڼه کې شوی یو پیرود د دې پتې لپاره د بشپړولو په تمه دی. هغه لینک خلاص کړئ چې په برېښنالیک کې مو ترلاسه کړی یا د ملاتړ له ډلې سره اړیکه ونیسئ.',
       'other': 'د سرور تېروتنه رامنځته شوه. وروسته بیا هڅه وکړئ.',
     });
     return '$_temp0';

@@ -158,6 +158,22 @@ void main() {
   // account deletion: native code then erases the account's whole scope with
   // its session. A refused deletion or a sign-out never sends it.
   for (final registered in [false, true]) {
+    testWidgets('iOS persists the deletion cause before ending the session '
+        '(registered: $registered)', (tester) async {
+      final store = _CauseRenewingStore();
+      final h = await mountAccount(
+        tester,
+        registered: registered,
+        store: store,
+      );
+      await h.requestDeletion();
+      await tester.pumpAndSettle();
+      expect(store.logoutReasons, [
+        registered ? SessionEndCause.deletedAccount : SessionEndCause.deletedGuest,
+      ]);
+      expect(store.causes.first, SessionEndCause.deletedAccount);
+    }, variant: ios);
+
     testWidgets('iOS accepted deletion sends the account deletion cause '
         '(registered: $registered)', (tester) async {
       final store = _CauseStore();
@@ -1301,6 +1317,8 @@ class _Store extends Fake
 
 /// A store whose personal sessions native code renews by refresh token.
 class _RenewingStore extends _Store implements SessionRenewalStore {
+  final logoutReasons = <SessionEndCause?>[];
+
   /// Refuses every forced renewal (after a 401) with this error.
   SessionRenewalError? refusal;
 
@@ -1337,8 +1355,14 @@ class _RenewingStore extends _Store implements SessionRenewalStore {
   }
 
   @override
-  Future<bool> logoutSession({String? userId, String? accessToken}) async =>
-      false;
+  Future<bool> logoutSession({
+    String? userId,
+    String? accessToken,
+    SessionEndCause? deletion,
+  }) async {
+    logoutReasons.add(deletion);
+    return false;
+  }
 }
 
 /// A bridge that receives the cause of each end request, as native code

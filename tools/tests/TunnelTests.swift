@@ -7,11 +7,30 @@ enum StoreKeys {
 }
 
 final class SecureStore {
-    private var slots = [String: String]()
+    struct Transaction {
+        var slots = [String: String]()
+        mutating func write(_ key: String, _ value: String) { slots[key] = value }
+        mutating func remove(_ key: String) { slots[key] = nil }
+    }
 
-    func read(_ key: String) throws -> String? { slots[key] }
-    func write(_ key: String, _ value: String) throws { slots[key] = value }
-    func remove(_ key: String) throws { slots[key] = nil }
+    private var saved = Transaction()
+    var failNextCommit = false
+    private(set) var commits = 0
+
+    func commit(_ body: (inout Transaction) throws -> Void) throws {
+        var next = saved
+        try body(&next)
+        if failNextCommit {
+            failNextCommit = false
+            throw BridgeError("secure_storage_write_failed")
+        }
+        saved = next
+        commits += 1
+    }
+
+    func read(_ key: String) throws -> String? { saved.slots[key] }
+    func write(_ key: String, _ value: String) throws { try commit { $0.write(key, value) } }
+    func remove(_ key: String) throws { try commit { $0.remove(key) } }
 }
 
 @main
@@ -27,6 +46,7 @@ struct TunnelTests {
         permissionWait()
         connectCompletion()
         try automaticMoves()
+        try interruptedRecordChanges()
         try relaunchAdoption()
         try relaunchWait()
         try automaticFallback()
@@ -225,6 +245,59 @@ struct TunnelTests {
         precondition(!record.follow(sample) && record.owner == .wireguard)
     }
 
+    /// Simulate process death at each durable boundary. Even if clearing
+    /// the stopped engine failed, the very next attempt stands alone.
+    private static func interruptedRecordChanges() throws {
+        let store = SecureStore()
+        var previous = ActiveTunnel(stage(.wireguard))
+        previous.connectedAt = 100
+        try previous.persist(in: store)
+        var state = TunnelState()
+        state.recover(previous)
+        store.failNextCommit = true
+        state.clearTunnel(in: store)
+        let stale = try ActiveTunnel.read(from: store)
+        precondition(state.active == nil && stale?.owner == .wireguard && store.commits == 1)
+
+        let attempt = ActiveTunnel(stage(.openvpn))
+        store.failNextCommit = true
+        do {
+            try attempt.persistPending(in: store, at: 200)
+            preconditionFailure("An unrecorded attempt was allowed to start")
+        } catch let failure as BridgeError {
+            precondition(failure.code == "secure_storage_write_failed")
+        }
+        let retained = try ActiveTunnel.read(from: store)
+        let absent = try ActiveTunnel.readPending(from: store)
+        precondition(retained?.owner == .wireguard && absent == nil && store.commits == 1)
+
+        try attempt.persistPending(in: store, at: 201)
+        let gone = try ActiveTunnel.read(from: store)
+        let pending = try ActiveTunnel.readPending(from: store)
+        precondition(gone == nil && pending?.owner == .openvpn && store.commits == 2)
+        guard let adopted = pending?.adopted(by: proven(.openvpn), at: 300) else {
+            preconditionFailure("The new provider was not adopted")
+        }
+        store.failNextCommit = true
+        do {
+            try adopted.persist(in: store)
+            preconditionFailure("Failed proof was reported as durable")
+        } catch let failure as BridgeError {
+            precondition(failure.code == "secure_storage_write_failed")
+        }
+        let notYetProven = try ActiveTunnel.read(from: store)
+        let surviving = try ActiveTunnel.readPending(from: store)
+        precondition(notYetProven == nil && surviving?.pendingSince == 201 && store.commits == 2)
+
+        try adopted.persist(in: store)
+        let active = try ActiveTunnel.read(from: store)
+        let cleared = try ActiveTunnel.readPending(from: store)
+        precondition(active?.owner == .openvpn && cleared == nil && store.commits == 3)
+        state.clearTunnel(in: store)
+        let stopped = try ActiveTunnel.read(from: store)
+        precondition(stopped == nil && store.commits == 4)
+    }
+
     /// A relaunch adopts a running provider only from its own unproven
     /// marker, for the account and device still bound, once proven.
     private static func relaunchAdoption() throws {
@@ -273,7 +346,6 @@ struct TunnelTests {
         precondition(record.connectedAt == 1_755_123_456_789 && record.automatic == true)
         precondition(record.pendingSince == nil)
         try record.persist(in: store)
-        ActiveTunnel.clearPending(in: store)
         let saved = try ActiveTunnel.read(from: store)
         precondition(saved?.connectedAt == 1_755_123_456_789 && saved?.accountId == "account")
         let cleared = try ActiveTunnel.readPending(from: store)
@@ -811,7 +883,14 @@ struct TunnelTests {
             engineRunning: true, peerHealthy: true, connectInFlight: false,
             relayPort: nil, received: 5_000_000_000, sent: 9, latestHandshake: 1_755_123_456_799
         )
+        state.sampledAt = 1_755_123_456_800
         let map = state.map
+        precondition(map["observed_at"] as? Int == 1_755_123_456_800)
+        let snapshots = TunnelSnapshots()
+        snapshots.publish(state)
+        state.revocation = ["stale": true]
+        snapshots.publish(state)
+        precondition(snapshots.value["observed_at"] as? Int == 1_755_123_456_800)
         precondition(map["protocol"] as? String == "wireguard")
         precondition(map["transport"] as? String == "stealth")
         precondition(map["ip_families"] as? [String] == ["ipv4", "ipv6"])
@@ -831,6 +910,7 @@ struct TunnelTests {
         precondition(reconnecting.map["openvpn_interface_held"] as? Bool == true)
         reconnecting.message = TunnelObservation.checking.rawValue
         reconnecting.statistics = nil
+        precondition(reconnecting.map["observed_at"] == nil)
         precondition(reconnecting.map["openvpn_interface_held"] == nil)
         precondition(reconnecting.map["ip_families"] == nil)
         state.status = "error"

@@ -32,4 +32,8 @@ fi
 # Subsequent builds in Xcode run the same builders for their actual ARCHS.
 bash tools/build-native.sh "$sdk"
 flutter "${args[@]}"
-python3 tools/xcode/validate_project.py --bundle "build/ios/$sdk/Runner.app"
+verify=(--bundle "build/ios/$sdk/Runner.app")
+if [[ "$*" == --signed ]]; then
+  verify+=(--require-signed)
+fi
+python3 tools/xcode/validate_project.py "${verify[@]}"

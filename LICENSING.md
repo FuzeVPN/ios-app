@@ -20,7 +20,7 @@ configuration Flutter et de l’enregistrement des plugins, conservent
 | --- | --- |
 | OpenVPN 3 Core | Option MPL-2.0. Le fichier [OpenVPN3-NOTICES.txt](licenses/OpenVPN3-NOTICES.txt) contient la déclaration amont et le texte de la MPL. |
 | OpenSSL, Asio, fmt, LZ4 | Respectivement Apache-2.0, BSL-1.0, MIT et BSD-2-Clause, dans [OpenVPN3-NOTICES.txt](licenses/OpenVPN3-NOTICES.txt). |
-| Go et amneziawg-go/v3 | BSD-3-Clause et MIT, dans [assets/licenses](assets/licenses/). |
+| Go et amneziawg-go/v3 | BSD-3-Clause et MIT, dans [assets/licenses](assets/licenses/). Le [correctif iOS](ios/engine/amneziawg-ios.patch) conserve la licence MIT du module. |
 | Parties de `ios/engine/tunnel.go` et `stats.go` adaptées d’amneziawg-windows | MIT, Copyright (C) 2019-2021 WireGuard LLC. Les deux fichiers portent la mention `MPL-2.0 AND MIT`. |
 | Xray-core, REALITY et gopher-luar | MPL-2.0. Le [correctif Xray-core](ios/engine/xray-ios.patch) conserve cette licence. |
 | `github.com/juju/ratelimit` | LGPL-3.0 avec l’exception de liaison de Canonical. Les [textes complets](assets/licenses/JUJU-RATELIMIT.txt) comprennent l’exception, la LGPL version 3 et la GPL version 3. |
@@ -60,8 +60,9 @@ Toute archive pour appareil (Archive de Xcode, `xcodebuild archive` ou
 ([tools/check_source_url.py](tools/check_source_url.py)) avec la version et le
 numéro de build fournis par Xcode. L’archive est refusée si cette adresse ne
 répond pas 200 sans authentification ni redirection, si un fichier suivi par
-Git a une modification non commitée, ou si le tag local ou celui du dépôt
-public ne désigne pas le commit compilé. Si le tag désigne déjà un autre
+Git a une modification non commitée, si des entrées du moteur Go sont
+absentes du tag ou masquées dans l’index, ou si le tag local ou celui du
+dépôt public ne désigne pas le commit compilé. Si le tag désigne déjà un autre
 commit, le message demande un nouveau numéro de build, jamais le déplacement du
 tag. Une version transmise différente de celle de `pubspec.yaml` est refusée,
 sauf si `FUZE_ALLOW_BUILD_NAME_OVERRIDE=1` confirme ce choix : le tag est alors
@@ -83,8 +84,10 @@ la distribution de sources les éléments suivants.
   et son répertoire `LICENSES` : 3.12_git, commit `566cd3a5` de `master` (fusion
   de `release/3.11.8`), et non la version publiée 3.11.8. La révision amont et
   les dépendances sont identifiées par [tools/openvpn-pins.json](tools/openvpn-pins.json).
-- Les versions épinglées des composants MPL du moteur Go, y compris les quatre
-  fichiers modifiés de Xray-core tels qu’ils ont été compilés. Conserver le
+- Les versions épinglées des composants MPL du moteur Go, y compris tous les
+  fichiers modifiés de Xray-core tels qu’ils ont été compilés. Leur liste
+  figure dans `xray.patched_files_sha256` et dans les
+  [notices](THIRD_PARTY_NOTICES.md#modules-de-libfuzeenginea). Conserver le
   [correctif](ios/engine/xray-ios.patch), les [empreintes attendues](tools/dependency-pins.json),
   [go.mod](ios/engine/go.mod) et [go.sum](ios/engine/go.sum).
 - La provenance et le code des certificats racines Mozilla embarqués par

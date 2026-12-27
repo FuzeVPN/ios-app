@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../app_controller.dart';
 import '../l10n/app_copy.dart';
+import 'notice_card.dart';
 import 'whole_words.dart';
 
 /// Shows [notice] over the page whose control failed: the shared notice may
@@ -27,10 +28,19 @@ Future<bool> showFailureDialog(
             context.copy(notice.titleKey, arguments: notice.arguments),
           ),
         ),
-        content: WholeWords(
-          child: Text(
-            context.copy(notice.messageKey, arguments: notice.arguments),
-          ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            WholeWords(
+              child: Text(
+                context.copy(notice.messageKey, arguments: notice.arguments),
+              ),
+            ),
+            if (notice.supportReference case final String reference) ...[
+              const SizedBox(height: 10),
+              SupportReference(reference: reference),
+            ],
+          ],
         ),
         actions: <Widget>[
           TextButton(

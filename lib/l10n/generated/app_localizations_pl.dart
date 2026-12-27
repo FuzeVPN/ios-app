@@ -302,7 +302,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Zalecane. FuzeVPN korzysta z najszybszego połączenia i zmienia protokół tylko wtedy, gdy Twoja sieć je blokuje. Nie musisz niczego ustawiać.';
+      'Zalecane. Jeśli nie uda się nawiązać połączenia lub przestanie ono odpowiadać, FuzeVPN może wypróbować inny protokół. Nie musisz niczego ustawiać.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -395,6 +395,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get verification_resend => 'Wyślij e-mail ponownie';
+
+  @override
+  String get verification_requestReceived => 'Otrzymaliśmy Twoją prośbę.';
 
   @override
   String get migration_title => 'Zmiana lokalizacji';
@@ -907,6 +910,7 @@ class AppLocalizationsPl extends AppLocalizations {
       'network_captive_portal': 'Wymagane logowanie do sieci',
       'network_unvalidated': 'Sieć bez internetu',
       'api_unreachable': 'FuzeVPN nie odpowiada',
+      'guest_checkout_pending': 'Płatność w toku',
       'guest_claim_pending': 'Zakup do dokończenia',
       'other': 'Usługa niedostępna',
     });
@@ -979,8 +983,10 @@ class AppLocalizationsPl extends AppLocalizations {
           'Ta sieć chyba nie zapewnia dostępu do internetu. Spróbuj innej sieci.',
       'api_unreachable':
           'FuzeVPN nie odpowiada w tej sieci. Spróbuj później lub użyj innej sieci.',
+      'guest_checkout_pending':
+          'Na stronie trwa płatność powiązana z tym adresem. Spróbuj ponownie po jej zakończeniu.',
       'guest_claim_pending':
-          'Zakup dokonany na stronie internetowej czeka na dokończenie dla tego adresu. Otwórz e-mail, który właśnie do Ciebie wysłaliśmy.',
+          'Zakup dokonany na stronie internetowej czeka na dokończenie dla tego adresu. Otwórz link otrzymany e-mailem lub skontaktuj się z pomocą techniczną.',
       'other': 'Wystąpił błąd serwera. Spróbuj ponownie później.',
     });
     return '$_temp0';

@@ -5530,9 +5530,16 @@ class _UiTunnel implements VpnTunnelGateway {
   }) async {}
 
   @override
-  Future<void> clearOpenVpnIdentity({
+  Future<String> markOpenVpnRelease({
     required String accountId,
     required String deviceId,
+  }) async => 'test-release';
+
+  @override
+  Future<void> clearReleasedOpenVpnIdentity({
+    required String accountId,
+    required String deviceId,
+    required String releaseId,
   }) async {}
 
   Future<void> close() => _states.close();

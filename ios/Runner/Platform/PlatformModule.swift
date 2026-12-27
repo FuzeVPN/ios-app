@@ -135,7 +135,7 @@ final class PlatformModule: VpnMethodModule {
            code.range(of: #"\A[a-z0-9_]{1,64}\z"#, options: .regularExpression) != nil {
             result["message_code"] = code
         }
-        for key in ["connected_at", "received_bytes", "sent_bytes", "latest_handshake"] {
+        for key in ["observed_at", "connected_at", "received_bytes", "sent_bytes", "latest_handshake"] {
             if let value = cached[key] as? Int, value >= 0 { result[key] = value }
         }
         if status == "connected", let families = cached["ip_families"] as? [String] {

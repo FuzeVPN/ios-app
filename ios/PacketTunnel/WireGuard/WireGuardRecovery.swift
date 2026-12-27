@@ -16,6 +16,9 @@ final class WireGuardRecovery {
     private static let leavingPause: UInt64 = 20_000
     private var owner = TunnelOwner.none
     private var replay: StealthReplay?
+    // A physical move can reach the work queue between prepare and connect,
+    // when the app has chosen the next direct stage but no plan is sealed yet.
+    private var movedInStandby = false
     private var generation: UInt64 = 0
     private var nextAttempt: UInt64 = 0
     private var candidate = 0
@@ -45,6 +48,7 @@ final class WireGuardRecovery {
         finishObservation(provider)
         owner = .none
         replay = nil
+        movedInStandby = false
         freezes = 0
         provider.forgetAutomaticMoves()
     }
@@ -71,16 +75,26 @@ final class WireGuardRecovery {
         }
         guard PacketTunnelProvider.cancellableMethods.contains(method) else { return }
         if !reply.ok && provider.currentPhase == .tunnel { return }
+        let moved = movedInStandby
         reset(provider)
         guard reply.ok, !provider.isStopping, provider.currentPhase == .tunnel,
               provider.currentOwner.isWireGuardFamily else { return }
-        keep(request, provider: provider)
+        let plan = moved ? request.afterRoaming() ?? request : request
+        keep(plan, provider: provider)
     }
 
     /// The engine in use, and what can follow it.
     private func keep(_ request: TunnelRequest, provider: PacketTunnelProvider) {
         owner = provider.currentOwner
-        replay = owner == .stealth || !request.automaticStages.isEmpty ? StealthReplay(request) : nil
+        let reusable = owner == .stealth || !request.automaticStages.isEmpty || request.hasRoamingStage
+        replay = reusable ? StealthReplay(request) : nil
+    }
+
+    /// Only a physical move invalidates the exclusions of the first plan.
+    /// A failed wake check also calls pathChanged, even on the same network.
+    func networkChanged() {
+        if owner == .none { movedInStandby = true }
+        replay?.networkChanged()
     }
 
     func update(_ request: TunnelRequest, provider: PacketTunnelProvider) -> TunnelReply {
@@ -115,6 +129,7 @@ final class WireGuardRecovery {
     func silent(_ provider: PacketTunnelProvider) {
         guard !provider.isRecovering else { return }
         restart(provider, silent: true)
+        if provider.isRecovering { provider.wireGuard.rebindIfWritesFailed() }
     }
 
     private func restart(_ provider: PacketTunnelProvider, silent: Bool) {

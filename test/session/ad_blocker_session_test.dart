@@ -10,6 +10,7 @@ import 'package:fuzevpn_ios/core/dns_filter.dart';
 import 'package:fuzevpn_ios/core/models.dart';
 import 'package:fuzevpn_ios/core/repositories.dart';
 
+import '../support/http_transport_doubles.dart' show DelayedHttpOpening;
 import 'support/session_harness.dart';
 
 const _idle = VpnRuntimeState(phase: VpnRuntimePhase.idle);
@@ -44,6 +45,28 @@ Future<DeviceList> _refusingGuestToken(String token) async {
 }
 
 void main() {
+  for (final leave in [false, true]) {
+    test('DNS filter opening across sign out = $leave', () async {
+      final h = await _signedInAccount();
+      addTearDown(h.close);
+      await h.controller.loadAdBlocker();
+      final client = DelayedHttpOpening();
+      h.api.onUpdateDnsFilter = (token, enabled) => client.sendWith(
+        (api) => api.updateDnsFilter(token: token, adBlocking: enabled),
+      );
+      final change = h.controller.setAdBlocking(true);
+      await client.opening.future.timeout(const Duration(seconds: 3));
+      if (leave) await h.controller.signOut();
+      expect(h.controller.isSignedIn, !leave);
+      expect(client.bytes, 0);
+      client.opened.complete();
+      await change;
+      expect(client.requestsClosed, leave ? 0 : 1);
+      expect(client.aborts, leave ? 1 : 0);
+      expect(client.bytes, leave ? isZero : greaterThan(0));
+    });
+  }
+
   group('a guest token renewal', () {
     test('renews a refused read and reads with the new token', () async {
       final h = await _signedInGuest();

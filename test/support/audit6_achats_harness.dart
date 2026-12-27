@@ -38,6 +38,17 @@ BillingSubscription subscriptionOf(
 );
 
 class PurchaseServer extends AccountsServer {
+  Completer<void>? deletionGate;
+
+  @override
+  Future<void> deleteAccount(
+    String token, {
+    required String currentPassword,
+  }) async {
+    if (deletionGate != null) await deletionGate!.future;
+    await super.deleteAccount(token, currentPassword: currentPassword);
+  }
+
   /// The answer of the purchase context for an account without access.
   bool purchaseAllowed = true;
 

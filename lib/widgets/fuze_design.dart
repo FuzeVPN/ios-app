@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app_theme.dart';
+import 'whole_words.dart';
 
 enum FuzePanelTone { surface, wash, dark, signal }
 
@@ -234,7 +235,7 @@ class FuzeAdaptiveText extends StatelessWidget {
         }
         size = lower;
       }
-      return Text(
+      final label = Text(
         text,
         style: resolved.copyWith(fontSize: size),
         textScaler: scaler,
@@ -242,6 +243,11 @@ class FuzeAdaptiveText extends StatelessWidget {
         textAlign: textAlign,
         softWrap: true,
       );
+      // Some single words are still too wide at the smallest base size.
+      // Keep the user's scale everywhere else, including between words.
+      return size == minimumFontSize && !fits(size)
+          ? WholeWords(child: label)
+          : label;
     },
   );
 }

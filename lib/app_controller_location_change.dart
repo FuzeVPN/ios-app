@@ -110,11 +110,51 @@ extension VpnLocationChange on VpnAppController {
     }
   }
 
+  /// A refresh may have changed the row while the confirmation was open.
+  /// Keep the previous tunnel and explain the refusal on the locations tab.
+  Location? validateLocationChoice(
+    Location location, {
+    required bool requireP2p,
+  }) {
+    final current = _listed(location.id);
+    if (current != null && (!requireP2p || current.p2pAllowed)) return current;
+    _refuseLocationChoice(location, p2p: current != null);
+    return null;
+  }
+
+  void _refuseLocationChoice(Location location, {required bool p2p}) {
+    notice = _locationsFailure = AppNotice(
+      titleKey: p2p ? 'locations.filterP2p' : 'notice.targetUnavailable.title',
+      messageKey: 'connection.locationUnavailable',
+      arguments: {'name': location.displayName},
+    );
+    notifyListeners();
+  }
+
+  // Keep the filter through a refresh or permission prompt, including when
+  // a new access token lets the same request be sent a second time.
+  void _checkP2pChoice() {
+    final change = _locationChangeOperation;
+    if (change == null) return;
+    final target = change.p2pTarget;
+    if (target == null) return;
+    if (change.connecting && selectedLocation?.id != target.id) {
+      // Registration reconciliation may suggest another location. It was
+      // never confirmed, even if it too happens to offer P2P.
+      _refuseLocationChoice(target, p2p: true);
+      throw const SessionOperationCancelled();
+    }
+    if (validateLocationChoice(target, requireP2p: true) == null) {
+      throw const SessionOperationCancelled();
+    }
+  }
+
   /// [reconnect]: the target may be where the tunnel already is; it then
   /// reconnects there, as split tunneling does to apply a new list.
   Future<void> changeLocationAndConnect(
     Location location, {
     bool reconnect = false,
+    bool requireP2p = false,
   }) async {
     bool canProceed() =>
         canChangeLocation ||
@@ -123,13 +163,13 @@ extension VpnLocationChange on VpnAppController {
             !amneziaRenewalRequired &&
             tunnelState.locationId == location.id);
     if (!canProceed()) return;
-    final candidates = locations.where((item) => item.id == location.id);
-    final Location? target = candidates.isEmpty ? null : candidates.first;
+    var target = validateLocationChoice(location, requireP2p: requireP2p);
+    if (target == null) return;
     // A tile can have started an older profile. Each new user request
     // follows the saved choice, including Automatic after a fallback.
     final active = tunnelState.protocol;
     final protocol = selectedProtocol;
-    if (target == null || !target.supports(protocol)) {
+    if (!target.supports(protocol)) {
       notice = _controllerNotice('protocol_unavailable_at_location');
       notifyListeners();
       return;
@@ -145,15 +185,19 @@ extension VpnLocationChange on VpnAppController {
     if (_guestSessionNearExpiry) {
       if (!await _renewGuestForConnection(allowCache: false)) return;
       if (!canProceed() || !_sessionLive(_session!)) return;
+      target = validateLocationChoice(location, requireP2p: requireP2p);
+      if (target == null) return;
+      if (!target.supports(protocol)) {
+        notice = _controllerNotice('protocol_unavailable_at_location');
+        notifyListeners();
+        return;
+      }
       // Renewal may have refreshed the catalogue or replaced the tunnel.
       // A reconnect may only stop the tunnel for the original destination.
       if (reconnect &&
           (!isConnected ||
               tunnelState.locationId != target.id ||
-              tunnelState.protocol != active ||
-              !locations.any(
-                (item) => item.id == target.id && item.supports(protocol),
-              ))) {
+              tunnelState.protocol != active)) {
         return;
       }
     }
@@ -168,6 +212,7 @@ extension VpnLocationChange on VpnAppController {
     change = _LocationChangeOperation(
       sourceLocationId: activeLocation,
       targetLocationId: target.id,
+      p2pTarget: requireP2p ? target : null,
       protocol: protocol,
       matches: () =>
           !_disposed &&
@@ -185,6 +230,7 @@ extension VpnLocationChange on VpnAppController {
     notifyListeners();
     try {
       change.check();
+      _checkP2pChoice();
       // Error also needs a confirmed native stop: its runtime may still exist.
       if (tunnelState.phase != VpnRuntimePhase.idle) {
         // Told before the stop: once the tunnel is gone, the tile never
@@ -195,9 +241,11 @@ extension VpnLocationChange on VpnAppController {
         if (tunnelState.phase != VpnRuntimePhase.idle) return;
       }
       change.check();
+      _checkP2pChoice();
       _resetMigration();
       await _selectLocation(target);
       change.check();
+      _checkP2pChoice();
       if (isIdentityBusy ||
           isConnecting ||
           _disconnectsInFlight > 0 ||
@@ -263,11 +311,13 @@ class _LocationChangeOperation extends SessionOperation {
   _LocationChangeOperation({
     required this.sourceLocationId,
     required this.targetLocationId,
+    required this.p2pTarget,
     required this.protocol,
     required this.matches,
   });
   final String? sourceLocationId;
   final String targetLocationId;
+  final Location? p2pTarget;
   final VpnProtocol protocol;
   final bool Function() matches;
   bool activating = false;

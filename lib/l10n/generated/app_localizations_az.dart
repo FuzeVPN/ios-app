@@ -300,7 +300,7 @@ class AppLocalizationsAz extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Tövsiyə olunur. FuzeVPN ən sürətli bağlantıdan istifadə edir və protokolu yalnız şəbəkəniz onu bloklayarsa dəyişir. Heç nəyi tənzimləməyinizə ehtiyac yoxdur.';
+      'Tövsiyə olunur. Bağlantı qurulmasa və ya cavab verməsə, FuzeVPN başqa protokolu sınaya bilər. Heç nəyi tənzimləməyinizə ehtiyac yoxdur.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -393,6 +393,9 @@ class AppLocalizationsAz extends AppLocalizations {
 
   @override
   String get verification_resend => 'E-poçtu yenidən göndərin';
+
+  @override
+  String get verification_requestReceived => 'Sorğunuz alındı.';
 
   @override
   String get migration_title => 'Məkan dəyişikliyi';
@@ -902,6 +905,7 @@ class AppLocalizationsAz extends AppLocalizations {
       'network_captive_portal': 'Şəbəkəyə daxil olmaq lazımdır',
       'network_unvalidated': 'İnternetsiz şəbəkə',
       'api_unreachable': 'FuzeVPN cavab vermir',
+      'guest_checkout_pending': 'Ödəniş davam edir',
       'guest_claim_pending': 'Tamamlanmalı alış',
       'other': 'Xidmət əlçatan deyil',
     });
@@ -978,8 +982,10 @@ class AppLocalizationsAz extends AppLocalizations {
           'Görünür, bu şəbəkə internetə çıxış vermir. Başqa şəbəkə sınayın.',
       'api_unreachable':
           'FuzeVPN bu şəbəkədən cavab vermir. Sonra yenidən cəhd edin və ya başqa şəbəkədən istifadə edin.',
+      'guest_checkout_pending':
+          'Bu ünvan üçün veb-saytda ödəniş əməliyyatı davam edir. O başa çatdıqdan sonra yenidən cəhd edin.',
       'guest_claim_pending':
-          'Veb-saytda edilmiş alış bu ünvan üçün hələ tamamlanmayıb. İndicə sizə göndərdiyimiz e-poçtu açın.',
+          'Veb-saytda edilmiş alış bu ünvan üçün hələ tamamlanmayıb. E-poçtla aldığınız keçidi açın və ya dəstək xidməti ilə əlaqə saxlayın.',
       'other': 'Server xətası baş verdi. Daha sonra yenidən cəhd edin.',
     });
     return '$_temp0';

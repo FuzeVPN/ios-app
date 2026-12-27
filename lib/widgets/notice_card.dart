@@ -21,6 +21,7 @@ class NoticeCard extends StatelessWidget {
         const {
           'account.deletionAccepted',
           'guest.claimSuccess',
+          'verification.requestReceived',
         }.contains(current.messageKey) ||
         current.titleKey == 'notice.controller.title' &&
             current.messageKey == 'notice.controller.message' &&
@@ -103,25 +104,7 @@ class NoticeCard extends StatelessWidget {
         ),
         if (current.supportReference case final String reference) ...<Widget>[
           const SizedBox(height: 10),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-            decoration: BoxDecoration(
-              color: foreground.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: SelectableText(
-              context.copy(
-                'notice.diagnosticCode',
-                arguments: <String, Object?>{'code': reference},
-              ),
-              style: FuzeVpnTheme.mono(fontSize: 12, color: foreground),
-            ),
-          ),
-          _CopyReference(
-            key: ValueKey<String>(reference),
-            reference: reference,
-            color: foreground,
-          ),
+          SupportReference(reference: reference, color: foreground),
         ],
       ],
     );
@@ -179,6 +162,44 @@ class NoticeCard extends StatelessWidget {
           },
         ),
       ),
+    );
+  }
+}
+
+/// The same selectable, copyable reference in a card or a modal dialog.
+class SupportReference extends StatelessWidget {
+  const SupportReference({super.key, required this.reference, this.color});
+
+  final String reference;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final foreground = color ?? Theme.of(context).colorScheme.onSurface;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          decoration: BoxDecoration(
+            color: foreground.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: SelectableText(
+            context.copy(
+              'notice.diagnosticCode',
+              arguments: <String, Object?>{'code': reference},
+            ),
+            style: FuzeVpnTheme.mono(fontSize: 12, color: foreground),
+          ),
+        ),
+        _CopyReference(
+          key: ValueKey<String>(reference),
+          reference: reference,
+          color: foreground,
+        ),
+      ],
     );
   }
 }

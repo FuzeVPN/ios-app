@@ -5,19 +5,37 @@ class AccountPage extends StatelessWidget {
 
   final VpnAppController controller;
 
+  bool get _preferenceFailure =>
+      controller.notice?.messageKey == 'notice.preferenceSave.message' &&
+      const {
+        'theme',
+        'locale',
+      }.contains(controller.notice?.arguments['preference']);
+
   @override
   Widget build(BuildContext context) => _PageBody(
     // iOS may also take a touch on the Back button of a page above this one
     // for a tap on the status bar, which would scroll this list to its top.
     primary: false,
     onRefresh: controller.refreshDevices,
+    feedback: _preferenceFailure
+        ? NoticeCard(
+            notice: controller.notice,
+            onDismiss: controller.clearNotice,
+          )
+        : null,
     children: <Widget>[
       FuzePageHeader(
         title: context.copy('settings.title'),
         description: context.copy('settings.subtitle'),
       ),
-      NoticeCard(notice: controller.notice, onDismiss: controller.clearNotice),
-      if (controller.notice != null) const SizedBox(height: 12),
+      if (!_preferenceFailure && controller.notice != null) ...<Widget>[
+        NoticeCard(
+          notice: controller.notice,
+          onDismiss: controller.clearNotice,
+        ),
+        const SizedBox(height: 12),
+      ],
       _AccountProfileCard(controller: controller),
       const SizedBox(height: 20),
       SubscriptionCard(
@@ -175,6 +193,8 @@ class _AccountProfileCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final foreground = FuzeVpnTheme.paper;
     final profile = controller.profile;
+    final awaitingProfile =
+        profile?.isGuest == true && controller.awaitingClaimedProfile;
     final hiddenIdentity =
         profile?.isGuest == true || profile?.profileRedacted == true;
     final nameParts = [
@@ -231,15 +251,17 @@ class _AccountProfileCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      FuzeEyebrow(
-                        context.copy('settings.account'),
-                        color: foreground.withValues(alpha: .75),
-                      ),
-                      const SizedBox(height: 6),
+                      if (!awaitingProfile) ...[
+                        FuzeEyebrow(
+                          context.copy('settings.account'),
+                          color: foreground.withValues(alpha: .75),
+                        ),
+                        const SizedBox(height: 6),
+                      ],
                       Text(
                         hiddenIdentity
                             ? context.copy(
-                                profile?.isGuest == true
+                                profile?.isGuest == true && !awaitingProfile
                                     ? 'guest.accountTitle'
                                     : 'settings.account',
                               )
@@ -266,20 +288,28 @@ class _AccountProfileCard extends StatelessWidget {
               ],
             ),
             if (hiddenIdentity) ...[
-              const SizedBox(height: 16),
-              Text(
-                context.copy(
-                  profile?.isGuest == true
-                      ? 'guest.accountDescription'
-                      : 'guest.profileUnavailable',
+              if (!awaitingProfile ||
+                  controller.notice?.messageKey != 'guest.claimSuccess') ...[
+                const SizedBox(height: 16),
+                Text(
+                  context.copy(
+                    awaitingProfile
+                        ? 'guest.claimSuccess'
+                        : profile?.isGuest == true
+                        ? 'guest.accountDescription'
+                        : 'guest.profileUnavailable',
+                  ),
+                  key: const ValueKey('guest-profile-description'),
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: foreground.withValues(alpha: .85),
+                  ),
                 ),
-                key: const ValueKey('guest-profile-description'),
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: foreground.withValues(alpha: .85),
-                ),
-              ),
-              if (profile?.isGuest == true) ...[
-                if (profile?.canClaimAccount == true) ...[
+              ],
+              if (awaitingProfile) ...[
+                const SizedBox(height: 20),
+                _RefreshClaimedProfile(controller: controller),
+              ] else if (profile?.isGuest == true) ...[
+                if (controller.canSubmitGuestClaim) ...[
                   const SizedBox(height: 20),
                   FilledButton(
                     key: const ValueKey('guest-create-account'),
@@ -297,7 +327,7 @@ class _AccountProfileCard extends StatelessWidget {
                     ),
                   ),
                 ],
-                SizedBox(height: profile?.canClaimAccount == true ? 8 : 20),
+                SizedBox(height: controller.canSubmitGuestClaim ? 8 : 20),
                 TextButton(
                   key: const ValueKey('guest-existing-subscriber-sign-in'),
                   style: TextButton.styleFrom(foregroundColor: foreground),
@@ -366,6 +396,63 @@ class _AccountProfileCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The account exists. Only its profile can be requested again.
+class _RefreshClaimedProfile extends StatefulWidget {
+  const _RefreshClaimedProfile({required this.controller});
+  final VpnAppController controller;
+
+  @override
+  State<_RefreshClaimedProfile> createState() => _RefreshClaimedProfileState();
+}
+
+class _RefreshClaimedProfileState extends State<_RefreshClaimedProfile> {
+  bool _refreshing = false;
+  bool _failed = false;
+
+  Future<void> _refresh() async {
+    if (_refreshing || !widget.controller.awaitingClaimedProfile) return;
+    setState(() {
+      _refreshing = true;
+      _failed = false;
+    });
+    await widget.controller.refreshGuestAccount();
+    if (!mounted) return;
+    setState(() {
+      _refreshing = false;
+      _failed = widget.controller.awaitingClaimedProfile;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      FilledButton(
+        key: const ValueKey('guest-claim-refresh-profile'),
+        onPressed: _refreshing || widget.controller.isGuestActionBusy
+            ? null
+            : _refresh,
+        child: _refreshing
+            ? const SizedBox.square(
+                dimension: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : Text(context.copy('action.refresh'), textAlign: TextAlign.center),
+      ),
+      if (_failed) ...[
+        const SizedBox(height: 8),
+        Semantics(
+          liveRegion: true,
+          child: Text(
+            context.copy('guest.serviceUnavailable'),
+            style: const TextStyle(color: FuzeVpnTheme.paper),
+          ),
+        ),
+      ],
+    ],
+  );
 }
 
 class EmptyDevicesCard extends StatelessWidget {
@@ -618,7 +705,7 @@ class _AppearanceCard extends StatelessWidget {
     onTap: () => _showPreferenceSheet(
       context,
       title: context.copy('settings.appearance'),
-      children: ThemeMode.values
+      children: (sheetContext) => ThemeMode.values
           .map(
             (mode) => ListTile(
               key: ValueKey('theme-${mode.name}'),
@@ -628,13 +715,14 @@ class _AppearanceCard extends StatelessWidget {
                 ThemeMode.dark => Icons.dark_mode_outlined,
                 ThemeMode.system => Icons.brightness_auto_outlined,
               }),
-              title: Text(_themeLabel(context, mode)),
+              title: Text(_themeLabel(sheetContext, mode)),
               trailing: controller.themeMode == mode
                   ? const Icon(Icons.check_circle)
                   : null,
               selected: controller.themeMode == mode,
               onTap: () {
-                Navigator.of(context).pop();
+                if (ModalRoute.isCurrentOf(sheetContext) != true) return;
+                Navigator.of(sheetContext).pop();
                 controller.setThemeMode(mode);
               },
             ),
@@ -648,7 +736,7 @@ Future<void> _showPreferenceSheet(
   BuildContext context, {
   required String title,
   String? description,
-  required List<Widget> children,
+  required List<Widget> Function(BuildContext) children,
 }) => showModalBottomSheet<void>(
   context: context,
   showDragHandle: true,
@@ -673,7 +761,7 @@ Future<void> _showPreferenceSheet(
                 style: Theme.of(sheetContext).textTheme.headlineSmall,
               ),
             ),
-            ...children,
+            ...children(sheetContext),
             if (description != null)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),

@@ -302,7 +302,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'پیشنهادی. FuzeVPN از سریع‌ترین اتصال استفاده می‌کند و فقط وقتی شبکهٔ شما آن را مسدود کند، پروتکل را تغییر می‌دهد. نیازی به تنظیم چیزی ندارید.';
+      'پیشنهادی. اگر اتصال برقرار نشود یا دیگر پاسخ ندهد، FuzeVPN می‌تواند پروتکل دیگری را امتحان کند. نیازی به تنظیم چیزی ندارید.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -395,6 +395,9 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get verification_resend => 'ارسال دوباره ایمیل';
+
+  @override
+  String get verification_requestReceived => 'درخواست شما دریافت شد.';
 
   @override
   String get migration_title => 'تغییر مکان';
@@ -902,6 +905,7 @@ class AppLocalizationsFa extends AppLocalizations {
       'network_captive_portal': 'ورود به شبکه لازم است',
       'network_unvalidated': 'شبکه بدون اینترنت',
       'api_unreachable': 'FuzeVPN پاسخ نمی‌دهد',
+      'guest_checkout_pending': 'پرداخت در حال انجام است',
       'guest_claim_pending': 'خرید تکمیل نشده است',
       'other': 'سرویس در دسترس نیست',
     });
@@ -971,8 +975,10 @@ class AppLocalizationsFa extends AppLocalizations {
           'به نظر می‌رسد این شبکه دسترسی به اینترنت نمی‌دهد. شبکه دیگری را امتحان کنید.',
       'api_unreachable':
           'FuzeVPN از این شبکه پاسخ نمی‌دهد. بعداً دوباره تلاش کنید یا از شبکه دیگری استفاده کنید.',
+      'guest_checkout_pending':
+          'یک پرداخت برای این نشانی در وب‌سایت در حال انجام است. پس از پایان آن دوباره تلاش کنید.',
       'guest_claim_pending':
-          'خریدی که در وب‌سایت انجام شده، برای این نشانی در انتظار تکمیل است. ایمیلی را که همین حالا برایتان فرستادیم باز کنید.',
+          'خریدی که در وب‌سایت انجام شده، برای این نشانی در انتظار تکمیل است. پیوندی را که از طریق ایمیل دریافت کردید باز کنید یا با پشتیبانی تماس بگیرید.',
       'other': 'خطایی در سرور رخ داد. بعداً دوباره تلاش کنید.',
     });
     return '$_temp0';

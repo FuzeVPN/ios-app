@@ -466,7 +466,7 @@ extension WireGuardController {
                 solicit()
                 nextProbe = current + WireGuardController.solicitPeriodMs
             }
-            if read() { return true }
+            if read() { return running() }
             if !running() { return false }
             let afterRead = MonotonicClock.nowMs()
             if afterRead >= deadline { return false }
@@ -482,9 +482,11 @@ extension WireGuardController {
             if sample.stoppedCode != FuzeCode.ok { observation.stopped = true }
             observation.stats = WireGuardPeerStats(sample)
             observation.reads += 1
-            return sample.handshake != 0
+            return observation.stats.hasHandshake
         case .failure(let error):
-            if error.code == FuzeCode.unknownHandle { observation.stopped = true }
+            if error.code == FuzeCode.unknownHandle || error.code == FuzeCode.engineStopped {
+                observation.stopped = true
+            }
             return false
         }
     }
@@ -509,8 +511,7 @@ extension WireGuardController {
         guard running() else { return false }
         return waitForHandshake(windowMs: WireGuardController.initialTrafficWindowMs,
                                 attemptDeadline: attemptsDeadline, solicit: solicit, read: {
-            self.observe(handle, observation) &&
-                observation.stats.handshake == first.handshake && observation.stats.rx > first.rx
+            self.observe(handle, observation) && observation.stats.receivedTraffic(since: first)
         }, running: running)
     }
 

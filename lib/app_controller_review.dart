@@ -1,9 +1,9 @@
 part of 'app_controller.dart';
 
-/// Google Play's review card (In-App Review API), asked for after a stop the
+/// The platform review card, asked for after a stop the
 /// user requested, once enough connections succeeded, then spaced out as
 /// [ReviewPromptState] says. Optional and silent: a platform without it, a
-/// storage failure or Play's refusal shows nothing and never touches the VPN.
+/// storage failure or the store's refusal shows nothing and never touches the VPN.
 extension _ReviewPrompt on VpnAppController {
   InAppReviewGateway? get _reviewGateway =>
       _tunnel is InAppReviewGateway ? _tunnel as InAppReviewGateway : null;
@@ -11,13 +11,24 @@ extension _ReviewPrompt on VpnAppController {
   /// A tunnel that comes up counts once; the recovery or the restore of a
   /// connection already counted does not count again.
   void _noteTunnelForReview(VpnRuntimeState previous, VpnRuntimeState state) {
+    // An unproven attempt recovered by iOS has no start time until the
+    // extension confirms it. A proven tunnel retains its time throughout.
+    final firstProof =
+        previous.isTunnelStatusUnknown &&
+        previous.connectedAt == null &&
+        state.connectedAt != null;
     if (state.phase != VpnRuntimePhase.connected ||
         previous.phase == VpnRuntimePhase.connected ||
-        previous.isReconnecting) {
+        (previous.isReconnecting && !firstProof)) {
       return;
     }
+    final restoring = isInitializing && previous.phase == VpnRuntimePhase.idle;
     _updateReviewPrompt((ReviewPromptState current) async {
-      return current.withConnection();
+      final next = current.withConnection(
+        connectedAt: state.connectedAt,
+        restoring: restoring,
+      );
+      return identical(next, current) ? null : next;
     });
   }
 

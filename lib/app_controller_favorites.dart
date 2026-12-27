@@ -7,6 +7,12 @@ extension VpnFavorites on VpnAppController {
   bool get canChangeFavorites => !_disposed && _favoritesLoaded;
   bool isFavoriteLocation(String id) => _favoriteLocationIds.contains(id);
 
+  void dismissFavoriteSaveFailure() {
+    if (_disposed || !favoritesSaveFailed) return;
+    favoritesSaveFailed = false;
+    notifyListeners();
+  }
+
   Future<void> _initializeFavorites() => reloadFavoriteLocations();
 
   Future<void> reloadFavoriteLocations() async {

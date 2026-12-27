@@ -44,7 +44,8 @@ struct WireGuardServices {
 
 extension WireGuardPeerStats {
     init(_ status: EngineStatus) {
-        self.init(tx: status.txBytes, rx: status.rxBytes, handshake: status.handshake)
+        self.init(tx: status.txBytes, rx: status.rxBytes, handshake: status.handshake,
+                  sentPackets: status.txDataPackets, stoppedCode: status.stoppedCode)
     }
 }
 
@@ -428,7 +429,7 @@ final class WireGuardController: EngineController {
         let relayAlive = relay < 0 || FuzeEngine.stealthAlive(relay) == 1
         if case .success(let sample) = status, sample.stoppedCode == FuzeCode.ok, relayAlive {
             lock.lock()
-            guard generation == expected else {
+            guard generation == expected, activePeer.isActive else {
                 lock.unlock()
                 return
             }
@@ -487,27 +488,48 @@ final class WireGuardController: EngineController {
         host.engineDidStopUnexpectedly(owner: kind, error: failure.error())
     }
 
-    /// One peer health observation for `session.status` (nil = unknown).
-    func observePeerHealth() -> Bool? {
+    /// A sustained stall with no successful UDP writes can come from the
+    /// local socket. Reopen it once at the start of the recovery.
+    func rebindIfWritesFailed() {
+        lock.lock()
+        let handle = activePeer.needsRebind ? tunnelHandle : -1
+        lock.unlock()
+        if handle >= 0 { FuzeEngine.pathChanged(handle) }
+    }
+
+    /// Use one sample for the health and counters in `session.status`.
+    /// A nil observation means the engine is no longer running.
+    func observePeerHealth() -> (healthy: Bool?, sample: EngineStatus?)? {
         lock.lock()
         let handle = tunnelHandle
         let expected = generation
         let active = activePeer.isActive
-        let previous = peerHealthy
         lock.unlock()
         guard handle >= 0, active else { return nil }
-        guard case .success(let sample) = FuzeEngine.status(handle), sample.stoppedCode == FuzeCode.ok else {
-            return previous
-        }
+        let reading = FuzeEngine.status(handle)
         lock.lock()
         defer { lock.unlock() }
-        guard generation == expected else { return peerHealthy }
+        // A concurrent replacement invalidates this sample. Its successor
+        // needs a fresh proof, but this read cannot declare it stopped.
+        guard generation == expected, tunnelHandle == handle else { return (nil, nil) }
+        guard activePeer.isActive else { return nil }
+        if case .failure(let error) = reading, error.code == FuzeCode.engineStats {
+            return (peerHealthy, nil)
+        }
+        guard case .success(let sample) = reading, sample.stoppedCode == FuzeCode.ok else {
+            // An older read can complete after this one. Retire this peer
+            // now so it cannot be proved healthy again before runtime teardown.
+            activePeer.stopped()
+            peerHealthy = nil
+            lastStatus = nil
+            return nil
+        }
         let now = MonotonicClock.nowMs()
         lastStatus = sample
         lastStatusAt = now
         let healthy = activePeer.observe(WireGuardPeerStats(sample), nowMs: now)
         peerHealthy = healthy
-        return healthy
+        return (healthy, sample)
     }
 
     func recoveryProbe() -> WireGuardProbe? {
@@ -534,9 +556,8 @@ final class WireGuardController: EngineController {
             "receivedMessages": .int(Int64(clamping: sample.rxDataMessages)),
             "sentPackets": .int(Int64(clamping: sample.txDataPackets)),
         ]
-        let unix = sample.lastHandshakeUnixSeconds
-        if unix > 0 && unix <= Int64.max / 1_000 {
-            counters["latestHandshake"] = .int(unix * 1_000)
+        if let latest = sample.handshakeMilliseconds {
+            counters["latestHandshake"] = .int(latest)
         }
         return .object(counters)
     }

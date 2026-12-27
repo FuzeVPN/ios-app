@@ -234,12 +234,14 @@ void main() {
       responses['getDiagnosticSnapshot'] = <String, Object?>{
         'status': 'connected',
         'protocol': 'wireguard',
+        'observed_at': 1755123456800,
         'sent_bytes': 0,
         'received_bytes': 31,
         'system_protection': {'always_on': false},
       };
       final state = await bridge.diagnosticSnapshot();
       expect(state.phase, VpnRuntimePhase.connected);
+      expect(state.observedAt?.millisecondsSinceEpoch, 1755123456800);
       expect(state.sentBytes, 0);
       expect(state.receivedBytes, 31);
       expect(state.systemProtection.alwaysOn, isFalse);
@@ -417,6 +419,39 @@ void main() {
         calls[1].arguments as Map<Object?, Object?>;
     expect(migrationArguments['device_id'], 'device-a');
     expect(migrationArguments['payload'], contains('migration-a'));
+    _expectNoFreeStorageKeys(calls);
+  });
+
+  test('first WireGuard registration is scoped to the account and key', () async {
+    const location = Location(
+      id: 'node-a',
+      city: 'Paris',
+      displayName: 'Paris A',
+      countryCode: 'FR',
+    );
+    await bridge.rememberWireGuardRegistration(
+      accountId: 'user-a',
+      publicKey: 'enrolment-key',
+      location: location,
+    );
+    final descriptor = {
+      'location_id': 'node-a',
+      'location_name': 'Paris A',
+      'country_code': 'FR',
+      'city': 'Paris',
+    };
+    responses['readWireGuardRegistration'] = descriptor;
+    final result = await bridge.readWireGuardRegistration(accountId: 'user-a');
+    expect(result?.id, 'node-a');
+    expect(result?.displayName, 'Paris A');
+    expect(result?.supportedProtocols, {VpnProtocol.wireGuard});
+    expect(calls.first.method, 'rememberWireGuardRegistration');
+    expect(calls.first.arguments, {
+      'account_id': 'user-a',
+      'public_key': 'enrolment-key',
+      ...descriptor,
+    });
+    expect(calls.last.arguments, {'account_id': 'user-a'});
     _expectNoFreeStorageKeys(calls);
   });
 

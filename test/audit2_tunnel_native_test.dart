@@ -38,7 +38,9 @@ void main() {
   test('OpenVPN reaches its IPv4 endpoint through NAT64 only', () {
     final source = _source(core);
     final profile = _source('ios/PacketTunnel/OpenVPN/FZOpenVPNProfile.hpp');
-    final contract = _source('ios/PacketTunnel/OpenVPN/FZActivationContract.hpp');
+    final contract = _source(
+      'ios/PacketTunnel/OpenVPN/FZActivationContract.hpp',
+    );
     expect(
       profile,
       contains(r'"client\ndev tun\n" + TransportDirectives(a.endpoint)'),
@@ -83,32 +85,40 @@ void main() {
     );
   });
 
-  test(
-    'the Go engine synthesizes NAT64 addresses at start and path change',
-    () {
-      final tunnel = _source('ios/engine/tunnel.go');
-      expect(
-        tunnel,
-        contains(
-          'config.endpoint = nat64Transport(config.origin, config.endpoint)',
-        ),
-      );
-      final refresh = tunnel.substring(
-        tunnel.indexOf('func (t *tunnel) pathChanged()'),
-      );
-      expect(
-        refresh.indexOf('t.refreshEndpoint()'),
-        lessThan(refresh.indexOf('t.dev.BindUpdate()')),
-      );
-      expect(
-        _source('ios/engine/stealth_dialer.go'),
-        contains('remote := nat64Transport(t.remote.Addr(), t.remote)'),
-      );
-      final darwin = _source('ios/engine/nat64_darwin.go');
-      expect(darwin, contains('hints.ai_family = AF_UNSPEC;'));
-      expect(darwin, isNot(contains('AI_ADDRCONFIG;')));
-    },
-  );
+  test('the Go engine refreshes NAT64 at start, path change and retry', () {
+    final tunnel = _source('ios/engine/tunnel.go');
+    final start = _body(tunnel, 'func openTunnel(', end: '\n}\n');
+    final resolve = start.indexOf(
+      'endpoint, resolved := resolveTransport(config.origin, config.endpoint)',
+    );
+    expect(resolve, greaterThanOrEqualTo(0));
+    final assign = start.indexOf('config.endpoint = endpoint');
+    expect(assign, greaterThan(resolve));
+    expect(start.indexOf('config.uapi()'), greaterThan(assign));
+    expect(start, contains('go t.watchPaths(resolved)'));
+    final worker = _body(
+      tunnel,
+      'func (t *tunnel) watchPaths(resolved bool)',
+      end: '\n}\n',
+    );
+    final retry = worker.indexOf('case <-retry:');
+    expect(retry, greaterThanOrEqualTo(0));
+    final refresh = worker.indexOf('resolved = t.refreshEndpoint()');
+    expect(refresh, greaterThan(retry));
+    expect(worker.indexOf('t.dev.BindUpdate()'), greaterThan(refresh));
+    expect(worker, contains('if needsBind || !resolved {'));
+    expect(
+      _body(tunnel, 'func (t *tunnel) refreshEndpoint()', end: '\n}\n'),
+      contains('resolveTransport(t.origin, t.endpoint)'),
+    );
+    expect(
+      _source('ios/engine/stealth_dialer.go'),
+      contains('remote := nat64Transport(t.remote.Addr(), t.remote)'),
+    );
+    final darwin = _source('ios/engine/nat64_darwin.go');
+    expect(darwin, contains('hints.ai_family = AF_UNSPEC;'));
+    expect(darwin, isNot(contains('AI_ADDRCONFIG;')));
+  });
 
   test('OpenVPN reconnects on wake only after a change of network', () {
     final controller = _source(
@@ -155,7 +165,7 @@ void main() {
     expect(rebind, contains('!observed.sameAttachment(as: self)'));
     expect(
       _source('tools/tests/packet-tunnel.sh'),
-      contains('PathObserver}.swift'),
+      contains(RegExp(r'[,{\s]PathObserver[,}]')),
     );
   });
 }

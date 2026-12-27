@@ -98,6 +98,60 @@ const _separateAccount = UserProfile(
 );
 
 void main() {
+  test('audit7 refused guest renewal disregards old online probe', () async {
+    final startsAfterRefusal = <int>[];
+    for (final previousDnsFailure in [false, true]) {
+      final tunnel = _Audit7GuestCache();
+      final h = _Harness(tunnel: tunnel);
+      addTearDown(h.close);
+      h.store
+        ..credential = _credential
+        ..autoResume = true
+        ..storedSession = AuthSession(
+          accessToken: 'guest-token',
+          expiresAt: DateTime.now().add(const Duration(seconds: 90)),
+        )
+        ..deviceIds['guest-fixture'] = _device.deviceId;
+      h.api.onDevices = (_) async => const DeviceList(
+        limit: 1,
+        devices: [
+          VpnDevice(
+            deviceId: 'device-fixture',
+            name: 'FuzeVPN iOS',
+            location: _location,
+            createdAt: null,
+            profiles: [
+              VpnProfile(protocol: VpnProtocol.wireGuard, status: 'active'),
+            ],
+          ),
+        ],
+      );
+      await h.controller.initialize();
+      await pumpEventQueue();
+      expect(h.api.createdCredentials, isEmpty);
+      expect(h.controller.currentDeviceId, _device.deviceId);
+      if (previousDnsFailure) {
+        h.api.onCreate = (_) async =>
+            throw const ApiNetworkException(stage: 'dns');
+        await h.controller.connect();
+        await pumpEventQueue();
+        expect(tunnel.probes, 1);
+        expect(tunnel.starts, 1);
+        await h.controller.disconnect();
+        await pumpEventQueue();
+      }
+      final before = tunnel.starts;
+      h.api.onCreate = (_) async =>
+          throw const ApiException(statusCode: 401, errorCode: 'unauthorized');
+      await h.controller.connect();
+      await pumpEventQueue();
+      expect(h.api.createdCredentials, hasLength(previousDnsFailure ? 2 : 1));
+      expect(tunnel.probes, previousDnsFailure ? 1 : 0);
+      startsAfterRefusal.add(tunnel.starts - before);
+    }
+    expect(startsAfterRefusal, [0, 0]);
+  });
+
   _guestAdmissionCorrectionTests();
   _reauditFinalGuestTests();
   test(
@@ -299,13 +353,16 @@ void main() {
         throw const ApiNetworkException();
       };
       final beforeMe = h.api.meTokens.length;
+      var offered = false;
       expect(
         await h.controller.claimGuestAccount(
           email: 'new@example.test',
           password: 'fixture-password',
+          onCredentialsAccepted: () => offered = true,
         ),
         isTrue,
       );
+      expect(offered, isFalse);
       expect(h.api.claimCalls, 1);
       expect(h.api.meTokens.length, greaterThan(beforeMe));
       expect(h.controller.profile?.isGuest, isFalse);
@@ -2715,6 +2772,37 @@ class _ReachabilityTunnel extends _Tunnel implements NetworkReachabilityProbe {
   Future<NetworkReachability> networkReachability() async {
     probes++;
     return reachability;
+  }
+}
+
+class _Audit7GuestCache extends _ReachabilityTunnel
+    implements PreparedVpnGateway {
+  _Audit7GuestCache() : super(NetworkReachability.online);
+  int starts = 0;
+
+  @override
+  Future<bool> hasCachedProfile({
+    required String accountId,
+    required String deviceId,
+    required String locationId,
+    required bool amnezia,
+  }) async => !amnezia &&
+      accountId == 'guest-fixture' &&
+      locationId == _location.id &&
+      deviceId == _device.deviceId;
+
+  @override
+  Future<void> connectPreparedProfile({
+    required String accountId,
+    required String deviceId,
+    required String locationId,
+    required ProtocolPreference preference,
+  }) async {
+    starts++;
+    emit(const VpnRuntimeState(
+      phase: VpnRuntimePhase.connected,
+      protocol: VpnProtocol.wireGuard,
+    ));
   }
 }
 

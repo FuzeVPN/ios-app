@@ -68,6 +68,12 @@ struct EngineStatus: Equatable {
     var handshake: UInt64 {
         lastHandshakeUnixSeconds > 0 ? UInt64(lastHandshakeUnixSeconds) : 0
     }
+
+    /// Both session.status and trafficStatistics publish Unix milliseconds.
+    var handshakeMilliseconds: Int64? {
+        guard lastHandshakeUnixSeconds > 0, lastHandshakeUnixSeconds <= Int64.max / 1_000 else { return nil }
+        return lastHandshakeUnixSeconds * 1_000
+    }
 }
 
 /// Converts the C string handed to the log callback. Accepts both the

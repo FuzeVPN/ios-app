@@ -233,6 +233,19 @@ class GoToolchainTests(unittest.TestCase):
         notice = read("licenses/fuzeengine-NOTICES.txt")
         self.assertEqual({self.version}, set(re.findall(r"\bGo ([0-9]+\.[0-9]+\.[0-9]+)\b", notice)))
 
+    def test_module_patches_and_notices_match_the_build_inputs(self):
+        pins = json.loads(read("tools/dependency-pins.json"))
+        notices = read("THIRD_PARTY_NOTICES.md")
+        for name in ("xray", "amneziawg"):
+            with self.subTest(module=name):
+                paths = pins[name]["patched_files_sha256"]
+                self.assertTrue(paths)
+                patch = read(pins[name]["patch"])
+                self.assertCountEqual(paths.keys(), re.findall(r"(?m)^\+\+\+ b/(.+)$", patch))
+                for path in paths:
+                    self.assertIn(f"`{path}`", notices)
+        self.assertIn("xray.patched_files_sha256", read("LICENSING.md"))
+
     def test_ios_documents_name_the_pinned_go(self):
         go = re.compile(r"\bGo ([0-9]+\.[0-9]+\.[0-9]+)\b")
         self.assertEqual({self.version}, set(go.findall(read("docs/IOS.md"))))
@@ -241,6 +254,88 @@ class GoToolchainTests(unittest.TestCase):
                 if line.startswith("| Go, bibliothèque standard et runtime |")]
         self.assertEqual(1, len(rows))
         self.assertTrue(rows[0].startswith("| Go, bibliothèque standard et runtime | %s |" % self.version))
+
+
+@unittest.skipUnless(BASH, "bash is required")
+class EngineCacheTests(unittest.TestCase):
+    def setUp(self):
+        work = tempfile.TemporaryDirectory(prefix="engine cache ")
+        self.addCleanup(work.cleanup)
+        self.work = Path(work.name)
+        self.builder = read("tools/build-engine.sh")
+
+    def shell(self, script):
+        result = subprocess.run([BASH, "-c", "set -euo pipefail\n" + script],
+                                cwd=self.work, capture_output=True, text=True, timeout=30)
+        self.assertEqual(0, result.returncode, result.stderr)
+        return result.stdout.strip()
+
+    @unittest.skipIf(sys.platform == "win32", "the Darwin builder uses POSIX file locks")
+    def test_cache_lock_stays_held_until_the_build_shell_exits(self):
+        import fcntl
+        begin = self.builder.index('exec 9>"$FUZE_NATIVE_DIR/.fuzeengine.lock"')
+        end = self.builder.index("\n\n", begin)
+        self.assertLess(begin, self.builder.index("source_hash="))
+        # A separate open must conflict even after the helper process exits.
+        self.shell("FUZE_NATIVE_DIR=.\n" + self.builder[begin:end] + """
+/usr/bin/python3 -I - <<'PY'
+import fcntl
+with open(".fuzeengine.lock") as stream:
+    try:
+        fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        pass
+    else:
+        raise SystemExit("a concurrent producer can enter the cache")
+PY
+""")
+        with (self.work / ".fuzeengine.lock").open() as stream:
+            fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+    def test_interrupted_publication_never_reuses_a_different_engine(self):
+        # Run the real cache check and publication with tiny stand-ins for
+        # two builds whose Go implementation differs but whose header matches.
+        start = self.builder.index('  if [[ "$force"')
+        check = self.builder[start:self.builder.index("\ndone", start)]
+        start = self.builder.index('  library="$FUZE_NATIVE_DIR/')
+        publish = self.builder[start:self.builder.index('  fuze_log "$library', start)]
+        setup = """
+platform=iphoneos
+force=0
+FUZE_NATIVE_DIR=out
+directory=out/iphoneos/lib
+header=out/fuzeengine.h
+stage=stage
+pending=()
+slices=(stage/input.a)
+fuze_log() { :; }
+"""
+        lib = self.work / "out/iphoneos/lib"
+        stage = self.work / "stage"
+        stage.mkdir()
+        (self.work / "include").mkdir()
+        (self.work / "include/fuzeengine.h").write_bytes(b"common header")
+
+        def prepare(version):
+            (stage / "input.a").write_bytes(version)
+            (stage / "iphoneos.stamp").write_bytes(b"stamp " + version)
+
+        def pending():
+            return self.shell(setup + check + '\necho "${pending[0]:-}"')
+
+        for last_step in ('rm -f "$stamp"', 'mv "$library.partial" "$library"',
+                          'mv "$header.partial" "$header"', 'mv "$stamp.partial" "$stamp"'):
+            with self.subTest(interrupt_after=last_step):
+                prepare(b"A")
+                self.shell(setup + publish)
+                self.assertEqual("", pending())
+                prepare(b"B")
+                self.shell(setup + publish[:publish.index(last_step) + len(last_step)])
+                prepare(b"A")
+                self.assertEqual("iphoneos", pending())
+                self.shell(setup + publish)
+                self.assertEqual(b"A", (lib / "libfuzeengine.a").read_bytes())
+                self.assertEqual("", pending())
 
 
 class OpenVpnInventoryTests(unittest.TestCase):
@@ -421,6 +516,78 @@ class ExportComplianceTests(unittest.TestCase):
             (app / "Info.plist").write_bytes(plistlib.dumps(info, fmt=plistlib.FMT_BINARY))
             with self.assertRaisesRegex(SystemExit, "must declare ITSAppUsesNonExemptEncryption true"):
                 self.check_bundle(app)
+
+    def signed_bundle(self, app, runner=None, tunnel=None, **options):
+        extension = app / "PlugIns/PacketTunnel.appex"
+
+        def signed_output(args, **kwargs):
+            if args[:3] == ["xcrun", "lipo", "-archs"]:
+                return "arm64\n"
+            self.assertEqual(["codesign", "-d", "--entitlements", "-"], args[:-1])
+            self.assertIn(args[-1], (app, extension))
+            own_app = args[-1] == app
+            bundle = validate_project.APP_ID if own_app else validate_project.TUNNEL_ID
+            app_id = "ABCDE12345." + bundle
+            rights = {"application-identifier": app_id, "keychain-access-groups": [app_id],
+                      "com.apple.security.application-groups": ["group.com.fuzevpn.ios"],
+                      "com.apple.developer.networking.networkextension": ["packet-tunnel-provider"]}
+            for key, value in ((runner if own_app else tunnel) or {}).items():
+                if value is None:
+                    del rights[key]
+                else:
+                    rights[key] = value
+            return plistlib.dumps(rights)
+
+        with mock.patch.object(subprocess, "check_output", side_effect=signed_output) as output, \
+                mock.patch.object(subprocess, "run") as verify, contextlib.redirect_stdout(io.StringIO()):
+            validate_project.check_bundle(app, **options)
+        self.assertEqual({app, extension}, {c.args[0][-1] for c in output.call_args_list
+                                           if c.args[0][0] == "codesign"})
+        for target in (app, extension):
+            verify.assert_any_call(["codesign", "--verify", "--strict", target], check=True)
+
+    def test_app_and_extension_need_signed_network_extension_and_app_group(self):
+        with tempfile.TemporaryDirectory() as folder:
+            app = self.make_bundle(folder, code="example")
+            (app / "embedded.mobileprovision").touch()
+            self.signed_bundle(app)
+            for target in ("runner", "tunnel"):
+                for key in ("com.apple.security.application-groups",
+                            "com.apple.developer.networking.networkextension"):
+                    for bad in (None, [], ["other"], "group.com.fuzevpn.ios"):
+                        with self.subTest(target=target, key=key, bad=bad), \
+                                self.assertRaisesRegex(SystemExit, "signature lacks"):
+                            self.signed_bundle(app, **{target: {key: bad}})
+
+    def test_signed_keychain_matches_each_target_even_without_embedded_profiles(self):
+        with tempfile.TemporaryDirectory() as folder:
+            app = self.make_bundle(folder, code="example")
+            groups = "keychain-access-groups"
+            self.signed_bundle(app, tunnel={groups: None}, require_signed=True)
+            (app / "_CodeSignature").mkdir()
+            self.signed_bundle(app)
+            for target, change in (
+                ("runner", {groups: None}),
+                ("runner", {groups: ["OTHER12345.com.fuzevpn.ios"]}),
+                ("tunnel", {groups: ["ABCDE12345.com.fuzevpn.ios"]}),
+                ("tunnel", {"application-identifier": "ABCDE12345.com.fuzevpn.ios"}),
+            ):
+                with self.subTest(target=target, change=change), self.assertRaises(SystemExit):
+                    self.signed_bundle(app, require_signed=True, **{target: change})
+
+    def test_exported_version_must_match_the_build_request_on_both_targets(self):
+        with tempfile.TemporaryDirectory() as folder:
+            app = self.make_bundle(folder, code="example")
+            expected = ("1.4.0", "80400")
+            self.signed_bundle(app, require_signed=True, expected_version=expected)
+            with self.assertRaisesRegex(SystemExit, "expected .*80401"):
+                self.signed_bundle(app, require_signed=True, expected_version=("1.4.0", "80401"))
+            info = app / "PlugIns/PacketTunnel.appex/Info.plist"
+            signed = plistlib.loads(info.read_bytes())
+            signed["CFBundleVersion"] = "80401"
+            info.write_bytes(plistlib.dumps(signed))
+            with self.assertRaisesRegex(SystemExit, "bundle versions differ"):
+                self.signed_bundle(app, require_signed=True, expected_version=expected)
 
     def test_source_and_bundle_checks_include_it(self):
         text = read("tools/xcode/validate_project.py")

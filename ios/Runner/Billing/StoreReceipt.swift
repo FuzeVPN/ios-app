@@ -42,10 +42,22 @@ struct StoreReceipt {
     /// with that member's account token or none: it is never sent for
     /// verification or recovery and never refuses a checkout, since Apple
     /// lets a family member buy their own subscription.
-    static func isEvidence<T: StoreEvidence>(_ transaction: T, includeUpgraded: Bool) -> Bool {
+    private static func isPremiumPurchase<T: StoreEvidence>(_ transaction: T) -> Bool {
         transaction.ownershipType == .purchased && transaction.productType == .autoRenewable
             && PremiumDuration.productIDs.contains(transaction.productID)
+    }
+
+    static func isEvidence<T: StoreEvidence>(_ transaction: T, includeUpgraded: Bool) -> Bool {
+        isPremiumPurchase(transaction)
             && transaction.revocationDate == nil && (includeUpgraded || !transaction.isUpgraded)
+    }
+
+    /// Only a hint to reread the owner's rights. A revoked transaction is
+    /// never projected as a purchase or submitted for verification.
+    static func revocationEvent<T: StoreEvidence>(_ transaction: T) -> [String: String]? {
+        guard isPremiumPurchase(transaction), transaction.revocationDate != nil,
+              let owner = transaction.appAccountToken else { return nil }
+        return ["type": "revoked", "obfuscatedAccountId": owner.uuidString.lowercased()]
     }
 
     /// A premium subscription shared by a family member. It is no evidence

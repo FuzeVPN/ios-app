@@ -27,9 +27,12 @@ class GuestClaimPage extends StatefulWidget {
 }
 
 class _GuestClaimPageState extends State<GuestClaimPage> {
+  static const _paidOrder = 'guest.webClaimPending';
+  static const _webConflicts = {_paidOrder, 'guest.webCheckoutPending'};
   final _form = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
+  final _scroll = ScrollController();
   bool _obscure = true;
   // While a claim runs its form stays, even once another refresh shows the
   // claimed account: the credentials are offered before the form goes away.
@@ -37,6 +40,7 @@ class _GuestClaimPageState extends State<GuestClaimPage> {
 
   @override
   void dispose() {
+    _scroll.dispose();
     _email.clear();
     _password.clear();
     _email.dispose();
@@ -61,7 +65,14 @@ class _GuestClaimPageState extends State<GuestClaimPage> {
     } finally {
       if (mounted) setState(() => _claiming = false);
     }
-    if (!mounted || !claimed) return;
+    if (!mounted) return;
+    if (!claimed) {
+      if (_webConflicts.contains(widget.controller.guestMessageKey) &&
+          _scroll.hasClients) {
+        _scroll.jumpTo(0);
+      }
+      return;
+    }
     Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
@@ -76,10 +87,9 @@ class _GuestClaimPageState extends State<GuestClaimPage> {
     animation: widget.controller,
     builder: (context, _) {
       final busy = widget.controller.isGuestActionBusy;
-      final canClaim =
-          _claiming ||
-          (widget.controller.profile?.isGuest == true &&
-              widget.controller.profile?.canClaimAccount == true);
+      final canClaim = _claiming || widget.controller.canSubmitGuestClaim;
+      final message = widget.controller.guestMessageKey;
+      final webConflict = _webConflicts.contains(message);
       final Widget page = Scaffold(
         key: const ValueKey('guest-claim-page'),
         appBar: AppBar(
@@ -100,10 +110,32 @@ class _GuestClaimPageState extends State<GuestClaimPage> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 560),
               child: ListView(
+                controller: _scroll,
                 padding: const EdgeInsets.all(24),
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 children: [
+                  if (webConflict && message != null) ...[
+                    Semantics(
+                      liveRegion: true,
+                      child: FuzePanel(child: Text(context.copy(message))),
+                    ),
+                    if (message == _paidOrder)
+                      OutlinedButton(
+                        key: const ValueKey('guest-claim-contact-support'),
+                        onPressed: busy
+                            ? null
+                            : () => openExternalLink(
+                                context,
+                                PublicLinks.support,
+                              ),
+                        child: Text(
+                          context.copy('settings.contactSupport'),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    const SizedBox(height: 16),
+                  ],
                   FuzePageHeader(
                     title: context.copy('guest.claimTitle'),
                     description: context.copy('guest.claimDescription'),
@@ -115,14 +147,10 @@ class _GuestClaimPageState extends State<GuestClaimPage> {
                     ),
                     const SizedBox(height: 16),
                   ],
-                  if (widget.controller.guestMessageKey != null) ...[
+                  if (!webConflict && message != null) ...[
                     Semantics(
                       liveRegion: true,
-                      child: FuzePanel(
-                        child: Text(
-                          context.copy(widget.controller.guestMessageKey!),
-                        ),
-                      ),
+                      child: FuzePanel(child: Text(context.copy(message))),
                     ),
                     const SizedBox(height: 16),
                   ],

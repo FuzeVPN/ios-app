@@ -12,7 +12,7 @@ import 'package:fuzevpn_ios/app_controller.dart';
 import 'package:fuzevpn_ios/app_theme.dart';
 import 'package:fuzevpn_ios/core/amneziawg.dart';
 import 'package:fuzevpn_ios/core/api_client.dart'
-    show ApiHttpTransport, ApiHttpRequest, ApiHttpResponse;
+    show ApiClient, ApiHttpTransport, ApiHttpRequest, ApiHttpResponse, IoApiHttpTransport;
 import 'package:fuzevpn_ios/core/api_exception.dart';
 import 'package:fuzevpn_ios/core/connection_timing.dart';
 import 'package:fuzevpn_ios/core/device_profile.dart';
@@ -21,6 +21,7 @@ import 'package:fuzevpn_ios/core/excluded_apps.dart';
 import 'package:fuzevpn_ios/core/google_auth.dart';
 import 'package:fuzevpn_ios/core/google_credentials.dart';
 import 'package:fuzevpn_ios/core/guest_accounts.dart';
+import 'package:fuzevpn_ios/core/hedged_http_open.dart';
 import 'package:fuzevpn_ios/core/models.dart';
 import 'package:fuzevpn_ios/core/repositories.dart';
 import 'package:fuzevpn_ios/core/review_prompt.dart';
@@ -32,6 +33,9 @@ import 'package:fuzevpn_ios/l10n/app_localization_delegates.dart';
 import 'package:fuzevpn_ios/l10n/generated/app_localizations.dart';
 import 'package:fuzevpn_ios/native_vpn_bridge.dart';
 
+import 'support/http_transport_doubles.dart'
+    show DelayedHttpOpening, HeldHttpRefusal;
+
 part 'support/amneziawg_controller_cases.dart';
 part 'support/amneziawg_interface_cases.dart';
 part 'support/api_refresh_cases.dart';
@@ -39,6 +43,7 @@ part 'support/audit5_openvpn_settings_stop_cases.dart';
 part 'support/audit6_tunnel_cases.dart';
 part 'support/audit6_lieux_cases.dart';
 part 'support/audit6_openvpn_lieux_cases.dart';
+part 'support/audit7_openvpn_release_cases.dart';
 part 'support/audit_regression_cases.dart';
 part 'support/device_doubt_cases.dart';
 part 'support/diagnostics_controller_cases.dart';
@@ -176,6 +181,7 @@ void main() {
   openVpnSettingsStopTests();
   audit6TunnelTests();
   audit6OpenVpnLieuxTests();
+  audit7OpenVpnReleaseTests();
   openVpnRenewalOrderTests();
   audit6LieuxTests();
   preparedProfilesControllerTests();
@@ -4345,6 +4351,104 @@ void main() {
           lastRequestAt: DateTime.now().toUtc().subtract(ago),
         ).encode();
 
+    test('audit7 replaying the fourth connection at launch never makes five',
+        () async {
+      final first = _ReviewTunnel()..systemProtection = permanentOff;
+      final h = await _signedInHarness(withTunnel: first);
+      await succeed(first, 3);
+      final fourth = VpnRuntimeState(
+        phase: VpnRuntimePhase.connected,
+        protocol: VpnProtocol.wireGuard,
+        connectedAt: DateTime.utc(2026, 12, 1),
+      );
+      first.emitState(idle);
+      first.emitState(fourth);
+      await pumpEventQueue();
+      await h.close();
+      expect(ReviewPromptState.decode(first.reviewRecord).connections, 4);
+
+      final replay = _ReviewTunnel()
+        ..systemProtection = permanentOff
+        ..reviewRecord = first.reviewRecord;
+      final controller = _controller(
+        api: h.api,
+        store: h.store,
+        preferences: _FakePreferences(),
+        tunnel: replay,
+      );
+      addTearDown(replay.close);
+      addTearDown(controller.dispose);
+      // The subscription receives the current snapshot before getState.
+      replay.emitState(fourth);
+      await pumpEventQueue();
+      await controller.initialize();
+      await controller.requestUserDisconnect();
+      await pumpEventQueue();
+      expect(ReviewPromptState.decode(replay.reviewRecord).connections, 4);
+      expect(replay.reviewRequests, 0);
+
+      replay.emitState(
+        VpnRuntimeState(
+          phase: VpnRuntimePhase.connected,
+          protocol: VpnProtocol.wireGuard,
+          connectedAt: fourth.connectedAt!.add(const Duration(minutes: 5)),
+        ),
+      );
+      await pumpEventQueue();
+      await controller.requestUserDisconnect();
+      await pumpEventQueue();
+      expect(ReviewPromptState.decode(replay.reviewRecord).connections, 5);
+      expect(replay.reviewRequests, 1);
+    });
+
+    test('audit7 first proof via getState is counted before its later event',
+        () async {
+      final previous = DateTime.utc(2026, 12, 1);
+      final newlyProven = VpnRuntimeState(
+        phase: VpnRuntimePhase.connected,
+        protocol: VpnProtocol.wireGuard,
+        connectedAt: previous.add(const Duration(hours: 1)),
+      );
+      final tunnel = _ReviewTunnel()
+        ..reviewRecord = ReviewPromptState(
+          connections: 4,
+          lastConnectionAt: previous,
+        ).encode()
+        ..systemProtection = permanentOff
+        ..state = newlyProven;
+      final h = await _restoredHarness(events: [], withTunnel: tunnel);
+      addTearDown(h.close);
+      tunnel.emitState(newlyProven);
+      await pumpEventQueue();
+      expect(ReviewPromptState.decode(tunnel.reviewRecord).connections, 5);
+      expect(tunnel.reviewRequests, 0);
+    });
+
+    test('audit7 an interrupted attempt proven after launch counts once',
+        () async {
+      final (h, tunnel) = await harness();
+      await succeed(tunnel, 4);
+      tunnel.emitState(idle);
+      tunnel.emitState(
+        const VpnRuntimeState(
+          phase: VpnRuntimePhase.connecting,
+          protocol: VpnProtocol.wireGuard,
+          messageCode: 'tunnel_status_unknown',
+        ),
+      );
+      final proven = VpnRuntimeState(
+        phase: VpnRuntimePhase.connected,
+        protocol: VpnProtocol.wireGuard,
+        connectedAt: DateTime.utc(2026, 12, 2),
+      );
+      tunnel.emitState(proven);
+      tunnel.emitState(proven);
+      await pumpEventQueue();
+      await stop(h);
+      expect(ReviewPromptState.decode(tunnel.reviewRecord).connections, 5);
+      expect(tunnel.reviewRequests, 1);
+    });
+
     test('asks once five connections succeeded and the user stopped', () async {
       final (h, tunnel) = await harness();
       await succeed(tunnel, 4);
@@ -5212,7 +5316,11 @@ class _HeldRenewalSessionStore extends _FakeSessionStore
   }
 
   @override
-  Future<bool> logoutSession({String? userId, String? accessToken}) async =>
+  Future<bool> logoutSession({
+    String? userId,
+    String? accessToken,
+    SessionEndCause? deletion,
+  }) async =>
       true;
 }
 
@@ -5489,11 +5597,38 @@ class _FakeTunnel implements VpnTunnelGateway, VpnSystemProtectionGateway {
     await pause('clearAccountIdentity');
   }
 
+  String? _pendingRelease;
+
+  String _releaseId(String accountId, String deviceId) =>
+      sha256.convert(utf8.encode('$accountId/$deviceId/$openVpnCsr')).toString();
+
   @override
+  Future<String> markOpenVpnRelease({
+    required String accountId,
+    required String deviceId,
+  }) async {
+    await pause('markOpenVpnRelease');
+    return _pendingRelease = _releaseId(accountId, deviceId);
+  }
+
+  @override
+  Future<void> clearReleasedOpenVpnIdentity({
+    required String accountId,
+    required String deviceId,
+    required String releaseId,
+  }) async {
+    if (_pendingRelease != releaseId ||
+        _releaseId(accountId, deviceId) != releaseId) {
+      return;
+    }
+    await clearOpenVpnIdentity(accountId: accountId, deviceId: deviceId);
+  }
+
   Future<void> clearOpenVpnIdentity({
     required String accountId,
     required String deviceId,
   }) async {
+    _pendingRelease = null;
     clearedOpenVpnIdentities.add('$accountId/$deviceId');
     _events.add('tunnel.clearOpenVpn:$accountId/$deviceId');
     openVpnCsr = 'replacement-public-p256-csr-only';
@@ -5621,12 +5756,14 @@ class _FakeTunnel implements VpnTunnelGateway, VpnSystemProtectionGateway {
     if (hook != null) await hook();
     final OpenVpnCertificateStatus status = openVpnCertificateStatus;
     final int? retryAfter = openVpnRetryAfterSeconds;
-    if (retryAfter == null) return status;
+    final release = _pendingRelease;
+    if (retryAfter == null && release == null) return status;
     return OpenVpnCertificateStatus(
       phase: status.phase,
       notAfter: status.notAfter,
       renewalPending: status.renewalPending,
-      retryAfterSeconds: retryAfter,
+      retryAfterSeconds: retryAfter ?? status.retryAfterSeconds,
+      pendingRelease: release == _releaseId(accountId, deviceId) ? release : null,
     );
   }
 

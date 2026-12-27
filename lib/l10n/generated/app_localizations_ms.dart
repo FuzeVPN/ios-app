@@ -301,7 +301,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Disyorkan. FuzeVPN menggunakan sambungan terpantas dan hanya menukar protokol jika rangkaian anda menyekatnya. Anda tidak perlu menetapkan apa-apa.';
+      'Disyorkan. Jika sambungan gagal atau tidak lagi memberikan respons, FuzeVPN boleh mencuba protokol lain. Anda tidak perlu menetapkan apa-apa.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -394,6 +394,9 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get verification_resend => 'Hantar semula e-mel';
+
+  @override
+  String get verification_requestReceived => 'Permintaan anda telah diterima.';
 
   @override
   String get migration_title => 'Perubahan lokasi';
@@ -908,6 +911,7 @@ class AppLocalizationsMs extends AppLocalizations {
       'network_captive_portal': 'Log masuk ke rangkaian diperlukan',
       'network_unvalidated': 'Rangkaian tanpa Internet',
       'api_unreachable': 'FuzeVPN tidak bertindak balas',
+      'guest_checkout_pending': 'Pembayaran sedang diproses',
       'guest_claim_pending': 'Pembelian belum selesai',
       'other': 'Perkhidmatan tidak tersedia',
     });
@@ -980,8 +984,10 @@ class AppLocalizationsMs extends AppLocalizations {
           'Rangkaian ini nampaknya tidak memberi akses Internet. Cuba rangkaian lain.',
       'api_unreachable':
           'FuzeVPN tidak bertindak balas dari rangkaian ini. Cuba lagi nanti atau gunakan rangkaian lain.',
+      'guest_checkout_pending':
+          'Pembayaran untuk alamat ini sedang diproses di laman web. Cuba lagi selepas ia selesai.',
       'guest_claim_pending':
-          'Pembelian yang dibuat di laman web sedang menunggu untuk diselesaikan bagi alamat ini. Buka e-mel yang baru sahaja kami hantar kepada anda.',
+          'Pembelian yang dibuat di laman web sedang menunggu untuk diselesaikan bagi alamat ini. Buka pautan yang anda terima melalui e-mel atau hubungi pasukan sokongan.',
       'other': 'Ralat pelayan berlaku. Cuba lagi kemudian.',
     });
     return '$_temp0';

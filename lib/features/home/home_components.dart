@@ -16,12 +16,14 @@ class _PageBody extends StatelessWidget {
   const _PageBody({
     required this.children,
     this.onRefresh,
+    this.feedback,
     this.controller,
     this.primary,
   });
 
   final List<Widget> children;
   final Future<void> Function()? onRefresh;
+  final Widget? feedback;
   final ScrollController? controller;
 
   /// False: a tap on the iOS status bar does not scroll this page to its top.
@@ -43,8 +45,28 @@ class _PageBody extends StatelessWidget {
         padding: EdgeInsets.fromLTRB(horizontal, 12, horizontal, 32),
         children: children,
       );
-      if (onRefresh == null) return list;
-      return RefreshIndicator(onRefresh: onRefresh!, child: list);
+      // These tabs have long, lazy lists. A failed action must be visible
+      // even when its row (e.g. a removed favorite) has left the tree.
+      // Keep the list and its scroll position as the last child.
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (feedback != null)
+            ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: constraints.maxHeight / 2),
+              child: SingleChildScrollView(
+                primary: false,
+                padding: EdgeInsets.fromLTRB(horizontal, 12, horizontal, 0),
+                child: feedback,
+              ),
+            ),
+          Expanded(
+            child: onRefresh == null
+                ? list
+                : RefreshIndicator(onRefresh: onRefresh!, child: list),
+          ),
+        ],
+      );
     },
   );
 }
@@ -432,7 +454,7 @@ Future<void> _confirmRevocation(
           onPressed: () => Navigator.of(context).pop(false),
           child: WholeWords(child: Text(context.copy('action.cancel'))),
         ),
-        if (guest && controller.profile?.canClaimAccount == true)
+        if (guest && controller.canSubmitGuestClaim)
           TextButton(
             key: const ValueKey('remove-device-create-account'),
             onPressed: () {

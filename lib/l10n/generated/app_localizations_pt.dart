@@ -301,7 +301,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Recomendado. O FuzeVPN usa a conexão mais rápida e só troca de protocolo se a sua rede bloqueá-la. Você não precisa configurar nada.';
+      'Recomendado. Se a conexão falhar ou parar de responder, o FuzeVPN poderá testar outro protocolo. Você não precisa configurar nada.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -394,6 +394,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get verification_resend => 'Reenviar e-mail';
+
+  @override
+  String get verification_requestReceived => 'Sua solicitação foi recebida.';
 
   @override
   String get migration_title => 'Alteração de localização';
@@ -916,6 +919,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'network_captive_portal': 'Login na rede necessário',
       'network_unvalidated': 'Rede sem internet',
       'api_unreachable': 'O FuzeVPN não responde',
+      'guest_checkout_pending': 'Pagamento em andamento',
       'guest_claim_pending': 'Compra a finalizar',
       'other': 'Serviço indisponível',
     });
@@ -993,8 +997,10 @@ class AppLocalizationsPt extends AppLocalizations {
           'Esta rede parece não dar acesso à internet. Tente outra rede.',
       'api_unreachable':
           'O FuzeVPN não responde nesta rede. Tente mais tarde ou use outra rede.',
+      'guest_checkout_pending':
+          'Há uma operação de pagamento em andamento no site para este endereço. Tente novamente quando ela terminar.',
       'guest_claim_pending':
-          'Uma compra feita no site está aguardando finalização para este endereço. Abra o e-mail que acabamos de enviar.',
+          'Uma compra feita no site está aguardando finalização para este endereço. Abra o link recebido por e-mail ou entre em contato com o suporte.',
       'other': 'Ocorreu um erro no servidor. Tente novamente mais tarde.',
     });
     return '$_temp0';

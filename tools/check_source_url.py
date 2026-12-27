@@ -18,8 +18,8 @@ version x.y.z+build of pubspec.yaml. A build name other than pubspec.yaml's
 fails unless --allow-build-name-override acknowledges it; a build number other
 than pubspec.yaml's is accepted (flutter build ipa --build-number).
 
-With --require-head, the tag must also name the commit being built: the
-tracked files have no uncommitted change, and both the local tag and the
+With --require-head, the tracked files have no uncommitted change, no extra
+Go engine source is picked up by the build and both the local tag and the
 tag of the public repository resolve to HEAD. A published tag never moves:
 a second build of the same version gets a new build number, hence a new tag.
 
@@ -211,6 +211,28 @@ def taken(tag, where, commit, head):
         "tag HEAD with its own ios-v<version>-<build> tag." % (tag, where, commit, head))
 
 
+def check_engine_inputs(run, root):
+    """Check all Go sources, including the AmneziaWG test overlay.
+
+    The patcher needs the files under testdata even during initialization.
+    With no --exclude-standard, Git also returns files ignored by local rules.
+    -v marks assume-unchanged and skip-worktree entries, which status can miss.
+    Only ordinary tracked files (H) can be checked against the tagged commit.
+    """
+    records = git(["ls-files", "--cached", "--others", "-v", "-z", "--",
+                   ":(glob)ios/engine/**/*.go", "ios/engine/include",
+                   "ios/engine/go.mod", "ios/engine/go.sum", ":(glob)ios/engine/*.patch",
+                   "tools/build-engine.sh", "tools/lib/common.sh",
+                   "tools/dependency-pins.json", "tools/lib/patch_engine_modules.py"],
+                  run, root)
+    unexpected = [item[2:] for item in records.split("\0") if item and not item.startswith("H ")]
+    if unexpected:
+        raise SystemExit(
+            "error: untracked or hidden Go build inputs (%s). Check the files and "
+            "their Git index flags before archiving the tagged commit."
+            % ", ".join(unexpected[:5]))
+
+
 def clean_head(tag, run, root):
     """HEAD, once the tracked files are committed and the local tag names it."""
     head = commit_of(git(["rev-parse", "--verify", "HEAD^{commit}"], run, root), "HEAD")
@@ -235,6 +257,7 @@ def clean_head(tag, run, root):
     local = commit_of(local, "tag " + tag)
     if local != head:
         raise taken(tag, "", local, head)
+    check_engine_inputs(run, root)
     return head
 
 

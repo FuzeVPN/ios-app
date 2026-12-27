@@ -160,6 +160,7 @@ class _LocationsPageState extends State<LocationsPage> {
     final current = _currentLocationId(controller);
     final preference = controller.protocolPreference;
     final active = controller.isTunnelActive;
+    final requireP2p = _p2pOnly;
     _askingChange = true;
     try {
       var answered = false;
@@ -214,16 +215,22 @@ class _LocationsPageState extends State<LocationsPage> {
           controller.profile?.userId != account ||
           !identical(controller.sessionIdentity, sessionIdentity) ||
           controller.currentDeviceId != device ||
-          controller.selectedLocation?.id != selected ||
-          _currentLocationId(controller) != current ||
           controller.protocolPreference != preference ||
-          !controller.canChangeLocation ||
-          !controller.locations.any((item) => item.id == location.id)) {
+          !controller.canChangeLocation) {
+        return;
+      }
+      final target = controller.validateLocationChoice(
+        location,
+        requireP2p: requireP2p,
+      );
+      if (target == null ||
+          controller.selectedLocation?.id != selected ||
+          _currentLocationId(controller) != current) {
         return;
       }
       setState(() => _confirmingChange = true);
       widget.onLocationSelected();
-      await controller.changeLocationAndConnect(location);
+      await controller.changeLocationAndConnect(target, requireP2p: requireP2p);
     } finally {
       _askingChange = false;
       if (mounted) setState(() => _confirmingChange = false);
@@ -256,6 +263,8 @@ class _LocationsPageState extends State<LocationsPage> {
           })
           .toList(growable: false);
       final scheme = Theme.of(context).colorScheme;
+      final unavailable =
+          controller.notice?.messageKey == 'connection.locationUnavailable';
       final servers = flat ? visible : city?.servers;
       final resultCount =
           servers?.length ?? country?.cities.length ?? groups.length;
@@ -287,6 +296,19 @@ class _LocationsPageState extends State<LocationsPage> {
         child: _PageBody(
           controller: _scroll,
           onRefresh: controller.refreshLocations,
+          feedback: unavailable || controller.favoritesSaveFailed
+              ? Column(
+                  children: [
+                    if (controller.favoritesSaveFailed)
+                      _FavoriteSaveFailure(controller: controller),
+                    if (unavailable)
+                      NoticeCard(
+                        notice: controller.notice,
+                        onDismiss: controller.clearNotice,
+                      ),
+                  ],
+                )
+              : null,
           children: [
             FuzePageHeader(
               title: context.copy('nav.locations'),
@@ -425,7 +447,7 @@ class _LocationsPageState extends State<LocationsPage> {
               ),
             ),
             const SizedBox(height: 18),
-            if (controller.notice != null) ...[
+            if (controller.notice != null && !unavailable) ...[
               NoticeCard(
                 notice: controller.notice,
                 onDismiss: controller.clearNotice,
@@ -455,17 +477,6 @@ class _LocationsPageState extends State<LocationsPage> {
               Text(
                 context.copy('locations.favoritesLoading'),
                 key: const ValueKey('locations-favorites-loading'),
-              ),
-              const SizedBox(height: 12),
-            ],
-            if (controller.favoritesSaveFailed) ...[
-              Semantics(
-                liveRegion: true,
-                child: Text(
-                  context.copy('locations.favoriteSaveFailed'),
-                  key: const ValueKey('locations-favorite-error'),
-                  style: TextStyle(color: scheme.error),
-                ),
               ),
               const SizedBox(height: 12),
             ],
@@ -579,6 +590,34 @@ class _LocationsPageState extends State<LocationsPage> {
       onBrowse: onBrowse,
     );
   }
+}
+
+class _FavoriteSaveFailure extends StatelessWidget {
+  const _FavoriteSaveFailure({required this.controller});
+
+  final VpnAppController controller;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(
+        child: Semantics(
+          container: true,
+          liveRegion: true,
+          child: Text(
+            context.copy('locations.favoriteSaveFailed'),
+            key: const ValueKey('locations-favorite-error'),
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
+        ),
+      ),
+      IconButton(
+        tooltip: context.copy('notice.close'),
+        onPressed: controller.dismissFavoriteSaveFailure,
+        icon: const Icon(Icons.close),
+      ),
+    ],
+  );
 }
 
 class _LocationGroupRow extends StatelessWidget {

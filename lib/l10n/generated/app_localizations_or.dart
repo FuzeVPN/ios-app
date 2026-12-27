@@ -303,7 +303,7 @@ class AppLocalizationsOr extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'ସୁପାରିଶ କରାଯାଇଛି। FuzeVPN ସବୁଠାରୁ ଦ୍ରୁତ ସଂଯୋଗ ବ୍ୟବହାର କରେ ଏବଂ କେବଳ ଆପଣଙ୍କ ନେଟୱାର୍କ ତାହାକୁ ଅବରୋଧ କଲେ ହିଁ ପ୍ରୋଟୋକଲ ବଦଳାଏ। ଆପଣଙ୍କୁ କିଛି ସେଟ୍ କରିବାକୁ ପଡ଼ିବ ନାହିଁ।';
+      'ସୁପାରିଶ କରାଯାଇଛି। ସଂଯୋଗ ବିଫଳ ହେଲେ କିମ୍ବା ଆଉ ପ୍ରତିକ୍ରିୟା ନ ଦେଲେ FuzeVPN ଅନ୍ୟ ଏକ ପ୍ରୋଟୋକଲ ଚେଷ୍ଟା କରିପାରିବ। ଆପଣଙ୍କୁ କିଛି ସେଟ୍ କରିବାକୁ ପଡ଼ିବ ନାହିଁ।';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -396,6 +396,9 @@ class AppLocalizationsOr extends AppLocalizations {
 
   @override
   String get verification_resend => 'ଇମେଲ ପୁଣି ପଠାନ୍ତୁ';
+
+  @override
+  String get verification_requestReceived => 'ଆପଣଙ୍କ ଅନୁରୋଧ ପ୍ରାପ୍ତ ହୋଇଛି।';
 
   @override
   String get migration_title => 'ଅବସ୍ଥାନ ପରିବର୍ତ୍ତନ';
@@ -909,6 +912,7 @@ class AppLocalizationsOr extends AppLocalizations {
       'network_captive_portal': 'ନେଟୱାର୍କରେ ସାଇନ୍ ଇନ୍ ଆବଶ୍ୟକ',
       'network_unvalidated': 'ଇଣ୍ଟରନେଟ୍ ବିନା ନେଟୱାର୍କ',
       'api_unreachable': 'FuzeVPN ଉତ୍ତର ଦେଉନାହିଁ',
+      'guest_checkout_pending': 'ଦେୟ ପ୍ରକ୍ରିୟା ଚାଲିଛି',
       'guest_claim_pending': 'ସମ୍ପୂର୍ଣ୍ଣ କରିବାକୁ ଥିବା କ୍ରୟ',
       'other': 'ସେବା ଉପଲବ୍ଧ ନାହିଁ',
     });
@@ -984,8 +988,10 @@ class AppLocalizationsOr extends AppLocalizations {
           'ଏହି ନେଟୱାର୍କ ଇଣ୍ଟରନେଟ୍ ଆକ୍ସେସ୍ ଦେଉନଥିବା ପରି ଲାଗୁଛି। ଅନ୍ୟ ଏକ ନେଟୱାର୍କ ଚେଷ୍ଟା କରନ୍ତୁ।',
       'api_unreachable':
           'ଏହି ନେଟୱାର୍କରୁ FuzeVPN ଉତ୍ତର ଦେଉନାହିଁ। ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ କିମ୍ବା ଅନ୍ୟ ନେଟୱାର୍କ ବ୍ୟବହାର କରନ୍ତୁ।',
+      'guest_checkout_pending':
+          'ଏହି ଠିକଣା ପାଇଁ ୱେବସାଇଟ୍‌ରେ ଏକ ଦେୟ ପ୍ରକ୍ରିୟା ଚାଲିଛି। ଏହା ଶେଷ ହେବା ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।',
       'guest_claim_pending':
-          'ୱେବସାଇଟ୍‌ରେ କରାଯାଇଥିବା ଏକ କ୍ରୟ ଏହି ଠିକଣା ପାଇଁ ସମ୍ପୂର୍ଣ୍ଣ ହେବାକୁ ବାକି ଅଛି। ଆମେ ଏଇମାତ୍ର ଆପଣଙ୍କୁ ପଠାଇଥିବା ଇମେଲ ଖୋଲନ୍ତୁ।',
+          'ୱେବସାଇଟ୍‌ରେ କରାଯାଇଥିବା ଏକ କ୍ରୟ ଏହି ଠିକଣା ପାଇଁ ସମ୍ପୂର୍ଣ୍ଣ ହେବାକୁ ବାକି ଅଛି। ଇମେଲରେ ପାଇଥିବା ଲିଙ୍କ ଖୋଲନ୍ତୁ କିମ୍ବା ସହାୟତା ଦଳ ସହ ଯୋଗାଯୋଗ କରନ୍ତୁ।',
       'other': 'ସର୍ଭରରେ ଏକ ତ୍ରୁଟି ଘଟିଛି। ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।',
     });
     return '$_temp0';

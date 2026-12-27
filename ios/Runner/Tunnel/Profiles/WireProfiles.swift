@@ -1,5 +1,20 @@
 import Foundation
 
+/// The first POST may have succeeded before we learned the device ID.
+/// Only this account's enrolment key can recover its intended location.
+private struct WireRegistration: Codable {
+    let fingerprint: String
+    let locationId: String
+    let name: String
+    let city: String
+    let country: String
+
+    var valid: Bool {
+        WireValue.identifier(locationId) && WireValue.displayName(name) &&
+            WireValue.displayName(city) && WireValue.matches(country, "[A-Z]{2}")
+    }
+}
+
 /// A cache record never contains an identity's private key. The fingerprint
 /// binds an API response to the exact enrolment key, including after rotation.
 private struct WireSelection {
@@ -136,6 +151,8 @@ final class WireProfiles: VpnMethodModule {
     var methods: [String: VpnMethodHandler] {
         [
             "getOrCreateWireGuardPublicKey": handle,
+            "readWireGuardRegistration": handle,
+            "rememberWireGuardRegistration": handle,
             "getOrCreateAmneziaPublicKey": handle,
             "renewRevokedWireGuardKey": handle,
             "clearAmneziaIdentity": handle,
@@ -189,6 +206,34 @@ final class WireProfiles: VpnMethodModule {
         let account = try call.accountId()
         try transaction.requireSession(account)
         switch call.method {
+        case "readWireGuardRegistration":
+            let slot = StoreKeys.wireGuardRegistration(account)
+            guard let raw = transaction.read(slot) else { return nil }
+            guard let record = try? JSONDecoder().decode(WireRegistration.self, from: Data(raw.utf8)),
+                  record.valid else { throw BridgeError("secure_storage_corrupt") }
+            guard transaction.read(StoreKeys.currentDevice(account)) == nil,
+                  let stored = transaction.read(StoreKeys.wireGuardPrivateKey(account)),
+                  try WireValue.digest(WireIdentity(reading: stored).publicKey) == record.fingerprint else {
+                transaction.remove(slot)
+                return nil
+            }
+            return ["location_id": record.locationId, "location_name": record.name,
+                    "city": record.city, "country_code": record.country]
+
+        case "rememberWireGuardRegistration":
+            try transaction.requireDevice(account, nil)
+            let key = try call.string("public_key")
+            guard try transaction.identity(account, amnezia: false).publicKey == key else {
+                throw BridgeError.cancelled
+            }
+            let record = try WireRegistration(
+                fingerprint: WireValue.digest(key), locationId: locationId(call),
+                name: call.string("location_name"), city: call.string("city"), country: call.string("country_code")
+            )
+            guard record.valid else { throw BridgeError.invalidArguments }
+            let encoded = try JSONEncoder().encode(record)
+            transaction.write(StoreKeys.wireGuardRegistration(account), String(decoding: encoded, as: UTF8.self))
+
         case "getOrCreateWireGuardPublicKey", "getOrCreateAmneziaPublicKey":
             let amnezia = call.method == "getOrCreateAmneziaPublicKey"
             let slot = WireIdentity.slot(account, amnezia: amnezia)
@@ -209,6 +254,7 @@ final class WireProfiles: VpnMethodModule {
             let replacement = try transaction.newIdentity(account, amnezia: false)
             guard old != replacement.publicKey else { throw BridgeError("key_generation_failed") }
             transaction.removeProof(account, amnezia: false)
+            transaction.remove(StoreKeys.wireGuardRegistration(account))
             transaction.remove(StoreKeys.preparedProfile(account, amnezia: false))
             transaction.remove(StoreKeys.stealthEntries(account))
             transaction.write(StoreKeys.wireGuardPrivateKey(account), replacement.encoded)
@@ -219,6 +265,7 @@ final class WireProfiles: VpnMethodModule {
             transaction.removeAmneziaKey(account)
             if call.method == "clearAccountIdentity" {
                 transaction.clearDeviceProfiles(account)
+                transaction.remove(StoreKeys.wireGuardRegistration(account))
                 transaction.remove(StoreKeys.wireGuardPrivateKey(account))
                 try OpenVpnProfiles.clearAccountIdentity(accountId: account, transaction: &transaction)
             } else {
@@ -339,7 +386,10 @@ final class WireProfiles: VpnMethodModule {
         }
     }
 
-    private func plan(_ selection: WireSelection, ipv6: Bool,
+    /// A start requires unexpired entries. For a tunnel already proven by
+    /// the provider, still compare the entire saved stage, including its
+    /// original expiry and identity, even after a suspension of Runner.
+    private func plan(_ selection: WireSelection, ipv6: Bool, startingAt: Date?,
                       in transaction: inout SecureStore.Transaction) throws -> [TunnelStage] {
         let profile = selection.profile
         var stages: [TunnelStage] = []
@@ -356,7 +406,8 @@ final class WireProfiles: VpnMethodModule {
                 if stages.isEmpty { throw BridgeError("stealth_engine_unavailable") }
                 return stages
             }
-            if let entries = transaction.entries(profile.accountId), entries.usable(for: profile) {
+            if let entries = transaction.entries(profile.accountId), entries.matches(profile),
+               startingAt.map({ $0 < entries.validUntil }) ?? true {
                 // The provider outlives the app and can recover over a new
                 // path. It checks expiry and IPv6 availability on each retry.
                 let recovery: [String: JSONValue] = [
@@ -373,14 +424,14 @@ final class WireProfiles: VpnMethodModule {
         return stages
     }
 
-    func stages(for call: BridgeCall, ipv6: Bool = false) throws -> [TunnelStage] {
+    func stages(for call: BridgeCall, ipv6: Bool = false, at now: Date = Date()) throws -> [TunnelStage] {
         var result: [TunnelStage] = []
         let ticket = session.lifecycle.ticket()
         try session.requireCurrent(accountId: call.accountId(), deviceId: call.deviceId())
         try session.lifecycle.current(ticket) {
             try self.store.commit { transaction in
                 let selected = try self.primary(call, in: &transaction)
-                result = try self.plan(selected, ipv6: ipv6, in: &transaction)
+                result = try self.plan(selected, ipv6: ipv6, startingAt: now, in: &transaction)
             }
         }
         return result
@@ -393,7 +444,7 @@ final class WireProfiles: VpnMethodModule {
         try session.lifecycle.current(ticket) {
             try self.store.commit { transaction in
                 let selected = try self.primary(call, in: &transaction)
-                let current = try self.plan(selected, ipv6: true, in: &transaction)
+                let current = try self.plan(selected, ipv6: true, startingAt: nil, in: &transaction)
                 guard current.contains(where: {
                     $0.owner == stage.owner && $0.connect.args == stage.connect.args &&
                         $0.connect.secret == stage.connect.secret

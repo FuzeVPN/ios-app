@@ -105,6 +105,20 @@ abstract final class PlatformFeatures {
             .replaceFirst(RegExp('^Google Play'), 'El App Store')
             ._replaceWords('de Google Play', 'del App Store')
             ._replaceWords('Google Play', 'el App Store'),
+      // Match the inflections in the dedicated iOS renewal and trial terms.
+      // In Estonian the genitive precedes "kaudu", "konto" and "tellimus".
+      'et' =>
+        copy
+            .replaceAll(_words(r'Google Plays(?!\p{L})'), 'App Store’is')
+            .replaceAll(
+              _words(r'Google Play(?= (?:kaudu|konto|tellimus))'),
+              'App Store’i',
+            ),
+      // In Croatian, decline "trgovina" and leave the store name intact.
+      'hr' =>
+        copy
+            ._replaceWords('u Google Playu', 'u trgovini App Store')
+            ._replaceWords('putem Google Playa', 'putem trgovine App Store'),
       // Apple writes "a App Store" in Portuguese: the article and its
       // contractions become feminine (do -> da, no -> na, pelo -> pela).
       'pt' =>

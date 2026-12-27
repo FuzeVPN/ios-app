@@ -71,13 +71,14 @@ type stealthTarget struct {
 	remote  netip.AddrPort
 	boundIf uint32
 	control func(network, address string, c syscall.RawConn) error
+	openTCP func(context.Context, string, string) (net.Conn, error)
 	slots   chan struct{}
 
-	mu         sync.Mutex
-	closed     bool
-	generation uint64
-	nextID     uint64
-	conns      map[uint64]func() error
+	mu      sync.Mutex
+	closed  bool
+	nextID  uint64
+	opening map[uint64]context.CancelFunc
+	conns   map[uint64]func() error
 }
 
 func newStealthTarget(remote netip.AddrPort, max int, boundIf uint32) (*stealthTarget, error) {
@@ -89,10 +90,13 @@ func newStealthTarget(remote netip.AddrPort, max int, boundIf uint32) (*stealthT
 
 func newTarget(remote netip.AddrPort, max int, boundIf uint32) *stealthTarget {
 	target := &stealthTarget{remote: remote, boundIf: boundIf, slots: make(chan struct{}, max),
-		conns: make(map[uint64]func() error)}
+		opening: make(map[uint64]context.CancelFunc), conns: make(map[uint64]func() error)}
 	if boundIf != 0 {
 		target.control = bindToInterface(boundIf)
 	}
+	dialer := net.Dialer{Control: target.bind, Timeout: 4 * time.Second,
+		KeepAliveConfig: net.KeepAliveConfig{Enable: true, Idle: 45 * time.Second, Interval: 45 * time.Second}}
+	target.openTCP = dialer.DialContext
 	return target
 }
 
@@ -120,16 +124,12 @@ func (t *stealthTarget) dial(ctx context.Context, dest xnet.Destination) (net.Co
 		refusedDial()
 		return nil, errInvalidDestination
 	}
-	t.mu.Lock()
-	closed, generation := t.closed, t.generation
-	t.mu.Unlock()
-	if closed {
-		return nil, errEntryClosed
-	}
-	select {
-	case t.slots <- struct{}{}:
-	default:
-		return nil, errConnectionLimit
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	path, _ := ctx.Value(stealthSourceEpochKey{}).(*stealthSourceEpoch)
+	id, err := t.reserve(path, cancel)
+	if err != nil {
+		return nil, err
 	}
 	// An IPv4 entry is reached through the NAT64 address of the current path.
 	remote := nat64Transport(t.remote.Addr(), t.remote)
@@ -137,15 +137,13 @@ func (t *stealthTarget) dial(ctx context.Context, dest xnet.Destination) (net.Co
 	if remote.Addr().Is6() {
 		network = "tcp6"
 	}
-	dialer := net.Dialer{Control: t.bind, Timeout: 4 * time.Second,
-		KeepAliveConfig: net.KeepAliveConfig{Enable: true, Idle: 45 * time.Second, Interval: 45 * time.Second}}
-	conn, err := dialer.DialContext(ctx, network, remote.String())
+	conn, err := t.openTCP(ctx, network, remote.String())
+	closeOnce := t.track(id, conn)
 	if err != nil {
-		<-t.slots
 		return nil, err
 	}
-	closeOnce := t.track(conn, generation)
 	if closeOnce == nil {
+		conn.Close()
 		return nil, errEntryClosed
 	}
 	// Xray can abandon a failed REALITY handshake without closing it.
@@ -155,20 +153,42 @@ func (t *stealthTarget) dial(ctx context.Context, dest xnet.Destination) (net.Co
 	return bounded, nil
 }
 
-// track records conn until it is closed, or closes it at once when the
-// relay stopped while it was being dialled. The returned function closes
-// the socket and returns its slot exactly once. It must not reference the
-// wrapper handed to Xray, so that a cleanup can still collect that one.
-func (t *stealthTarget) track(conn net.Conn, generation uint64) func() error {
+// Register the reservation and its cancellation together. A path change
+// must be able to cancel even an XHTTP request detached from its session.
+func (t *stealthTarget) reserve(path *stealthSourceEpoch, cancel context.CancelFunc) (uint64, error) {
 	t.mu.Lock()
 	defer t.mu.Unlock()
-	if t.closed || generation != t.generation {
-		conn.Close()
-		<-t.slots
-		return nil
+	// The guard retires the path before resetConnections takes this lock.
+	// An earlier reservation is reset, a later one cannot take a new slot.
+	if t.closed || (path != nil && path.retired.Load()) {
+		return 0, errEntryClosed
+	}
+	select {
+	case t.slots <- struct{}{}:
+	default:
+		return 0, errConnectionLimit
 	}
 	id := t.nextID
 	t.nextID++
+	t.opening[id] = cancel
+	return id, nil
+}
+
+// Transfer a reservation to its socket, or release it if the open failed.
+// If a reset already released it, the caller must close any late socket
+// without consuming a slot on the new path. Keep the wrapper out of the
+// returned function so that a cleanup can still collect it.
+func (t *stealthTarget) track(id uint64, conn net.Conn) func() error {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if _, current := t.opening[id]; !current {
+		return nil
+	}
+	delete(t.opening, id)
+	if conn == nil {
+		<-t.slots
+		return nil
+	}
 	closeOnce := sync.OnceValue(func() error {
 		err := conn.Close()
 		<-t.slots
@@ -187,12 +207,16 @@ func (t *stealthTarget) close() {
 	t.resetConnections(true)
 }
 
-// A rebind releases all slots without retiring the target. An in-flight
-// dial from an earlier generation may not resurrect an old-path socket.
+// A rebind releases all slots without retiring the target. Do not wait
+// for old-path TCP opens to return before admitting the next path.
 func (t *stealthTarget) resetConnections(stop bool) {
 	t.mu.Lock()
 	t.closed = t.closed || stop
-	t.generation++
+	for id, cancel := range t.opening {
+		delete(t.opening, id)
+		cancel()
+		<-t.slots
+	}
 	closers := make([]func() error, 0, len(t.conns))
 	for _, closer := range t.conns {
 		closers = append(closers, closer)

@@ -300,7 +300,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Khuyên dùng. FuzeVPN sử dụng kết nối nhanh nhất và chỉ đổi giao thức khi mạng của bạn chặn kết nối đó. Bạn không cần thiết lập gì cả.';
+      'Khuyên dùng. Nếu kết nối không thành công hoặc ngừng phản hồi, FuzeVPN có thể thử giao thức khác. Bạn không cần thiết lập gì cả.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -393,6 +393,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get verification_resend => 'Gửi lại email';
+
+  @override
+  String get verification_requestReceived => 'Đã nhận yêu cầu của bạn.';
 
   @override
   String get migration_title => 'Thay đổi vị trí';
@@ -902,6 +905,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'network_captive_portal': 'Cần đăng nhập vào mạng',
       'network_unvalidated': 'Mạng không có Internet',
       'api_unreachable': 'FuzeVPN không phản hồi',
+      'guest_checkout_pending': 'Đang xử lý thanh toán',
       'guest_claim_pending': 'Giao dịch mua chưa hoàn tất',
       'other': 'Dịch vụ không khả dụng',
     });
@@ -973,8 +977,10 @@ class AppLocalizationsVi extends AppLocalizations {
           'Mạng này dường như không cho phép truy cập Internet. Hãy thử mạng khác.',
       'api_unreachable':
           'FuzeVPN không phản hồi từ mạng này. Hãy thử lại sau hoặc dùng mạng khác.',
+      'guest_checkout_pending':
+          'Một giao dịch thanh toán cho địa chỉ này đang được xử lý trên trang web. Vui lòng thử lại khi giao dịch hoàn tất.',
       'guest_claim_pending':
-          'Một giao dịch mua trên trang web đang chờ hoàn tất cho địa chỉ này. Hãy mở email chúng tôi vừa gửi cho bạn.',
+          'Một giao dịch mua trên trang web đang chờ hoàn tất cho địa chỉ này. Hãy mở liên kết bạn nhận được qua email hoặc liên hệ với bộ phận hỗ trợ.',
       'other': 'Đã xảy ra lỗi máy chủ. Hãy thử lại sau.',
     });
     return '$_temp0';

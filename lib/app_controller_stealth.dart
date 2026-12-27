@@ -569,6 +569,7 @@ extension VpnStealth on VpnAppController {
         device,
         location.id,
       );
+      _checkP2pChoice();
       try {
         await gateway.connectCachedWireGuard(
           accountId: accountId,

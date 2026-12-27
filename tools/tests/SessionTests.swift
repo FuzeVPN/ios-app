@@ -46,6 +46,7 @@ struct SessionTests {
         try checkRecords()
         try checkGuestAdmissionClock()
         try await checkReplayAndLogout()
+        try await checkInterruptedLogout()
         try await checkRefusals()
         try await checkUpgradeWithoutRoute()
         print("Session checks passed")
@@ -387,6 +388,114 @@ struct SessionTests {
             preconditionFailure("An outdated logout was enqueued")
         } catch let error as BridgeError {
             precondition(error.code == "session_operation_cancelled")
+        }
+    }
+
+    private actor LogoutServer {
+        private var reply: CheckedContinuation<Int?, Never>?
+        private var acknowledged = false
+
+        func receive() async -> Int? {
+            if acknowledged { return 204 }
+            return await withCheckedContinuation { reply = $0 }
+        }
+
+        func acknowledge() {
+            acknowledged = true
+            reply?.resume(returning: 204)
+            reply = nil
+        }
+    }
+
+    /// Simulate a process restart after queuing the remote logout but before
+    /// the local stop completed. The server may already have answered.
+    static func checkInterruptedLogout() async throws {
+        func waitForAck(_ store: SecureStore) async throws {
+            for _ in 0..<100 {
+                if store.value(StoreKeys.sessionLogoutPending) == nil { return }
+                try await Task.sleep(for: .milliseconds(10))
+            }
+            preconditionFailure("Remote logout not acknowledged")
+        }
+
+        let variants: [(String, SessionEndCause)] = [
+            ("original", .voluntary), ("grant", .voluntary), ("pending", .voluntary),
+            ("original", .deletedGuest), ("grant", .deletedAccount),
+        ]
+        for (token, cause) in variants {
+            for acknowledged in [true, false] {
+                let store = try setup()
+                let migration = StoreKeys.locationMigration(account, deviceId: "older")
+                let other = StoreKeys.currentDevice("other")
+                let deleting = cause != .voluntary
+                try store.commit { tx in
+                    tx.write(StoreKeys.guestCredential, "credential")
+                    tx.write(StoreKeys.pendingGuestCredential, "pending-credential")
+                    tx.write(StoreKeys.guestAutoResume, "true")
+                    tx.write(migration, "migration")
+                    tx.write(other, "another-device")
+                    if token == "grant" {
+                        tx.write(refresh, #"{"refresh_token":"grant","refresh_expires_at":"2036-09-10T12:00:00Z"}"#)
+                    } else if token == "pending" {
+                        tx.remove(StoreKeys.activeUser)
+                        tx.remove(current)
+                        tx.write(StoreKeys.pendingSession,
+                                 #"{"access_token":"pending","expires_at":"2035-09-10T12:00:00Z","admission":"registered"}"#)
+                    }
+                }
+                let server = LogoutServer()
+                let logouts = LogoutQueue(store: store, history: SessionHistory()) { sent in
+                    precondition(sent == token)
+                    return await server.receive()
+                }
+                // A deletion binds the account. A voluntary end can follow
+                // a failed read of both the token and the account.
+                let queued = try await logouts.enqueue(deleting ? account : nil, accessToken: nil,
+                                                       ticket: 0, lifecycle: SessionLifecycle(), cause: cause)
+                precondition(queued)
+                if acknowledged {
+                    await server.acknowledge()
+                    try await waitForAck(store)
+                }
+                precondition(store.value(StoreKeys.guestAutoResume) == nil)
+                precondition(store.value(StoreKeys.signOutInProgress) == cause.rawValue)
+                precondition(store.value(token == "pending" ? StoreKeys.pendingSession : current) != nil)
+                do {
+                    try store.commit { try $0.checkRestoration() }
+                    preconditionFailure("Restored an interrupted logout")
+                } catch let error as BridgeError {
+                    precondition(error.code == "session_logout_pending")
+                }
+                if deleting && !acknowledged {
+                    // A first recovery purges the session but cannot confirm
+                    // the stop. Restart again with no active-user pointer.
+                    let interrupted = SessionLifecycle()
+                    interrupted.beginEnd(.voluntary)
+                    try interrupted.purgeSession(interrupted.termination!, in: store, stopped: false)
+                    precondition(store.value(StoreKeys.activeUser) == nil)
+                    precondition(store.value(StoreKeys.deletionAwaitingStop) == account)
+                    precondition(store.value(StoreKeys.signOutInProgress) == cause.rawValue)
+                    precondition(store.value(migration) != nil)
+                }
+                let next = SessionLifecycle()
+                next.beginEnd(.voluntary)
+                try next.purgeSession(next.termination!, in: store, stopped: true)
+                precondition(next.finish(stopError: nil, storageError: nil).complete)
+                try store.commit { tx in
+                    try tx.checkRestoration()
+                    precondition(tx.read(current) == nil && tx.read(refresh) == nil)
+                    precondition(tx.read(StoreKeys.pendingSession) == nil)
+                    precondition(tx.read(StoreKeys.deletionAwaitingStop) == nil)
+                    precondition((tx.read(migration) == nil) == deleting)
+                    precondition(tx.read(other) == "another-device")
+                    precondition((tx.read(StoreKeys.guestCredential) == nil) == (cause == .deletedGuest))
+                    precondition((tx.read(StoreKeys.pendingGuestCredential) == nil) == (cause == .deletedGuest))
+                    precondition(tx.read(StoreKeys.guestAutoResume) == nil)
+                    precondition((tx.read(StoreKeys.sessionLogoutPending) == nil) == acknowledged)
+                }
+                await server.acknowledge()
+                try await waitForAck(store)
+            }
         }
     }
 

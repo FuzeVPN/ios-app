@@ -57,7 +57,9 @@ class VerificationBanner extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             TextButton.icon(
-              onPressed: onResend ?? controller.resendVerification,
+              onPressed: controller.isResendingVerification
+                  ? null
+                  : onResend ?? controller.resendVerification,
               icon: const Icon(Icons.send_outlined),
               label: Text(context.copy('verification.resend')),
             ),
@@ -1057,7 +1059,8 @@ class ProtocolOptions extends StatelessWidget {
       onSelected: !controller.canSelectProtocol || !available
           ? null
           : () {
-              if (controller.protocolPreference != preference) {
+              if (controller.protocolPreference != preference ||
+                  controller.protocolSaveFailed) {
                 controller.selectProtocolPreference(preference);
               }
             },

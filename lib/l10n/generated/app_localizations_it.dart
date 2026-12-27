@@ -302,7 +302,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Consigliato. FuzeVPN usa la connessione più veloce e cambia protocollo solo se la tua rete la blocca. Non devi impostare nulla.';
+      'Consigliato. Se la connessione non riesce o smette di rispondere, FuzeVPN può provare un altro protocollo. Non devi impostare nulla.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -395,6 +395,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get verification_resend => 'Invia nuovamente l\'email';
+
+  @override
+  String get verification_requestReceived =>
+      'La tua richiesta è stata ricevuta.';
 
   @override
   String get migration_title => 'Cambio di posizione';
@@ -917,6 +921,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'network_captive_portal': 'Accesso alla rete richiesto',
       'network_unvalidated': 'Rete senza Internet',
       'api_unreachable': 'FuzeVPN non risponde',
+      'guest_checkout_pending': 'Pagamento in corso',
       'guest_claim_pending': 'Acquisto da completare',
       'other': 'Servizio non disponibile',
     });
@@ -994,8 +999,10 @@ class AppLocalizationsIt extends AppLocalizations {
           'Questa rete non sembra dare accesso a Internet. Prova un’altra rete.',
       'api_unreachable':
           'FuzeVPN non risponde da questa rete. Riprova più tardi o usa un’altra rete.',
+      'guest_checkout_pending':
+          'Sul sito è in corso un pagamento per questo indirizzo. Riprova al termine.',
       'guest_claim_pending':
-          'Un acquisto effettuato sul sito è in attesa di essere completato per questo indirizzo. Apri l\'email che ti abbiamo appena inviato.',
+          'Un acquisto effettuato sul sito è in attesa di essere completato per questo indirizzo. Apri il link ricevuto via email o contatta l’assistenza.',
       'other': 'Si è verificato un errore del server. Riprova più tardi.',
     });
     return '$_temp0';

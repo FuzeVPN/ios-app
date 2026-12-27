@@ -87,7 +87,10 @@ struct ActiveTunnel: Codable {
 
     func persist(in store: SecureStore) throws {
         let data = try JSONEncoder().encode(self)
-        try store.write(StoreKeys.activeTunnel, String(decoding: data, as: UTF8.self))
+        try store.commit { transaction in
+            transaction.write(StoreKeys.activeTunnel, String(decoding: data, as: UTF8.self))
+            transaction.remove(StoreKeys.pendingTunnel)
+        }
     }
 
     // MARK: Unproven connection marker
@@ -101,7 +104,13 @@ struct ActiveTunnel: Codable {
         marker.connectedAt = nil
         marker.pendingSince = time
         let data = try JSONEncoder().encode(marker)
-        try store.write(StoreKeys.pendingTunnel, String(decoding: data, as: UTF8.self))
+        // The previous provider has stopped. Its record may have survived a
+        // failed cleanup. A relaunch must see this attempt alone or neither
+        // change, never the older proof alongside the new attempt.
+        try store.commit { transaction in
+            transaction.remove(StoreKeys.activeTunnel)
+            transaction.write(StoreKeys.pendingTunnel, String(decoding: data, as: UTF8.self))
+        }
     }
 
     /// A malformed marker is treated as absent: the provider is then stopped
@@ -242,6 +251,9 @@ struct TunnelState {
     var termination: [String: Any]?
     var revocation: [String: Any]?
     var statistics: TunnelSessionStatus?
+    // A cached state can be republished for a storage or session change.
+    // Keep the time of the provider query independent of that publication.
+    var sampledAt: Int?
 
     var map: [String: Any] {
         var result: [String: Any] = [
@@ -259,6 +271,7 @@ struct TunnelState {
             result["location_name"] = active.locationName
             if let time = active.connectedAt { result["connected_at"] = time }
             if status == "connected" {
+                if statistics != nil, let sampledAt { result["observed_at"] = sampledAt }
                 result["ip_families"] = active.ipFamilies
                 result["excluded_apps"] = [String]()
             }
@@ -329,8 +342,10 @@ struct TunnelState {
         active = nil
         pending = nil
         statistics = nil
-        try? store.remove(StoreKeys.activeTunnel)
-        ActiveTunnel.clearPending(in: store)
+        try? store.commit { transaction in
+            transaction.remove(StoreKeys.activeTunnel)
+            transaction.remove(StoreKeys.pendingTunnel)
+        }
     }
 
     /// The provider ended without a stop from this process: from Settings,

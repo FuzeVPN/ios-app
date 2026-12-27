@@ -37,10 +37,27 @@ void main() {
       't.renewStaleSession(expiryInterval)',
       'solicit(t.ifIndex, t.addresses, t.resolvers)',
     ]);
-    _inOrder(_body(engine, 'func (t *tunnel) pathChanged() {', end: '\n}\n'), [
+    expect(engine, contains('go t.watchPaths(resolved)'));
+    expect(
+      _body(engine, 'func (t *tunnel) pathChanged() {', end: '\n}\n'),
+      contains('t.pathWake <-'),
+    );
+    final paths = _body(
+      engine,
+      'func (t *tunnel) watchPaths(resolved bool) {',
+      end: '\n}\n',
+    );
+    _inOrder(paths, [
+      'case <-t.pathWake:',
+      'needsBind = true',
+      'case <-retry:',
+      'resolved = t.refreshEndpoint()',
       't.dev.BindUpdate() == nil',
       't.renewStaleSession(0)',
       't.dev.SendKeepalivesToPeersWithCurrentKeypair()',
+      'needsBind = false',
+      'if needsBind || !resolved {',
+      'bindRetryDelay(failures)',
     ]);
     // A handshake lost with the closed sockets is replaced, once the server
     // accepts another initiation. The wait holds no lock of the wake.
@@ -85,6 +102,61 @@ void main() {
     final tests = _source('tools/tests/PacketTunnelTests.swift');
     expect(tests, contains('        initialWatch()\n'));
     expect(tests, contains('        try frozenSuccession()\n'));
+  });
+
+  test('failed writes reach peer health and a local rebind in recovery', () {
+    final controller = _source(
+      '$extension/WireGuard/WireGuardController.swift',
+    );
+    expect(
+      _body(controller, 'init(_ status: EngineStatus)'),
+      contains('sentPackets: status.txDataPackets'),
+    );
+    final recovery = _source('$extension/WireGuard/WireGuardRecovery.swift');
+    _inOrder(_body(recovery, 'func silent('), [
+      'guard !provider.isRecovering',
+      'restart(provider, silent: true)',
+      'provider.wireGuard.rebindIfWritesFailed()',
+    ]);
+    _inOrder(_body(controller, 'func rebindIfWritesFailed()'), [
+      'activePeer.needsRebind',
+      'lock.unlock()',
+      'FuzeEngine.pathChanged(handle)',
+    ]);
+  });
+
+  test('a stopped engine cannot prove a connection or a status refresh', () {
+    final controller = _source(
+      '$extension/WireGuard/WireGuardController.swift',
+    );
+    expect(
+      _body(controller, 'init(_ status: EngineStatus)'),
+      contains('stoppedCode: status.stoppedCode'),
+    );
+    final connect = _source('$extension/WireGuard/WireGuardConnect.swift');
+    expect(
+      _body(connect, 'private func waitForTraffic('),
+      contains('observation.stats.receivedTraffic(since: first)'),
+    );
+    _inOrder(_body(controller, 'func observePeerHealth()'), [
+      'error.code == FuzeCode.engineStats',
+      'return (peerHealthy, nil)',
+      'sample.stoppedCode == FuzeCode.ok else',
+      'activePeer.stopped()',
+      'return nil',
+      'activePeer.observe(',
+    ]);
+    final messages = _source(
+      '$extension/Core/PacketTunnelProvider+Messages.swift',
+    );
+    final status = _body(messages, 'func sessionStatusValue()');
+    _inOrder(status, [
+      'wireGuard.observePeerHealth()',
+      'wireSample = observed.sample',
+      'running = false',
+      'peerHealthy: running ? healthy : nil',
+    ]);
+    expect(status, isNot(contains('wireGuard.trafficStatistics()')));
   });
 
   test('every WireGuard-family tunnel is watched right after its proof', () {
@@ -176,12 +248,44 @@ void main() {
 
   test('the app hands over the next stages, follows and remembers', () {
     final connection = _source('$runner/TunnelConnection.swift');
+    _inOrder(connection, [
+      'try manager.prepare(stage.prepare, cancelled: cancelled)',
+      'stage.request(automatic: automatic, pending: pending, plan: stages)',
+      'request.hasRoamingStage, paths.current.generation != before.generation',
+      'let moved = request.afterRoaming()',
+      'request = moved',
+      'try client.send(request, timeout: 80, cancelled: cancelled)',
+    ]);
+    _inOrder(_source('$runner/Profiles/TunnelStage.swift'), [
+      'guard automatic, owner.isWireGuardFamily',
+      'let other = plan.first',
+      '!pending.contains(where: { \$0.owner == stage.owner })',
+      'if owner == .stealth { return connect.reservingAmnezia(other?.connect) }',
+      'connect.handingOver(pending.map { \$0.connect }, onRoaming: other?.connect)',
+    ]);
+    final provider = _source('$extension/Core/PacketTunnelProvider.swift');
     expect(
-      connection,
-      contains(
-        'automatic ? stage.connect.handingOver(pending.map { \$0.connect }) : stage.connect',
-      ),
+      _body(provider, 'private func countNetworkChange() {'),
+      contains('self?.recovery.networkChanged()'),
     );
+    final recovery = _source('$extension/WireGuard/WireGuardRecovery.swift');
+    expect(
+      _body(recovery, 'private func keep('),
+      contains('request.hasRoamingStage'),
+    );
+    _inOrder(_body(recovery, 'func networkChanged()'), [
+      'if owner == .none { movedInStandby = true }',
+      'replay?.networkChanged()',
+    ]);
+    // An attachment change can be delivered before the direct connect.
+    _inOrder(_body(recovery, 'func finished('), [
+      'let moved = movedInStandby',
+      'reset(provider)',
+      'guard reply.ok',
+      'let plan = moved ? request.afterRoaming() ?? request : request',
+      'keep(plan, provider: provider)',
+    ]);
+    expect(_body(recovery, 'func reset('), contains('movedInStandby = false'));
     // The stage compared after the proof stays the one of the plan.
     expect(
       connection,
@@ -198,9 +302,10 @@ void main() {
       'let before = paths.current',
       'manager.client?.status(timeout: 0.8)',
       'if let status, active.follow(status) {',
-      'if active.automatic == true, let status {',
+      'if let status, active.owner == status.owner, active.owner.isWireGuardFamily {',
       'routes.follow(status, accountId: active.accountId',
-      'before: before, after: paths.current)',
+      'before: before, after: paths.current,',
+      'automatic: active.automatic == true)',
       'guard let observation = observe(status, owner: active.owner) else {',
     ]);
     expect(

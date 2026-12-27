@@ -113,6 +113,7 @@ extension TunnelModule {
         if let lastSample, DispatchTime.now() < lastSample + 1 { return }
         lastSample = .now()
         let before = paths.current
+        let sampledAt = TunnelState.now
         let status = try? manager.client?.status(timeout: 0.8)
         if status?.owner == .stealth, active.owner == .stealth {
             refreshStealthEntries(ticket: ticket)
@@ -125,11 +126,11 @@ extension TunnelModule {
         // Whatever the protocol: the memory of Automatic is also about the
         // network a tunnel chosen by the user has left.
         if let status { routes.countNetworks(status) }
-        if active.automatic == true, let status {
-            // The next Automatic connection on this network skips the
-            // protocols that froze and still do.
+        if let status, active.owner == status.owner, active.owner.isWireGuardFamily {
+            // A manual session may clear a blockage, but never add one.
             routes.follow(status, accountId: active.accountId, deviceId: active.deviceId,
-                          locationId: active.locationId, before: before, after: paths.current)
+                          locationId: active.locationId, before: before, after: paths.current,
+                          automatic: active.automatic == true)
         }
         guard let observation = observe(status, owner: active.owner) else {
             // Never adopt a stale marker, an unproven engine, or a standby
@@ -141,7 +142,7 @@ extension TunnelModule {
             return
         }
         try? session.lifecycle.current(ticket) {
-            publish(observation, sample: status)
+            publish(observation, sample: status, sampledAt: sampledAt)
         }
     }
 
@@ -181,8 +182,9 @@ extension TunnelModule {
     private func adoptPending(ticket: UInt64) throws -> ActiveTunnel? {
         guard let marker = try ActiveTunnel.readPending(from: store) else { return nil }
         let bound = try store.snapshot { transaction in
-            marker.bound(activeUser: transaction.read(StoreKeys.activeUser),
-                         device: transaction.read(StoreKeys.currentDevice(marker.accountId)))
+            try transaction.checkRestoration()
+            return marker.bound(activeUser: transaction.read(StoreKeys.activeUser),
+                                device: transaction.read(StoreKeys.currentDevice(marker.accountId)))
         }
         guard bound else { return nil }
         let system = manager.status
@@ -192,7 +194,6 @@ extension TunnelModule {
         case .adopt(let record):
             return try session.lifecycle.current(ticket) {
                 try record.persist(in: store)
-                ActiveTunnel.clearPending(in: store)
                 if record.owner == .openvpn { try? store.remove(StoreKeys.quickTileProfile) }
                 return record
             }
@@ -205,7 +206,8 @@ extension TunnelModule {
 
     private func accountStillBound(_ record: ActiveTunnel) throws -> Bool {
         try store.snapshot { transaction in
-            transaction.read(StoreKeys.activeUser) == record.accountId &&
+            try transaction.checkRestoration()
+            return transaction.read(StoreKeys.activeUser) == record.accountId &&
                 transaction.read(StoreKeys.currentDevice(record.accountId)) == record.deviceId
         }
     }
@@ -215,7 +217,8 @@ extension TunnelModule {
                           online: paths.current.online)
     }
 
-    func publish(_ observation: TunnelObservation, sample: TunnelSessionStatus?) {
+    func publish(_ observation: TunnelObservation, sample: TunnelSessionStatus?, sampledAt: Int? = nil) {
+        state.sampledAt = sampledAt
         state.statistics = sample
         if observation == .connected { publish("connected") }
         else { publish("connecting", observation.rawValue) }

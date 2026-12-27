@@ -227,7 +227,6 @@ extension VpnDiagnostics on VpnAppController {
         /* An unobserved state remains unknown. */
       }
       if (!current()) return;
-      final sample = observed ?? tunnelState;
       SystemVpnProtection protection =
           observed?.systemProtection ?? const SystemVpnProtection();
       if (_tunnel is VpnSystemProtectionGateway) {
@@ -240,14 +239,39 @@ extension VpnDiagnostics on VpnAppController {
         }
       }
       if (!current()) return;
+      final now = DateTime.now();
+      final measured = observed?.observedAt;
+      final age = measured == null ? null : now.difference(measured);
+      if (PlatformFeatures.isIos && observed != null) {
+        // The iOS bridge reads a passive cache. Even getState can hand back
+        // that cache on timeout. A connected provider normally reports every
+        // second. Allow three seconds, but never cross a foreground boundary.
+        final resumed = _diagnosticResumeAt;
+        if (_appInBackground ||
+            _diagnosticReconciliation != null ||
+            observed.isTunnelStatusUnknown ||
+            (observed.isConnected &&
+                (measured == null ||
+                    age == null ||
+                    age.isNegative ||
+                    age > const Duration(seconds: 3) ||
+                    (resumed != null && !measured.isAfter(resumed))))) {
+          observed = null;
+        }
+      }
+      final sample = observed ?? tunnelState;
+      // A failed iOS stop can leave counters from the preceding connection.
+      // Preserve the reported failure without attributing old traffic to it.
+      final hasMetrics =
+          observed != null && (!PlatformFeatures.isIos || sample.isConnected);
       final protocol = sample.protocol ?? selectedProtocol;
       // Business certificate/storage reads may clean corrupt records. A
       // diagnostic must not invoke them merely to populate an optional field.
       if (!current()) return;
-      final now = DateTime.now();
       final snapshot = <String, Object?>{
         'phase': observed == null ? 'unknown' : _diagnosticPhase(sample.phase),
-        if (observed != null && sample.ipFamilies.isNotEmpty)
+        if (age != null && !age.isNegative) 'freshness_ms': age.inMilliseconds,
+        if (hasMetrics && sample.ipFamilies.isNotEmpty)
           'ip_families': sample.ipFamilies,
         // Android settings: the bridge of iOS answers false for both.
         if (PlatformFeatures.supportsSystemProtection) ...{
@@ -260,13 +284,13 @@ extension VpnDiagnostics on VpnAppController {
           'connection_duration_ms': now
               .difference(sample.connectedAt!)
               .inMilliseconds,
-        if (observed != null && sample.latestHandshake != null)
+        if (hasMetrics && sample.latestHandshake != null)
           'handshake_age_ms': now
               .difference(sample.latestHandshake!)
               .inMilliseconds,
-        if (observed != null && sample.sentBytes != null)
+        if (hasMetrics && sample.sentBytes != null)
           'bytes_sent': sample.sentBytes,
-        if (observed != null && sample.receivedBytes != null)
+        if (hasMetrics && sample.receivedBytes != null)
           'bytes_received': sample.receivedBytes,
         'recovery_state': switch (protection.resumeState) {
           SystemProtectionResumeState.waitingNetwork => 'pending',

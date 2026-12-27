@@ -1,6 +1,94 @@
 part of '../app_controller_test.dart';
 
 void diagnosticsControllerTests() {
+  test('audit7 iOS diagnostics wait for fresh evidence after resume', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    final h = await _diagnosticHarness();
+    addTearDown(h.close);
+    VpnRuntimeState sample(DateTime? at) => VpnRuntimeState.fromWire({
+      'status': 'connected',
+      'protocol': 'wireguard',
+      if (at != null) 'observed_at': at.millisecondsSinceEpoch,
+      'received_bytes': 444,
+      'ip_families': ['ipv4'],
+    });
+    Future<Map<String, Object?>> report(String expected) async {
+      await h.controller.runDiagnostics(sendReport: false);
+      final body = h.controller.diagnosticReport!.toJson();
+      final check = (body['checks'] as List<Object?>)
+          .cast<Map<String, Object?>>()
+          .singleWhere((item) => item['id'] == 'tunnel_connection');
+      expect(check['result'], expected);
+      final snapshot = body['snapshot'] as Map<String, Object?>;
+      if (expected == 'unknown') {
+        expect(body['state'], 'unknown');
+        expect(snapshot['phase'], 'unknown');
+        expect(snapshot.containsKey('bytes_received'), isFalse);
+        expect(snapshot.containsKey('ip_families'), isFalse);
+      }
+      return snapshot;
+    }
+
+    h.tunnel.state = sample(
+      DateTime.now().subtract(const Duration(seconds: 8)),
+    );
+    final old = await report('unknown');
+    expect(old['freshness_ms'], greaterThanOrEqualTo(8000));
+    final cached = sample(DateTime.now().subtract(const Duration(seconds: 1)));
+    h.tunnel.emitState(cached);
+    await pumpEventQueue();
+    h.controller.onAppPaused();
+    final gate = h.tunnel.resumeGate = Completer<void>();
+    addTearDown(() {
+      if (!gate.isCompleted) gate.complete();
+    });
+    final returning = h.controller.onAppResumed();
+    await pumpEventQueue();
+    await report('unknown');
+    expect(h.tunnel.getStateCalls, 2);
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    h.tunnel.state = sample(DateTime.now());
+    await report('unknown');
+    h.tunnel.state = cached;
+    // getState itself can time out and return the pre-resume cache.
+    gate.complete();
+    await returning;
+    await report('unknown');
+    h.tunnel.state = sample(null);
+    await report('unknown');
+    h.tunnel.state = sample(DateTime.now().add(const Duration(minutes: 1)));
+    await report('unknown');
+    h.tunnel.state = const VpnRuntimeState(
+      phase: VpnRuntimePhase.connecting,
+      messageCode: 'tunnel_status_unknown',
+    );
+    await report('unknown');
+    h.tunnel.state = const VpnRuntimeState(phase: VpnRuntimePhase.idle);
+    await report('skipped');
+    h.tunnel.state = VpnRuntimeState.fromWire({
+      'status': 'error',
+      'message_code': 'wireguard_stop_timeout',
+      'protocol': 'wireguard',
+      'sent_bytes': 555,
+      'received_bytes': 444,
+      'latest_handshake': cached.observedAt!.millisecondsSinceEpoch,
+      'ip_families': ['ipv4'],
+    });
+    final failed = await report('failed');
+    expect(failed.containsKey('bytes_sent'), isFalse);
+    expect(failed.containsKey('bytes_received'), isFalse);
+    expect(failed.containsKey('handshake_age_ms'), isFalse);
+    expect(failed.containsKey('ip_families'), isFalse);
+    h.tunnel.state = sample(DateTime.now());
+    final fresh = await report('passed');
+    expect(fresh['bytes_received'], 444);
+    expect(fresh['freshness_ms'], inInclusiveRange(0, 3000));
+    expect(h.tunnel.getStateCalls, 2);
+    expect(h.transport.requests, isEmpty);
+    expect(h.tunnel.disconnectCalls, 0);
+  });
+
   group('Android diagnostics integration', () {
     test('late consent writes cannot re-enable after revocation', () async {
       final h = await _diagnosticHarness();
@@ -626,6 +714,7 @@ class _DiagnosticTunnel extends _FakeTunnel
     implements DiagnosticPlatformGateway {
   String? exported;
   Completer<void>? metadataGate;
+  Completer<void>? resumeGate;
   bool failState = false;
   @override
   Future<VpnRuntimeState> diagnosticSnapshot() async {
@@ -635,6 +724,8 @@ class _DiagnosticTunnel extends _FakeTunnel
 
   @override
   Future<VpnRuntimeState> getState() async {
+    getStateCalls++;
+    await resumeGate?.future;
     if (failState) throw StateError('unavailable');
     return state;
   }

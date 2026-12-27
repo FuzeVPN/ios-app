@@ -6,6 +6,17 @@ import 'session_lifecycle.dart';
 export 'openvpn_revocation.dart';
 export 'session_lifecycle.dart';
 
+/// An interactive e-mail challenge supplies a fresh proof for one request.
+abstract interface class EmailChallengeRepository {
+  Future<AuthSession> login({
+    required String email,
+    required String password,
+    String? turnstileToken,
+  });
+
+  Future<void> requestPasswordReset(String email, {String? turnstileToken});
+}
+
 /// Requests permanent deletion of the account identified by this session.
 abstract interface class AccountDeletionRepository {
   /// A guest: it has no password, its session alone carries the request.
@@ -234,9 +245,14 @@ abstract interface class SessionRenewalStore {
   /// Called before the session is cleared, with the access Dart holds. True:
   /// native code wrote the logout durably (the refresh token of a renewable
   /// session, otherwise that access) and sends it until the server answers,
-  /// also after a restart. False: nothing was written; the caller keeps its
-  /// own access-token logout.
-  Future<bool> logoutSession({String? userId, String? accessToken});
+  /// also after a restart. A false result means no remote logout was confirmed
+  /// as queued. The caller still tries its own access-token logout.
+  /// [deletion] preserves the scope to erase if a restart interrupts the stop.
+  Future<bool> logoutSession({
+    String? userId,
+    String? accessToken,
+    SessionEndCause? deletion,
+  });
 }
 
 /// The stored access session, as native code returns it.
@@ -339,11 +355,18 @@ abstract interface class VpnTunnelGateway {
 
   Future<void> disconnect();
 
-  /// Removes the revoked OpenVPN key, CSR and activation for one logical
-  /// device without touching its WireGuard identity or account session.
-  Future<void> clearOpenVpnIdentity({
+  /// Persist the identity targeted by a profile DELETE before sending it.
+  /// The marker also covers a CSR whose first certificate never arrived.
+  Future<String> markOpenVpnRelease({
     required String accountId,
     required String deviceId,
+  });
+
+  /// Never stop a tunnel or remove keys belonging to a later generation.
+  Future<void> clearReleasedOpenVpnIdentity({
+    required String accountId,
+    required String deviceId,
+    required String releaseId,
   });
 
   Future<OpenVpnRevocationResult?> getOpenVpnRevocation({
@@ -447,11 +470,16 @@ class OpenVpnCertificateStatus {
     required this.renewalPending,
     this.notAfter,
     this.retryAfterSeconds,
+    this.pendingRelease,
   });
 
   final OpenVpnCertificatePhase phase;
   final DateTime? notAfter;
   final bool renewalPending;
+
+  /// A DELETE may have succeeded. Confirm absence in the device list before
+  /// using this identifier to retire the local identity.
+  final String? pendingRelease;
 
   /// Seconds before the API accepts a creation or renewal for this device
   /// again, after its `429`; null when one may be sent now.
@@ -507,6 +535,7 @@ class VpnRuntimeState {
     this.transport = VpnTransport.direct,
     this.messageCode,
     this.connectedAt,
+    this.observedAt,
     this.locationId,
     this.locationName,
     this.receivedBytes,
@@ -533,6 +562,9 @@ class VpnRuntimeState {
   final VpnTransport transport;
   final String? messageCode;
   final DateTime? connectedAt;
+
+  /// iOS: when the provider was queried, independent of cache republication.
+  final DateTime? observedAt;
   final String? locationId;
   final String? locationName;
   final int? receivedBytes;
@@ -712,6 +744,7 @@ class VpnRuntimeState {
           : OpenVpnRevocationResult.fromWire(value['openvpn_revocation']),
       messageCode: messageCode,
       connectedAt: timestamp('connected_at'),
+      observedAt: timestamp('observed_at'),
       locationId: safeText('location_id', identifier: true),
       locationName: safeText('location_name'),
       receivedBytes: bytes('received_bytes'),
@@ -740,6 +773,7 @@ class VpnRuntimeState {
         transport: transport,
         messageCode: messageCode,
         connectedAt: connectedAt,
+        observedAt: observedAt,
         locationId: locationId,
         locationName: locationName,
         receivedBytes: receivedBytes,

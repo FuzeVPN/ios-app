@@ -65,22 +65,37 @@ void main() {
       '                // A suspended process',
       end: '} catch let error as TunnelError {',
     );
-    expect(timeout, contains('client.status(timeout: 1.5)'));
+    expect(timeout, contains('try? readProof()'));
+    final readProof = _body(
+      connection,
+      'func readProof() throws',
+      end: '\n            }',
+    );
+    expect(readProof, contains('sampledAt = TunnelState.now'));
+    expect(readProof, contains('client.status(timeout: 1.5)'));
+    expect(
+      readProof.indexOf('sampledAt = TunnelState.now'),
+      lessThan(readProof.indexOf('client.status(timeout: 1.5)')),
+    );
     // The same evidence as a relaunch: a completed connect of this attempt.
     expect(timeout, contains('marker.completedOwner(sample) != nil'));
     expect(timeout, contains('late = sample'));
     // The marker precedes the provider start and the connect request.
-    final marker = connection.indexOf('marker.persistPending(in: store)');
+    final marker = connection.indexOf('try marker.persistPending(in: store)');
     expect(marker, greaterThan(0));
     expect(
       connection.indexOf('try manager.prepare(stage.prepare'),
       greaterThan(marker),
     );
     final proof = connection.indexOf('try record.persist(in: store)');
-    expect(
-      connection.indexOf('ActiveTunnel.clearPending(in: store)', proof),
-      greaterThan(proof),
-    );
+    expect(proof, greaterThan(connection.indexOf('try manager.prepare(')));
+    final state = _source('$tunnel/TunnelState.swift');
+    final commit = _body(state, 'func persist(in store: SecureStore)');
+    expect(commit, contains('try store.commit'));
+    expect(commit, contains('transaction.remove(StoreKeys.pendingTunnel)'));
+    final start = _body(state, 'func persistPending(in store: SecureStore');
+    expect(start, contains('try store.commit'));
+    expect(start, contains('transaction.remove(StoreKeys.activeTunnel)'));
   });
 
   test('a relaunch adopts only a completed connect with its own marker', () {
@@ -120,10 +135,13 @@ void main() {
     final module = _source('$tunnel/TunnelModule.swift');
     final clear = _body(module, 'func clearActive() {');
     expect(clear, contains('state.clearTunnel(in: store)'));
-    expect(
-      _body(state, 'mutating func clearTunnel(in store: SecureStore) {'),
-      contains('ActiveTunnel.clearPending(in: store)'),
+    final cleared = _body(
+      state,
+      'mutating func clearTunnel(in store: SecureStore) {',
     );
+    expect(cleared, contains('store.commit'));
+    expect(cleared, contains('transaction.remove(StoreKeys.pendingTunnel)'));
+    expect(cleared, contains('transaction.remove(StoreKeys.activeTunnel)'));
     final keys = _source('ios/Runner/Storage/StoreKeys.swift');
     expect(
       keys,

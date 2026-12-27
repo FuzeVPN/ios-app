@@ -7,6 +7,81 @@
 import Foundation
 import NetworkExtension
 
+/// A timeout ends the caller's wait, not the system's application of the
+/// settings. Keep the outstanding request as a barrier until its real reply.
+/// Only this queue delivers results, including the cached standby path.
+final class TunnelSettingsQueue {
+    typealias Apply = (@escaping (Error?) -> Void) -> Void
+
+    enum Outcome {
+        case completed(Error?)
+        case expiredBeforeStart
+        case unconfirmed
+    }
+
+    private final class Request {
+        let deadline: DispatchTime
+        var apply: Apply?
+        var completion: ((Outcome) -> Void)?
+
+        init(deadline: DispatchTime, apply: @escaping Apply, completion: @escaping (Outcome) -> Void) {
+            self.deadline = deadline
+            self.apply = apply
+            self.completion = completion
+        }
+
+        func finish(_ outcome: Outcome) {
+            let reply = completion
+            completion = nil
+            apply = nil
+            reply?(outcome)
+        }
+    }
+
+    private let queue = DispatchQueue(label: "com.fuzevpn.ios.tunnel.settings", qos: .userInitiated)
+    private var active: Request?
+    private var waiting: [Request] = []
+
+    func submit(timeout: TimeInterval, apply: @escaping Apply, completion: @escaping (Outcome) -> Void) {
+        let request = Request(deadline: .now() + timeout, apply: apply, completion: completion)
+        queue.async {
+            self.waiting.append(request)
+            self.queue.asyncAfter(deadline: request.deadline) { [weak self, weak request] in
+                guard let self, let request, request.completion != nil else { return }
+                if self.active === request {
+                    // Shed all caller state even if the system never replies.
+                    request.finish(.unconfirmed)
+                } else {
+                    self.waiting.removeAll { $0 === request }
+                    request.finish(.expiredBeforeStart)
+                }
+            }
+            self.advance()
+        }
+    }
+
+    private func advance() {
+        while active == nil, !waiting.isEmpty {
+            let request = waiting.removeFirst()
+            guard DispatchTime.now() < request.deadline, let apply = request.apply else {
+                request.finish(.expiredBeforeStart)
+                continue
+            }
+            active = request
+            request.apply = nil
+            apply { [weak self, weak request] error in
+                guard let self, let request else { return }
+                self.queue.async {
+                    guard self.active === request else { return }
+                    self.active = nil
+                    request.finish(DispatchTime.now() < request.deadline ? .completed(error) : .unconfirmed)
+                    self.advance()
+                }
+            }
+        }
+    }
+}
+
 /// Services the provider session offers to the engine controllers.
 /// Implemented by `PacketTunnelProvider`. Every method is thread-safe.
 protocol TunnelHost: AnyObject {

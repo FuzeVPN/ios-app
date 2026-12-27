@@ -300,7 +300,7 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'නිර්දේශිතයි. FuzeVPN වේගවත්ම සම්බන්ධතාවය භාවිත කරන අතර, ඔබේ ජාලය එය අවහිර කරන්නේ නම් පමණක් ප්‍රොටෝකෝලය වෙනස් කරයි. ඔබට කිසිවක් සැකසීමට අවශ්‍ය නැත.';
+      'නිර්දේශිතයි. සම්බන්ධතාවය අසාර්ථක වුවහොත් හෝ ප්‍රතිචාර දැක්වීම නතර කළහොත් FuzeVPN වෙනත් ප්‍රොටෝකෝලයක් උත්සාහ කළ හැක. ඔබට කිසිවක් සැකසීමට අවශ්‍ය නැත.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -394,6 +394,9 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get verification_resend => 'ඊමේල් නැවත යවන්න';
+
+  @override
+  String get verification_requestReceived => 'ඔබේ ඉල්ලීම ලැබුණි.';
 
   @override
   String get migration_title => 'ස්ථානය වෙනස් කිරීම';
@@ -909,6 +912,7 @@ class AppLocalizationsSi extends AppLocalizations {
       'network_captive_portal': 'ජාලයට පුරනය වීම අවශ්‍යයි',
       'network_unvalidated': 'අන්තර්ජාලය නැති ජාලය',
       'api_unreachable': 'FuzeVPN ප්‍රතිචාර නොදක්වයි',
+      'guest_checkout_pending': 'ගෙවීමක් සිදු වෙමින් පවතී',
       'guest_claim_pending': 'සම්පූර්ණ කළ යුතු මිලදී ගැනීමක්',
       'other': 'සේවාව ලබා ගත නොහැක',
     });
@@ -981,8 +985,10 @@ class AppLocalizationsSi extends AppLocalizations {
           'මෙම ජාලය අන්තර්ජාල ප්‍රවේශය ලබා නොදෙන බව පෙනේ. වෙනත් ජාලයක් උත්සාහ කරන්න.',
       'api_unreachable':
           'මෙම ජාලයෙන් FuzeVPN ප්‍රතිචාර නොදක්වයි. පසුව නැවත උත්සාහ කරන්න හෝ වෙනත් ජාලයක් භාවිත කරන්න.',
+      'guest_checkout_pending':
+          'මෙම ලිපිනය සඳහා වෙබ් අඩවියේ ගෙවීමක් සිදු වෙමින් පවතී. එය අවසන් වූ පසු නැවත උත්සාහ කරන්න.',
       'guest_claim_pending':
-          'වෙබ් අඩවියේ කළ මිලදී ගැනීමක් මෙම ලිපිනය සඳහා සම්පූර්ණ කිරීමට ඉතිරිව ඇත. අප දැන් ඔබට එවූ ඊමේල් පණිවිඩය විවෘත කරන්න.',
+          'වෙබ් අඩවියේ කළ මිලදී ගැනීමක් මෙම ලිපිනය සඳහා සම්පූර්ණ කිරීමට ඉතිරිව ඇත. ඊමේල් මගින් ලැබුණු සබැඳිය විවෘත කරන්න හෝ සහාය කණ්ඩායම අමතන්න.',
       'other': 'සේවාදායක දෝෂයක් ඇති විය. පසුව නැවත උත්සාහ කරන්න.',
     });
     return '$_temp0';

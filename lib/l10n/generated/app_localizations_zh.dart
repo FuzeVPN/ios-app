@@ -287,7 +287,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      '推荐。FuzeVPN 会使用最快的连接，仅在您的网络屏蔽该连接时才切换协议。您无需进行任何设置。';
+      '推荐。如果连接失败或停止响应，FuzeVPN 可能会尝试其他协议。您无需进行任何设置。';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -376,6 +376,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get verification_resend => '重新发送电子邮件';
+
+  @override
+  String get verification_requestReceived => '已收到您的请求。';
 
   @override
   String get migration_title => '更改位置';
@@ -838,6 +841,7 @@ class AppLocalizationsZh extends AppLocalizations {
       'network_captive_portal': '需要登录网络',
       'network_unvalidated': '网络无法访问互联网',
       'api_unreachable': 'FuzeVPN 无响应',
+      'guest_checkout_pending': '付款处理中',
       'guest_claim_pending': '购买尚未完成',
       'other': '服务不可用',
     });
@@ -887,7 +891,8 @@ class AppLocalizationsZh extends AppLocalizations {
       'network_captive_portal': '此网络要求您在其网页上登录。请登录后重试。',
       'network_unvalidated': '此网络似乎无法访问互联网。请尝试其他网络。',
       'api_unreachable': 'FuzeVPN 在此网络上无响应。请稍后重试或使用其他网络。',
-      'guest_claim_pending': '此地址有一笔在网站上进行的购买尚待完成。请打开我们刚刚发送给您的电子邮件。',
+      'guest_checkout_pending': '网站正在处理与此电子邮件地址关联的一笔付款。请在完成后重试。',
+      'guest_claim_pending': '此地址有一笔在网站上进行的购买尚待完成。请打开邮件中的链接或联系客服。',
       'other': '发生服务器错误。请稍后重试。',
     });
     return '$_temp0';
@@ -2590,7 +2595,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get connection_protocolAutomaticHint =>
-      '推荐。FuzeVPN 会使用最快的连接，仅在您的网络屏蔽该连接时才切换协议。您无需进行任何设置。';
+      '推荐。如果连接失败或停止响应，FuzeVPN 可能会尝试其他协议。您无需进行任何设置。';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -2679,6 +2684,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get verification_resend => '重新发送电子邮件';
+
+  @override
+  String get verification_requestReceived => '已收到您的请求。';
 
   @override
   String get migration_title => '更改位置';
@@ -3141,6 +3149,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       'network_captive_portal': '需要登录网络',
       'network_unvalidated': '网络无法访问互联网',
       'api_unreachable': 'FuzeVPN 无响应',
+      'guest_checkout_pending': '付款处理中',
       'guest_claim_pending': '购买尚未完成',
       'other': '服务不可用',
     });
@@ -3190,7 +3199,8 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       'network_captive_portal': '此网络要求您在其网页上登录。请登录后重试。',
       'network_unvalidated': '此网络似乎无法访问互联网。请尝试其他网络。',
       'api_unreachable': 'FuzeVPN 在此网络上无响应。请稍后重试或使用其他网络。',
-      'guest_claim_pending': '此地址有一笔在网站上进行的购买尚待完成。请打开我们刚刚发送给您的电子邮件。',
+      'guest_checkout_pending': '网站正在处理与此电子邮件地址关联的一笔付款。请在完成后重试。',
+      'guest_claim_pending': '此地址有一笔在网站上进行的购买尚待完成。请打开邮件中的链接或联系客服。',
       'other': '发生服务器错误。请稍后重试。',
     });
     return '$_temp0';
@@ -4893,7 +4903,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get connection_protocolAutomaticHint =>
-      '建議使用。FuzeVPN 會使用最快的連線，只有在您的網路封鎖該連線時才會切換協定。您無須進行任何設定。';
+      '建議使用。如果連線失敗或停止回應，FuzeVPN 可能會嘗試其他通訊協定。您無須進行任何設定。';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -4982,6 +4992,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get verification_resend => '重新傳送電子郵件';
+
+  @override
+  String get verification_requestReceived => '已收到您的要求。';
 
   @override
   String get migration_title => '位置變更';
@@ -5447,6 +5460,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       'network_captive_portal': '需要登入網路',
       'network_unvalidated': '網路無法連上網際網路',
       'api_unreachable': 'FuzeVPN 沒有回應',
+      'guest_checkout_pending': '付款處理中',
       'guest_claim_pending': '購買尚未完成',
       'other': '服務無法使用',
     });
@@ -5496,7 +5510,8 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       'network_captive_portal': '此網路要求您在其網頁上登入。請登入後再試一次。',
       'network_unvalidated': '此網路似乎無法連上網際網路。請改用其他網路。',
       'api_unreachable': 'FuzeVPN 在此網路上沒有回應。請稍後再試或改用其他網路。',
-      'guest_claim_pending': '此地址有一筆在網站上進行的購買尚待完成。請開啟我們剛剛傳送給您的電子郵件。',
+      'guest_checkout_pending': '網站正在處理與此電子郵件地址相關的一筆付款。請在完成後再試。',
+      'guest_claim_pending': '此地址有一筆在網站上進行的購買尚待完成。請開啟電子郵件中的連結或聯絡客服。',
       'other': '發生伺服器錯誤。請稍後再試。',
     });
     return '$_temp0';

@@ -5,25 +5,32 @@ class NativePlayBillingGateway
     implements StoreKitGateway, BillingSessionGateway {
   static const _methods = MethodChannel('com.fuzevpn/billing');
   static const _events = EventChannel('com.fuzevpn/billing/events');
-  late final Stream<PlayBillingEvent> _stream = _events
-      .receiveBroadcastStream()
-      .map((event) {
-        if (event is! Map) throw const PlayBillingException('invalid_response');
-        final type = event['type'];
-        if (!const ['purchases', 'cancelled', 'error'].contains(type) &&
-            !(type == 'pending' &&
-                BillingStore.current == BillingStore.appStore)) {
-          throw const PlayBillingException('invalid_response');
-        }
-        return PlayBillingEvent(
-          type: type as String,
-          purchases: type == 'purchases'
-              ? _purchases(event['purchases'])
-              : const [],
-          code: _safeCode(event['code']),
-          obfuscatedAccountId: event['obfuscatedAccountId'] as String?,
-        );
-      });
+  late final Stream<PlayBillingEvent>
+  _stream = _events.receiveBroadcastStream().map((event) {
+    if (event is! Map) throw const PlayBillingException('invalid_response');
+    final type = event['type'];
+    if (type == 'revoked' && BillingStore.current == BillingStore.appStore) {
+      // An unrelated update cannot complete a payment sheet, even if its
+      // owner is missing or malformed. Never decode a receipt from it.
+      final owner = event['obfuscatedAccountId'];
+      return PlayBillingEvent(
+        type: 'revoked',
+        obfuscatedAccountId: owner is String ? owner : null,
+      );
+    }
+    if (!const ['purchases', 'cancelled', 'error'].contains(type) &&
+        !(type == 'pending' && BillingStore.current == BillingStore.appStore)) {
+      throw const PlayBillingException('invalid_response');
+    }
+    return PlayBillingEvent(
+      type: type as String,
+      purchases: type == 'purchases'
+          ? _purchases(event['purchases'])
+          : const [],
+      code: _safeCode(event['code']),
+      obfuscatedAccountId: event['obfuscatedAccountId'] as String?,
+    );
+  });
   @override
   Stream<PlayBillingEvent> get events => _stream;
   @override

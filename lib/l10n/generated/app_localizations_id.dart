@@ -301,7 +301,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Direkomendasikan. FuzeVPN menggunakan koneksi tercepat dan hanya beralih protokol jika jaringan Anda memblokirnya. Anda tidak perlu mengatur apa pun.';
+      'Direkomendasikan. Jika koneksi gagal atau berhenti merespons, FuzeVPN dapat mencoba protokol lain. Anda tidak perlu mengatur apa pun.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -394,6 +394,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get verification_resend => 'Kirim ulang email';
+
+  @override
+  String get verification_requestReceived => 'Permintaan Anda telah diterima.';
 
   @override
   String get migration_title => 'Perubahan lokasi';
@@ -907,6 +910,7 @@ class AppLocalizationsId extends AppLocalizations {
       'network_captive_portal': 'Perlu masuk ke jaringan',
       'network_unvalidated': 'Jaringan tanpa internet',
       'api_unreachable': 'FuzeVPN tidak merespons',
+      'guest_checkout_pending': 'Pembayaran sedang diproses',
       'guest_claim_pending': 'Pembelian belum selesai',
       'other': 'Layanan tidak tersedia',
     });
@@ -980,8 +984,10 @@ class AppLocalizationsId extends AppLocalizations {
           'Jaringan ini tampaknya tidak memberi akses internet. Coba jaringan lain.',
       'api_unreachable':
           'FuzeVPN tidak merespons dari jaringan ini. Coba lagi nanti atau gunakan jaringan lain.',
+      'guest_checkout_pending':
+          'Pembayaran untuk alamat ini sedang diproses di situs web. Coba lagi setelah selesai.',
       'guest_claim_pending':
-          'Pembelian yang dilakukan di situs web masih menunggu diselesaikan untuk alamat ini. Buka email yang baru saja kami kirimkan kepada Anda.',
+          'Pembelian yang dilakukan di situs web masih menunggu diselesaikan untuk alamat ini. Buka tautan yang Anda terima melalui email atau hubungi tim dukungan.',
       'other': 'Terjadi kesalahan server. Coba lagi nanti.',
     });
     return '$_temp0';

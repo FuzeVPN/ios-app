@@ -290,7 +290,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      '推奨。FuzeVPN が最も高速な接続を使用し、お使いのネットワークでその接続がブロックされている場合にのみプロトコルを切り替えます。設定は不要です。';
+      '推奨。接続に失敗した場合や応答がなくなった場合、FuzeVPN は別のプロトコルを試すことがあります。設定は不要です。';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -382,6 +382,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get verification_resend => 'メールを再送信';
+
+  @override
+  String get verification_requestReceived => 'リクエストを受け付けました。';
 
   @override
   String get migration_title => '場所の変更';
@@ -867,6 +870,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'network_captive_portal': 'ネットワークへのログインが必要です',
       'network_unvalidated': 'インターネットに接続できないネットワーク',
       'api_unreachable': 'FuzeVPN が応答しません',
+      'guest_checkout_pending': 'お支払いの処理中',
       'guest_claim_pending': '購入が完了していません',
       'other': 'サービスを利用できません',
     });
@@ -921,8 +925,10 @@ class AppLocalizationsJa extends AppLocalizations {
       'network_unvalidated': 'このネットワークはインターネットに接続できないようです。別のネットワークをお試しください。',
       'api_unreachable':
           'このネットワークから FuzeVPN が応答しません。しばらくしてからもう一度お試しいただくか、別のネットワークをご利用ください。',
+      'guest_checkout_pending':
+          'このメールアドレスでウェブサイト上のお支払いを処理しています。完了してからもう一度お試しください。',
       'guest_claim_pending':
-          'ウェブサイトでの購入が、このメールアドレスで完了待ちになっています。先ほどお送りしたメールを開いてください。',
+          'ウェブサイトでの購入が、このメールアドレスで完了待ちになっています。メールに記載されたリンクを開くか、サポートにお問い合わせください。',
       'other': 'サーバーエラーが発生しました。後でもう一度試してください。',
     });
     return '$_temp0';

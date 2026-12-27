@@ -112,6 +112,12 @@ abstract final class AppCopy {
       'guest.restoreError' => localizations.guest_restoreError,
       'guest.claimSuccess' => localizations.guest_claimSuccess,
       'guest.emailExists' => localizations.guest_emailExists,
+      'guest.webCheckoutPending' => localizations.notice_api_message(
+        'guest_checkout_pending',
+      ),
+      'guest.webClaimPending' => localizations.notice_api_message(
+        'guest_claim_pending',
+      ),
       'guest.claimError' => localizations.guest_claimError,
       'guest.secureStorageError' => localizations.guest_secureStorageError,
       'guest.premiumRequired' => localizations.guest_premiumRequired,
@@ -138,9 +144,10 @@ abstract final class AppCopy {
       'billing.trialFirstCharge' => localizations.billing_trialFirstCharge(
         arguments['date'] as String? ?? '',
       ),
-      'billing.trialTerms' => PlatformFeatures.isIos
-          ? localizations.billing_iosTrialTerms
-          : localizations.billing_trialTerms,
+      'billing.trialTerms' =>
+        PlatformFeatures.isIos
+            ? localizations.billing_iosTrialTerms
+            : localizations.billing_trialTerms,
       'billing.trialThenMonthly' => localizations.billing_trialThenMonthly(
         arguments['price'] as String? ?? '',
       ),
@@ -186,12 +193,14 @@ abstract final class AppCopy {
       'billing.comingSoon' => localizations.billing_comingSoon,
       'billing.priceDisclosure' => localizations.billing_priceDisclosure,
       // App Store terms name the 24-hour cancellation deadline.
-      'billing.renewalMonthly' => PlatformFeatures.isIos
-          ? localizations.billing_iosRenewalMonthly
-          : localizations.billing_renewalMonthly,
-      'billing.renewalYearly' => PlatformFeatures.isIos
-          ? localizations.billing_iosRenewalYearly
-          : localizations.billing_renewalYearly,
+      'billing.renewalMonthly' =>
+        PlatformFeatures.isIos
+            ? localizations.billing_iosRenewalMonthly
+            : localizations.billing_renewalMonthly,
+      'billing.renewalYearly' =>
+        PlatformFeatures.isIos
+            ? localizations.billing_iosRenewalYearly
+            : localizations.billing_renewalYearly,
       'billing.active' => localizations.billing_active,
       'billing.accessUntil' => localizations.billing_accessUntil(
         arguments['date'] as String? ?? '',
@@ -558,6 +567,8 @@ abstract final class AppCopy {
       'verification.title' => localizations.verification_title,
       'verification.message' => localizations.verification_message,
       'verification.resend' => localizations.verification_resend,
+      'verification.requestReceived' =>
+        localizations.verification_requestReceived,
       'migration.title' => localizations.migration_title,
       'migration.draining' => localizations.migration_draining,
       'migration.activating' => localizations.migration_activating,
@@ -581,7 +592,8 @@ abstract final class AppCopy {
       'session.retryStop' => localizations.session_retryStop,
       'session.retryCleanup' => localizations.session_retryCleanup,
       'session.resetStorage' => localizations.session_resetStorage,
-      'session.resetStorageWarning' => localizations.session_resetStorageWarning,
+      'session.resetStorageWarning' =>
+        localizations.session_resetStorageWarning,
       'status.connecting' => localizations.status_connecting,
       'status.reconnecting' => localizations.status_reconnecting,
       'status.waitingNetwork' => localizations.status_waitingNetwork,
@@ -759,7 +771,8 @@ abstract final class AppCopy {
         localeName: localizations.localeName,
       );
     }
-    if ((key == 'notice.native.message' || key == 'notice.controller.message') &&
+    if ((key == 'notice.native.message' ||
+            key == 'notice.controller.message') &&
         arguments['code'] == 'vpn_permission_other_vpn') {
       return PlatformFeatures.brandText(
         localizations.notice_permissionDenied_message,
@@ -784,7 +797,10 @@ abstract final class AppCopy {
               'flutter_disconnect_timeout',
               'stealth_update_required',
             }.contains(arguments['code']))) {
-      return PlatformFeatures.brandText(text, localeName: localizations.localeName);
+      return PlatformFeatures.brandText(
+        text,
+        localeName: localizations.localeName,
+      );
     }
     return text;
   }

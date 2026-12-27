@@ -301,7 +301,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Doporučeno. FuzeVPN použije nejrychlejší připojení a protokol změní, jen pokud vaše síť toto připojení blokuje. Nemusíte nic nastavovat.';
+      'Doporučeno. Pokud se připojení nezdaří nebo přestane reagovat, může FuzeVPN vyzkoušet jiný protokol. Nemusíte nic nastavovat.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -394,6 +394,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get verification_resend => 'Odeslat e-mail znovu';
+
+  @override
+  String get verification_requestReceived => 'Vaše žádost byla přijata.';
 
   @override
   String get migration_title => 'Změna lokality';
@@ -903,6 +906,7 @@ class AppLocalizationsCs extends AppLocalizations {
       'network_captive_portal': 'Vyžadováno přihlášení do sítě',
       'network_unvalidated': 'Síť bez internetu',
       'api_unreachable': 'FuzeVPN neodpovídá',
+      'guest_checkout_pending': 'Probíhá platba',
       'guest_claim_pending': 'Nákup čeká na dokončení',
       'other': 'Služba není k dispozici',
     });
@@ -976,8 +980,10 @@ class AppLocalizationsCs extends AppLocalizations {
           'Zdá se, že tato síť neposkytuje přístup k internetu. Zkuste jinou síť.',
       'api_unreachable':
           'FuzeVPN z této sítě neodpovídá. Zkuste to později nebo použijte jinou síť.',
+      'guest_checkout_pending':
+          'Na webu probíhá platba pro tuto adresu. Zkuste to znovu po jejím dokončení.',
       'guest_claim_pending':
-          'Nákup provedený na webu čeká u této adresy na dokončení. Otevřete e-mail, který jsme vám právě poslali.',
+          'Nákup provedený na webu čeká u této adresy na dokončení. Otevřete odkaz z e-mailu nebo kontaktujte podporu.',
       'other': 'Došlo k chybě serveru. Zkuste to později.',
     });
     return '$_temp0';

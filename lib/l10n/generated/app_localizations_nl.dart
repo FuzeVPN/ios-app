@@ -302,7 +302,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Aanbevolen. FuzeVPN gebruikt de snelste verbinding en wisselt alleen van protocol als je netwerk die blokkeert. Je hoeft niets in te stellen.';
+      'Aanbevolen. Als de verbinding mislukt of niet meer reageert, kan FuzeVPN een ander protocol proberen. Je hoeft niets in te stellen.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -395,6 +395,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get verification_resend => 'E-mail opnieuw verzenden';
+
+  @override
+  String get verification_requestReceived => 'Je aanvraag is ontvangen.';
 
   @override
   String get migration_title => 'Locatie wijzigen';
@@ -914,6 +917,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'network_captive_portal': 'Aanmelden bij netwerk vereist',
       'network_unvalidated': 'Netwerk zonder internet',
       'api_unreachable': 'FuzeVPN reageert niet',
+      'guest_checkout_pending': 'Betaling wordt verwerkt',
       'guest_claim_pending': 'Aankoop nog niet afgerond',
       'other': 'Service niet beschikbaar',
     });
@@ -994,8 +998,10 @@ class AppLocalizationsNl extends AppLocalizations {
           'Dit netwerk lijkt geen toegang tot internet te geven. Probeer een ander netwerk.',
       'api_unreachable':
           'FuzeVPN reageert niet vanaf dit netwerk. Probeer het later opnieuw of gebruik een ander netwerk.',
+      'guest_checkout_pending':
+          'Op de website wordt een betaling voor dit e-mailadres verwerkt. Probeer het opnieuw zodra die is afgerond.',
       'guest_claim_pending':
-          'Een aankoop op de website moet voor dit adres nog worden afgerond. Open de e-mail die we je zojuist hebben gestuurd.',
+          'Een aankoop op de website moet voor dit adres nog worden afgerond. Open de link die je per e-mail hebt ontvangen of neem contact op met de klantenservice.',
       'other': 'Er is een serverfout opgetreden. Probeer het later opnieuw.',
     });
     return '$_temp0';

@@ -294,7 +294,7 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'የሚመከር። FuzeVPN በጣም ፈጣኑን ግንኙነት ይጠቀማል፤ ፕሮቶኮሉን የሚቀይረው አውታረ መረብዎ ካገደው ብቻ ነው። ምንም ማስተካከል አያስፈልግዎትም።';
+      'የሚመከር። ግንኙነቱ ካልተሳካ ወይም ምላሽ መስጠት ካቆመ FuzeVPN ሌላ ፕሮቶኮል ሊሞክር ይችላል። ምንም ማስተካከል አያስፈልግዎትም።';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -386,6 +386,9 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get verification_resend => 'ኢሜይሉን እንደገና ይላኩ';
+
+  @override
+  String get verification_requestReceived => 'ጥያቄዎ ደርሷል።';
 
   @override
   String get migration_title => 'የአካባቢ ለውጥ';
@@ -876,6 +879,7 @@ class AppLocalizationsAm extends AppLocalizations {
       'network_captive_portal': 'ወደ አውታረ መረቡ መግባት ያስፈልጋል',
       'network_unvalidated': 'ኢንተርኔት የሌለው አውታረ መረብ',
       'api_unreachable': 'FuzeVPN ምላሽ አይሰጥም',
+      'guest_checkout_pending': 'ክፍያ በመካሄድ ላይ ነው',
       'guest_claim_pending': 'መጠናቀቅ ያለበት ግዢ',
       'other': 'አገልግሎቱ አይገኝም',
     });
@@ -934,8 +938,10 @@ class AppLocalizationsAm extends AppLocalizations {
           'ይህ አውታረ መረብ የኢንተርኔት መዳረሻ የማይሰጥ ይመስላል። ሌላ አውታረ መረብ ይሞክሩ።',
       'api_unreachable':
           'FuzeVPN ከዚህ አውታረ መረብ ምላሽ አይሰጥም። ቆይተው እንደገና ይሞክሩ ወይም ሌላ አውታረ መረብ ይጠቀሙ።',
+      'guest_checkout_pending':
+          'ለዚህ አድራሻ በድረ-ገጹ ላይ የክፍያ ሂደት በመካሄድ ላይ ነው። ሲጠናቀቅ እንደገና ይሞክሩ።',
       'guest_claim_pending':
-          'በድረ-ገጹ ላይ የተደረገ ግዢ ለዚህ አድራሻ መጠናቀቅ ይጠብቃል። አሁን የላክንልዎትን ኢሜይል ይክፈቱ።',
+          'በድረ-ገጹ ላይ የተደረገ ግዢ ለዚህ አድራሻ መጠናቀቅ ይጠብቃል። በኢሜይል የደረሰዎትን አገናኝ ይክፈቱ ወይም የድጋፍ ቡድኑን ያነጋግሩ።',
       'other': 'የአገልጋይ ስህተት ተከስቷል። ቆይተው እንደገና ይሞክሩ።',
     });
     return '$_temp0';

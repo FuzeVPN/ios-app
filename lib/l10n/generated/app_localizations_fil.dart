@@ -304,7 +304,7 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Inirerekomenda. Ginagamit ng FuzeVPN ang pinakamabilis na koneksyon at nagpapalit lang ito ng protocol kapag hinaharangan ito ng iyong network. Wala kang kailangang ayusin.';
+      'Inirerekomenda. Kung hindi makakonekta o hindi na tumutugon ang koneksyon, puwedeng sumubok ang FuzeVPN ng ibang protocol. Wala kang kailangang ayusin.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -398,6 +398,9 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get verification_resend => 'Ipadala muli ang email';
+
+  @override
+  String get verification_requestReceived => 'Natanggap ang iyong kahilingan.';
 
   @override
   String get migration_title => 'Pagbabago ng lokasyon';
@@ -926,6 +929,7 @@ class AppLocalizationsFil extends AppLocalizations {
       'network_captive_portal': 'Kailangang mag-sign in sa network',
       'network_unvalidated': 'Network na walang internet',
       'api_unreachable': 'Hindi tumutugon ang FuzeVPN',
+      'guest_checkout_pending': 'Pinoproseso ang pagbabayad',
       'guest_claim_pending': 'Hindi pa kumpleto ang pagbili',
       'other': 'Hindi magagamit ang serbisyo',
     });
@@ -1005,8 +1009,10 @@ class AppLocalizationsFil extends AppLocalizations {
           'Mukhang hindi nagbibigay ng access sa internet ang network na ito. Sumubok ng ibang network.',
       'api_unreachable':
           'Hindi tumutugon ang FuzeVPN mula sa network na ito. Subukan muli mamaya o gumamit ng ibang network.',
+      'guest_checkout_pending':
+          'May pinoprosesong pagbabayad sa website para sa address na ito. Subukang muli kapag tapos na ito.',
       'guest_claim_pending':
-          'May pagbiling ginawa sa website na hinihintay pang makumpleto para sa address na ito. Buksan ang email na kakapadala lang namin sa iyo.',
+          'May pagbiling ginawa sa website na hinihintay pang makumpleto para sa address na ito. Buksan ang link na natanggap mo sa email o makipag-ugnayan sa support team.',
       'other': 'May naganap na error sa server. Subukan muli mamaya.',
     });
     return '$_temp0';

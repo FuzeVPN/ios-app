@@ -955,8 +955,9 @@ class GoogleAuthController extends ChangeNotifier {
               'google.accountChanged',
             ApiFailure(code: 'invalid_registration') =>
               'google.invalidRegistration',
-            // Only the link of the e-mail just sent settles it.
-            ApiFailure(code: 'guest_claim_pending') => 'notice.api.message',
+            // A paid web order awaits completion. An unsettled one must wait.
+            ApiFailure(code: 'guest_claim_pending') ||
+            ApiFailure(code: 'guest_checkout_pending') => 'notice.api.message',
             ApiFailure(code: 'rate_limited') => 'google.rateLimited',
             ApiFailure(code: 'google_auth_disabled') => 'google.unavailable',
             ApiFailure(code: 'google_unavailable') => 'google.unavailable',

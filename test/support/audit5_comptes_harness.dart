@@ -363,6 +363,7 @@ class AccountsStore extends Fake
   /// Refuses the renewals forced by a 401, as for a revoked session. Any
   /// other renewal returns the stored access without asking the server.
   bool refuseRenewal = false;
+  AuthSession Function()? rotateOnce;
 
   @override
   Future<AuthSession?> readSession() async => session;
@@ -390,6 +391,10 @@ class AccountsStore extends Fake
     bool force = false,
     String? refusedAccessToken,
   }) async {
+    if (rotateOnce != null) {
+      session = rotateOnce!();
+      rotateOnce = null;
+    }
     if (force && refuseRenewal) {
       throw const SessionRenewalFailure(SessionRenewalError.unauthorized);
     }
@@ -397,8 +402,11 @@ class AccountsStore extends Fake
   }
 
   @override
-  Future<bool> logoutSession({String? userId, String? accessToken}) async =>
-      false;
+  Future<bool> logoutSession({
+    String? userId,
+    String? accessToken,
+    SessionEndCause? deletion,
+  }) async => false;
 
   @override
   Future<SessionTerminationResult> clearSession({bool expired = false}) async {

@@ -304,7 +304,7 @@ class AppLocalizationsMg extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Atolotra. Ny fifandraisana haingana indrindra no ampiasain’ny FuzeVPN, ary tsy manova protocole izy raha tsy misakana izany ny tambajotranao. Tsy mila manamboatra na inona na inona ianao.';
+      'Atolotra. Raha tsy tafapetraka na tsy mamaly intsony ny fifandraisana dia afaka manandrana protocole hafa ny FuzeVPN. Tsy mila manamboatra na inona na inona ianao.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -398,6 +398,9 @@ class AppLocalizationsMg extends AppLocalizations {
 
   @override
   String get verification_resend => 'Alefaso indray ny e-mail';
+
+  @override
+  String get verification_requestReceived => 'Voaray ny fangatahanareo.';
 
   @override
   String get migration_title => 'Fiovana toerana';
@@ -916,6 +919,7 @@ class AppLocalizationsMg extends AppLocalizations {
       'network_captive_portal': 'Mila miditra amin’ny tambajotra',
       'network_unvalidated': 'Tambajotra tsy misy Internet',
       'api_unreachable': 'Tsy mamaly ny FuzeVPN',
+      'guest_checkout_pending': 'Fandoavana mbola mandeha',
       'guest_claim_pending': 'Fividianana mila vitaina',
       'other': 'Tsy azo ampiasaina ny serivisy',
     });
@@ -993,8 +997,10 @@ class AppLocalizationsMg extends AppLocalizations {
           'Toa tsy manome fidirana amin’ny Internet ity tambajotra ity. Andramo tambajotra hafa.',
       'api_unreachable':
           'Tsy mamaly avy amin’ity tambajotra ity ny FuzeVPN. Andramo indray any aoriana na mampiasà tambajotra hafa.',
+      'guest_checkout_pending':
+          'Misy fandoavana mbola mandeha ao amin’ny tranonkala ho an’ity adiresy ity. Andramo indray rehefa vita izany.',
       'guest_claim_pending':
-          'Misy fividianana natao tao amin’ny tranonkala miandry hovitaina ho an’ity adiresy ity. Sokafy ny e-mail vao nalefanay taminareo.',
+          'Misy fividianana natao tao amin’ny tranonkala miandry hovitaina ho an’ity adiresy ity. Sokafy ny rohy voaray tamin’ny e-mail na mifandraisa amin’ny sampana mpanampy.',
       'other': 'Nisy hadisoana tamin’ny mpizara. Andramo indray any aoriana.',
     });
     return '$_temp0';

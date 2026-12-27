@@ -429,6 +429,26 @@ void main() {
   });
 
   group('adresse du domicile', () {
+    for (final previous in <String?>[null, _elsewhere]) {
+      testWidgets('another device changes $previous before redraw', (
+        tester,
+      ) async {
+        final h = await _account(authorized: previous);
+        await _showPage(tester, h);
+        expect(find.text(previous == null ? _allow : _replace), findsOneWidget);
+        const replacement = '81.2.69.162';
+        h.api.smartDnsStatus = h.api.smartDnsWith(ip: replacement);
+        await h.controller.refreshSmartDns();
+        // The frame still offers the old action until it rebuilds.
+        await tester.tap(_authorize);
+        await tester.pumpAndSettle();
+        expect(_requests(h), ['GET', 'GET']);
+        expect(h.api.smartDnsStatus.ip, replacement);
+        expect(h.api.smartDnsStatus.changesLeft, 3);
+        expect(find.text(replacement), findsOneWidget);
+      });
+    }
+
     testWidgets('autorise l’adresse affichée', (tester) async {
       final h = await _account();
       await _showPage(tester, h);
@@ -535,6 +555,63 @@ void main() {
       expect(find.widgetWithText(FilledButton, _allow), findsOneWidget);
       expect(_remove, findsNothing);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('une nouvelle adresse invalide le retrait déjà ouvert', (
+      tester,
+    ) async {
+      final h = await _account(authorized: _home);
+      await _showPage(tester, h);
+      await tester.tap(_remove);
+      await tester.pumpAndSettle();
+      final dialog = find.byKey(const ValueKey('smart-dns-remove-dialog'));
+      expect(
+        find.descendant(of: dialog, matching: find.text(_home)),
+        findsOneWidget,
+      );
+      h.api.smartDnsStatus = h.api.smartDnsWith(ip: _elsewhere);
+      await h.controller.refreshSmartDns();
+      await tester.pumpAndSettle();
+      final confirm = find.byKey(const ValueKey('smart-dns-remove-confirm'));
+      expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+      await tester.tap(find.widgetWithText(TextButton, 'Annuler'));
+      await tester.pumpAndSettle();
+      expect(_requests(h), ['GET', 'GET']);
+      expect(h.controller.smartDns?.ip, _elsewhere);
+      await tester.tap(_remove);
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(of: dialog, matching: find.text(_elsewhere)),
+        findsOneWidget,
+      );
+      await tester.tap(confirm);
+      await tester.pumpAndSettle();
+      expect(h.controller.smartDns?.ip, isNull);
+    });
+
+    testWidgets('retrait du service pendant une confirmation', (tester) async {
+      final h = await _account(authorized: _home);
+      await _showPage(tester, h);
+      await tester.tap(_remove);
+      await tester.pumpAndSettle();
+      h.api.onSmartDns = (_) async => throw const ApiException(
+        statusCode: 409,
+        errorCode: 'account_login_required',
+      );
+      await h.controller.refreshSmartDns();
+      await tester.pumpAndSettle();
+      final confirm = find.byKey(const ValueKey('smart-dns-remove-confirm'));
+      expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+      await tester.tap(find.widgetWithText(TextButton, 'Annuler'));
+      await tester.pumpAndSettle();
+      expect(_requests(h), ['GET', 'GET']);
+      expect(h.controller.smartDns, isNull);
+      expect(_remove, findsNothing);
+      expect(_authorize, findsNothing);
+      expect(
+        find.byKey(const ValueKey('smart-dns-unavailable')),
+        findsOneWidget,
+      );
     });
 
     testWidgets('VPN actif : rien à autoriser, puis relu à son arrêt', (
@@ -787,6 +864,52 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('permuter les DNS pendant une copie efface la coche', (
+      tester,
+    ) async {
+      final copy = Completer<void>();
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (MethodCall call) async {
+          if (call.method == 'Clipboard.setData') await copy.future;
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      final h = await _account(authorized: _home);
+      await _showPage(tester, h);
+      final first = find.byKey(const ValueKey('smart-dns-copy-51.15.0.10'));
+      final second = find.byKey(const ValueKey('smart-dns-copy-51.15.0.11'));
+      await _reveal(tester, first);
+      await tester.tap(first);
+      await tester.pump();
+      h.api.onSmartDns = (_) async => SmartDnsStatus(
+        available: true,
+        eligible: true,
+        ip: _home,
+        currentIp: _home,
+        dnsServers: const ['51.15.0.11', '51.15.0.10'],
+      );
+      await h.controller.refreshSmartDns();
+      await tester.pumpAndSettle();
+      copy.complete();
+      await tester.pumpAndSettle();
+      expect(
+        tester.getTopLeft(second).dy,
+        lessThan(tester.getTopLeft(first).dy),
+      );
+      expect(
+        find.descendant(of: second, matching: find.byIcon(Icons.check)),
+        findsNothing,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('choisit un serveur, puis revient au choix automatique', (
       tester,
     ) async {
@@ -849,6 +972,31 @@ void main() {
         findsNothing,
       );
       expect(tester.widget<ListTile>(philadelphia).selected, isFalse);
+    });
+
+    testWidgets('audit7 SmartDNS empty list keeps the node refusal', (
+      tester,
+    ) async {
+      final h = await _account(authorized: _home);
+      await _showPage(tester, h);
+      final philadelphia = _node(smartDnsPhiladelphia.id);
+      await _reveal(tester, philadelphia);
+      h.api.onChooseSmartDnsNode = (_, _) async {
+        h.api.onSmartDns = (_) async => SmartDnsStatus(
+          available: true,
+          eligible: true,
+          ip: _home,
+          currentIp: _home,
+        );
+        throw const ApiException(
+          statusCode: 409,
+          errorCode: 'smartdns_node_unavailable',
+        );
+      };
+      await tester.tap(philadelphia);
+      await tester.pumpAndSettle();
+      expect(philadelphia, findsNothing);
+      expect(find.byKey(const ValueKey('smart-dns-node-failure')), findsOne);
     });
 
     testWidgets('serveur choisi en panne : un autre répond', (tester) async {

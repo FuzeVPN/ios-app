@@ -623,6 +623,8 @@ class _UiController extends ChangeNotifier implements VpnAppController {
   @override
   bool get isGuestActionBusy => false;
   @override
+  bool get awaitingClaimedProfile => false;
+  @override
   String? get guestMessageKey => null;
   @override
   Locale? get locale => const Locale('fr');
@@ -645,6 +647,7 @@ class _UiController extends ChangeNotifier implements VpnAppController {
     required String email,
     required String password,
     VoidCallback? onCredentialsAccepted,
+    Future<String> Function()? confirmChallenge,
   }) async {
     _busy = true;
     notifyListeners();

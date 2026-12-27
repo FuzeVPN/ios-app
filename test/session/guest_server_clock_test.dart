@@ -50,6 +50,8 @@ class _GuestApi extends SessionApi {
     bool privacyAccepted = false,
   }) async {
     createdCredentials.add(guestCredential);
+    final failure = createFailures.isEmpty ? null : createFailures.removeAt(0);
+    if (failure != null) throw failure;
     return GuestSessionResult(
       userId: 'guest-a',
       session: AuthSession(
@@ -203,6 +205,79 @@ void main() {
       await controller.initialize();
       expect(controller.isSignedIn, isFalse);
       expect(storage.stored, isNull);
+      expect(tunnel.connections, isEmpty);
+    });
+
+    for (final resume in [true, false]) {
+      test('expired guest with refused credential can sign in again on '
+          '${resume ? 'resume' : 'Connect'}', () async {
+        await controller.initialize();
+        api.now = _expiry;
+        api.createFailures.add(unauthorized);
+        if (resume) {
+          await controller.onAppResumed();
+        } else {
+          await controller.connect();
+        }
+        expect(controller.isSignedIn, isFalse);
+        expect(controller.notice?.arguments['code'], 'unauthorized');
+        expect(storage.clears, [true]);
+        expect(storage.credential, guestCredential);
+        expect(storage.autoResume, isTrue);
+        expect(tunnel.connections, isEmpty);
+      });
+    }
+
+    test('a refused credential does not stop a live guest tunnel', () async {
+      tunnel.state = connectedAt(frankfurt);
+      await controller.initialize();
+      api.now = _expiry;
+      api.createFailures.add(unauthorized);
+      await controller.onAppResumed();
+      expect(api.createdCredentials, hasLength(2));
+      expect(controller.token, 'guest-1');
+      expect(controller.isConnected, isTrue);
+      expect(storage.clears, isEmpty);
+      expect(tunnel.disconnectCalls, 0);
+    });
+
+    for (final (label, failure) in [
+      ('network', const ApiNetworkException()),
+      ('busy', const ApiException(statusCode: 429, errorCode: 'rate_limited')),
+      ('outage', const ApiException(statusCode: 503, errorCode: 'unavailable')),
+      ('invalid response', const ApiProtocolException(statusCode: 401)),
+    ]) {
+      test('expiry keeps the guest after a failed renewal ($label)', () async {
+        await controller.initialize();
+        api.now = _expiry;
+        api.createFailures.add(failure);
+        await controller.onAppResumed();
+        expect(api.createdCredentials, hasLength(2));
+        expect(controller.token, 'guest-1');
+        expect(storage.clears, isEmpty);
+        expect(tunnel.disconnectCalls, 0);
+      });
+    }
+
+    test('a rejected replacement profile keeps the guest', () async {
+      await controller.initialize();
+      api.now = _expiry;
+      api.meScript['guest-2'] = [unauthorized];
+      await controller.onAppResumed();
+      expect(api.createdCredentials, hasLength(2));
+      expect(controller.token, 'guest-1');
+      expect(storage.clears, isEmpty);
+      expect(storage.replacements, isEmpty);
+    });
+
+    test('a refusal before actual server expiry keeps the guest', () async {
+      await controller.initialize();
+      api.now = _expiry.subtract(const Duration(seconds: 1));
+      api.createFailures.add(unauthorized);
+      await controller.connect();
+      expect(api.createdCredentials, hasLength(2));
+      expect(controller.token, 'guest-1');
+      expect(storage.clears, isEmpty);
       expect(tunnel.connections, isEmpty);
     });
 

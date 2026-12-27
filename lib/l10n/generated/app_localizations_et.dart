@@ -301,7 +301,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Soovitatav. FuzeVPN kasutab kiireimat ühendust ja vahetab protokolli ainult siis, kui teie võrk selle blokeerib. Teil pole vaja midagi seadistada.';
+      'Soovitatav. Kui ühenduse loomine ebaõnnestub või ühendus ei reageeri enam, võib FuzeVPN proovida teist protokolli. Teil pole vaja midagi seadistada.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -395,6 +395,9 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get verification_resend => 'Saada e-kiri uuesti';
+
+  @override
+  String get verification_requestReceived => 'Taotlus on vastu võetud.';
 
   @override
   String get migration_title => 'Asukoha muutmine';
@@ -905,6 +908,7 @@ class AppLocalizationsEt extends AppLocalizations {
       'network_captive_portal': 'Võrku sisselogimine on nõutud',
       'network_unvalidated': 'Võrk ilma internetita',
       'api_unreachable': 'FuzeVPN ei vasta',
+      'guest_checkout_pending': 'Makse on pooleli',
       'guest_claim_pending': 'Lõpetamata ost',
       'other': 'Teenus pole saadaval',
     });
@@ -977,8 +981,10 @@ class AppLocalizationsEt extends AppLocalizations {
           'See võrk ei paista internetiühendust andvat. Proovi mõnda teist võrku.',
       'api_unreachable':
           'FuzeVPN ei vasta sellest võrgust. Proovi hiljem uuesti või kasuta teist võrku.',
+      'guest_checkout_pending':
+          'Selle aadressiga seotud makse on veebisaidil pooleli. Proovi uuesti, kui makse on lõpule viidud.',
       'guest_claim_pending':
-          'Veebisaidil tehtud ost ootab selle aadressi jaoks lõpetamist. Ava e-kiri, mille sulle just saatsime.',
+          'Veebisaidil tehtud ost ootab selle aadressi jaoks lõpetamist. Ava e-kirjaga saadud link või võta ühendust klienditoega.',
       'other': 'Tekkis serveri viga. Proovi hiljem uuesti.',
     });
     return '$_temp0';

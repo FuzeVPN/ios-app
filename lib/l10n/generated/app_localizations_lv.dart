@@ -301,7 +301,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Ieteicams. FuzeVPN izmanto ātrāko savienojumu un maina protokolu tikai tad, ja jūsu tīkls šo savienojumu bloķē. Jums nekas nav jāiestata.';
+      'Ieteicams. Ja savienojumu neizdodas izveidot vai tas vairs neatbild, FuzeVPN var izmēģināt citu protokolu. Jums nekas nav jāiestata.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -395,6 +395,9 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get verification_resend => 'Nosūtīt e-pastu vēlreiz';
+
+  @override
+  String get verification_requestReceived => 'Jūsu pieprasījums ir saņemts.';
 
   @override
   String get migration_title => 'Atrašanās vietas maiņa';
@@ -910,6 +913,7 @@ class AppLocalizationsLv extends AppLocalizations {
       'network_captive_portal': 'Nepieciešama pieteikšanās tīklā',
       'network_unvalidated': 'Tīkls bez interneta',
       'api_unreachable': 'FuzeVPN neatbild',
+      'guest_checkout_pending': 'Maksājums tiek apstrādāts',
       'guest_claim_pending': 'Nepabeigts pirkums',
       'other': 'Pakalpojums nav pieejams',
     });
@@ -986,8 +990,10 @@ class AppLocalizationsLv extends AppLocalizations {
           'Šķiet, ka šis tīkls nenodrošina piekļuvi internetam. Izmēģiniet citu tīklu.',
       'api_unreachable':
           'FuzeVPN neatbild no šī tīkla. Mēģiniet vēlāk vai izmantojiet citu tīklu.',
+      'guest_checkout_pending':
+          'Vietnē notiek ar šo adresi saistīta maksājuma apstrāde. Mēģiniet vēlreiz, kad tā būs pabeigta.',
       'guest_claim_pending':
-          'Vietnē veikts pirkums šai adresei vēl nav pabeigts. Atveriet e-pastu, ko jums tikko nosūtījām.',
+          'Vietnē veikts pirkums šai adresei vēl nav pabeigts. Atveriet e-pastā saņemto saiti vai sazinieties ar atbalsta dienestu.',
       'other': 'Radās servera kļūda. Mēģiniet vēlāk.',
     });
     return '$_temp0';

@@ -29,24 +29,22 @@ final class SecurityChallengeBridge {
         guard call.method == "solve" || call.method == "cancel" else {
             return reply.success(FlutterMethodNotImplemented)
         }
-        guard let fields = call.arguments as? [String: String],
-              let id = fields["requestId"], TurnstilePolicy.validID(id)
+        guard let fields = call.arguments as? [String: String]
         else { return reply.challengeFailure("invalid_request") }
         if call.method == "cancel" {
-            guard fields.count == 1 else { return reply.challengeFailure("invalid_request") }
+            guard fields.count == 1, let id = fields["requestId"], TurnstilePolicy.validID(id)
+            else { return reply.challengeFailure("invalid_request") }
             if let current, current.requestID == id { current.cancel() }
             return reply.success(nil)
         }
-        guard fields.count == 3,
-              let title = fields["title"], TurnstilePolicy.validLabel(title, max: 120),
-              let cancel = fields["cancelLabel"], TurnstilePolicy.validLabel(cancel, max: 64)
+        guard let request = TurnstilePolicy.SolveRequest(fields)
         else { return reply.challengeFailure("invalid_request") }
         guard current == nil else { return reply.challengeFailure("busy") }
         guard let window = AuthPresentation.window(for: messenger),
               let presenter = window.rootViewController, presenter.presentedViewController == nil,
               presenter.viewIfLoaded?.window === window, !presenter.isBeingDismissed
         else { return reply.challengeFailure("interrupted") }
-        let controller = TurnstileController(requestID: id, title: title, cancelLabel: cancel)
+        let controller = TurnstileController(request: request)
         current = controller
         controller.onFinish = { [weak self, weak controller] outcome in
             guard let self, let controller, self.current === controller else { return }
@@ -54,7 +52,7 @@ final class SecurityChallengeBridge {
             controller.stop()
             switch outcome {
             case .success(let token):
-                reply.success(["requestId": id, "token": token])
+                reply.success(["requestId": controller.requestID, "token": token])
             case .failure(let error):
                 reply.challengeFailure(error.code)
             }
@@ -91,6 +89,7 @@ final class SecurityChallengeBridge {
 private final class TurnstileController: UIViewController, WKNavigationDelegate, WKUIDelegate {
     let requestID: String
     var onFinish: ((Result<String, BridgeError>) -> Void)?
+    private let action: TurnstilePolicy.Action
     private let cancelLabel: String
     private let deadline = DispatchTime.now() + .milliseconds(TurnstilePolicy.timeoutMilliseconds)
     private let content = UIView()
@@ -100,11 +99,12 @@ private final class TurnstileController: UIViewController, WKNavigationDelegate,
     private var committed = false
     private var ready = false
 
-    init(requestID: String, title: String, cancelLabel: String) {
-        self.requestID = requestID
-        self.cancelLabel = cancelLabel
+    init(request: TurnstilePolicy.SolveRequest) {
+        requestID = request.id
+        action = request.action
+        cancelLabel = request.cancelLabel
         super.init(nibName: nil, bundle: nil)
-        self.title = title
+        title = request.title
         modalPresentationStyle = .formSheet
         preferredContentSize = CGSize(width: 420, height: 440)
         isModalInPresentation = true
@@ -162,7 +162,7 @@ private final class TurnstileController: UIViewController, WKNavigationDelegate,
 
     func loadChallenge(rules: WKContentRuleList) {
         guard onFinish != nil, let origin = URL(string: TurnstilePolicy.origin),
-              let html = try? TurnstileDocument.html() else { return unavailable() }
+              let html = try? TurnstileDocument.html(action: action) else { return unavailable() }
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .nonPersistent()
         configuration.mediaTypesRequiringUserActionForPlayback = .all

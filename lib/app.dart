@@ -907,13 +907,20 @@ void _registerBundledLicenses() {
         '${await rootBundle.loadString('assets/licenses/WIREGUARD.txt')}',
       );
     }
+    final amneziaChanges = PlatformFeatures.isIos
+        ? ' FuzeVPN modified conn/bind_std.go (IPv6 destination reuse) and '
+              'device/timers.go (timer synchronization). '
+              'See ios/engine/amneziawg-ios.patch at $sourceCodeRepository.'
+        : '';
     yield LicenseEntryWithLineBreaks(
       <String>['github.com/amnezia-vpn/amneziawg-go/v3'],
-      'AmneziaWG v3.1.20260814 (commit 1b86b2ae0e49).\n\n'
+      'AmneziaWG v3.1.20260814 (commit 1b86b2ae0e49).$amneziaChanges\n\n'
       '${await rootBundle.loadString('assets/licenses/AMNEZIAWG-GO.txt')}',
     );
     final xrayChanges = PlatformFeatures.isIos
         ? 'FuzeVPN modified app/proxyman/inbound/worker.go (UDP queues), '
+              'transport/pipe/pipe.go and transport/pipe/impl.go '
+              '(cap the number of queued buffers), '
               'transport/internet/reality/reality.go (failed handshakes), '
               'common/platform/platform.go (environment overrides) and '
               'transport/internet/splithttp/dialer.go (XHTTP cache). '

@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -106,6 +109,8 @@ void main() {
       ),
       'tr': RegExp(r"App Store['’]den?(?!\p{L})", unicode: true),
       'az': RegExp(r'App Store-dən?(?!\p{L})', unicode: true),
+      'et': RegExp(r'App Stores\b|App Store (?:kaudu|konto|tellimus)'),
+      'hr': RegExp(r'App Store[au]\b'),
     };
     void expectWellFormed(String value, String languageTag, String reason) {
       final broken = brokenForms[languageTag];
@@ -231,10 +236,38 @@ void main() {
       ('hu', 'Lemondás az App Store-ban'),
       ('tr', 'App Store’dan iptal'),
       ('az', 'App Store-da ləğv edin'),
+      ('et', 'Tühista App Store’i kaudu'),
+      ('hr', 'Otkazivanje u trgovini App Store'),
     ]) {
       final local = lookupAppLocalizations(Locale(tag));
       expect(AppCopy.resolve(local, 'billing.cancellation'), text, reason: tag);
     }
+    final et = lookupAppLocalizations(const Locale('et'));
+    expect(
+      AppCopy.resolve(et, 'billing.deleteAccountWarning'),
+      contains('App Store’i tellimus'),
+    );
+    expect(
+      AppCopy.resolve(et, 'guest.restoreError'),
+      contains('App Store’i kontoga'),
+    );
+    expect(
+      AppCopy.resolve(
+        et,
+        'notice.controller.message',
+        arguments: const {'code': 'stealth_update_required'},
+      ),
+      endsWith('App Store’is.'),
+    );
+    final hr = lookupAppLocalizations(const Locale('hr'));
+    expect(
+      AppCopy.resolve(hr, 'billing.deleteAccountWarning'),
+      endsWith('u trgovini App Store.'),
+    );
+    expect(
+      AppCopy.resolve(hr, 'guest.emailExists'),
+      endsWith('putem trgovine App Store.'),
+    );
     expect(
       AppCopy.resolve(
         lookupAppLocalizations(const Locale('hu')),
@@ -329,6 +362,24 @@ void main() {
       ]),
     );
     expect(packages, isNot(contains('WireGuard Android tunnel library')));
+    final pins =
+        jsonDecode(File('tools/dependency-pins.json').readAsStringSync())
+            as Map<String, dynamic>;
+    for (final name in ['xray', 'amneziawg']) {
+      final pin = pins[name] as Map<String, dynamic>;
+      final files = pin['patched_files_sha256'] as Map<String, dynamic>;
+      final notice = entries
+          .singleWhere((e) => e.packages.contains(pin['module']))
+          .paragraphs
+          .map((paragraph) => paragraph.text)
+          .join('\n');
+      final listed = RegExp(r'[\w./-]+\.go\b').allMatches(notice);
+      expect(
+        listed.map((m) => m[0]),
+        unorderedEquals(files.keys),
+        reason: name,
+      );
+    }
     expect(packages, isNot(contains('Android SDK Platforms')));
     expect(
       packages,

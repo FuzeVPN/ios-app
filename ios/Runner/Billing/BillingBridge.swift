@@ -62,6 +62,11 @@ final class BillingBridge {
                     await transaction.finish()
                     continue
                 }
+                if case .verified(let transaction) = result,
+                   let event = StoreReceipt.revocationEvent(transaction) {
+                    self?.events.sink?(event)
+                    continue
+                }
                 guard let receipt = StoreReceipt(result) else { continue }
                 // An approval on another device can arrive after the ownership
                 // read but before a newly selected price has been revalidated.

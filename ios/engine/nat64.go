@@ -45,13 +45,20 @@ func nat64Origin(addr netip.Addr) (netip.Addr, bool) {
 // carrying it, on the port of current. Any other answer is ignored and
 // current is kept, as it is for an origin that is not a global IPv4 address.
 func nat64Transport(origin netip.Addr, current netip.AddrPort) netip.AddrPort {
+	address, _ := resolveTransport(origin, current)
+	return address
+}
+
+// A usable response may be temporarily unavailable while the interface
+// comes up. Distinguish that case from a confirmed, unchanged endpoint.
+func resolveTransport(origin netip.Addr, current netip.AddrPort) (netip.AddrPort, bool) {
 	if !usableIPv4(origin) {
-		return current
+		return current, true
 	}
 	for _, candidate := range lookupIPv4Literal(origin) {
 		if embedded, ok := nat64Origin(candidate); ok && embedded == origin {
-			return netip.AddrPortFrom(candidate, current.Port())
+			return netip.AddrPortFrom(candidate, current.Port()), true
 		}
 	}
-	return current
+	return current, false
 }

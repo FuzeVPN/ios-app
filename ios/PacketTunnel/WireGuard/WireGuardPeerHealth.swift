@@ -11,11 +11,28 @@ struct WireGuardPeerStats: Equatable {
     var tx: UInt64 = 0
     var rx: UInt64 = 0
     var handshake: UInt64 = 0
+    /// Packets routed to the peer, including unsuccessful UDP writes.
+    var sentPackets: UInt64 = 0
+    /// An engine that stopped itself still returns its last counters.
+    var stoppedCode: Int32 = 0
 
-    init(tx: UInt64 = 0, rx: UInt64 = 0, handshake: UInt64 = 0) {
+    init(tx: UInt64 = 0, rx: UInt64 = 0, handshake: UInt64 = 0, sentPackets: UInt64 = 0,
+         stoppedCode: Int32 = 0) {
         self.tx = tx
         self.rx = rx
         self.handshake = handshake
+        self.sentPackets = sentPackets
+        self.stoppedCode = stoppedCode
+    }
+
+    var hasHandshake: Bool { stoppedCode == 0 && handshake != 0 }
+
+    func receivedTraffic(since first: WireGuardPeerStats) -> Bool {
+        first.hasHandshake && hasHandshake && handshake == first.handshake && rx > first.rx
+    }
+
+    func attemptedSend(since baseline: WireGuardPeerStats) -> Bool {
+        tx > baseline.tx || sentPackets > baseline.sentPackets
     }
 }
 
@@ -26,28 +43,42 @@ struct WireGuardPeerHealth {
     private var previous = WireGuardPeerStats()
     private var pendingSince: UInt64 = 0
     private var lastSend: UInt64 = 0
+    private var lastWrite: UInt64 = 0
     private var initialized = false
     private var pending = false
     private var stalled = false
+    private(set) var needsRebind = false
 
     /// One observation; false when the peer is considered unresponsive.
     mutating func observe(_ current: WireGuardPeerStats, nowMs: UInt64) -> Bool {
-        if current.handshake == 0 { return false }
+        guard current.hasHandshake else { return false }
+        // The runtime and session.status read concurrently. The utun count
+        // is monotonic for this handle, even while UDP sockets are reopened.
+        guard current.sentPackets >= previous.sentPackets else { return !stalled }
+        if current.tx > previous.tx {
+            lastWrite = nowMs
+            needsRebind = false
+        }
         if !initialized || current.handshake != previous.handshake ||
             current.rx != previous.rx || current.tx < previous.tx {
             pending = false
             stalled = false
+            needsRebind = false
+            lastWrite = nowMs
         } else if !stalled {
             // Two 25 s keepalive intervals plus sampling jitter. A longer
             // pause ends this run of traffic, even if the next sample has new TX.
             if pending && nowMs &- lastSend > WireGuardPeerHealth.pendingGapMs { pending = false }
-            if current.tx > previous.tx {
+            if current.attemptedSend(since: previous) {
                 if !pending { pendingSince = nowMs }
                 pending = true
                 lastSend = nowMs
-                // Only a new transmission can establish a stall. It is reported
+                // Only a new attempt can establish a stall. It is reported
                 // until there is evidence of recovery, even if traffic then stops.
                 stalled = nowMs &- pendingSince >= WireGuardPeerHealth.stallMs
+                // Local writes can fail while the physical path remains up.
+                // Preserve working sockets on an ordinary remote silence.
+                needsRebind = stalled && nowMs &- lastWrite >= WireGuardPeerHealth.pendingGapMs
             }
         }
         previous = current
@@ -66,6 +97,7 @@ struct WireGuardActivePeer {
     private var health = WireGuardPeerHealth()
 
     var isActive: Bool { !publicKey.isEmpty }
+    var needsRebind: Bool { isActive && health.needsRebind }
 
     mutating func activate(publicKey: String, stats: WireGuardPeerStats, nowMs: UInt64) {
         self.publicKey = publicKey
@@ -299,6 +331,6 @@ struct WireGuardWakeCheck {
         }
         guard nowMs >= deadline else { return .waiting }
         cancel()
-        return stats.tx > baseline.tx ? .unanswered : .idle
+        return stats.attemptedSend(since: baseline) ? .unanswered : .idle
     }
 }

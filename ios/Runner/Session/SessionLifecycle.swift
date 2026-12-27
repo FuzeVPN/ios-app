@@ -160,11 +160,23 @@ final class SessionLifecycle {
     func purgeSession(_ termination: SessionTermination, in store: SecureStore, stopped: Bool) throws {
         var ended: String?
         try store.commit { tx in
+            // After a process restart Dart only knows that a sign-out is
+            // pending. The durable cause still owns the original scope.
+            let cause = tx.read(StoreKeys.signOutInProgress).flatMap(SessionEndCause.init(rawValue:))
+            let guest = termination.guestCleanup == .deleteCredentials || cause == .deletedGuest
+            let deleting = termination.purgeAccountScope || guest || cause == .deletedAccount
             ended = tx.clearSessionMaterial(
-                guestCleanup: termination.guestCleanup,
-                purgeAccountScope: termination.purgeAccountScope && stopped,
-                endedAccount: termination.endedAccount
+                guestCleanup: guest ? .deleteCredentials : termination.guestCleanup,
+                purgeAccountScope: deleting && stopped,
+                endedAccount: termination.endedAccount ?? tx.read(StoreKeys.deletionAwaitingStop)
             )
+            if deleting, !stopped, let ended {
+                // The session is gone. Keep only the account to erase once
+                // a stop is confirmed, even across another process restart.
+                tx.write(StoreKeys.deletionAwaitingStop, ended)
+                let retry: SessionEndCause = guest ? .deletedGuest : .deletedAccount
+                tx.write(StoreKeys.signOutInProgress, retry.rawValue)
+            }
         }
         recordEndedAccount(ended)
     }

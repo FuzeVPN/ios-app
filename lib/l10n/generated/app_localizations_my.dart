@@ -302,7 +302,7 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'အကြံပြုထားသည်။ FuzeVPN သည် အမြန်ဆုံး ချိတ်ဆက်မှုကို အသုံးပြုပြီး သင့်ကွန်ရက်က ၎င်းကို ပိတ်ဆို့မှသာ ပရိုတိုကောကို ပြောင်းပါသည်။ သင် ဘာမျှ ချိန်ညှိရန် မလိုပါ။';
+      'အကြံပြုထားသည်။ ချိတ်ဆက်မှု မအောင်မြင်ပါက သို့မဟုတ် တုံ့ပြန်မှု မရှိတော့ပါက FuzeVPN သည် အခြားပရိုတိုကောတစ်ခုကို စမ်းသုံးနိုင်ပါသည်။ သင် ဘာမျှ ချိန်ညှိရန် မလိုပါ။';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -396,6 +396,9 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String get verification_resend => 'အီးမေးလ် ပြန်ပို့ရန်';
+
+  @override
+  String get verification_requestReceived => 'တောင်းဆိုမှု လက်ခံရရှိပါပြီ။';
 
   @override
   String get migration_title => 'တည်နေရာ ပြောင်းခြင်း';
@@ -917,6 +920,7 @@ class AppLocalizationsMy extends AppLocalizations {
       'network_captive_portal': 'ကွန်ရက်သို့ ဝင်ရောက်ရန် လိုအပ်သည်',
       'network_unvalidated': 'အင်တာနက်မရှိသော ကွန်ရက်',
       'api_unreachable': 'FuzeVPN တုံ့ပြန်မှု မရှိပါ',
+      'guest_checkout_pending': 'ငွေပေးချေမှု လုပ်ဆောင်နေသည်',
       'guest_claim_pending': 'ဝယ်ယူမှု မပြီးဆုံးသေးပါ',
       'other': 'ဝန်ဆောင်မှု မရရှိနိုင်ပါ',
     });
@@ -997,8 +1001,10 @@ class AppLocalizationsMy extends AppLocalizations {
           'ဤကွန်ရက်သည် အင်တာနက်ကို အသုံးပြုခွင့် မပေးပုံရသည်။ အခြားကွန်ရက်ကို စမ်းကြည့်ပါ။',
       'api_unreachable':
           'ဤကွန်ရက်မှ FuzeVPN တုံ့ပြန်မှု မရှိပါ။ နောက်မှ ထပ်ကြိုးစားပါ သို့မဟုတ် အခြားကွန်ရက်ကို သုံးပါ။',
+      'guest_checkout_pending':
+          'ဤလိပ်စာအတွက် ဝက်ဘ်ဆိုဒ်တွင် ငွေပေးချေမှု လုပ်ဆောင်နေဆဲ ဖြစ်ပါသည်။ ပြီးဆုံးသွားသည်နှင့် ထပ်ကြိုးစားပါ။',
       'guest_claim_pending':
-          'ဝက်ဘ်ဆိုဒ်တွင် ပြုလုပ်ထားသော ဝယ်ယူမှုတစ်ခုကို ဤလိပ်စာအတွက် အပြီးသတ်ရန် ကျန်ပါသည်။ ကျွန်ုပ်တို့ ယခုလေးတင် ပို့လိုက်သော အီးမေးလ်ကို ဖွင့်ပါ။',
+          'ဝက်ဘ်ဆိုဒ်တွင် ပြုလုပ်ထားသော ဝယ်ယူမှုတစ်ခုကို ဤလိပ်စာအတွက် အပြီးသတ်ရန် ကျန်ပါသည်။ အီးမေးလ်မှ ရရှိထားသော လင့်ခ်ကို ဖွင့်ပါ သို့မဟုတ် အကူအညီပေးရေးအဖွဲ့ကို ဆက်သွယ်ပါ။',
       'other': 'ဆာဗာ အမှား ဖြစ်ပွားခဲ့သည်။ နောက်မှ ထပ်ကြိုးစားပါ။',
     });
     return '$_temp0';

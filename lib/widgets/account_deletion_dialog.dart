@@ -6,8 +6,10 @@ import '../core/platform_features.dart';
 import '../core/public_links.dart';
 import '../l10n/app_copy.dart';
 import '../l10n/generated/app_localizations.dart';
+import 'email_challenge.dart';
 import 'external_link.dart';
 import 'failure_dialog.dart';
+import 'notice_card.dart';
 import 'validation_error.dart';
 import 'whole_words.dart';
 
@@ -60,6 +62,11 @@ Future<void> showAccountDeletionRequest(
     } else {
       final bool unavailable =
           failure?.messageKey == 'account.deletionUnavailable';
+      final bool checkApproval =
+          failure?.messageKey == 'account.deletionPaymentPending' &&
+          controller.billing.awaitingPaymentDecision &&
+          controller.billing.approvalAsked;
+      final int billingRevision = controller.billing.accountRevision;
       final bool proceed = await showFailureDialog(
         navigator.context,
         key: const ValueKey('delete-account-failure'),
@@ -69,7 +76,11 @@ Future<void> showAccountDeletionRequest(
               titleKey: 'settings.deleteAccount',
               messageKey: 'account.deletionFailed',
             ),
-        actionKey: unavailable ? 'settings.contactSupport' : 'action.retry',
+        actionKey: unavailable
+            ? 'settings.contactSupport'
+            : checkApproval
+            ? 'billing.restore'
+            : 'action.retry',
       );
       if (!proceed || !navigator.mounted) return;
       if (unavailable) {
@@ -77,6 +88,14 @@ Future<void> showAccountDeletionRequest(
         return;
       }
       if (!signedIn()) return;
+      if (checkApproval) {
+        // A parent can decline without an event. Offer a fresh store check.
+        // Never repeat deletion on its own after the subscription changes.
+        if (controller.billing.accountRevision == billingRevision) {
+          await controller.billing.restorePurchases(userInitiated: true);
+        }
+        return;
+      }
       // A password is typed again for each request: none is kept. The guest
       // may also have become a registered account meanwhile.
       if (controller.profile?.isGuest == false) {
@@ -165,6 +184,7 @@ class _AccountDeletionDialogState extends State<_AccountDeletionDialog> {
   }
 
   Future<void> _resetPassword() async {
+    if (_sendingReset) return;
     setState(() {
       _sendingReset = true;
       _resetSent = null;
@@ -173,6 +193,14 @@ class _AccountDeletionDialogState extends State<_AccountDeletionDialog> {
     final AppNotice? before = widget.controller.notice;
     final bool sent = await widget.controller.requestPasswordReset(
       _account!.email,
+      confirmChallenge: emailChallengePrompt(context, login: false),
+      onFailureRefined: (original, refined) {
+        if (mounted &&
+            identical(_resetNotice, original) &&
+            ModalRoute.of(context)?.isActive == true) {
+          setState(() => _resetNotice = refined);
+        }
+      },
     );
     // After a dismissal, the outcome stays on the page.
     if (!mounted || ModalRoute.of(context)?.isActive != true) return;
@@ -283,6 +311,10 @@ class _AccountDeletionDialogState extends State<_AccountDeletionDialog> {
                   ),
                 ),
               ),
+              if (notice.supportReference case final String reference) ...[
+                const SizedBox(height: 10),
+                SupportReference(reference: reference),
+              ],
               if (_resetSent == false)
                 TextButton(
                   key: const ValueKey('delete-account-support'),

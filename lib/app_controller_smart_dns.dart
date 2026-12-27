@@ -78,6 +78,10 @@ extension VpnSmartDns on VpnAppController {
   /// successful read of the state.
   SmartDnsFailure? get smartDnsFailure => _smartDns?.failure;
 
+  /// The originating operation owns its message even when another tap is
+  /// ignored or the page is opened again.
+  bool get smartDnsNodeFailed => _smartDns?.nodeFailed ?? false;
+
   /// A tunnel is up or on its way: a request may leave through a server of
   /// the service, whose address is not the home's. On iOS, an error whose
   /// stop is not confirmed may keep the tunnel ([needsStopConfirmation]):
@@ -130,7 +134,10 @@ extension VpnSmartDns on VpnAppController {
     try {
       await _readSmartDns(state, api, operation, keepOnFailure: true);
       // The refusal of an earlier change says nothing of the state just read.
-      if (!state.loadFailed) state.failure = null;
+      if (!state.loadFailed) {
+        state.failure = null;
+        state.nodeFailed = false;
+      }
     } finally {
       state.reading = null;
       reading.complete();
@@ -138,18 +145,39 @@ extension VpnSmartDns on VpnAppController {
     }
   }
 
-  /// Authorizes the address shown as the current one ([smartDnsCurrentIp]).
-  /// The state is read again first: should the network have changed since
-  /// the address was shown, nothing is authorized and the new one shows.
-  Future<void> authorizeSmartDnsIp() async {
-    final String? shown = smartDnsCurrentIp;
-    if (shown == null || shown == _smartDns?.status?.ip) return;
+  /// Authorizes the current network only for the state the user saw. The
+  /// account may have acquired or lost an address since the last frame,
+  /// even when the network is unchanged.
+  Future<void> authorizeSmartDnsIp({SmartDnsStatus? displayed}) async {
+    final SmartDnsStatus? view = displayed ?? smartDns;
+    final String? shown = view?.currentIp;
+    if (view == null ||
+        shown == null ||
+        shown != smartDnsCurrentIp ||
+        shown == view.ip ||
+        view.ip != smartDns?.ip) {
+      return;
+    }
+    final SessionOperation operation = _sessionOperation;
     await _changeSmartDns(
       (SmartDnsApiRepository api, String token) async {
         final SmartDnsStatus fresh = await api.smartDns(token);
-        return fresh.currentIp == shown && !smartDnsThroughVpn
-            ? api.authorizeSmartDnsIp(token)
-            : fresh;
+        // A sign-out or new admission can complete while the GET is pending.
+        // Check before the second request, including after a token renewal.
+        operation.check();
+        if (!identical(operation, _sessionOperation) || !supportsSmartDns) {
+          throw const SessionOperationCancelled();
+        }
+        if (fresh.currentIp != shown ||
+            fresh.ip != view.ip ||
+            smartDnsThroughVpn) {
+          return fresh;
+        }
+        return api.authorizeSmartDnsIp(
+          token,
+          expectedSourceIp: shown,
+          expectedIp: view.ip,
+        );
       },
       begin: (_SmartDnsState state) => state.authorizingIp = true,
       applied: (SmartDnsStatus status) => status.ip == shown,
@@ -157,11 +185,13 @@ extension VpnSmartDns on VpnAppController {
   }
 
   /// Withdraws the authorized home address; the chosen server is kept.
-  Future<void> removeSmartDnsIp() async {
-    if (_smartDns?.status?.ip == null) return;
+  Future<void> removeSmartDnsIp({String? confirmedIp}) async {
+    final String? address = confirmedIp ?? _smartDns?.status?.ip;
+    if (address == null) return;
     await _changeSmartDns(
-      (SmartDnsApiRepository api, String token) => api.removeSmartDnsIp(token),
-      begin: (_SmartDnsState state) => state.removingIp = true,
+      (SmartDnsApiRepository api, String token) =>
+          api.removeSmartDnsIp(token, expectedIp: address),
+      begin: (_SmartDnsState state) => state.removingIp = address,
       applied: (SmartDnsStatus status) => status.ip == null,
     );
   }
@@ -193,6 +223,7 @@ extension VpnSmartDns on VpnAppController {
     final _SmartDnsState? state = _smartDns;
     if (_disposed ||
         api == null ||
+        !supportsSmartDns ||
         state == null ||
         state.status == null ||
         state.absent ||
@@ -200,6 +231,7 @@ extension VpnSmartDns on VpnAppController {
       return;
     }
     begin(state);
+    state.nodeFailed = false;
     state.failure = null;
     notifyListeners();
     try {
@@ -211,17 +243,45 @@ extension VpnSmartDns on VpnAppController {
       final SmartDnsStatus? current = state.status;
       if (_disposed ||
           !identical(state, _smartDns) ||
-          state.absent ||
+          !supportsSmartDns ||
           current == null ||
           applied(current)) {
         return;
       }
+      // The confirmation concerned the previous address. A replacement
+      // needs its own confirmation, even when the session is unchanged.
+      if (state.removingIp != null && state.removingIp != current.ip) {
+        state.failure = SmartDnsFailure.save;
+        return;
+      }
       final bool throughVpn = smartDnsThroughVpn;
+      final SessionOperation operation = _sessionOperation;
+      void checkWrite() {
+        operation.check();
+        if (_disposed ||
+            !identical(operation, _sessionOperation) ||
+            !identical(state, _smartDns) ||
+            !supportsSmartDns ||
+            !state.saving) {
+          throw const SessionOperationCancelled();
+        }
+        if (state.authorizingIp && smartDnsThroughVpn) {
+          // Read the home network again after the tunnel has stopped.
+          state.readThroughVpn = true;
+          throw const SessionOperationCancelled();
+        }
+      }
+
       final _AccountSettingAnswer<SmartDnsStatus> answer =
-          await _accountSettingRequest(
-            _sessionOperation,
-            (String token) => request(api, token),
-          );
+          await _accountSettingRequest(operation, (String token) {
+            checkWrite();
+            // Opening the connection can outlive the session or a network
+            // change. Recheck at the transport's first write as well.
+            return ApiRequestDeadline.guarded(
+              () => request(api, token),
+              beforeWrite: checkWrite,
+            );
+          });
       if (answer.value case final SmartDnsStatus status) {
         state
           ..status = status
@@ -229,8 +289,11 @@ extension VpnSmartDns on VpnAppController {
           ..loadFailed = false;
         if (!applied(status)) state.failure = SmartDnsFailure.save;
       } else if (answer.smartDnsAbsent) {
-        state.absent = true;
-      } else if (answer.unconfirmed) {
+        state.markAbsent();
+      } else if (answer.unconfirmed ||
+          answer.failure?.code == 'smartdns_ip_changed') {
+        // The server also compares addresses atomically. Never retry a
+        // conflict with a different address: show it for a new decision.
         await _readSmartDns(
           state,
           api,
@@ -246,9 +309,10 @@ extension VpnSmartDns on VpnAppController {
       }
     } finally {
       state
+        ..nodeFailed = state.pendingChoice != null && state.failure != null
         ..pendingChoice = null
         ..authorizingIp = false
-        ..removingIp = false;
+        ..removingIp = null;
       if (!_disposed) notifyListeners();
     }
   }
@@ -264,7 +328,7 @@ extension VpnSmartDns on VpnAppController {
       case 'smartdns_node_unavailable':
         // The servers on offer have changed: they are read again.
         await _readSmartDns(state, api, _sessionOperation, keepOnFailure: true);
-        state.failure = SmartDnsFailure.nodeUnavailable;
+        if (!state.absent) state.failure = SmartDnsFailure.nodeUnavailable;
       case 'smartdns_unavailable':
         state
           ..status = state.status?.copyWith(available: false)
@@ -320,7 +384,7 @@ extension VpnSmartDns on VpnAppController {
         ..readThroughVpn = throughVpn || smartDnsThroughVpn
         ..loadFailed = false;
     } else if (answer.smartDnsAbsent) {
-      state.absent = true;
+      state.markAbsent();
     } else {
       if (!keepOnFailure) state.status = null;
       state.loadFailed = true;
@@ -352,17 +416,27 @@ class _SmartDnsState {
   /// The server choice being saved.
   String? pendingChoice;
   bool authorizingIp = false;
-  bool removingIp = false;
+  String? removingIp;
 
   /// The read under way.
   Future<void>? reading;
   bool loadFailed = false;
   SmartDnsFailure? failure;
+  bool nodeFailed = false;
 
   /// The server does not offer it to this session.
   bool absent = false;
 
-  bool get saving => pendingChoice != null || authorizingIp || removingIp;
+  void markAbsent() {
+    absent = true;
+    status = null;
+    loadFailed = false;
+    failure = null;
+    nodeFailed = false;
+  }
+
+  bool get saving =>
+      pendingChoice != null || authorizingIp || removingIp != null;
 
   bool get busy => reading != null || saving;
 }

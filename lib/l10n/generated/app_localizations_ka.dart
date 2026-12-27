@@ -301,7 +301,7 @@ class AppLocalizationsKa extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'რეკომენდებულია. FuzeVPN იყენებს ყველაზე სწრაფ კავშირს და პროტოკოლს მხოლოდ მაშინ ცვლის, თუ თქვენი ქსელი მას ბლოკავს. არაფრის დაყენება არ გჭირდებათ.';
+      'რეკომენდებულია. თუ კავშირი ვერ დამყარდა ან აღარ პასუხობს, FuzeVPN-ს შეუძლია სხვა პროტოკოლი სცადოს. არაფრის დაყენება არ გჭირდებათ.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -394,6 +394,9 @@ class AppLocalizationsKa extends AppLocalizations {
 
   @override
   String get verification_resend => 'ელფოსტის ხელახლა გაგზავნა';
+
+  @override
+  String get verification_requestReceived => 'თქვენი მოთხოვნა მიღებულია.';
 
   @override
   String get migration_title => 'მდებარეობის შეცვლა';
@@ -904,6 +907,7 @@ class AppLocalizationsKa extends AppLocalizations {
       'network_captive_portal': 'საჭიროა ქსელში შესვლა',
       'network_unvalidated': 'ქსელი ინტერნეტის გარეშე',
       'api_unreachable': 'FuzeVPN არ პასუხობს',
+      'guest_checkout_pending': 'გადახდა მიმდინარეობს',
       'guest_claim_pending': 'დასასრულებელი შესყიდვა',
       'other': 'სერვისი მიუწვდომელია',
     });
@@ -977,8 +981,10 @@ class AppLocalizationsKa extends AppLocalizations {
           'როგორც ჩანს, ეს ქსელი ინტერნეტზე წვდომას არ იძლევა. სცადეთ სხვა ქსელი.',
       'api_unreachable':
           'FuzeVPN ამ ქსელიდან არ პასუხობს. სცადეთ მოგვიანებით ან გამოიყენეთ სხვა ქსელი.',
+      'guest_checkout_pending':
+          'ვებსაიტზე ამ მისამართისთვის გადახდის ოპერაცია მიმდინარეობს. ხელახლა სცადეთ მისი დასრულების შემდეგ.',
       'guest_claim_pending':
-          'ვებსაიტზე გაკეთებული შესყიდვა ამ მისამართისთვის დასრულებას ელოდება. გახსენით ელფოსტა, რომელიც ახლახან გამოგიგზავნეთ.',
+          'ვებსაიტზე გაკეთებული შესყიდვა ამ მისამართისთვის დასრულებას ელოდება. გახსენით ელფოსტით მიღებული ბმული ან დაუკავშირდით მხარდაჭერის გუნდს.',
       'other': 'მოხდა სერვერის შეცდომა. სცადეთ მოგვიანებით.',
     });
     return '$_temp0';

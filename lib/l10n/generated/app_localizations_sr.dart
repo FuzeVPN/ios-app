@@ -301,7 +301,7 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Препоручено. FuzeVPN користи најбржу везу и мења протокол само ако је ваша мрежа блокира. Не морате ништа да подешавате.';
+      'Препоручено. Ако повезивање не успе или веза престане да одговара, FuzeVPN може да испроба други протокол. Не морате ништа да подешавате.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -394,6 +394,9 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get verification_resend => 'Пошаљи имејл поново';
+
+  @override
+  String get verification_requestReceived => 'Ваш захтев је примљен.';
 
   @override
   String get migration_title => 'Промена локације';
@@ -904,6 +907,7 @@ class AppLocalizationsSr extends AppLocalizations {
       'network_captive_portal': 'Потребна је пријава на мрежу',
       'network_unvalidated': 'Мрежа без интернета',
       'api_unreachable': 'FuzeVPN не одговара',
+      'guest_checkout_pending': 'Плаћање у току',
       'guest_claim_pending': 'Куповина чека завршетак',
       'other': 'Услуга није доступна',
     });
@@ -973,8 +977,10 @@ class AppLocalizationsSr extends AppLocalizations {
           'Изгледа да ова мрежа не даје приступ интернету. Пробајте другу мрежу.',
       'api_unreachable':
           'FuzeVPN не одговара са ове мреже. Покушајте касније или користите другу мрежу.',
+      'guest_checkout_pending':
+          'На веб-сајту је у току плаћање за ову адресу. Покушајте поново када се заврши.',
       'guest_claim_pending':
-          'Куповина обављена на веб-сајту чека завршетак за ову адресу. Отворите имејл који смо вам управо послали.',
+          'Куповина обављена на веб-сајту чека завршетак за ову адресу. Отворите везу коју сте добили имејлом или се обратите подршци.',
       'other': 'Дошло је до грешке на серверу. Покушајте поново касније.',
     });
     return '$_temp0';

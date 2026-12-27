@@ -59,6 +59,8 @@ class WelcomeUiController extends ChangeNotifier implements VpnAppController {
   @override
   bool isGuestActionBusy = false;
   @override
+  bool get awaitingClaimedProfile => false;
+  @override
   String? guestMessageKey;
   @override
   bool get isSignedIn => profile != null;

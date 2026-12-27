@@ -123,6 +123,83 @@ SmartDnsStatus _limitedUntil(DateTime next) => SmartDnsStatus(
 void main() {
   setUpAll(loadAppFonts);
 
+  testWidgets('audit7 choisir un thème après une coupure', (tester) async {
+    usePhone(tester, phone15);
+    final h = await InterfaceHarness.account();
+    addTearDown(h.close);
+    await h.showHome(tester);
+    h.tunnel.emit(connectedAt(h.controller.selectedLocation!));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(french.nav_account).last);
+    await tester.pumpAndSettle();
+    await scrollToSee(tester, _key('appearance-settings'));
+    await tapKey(tester, 'appearance-settings');
+    expect(h.controller.notice, isNull);
+    h.tunnel.emit(
+      const VpnRuntimeState(
+        phase: VpnRuntimePhase.error,
+        protocol: VpnProtocol.wireGuard,
+        messageCode: 'tunnel_disconnected',
+        noTunnelLeft: true,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(h.controller.notice, isNotNull);
+    await tapKey(tester, 'theme-dark');
+    expect(tester.takeException(), isNull);
+    expect(h.controller.themeMode, ThemeMode.dark);
+    expect(find.byType(BottomSheet), findsNothing);
+  }, variant: iosOnly);
+
+  testWidgets('audit7 échec du stockage du thème à portée de vue', (
+    tester,
+  ) async {
+    usePhone(tester, phone15);
+    final h = await InterfaceHarness.account();
+    addTearDown(h.close);
+    await h.showHome(tester);
+    await tester.tap(find.text(french.nav_account).last);
+    await tester.pumpAndSettle();
+    await scrollToSee(tester, _key('appearance-settings'));
+    await tapKey(tester, 'appearance-settings');
+    // SessionPreferences refuses this write, which is not implemented.
+    await tapKey(tester, 'theme-dark');
+    expect(h.controller.notice?.arguments['preference'], 'theme');
+    expect(h.controller.themeMode, ThemeMode.dark);
+    final error = find.text(french.notice_preferenceSave_title);
+    final visible = error.hitTestable().evaluate().isNotEmpty;
+    // Positive control. Only a manual scroll towards the top reveals it.
+    await scrollToSee(tester, error, up: true);
+    expect(error.hitTestable(), findsOneWidget);
+    expect(visible, isTrue, reason: 'Notice hidden when the sheet closed');
+  }, variant: iosOnly);
+
+  testWidgets('audit7 titre des emplacements à grande taille', (tester) async {
+    usePhone(tester, phone15, textScale: accessibilityScales.last);
+    final h = await InterfaceHarness.account();
+    addTearDown(h.close);
+    await tester.pumpWidget(
+      interfaceApp(
+        h.controller,
+        home: () => Scaffold(
+          body: LocationsPage(
+            controller: h.controller,
+            onLocationSelected: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      _cutWords(
+        tester.renderObject<RenderParagraph>(
+          find.text(french.nav_locations).first,
+        ),
+      ),
+      isEmpty,
+    );
+  }, variant: iosOnly);
+
   group('Sign-in', () {
     testWidgets('a guest’s login waits for the connection, and says so', (
       tester,

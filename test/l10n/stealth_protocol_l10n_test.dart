@@ -29,9 +29,8 @@ void main() {
       <String>[for (final key in _keys) AppCopy.resolve(fr, key)],
       [
         'Automatique',
-        'Recommandé. FuzeVPN utilise la connexion la plus rapide et ne change '
-            'de protocole que si votre réseau la bloque. Vous n’avez rien à '
-            'régler.',
+        'Recommandé. Si la connexion échoue ou ne répond plus, FuzeVPN peut '
+            'essayer un autre protocole. Vous n’avez rien à régler.',
         'Le plus rapide. Connexion quasi instantanée et débits élevés, avec '
             'un chiffrement moderne : le bon choix au quotidien, pour le '
             'streaming et les jeux.',
@@ -51,9 +50,8 @@ void main() {
       <String>[for (final key in _keys) AppCopy.resolve(en, key)],
       [
         'Automatic',
-        'Recommended. FuzeVPN uses the fastest connection and only switches '
-            'protocols if your network blocks that connection. There’s '
-            'nothing for you to set up.',
+        'Recommended. If the connection fails or stops responding, FuzeVPN '
+            'can try another protocol. There’s nothing for you to set up.',
         'The fastest. Near-instant connections and high speeds with modern '
             'encryption: the right choice for everyday use, streaming and '
             'gaming.',

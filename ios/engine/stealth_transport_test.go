@@ -19,6 +19,7 @@ import (
 	"os/exec"
 	"slices"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -45,6 +46,7 @@ func TestStealthLoopbackTransport(t *testing.T) {
 		"raw": stealthFixture, "xhttp": stealthXHTTPFixture,
 		"relay-raw": stealthFixture, "relay-xhttp": stealthXHTTPFixture,
 		"lifecycle-raw": stealthFixture, "lifecycle-xhttp": stealthXHTTPFixture,
+		"late-raw": stealthFixture, "late-xhttp": stealthXHTTPFixture,
 	}
 	if mode := os.Getenv(childMode); mode != "" {
 		fixture, ok := fixtures[mode]
@@ -56,6 +58,8 @@ func TestStealthLoopbackTransport(t *testing.T) {
 			checkRelay(t, fixture)
 		case strings.HasPrefix(mode, "lifecycle-"):
 			checkStealthLifecycle(t, fixture)
+		case strings.HasPrefix(mode, "late-"):
+			checkLateStealthDial(t, fixture)
 		default:
 			checkLoopbackTransport(t, fixture)
 		}
@@ -82,6 +86,93 @@ func TestStealthLoopbackTransport(t *testing.T) {
 			}
 		})
 	}
+}
+
+// Pause Xray after dispatch but before the system dialer can reserve a slot.
+// In particular XHTTP detaches the request from cancellation at this point.
+type heldStealthDial struct {
+	*stealthDialer
+	first   atomic.Bool
+	started chan struct{}
+	resume  chan struct{}
+	result  chan error
+}
+
+func (d *heldStealthDial) Dial(ctx context.Context, address xnet.Address, dest xnet.Destination,
+	cfg *internet.SocketConfig) (net.Conn, error) {
+	if !d.first.CompareAndSwap(false, true) {
+		return d.stealthDialer.Dial(ctx, address, dest, cfg)
+	}
+	close(d.started)
+	<-d.resume
+	c, err := d.stealthDialer.Dial(ctx, address, dest, cfg)
+	d.result <- err
+	return c, err
+}
+
+func checkLateStealthDial(t *testing.T, fixture string) {
+	cfg, err := decodeStealth([]byte(fixture))
+	if err != nil {
+		t.Fatal(err)
+	}
+	listener, entry := listenEntry(t, "tcp4")
+	cfg.Address, cfg.Port, cfg.MaxParallelConnections = entry.Addr(), entry.Port(), 1
+	target := newTarget(entry, 1, 0)
+	useStealthDialer()
+	held := &heldStealthDial{stealthDialer: &globalStealthDialer,
+		started: make(chan struct{}), resume: make(chan struct{}), result: make(chan error, 1)}
+	internet.UseAlternativeSystemDialer(held)
+	instance, code := runStealth(cfg, target)
+	if code != codeOK {
+		t.Fatal("relay did not start")
+	}
+	defer instance.stop()
+	endpoint := netip.AddrPortFrom(stealthRelayAddress, instance.port).String()
+	bind := &endpointBind{Bind: conn.NewStdNetBind(), endpoint: endpoint, relay: instance}
+	defer bind.Close()
+	destination, err := bind.ParseEndpoint(endpoint)
+	if err != nil {
+		t.Fatal(err)
+	}
+	release := sync.OnceFunc(func() { close(held.resume) })
+	defer release()
+	send := func() {
+		t.Helper()
+		if err := bind.Send([][]byte{make([]byte, 148)}, destination); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, _, err := bind.Open(0); err != nil {
+		t.Fatal(err)
+	}
+	send()
+	select {
+	case <-held.started:
+	case <-time.After(5 * time.Second):
+		t.Fatal("old path did not dispatch")
+	}
+	if err := bind.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := bind.Open(0); err != nil {
+		t.Fatal(err)
+	}
+	release()
+	select {
+	case err := <-held.result:
+		if !errors.Is(err, errEntryClosed) || len(target.slots) != 0 {
+			t.Fatalf("retired dispatch reached the new path: err=%v slots=%d", err, len(target.slots))
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("old dispatch did not return")
+	}
+	send()
+	listener.(*net.TCPListener).SetDeadline(time.Now().Add(5 * time.Second))
+	server, err := listener.Accept()
+	if err != nil {
+		t.Fatalf("new path could not reach its entry: %v", err)
+	}
+	server.Close()
 }
 
 type transportProbe struct {

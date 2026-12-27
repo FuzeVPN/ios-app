@@ -305,7 +305,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Συνιστάται. Το FuzeVPN χρησιμοποιεί την ταχύτερη σύνδεση και αλλάζει πρωτόκολλο μόνο αν το δίκτυό σας την μπλοκάρει. Δεν χρειάζεται να ρυθμίσετε τίποτα.';
+      'Συνιστάται. Αν η σύνδεση αποτύχει ή σταματήσει να ανταποκρίνεται, το FuzeVPN μπορεί να δοκιμάσει άλλο πρωτόκολλο. Δεν χρειάζεται να ρυθμίσετε τίποτα.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -401,6 +401,9 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get verification_resend =>
       'Νέα αποστολή μηνύματος ηλεκτρονικού ταχυδρομείου';
+
+  @override
+  String get verification_requestReceived => 'Το αίτημά σας ελήφθη.';
 
   @override
   String get migration_title => 'Αλλαγή τοποθεσίας';
@@ -927,6 +930,7 @@ class AppLocalizationsEl extends AppLocalizations {
       'network_captive_portal': 'Απαιτείται σύνδεση στο δίκτυο',
       'network_unvalidated': 'Δίκτυο χωρίς διαδίκτυο',
       'api_unreachable': 'Το FuzeVPN δεν αποκρίνεται',
+      'guest_checkout_pending': 'Πληρωμή σε εξέλιξη',
       'guest_claim_pending': 'Αγορά προς ολοκλήρωση',
       'other': 'Η υπηρεσία δεν είναι διαθέσιμη',
     });
@@ -1010,8 +1014,10 @@ class AppLocalizationsEl extends AppLocalizations {
           'Αυτό το δίκτυο δεν φαίνεται να δίνει πρόσβαση στο διαδίκτυο. Δοκιμάστε άλλο δίκτυο.',
       'api_unreachable':
           'Το FuzeVPN δεν αποκρίνεται από αυτό το δίκτυο. Δοκιμάστε αργότερα ή χρησιμοποιήστε άλλο δίκτυο.',
+      'guest_checkout_pending':
+          'Μια πληρωμή βρίσκεται σε εξέλιξη στον ιστότοπο για αυτή τη διεύθυνση. Δοκιμάστε ξανά μόλις ολοκληρωθεί.',
       'guest_claim_pending':
-          'Μια αγορά που έγινε στον ιστότοπο περιμένει να ολοκληρωθεί για αυτή τη διεύθυνση. Ανοίξτε το email που μόλις σας στείλαμε.',
+          'Μια αγορά που έγινε στον ιστότοπο περιμένει να ολοκληρωθεί για αυτή τη διεύθυνση. Ανοίξτε τον σύνδεσμο που λάβατε μέσω email ή επικοινωνήστε με την υποστήριξη.',
       'other': 'Παρουσιάστηκε σφάλμα διακομιστή. Δοκιμάστε ξανά αργότερα.',
     });
     return '$_temp0';

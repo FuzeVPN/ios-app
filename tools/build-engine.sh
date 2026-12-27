@@ -53,12 +53,19 @@ fuze_require xcrun lipo shasum unzip git tar curl /usr/bin/python3
 mkdir -p "$FUZE_NATIVE_DIR" "$FUZE_TOOLCHAIN" "$FUZE_ROOT/build"
 FUZE_NATIVE_DIR="$(cd "$FUZE_NATIVE_DIR" && pwd)"
 FUZE_TOOLCHAIN="$(cd "$FUZE_TOOLCHAIN" && pwd)"
+# One producer owns the cache from inspection through publication. Both SDKs
+# share a header. Bash keeps the locked file description open after Python
+# exits, and the OS releases it even when a build is interrupted.
+exec 9>"$FUZE_NATIVE_DIR/.fuzeengine.lock"
+/usr/bin/python3 -I -c 'import fcntl; fcntl.flock(9, fcntl.LOCK_EX)'
+
 engine_dir="$FUZE_ROOT/$(fuze_pin go_modules.directory)"
 go_version="$(fuze_pin go.version)"
-xray_module="$(fuze_pin xray.module)"
-xray_version="$(fuze_pin xray.version)"
 stealth_build="$(fuze_pin xray.stealth_build)"
-patch="$FUZE_ROOT/$(fuze_pin xray.patch)"
+patcher="$FUZE_ROOT/tools/lib/patch_engine_modules.py"
+xray_patch="$FUZE_ROOT/$(fuze_pin xray.patch)"
+awg_patch="$FUZE_ROOT/$(fuze_pin amneziawg.patch)"
+awg_module="$(fuze_pin amneziawg.module)"
 header="$FUZE_NATIVE_DIR/include/fuzeengine.h"
 deployment_target="$(fuze_deployment_target)"
 go_host="$(fuze_go_arch "$(uname -m)")"
@@ -105,7 +112,8 @@ cd "$engine_dir"
 # deployment target to avoid reusing a device archive for a simulator.
 source_hash="$(
   shasum -a 256 "$FUZE_ROOT/tools/build-engine.sh" "$FUZE_ROOT/tools/lib/common.sh" \
-    "$FUZE_PINS" go.mod go.sum include/fuzeengine.h "$patch" *.go | shasum -a 256 | awk '{print $1}'
+    "$FUZE_PINS" go.mod go.sum include/fuzeengine.h "$patcher" "$xray_patch" "$awg_patch" *.go \
+    | shasum -a 256 | awk '{print $1}'
 )"
 pending=()
 for platform in "${sdks[@]}"; do
@@ -137,7 +145,7 @@ if [[ "$initialize" == 0 && "$run_tests" == 0 && ${#pending[@]} == 0 ]]; then
 fi
 
 # Never change the checkout or edit the module cache. Stage the engine
-# alongside a disposable, patched copy of the exact Xray module archive.
+# alongside patched copies of the exact Xray and AmneziaWG archives.
 cp *.go go.mod go.sum "$stage/"
 cp -R include "$stage/include"
 cd "$stage"
@@ -157,8 +165,6 @@ versions = {req["Path"]: req["Version"] for req in module["Require"]}
 for name, version in {**expected["require"], **expected["indirect"]}.items():
     if versions.get(name) != version:
         sys.exit("go.mod mismatch for " + name)
-if versions.get(pins["xray"]["module"]) != pins["xray"]["version"]:
-    sys.exit("Xray version mismatch")
 # go.mod records the pinned compiler as its toolchain; its go line is the
 # minimum language version and must not require a newer compiler.
 go_version = pins["go"]["version"]
@@ -168,24 +174,7 @@ if tuple(map(int, module["Go"].split("."))) > tuple(map(int, go_version.split(".
     sys.exit("go.mod go line is newer than Go " + go_version)
 PY
 
-xray_zip="$("$go" mod download -json "$xray_module@$xray_version" | /usr/bin/python3 -I -c '
-import json, sys
-print(json.load(sys.stdin)["Zip"])
-')" || fuze_die "could not locate $xray_module $xray_version in the module cache"
-unzip -q "$xray_zip" -d unpacked
-mv "unpacked/$xray_module@$xray_version" xray
-chmod -R u+w xray
-GIT_CEILING_DIRECTORIES="$(dirname "$stage")" \
-  git -c core.autocrlf=false apply --unidiff-zero --directory=xray "$patch" \
-  || fuze_die "xray-ios.patch does not apply to $xray_module $xray_version"
-/usr/bin/python3 -I - "$FUZE_PINS" <<'PY'
-import hashlib, json, pathlib, sys
-pins = json.load(open(sys.argv[1]))
-for path, digest in pins["xray"]["patched_files_sha256"].items():
-    if hashlib.sha256((pathlib.Path("xray") / path).read_bytes()).hexdigest() != digest:
-        sys.exit("patched Xray file mismatch: " + path)
-PY
-"$go" mod edit -replace="$xray_module=./xray"
+/usr/bin/python3 -I "$patcher" "$go" "$FUZE_PINS"
 
 if [[ "$initialize" == 1 ]]; then
   for arch in arm64 amd64; do
@@ -196,11 +185,12 @@ if [[ "$initialize" == 1 ]]; then
 fi
 
 if [[ "$run_tests" == 1 ]]; then
-  fuze_log "Testing the engine on macOS with patched Xray $stealth_build"
+  fuze_log "Testing the engine on macOS with patched AmneziaWG and Xray $stealth_build"
   (
     export GOOS=darwin GOARCH=$go_host CGO_ENABLED=1
     export CC="$(xcrun --sdk macosx --find clang)" SDKROOT="$(xcrun --sdk macosx --show-sdk-path)"
     "$go" vet -tags fuzevpn_xray_patched ./...
+    "$go" test -count=1 -race -overlay=amneziawg-tests.json "$awg_module/conn" "$awg_module/device"
     "$go" test -count=1 -tags fuzevpn_xray_patched \
       -ldflags="-X $(fuze_pin go_modules.module).stealthBuild=$stealth_build" ./...
   )
@@ -272,8 +262,14 @@ for platform in "${pending[@]}"; do
   else
     lipo -create "${slices[@]}" -output "$library.partial"
   fi
+  # Stage all outputs on the destination volume. An interruption after
+  # invalidation must force a rebuild, even if the caller switches commits.
+  stamp="$(dirname "$library")/.fuzeengine.stamp"
+  cp include/fuzeengine.h "$header.partial"
+  cp "$stage/$platform.stamp" "$stamp.partial"
+  rm -f "$stamp"
   mv "$library.partial" "$library"
-  cp include/fuzeengine.h "$header"
-  cp "$stage/$platform.stamp" "$(dirname "$library")/.fuzeengine.stamp"
+  mv "$header.partial" "$header"
+  mv "$stamp.partial" "$stamp"
   fuze_log "$library ($(lipo -archs "$library"))"
 done

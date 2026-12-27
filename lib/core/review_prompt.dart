@@ -1,9 +1,7 @@
 import 'dart:convert';
 
-/// When the app asks Google Play for its own review card (In-App Review API),
-/// and the state that spaces these requests. Play alone decides whether the
-/// card is shown and never tells the answer, so a request counts once Play
-/// has launched its flow.
+/// StoreKit and Google Play decide whether to show their review card. Count
+/// a request as soon as the platform launches its flow.
 ///
 /// - First request: after a disconnection the user asked for, once
 ///   [minimumConnections] successful connections have been seen.
@@ -14,6 +12,7 @@ class ReviewPromptState {
     this.connections = 0,
     this.requests = 0,
     this.lastRequestAt,
+    this.lastConnectionAt,
   });
 
   /// A record that cannot be read never makes the app ask again.
@@ -32,6 +31,8 @@ class ReviewPromptState {
   final int connections;
   final int requests;
   final DateTime? lastRequestAt;
+  // The start of the last counted tunnel, independent of account and location.
+  final DateTime? lastConnectionAt;
 
   bool isDue(DateTime now) {
     if (requests >= maximumRequests || connections < minimumConnections) {
@@ -43,16 +44,36 @@ class ReviewPromptState {
     return last != null && !now.isBefore(last.add(delays[requests - 1]));
   }
 
-  ReviewPromptState withConnection() => ReviewPromptState(
-    connections: connections >= _connectionCap ? connections : connections + 1,
-    requests: requests,
-    lastRequestAt: lastRequestAt,
-  );
+  ReviewPromptState withConnection({
+    DateTime? connectedAt,
+    bool restoring = false,
+  }) {
+    if (connectedAt != null &&
+        lastConnectionAt?.isAtSameMomentAs(connectedAt) == true) {
+      return this;
+    }
+    // Older versions only stored a count. Mark an already running tunnel
+    // on upgrade without risking an early prompt for the same connection.
+    final legacyReplay =
+        restoring &&
+        connections > 0 &&
+        connectedAt != null &&
+        lastConnectionAt == null;
+    return ReviewPromptState(
+      connections: connections >= _connectionCap || legacyReplay
+          ? connections
+          : connections + 1,
+      requests: requests,
+      lastRequestAt: lastRequestAt,
+      lastConnectionAt: connectedAt?.toUtc(),
+    );
+  }
 
   ReviewPromptState requested(DateTime now) => ReviewPromptState(
     connections: connections,
     requests: requests + 1,
     lastRequestAt: now.toUtc(),
+    lastConnectionAt: lastConnectionAt,
   );
 
   String encode() => jsonEncode(<String, Object?>{
@@ -60,6 +81,8 @@ class ReviewPromptState {
     'connections': connections,
     'requests': requests,
     'last_request_at': lastRequestAt?.toUtc().toIso8601String(),
+    if (lastConnectionAt != null)
+      'last_connection_at': lastConnectionAt!.toUtc().toIso8601String(),
   });
 
   /// No record yet is a fresh state; a malformed one is [exhausted].
@@ -73,11 +96,13 @@ class ReviewPromptState {
       final Object? connections = data['connections'];
       final Object? requests = data['requests'];
       final Object? last = data['last_request_at'];
+      final Object? connected = data['last_connection_at'];
       if (connections is! int ||
           requests is! int ||
           connections < 0 ||
           requests < 0 ||
           (last != null && last is! String) ||
+          (connected != null && connected is! String) ||
           (requests > 0 && last == null)) {
         return const ReviewPromptState.exhausted();
       }
@@ -85,6 +110,9 @@ class ReviewPromptState {
         connections: connections,
         requests: requests,
         lastRequestAt: last == null ? null : DateTime.parse(last as String),
+        lastConnectionAt: connected == null
+            ? null
+            : DateTime.parse(connected as String),
       );
     } on FormatException {
       return const ReviewPromptState.exhausted();

@@ -15,6 +15,8 @@ enum StoreKeys {
     static let pendingSession = global("fuzevpn.session.pending")
     static let activeUser = global("fuzevpn.session.active_user")
     static let sessionLogoutPending = global("fuzevpn.session.logout_pending")
+    static let signOutInProgress = global("fuzevpn.session.sign_out_in_progress")
+    static let deletionAwaitingStop = global("fuzevpn.session.deletion_awaiting_stop")
     static let guestCredential = global("fuzevpn.guest.credential")
     static let pendingGuestCredential = global("fuzevpn.guest.pending_credential")
     static let guestAutoResume = global("fuzevpn.guest.auto_resume")
@@ -53,6 +55,9 @@ enum StoreKeys {
     }
 
     static func currentDevice(_ accountId: String) -> Slot { account(accountId, "fuzevpn.device.current") }
+    static func wireGuardRegistration(_ accountId: String) -> Slot {
+        account(accountId, "fuzevpn.device.pending_wireguard_registration")
+    }
     static let locationMigrationPrefix = "fuzevpn.device.location_migration."
     static func locationMigration(_ accountId: String, deviceId: String) -> Slot {
         account(accountId, locationMigrationPrefix + deviceId)
@@ -67,7 +72,8 @@ enum StoreKeys {
     }
 
     static let sessionKeys = [
-        pendingSession.key, activeUser.key, quickTileProfile.key, systemVpnResume.key,
+        pendingSession.key, activeUser.key, signOutInProgress.key, deletionAwaitingStop.key,
+        quickTileProfile.key, systemVpnResume.key,
         automaticDiagnostics.key, activeTunnel.key, pendingTunnel.key, accessKey, refreshKey,
         renewalKey, verificationKey, stealthKey, wireGuardProfileKey, amneziaProfileKey,
     ]
@@ -80,6 +86,14 @@ enum GuestSessionCleanup {
 }
 
 extension SecureStore.Transaction {
+    /// An acknowledgement can empty the remote queue before the local tunnel
+    /// has stopped. Only the session purge completes this local sign-out.
+    func checkRestoration() throws {
+        guard read(StoreKeys.signOutInProgress) == nil else {
+            throw BridgeError("session_logout_pending")
+        }
+    }
+
     /// Even a missing active-user pointer must not leave a grant in another account.
     /// The account of a deleted session (`purgeAccountScope`) also loses its whole
     /// scope. Returns the account whose session this purge ended: the active

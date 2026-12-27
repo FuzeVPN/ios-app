@@ -282,14 +282,22 @@ struct TunnelRequest: Codable {
 /// application is suspended. They hold keys and travel in `secret` only.
 extension TunnelRequest {
     private static let automaticStagesKey = "automaticStages"
+    private static let roamingStageKey = "automaticRoamingStage"
 
     private var isDirectConnect: Bool {
         method == TunnelMethod.wireguard("connect") || method == TunnelMethod.wireguard("connectAmneziaWg")
     }
 
-    /// This connect with `next` in its secret. One Stealth stage is enough:
-    /// it lists every entry. Unchanged when the message would be too large.
-    func handingOver(_ next: [TunnelRequest]) -> TunnelRequest {
+    private var stageValue: JSONValue {
+        var fields = secret?.objectValue ?? [:]
+        fields.removeValue(forKey: TunnelRequest.automaticStagesKey)
+        fields.removeValue(forKey: TunnelRequest.roamingStageKey)
+        return .object(["method": .string(method), "args": args ?? .null, "secret": .object(fields)])
+    }
+
+    /// One Stealth stage lists every entry. A direct stage already tried or
+    /// skipped on this network stays separate until the attachment changes.
+    func handingOver(_ next: [TunnelRequest], onRoaming: TunnelRequest? = nil) -> TunnelRequest {
         guard isDirectConnect, var fields = secret?.objectValue else { return self }
         var stages: [JSONValue] = []
         var relayed = false
@@ -298,20 +306,50 @@ extension TunnelRequest {
                 if relayed { continue }
                 relayed = true
             }
-            var secret = stage.secret?.objectValue ?? [:]
-            secret.removeValue(forKey: TunnelRequest.automaticStagesKey)
-            stages.append(.object([
-                "method": .string(stage.method), "args": stage.args ?? .null, "secret": .object(secret),
-            ]))
+            stages.append(stage.stageValue)
         }
         if stages.isEmpty {
             fields.removeValue(forKey: TunnelRequest.automaticStagesKey)
         } else {
             fields[TunnelRequest.automaticStagesKey] = .array(stages)
         }
+        if let other = onRoaming, other.isDirectConnect, other.method != method,
+           !next.contains(where: { $0.method == other.method }) {
+            fields[TunnelRequest.roamingStageKey] = other.stageValue
+        }
+        var request = self
+        request.secret = .object(fields)
+        if (try? request.encoded()) != nil { return request }
+        // A reserve must never displace a stage usable on this network.
+        return onRoaming == nil ? self : handingOver(next)
+    }
+
+    var hasRoamingStage: Bool {
+        isDirectConnect && secret?[TunnelRequest.roamingStageKey] != nil
+    }
+
+    /// Stealth already carries the WireGuard identity. While its entries
+    /// are valid it uses only those entries. The direct plan becomes
+    /// available when the provider rebuilds the request as wireguard.connect.
+    func reservingAmnezia(_ alternate: TunnelRequest?) -> TunnelRequest {
+        guard method == TunnelMethod.wireguard("connectStealth"),
+              var fields = secret?.objectValue, fields["stealthAutomatic"]?.boolValue == true,
+              let alternate, alternate.method == TunnelMethod.wireguard("connectAmneziaWg") else { return self }
+        fields[TunnelRequest.automaticStagesKey] = .array([alternate.stageValue])
         var request = self
         request.secret = .object(fields)
         return (try? request.encoded()) == nil ? self : request
+    }
+
+    /// On another network both direct protocols precede Stealth again.
+    func afterRoaming() -> TunnelRequest? {
+        guard isDirectConnect, var fields = secret?.objectValue,
+              let stage = fields.removeValue(forKey: TunnelRequest.roamingStageKey) else { return nil }
+        let next = fields[TunnelRequest.automaticStagesKey]?.arrayValue ?? []
+        fields[TunnelRequest.automaticStagesKey] = .array([stage] + next)
+        var request = self
+        request.secret = .object(fields)
+        return request
     }
 
     /// The stages handed over with this connect, in order.

@@ -128,7 +128,11 @@ abstract interface class NativeSessionRenewalGateway {
     bool force = false,
     String? refusedAccessToken,
   });
-  Future<Object?> sessionLogout({String? accountId, String? accessToken});
+  Future<Object?> sessionLogout({
+    String? accountId,
+    String? accessToken,
+    SessionEndCause? deletion,
+  });
 }
 
 /// Non-sensitive settings still use the native encrypted store, but are
@@ -238,6 +242,17 @@ abstract interface class OfflinePreparedGateway {
   Future<PreparedTarget?> readPreparedTarget({
     required ProtocolPreference preference,
     String? locationId,
+  });
+}
+
+/// Until the first device ID is committed, an enrolment whose answer was
+/// lost is identified by its account and the native WireGuard key.
+abstract interface class WireGuardRegistrationGateway {
+  Future<Location?> readWireGuardRegistration({required String accountId});
+  Future<void> rememberWireGuardRegistration({
+    required String accountId,
+    required String publicKey,
+    required Location location,
   });
 }
 
@@ -375,6 +390,7 @@ class NativeVpnBridge
         ForeignVpnProbe,
         SplitTunnelGateway,
         AmneziaNativeGateway,
+        WireGuardRegistrationGateway,
         PreparedVpnGateway,
         OfflinePreparedGateway,
         StealthNativeGateway {
@@ -552,6 +568,44 @@ class NativeVpnBridge
   }
 
   @override
+  Future<Location?> readWireGuardRegistration({required String accountId}) async {
+    final value = await _invoke<Object?>('readWireGuardRegistration', {
+      'account_id': accountId,
+    });
+    if (value == null) return null;
+    if (value is Map) {
+      try {
+        return Location.fromJson({
+          'id': value['location_id'],
+          'city': value['city'],
+          'country_code': value['country_code'],
+          'display_name': value['location_name'],
+          'supported_protocols': ['wireguard'],
+        });
+      } on FormatException {
+        throw const NativeVpnException('secure_storage_corrupt');
+      }
+    }
+    throw const NativeVpnException('secure_storage_corrupt');
+  }
+
+  @override
+  Future<void> rememberWireGuardRegistration({
+    required String accountId,
+    required String publicKey,
+    required Location location,
+  }) => _invoke<void>('rememberWireGuardRegistration', {
+    'account_id': accountId,
+    'public_key': publicKey,
+    'location_id': location.id,
+    'location_name': location.displayName,
+    'city': Location.isNativeDisplayName(location.city)
+        ? location.city
+        : location.displayName,
+    'country_code': location.countryCode,
+  });
+
+  @override
   Future<String> getOrCreateWireGuardPublicKey({
     required String accountId,
   }) async {
@@ -677,7 +731,9 @@ class NativeVpnBridge
     };
     final String? notAfterValue = map['not_after'] as String?;
     final Object? retryAfter = map['retry_after_seconds'];
+    final release = map['pending_release'];
     return OpenVpnCertificateStatus(
+      pendingRelease: release == null ? null : _releaseId(release),
       phase: phase,
       notAfter: notAfterValue == null
           ? null
@@ -978,13 +1034,35 @@ class NativeVpnBridge
   @override
   Future<void> disconnect() => _invoke<void>('disconnect');
 
+  static String _releaseId(Object? value) {
+    if (value is! String ||
+        value.length != 64 ||
+        !RegExp(r'^[0-9a-f]{64}$').hasMatch(value)) {
+      throw const NativeVpnException('openvpn_identity_store_failed');
+    }
+    return value;
+  }
+
   @override
-  Future<void> clearOpenVpnIdentity({
+  Future<String> markOpenVpnRelease({
     required String accountId,
     required String deviceId,
+  }) async => _releaseId(
+    await _invoke<Object?>('markOpenVpnRelease', {
+      'account_id': accountId,
+      'device_id': deviceId,
+    }),
+  );
+
+  @override
+  Future<void> clearReleasedOpenVpnIdentity({
+    required String accountId,
+    required String deviceId,
+    required String releaseId,
   }) => _invoke<void>('clearOpenVpnIdentity', <String, Object>{
     'account_id': accountId,
     'device_id': deviceId,
+    'release_id': _releaseId(releaseId),
   });
 
   @override
@@ -1073,14 +1151,18 @@ class NativeVpnBridge
   );
 
   @override
-  Future<Object?> sessionLogout({String? accountId, String? accessToken}) =>
-      _invokeSession(
-        'sessionLogout',
-        accountId,
-        extra: <String, Object>{
-          if (accessToken != null) 'access_token': accessToken,
-        },
-      );
+  Future<Object?> sessionLogout({
+    String? accountId,
+    String? accessToken,
+    SessionEndCause? deletion,
+  }) => _invokeSession(
+    'sessionLogout',
+    accountId,
+    extra: <String, Object>{
+      if (accessToken != null) 'access_token': accessToken,
+      if (deletion != null) 'reason': deletion.name,
+    },
+  );
 
   Future<Object?> _invokeSession(
     String method,
@@ -1480,6 +1562,8 @@ class NativeVpnBridge
     'setAppRequest' ||
     'requestVpnPermission' ||
     'getOrCreateWireGuardPublicKey' ||
+    'readWireGuardRegistration' ||
+    'rememberWireGuardRegistration' ||
     'renewRevokedWireGuardKey' ||
     'getOrCreateAmneziaPublicKey' ||
     'connectAmneziaWg' ||
@@ -1497,6 +1581,7 @@ class NativeVpnBridge
     'connectCachedWireGuard' ||
     'connectOpenVpn' ||
     'disconnect' ||
+    'markOpenVpnRelease' ||
     'clearOpenVpnIdentity' ||
     'getOpenVpnRevocation' ||
     'cleanRevokedOpenVpnIdentity' ||
@@ -1824,10 +1909,15 @@ class NativeSecureStore
   /// `{logout: queued}`: written durably, sent by native code until the
   /// server answers. `{logout: unsent}`: nothing written.
   @override
-  Future<bool> logoutSession({String? userId, String? accessToken}) async {
+  Future<bool> logoutSession({
+    String? userId,
+    String? accessToken,
+    SessionEndCause? deletion,
+  }) async {
     final Object? value = await _renewalGateway.sessionLogout(
       accountId: userId,
       accessToken: accessToken,
+      deletion: deletion,
     );
     return switch (value is Map ? value['logout'] : null) {
       'queued' => true,

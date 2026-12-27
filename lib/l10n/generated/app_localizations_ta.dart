@@ -303,7 +303,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'பரிந்துரைக்கப்படுகிறது. FuzeVPN மிக வேகமான இணைப்பைப் பயன்படுத்துகிறது, உங்கள் நெட்வொர்க் அதைத் தடுத்தால் மட்டுமே நெறிமுறையை மாற்றுகிறது. நீங்கள் எதையும் அமைக்க வேண்டியதில்லை.';
+      'பரிந்துரைக்கப்படுகிறது. இணைப்பு தோல்வியடைந்தால் அல்லது பதிலளிக்காவிட்டால் FuzeVPN வேறொரு நெறிமுறையை முயற்சிக்கலாம். நீங்கள் எதையும் அமைக்க வேண்டியதில்லை.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -398,6 +398,9 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get verification_resend => 'மின்னஞ்சலை மீண்டும் அனுப்பவும்';
+
+  @override
+  String get verification_requestReceived => 'உங்கள் கோரிக்கை பெறப்பட்டது.';
 
   @override
   String get migration_title => 'இட மாற்றம்';
@@ -915,6 +918,7 @@ class AppLocalizationsTa extends AppLocalizations {
       'network_captive_portal': 'நெட்வொர்க்கில் உள்நுழைவு தேவை',
       'network_unvalidated': 'இணையம் இல்லாத நெட்வொர்க்',
       'api_unreachable': 'FuzeVPN பதிலளிக்கவில்லை',
+      'guest_checkout_pending': 'பணம் செலுத்தும் செயல்முறை நடைபெறுகிறது',
       'guest_claim_pending': 'நிறைவு செய்ய வேண்டிய வாங்குதல்',
       'other': 'சேவை கிடைக்கவில்லை',
     });
@@ -995,8 +999,10 @@ class AppLocalizationsTa extends AppLocalizations {
           'இந்த நெட்வொர்க் இணைய அணுகலை வழங்கவில்லை போல் தெரிகிறது. வேறொரு நெட்வொர்க்கை முயற்சிக்கவும்.',
       'api_unreachable':
           'இந்த நெட்வொர்க்கிலிருந்து FuzeVPN பதிலளிக்கவில்லை. பிறகு மீண்டும் முயற்சிக்கவும் அல்லது வேறொரு நெட்வொர்க்கைப் பயன்படுத்தவும்.',
+      'guest_checkout_pending':
+          'இந்த முகவரிக்கான பணம் செலுத்தும் செயல்முறை இணையதளத்தில் நடைபெறுகிறது. அது முடிந்ததும் மீண்டும் முயற்சிக்கவும்.',
       'guest_claim_pending':
-          'இணையதளத்தில் செய்த ஒரு வாங்குதல் இந்த முகவரிக்கு இன்னும் நிறைவு செய்யப்படவில்லை. நாங்கள் இப்போது உங்களுக்கு அனுப்பிய மின்னஞ்சலைத் திறக்கவும்.',
+          'இணையதளத்தில் செய்த ஒரு வாங்குதல் இந்த முகவரிக்கு இன்னும் நிறைவு செய்யப்படவில்லை. மின்னஞ்சலில் பெற்ற இணைப்பைத் திறக்கவும் அல்லது உதவிக் குழுவைத் தொடர்புகொள்ளவும்.',
       'other': 'சர்வர் பிழை ஏற்பட்டது. பின்னர் மீண்டும் முயற்சிக்கவும்.',
     });
     return '$_temp0';

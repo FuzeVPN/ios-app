@@ -113,7 +113,27 @@ enum AuthenticationTests {
             precondition((try? TurnstilePolicy.parse(raw)) == nil)
         }
         _ = try JSONSerialization.jsonObject(with: Data(TurnstilePolicy.rules.utf8))
-        let html = try TurnstileDocument.html()
+        var fields = ["requestId": "auth_request_12345", "title": "Check", "cancelLabel": "Cancel"]
+        precondition(TurnstilePolicy.SolveRequest(fields)?.action == .signup)
+        fields["unknown"] = "login"
+        precondition(TurnstilePolicy.SolveRequest(fields) == nil)
+        fields["unknown"] = nil
+        for invalid in ["", "LOGIN", "passwordReset", "login ", "guest_checkout", "signup\n"] {
+            fields["action"] = invalid
+            precondition(TurnstilePolicy.SolveRequest(fields) == nil)
+        }
+        for action in ["signup", "login", "password_reset"] {
+            fields["action"] = action
+            guard let request = TurnstilePolicy.SolveRequest(fields)
+            else { preconditionFailure("Missing challenge action") }
+            let html = try TurnstileDocument.html(action: request.action)
+            try checkWidget(html: html, action: action)
+        }
+        fields["unknown"] = "extra"
+        precondition(TurnstilePolicy.SolveRequest(fields) == nil)
+    }
+
+    private static func checkWidget(html: String, action: String) throws {
         guard let begin = html.range(of: "<script nonce=\""),
               let open = html[begin.upperBound...].firstIndex(of: ">"),
               let end = html.range(of: "</script>") else { preconditionFailure("Widget script") }
@@ -135,6 +155,7 @@ enum AuthenticationTests {
         guard case .pending = try poll() else { preconditionFailure("Initial state") }
         js.evaluateScript("window.__fuzeTurnstileReady()")
         guard case .ready = try poll() else { preconditionFailure("Provider startup") }
+        precondition(js.evaluateScript("options.action")?.toString() == action)
         js.evaluateScript("options.callback('first'); options.callback('ignored')")
         guard case .token("first") = try poll(), case .pending = try poll()
         else { preconditionFailure("The proof must be consumed exactly once") }

@@ -20,6 +20,7 @@ struct PremiumOfferTests {
         precondition(BillingFailure.classify(BillingFailure.accountMismatch).rawValue == "account_mismatch")
         checkCheckoutBlock()
         checkFamilySharing()
+        checkRevocations()
         checkReceiptSignatures()
         print("StoreKit selection and receipt checks passed")
     }
@@ -93,6 +94,25 @@ struct PremiumOfferTests {
             HeldTransaction(appAccountToken: buyer),
             HeldTransaction(ownershipType: shared, appAccountToken: UUID()),
         ]) == .alreadyOwned)
+    }
+
+    private static func checkRevocations() {
+        let buyer = UUID(uuidString: account)!
+        let revoked = Date()
+        for duration in PremiumDuration.allCases {
+            let held = HeldTransaction(productID: duration.productID, revocationDate: revoked, appAccountToken: buyer)
+            precondition(StoreReceipt.revocationEvent(held) == ["type": "revoked", "obfuscatedAccountId": account])
+            precondition(!StoreReceipt.isEvidence(held, includeUpgraded: true))
+        }
+        for held in [
+            HeldTransaction(appAccountToken: buyer),
+            HeldTransaction(revocationDate: revoked),
+            HeldTransaction(productType: .nonRenewable, revocationDate: revoked, appAccountToken: buyer),
+            HeldTransaction(productID: "com.example.other", revocationDate: revoked, appAccountToken: buyer),
+            HeldTransaction(revocationDate: revoked, ownershipType: .familyShared, appAccountToken: buyer),
+        ] {
+            precondition(StoreReceipt.revocationEvent(held) == nil)
+        }
     }
 
     private static func checkReceiptSignatures() {

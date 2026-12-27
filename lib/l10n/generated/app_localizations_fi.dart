@@ -302,7 +302,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Suositeltu. FuzeVPN käyttää nopeinta yhteyttä ja vaihtaa protokollaa vain, jos verkkosi estää sen. Sinun ei tarvitse säätää mitään.';
+      'Suositeltu. Jos yhteys epäonnistuu tai lakkaa vastaamasta, FuzeVPN voi kokeilla toista protokollaa. Sinun ei tarvitse säätää mitään.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -396,6 +396,9 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get verification_resend => 'Lähetä sähköposti uudelleen';
+
+  @override
+  String get verification_requestReceived => 'Pyyntösi on vastaanotettu.';
 
   @override
   String get migration_title => 'Sijainnin vaihto';
@@ -908,6 +911,7 @@ class AppLocalizationsFi extends AppLocalizations {
       'network_captive_portal': 'Verkkoon kirjautuminen vaaditaan',
       'network_unvalidated': 'Verkko ilman internetiä',
       'api_unreachable': 'FuzeVPN ei vastaa',
+      'guest_checkout_pending': 'Maksu kesken',
       'guest_claim_pending': 'Viimeistelyä odottava ostos',
       'other': 'Palvelu ei ole käytettävissä',
     });
@@ -979,8 +983,10 @@ class AppLocalizationsFi extends AppLocalizations {
           'Tämä verkko ei näytä tarjoavan internetyhteyttä. Kokeile toista verkkoa.',
       'api_unreachable':
           'FuzeVPN ei vastaa tästä verkosta. Yritä myöhemmin uudelleen tai käytä toista verkkoa.',
+      'guest_checkout_pending':
+          'Tähän osoitteeseen liittyvä maksu on kesken verkkosivustolla. Yritä uudelleen, kun se on valmis.',
       'guest_claim_pending':
-          'Verkkosivustolla tehty ostos odottaa viimeistelyä tälle osoitteelle. Avaa sähköposti, jonka juuri lähetimme sinulle.',
+          'Verkkosivustolla tehty ostos odottaa viimeistelyä tälle osoitteelle. Avaa sähköpostitse saamasi linkki tai ota yhteyttä tukeen.',
       'other': 'Palvelimessa tapahtui virhe. Yritä myöhemmin uudelleen.',
     });
     return '$_temp0';

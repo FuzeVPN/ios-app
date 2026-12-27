@@ -301,7 +301,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'ಶಿಫಾರಸು ಮಾಡಲಾಗಿದೆ. FuzeVPN ಅತ್ಯಂತ ವೇಗದ ಸಂಪರ್ಕವನ್ನು ಬಳಸುತ್ತದೆ ಮತ್ತು ನಿಮ್ಮ ನೆಟ್‌ವರ್ಕ್ ಅದನ್ನು ನಿರ್ಬಂಧಿಸಿದರೆ ಮಾತ್ರ ಪ್ರೋಟೋಕಾಲ್ ಬದಲಾಯಿಸುತ್ತದೆ. ನೀವು ಏನನ್ನೂ ಹೊಂದಿಸಬೇಕಾಗಿಲ್ಲ.';
+      'ಶಿಫಾರಸು ಮಾಡಲಾಗಿದೆ. ಸಂಪರ್ಕ ವಿಫಲವಾದರೆ ಅಥವಾ ಪ್ರತಿಕ್ರಿಯಿಸುವುದನ್ನು ನಿಲ್ಲಿಸಿದರೆ, FuzeVPN ಬೇರೆ ಪ್ರೋಟೋಕಾಲ್ ಪ್ರಯತ್ನಿಸಬಹುದು. ನೀವು ಏನನ್ನೂ ಹೊಂದಿಸಬೇಕಾಗಿಲ್ಲ.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -394,6 +394,9 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get verification_resend => 'ಇಮೇಲ್ ಮತ್ತೆ ಕಳುಹಿಸಿ';
+
+  @override
+  String get verification_requestReceived => 'ನಿಮ್ಮ ವಿನಂತಿ ಸ್ವೀಕರಿಸಲಾಗಿದೆ.';
 
   @override
   String get migration_title => 'ಸ್ಥಳ ಬದಲಾವಣೆ';
@@ -905,6 +908,7 @@ class AppLocalizationsKn extends AppLocalizations {
       'network_captive_portal': 'ನೆಟ್‌ವರ್ಕ್‌ಗೆ ಸೈನ್ ಇನ್ ಅಗತ್ಯವಿದೆ',
       'network_unvalidated': 'ಇಂಟರ್ನೆಟ್ ಇಲ್ಲದ ನೆಟ್‌ವರ್ಕ್',
       'api_unreachable': 'FuzeVPN ಪ್ರತಿಕ್ರಿಯಿಸುತ್ತಿಲ್ಲ',
+      'guest_checkout_pending': 'ಪಾವತಿ ಪ್ರಕ್ರಿಯೆ ನಡೆಯುತ್ತಿದೆ',
       'guest_claim_pending': 'ಪೂರ್ಣಗೊಳಿಸಬೇಕಾದ ಖರೀದಿ',
       'other': 'ಸೇವೆ ಲಭ್ಯವಿಲ್ಲ',
     });
@@ -976,8 +980,10 @@ class AppLocalizationsKn extends AppLocalizations {
           'ಈ ನೆಟ್‌ವರ್ಕ್ ಇಂಟರ್ನೆಟ್ ಪ್ರವೇಶ ನೀಡುತ್ತಿಲ್ಲವೆಂದು ತೋರುತ್ತದೆ. ಬೇರೆ ನೆಟ್‌ವರ್ಕ್ ಪ್ರಯತ್ನಿಸಿ.',
       'api_unreachable':
           'ಈ ನೆಟ್‌ವರ್ಕ್‌ನಿಂದ FuzeVPN ಪ್ರತಿಕ್ರಿಯಿಸುತ್ತಿಲ್ಲ. ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಬೇರೆ ನೆಟ್‌ವರ್ಕ್ ಬಳಸಿ.',
+      'guest_checkout_pending':
+          'ಈ ವಿಳಾಸಕ್ಕಾಗಿ ವೆಬ್‌ಸೈಟ್‌ನಲ್ಲಿ ಪಾವತಿ ಪ್ರಕ್ರಿಯೆ ನಡೆಯುತ್ತಿದೆ. ಅದು ಮುಗಿದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
       'guest_claim_pending':
-          'ವೆಬ್‌ಸೈಟ್‌ನಲ್ಲಿ ಮಾಡಿದ ಖರೀದಿಯೊಂದು ಈ ವಿಳಾಸಕ್ಕಾಗಿ ಪೂರ್ಣಗೊಳ್ಳಲು ಬಾಕಿ ಇದೆ. ನಾವು ಈಗಷ್ಟೇ ನಿಮಗೆ ಕಳುಹಿಸಿದ ಇಮೇಲ್ ತೆರೆಯಿರಿ.',
+          'ವೆಬ್‌ಸೈಟ್‌ನಲ್ಲಿ ಮಾಡಿದ ಖರೀದಿಯೊಂದು ಈ ವಿಳಾಸಕ್ಕಾಗಿ ಪೂರ್ಣಗೊಳ್ಳಲು ಬಾಕಿ ಇದೆ. ಇಮೇಲ್‌ನಲ್ಲಿ ಸ್ವೀಕರಿಸಿದ ಲಿಂಕ್ ತೆರೆಯಿರಿ ಅಥವಾ ಬೆಂಬಲ ತಂಡವನ್ನು ಸಂಪರ್ಕಿಸಿ.',
       'other': 'ಸರ್ವರ್ ದೋಷ ಸಂಭವಿಸಿದೆ. ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
     });
     return '$_temp0';

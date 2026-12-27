@@ -299,7 +299,7 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'ભલામણ કરેલ. FuzeVPN સૌથી ઝડપી કનેક્શનનો ઉપયોગ કરે છે અને તમારું નેટવર્ક તેને બ્લૉક કરે તો જ પ્રોટોકોલ બદલે છે. તમારે કંઈ પણ સેટ કરવાની જરૂર નથી.';
+      'ભલામણ કરેલ. જો કનેક્શન નિષ્ફળ જાય અથવા પ્રતિસાદ આપવાનું બંધ કરે, તો FuzeVPN બીજો પ્રોટોકોલ અજમાવી શકે છે. તમારે કંઈ પણ સેટ કરવાની જરૂર નથી.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -392,6 +392,9 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get verification_resend => 'ઇ-મેઇલ ફરીથી મોકલો';
+
+  @override
+  String get verification_requestReceived => 'તમારી વિનંતી મળી છે.';
 
   @override
   String get migration_title => 'સ્થાન બદલાવ';
@@ -902,6 +905,7 @@ class AppLocalizationsGu extends AppLocalizations {
       'network_captive_portal': 'નેટવર્કમાં સાઇન ઇન જરૂરી છે',
       'network_unvalidated': 'ઇન્ટરનેટ વિનાનું નેટવર્ક',
       'api_unreachable': 'FuzeVPN જવાબ આપતું નથી',
+      'guest_checkout_pending': 'ચુકવણી ચાલુ છે',
       'guest_claim_pending': 'પૂરી કરવાની બાકી ખરીદી',
       'other': 'સેવા ઉપલબ્ધ નથી',
     });
@@ -970,8 +974,10 @@ class AppLocalizationsGu extends AppLocalizations {
           'આ નેટવર્ક ઇન્ટરનેટ ઍક્સેસ આપતું હોય તેવું લાગતું નથી. બીજું નેટવર્ક અજમાવો.',
       'api_unreachable':
           'FuzeVPN આ નેટવર્ક પરથી જવાબ આપતું નથી. પછીથી ફરી પ્રયાસ કરો અથવા બીજું નેટવર્ક વાપરો.',
+      'guest_checkout_pending':
+          'આ સરનામા માટે વેબસાઇટ પર ચુકવણીની પ્રક્રિયા ચાલુ છે. તે પૂરી થયા પછી ફરી પ્રયાસ કરો.',
       'guest_claim_pending':
-          'વેબસાઇટ પર કરેલી એક ખરીદી આ સરનામા માટે પૂરી થવાની બાકી છે. અમે હમણાં જ તમને મોકલેલો ઇ-મેઇલ ખોલો.',
+          'વેબસાઇટ પર કરેલી એક ખરીદી આ સરનામા માટે પૂરી થવાની બાકી છે. ઇ-મેઇલમાં મળેલી લિંક ખોલો અથવા સહાય ટીમનો સંપર્ક કરો.',
       'other': 'સર્વરમાં ભૂલ આવી. પછીથી ફરી પ્રયાસ કરો.',
     });
     return '$_temp0';
