@@ -1,19 +1,18 @@
 # Architecture et comportement
 
-Audit de qualification du 14 octobre 2026 : [Q008](VALIDATION.md#q008), [Q009](VALIDATION.md#q009), [Q010](VALIDATION.md#q010), [Q011](VALIDATION.md#q011), [Q014](VALIDATION.md#q014), [Q017](VALIDATION.md#q017), [Q018](VALIDATION.md#q018), [Q025](VALIDATION.md#q025), [Q026](VALIDATION.md#q026), [Q027](VALIDATION.md#q027), [Q028](VALIDATION.md#q028), [Q029](VALIDATION.md#q029), [Q032](VALIDATION.md#q032).
+Qualification Android du 14 octobre 2026 — [Q008](VALIDATION.md#q008), [Q009](VALIDATION.md#q009), [Q010](VALIDATION.md#q010), [Q011](VALIDATION.md#q011), [Q014](VALIDATION.md#q014), [Q017](VALIDATION.md#q017), [Q018](VALIDATION.md#q018), [Q025](VALIDATION.md#q025), [Q026](VALIDATION.md#q026), [Q027](VALIDATION.md#q027), [Q028](VALIDATION.md#q028), [Q029](VALIDATION.md#q029), [Q032](VALIDATION.md#q032).
 
 
-Version source **1.4.0+80400**. Ce guide vient du client Android et décrit le
-code Flutter commun. Les sections propres à iOS le précisent dans leur titre ;
-le reste du code natif iOS est décrit dans [IOS.md](IOS.md). Les réponses API
-attendues ci-dessous sont les contraintes du client ; ce document ne remplace
-pas le contrat serveur et ne constate pas l'état de la production. Les
-propriétés décrites à partir du code ne constituent pas un résultat d'essai
-sur téléphone.
+Ce guide décrit le code Flutter commun et des parcours propres à chaque
+plateforme. Certaines différences iOS sont signalées dans le corps du texte.
+Les réponses attendues de l’API décrivent le contrat du client. L’état d’un
+service et le comportement sur appareil se vérifient séparément.
 
-La préparation du poste et les contrôles sont dans
-[DEVELOPMENT.md](DEVELOPMENT.md). Les versions, patches, imports et verrous
-des moteurs VPN sont dans [NATIVE_DEPENDENCIES.md](NATIVE_DEPENDENCIES.md).
+- **iOS** — [Guide de compilation](IOS.md), [moteurs et stockage](IOS.md#moteurs-et-stockage),
+  [versions Go](../tools/dependency-pins.json) et [OpenVPN](../tools/openvpn-pins.json).
+- **Android** — [Préparation du poste](DEVELOPMENT.md) et
+  [dépendances natives](NATIVE_DEPENDENCIES.md) dans le contexte du
+  [projet Android](https://github.com/FuzeVPN/android-app).
 
 ## Répartition du code
 
@@ -215,8 +214,11 @@ La fenêtre **Se connecter** des Réglages, ajoutée dans **0.2.4+74010**, propo
 email/mot de passe et Google pour un compte existant. Elle vérifie la session
 cible avant son adoption. Fermeture, annulation et échec préservent l’invité ;
 une connexion réussie remplace le compte sans fusion ni transfert d’abonnement.
-Voir [GUEST_ACCOUNTS.md](GUEST_ACCOUNTS.md) et
-[GOOGLE_AUTH.md](GOOGLE_AUTH.md) pour les contrats et limites de qualification.
+Sur iOS, consulter les parcours de [connexion](IOS.md#google-et-turnstile),
+de [restauration](APP_STORE.md#récupération-dun-invité) et de
+[suppression du compte invité](ACCOUNT_DELETION.md#compte-invité).
+Les références [compte invité](GUEST_ACCOUNTS.md) et
+[connexion Google](GOOGLE_AUTH.md) détaillent le parcours Android.
 
 Gestionnaire de mots de passe (audit du 9/12/2026, B9) : les formulaires de
 connexion, d’inscription et de **Créer mon compte** ne proposent leurs

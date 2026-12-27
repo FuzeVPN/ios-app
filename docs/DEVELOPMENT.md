@@ -611,8 +611,10 @@ pour cet envoi.
       décrites ; entrées verrouillées et fixtures amont conservées.
 - [ ] Sources, patches, assets, licences, notices et instructions présentes,
       liens du dépôt utilisables sans historique de rapports locaux.
-- [ ] [LICENSE](../LICENSE), [LICENSING.md](../LICENSING.md),
-      [notices](../THIRD_PARTY_NOTICES.md) et [SBOM](SBOM.spdx.json) cohérents,
+- [ ] [Licence](https://github.com/FuzeVPN/android-app/blob/main/LICENSE),
+      [conditions](https://github.com/FuzeVPN/android-app/blob/main/LICENSING.md),
+      [notices Android](https://github.com/FuzeVPN/android-app/blob/main/THIRD_PARTY_NOTICES.md)
+      et [SBOM](SBOM.spdx.json) cohérents,
       exceptions et composants Google sous conditions SDK explicites.
 - [ ] Aucun cache, sortie de compilation, APK/AAB, clé de diffusion, profil
       privé ni rapport contenant une identité personnelle dans les sources.

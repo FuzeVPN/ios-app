@@ -1,9 +1,8 @@
 # Contrat d’abonnement App Store
 
-**Recette intégrée bloquée.** Quatre chemins attendus par le client iOS
-manquent dans les déclarations de la version du serveur examinée. Cette
-comparaison ne vérifie ni le routage dynamique ni les versions déployées.
-Les méthodes et réponses ci-dessous décrivent le contrat à vérifier en recette.
+Le client iOS utilise StoreKit pour l’achat et demande au service FuzeVPN de
+confirmer les droits. Les requêtes suivantes décrivent le contrat attendu.
+Vérifier leur disponibilité sur le service utilisé pour les essais.
 
 | Parcours | Requête attendue |
 |---|---|

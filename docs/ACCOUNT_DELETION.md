@@ -1,19 +1,18 @@
 # Demande de suppression de compte sur iOS
 
 Sur iOS, l’app envoie la demande à l’API depuis la boîte de confirmation.
-Le parcours Android hérité ouvre un lien externe.
+La suppression du compte et la [gestion de l’abonnement](APP_STORE.md)
+sont deux opérations distinctes.
 
-| Compte | Requête iOS | Déclarations de la version du serveur examinée |
-|---|---|---|
-| [Inscrit avec un mot de passe](#compte-inscrit) | `POST /v1/account/delete` | Route présente |
-| [Invité](#compte-invité) | `POST /v1/me/deletion-requests` | **Chemin absent, contrat proposé** |
+| Compte | Requête iOS |
+|---|---|
+| [Inscrit avec un mot de passe](#compte-inscrit) | `POST /v1/account/delete` |
+| [Invité](#compte-invité) | `POST /v1/me/deletion-requests` |
 
-La suppression d’un invité fait partie des [quatre parcours bloqués en
-recette](APP_STORE.md). Les tests du client simulent l’API. La comparaison
-des chemins ne renseigne pas sur les versions déployées. Si la route
-manque, l’app propose de contacter le support. Avant soumission, vérifier
-sur appareil que l’invité peut lancer la suppression dans l’app
-([règle 5.1.1(v)](https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage)).
+Les tests du client simulent l’API. Si la route de suppression d’un invité
+est indisponible, l’app propose de contacter le support. Avant soumission,
+vérifier avec le service cible qu’un invité peut lancer la suppression
+depuis l’app ([règle 5.1.1(v)](https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage)).
 
 ## Parcours
 

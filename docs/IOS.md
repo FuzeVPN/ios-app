@@ -4,8 +4,8 @@ Le dépôt contient les sources de l’application et de son extension réseau. 
 d’authentification, les passerelles VPN et les services de facturation sont externes.
 Les documents Android conservés dans le dépôt concernent la version d’origine.
 
-[Compilation](#première-compilation-sur-mac) · [Signature](#signature-et-services) ·
-[Export IPA](#export-local-de-lipa) · [Contrôles de livraison](#contrôles-de-livraison) ·
+[Index iOS](README.md) · [Compilation](#première-compilation-sur-mac) · [Signature](#signature-et-services) ·
+[Export IPA](#export-local-de-lipa) · [Moteurs](#moteurs-et-stockage) · [Contrôles de livraison](#contrôles-de-livraison) ·
 [Recette sur appareil](#recette-sur-appareil-signé)
 
 ## Première compilation sur Mac

@@ -1,5 +1,10 @@
 # Série OpenVPN 3 Core : rétroportage amont de CVE-2026-106017
 
+> Cette série est destinée au client Android. Le client iOS utilise la
+> [révision indiquée dans ses paramètres de compilation](../../tools/openvpn-pins.json).
+> Le [script iOS](../../tools/build-openvpn.sh) construit cette révision sans
+> appliquer la série ci-dessous.
+
 Cette série applique au Core épinglé une correction publiée par OpenVPN. Elle
 ne contient aucun code écrit par FuzeVPN : auteurs, dates, messages et
 mentions `(cherry picked from commit …)` sont ceux des commits amont. Les

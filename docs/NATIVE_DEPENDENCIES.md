@@ -5,8 +5,10 @@ Audit de qualification du 14 octobre 2026 : [Q001](VALIDATION.md#q001), [Q004](V
 
 Version source **1.4.0+80400**. Les commandes partent de la racine du dépôt. Les prérequis généraux
 et les commandes de l’application sont dans [DEVELOPMENT.md](DEVELOPMENT.md).
-Les versions épinglées actuelles sont dans
-[THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) et dans le SBOM release
+Pour iOS, les [versions des composants](README.md#construire-et-tester)
+sont indiquées séparément. Les références Android figurent dans les
+[notices du projet Android](https://github.com/FuzeVPN/android-app/blob/main/THIRD_PARTY_NOTICES.md)
+et dans le SBOM release
 décrit par [SBOM.release.md](SBOM.release.md) ; [SBOM.spdx.json](SBOM.spdx.json)
 est l’inventaire historique du 14 octobre (ancien moteur WireGuard).
 

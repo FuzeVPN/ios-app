@@ -4,26 +4,60 @@ Start with [README.md](README.md) and the [iOS guide](docs/IOS.md) (in French).
 Use issues for reproducible bugs and scoped feature proposals. Report security
 issues privately as described in [SECURITY.md](SECURITY.md).
 
-Before opening a pull request:
+## Run the checks
 
-1. Describe the observable problem, the resulting behavior and the iOS version
-   and device or simulator concerned.
-2. Keep changes focused. Do not include caches, build outputs, credentials,
-   signing certificates, provisioning profiles, `Signing.local.xcconfig`, live
-   VPN profiles or user diagnostics.
-3. Run the checks listed in the
-   [iOS guide](docs/IOS.md#contrôles-de-livraison). State exactly what ran and
-   what still needs a signed device or a test account.
-4. After adding, moving or deleting a native source file, run
-   `python3 tools/xcode/generate_project.py`, then
-   `python3 tools/xcode/validate_project.py`.
-5. For translated text, edit the seventy packs in `lib/l10n/translations/` and
-   run `python3 tools/generate_translations.py`. The script also writes Android
-   resources in an `android/` directory: do not commit it here. Inspect
-   intentional golden-image changes before accepting them.
-6. Preserve upstream licenses and file notices. Explain and test any change to
-   the pinned dependencies (`tools/*-pins.json`, `ios/engine/go.mod`,
-   `pubspec.lock`, workflow action SHAs).
+Use the Flutter version in [.flutter-version](.flutter-version) and the committed
+[lockfile](pubspec.lock). Run commands from the repository root. For a first
+macOS build, follow the [Xcode setup](docs/IOS.md#première-compilation-sur-mac).
+
+### Flutter
+
+```bash
+flutter pub get --enforce-lockfile
+flutter analyze --no-pub lib test
+flutter test --no-pub --reporter expanded --exclude-tags golden
+```
+
+Run the reference image comparisons on Windows with the same SDK and lockfile.
+
+```powershell
+flutter test --no-pub --reporter expanded --tags golden
+```
+
+To reproduce a failure, run the affected file individually. For example,
+`flutter test --no-pub test/app_controller_test.dart` runs the controller tests.
+Keep a test for the original failure and a nearby case that must still work.
+
+### Native code and project files
+
+On macOS, after `bash tools/bootstrap-ios.sh`, run the following in Bash.
+
+```bash
+source .toolchain/env.sh
+python3 tools/xcode/generate_project.py --check
+python3 tools/xcode/validate_project.py
+for script in tools/tests/*.sh; do bash "$script" || exit 1; done
+bash tools/build-engine.sh --test-only
+```
+
+After adding, moving or deleting a native source, regenerate the project with
+`python3 tools/xcode/generate_project.py` before checking it. The
+[iOS workflow](.github/workflows/ios.yml) lists the build-script tests,
+device build and simulator build. Use the [device checklist](docs/IOS.md#contrôles-de-livraison)
+for behavior that requires a signed build.
+
+## Prepare a pull request
+
+- Describe the problem, steps to reproduce, expected result and actual result.
+  Include the relevant OS, device or simulator, tests run and any untested paths.
+- Keep caches, build outputs, credentials, signing files, local export options,
+  live VPN profiles and user diagnostics out of the change.
+- For translations, edit the packs in `lib/l10n/translations/` and run
+  `python3 tools/generate_translations.py` followed by `flutter gen-l10n`.
+  The Python script also writes Android resources. Keep the `android/` output
+  outside this repository. Review changes to generated text and reference images.
+- Preserve upstream notices. Explain and test changes to dependency pins,
+  lockfiles, engine modules and workflow action revisions.
 
 The Dart code comes from the
 [Android client](https://github.com/FuzeVPN/android-app): keep its behavior
