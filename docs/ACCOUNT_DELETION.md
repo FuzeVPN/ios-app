@@ -1,17 +1,18 @@
 # Demande de suppression de compte sur iOS
 
-Deux contrats, selon le compte :
+Sur iOS, l’app envoie la demande à l’API depuis la boîte de confirmation.
+La suppression du compte et la [gestion de l’abonnement](APP_STORE.md)
+sont deux opérations distinctes.
 
-| Compte | Route | État |
-|---|---|---|
-| Inscrit, avec un mot de passe | `POST /v1/account/delete` | Présente dans le code du service |
-| Invité | `POST /v1/me/deletion-requests` | **Proposée, à ajouter au service** |
+| Compte | Requête iOS |
+|---|---|
+| [Inscrit avec un mot de passe](#compte-inscrit) | `POST /v1/account/delete` |
+| [Invité](#compte-invité) | `POST /v1/me/deletion-requests` |
 
-Les tests du dépôt simulent l’API. Tant que la route de l’invité manque, un
-invité ne peut pas supprimer son compte dans l’app : elle le renvoie au
-support. La [règle 5.1.1(v)](https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage)
-demande que la suppression se lance dans l’app : déployer cette route avant de
-soumettre.
+Les tests du client simulent l’API. Si la route de suppression d’un invité
+est indisponible, l’app propose de contacter le support. Avant soumission,
+vérifier avec le service cible qu’un invité peut lancer la suppression
+depuis l’app ([règle 5.1.1(v)](https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage)).
 
 ## Parcours
 

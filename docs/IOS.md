@@ -1,5 +1,7 @@
 # Compiler et valider FuzeVPN pour iOS
 
+[Index iOS](README.md) · [Signature](#signature-et-services) · [Moteurs](#moteurs-et-stockage) · [Contrôles de livraison](#contrôles-de-livraison)
+
 Le dépôt contient les sources de l’application et de son extension réseau. Le serveur
 d’authentification, les passerelles VPN et les services de facturation sont externes.
 Les documents Android conservés dans le dépôt concernent la version d’origine.

@@ -1,25 +1,23 @@
 # FuzeVPN for iOS
 
-[Français](README.fr.md) · [Mac build guide](docs/IOS.md) · [App Store contract](docs/APP_STORE.md)
+[Français](README.fr.md) · [Documentation](docs/README.md) · [Build on macOS](docs/IOS.md#première-compilation-sur-mac) · [Contributing](CONTRIBUTING.md)
 
-> **Not released yet.** No iOS version has been published on the App Store.
-> The app and its network extension build on CI. Tunnels and purchases still
-> have to be tested on a signed device ([checklist](docs/IOS.md#contrôles-de-livraison)).
+A Flutter VPN client for **iPhone and iPad running iOS 16 or later**.
+Automatic mode tries WireGuard, AmneziaWG 3.1 and Stealth with Xray on the
+same server. You can also choose any of these modes or OpenVPN 3 Core manually.
 
-Flutter client for iPhone and iPad on **iOS 16 or later**, version 1.4.0
-(build 80400). Automatic mode tries WireGuard, AmneziaWG 3.1 and Stealth
-with Xray on the same node. Each mode and OpenVPN 3 Core can also be
-selected manually.
+> **Pre-release.** The app is not available on the App Store. This repository
+> contains the client and its packet tunnel extension. The API and VPN servers
+> run separately. See the [service contracts and device checks](docs/README.md#services-et-appareil).
 
-The Android client supplies the 70-language Flutter interface, guest
-accounts, prepared profiles, SmartDNS and diagnostics. Android-specific
-controls such as the Quick Settings tile and per-app VPN exclusions are
-hidden on iOS.
+The app supports 70 interface languages, guest accounts, saved VPN profiles,
+SmartDNS and local diagnostics. The [package manifest](pubspec.yaml) records
+the version and build number.
 
-## Unsigned build
+## Build without signing
 
-Run these commands from the repository root on a Mac with Xcode 26 or
-later.
+Start in the repository root on a Mac with Xcode 26 or later. The first run
+downloads the pinned toolchains and dependencies.
 
 ```bash
 bash tools/bootstrap-ios.sh
@@ -27,28 +25,24 @@ source .toolchain/env.sh
 bash tools/build-ios.sh
 ```
 
-The [iOS guide](docs/IOS.md) covers simulator builds, signing, Google
-configuration, automated tests and checks on a physical device. The
-[macOS workflow](.github/workflows/ios.yml) builds without signing.
+Use `bash tools/build-ios.sh --simulator` for a simulator build. In a new
+terminal, reload `source .toolchain/env.sh`. See the [build guide](docs/IOS.md)
+for signing and local configuration. Before distributing a build with
+Google sign-in, review the [login options for iOS](docs/IOS.md#google-et-turnstile).
 
-## Documentation
+## Where to start
 
-The guides, LICENSING.md and THIRD_PARTY_NOTICES.md are written in French.
-
-| Guide | Contents |
+| Task | Reference |
 |---|---|
-| [iOS guide](docs/IOS.md) | Builds, signing, engines, tests and device checks |
-| [App Store contract](docs/APP_STORE.md) | Subscriptions and the server endpoints they need |
-| [Account deletion](docs/ACCOUNT_DELETION.md) | Deletion request and local cleanup |
-| [Contributing](CONTRIBUTING.md) | Checks to run before a pull request |
-| [Security policy](SECURITY.md) | Private vulnerability reports |
+| Run Flutter, Swift and Go checks | [Test instructions](CONTRIBUTING.md#run-the-checks) and [GitHub Actions](.github/workflows/ios.yml) |
+| Trace a connection from Flutter to the extension | [Source layout](#source-layout) and [iOS engines](docs/IOS.md#moteurs-et-stockage) |
+| Integrate purchases or restore a guest subscription | [App Store contract](docs/APP_STORE.md) |
+| Understand account deletion and local cleanup | [Account deletion](docs/ACCOUNT_DELETION.md) |
+| Report a security issue privately | [Security policy](SECURITY.md) |
 
-This repository starts from the sources of
-[FuzeVPN for Android](https://github.com/FuzeVPN/android-app). The other files
-in `docs/`, the `patches/` directory and the PowerShell and packaging scripts
-in `tools/` come from that client and are kept for reference. They mention an
-`android/` directory that is not part of this repository, and some of their
-tests need it. The iOS build does not use them.
+Most technical guides are in French. The [documentation index](docs/README.md)
+separates iOS instructions from the material retained from the
+[Android project](https://github.com/FuzeVPN/android-app).
 
 ## Source layout
 
@@ -60,11 +54,6 @@ tests need it. The iOS build does not use them.
 | `ios/Shared/` | App and extension messaging protocol |
 | `ios/engine/` | Go engine for WireGuard, AmneziaWG and Stealth |
 | `tools/` | Native builds, Xcode project generation and validation |
-
-The API and VPN infrastructure are external services. Purchases require
-the [App Store provider endpoints](docs/APP_STORE.md). Before distribution
-with Google sign-in, plan for Sign in with Apple or another equivalent
-option meeting [guideline 4.8](https://developer.apple.com/app-store/review/guidelines/#login-services).
 
 ## License
 

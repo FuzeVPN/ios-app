@@ -1,5 +1,8 @@
 # Preuves de livraison et outils maintenus — 19 octobre 2026
 
+> Ces preuves concernent les livraisons Android indiquées dans le document.
+> Pour une version iOS, suivre les [contrôles de livraison](IOS.md#contrôles-de-livraison).
+
 Ce document décrit les corrections des sources et procédures après l’audit du
 19 octobre. Il ne modifie pas les résultats historiques de
 [VALIDATION.md](VALIDATION.md), ne qualifie pas un nouveau binaire et ne vaut

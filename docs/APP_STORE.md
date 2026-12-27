@@ -1,16 +1,26 @@
 # Contrat d’abonnement App Store
 
-Ce document décrit **le contrat attendu par le client iOS**. Les trois routes
-`app-store` restent à déployer sur le service FuzeVPN, et des
-[contrôles communs](#contrôles-communs-à-étendre) doivent être étendus, sans
-quoi un invité qui paie n’a aucun accès. Sans contexte d’achat
-valide, l’application peut afficher les prix mais elle ne lance aucun paiement.
-Elle continue de lire les droits existants sur la route commune. Elle n’envoie
-jamais un justificatif Apple à une route Google Play.
+Le client iOS utilise StoreKit pour l’achat et demande au service FuzeVPN de
+confirmer les droits. Les requêtes suivantes décrivent le contrat attendu.
+Vérifier leur disponibilité sur le service utilisé pour les essais.
 
-La [suppression d’un compte invité](ACCOUNT_DELETION.md#compte-invité) dépend
-aussi d’une route à déployer ; celle d’un compte inscrit utilise une route
-existante. La suppression ne résilie pas un abonnement.
+| Parcours | Requête attendue |
+|---|---|
+| [Contexte avant achat](#contexte-avant-achat) | `GET /v1/billing/providers/app-store/purchase-context` |
+| [Vérification d’une transaction](#vérification-dune-transaction) | `POST /v1/billing/providers/app-store/purchases/verify` |
+| [Récupération d’un invité](#récupération-dun-invité) | `POST /v1/auth/guest/app-store/restore` |
+| [Suppression d’un invité](ACCOUNT_DELETION.md#compte-invité) | `POST /v1/me/deletion-requests` |
+
+Sans contexte valide, l’app peut afficher les prix et lire les droits
+existants, mais elle ne lance aucun paiement. Vérifier aussi les
+[contrôles communs](#contrôles-communs-à-étendre) pour qu’un invité ayant
+payé puisse utiliser le VPN. La suppression du compte ne résilie pas
+l’abonnement.
+
+Certains noms Flutter en `Play` sont hérités du client Android. Sur iOS,
+[`BillingStore.current`](../lib/core/play_billing.dart) sélectionne
+`app-store` et le [pont natif](../ios/Runner/Billing/BillingBridge.swift)
+appelle StoreKit. Aucun reçu Apple n’est envoyé aux routes Google Play.
 
 ## Catalogue à créer dans App Store Connect
 

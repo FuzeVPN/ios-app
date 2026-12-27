@@ -1,25 +1,25 @@
 # FuzeVPN pour iOS
 
-[English](README.md) · [Compilation sur Mac](docs/IOS.md) · [Contrat App Store](docs/APP_STORE.md)
+[English](README.md) · [Documentation](docs/README.md) · [Compiler sur Mac](docs/IOS.md#première-compilation-sur-mac) · [Contribuer](CONTRIBUTING.md)
 
-> **Pas encore publiée.** Aucune version iOS n’est disponible sur l’App Store.
-> L’app et son extension réseau se compilent en CI. Les tunnels et les achats
-> restent à tester sur un appareil signé ([liste de contrôle](docs/IOS.md#contrôles-de-livraison)).
+Client VPN Flutter pour **iPhone et iPad sous iOS 16 ou ultérieur**.
+En mode Automatique, l’app essaie WireGuard, AmneziaWG 3.1 puis Furtif avec
+Xray sur le même serveur. Chaque mode et OpenVPN 3 Core sont aussi disponibles
+en sélection manuelle.
 
-Client Flutter pour iPhone et iPad sous **iOS 16 ou ultérieur**, version 1.4.0
-(build 80400). Le mode Automatique essaie WireGuard, AmneziaWG 3.1 puis
-Furtif avec Xray sur le même nœud. Ces modes et OpenVPN 3 Core sont aussi
-sélectionnables manuellement.
+> **Version en préparation.** L’app n’est pas disponible sur l’App Store.
+> Ce dépôt contient le client et son extension réseau. L’API et les serveurs VPN
+> sont distincts. Voir les [contrats de service et contrôles sur appareil](docs/README.md#services-et-appareil).
 
-L’interface en 70 langues, les comptes invités, les profils préparés, SmartDNS
-et les diagnostics proviennent du client Android. Les fonctions propres à
-Android, dont la tuile de réglages rapides et la sélection des applications
-hors VPN, sont masquées sur iOS.
+L’interface propose 70 langues. Le client gère les comptes invités, les profils
+VPN enregistrés, SmartDNS et les diagnostics locaux. Le
+[manifeste Flutter](pubspec.yaml) indique la version et le numéro de build.
 
 ## Compiler sans signature
 
-Sur un Mac doté de Xcode 26 ou ultérieur, depuis la racine du dépôt, exécuter
-les commandes suivantes.
+Depuis la racine du dépôt, sur un Mac avec Xcode 26 ou ultérieur, lancer les
+commandes suivantes. Le premier lancement télécharge les outils et dépendances
+aux versions prévues par le projet.
 
 ```bash
 bash tools/bootstrap-ios.sh
@@ -27,27 +27,24 @@ source .toolchain/env.sh
 bash tools/build-ios.sh
 ```
 
-Le [guide iOS](docs/IOS.md) décrit le simulateur, les deux profils de
-signature, la configuration Google, les tests et les vérifications sur
-appareil. Le [workflow macOS](.github/workflows/ios.yml) compile sans
-certificat.
+Pour le simulateur, lancer `bash tools/build-ios.sh --simulator`.
+Dans un nouveau terminal, recharger `source .toolchain/env.sh`.
+Le [guide iOS](docs/IOS.md) décrit la signature et la configuration locale.
+Avant de distribuer une version avec connexion Google, vérifier les
+[options de connexion pour iOS](docs/IOS.md#google-et-turnstile).
 
-## Documentation
+## Par où commencer
 
-| Guide | Contenu |
+| Tâche | Référence |
 |---|---|
-| [Guide iOS](docs/IOS.md) | Compilation, signature, moteurs, tests et contrôles sur appareil |
-| [Contrat App Store](docs/APP_STORE.md) | Abonnements et routes serveur nécessaires |
-| [Suppression de compte](docs/ACCOUNT_DELETION.md) | Demande de suppression et purge locale |
-| [Contribuer](CONTRIBUTING.md) | Contrôles avant une pull request (en anglais) |
-| [Sécurité](SECURITY.md) | Signalement privé d’une faille (en anglais) |
+| Lancer les contrôles Flutter, Swift et Go | [Commandes de test](CONTRIBUTING.md#run-the-checks) et [GitHub Actions](.github/workflows/ios.yml) |
+| Suivre une connexion de Flutter à l’extension | [Organisation](#organisation) et [moteurs iOS](docs/IOS.md#moteurs-et-stockage) |
+| Intégrer un achat ou restaurer un abonnement invité | [Contrat App Store](docs/APP_STORE.md) |
+| Comprendre la suppression de compte et la purge locale | [Suppression de compte](docs/ACCOUNT_DELETION.md) |
+| Signaler une faille en privé | [Politique de sécurité](SECURITY.md) |
 
-Ce dépôt part des sources de
-[FuzeVPN pour Android](https://github.com/FuzeVPN/android-app). Les autres
-fichiers de `docs/`, le dossier `patches/` et les scripts PowerShell et de
-paquetage de `tools/` viennent de ce client et sont conservés pour référence.
-Ils citent un dossier `android/` absent de ce dépôt, et certains de leurs tests
-en ont besoin. La compilation iOS ne les utilise pas.
+L’[index documentaire](docs/README.md) distingue les guides iOS des documents
+conservés du [projet Android](https://github.com/FuzeVPN/android-app).
 
 ## Organisation
 
@@ -59,11 +56,6 @@ en ont besoin. La compilation iOS ne les utilise pas.
 | `ios/Shared/` | Protocole partagé entre l’app et l’extension |
 | `ios/engine/` | Moteur Go WireGuard, AmneziaWG et Furtif |
 | `tools/` | Construction native, génération et validation du projet |
-
-L’API et l’infrastructure VPN sont externes au dépôt. L’activation des achats
-requiert les [routes serveur App Store](docs/APP_STORE.md). Pour publier avec
-Google, prévoir aussi Se connecter avec Apple ou une option équivalente
-conforme à la [règle 4.8](https://developer.apple.com/app-store/review/guidelines/#login-services).
 
 ## Licence
 

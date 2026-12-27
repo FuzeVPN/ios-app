@@ -1,5 +1,9 @@
 # Inventaires release : résolution et contenu observé
 
+> Ces inventaires décrivent des versions Android. Pour les composants iOS,
+> consulter les [notices](../THIRD_PARTY_NOTICES.md) et les
+> [versions des dépendances](README.md#construire-et-tester).
+
 Génération du **19 octobre 2026** avec `tools/generate_release_sbom.py`, sans
 réseau, compilation, extraction sur disque ni exécution d'un binaire.
 
