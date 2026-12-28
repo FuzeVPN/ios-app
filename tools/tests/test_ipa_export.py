@@ -62,7 +62,7 @@ class IpaExportTests(unittest.TestCase):
             self.flutter = args
             [plist] = [arg.split("=", 1)[1] for arg in args if arg.startswith("--export-options-plist=")]
             self.exported = plistlib.loads(Path(plist).read_bytes())
-            products = checkout / self.settings.get("build-dir", "build") / "ios"
+            products = checkout.resolve() / self.settings.get("build-dir", "build") / "ios"
             output = products / "ipa"
             output.mkdir(parents=True)
             (products / "archive/Runner.xcarchive").mkdir(parents=True)
