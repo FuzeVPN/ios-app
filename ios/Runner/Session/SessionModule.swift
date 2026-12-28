@@ -64,7 +64,12 @@ final class SessionModule: SessionAccess, VpnMethodModule {
                     try lifecycle.activate(ticket) {
                         try save(admission, replacingGuest: false)
                     }
-                    if reopening { tunnel?.sessionTerminationChanged(nil) }
+                    if reopening {
+                        // Keep this notification ordered with a concurrent end.
+                        endLock.lock()
+                        if lifecycle.isCurrent(ticket) { tunnel?.sessionTerminationChanged(nil) }
+                        endLock.unlock()
+                    }
                     return nil
                 }
                 guard let transition else {
@@ -93,6 +98,7 @@ final class SessionModule: SessionAccess, VpnMethodModule {
             do {
                 let admission = try SessionAdmission(call, received: received)
                 try lifecycle.current(ticket) {
+                    try lifecycle.checkRestoration()
                     try save(admission, replacingGuest: true)
                 }
                 reply.success(nil)
@@ -219,16 +225,20 @@ final class SessionModule: SessionAccess, VpnMethodModule {
     private func settleEnd(stopError: String?, reset: Bool) {
         // A normal session purge still runs after a failed stop. Replacing the
         // entire store requires a fresh stop confirmation after the dialog.
-        let first = lifecycle.termination ?? SessionTermination()
+        var target = lifecycle.termination ?? SessionTermination()
         let stopped = stopError == nil
         var storageError = reset && !stopped
             ? "secure_storage_corrupt"
-            : purge(first, stopped: stopped, reset: reset)
+            : purge(target, stopped: stopped, reset: reset)
         endLock.lock()
         // A deletion can join while a voluntary purge is already writing. The
         // account that purge ended is recorded: its pointer is already gone.
-        if storageError == nil, let joined = lifecycle.joinedPurge(after: first) {
-            storageError = purge(joined, stopped: stopped)
+        // A stronger guest cleanup may also join during the second commit.
+        while storageError == nil, let joined = lifecycle.joinedPurge(after: target) {
+            endLock.unlock()
+            target = joined
+            storageError = purge(target, stopped: stopped)
+            endLock.lock()
         }
         history.clear()
         let result = lifecycle.finish(stopError: stopError, storageError: storageError).map
@@ -244,11 +254,14 @@ final class SessionModule: SessionAccess, VpnMethodModule {
     private func purge(_ termination: SessionTermination, stopped: Bool, reset: Bool = false) -> String? {
         do {
             do {
-                try lifecycle.purgeSession(termination, in: store, stopped: stopped)
+                if try lifecycle.purgeSession(termination, in: store, stopped: stopped) {
+                    Task { [logouts] in await logouts.resume() }
+                }
             } catch let error as BridgeError where reset && error.code == "secure_storage_corrupt" {
                 // Only a confirmed reset replaces an unreadable envelope, and
                 // every account scope with it. A readable one was purged above.
                 try store.clearSessionMaterial(guestCleanup: termination.guestCleanup, resetCorruptStorage: true)
+                lifecycle.recoverLogoutOnPurge(nil)
             }
             return nil
         } catch {

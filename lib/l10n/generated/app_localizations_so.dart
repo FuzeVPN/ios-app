@@ -595,7 +595,7 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'VPN-ku wuu sii shaqeynayaa marka aad barnaamijka ka baxdo. Si aad u joojiso, qaybta Xidhiidh ka isticmaal “Jooji”.';
+      'VPN-ku wuxuu ka shaqayn karaa gadaal. Marka la cusboonaysiinayo shahaadada OpenVPN, xidhiidhku wuu go’i karaa, dib u xidhidduna way daahi kartaa. Si aad u joojiso, qaybta Xidhiidh ka isticmaal “Jooji”.';
 
   @override
   String get theme_system => 'Nidaamka';
@@ -1085,9 +1085,9 @@ class AppLocalizationsSo extends AppLocalizations {
           'Aqoonsiga WireGuard horeba waa la isticmaalayaa',
       'wireguard_configuration_invalid': 'Habaynta WireGuard ma sax aha',
       'wireguard_operation_pending': 'Hawsha WireGuard weli waa socotaa',
-      'wireguard_start_failed': 'Bilaabista WireGuard waa la diiday',
+      'wireguard_start_failed': 'Bilaabista $protocol waa la diiday',
       'wireguard_stop_timeout': 'Joojinta WireGuard lama xaqiijin',
-      'wireguard_handshake_timeout': 'WireGuard ma jawaabin',
+      'wireguard_handshake_timeout': '$protocol ma jawaabin',
       'openvpn_connection_timeout': 'OpenVPN ma jawaabin',
       'openvpn_core_unavailable': 'Mishiinka OpenVPN lama heli karo',
       'openvpn_operation_pending': 'Fadhiga OpenVPN weli waa firfircoon yahay',
@@ -1244,7 +1244,7 @@ class AppLocalizationsSo extends AppLocalizations {
       'wireguard_operation_pending':
           'Hawshii hore ee WireGuard weli ma sii deyn adeeggeeda asalka ah.',
       'wireguard_start_failed':
-          'Mishiinka WireGuard wuu diiday hawlgelinta habaynta.',
+          'Mishiinka $protocol wuu diiday hawlgelinta habaynta.',
       'wireguard_stop_timeout':
           'Adeegga WireGuard ma xaqiijin inuu sii daayay interface-ka VPN muddada loo cayimay gudaheeda.',
       'wireguard_handshake_timeout':
@@ -1331,8 +1331,7 @@ class AppLocalizationsSo extends AppLocalizations {
           'Wicitaan JNI ah oo loo diray OpenVPN Core ayaa dhaafay muddadiisa ugu badan.',
       'openvpn_start_failed':
           'Adeegga Android waa diyaar, laakiin OpenVPN Core ma aqbalin bilaabista profiilka.',
-      'openvpn_connection_failed':
-          'OpenVPN Core wuu joogsaday ka hor inta uusan soo saarin dhacdada CONNECTED.',
+      'openvpn_connection_failed': 'Barnaamijka ka bilow xidhiidh cusub.',
       'openvpn_core_status_error':
           'Wareegga OpenVPN ee asalka ah wuxuu ku dhammaaday khalad, dhacdo dhammaad oo gaar ah oo kale ma jirin.',
       'openvpn_stopped_before_connected':
@@ -2328,6 +2327,10 @@ class AppLocalizationsSo extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'Akoonkaaga waa la sameeyay. Isdiiwaangelintaada iyo gelitaankaaga VPN waa la ilaaliyay.';
+
+  @override
+  String get guest_claimRecovered =>
+      'Akoonkii aad hore u samaysay waa la soo celiyey. Cinwaanka iimaylka iyo erayga sirta ah ee aad hadda gelisay lama kaydin.';
 
   @override
   String get guest_emailExists =>

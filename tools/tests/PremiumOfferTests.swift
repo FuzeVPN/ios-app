@@ -21,6 +21,8 @@ struct PremiumOfferTests {
         checkCheckoutBlock()
         checkFamilySharing()
         checkRevocations()
+        let instant = Date(timeIntervalSince1970: 1_700_000_000.125)
+        precondition(StoreReceipt.purchaseDateMillis(instant) == 1_700_000_000_125)
         checkReceiptSignatures()
         print("StoreKit selection and receipt checks passed")
     }

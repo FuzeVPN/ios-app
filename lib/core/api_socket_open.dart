@@ -380,7 +380,13 @@ Future<T> connectApiIpv4Route<T>(
     }
   }
 
-  final resolution = _ApiIpv4Resolution(host, lookup);
+  final resolution = _ApiIpv4Resolution(host, (
+    name, {
+    type = InternetAddressType.any,
+  }) {
+    race.checkCancelled();
+    return lookup(name, type: type);
+  });
   final List<InternetAddress> candidates = await resolution.candidates();
   race.checkCancelled();
   if (candidates.isNotEmpty) {
@@ -451,12 +457,13 @@ final class _ApiIpv4Resolution {
       // The system resolver may leave A records out of an unspecified query
       // on a network without IPv4; ask for them explicitly.
       try {
-        ipv4 = (await lookup(
-          host,
-          type: InternetAddressType.IPv4,
-        ).timeout(_nat64LookupTimeout))
-            .where((address) => address.type == InternetAddressType.IPv4)
-            .toList(growable: false);
+        ipv4 =
+            (await lookup(
+                  host,
+                  type: InternetAddressType.IPv4,
+                ).timeout(_nat64LookupTimeout))
+                .where((address) => address.type == InternetAddressType.IPv4)
+                .toList(growable: false);
       } on IOException {
         return const <InternetAddress>[];
       } on TimeoutException {
@@ -512,10 +519,7 @@ final class _Nat64Prefix {
     for (var index = 0; index < 4; index++) {
       raw[positions[index]] = source[index];
     }
-    return InternetAddress.fromRawAddress(
-      raw,
-      type: InternetAddressType.IPv6,
-    );
+    return InternetAddress.fromRawAddress(raw, type: InternetAddressType.IPv6);
   }
 }
 

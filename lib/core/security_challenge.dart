@@ -30,6 +30,14 @@ class SecurityChallengeResult {
 class SecurityChallengeException implements Exception {
   SecurityChallengeException(String code) : code = _safeCode(code);
   final String code;
+
+  String get messageKey => switch (code) {
+    'cancelled' || 'interrupted' => 'google.challengeCancelled',
+    'expired' => 'google.challengeExpired',
+    'unavailable' => 'google.challengeBlocked',
+    _ => 'google.challengeFailed',
+  };
+
   @override
   String toString() => 'SecurityChallengeException($code)';
 }

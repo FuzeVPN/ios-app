@@ -596,7 +596,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'பயன்பாட்டை விட்டு வெளியேறும்போதும் VPN இயக்கத்தில் இருக்கும். அதை நிறுத்த, இணைப்புத் தாவலில் உள்ள “துண்டிக்கவும்” என்பதைத் தட்டவும்.';
+      'VPN பின்னணியில் இயங்கலாம். OpenVPN சான்றிதழைப் புதுப்பிக்கும்போது இணைப்பு துண்டிக்கப்படலாம், மீண்டும் இணைவதில் தாமதம் ஏற்படலாம். அதை நிறுத்த, இணைப்புத் தாவலில் உள்ள “துண்டிக்கவும்” என்பதைத் தட்டவும்.';
 
   @override
   String get theme_system => 'சிஸ்டம்';
@@ -1081,9 +1081,9 @@ class AppLocalizationsTa extends AppLocalizations {
       'wireguard_configuration_invalid': 'தவறான WireGuard உள்ளமைவு',
       'wireguard_operation_pending':
           'WireGuard செயல்பாடு இன்னும் இயக்கத்தில் உள்ளது',
-      'wireguard_start_failed': 'WireGuard தொடக்கம் நிராகரிக்கப்பட்டது',
+      'wireguard_start_failed': '$protocol தொடக்கம் நிராகரிக்கப்பட்டது',
       'wireguard_stop_timeout': 'WireGuard நிறுத்தம் உறுதிப்படுத்தப்படவில்லை',
-      'wireguard_handshake_timeout': 'WireGuard பதிலளிக்கவில்லை',
+      'wireguard_handshake_timeout': '$protocol பதிலளிக்கவில்லை',
       'openvpn_connection_timeout': 'OpenVPN பதிலளிக்கவில்லை',
       'openvpn_core_unavailable': 'OpenVPN என்ஜின் கிடைக்கவில்லை',
       'openvpn_operation_pending': 'OpenVPN அமர்வு இன்னும் இயக்கத்தில் உள்ளது',
@@ -1235,7 +1235,7 @@ class AppLocalizationsTa extends AppLocalizations {
       'wireguard_operation_pending':
           'முந்தைய WireGuard செயல்பாடு அதன் நேட்டிவ் சேவையை இன்னும் விடுவிக்கவில்லை.',
       'wireguard_start_failed':
-          'WireGuard என்ஜின் உள்ளமைவைச் செயல்படுத்துவதை நிராகரித்தது.',
+          '$protocol என்ஜின் உள்ளமைவைச் செயல்படுத்துவதை நிராகரித்தது.',
       'wireguard_stop_timeout':
           'WireGuard சேவை நேர வரம்பிற்குள் VPN இடைமுகத்தின் விடுவிப்பை உறுதிப்படுத்தவில்லை.',
       'wireguard_handshake_timeout':
@@ -1321,8 +1321,7 @@ class AppLocalizationsTa extends AppLocalizations {
           'OpenVPN மையக்கூறுக்கான JNI அழைப்பு அதன் அதிகபட்ச கால அளவை மீறியது.',
       'openvpn_start_failed':
           'Android சேவை தயாராக உள்ளது, ஆனால் சுயவிவரத்தைத் தொடங்குவதை OpenVPN மையக்கூறு ஏற்கவில்லை.',
-      'openvpn_connection_failed':
-          'CONNECTED நிகழ்வு வெளியிடப்படுவதற்கு முன்பே OpenVPN மையக்கூறு நின்றுவிட்டது.',
+      'openvpn_connection_failed': 'பயன்பாட்டில் புதிய இணைப்பைத் தொடங்கவும்.',
       'openvpn_core_status_error':
           'நேட்டிவ் OpenVPN லூப் பிழையுடன் முடிந்தது; இதற்கான இன்னும் குறிப்பிட்ட இறுதி நிகழ்வு எதுவும் இல்லை.',
       'openvpn_stopped_before_connected':
@@ -2319,6 +2318,10 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'உங்கள் கணக்கு உருவாக்கப்பட்டது. உங்கள் சந்தாவும் VPN அணுகலும் தக்கவைக்கப்பட்டுள்ளன.';
+
+  @override
+  String get guest_claimRecovered =>
+      'முன்பு உருவாக்கிய கணக்கு மீட்கப்பட்டது. இப்போது உள்ளிட்ட மின்னஞ்சல் முகவரியும் கடவுச்சொல்லும் சேமிக்கப்படவில்லை.';
 
   @override
   String get guest_emailExists =>

@@ -68,6 +68,8 @@
 	</array>
 	<key>FuzeAppGroup</key>
 	<string>$(FUZE_APP_GROUP)</string>
+	<key>FuzeDebugAPIHost</key>
+	<string>$(FUZE_DEBUG_API_HOST)</string>
 	<key>FuzeKeychainAccessGroup</key>
 	<string>$(AppIdentifierPrefix)$(FUZE_BUNDLE_ID)</string>
 	<key>FuzeTunnelBundleIdentifier</key>

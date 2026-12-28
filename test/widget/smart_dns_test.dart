@@ -179,6 +179,53 @@ Future<void> _arrowTo(
 
 void main() {
   group('carte du compte', () {
+    for (final failed in [false, true]) {
+      testWidgets(
+        'SmartDNS opening during a node write, refresh fails = $failed',
+        (tester) async {
+          final h = await _account(authorized: _home);
+          addTearDown(h.close);
+          await h.controller.loadSmartDns();
+          final old = h.api.smartDnsWith(choice: smartDnsLondon.id);
+          final write = Completer<SmartDnsStatus>();
+          h.api.onChooseSmartDnsNode = (_, _) => write.future;
+          final save = h.controller.chooseSmartDnsNode(smartDnsLondon.id);
+          h.api.smartDnsCallerIp = _elsewhere;
+          final read = Completer<SmartDnsStatus>();
+          h.api.onSmartDns = (_) => read.future;
+          await tester.pumpWidget(
+            _app(
+              h.controller,
+              home: () => SmartDnsPage(controller: h.controller),
+            ),
+          );
+          await tester.pump();
+          expect(_requests(h), ['GET', 'PUT london-01']);
+          write.complete(old);
+          await save;
+          await tester.pump();
+          expect(_requests(h), ['GET', 'PUT london-01', 'GET']);
+          expect(find.text(_matches), findsNothing);
+          expect(_authorize, findsNothing);
+          if (failed) {
+            read.completeError(const ApiNetworkException());
+          } else {
+            read.complete(h.api.smartDnsWith(choice: smartDnsLondon.id));
+          }
+          await tester.pumpAndSettle();
+          expect(_requests(h), ['GET', 'PUT london-01', 'GET']);
+          expect(find.text(_matches), findsNothing);
+          expect(h.controller.smartDns?.ip, _home);
+          expect(h.controller.smartDnsCurrentIp, failed ? null : _elsewhere);
+          expect(_authorize, failed ? findsNothing : findsOneWidget);
+          expect(
+            find.text(_loadFailed),
+            failed ? findsOneWidget : findsNothing,
+          );
+        },
+      );
+    }
+
     testWidgets('sous le bloqueur de publicité, avec l’état du compte', (
       tester,
     ) async {
@@ -819,6 +866,57 @@ void main() {
   });
 
   group('adresses DNS, serveur et services', () {
+    for (final (available, eligible) in [(true, false), (false, true)]) {
+      testWidgets(
+        'SmartDNS inactive service, available = $available, eligible = $eligible',
+        (tester) async {
+          final h = await _account(authorized: _home);
+          h.api.onSmartDns = (_) async => SmartDnsStatus(
+            available: available,
+            eligible: eligible,
+            ip: _home,
+            currentIp: _home,
+            fallback: true,
+            nodes: const [smartDnsLondon],
+          );
+          await _showPage(tester, h);
+          expect(_requests(h), ['GET']);
+          expect(find.byKey(const ValueKey('smart-dns-inactive')), findsOne);
+          await _reveal(tester, _node(smartDnsLondon.id));
+          expect(
+            tester.widget<ListTile>(_node(smartDnsLondon.id)).enabled,
+            isFalse,
+          );
+          expect(
+            find.byKey(const ValueKey('smart-dns-fallback')),
+            findsNothing,
+          );
+          expect(
+            find.byKey(const ValueKey('smart-dns-no-relay')),
+            findsNothing,
+          );
+        },
+      );
+    }
+
+    testWidgets('SmartDNS has no working relay or selectable alternative', (
+      tester,
+    ) async {
+      final h = await _account(authorized: _home);
+      h.api.onSmartDns = (_) async => SmartDnsStatus(
+        available: true,
+        eligible: true,
+        ip: _home,
+        currentIp: _home,
+        dnsServers: const ['51.15.0.10'],
+      );
+      await _showPage(tester, h);
+      await _reveal(tester, find.byKey(const ValueKey('smart-dns-no-relay')));
+      expect(find.text('Aucun serveur compatible disponible.'), findsOne);
+      expect(find.byKey(const ValueKey('smart-dns-nodes')), findsNothing);
+      expect(find.byKey(const ValueKey('smart-dns-inactive')), findsNothing);
+    });
+
     testWidgets('adresses à saisir, copiables sur un téléphone', (
       tester,
     ) async {

@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import '../../app_controller.dart';
-import '../../core/country_data.dart';
 import '../../core/location_grouping.dart';
 import '../../core/public_links.dart';
 import '../../google_auth_controller.dart';
@@ -76,11 +75,15 @@ enum _GoogleExit {
 /// A refused exit and the controller state it was reported in.
 typedef _ExitFailure = ({String messageKey, GoogleAuthState state});
 
-class _GoogleAuthenticationPageState extends State<GoogleAuthenticationPage> {
+class _GoogleAuthenticationPageState extends State<GoogleAuthenticationPage>
+    with LocalizedFormValidation {
   final _profileForm = GlobalKey<FormState>();
   final _proofForm = GlobalKey<FormState>();
+  final _emailForm = GlobalKey<FormState>();
+  final _formMessage = GlobalKey();
   final _password = TextEditingController();
   final _emailCode = TextEditingController();
+  DateTime? _lastEmailDeadline;
   String? _country;
   bool _terms = false, _privacy = false, _showConsentErrors = false;
   bool _obscure = true;
@@ -93,25 +96,10 @@ class _GoogleAuthenticationPageState extends State<GoogleAuthenticationPage> {
 
   GoogleAuthController get _auth => widget.controller.googleAuth;
 
-  /// What is left of the server-imposed delay, or null once it has passed.
-  Duration? get _retryWait {
-    final wait = _auth.state.retryAfter?.difference(_auth.now);
-    return wait != null && wait > Duration.zero ? wait : null;
-  }
-
-  /// The steps whose form is finalized by a request to the server.
-  static bool _isFormStep(GoogleAuthStep step) =>
-      step == GoogleAuthStep.registrationRequired ||
-      step == GoogleAuthStep.guestClaimRequired ||
-      step == GoogleAuthStep.linkRequired;
-
-  bool get _canFinalize =>
-      !_exit.closing &&
-      !_auth.isBusy &&
-      _auth.state.block == null &&
-      (!_auth.state.securityChallengeRequired ||
-          _auth.state.challengeExpiresAt?.isAfter(_auth.now) == true) &&
-      _retryWait == null;
+  bool get _busy => _exit.closing || _auth.isBusy;
+  bool get _canFinalize => !_busy && _auth.state.canFinalizeAt(_auth.now);
+  bool get _canResend =>
+      !_busy && _auth.state.canFinalizeAt(_auth.now, resend: true);
 
   // A cancellation asked from this page starts: its actions wait for it.
   void _cancelStarted() => _exit = _exit.finishing
@@ -138,6 +126,14 @@ class _GoogleAuthenticationPageState extends State<GoogleAuthenticationPage> {
     if (!mounted) {
       return;
     }
+    // Code replacement, including a delivery failure, can surface after
+    // a failed cancellation. A cooldown refusal keeps the current entry.
+    final state = _auth.state;
+    final deadline = state.emailRetryAfter;
+    if (deadline != _lastEmailDeadline) {
+      _emailCode.clear();
+    }
+    _lastEmailDeadline = deadline;
     _scheduleRetryRefresh();
     final admitted =
         _auth.state.step == GoogleAuthStep.authenticated && !_exit.finishing;
@@ -156,6 +152,12 @@ class _GoogleAuthenticationPageState extends State<GoogleAuthenticationPage> {
           Navigator.of(context).popUntil((route) => route.isFirst);
         }
       });
+    } else if (!_auth.isBusy && state.formStep && state.messageKey != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !identical(state, _auth.state)) return;
+        final message = _formMessage.currentContext;
+        if (message != null) unawaited(Scrollable.ensureVisible(message));
+      });
     }
   }
 
@@ -164,7 +166,7 @@ class _GoogleAuthenticationPageState extends State<GoogleAuthenticationPage> {
     final now = _auth.now;
     final retryAfter = _auth.state.retryAfter;
     final countdownShown =
-        _auth.state.securityChallengeRequired || _isFormStep(_auth.state.step);
+        _auth.state.securityChallengeRequired || _auth.state.formStep;
     // While finalization waits, refresh each time the countdown changes.
     DateTime? countdownTick;
     if (countdownShown && retryAfter != null && retryAfter.isAfter(now)) {
@@ -184,6 +186,7 @@ class _GoogleAuthenticationPageState extends State<GoogleAuthenticationPage> {
               retryAfter,
               _auth.state.emailRetryAfter,
               _auth.state.challengeExpiresAt,
+              _auth.resumeUntil,
               countdownTick,
             ]
             .whereType<DateTime>()
@@ -246,7 +249,7 @@ class _GoogleAuthenticationPageState extends State<GoogleAuthenticationPage> {
 
   Future<void> _completeProfile() async {
     if (!_canFinalize) return;
-    final valid = _profileForm.currentState?.validate() == true;
+    final valid = validateForm(_profileForm);
     if (!valid || !_terms || !_privacy) {
       setState(() => _showConsentErrors = true);
       return;
@@ -261,18 +264,14 @@ class _GoogleAuthenticationPageState extends State<GoogleAuthenticationPage> {
 
   Future<void> _provePassword() async {
     if (!_canFinalize) return;
-    if (_proofForm.currentState?.validate() != true) {
-      return;
-    }
+    if (!validateForm(_proofForm)) return;
     FocusScope.of(context).unfocus();
     await _auth.linkWithPassword(_password.text);
   }
 
   Future<void> _confirmEmail() async {
     if (!_canFinalize) return;
-    if (_proofForm.currentState?.validate() != true) {
-      return;
-    }
+    if (!validateForm(_emailForm)) return;
     FocusScope.of(context).unfocus();
     await _auth.confirmEmailLink(_emailCode.text.trim());
   }
@@ -319,13 +318,11 @@ class _GoogleAuthenticationPageState extends State<GoogleAuthenticationPage> {
   @override
   Widget build(BuildContext context) {
     final state = _auth.state;
-    final busy = _auth.isBusy || _exit.closing;
-    final profileStep =
-        state.step == GoogleAuthStep.registrationRequired ||
-        state.step == GoogleAuthStep.guestClaimRequired;
-    final formStep = _isFormStep(state.step);
+    final busy = _busy;
+    final profileStep = state.profileStep;
+    final formStep = state.formStep;
     final retryAfter = state.retryAfter;
-    final retryWait = _retryWait;
+    final retryWait = state.retryWaitAt(_auth.now);
     final retryPending = retryWait != null;
     // A failed exit is reported until the controller publishes a newer state.
     final exitFailure = _exitFailure;
@@ -344,11 +341,12 @@ class _GoogleAuthenticationPageState extends State<GoogleAuthenticationPage> {
         !retryPending;
     final stateMessage = staleLimit
         ? (challengeBlocked ? 'google.challengeRequired' : null)
-        : state.messageKey;
+        : _auth.recoveryMessage;
     final message = exitMessage ?? stateMessage;
     final challengeAction =
         !busy &&
         state.securityChallengeRequired &&
+        state.messageKey != 'google.expired' &&
         state.block != GoogleAuthBlock.intentMismatch;
     final retrySeconds =
         retryWait != null && !busy && (formStep || challengeAction)
@@ -371,11 +369,7 @@ class _GoogleAuthenticationPageState extends State<GoogleAuthenticationPage> {
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 560),
-              child: ListView(
-                key: const ValueKey('google-auth-scroll'),
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: const EdgeInsets.all(24),
+              child: _scrollableForm(
                 children: [
                   FuzePageHeader(
                     compact:
@@ -411,12 +405,16 @@ class _GoogleAuthenticationPageState extends State<GoogleAuthenticationPage> {
                     ),
                   if (message != null || retrySeconds != null) ...[
                     FuzePanel(
+                      key: _formMessage,
                       tone: FuzePanelTone.wash,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           if (message != null)
                             Semantics(
+                              // Two immediate refusals can have the same text.
+                              key: ObjectKey(state),
+                              container: true,
                               liveRegion: true,
                               child: Text(
                                 context.copy(
@@ -482,7 +480,8 @@ class _GoogleAuthenticationPageState extends State<GoogleAuthenticationPage> {
                     _profile(context)
                   else if (state.step == GoogleAuthStep.linkRequired)
                     _proof(context)
-                  else if (state.step == GoogleAuthStep.uncertain) ...[
+                  else if (state.step == GoogleAuthStep.uncertain &&
+                      _auth.canResume) ...[
                     FilledButton(
                       key: const ValueKey('google-resume'),
                       onPressed: _auth.resume,
@@ -520,10 +519,23 @@ class _GoogleAuthenticationPageState extends State<GoogleAuthenticationPage> {
     );
   }
 
+  // Keep the entire short form mounted. At large text sizes a lazy list can
+  // discard the message above the controls before it can be revealed.
+  Widget _scrollableForm({required List<Widget> children}) =>
+      SingleChildScrollView(
+        key: const ValueKey('google-auth-scroll'),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: children,
+        ),
+      );
+
   Widget _profile(BuildContext context) {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final translated = translatedCountryNames[locale];
-    final names = translated ?? countryNames['en']!;
+    final names = translated ?? translatedCountryNames['en']!;
     // CLDR also contains reserved regions; XK is accepted by the API.
     const excluded = {
       'AC',
@@ -657,43 +669,13 @@ class _GoogleAuthenticationPageState extends State<GoogleAuthenticationPage> {
     ),
   );
 
-  Widget _proof(BuildContext context) => Form(
-    key: _proofForm,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (_auth.state.emailRequested) ...[
-          Text(context.copy('google.emailInstructions')),
-          const SizedBox(height: 16),
-          TextFormField(
-            key: const ValueKey('google-email-code'),
-            controller: _emailCode,
-            decoration: InputDecoration(
-              labelText: context.copy('google.emailCode'),
-            ),
-            textDirection: TextDirection.ltr,
-            autocorrect: false,
-            enableSuggestions: false,
-            keyboardType: TextInputType.visiblePassword,
-            textCapitalization: TextCapitalization.characters,
-            validator: (value) => value == null || value.trim().isEmpty
-                ? context.copy('validation.required')
-                : null,
-            errorBuilder: buildValidationError,
-            textInputAction: TextInputAction.done,
-            onFieldSubmitted: (_) => _confirmEmail(),
-          ),
-          const SizedBox(height: 20),
-          FilledButton(
-            key: const ValueKey('google-email-confirm'),
-            onPressed: _canFinalize ? _confirmEmail : null,
-            child: Text(
-              context.copy('google.confirmEmail'),
-              textAlign: TextAlign.center,
-            ),
-          ),
-        ] else ...[
-          TextFormField(
+  Widget _proof(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (!_auth.state.emailRequested) ...[
+        Form(
+          key: _proofForm,
+          child: TextFormField(
             key: const ValueKey('google-fuze-password'),
             controller: _password,
             obscureText: _obscure,
@@ -723,30 +705,61 @@ class _GoogleAuthenticationPageState extends State<GoogleAuthenticationPage> {
             textInputAction: TextInputAction.done,
             onFieldSubmitted: (_) => _provePassword(),
           ),
-          const SizedBox(height: 20),
-          FilledButton(
-            key: const ValueKey('google-password-confirm'),
-            onPressed: _canFinalize ? _provePassword : null,
-            child: Text(
-              context.copy('google.linkAccount'),
-              textAlign: TextAlign.center,
-            ),
-          ),
-        ],
-        const SizedBox(height: 12),
-        OutlinedButton(
-          key: const ValueKey('google-email-request'),
-          onPressed:
-              _canFinalize &&
-                  _auth.state.emailRetryAfter?.isAfter(_auth.now) != true
-              ? _auth.requestEmailLink
-              : null,
+        ),
+        const SizedBox(height: 20),
+        FilledButton(
+          key: const ValueKey('google-password-confirm'),
+          onPressed: _canFinalize ? _provePassword : null,
           child: Text(
-            context.copy('google.requestEmail'),
+            context.copy('google.linkAccount'),
             textAlign: TextAlign.center,
           ),
         ),
       ],
-    ),
+      if (_auth.state.emailRequested || _auth.resumedLink) ...[
+        if (_auth.state.emailRequested)
+          Text(context.copy('google.emailInstructions')),
+        const SizedBox(height: 16),
+        Form(
+          key: _emailForm,
+          child: TextFormField(
+            key: const ValueKey('google-email-code'),
+            controller: _emailCode,
+            decoration: InputDecoration(
+              labelText: context.copy('google.emailCode'),
+            ),
+            textDirection: TextDirection.ltr,
+            autocorrect: false,
+            enableSuggestions: false,
+            keyboardType: TextInputType.visiblePassword,
+            textCapitalization: TextCapitalization.characters,
+            validator: (value) => value == null || value.trim().isEmpty
+                ? context.copy('validation.required')
+                : null,
+            errorBuilder: buildValidationError,
+            textInputAction: TextInputAction.done,
+            onFieldSubmitted: (_) => _confirmEmail(),
+          ),
+        ),
+        const SizedBox(height: 20),
+        FilledButton(
+          key: const ValueKey('google-email-confirm'),
+          onPressed: _canFinalize ? _confirmEmail : null,
+          child: Text(
+            context.copy('google.confirmEmail'),
+            textAlign: TextAlign.center,
+          ),
+        ),
+      ],
+      const SizedBox(height: 12),
+      OutlinedButton(
+        key: const ValueKey('google-email-request'),
+        onPressed: _canResend ? _auth.requestEmailLink : null,
+        child: Text(
+          context.copy('google.requestEmail'),
+          textAlign: TextAlign.center,
+        ),
+      ),
+    ],
   );
 }

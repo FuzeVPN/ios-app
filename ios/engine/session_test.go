@@ -170,7 +170,7 @@ func openTestSessionWithBind(t *testing.T, kind tunnelKind, bind conn.Bind) *tes
 	openTunnelDevice = func(int32) (tun.Device, uint32, error) { return s.client, 0, nil }
 	newTunnelBind = func() conn.Bind { return bind }
 	runProbe = func(context.Context, uint32, []netip.Addr, []netip.Addr) bool { return true }
-	opened, code := openTunnel(&config, 3, nil)
+	opened, code := openTunnel(t.Context(), &config, 3, nil)
 	if code != codeOK {
 		t.Fatalf("could not open the tunnel: %d", code)
 	}

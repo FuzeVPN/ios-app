@@ -590,7 +590,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'VPN pysyy päällä, kun poistut sovelluksesta. Voit katkaista yhteyden Yhteys-välilehden painikkeesta ”Katkaise yhteys”.';
+      'VPN voi toimia taustalla. OpenVPN-varmenteen uusiminen voi katkaista yhteyden ja viivästyttää sen palautumista. Voit katkaista yhteyden Yhteys-välilehden painikkeesta ”Katkaise yhteys”.';
 
   @override
   String get theme_system => 'Järjestelmä';
@@ -1070,9 +1070,9 @@ class AppLocalizationsFi extends AppLocalizations {
       'wireguard_configuration_invalid':
           'WireGuard-asetukset ovat virheelliset',
       'wireguard_operation_pending': 'WireGuard-toiminto on yhä käynnissä',
-      'wireguard_start_failed': 'WireGuardin käynnistys hylättiin',
+      'wireguard_start_failed': '${protocol}in käynnistys hylättiin',
       'wireguard_stop_timeout': 'WireGuardin pysäytystä ei vahvistettu',
-      'wireguard_handshake_timeout': 'WireGuard ei vastannut',
+      'wireguard_handshake_timeout': '$protocol ei vastannut',
       'openvpn_connection_timeout': 'OpenVPN ei vastannut',
       'openvpn_core_unavailable': 'OpenVPN-moottori ei ole käytettävissä',
       'openvpn_operation_pending': 'OpenVPN-istunto on yhä aktiivinen',
@@ -1220,7 +1220,7 @@ class AppLocalizationsFi extends AppLocalizations {
       'wireguard_operation_pending':
           'Edellinen WireGuard-toiminto ei ole vielä vapauttanut natiivipalveluaan.',
       'wireguard_start_failed':
-          'WireGuard-moottori hylkäsi asetusten aktivoinnin.',
+          '$protocol-moottori hylkäsi asetusten aktivoinnin.',
       'wireguard_stop_timeout':
           'WireGuard-palvelu ei vahvistanut VPN-verkkoliitännän vapautumista määräajassa.',
       'wireguard_handshake_timeout':
@@ -1304,8 +1304,7 @@ class AppLocalizationsFi extends AppLocalizations {
           'JNI-kutsu OpenVPN Coreen ylitti enimmäiskestonsa.',
       'openvpn_start_failed':
           'Android-palvelu on valmis, mutta OpenVPN Core ei hyväksynyt profiilin käynnistystä.',
-      'openvpn_connection_failed':
-          'OpenVPN Core pysähtyi ennen CONNECTED-tapahtuman lähettämistä.',
+      'openvpn_connection_failed': 'Aloita uusi yhteys sovelluksessa.',
       'openvpn_core_status_error':
           'Natiivi OpenVPN-silmukka päättyi virheeseen ilman tarkempaa lopputapahtumaa.',
       'openvpn_stopped_before_connected':
@@ -2293,6 +2292,10 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'Tilisi on luotu. Tilauksesi ja VPN-käyttöoikeutesi säilyvät.';
+
+  @override
+  String get guest_claimRecovered =>
+      'Aiemmin luomasi tili palautettiin. Juuri antamaasi sähköpostiosoitetta ja salasanaa ei otettu käyttöön.';
 
   @override
   String get guest_emailExists =>

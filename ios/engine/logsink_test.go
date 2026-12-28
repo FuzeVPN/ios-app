@@ -6,7 +6,11 @@ import (
 	"regexp"
 	"slices"
 	"testing"
+
+	"github.com/amnezia-vpn/amneziawg-go/v3/device"
 )
+
+func newDeviceLogger() *device.Logger { return new(deviceLog).logger() }
 
 // Every Errorf format of amneziawg-go v3.1.20260814 (device package), with
 // its expected code. Re-derive on every engine bump:
@@ -39,6 +43,14 @@ var (
 	logAddress = regexp.MustCompile(`[0-9]\.[0-9]|:[0-9]|[0-9a-fA-F]{17,}|=`)
 	logShape   = regexp.MustCompile(`^[a-z][a-z0-9_]{2,31}$`)
 )
+
+// allLogCodes lists every code the engine can emit (tests check the shape).
+var allLogCodes = []string{
+	logWGTunIO, logWGConfig, logWGStart, logWGBind, logWGSend, logWGHandshake, logWGEngineError,
+	logAWGInvalidConfig, logWGInvalidConfig, logTunOpenFailed, logProbePassed, logProbeHTTPFailed,
+	logProbeDNSFailed, logXrayError, logXrayWarning, logXrayDialRefused, logXrayBindFailed,
+	logXrayStopTimeout, logXrayVersionMismatch,
+}
 
 func TestLogCodesAreFixedIdentifiers(t *testing.T) {
 	for _, code := range allLogCodes {

@@ -2,6 +2,7 @@
 """Check the iOS source layout and optionally an unsigned or signed app bundle."""
 
 import argparse
+import os
 from pathlib import Path
 import plistlib
 import re
@@ -11,7 +12,7 @@ import xml.etree.ElementTree as ET
 
 # python3 -I (build-native.sh) leaves the script's directory out of sys.path.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from generate_project import IOS, OUTPUT, ROOT, SOURCE_SUFFIXES, T, build_project  # noqa: E402
+from generate_project import IOS, OUTPUT, ROOT, SOURCE_SUFFIXES, T, build_project, discover  # noqa: E402
 
 
 APP_ID = "com.fuzevpn.ios"
@@ -27,6 +28,21 @@ EXPORT_COMPLIANCE_CODE = "ITSEncryptionExportComplianceCode"
 def check(ok, message):
     if not ok:
         raise SystemExit("error: " + message)
+
+
+def check_flutter_archive(root, environment):
+    """Match the paths xcode_backend.dart will use to this native checkout."""
+    project = environment.get("FLUTTER_APPLICATION_PATH")
+    if project is None:
+        # Same default as the backend when Generated.xcconfig omits the setting.
+        source = environment.get("SOURCE_ROOT")
+        project = str(Path(source).parent) if source else ""
+    hint = "regenerate ios/Flutter/Generated.xcconfig from this checkout before archiving"
+    check(Path(project).is_absolute() and Path(project).is_dir() and root.samefile(project),
+          f"FLUTTER_APPLICATION_PATH differs from the native project, {hint}")
+    target = (Path(project) / environment.get("FLUTTER_TARGET", "lib/main.dart")).resolve()
+    check(target.is_file() and target.suffix == ".dart" and root.resolve() / "lib" in target.parents,
+          f"FLUTTER_TARGET is not a Dart entry point in this project's lib directory, {hint}")
 
 
 def check_export_compliance(plist, name, require=False):
@@ -57,7 +73,7 @@ def read_plist(path):
 
 def check_source(require_export_compliance=False):
     project = build_project()
-    check(project.render(T["project"]).encode("utf-8") == OUTPUT.read_bytes(),
+    check(OUTPUT.is_file() and project.render(T["project"]).encode("utf-8") == OUTPUT.read_bytes(),
           "stale project; run python3 tools/xcode/generate_project.py")
     objects = project.objects
     targets = {objects[r.oid]["name"]: objects[r.oid] for r in objects[T["project"]]["targets"]}
@@ -98,7 +114,7 @@ def check_source(require_export_compliance=False):
         phases = {objects[r.oid]["isa"]: objects[r.oid] for r in target["buildPhases"]}
         compiled = [paths[objects[r.oid]["fileRef"].oid] for r in phases["PBXSourcesBuildPhase"]["files"]]
         expected = {p for folder in (IOS / name, IOS / "Shared")
-                    for p in folder.rglob("*") if p.is_file() and p.suffix in SOURCE_SUFFIXES}
+                    for p in discover(folder) if p.suffix in SOURCE_SUFFIXES}
         if name == "Runner":
             expected.add(IOS / "Runner/GeneratedPluginRegistrant.m")
         check(set(compiled) == expected and len(compiled) == len(expected), f"source mismatch for {name}")
@@ -165,7 +181,8 @@ def check_signed_target(folder, identifier, keychain_group):
         check(all(group == app_id for group in groups), "unexpected signed extension Keychain group")
 
 
-def check_bundle(app: Path, require_export_compliance=False, *, require_signed=False, expected_version=None):
+def check_bundle(app: Path, require_export_compliance=False, *, require_signed=False,
+                 expected_version=None, expected_sdk=None):
     extension = app / "PlugIns/PacketTunnel.appex"
     versions, architectures = set(), set()
     keychain_group = None
@@ -183,6 +200,8 @@ def check_bundle(app: Path, require_export_compliance=False, *, require_signed=F
         check(data["MinimumOSVersion"] == "16.0", f"unexpected deployment target in {folder}")
         check(data["CFBundleShortVersionString"] and data["CFBundleVersion"], "missing version")
         versions.add((data["CFBundleShortVersionString"], data["CFBundleVersion"]))
+        if expected_sdk is not None:
+            check(data["DTPlatformName"] == expected_sdk, f"expected {expected_sdk} product for {folder}")
         if require_signed:
             check(data["DTPlatformName"] == "iphoneos", f"expected a device product for {folder}")
         read_plist(folder / "PrivacyInfo.xcprivacy")
@@ -213,6 +232,8 @@ def check_bundle(app: Path, require_export_compliance=False, *, require_signed=F
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bundle", type=Path)
+    parser.add_argument("--flutter-archive", action="store_true",
+                        help="check the active Xcode Flutter project and entry point")
     parser.add_argument("--require-signed", action="store_true",
                         help="verify both signatures even when no provisioning profile is embedded")
     parser.add_argument("--export-compliance", action="store_true",
@@ -221,6 +242,11 @@ def main(argv=None):
                         help="fail instead of warning without ITSEncryptionExportComplianceCode")
     args = parser.parse_args(argv)
     check(not args.require_signed or args.bundle is not None, "--require-signed requires --bundle")
+    if args.flutter_archive:
+        check(args.bundle is None, "--flutter-archive does not take --bundle")
+        check_flutter_archive(ROOT, os.environ)
+        if not args.export_compliance:
+            return 0
     if args.export_compliance:
         check(args.bundle is None, "--export-compliance does not take --bundle")
         check_export_compliance(read_plist(IOS / "Runner/Info.plist"), "ios/Runner/Info.plist",

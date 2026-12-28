@@ -38,7 +38,14 @@ void main() {
     final calls = RegExp(
       r"_(?:invoke(?:Session|Guest)?(?:<[^>]+>)?|(?:read|write)GuestCredential)\(\s*'(\w+)'",
     ).allMatches(_source('lib/native_vpn_bridge.dart')).map((m) => m[1]!).toSet();
-    expect(calls, hasLength(91));
+    expect(calls, hasLength(93));
+    expect(
+      calls,
+      containsAll([
+        'storageReadEnrollmentState',
+        'storageWriteEnrollmentState',
+      ]),
+    );
     expect(calls, contains('markOpenVpnRelease'));
     final handlers = <String>[];
     for (final module in [

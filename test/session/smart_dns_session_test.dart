@@ -471,6 +471,36 @@ void main() {
       expect(h.controller.smartDnsFailure, isNull);
     });
 
+    test('a lost preflight GET cannot be a lost authorization', () async {
+      final h = await _loaded(authorized: '81.2.69.161');
+      addTearDown(h.close);
+      h.api.onSmartDns = (_) async => throw _lost;
+      await h.controller.authorizeSmartDnsIp();
+      expect(_requests(h), ['GET', 'GET']);
+      expect(h.controller.smartDns?.ip, '81.2.69.161');
+      expect(h.controller.smartDnsFailure, SmartDnsFailure.save);
+      expect(h.controller.smartDnsLoadFailed, isFalse);
+    });
+
+    test('a tunnel cycle invalidates even a matching preflight', () async {
+      final h = await _loaded(authorized: null);
+      addTearDown(h.close);
+      final reply = Completer<SmartDnsStatus>();
+      h.api.onSmartDns = (_) => reply.future;
+      final change = h.controller.authorizeSmartDnsIp();
+      await pumpEventQueue();
+      expect(_requests(h), ['GET', 'GET']);
+      h.tunnel.emit(connectedAt(frankfurt));
+      await pumpEventQueue();
+      h.tunnel.emit(_idle);
+      await pumpEventQueue();
+      reply.complete(h.api.smartDnsWith());
+      await change;
+      expect(_requests(h), ['GET', 'GET']);
+      expect(h.controller.smartDnsCurrentIp, isNull);
+      expect(h.controller.smartDnsNeedsLoad, isTrue);
+    });
+
     test('is authorized as shown, once read again', () async {
       final h = await _loaded(authorized: null);
       addTearDown(h.close);

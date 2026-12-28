@@ -23,13 +23,13 @@ var solicitationQuery = []byte{
 // a tunnel address, from that address, through the tunnel interface only.
 // An unavailable family or address is skipped: it never falls back to
 // another interface.
-func solicit(index uint32, addresses []netip.Prefix, resolvers []netip.Addr) {
+func solicit(parent context.Context, index uint32, addresses []netip.Prefix, resolvers []netip.Addr) {
 	if index == 0 {
 		return
 	}
 	// This call runs inside the handshake poll. Share the deadline across
 	// all resolvers, including both socket creation and transmission.
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	ctx, cancel := context.WithTimeout(parent, time.Second)
 	defer cancel()
 	deadline, _ := ctx.Deadline()
 	for _, resolver := range resolvers {
@@ -49,8 +49,10 @@ func solicit(index uint32, addresses []netip.Prefix, resolvers []netip.Addr) {
 		if err != nil {
 			continue
 		}
-		_ = conn.SetWriteDeadline(deadline)
-		_, _ = conn.Write(solicitationQuery)
+		if ctx.Err() == nil {
+			_ = conn.SetWriteDeadline(deadline)
+			_, _ = conn.Write(solicitationQuery)
+		}
 		conn.Close()
 	}
 }

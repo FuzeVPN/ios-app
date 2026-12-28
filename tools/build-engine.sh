@@ -16,7 +16,26 @@
 # The committed header, not cgo's generated header, is the public API.
 # Each slice must export all 13 symbols and link with that header.
 
-source "$(dirname "$0")/lib/common.sh"
+# An editor can replace this script (or common.sh) while Bash has the old
+# file open. Run the recipe from the very files used for the cache key.
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+  set -euo pipefail
+  [[ "$(uname -s)" == Darwin ]] || { echo "error: building the iOS engine requires macOS and Xcode" >&2; exit 1; }
+  checkout="$(cd "$(dirname "$0")/.." && pwd)"
+  mkdir -p "$checkout/build"
+  stage="$(mktemp -d "$checkout/build/engine-stage.XXXXXX")"
+  trap 'rm -rf "${stage:?}"' EXIT
+  mkdir -p "$stage/inputs/tools/lib"
+  cp "$checkout/tools/build-engine.sh" "$stage/inputs/tools/"
+  cp "$checkout/tools/lib/common.sh" "$stage/inputs/tools/lib/"
+  source "$stage/inputs/tools/build-engine.sh"
+  exit 0
+fi
+
+FUZE_TOOLCHAIN="${FUZE_TOOLCHAIN:-$checkout/.toolchain}"
+FUZE_NATIVE_DIR="${FUZE_NATIVE_DIR:-$checkout/build/ios-native}"
+source "$stage/inputs/tools/lib/common.sh"
+FUZE_ROOT="$checkout"
 
 sdks=(iphoneos iphonesimulator)
 archs=
@@ -48,9 +67,8 @@ while [[ $# -gt 0 ]]; do
   shift
 done
 
-[[ "$(uname -s)" == Darwin ]] || fuze_die "building the iOS engine requires macOS and Xcode"
 fuze_require xcrun lipo shasum unzip git tar curl /usr/bin/python3
-mkdir -p "$FUZE_NATIVE_DIR" "$FUZE_TOOLCHAIN" "$FUZE_ROOT/build"
+mkdir -p "$FUZE_NATIVE_DIR" "$FUZE_TOOLCHAIN"
 FUZE_NATIVE_DIR="$(cd "$FUZE_NATIVE_DIR" && pwd)"
 FUZE_TOOLCHAIN="$(cd "$FUZE_TOOLCHAIN" && pwd)"
 # One producer owns the cache from inspection through publication. Both SDKs
@@ -59,12 +77,21 @@ FUZE_TOOLCHAIN="$(cd "$FUZE_TOOLCHAIN" && pwd)"
 exec 9>"$FUZE_NATIVE_DIR/.fuzeengine.lock"
 /usr/bin/python3 -I -c 'import fcntl; fcntl.flock(9, fcntl.LOCK_EX)'
 
-engine_dir="$FUZE_ROOT/$(fuze_pin go_modules.directory)"
+# Snapshot every build input before computing the cache key. The producer
+# lock does not stop an editor changing the checkout while xcrun runs.
+cp "$FUZE_ROOT/tools/dependency-pins.json" "$FUZE_PINS"
+engine_path="$(fuze_pin go_modules.directory)"
+engine_dir="$stage/inputs/$engine_path"
+mkdir -p "$engine_dir"
+cp "$FUZE_ROOT/tools/lib/patch_engine_modules.py" "$stage/inputs/tools/lib/"
+cp "$FUZE_ROOT/$(fuze_pin xray.patch)" "$FUZE_ROOT/$(fuze_pin amneziawg.patch)" "$engine_dir/"
+cp -R "$FUZE_ROOT/$engine_path/testdata" "$engine_dir/testdata"
+cp "$FUZE_ROOT/$engine_path/"*.go "$FUZE_ROOT/$engine_path/go.mod" "$FUZE_ROOT/$engine_path/go.sum" "$stage/"
+cp -R "$FUZE_ROOT/$engine_path/include" "$stage/include"
+cp "$stage/go.mod" "$stage/go.sum" "$engine_dir/"
 go_version="$(fuze_pin go.version)"
 stealth_build="$(fuze_pin xray.stealth_build)"
-patcher="$FUZE_ROOT/tools/lib/patch_engine_modules.py"
-xray_patch="$FUZE_ROOT/$(fuze_pin xray.patch)"
-awg_patch="$FUZE_ROOT/$(fuze_pin amneziawg.patch)"
+patcher="$stage/inputs/tools/lib/patch_engine_modules.py"
 awg_module="$(fuze_pin amneziawg.module)"
 header="$FUZE_NATIVE_DIR/include/fuzeengine.h"
 deployment_target="$(fuze_deployment_target)"
@@ -87,32 +114,46 @@ else
   export GOPROXY=https://proxy.golang.org
 fi
 
-stage="$(mktemp -d "$FUZE_ROOT/build/engine-stage.XXXXXX")"
-cleanup() { rm -rf "${stage:?}"; }
-trap cleanup EXIT
-
 # Use a matching local SDK or install the pinned Go archive. Xcode build
-# phases need not inherit a developer's shell PATH.
-go="$FUZE_TOOLCHAIN/go$go_version/bin/go"
-if [[ ! -x "$go" ]]; then
+# phases need not inherit a developer's shell PATH. Different output
+# directories can share one toolchain, so protect installation separately.
+exec 8>"$FUZE_TOOLCHAIN/.go-install.lock"
+/usr/bin/python3 -I -c 'import fcntl; fcntl.flock(8, fcntl.LOCK_EX)'
+go_root="$FUZE_TOOLCHAIN/go$go_version"
+go="$go_root/bin/go"
+if [[ ! -f "$go" || ! -x "$go" ]]; then
   if command -v go >/dev/null && [[ "$(go version)" == "$expected" ]]; then
     go="$(command -v go)"
   else
     archive="$FUZE_TOOLCHAIN/downloads/$(fuze_pin "go.darwin.$go_host.name")"
     fuze_fetch "$(fuze_pin "go.darwin.$go_host.url")" "$(fuze_pin "go.darwin.$go_host.hash")" "$archive"
-    tar -xzf "$archive" -C "$stage"
-    mv "$stage/go" "$FUZE_TOOLCHAIN/go$go_version"
+    # Extract on the destination volume. Never let mv nest a new Go
+    # installation inside an incomplete one left by a previous build.
+    (
+      install_dir="$(mktemp -d "$FUZE_TOOLCHAIN/.go-install.XXXXXX")"
+      trap 'rm -rf "${install_dir:?}"' EXIT
+      tar -xzf "$archive" -C "$install_dir"
+      [[ "$("$install_dir/go/bin/go" version)" == "$expected" ]] || fuze_die "invalid Go SDK in $archive"
+      if [[ -e "$go_root" || -L "$go_root" ]]; then
+        previous="$(mktemp -d "$FUZE_TOOLCHAIN/.go-incomplete.XXXXXX")"
+        mv "$go_root" "$previous/"
+        fuze_log "Preserved incomplete Go SDK in $previous"
+      fi
+      mv "$install_dir/go" "$go_root"
+    )
   fi
 fi
 reported="$("$go" version)"
 [[ "$reported" == "$expected" ]] || fuze_die "expected $expected, found $reported"
+exec 8>&-
 
-cd "$engine_dir"
+cd "$stage"
 # The stamp is SDK-specific. Include compiler, architecture list and
 # deployment target to avoid reusing a device archive for a simulator.
 source_hash="$(
-  shasum -a 256 "$FUZE_ROOT/tools/build-engine.sh" "$FUZE_ROOT/tools/lib/common.sh" \
-    "$FUZE_PINS" go.mod go.sum include/fuzeengine.h "$patcher" "$xray_patch" "$awg_patch" *.go \
+  shasum -a 256 inputs/tools/build-engine.sh inputs/tools/lib/common.sh \
+    inputs/tools/dependency-pins.json inputs/tools/lib/patch_engine_modules.py \
+    inputs/"$engine_path"/*.patch go.mod go.sum include/fuzeengine.h *.go \
     | shasum -a 256 | awk '{print $1}'
 )"
 pending=()
@@ -133,7 +174,9 @@ for platform in "${sdks[@]}"; do
   printf '%s\n' "${architectures[*]}" > "$stage/$platform.archs"
   directory="$FUZE_NATIVE_DIR/$platform/lib"
   if [[ "$force" == 0 && -s "$directory/libfuzeengine.a" ]] &&
-     cmp -s "$stage/$platform.stamp" "$directory/.fuzeengine.stamp" &&
+     cp "$stage/$platform.stamp" "$stage/$platform.cached" &&
+     fuze_sha256 "$directory/libfuzeengine.a" >> "$stage/$platform.cached" &&
+     cmp -s "$stage/$platform.cached" "$directory/.fuzeengine.stamp" &&
      cmp -s include/fuzeengine.h "$header"; then
     fuze_log "Go engine for $platform is up to date"
   else
@@ -144,11 +187,7 @@ if [[ "$initialize" == 0 && "$run_tests" == 0 && ${#pending[@]} == 0 ]]; then
   exit 0
 fi
 
-# Never change the checkout or edit the module cache. Stage the engine
-# alongside patched copies of the exact Xray and AmneziaWG archives.
-cp *.go go.mod go.sum "$stage/"
-cp -R include "$stage/include"
-cd "$stage"
+# Patch disposable copies of the exact Xray and AmneziaWG archives.
 "$go" mod download || fuze_die "Go modules missing: run bash tools/build-engine.sh --initialize online"
 "$go" mod verify
 cmp -s "$engine_dir/go.sum" go.sum && cmp -s "$engine_dir/go.mod" go.mod \
@@ -188,7 +227,8 @@ if [[ "$run_tests" == 1 ]]; then
   fuze_log "Testing the engine on macOS with patched AmneziaWG and Xray $stealth_build"
   (
     export GOOS=darwin GOARCH=$go_host CGO_ENABLED=1
-    export CC="$(xcrun --sdk macosx --find clang)" SDKROOT="$(xcrun --sdk macosx --show-sdk-path)"
+    host_cc="$(xcrun --sdk macosx --find clang)"
+    export CC="\"$host_cc\"" SDKROOT="$(xcrun --sdk macosx --show-sdk-path)"
     "$go" vet -tags fuzevpn_xray_patched ./...
     "$go" test -count=1 -race -overlay=amneziawg-tests.json "$awg_module/conn" "$awg_module/device"
     "$go" test -count=1 -tags fuzevpn_xray_patched \
@@ -211,14 +251,11 @@ PY
 [[ ${#exports[@]} -eq 13 ]] || fuze_die "unexpected function list in fuzeengine.h"
 # Keep the check's main() out of the directory cgo compiles.
 mkdir link-check
-cat > link-check/main.c <<'C'
+cat > link-check/main.c <<C
 #include "fuzeengine.h"
 int main(void) {
-  void *const functions[] = {
-    (void *)fuze_set_logger, (void *)fuze_engine_info, (void *)fuze_free, (void *)fuze_awg_start,
-    (void *)fuze_wg_start, (void *)fuze_tunnel_status_get, (void *)fuze_tunnel_solicit,
-    (void *)fuze_tunnel_path_changed, (void *)fuze_tunnel_stop, (void *)fuze_stealth_start,
-    (void *)fuze_stealth_alive, (void *)fuze_stealth_stop, (void *)fuze_stop_all,
+  void *volatile functions[] = {
+$(printf '    (void *)%s,\n' "${exports[@]}")
   };
   return functions[0] == 0;
 }
@@ -236,12 +273,13 @@ for platform in "${pending[@]}"; do
     if [[ "$platform" == iphonesimulator ]]; then
       triple="$triple-simulator"
     fi
-    flags="-isysroot '$sdk' -target $triple"
+    flags="-isysroot \"$sdk\" -target $triple"
     slice="$work/$arch/libfuzeengine.a"
     mkdir -p "$(dirname "$slice")"
     fuze_log "Building libfuzeengine.a for $triple"
-    GOOS=ios GOARCH="$(fuze_go_arch "$arch")" CGO_ENABLED=1 CC="$cc" SDKROOT="$sdk" \
-      CGO_CFLAGS="-O2 $flags '-ffile-prefix-map=$stage=fuzeengine'" CGO_LDFLAGS="$flags" \
+    # Go parses CC as a command line. Preserve quotes inside the value.
+    GOOS=ios GOARCH="$(fuze_go_arch "$arch")" CGO_ENABLED=1 CC="\"$cc\"" SDKROOT="$sdk" \
+      CGO_CFLAGS="-O2 $flags \"-ffile-prefix-map=$stage=fuzeengine\"" CGO_LDFLAGS="$flags" \
       "$go" build -buildmode=c-archive -trimpath -buildvcs=false -tags fuzevpn_xray_patched \
       -ldflags="-s -w -X main.stealthBuild=$stealth_build" -o "$slice" .
     [[ "$(lipo -archs "$slice")" == "$arch" ]] || fuze_die "wrong architecture for $triple"
@@ -267,6 +305,7 @@ for platform in "${pending[@]}"; do
   stamp="$(dirname "$library")/.fuzeengine.stamp"
   cp include/fuzeengine.h "$header.partial"
   cp "$stage/$platform.stamp" "$stamp.partial"
+  fuze_sha256 "$library.partial" >> "$stamp.partial"
   rm -f "$stamp"
   mv "$library.partial" "$library"
   mv "$header.partial" "$header"

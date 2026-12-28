@@ -43,6 +43,59 @@ Future<_RestoredHarness> _certificateHarness({
   },
 );
 
+Future<_RestoredHarness> _renewalHarness({
+  required Future<void> Function(Duration) delay,
+  bool connected = true,
+  bool creation = false,
+}) async {
+  debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+  addTearDown(() => debugDefaultTargetPlatformOverride = null);
+  final h = await _certificateHarness(
+    migrationDelay: delay,
+    prepare: (api, store, tunnel) {
+      api.deviceConfiguration = _wireGuardConfigurationFor('device-current');
+      api.deviceListResult = _devices(
+        'device-current',
+        location: _listed(_frankfurt),
+        openVpn: !creation,
+      );
+      api.openVpnActivation = _openVpnActivation('device-current');
+      tunnel.openVpnCertificateStatus = creation
+          ? _noCertificate
+          : _certificate(
+              OpenVpnCertificatePhase.expiring,
+              DateTime.now().toUtc().add(const Duration(hours: 2)),
+            );
+    },
+  );
+  addTearDown(h.close);
+  await h.controller.selectProtocol(VpnProtocol.openVpn);
+  if (connected) h.tunnel.emitConnected(VpnProtocol.openVpn);
+  await pumpEventQueue();
+  expect(h.controller.selectedProtocol, VpnProtocol.openVpn);
+  expect(h.controller.isConnected, connected);
+  h.tunnel.hooks['connectOpenVpn'] = () async {
+    h.tunnel.emitState(const VpnRuntimeState(phase: VpnRuntimePhase.idle));
+    h.tunnel.openVpnCertificateStatus = _certificate(
+      OpenVpnCertificatePhase.valid,
+      DateTime.now().toUtc().add(const Duration(days: 90)),
+    );
+    h.tunnel.emitConnected(VpnProtocol.openVpn);
+  };
+  return h;
+}
+
+Future<void> _resumeRenewal(_RestoredHarness h) async {
+  h.controller.onAppPaused();
+  await h.controller.onAppResumed();
+  await pumpEventQueue();
+  for (var i = 0; i < 200 && h.controller.isConnecting; i++) {
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+  }
+  await pumpEventQueue();
+  expect(h.controller.isConnecting, isFalse);
+}
+
 /// OpenVPN certificates last 90 days. Connections and the native reconnections
 /// renew one that is due: the connection options name no certificate and ask
 /// nothing of the user.

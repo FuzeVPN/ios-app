@@ -559,7 +559,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get settings_background => '离开应用后 VPN 仍会保持开启。如需停止，请在“连接”选项卡中使用“断开连接”。';
+  String get settings_background =>
+      'VPN 可以在后台运行。续订 OpenVPN 证书时，连接可能会中断，重新连接可能需要一段时间。如需停止，请在“连接”选项卡中使用“断开连接”。';
 
   @override
   String get theme_system => '跟随系统';
@@ -964,9 +965,9 @@ class AppLocalizationsZh extends AppLocalizations {
       'wireguard_identity_in_use': 'WireGuard 身份已在使用中',
       'wireguard_configuration_invalid': 'WireGuard 配置无效',
       'wireguard_operation_pending': 'WireGuard 操作仍处于活动状态',
-      'wireguard_start_failed': 'WireGuard 启动被拒绝',
+      'wireguard_start_failed': '$protocol 启动被拒绝',
       'wireguard_stop_timeout': '未确认 WireGuard 已停止',
-      'wireguard_handshake_timeout': 'WireGuard 没有响应',
+      'wireguard_handshake_timeout': '$protocol 没有响应',
       'openvpn_connection_timeout': 'OpenVPN 没有响应',
       'openvpn_core_unavailable': 'OpenVPN 引擎不可用',
       'openvpn_operation_pending': 'OpenVPN 会话仍处于活动状态',
@@ -1086,7 +1087,7 @@ class AppLocalizationsZh extends AppLocalizations {
       'wireguard_identity_in_use': '另一个操作仍在使用此账户的 WireGuard 密钥。',
       'wireguard_configuration_invalid': '收到的 WireGuard 地址、DNS、服务器密钥或路由无效。',
       'wireguard_operation_pending': '上一次 WireGuard 操作尚未释放其原生服务。',
-      'wireguard_start_failed': 'WireGuard 引擎拒绝激活配置。',
+      'wireguard_start_failed': '$protocol 引擎拒绝激活配置。',
       'wireguard_stop_timeout': 'WireGuard 服务未在规定时间内确认释放 VPN 接口。',
       'wireguard_handshake_timeout': '服务器未能及时响应。请尝试其他协议或位置。',
       'openvpn_connection_timeout': 'OpenVPN 未能及时确认与服务器的连接。',
@@ -1132,7 +1133,7 @@ class AppLocalizationsZh extends AppLocalizations {
       'openvpn_service_start_failed': 'Android 无法启动 OpenVPN 前台服务。',
       'openvpn_operation_timeout': '对 OpenVPN Core 的 JNI 调用超过了最长持续时间。',
       'openvpn_start_failed': 'Android 服务已准备就绪，但 OpenVPN Core 不接受启动配置文件。',
-      'openvpn_connection_failed': 'OpenVPN Core 在发出 CONNECTED 事件前停止。',
+      'openvpn_connection_failed': '请在应用中开始新的连接。',
       'openvpn_core_status_error': '原生 OpenVPN 循环以错误结束，且没有更具体的终止事件。',
       'openvpn_stopped_before_connected':
           '原生 OpenVPN 循环在 CONNECTED 之前停止，Core 未报告明确错误。',
@@ -2003,6 +2004,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get guest_claimSuccess => '您的账户已创建。订阅和 VPN 使用权限均已保留。';
+
+  @override
+  String get guest_claimRecovered => '已找回之前创建的账户。刚刚输入的电子邮箱地址和密码未生效。';
 
   @override
   String get guest_emailExists =>
@@ -2867,7 +2871,8 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get settings_background => '离开应用后 VPN 仍会保持开启。如需停止，请在“连接”选项卡中使用“断开连接”。';
+  String get settings_background =>
+      'VPN 可以在后台运行。续订 OpenVPN 证书时，连接可能会中断，重新连接可能需要一段时间。如需停止，请在“连接”选项卡中使用“断开连接”。';
 
   @override
   String get theme_system => '跟随系统';
@@ -3272,9 +3277,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       'wireguard_identity_in_use': 'WireGuard 身份已在使用中',
       'wireguard_configuration_invalid': 'WireGuard 配置无效',
       'wireguard_operation_pending': 'WireGuard 操作仍处于活动状态',
-      'wireguard_start_failed': 'WireGuard 启动被拒绝',
+      'wireguard_start_failed': '$protocol 启动被拒绝',
       'wireguard_stop_timeout': '未确认 WireGuard 已停止',
-      'wireguard_handshake_timeout': 'WireGuard 没有响应',
+      'wireguard_handshake_timeout': '$protocol 没有响应',
       'openvpn_connection_timeout': 'OpenVPN 没有响应',
       'openvpn_core_unavailable': 'OpenVPN 引擎不可用',
       'openvpn_operation_pending': 'OpenVPN 会话仍处于活动状态',
@@ -3394,7 +3399,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       'wireguard_identity_in_use': '另一个操作仍在使用此账户的 WireGuard 密钥。',
       'wireguard_configuration_invalid': '收到的 WireGuard 地址、DNS、服务器密钥或路由无效。',
       'wireguard_operation_pending': '上一次 WireGuard 操作尚未释放其原生服务。',
-      'wireguard_start_failed': 'WireGuard 引擎拒绝激活配置。',
+      'wireguard_start_failed': '$protocol 引擎拒绝激活配置。',
       'wireguard_stop_timeout': 'WireGuard 服务未在规定时间内确认释放 VPN 接口。',
       'wireguard_handshake_timeout': '服务器未能及时响应。请尝试其他协议或位置。',
       'openvpn_connection_timeout': 'OpenVPN 未能及时确认与服务器的连接。',
@@ -3440,7 +3445,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       'openvpn_service_start_failed': 'Android 无法启动 OpenVPN 前台服务。',
       'openvpn_operation_timeout': '对 OpenVPN Core 的 JNI 调用超过了最长持续时间。',
       'openvpn_start_failed': 'Android 服务已准备就绪，但 OpenVPN Core 不接受启动配置文件。',
-      'openvpn_connection_failed': 'OpenVPN Core 在发出 CONNECTED 事件前停止。',
+      'openvpn_connection_failed': '请在应用中开始新的连接。',
       'openvpn_core_status_error': '原生 OpenVPN 循环以错误结束，且没有更具体的终止事件。',
       'openvpn_stopped_before_connected':
           '原生 OpenVPN 循环在 CONNECTED 之前停止，Core 未报告明确错误。',
@@ -4311,6 +4316,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get guest_claimSuccess => '您的账户已创建。订阅和 VPN 使用权限均已保留。';
+
+  @override
+  String get guest_claimRecovered => '已找回之前创建的账户。刚刚输入的电子邮箱地址和密码未生效。';
 
   @override
   String get guest_emailExists =>
@@ -5176,7 +5184,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settings_background =>
-      '離開應用程式時 VPN 仍會保持開啟。若要停止 VPN，請在「連線」分頁使用「中斷連線」。';
+      'VPN 可在背景執行。更新 OpenVPN 憑證時，連線可能會中斷，重新連線可能需要一些時間。若要停止 VPN，請在「連線」分頁使用「中斷連線」。';
 
   @override
   String get theme_system => '系統';
@@ -5583,9 +5591,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       'wireguard_identity_in_use': 'WireGuard 身分已在使用中',
       'wireguard_configuration_invalid': 'WireGuard 設定無效',
       'wireguard_operation_pending': 'WireGuard 操作仍在啟用',
-      'wireguard_start_failed': 'WireGuard 啟動遭拒',
+      'wireguard_start_failed': '$protocol 啟動遭拒',
       'wireguard_stop_timeout': '尚未確認 WireGuard 已停止',
-      'wireguard_handshake_timeout': 'WireGuard 沒有回應',
+      'wireguard_handshake_timeout': '$protocol 沒有回應',
       'openvpn_connection_timeout': 'OpenVPN 沒有回應',
       'openvpn_core_unavailable': 'OpenVPN 引擎無法使用',
       'openvpn_operation_pending': 'OpenVPN 工作階段仍在啟用',
@@ -5707,7 +5715,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       'wireguard_identity_in_use': '另一項操作仍在使用此帳戶的 WireGuard 金鑰。',
       'wireguard_configuration_invalid': '收到的 WireGuard 地址、DNS、伺服器金鑰或路由無效。',
       'wireguard_operation_pending': '先前的 WireGuard 操作尚未釋放其原生服務。',
-      'wireguard_start_failed': 'WireGuard 引擎拒絕啟用設定。',
+      'wireguard_start_failed': '$protocol 引擎拒絕啟用設定。',
       'wireguard_stop_timeout': 'WireGuard 服務未在時限內確認釋放 VPN 介面。',
       'wireguard_handshake_timeout': '伺服器未能及時回應。請嘗試其他通訊協定或位置。',
       'openvpn_connection_timeout': 'OpenVPN 未能及時確認與伺服器的連線。',
@@ -5754,7 +5762,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       'openvpn_service_start_failed': 'Android 無法啟動 OpenVPN 前景服務。',
       'openvpn_operation_timeout': '對 OpenVPN Core 的 JNI 呼叫超過最長持續時間。',
       'openvpn_start_failed': 'Android 服務已就緒，但 OpenVPN Core 不接受啟動設定檔。',
-      'openvpn_connection_failed': 'OpenVPN Core 在發出 CONNECTED 事件前已停止。',
+      'openvpn_connection_failed': '請在應用程式中開始新的連線。',
       'openvpn_core_status_error': '原生 OpenVPN 迴圈以錯誤結束，且沒有更具體的終止事件。',
       'openvpn_stopped_before_connected':
           '原生 OpenVPN 迴圈在 CONNECTED 前停止，且沒有明確的 Core 錯誤。',
@@ -6626,6 +6634,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get guest_claimSuccess => '您的帳戶已建立。訂閱和 VPN 使用權限均已保留。';
+
+  @override
+  String get guest_claimRecovered => '已找回先前建立的帳戶。剛剛輸入的電子郵件地址和密碼未生效。';
 
   @override
   String get guest_emailExists =>

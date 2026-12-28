@@ -133,9 +133,115 @@ void openVpnRenewalOrderTests() {
     errorCode: 'openvpn_operation_pending',
     retryAfterSeconds: 2,
   );
+  const legacyQueuePauses = [
+    Duration(seconds: 2),
+    Duration(seconds: 2),
+    Duration(seconds: 11),
+  ];
 
   group('OpenVPN renewal through the running tunnel', () {
-    testWidgets('audit7 no stop while renewal is still opening', (tester) async {
+    for (final change in [
+      'stop',
+      'location',
+      'timestamp',
+      'missingTime',
+      'systemStart',
+    ]) {
+      test('a recovery with $change cannot take the old activation', () async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+        final (h, _) = await dueHarness();
+        final started = DateTime.utc(2026, 11, 12);
+        VpnRuntimeState sample({bool recovering = false, bool newRun = false}) {
+          return VpnRuntimeState(
+            protocol: VpnProtocol.openVpn,
+            phase: recovering
+                ? VpnRuntimePhase.connecting
+                : VpnRuntimePhase.connected,
+            messageCode: !recovering
+                ? null
+                : change == 'systemStart'
+                ? 'system_vpn_restoring'
+                : 'tunnel_status_unknown',
+            locationId: newRun && change == 'location'
+                ? _frankfurt02.id
+                : _frankfurt.id,
+            connectedAt: change == 'missingTime'
+                ? null
+                : newRun && change == 'timestamp'
+                ? started.add(const Duration(seconds: 1))
+                : started,
+          );
+        }
+
+        h.tunnel.emitState(sample());
+        await pumpEventQueue();
+        h.api.hooks['renewOpenVpnProfile'] = () async {
+          if (change == 'stop') {
+            h.tunnel.emitState(
+              const VpnRuntimeState(phase: VpnRuntimePhase.idle),
+            );
+          }
+          h.tunnel.emitState(sample(recovering: true));
+          h.tunnel.emitState(sample(newRun: true));
+          await pumpEventQueue();
+        };
+        await comeBack(h);
+        expect(h.api.csrRequests, hasLength(1));
+        expect(h.tunnel.openVpnConnections, isEmpty);
+        expect(h.tunnel.disconnectCalls, 0);
+      });
+    }
+
+    for (final changed in [false, true]) {
+      test('a late 409 while HTTP opens, other device=$changed', () async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+        final (h, _) = await dueHarness();
+        final inFlight = Completer<void>();
+        final release = Completer<void>();
+        h.api.hooks['renewOpenVpnProfile'] = () async {
+          inFlight.complete();
+          await release.future;
+          throw pending;
+        };
+        await h.controller.onAppResumed();
+        await inFlight.future;
+        await h.controller.requestUserDisconnect();
+        final device = changed ? 'device-next' : 'device-current';
+        h.controller.currentDeviceId = device;
+        h.api.deviceListResult = _devices(
+          device,
+          location: _listed(_frankfurt),
+          openVpn: true,
+        );
+        h.api.deviceConfiguration = _wireGuardConfigurationFor(device);
+        await h.controller.selectProtocol(VpnProtocol.openVpn);
+        final opening = DelayedHttpOpening();
+        h.api.hooks['renewOpenVpnProfile'] = () => opening.sendWith(
+          (client) => client.renewOpenVpnProfile(
+            token: 'test',
+            deviceId: device,
+            csrPem: 'test-csr',
+          ),
+        );
+        final next = h.controller.connect();
+        await opening.opening.future.timeout(const Duration(seconds: 3));
+        release.complete();
+        await pumpEventQueue();
+        expect(h.tunnel.deferredOpenVpnRequests, ['user-a/device-current 2']);
+        expect(opening.bytes, 0);
+        opening.opened.complete();
+        await next;
+        expect(opening.requestsClosed, changed ? 1 : 0);
+        expect(opening.bytes, changed ? greaterThan(0) : 0);
+        expect(h.tunnel.deferredOpenVpnRequests, ['user-a/device-current 2']);
+      });
+    }
+
+    testWidgets('audit7 no stop while renewal is still opening', (
+      tester,
+    ) async {
       late final (_RestoredHarness, List<String>) due;
       await tester.runAsync(() async => due = await dueHarness());
       final (h, _) = due;
@@ -241,6 +347,37 @@ void openVpnRenewalOrderTests() {
       h.tunnel.hooks.remove('requestVpnPermission');
       await comeBack(h);
       expect(h.api.csrRequests, hasLength(1));
+    });
+
+    test('audit9 a definite 409 is not pending despite a delay', () async {
+      final (h, log) = await dueHarness();
+      h.api.renewOpenVpnFailure = ApiException.fromResponse(
+        statusCode: 409,
+        body: '{"error":"openvpn_profile_exists"}',
+        retryAfterHeader: '2',
+      );
+      await comeBack(h);
+      expectStillProtected(h, log);
+      expect(h.api.csrRequests, hasLength(1));
+      expect(h.tunnel.deferredOpenVpnRequests, isEmpty);
+      expect(waits, isEmpty);
+    });
+
+    test('audit9 two failed certificate reads defer renewal safely', () async {
+      final (h, log) = await dueHarness();
+      var reads = 0;
+      h.tunnel.hooks['getOpenVpnCertificateStatus'] = () async {
+        reads++;
+        throw const NativeVpnException('openvpn_identity_store_failed');
+      };
+      await comeBack(h);
+      expect(reads, 2);
+      expectStillProtected(h, log);
+      expect(h.api.csrRequests, isEmpty);
+      h.tunnel.hooks.remove('getOpenVpnCertificateStatus');
+      await comeBack(h);
+      expect(h.api.csrRequests, hasLength(1));
+      expect(h.tunnel.openVpnConnections, hasLength(1));
     });
 
     test('a 429 header alone defers the next renewal', () async {
@@ -376,7 +513,11 @@ void openVpnRenewalOrderTests() {
         await refusal.release();
         await tester.pumpAndSettle();
         expect(
-          [refusal.requestsClosed, h.tunnel.disconnectCalls, h.controller.isConnected],
+          [
+            refusal.requestsClosed,
+            h.tunnel.disconnectCalls,
+            h.controller.isConnected,
+          ],
           [1, 0, true],
         );
       });
@@ -393,7 +534,9 @@ void openVpnRenewalOrderTests() {
         await api.opening.future.timeout(const Duration(seconds: 3));
         if (scenario == 'hidden') h.controller.onAppPaused();
         if (scenario == 'settings') {
-          h.tunnel.emitState(const VpnRuntimeState(phase: VpnRuntimePhase.idle));
+          h.tunnel.emitState(
+            const VpnRuntimeState(phase: VpnRuntimePhase.idle),
+          );
         }
         if (scenario == 'cancel') await h.controller.requestUserDisconnect();
         await pumpEventQueue();
@@ -430,6 +573,183 @@ void openVpnRenewalOrderTests() {
       expect(h.api.csrRequests, hasLength(3));
     });
 
+    for (final seconds in [2, 6, 15, 30, 60]) {
+      test('the server queue requests a $seconds second wait', () async {
+        final (h, _) = await dueHarness();
+        h.api.ipFailures['renewOpenVpnProfile'] = [
+          ApiException(
+            statusCode: 409,
+            errorCode: 'openvpn_operation_pending',
+            retryAfterSeconds: seconds,
+          ),
+        ];
+        await comeBack(h);
+        expect(h.tunnel.deferredOpenVpnRequests, [
+          'user-a/device-current $seconds',
+        ]);
+        if (seconds > 30) {
+          expect(waits, isEmpty);
+          expect(h.controller.isConnecting, isFalse);
+          await comeBack(h);
+          expect(h.api.csrRequests, hasLength(1));
+          expect(h.tunnel.openVpnConnections, isEmpty);
+          h.tunnel.openVpnRetryAfterSeconds = null;
+          await comeBack(h);
+        } else {
+          expect(waits, [Duration(seconds: seconds)]);
+        }
+        expect(h.api.csrRequests, hasLength(2));
+        expect(h.api.csrRequests.map((call) => call.$2).toSet(), hasLength(1));
+        expect(h.tunnel.openVpnConnections, hasLength(1));
+        expect(h.controller.isConnected, isTrue);
+      });
+    }
+
+    for (final action in ['stop', 'signOut', 'resume']) {
+      test('$action during a queued thirty-second delay', () async {
+        final waiting = Completer<Duration>();
+        final release = Completer<void>();
+        final (h, _) = await dueHarness(
+          delay: (pause) {
+            waiting.complete(pause);
+            return release.future;
+          },
+        );
+        h.api.ipFailures['renewOpenVpnProfile'] = [
+          const ApiException(
+            statusCode: 409,
+            errorCode: 'openvpn_operation_pending',
+            retryAfterSeconds: 30,
+          ),
+        ];
+        await h.controller.onAppResumed();
+        expect(await waiting.future, const Duration(seconds: 30));
+        expect(h.controller.canCancelConnectionAttempt, isTrue);
+        if (action == 'resume') {
+          h.controller.onAppPaused();
+          await h.controller.onAppResumed();
+          await pumpEventQueue();
+          expect(h.api.csrRequests, hasLength(1));
+          expect(h.controller.isConnecting, isTrue);
+          h.tunnel.openVpnRetryAfterSeconds = null;
+          release.complete();
+          await settle(h);
+          await comeBack(h);
+          expect(h.api.csrRequests, hasLength(2));
+          expect(h.tunnel.openVpnConnections, hasLength(1));
+          expect(h.controller.isConnected, isTrue);
+          return;
+        }
+        if (action == 'stop') {
+          await h.controller.cancelConnectionAttempt();
+        } else {
+          await h.controller.signOut();
+        }
+        expect(h.controller.isConnecting, isFalse);
+        h.tunnel.openVpnRetryAfterSeconds = null;
+        release.complete();
+        await settle(h);
+        await comeBack(h);
+        expect(h.api.csrRequests, hasLength(1));
+        expect(h.tunnel.openVpnConnections, isEmpty);
+      });
+    }
+
+    test('network losses after a queue hint keep short retries', () async {
+      final (h, _) = await dueHarness();
+      h.api.ipFailures['renewOpenVpnProfile'] = [pending, suspended, suspended];
+      await comeBack(h);
+      expect(waits, List.filled(3, const Duration(seconds: 2)));
+      expect(h.api.csrRequests, hasLength(4));
+      expect(h.tunnel.openVpnConnections, hasLength(1));
+    });
+
+    test('an unreadable initial 409 alone never confirms a rotation', () async {
+      final (h, log) = await dueHarness();
+      h.api.ipFailures['renewOpenVpnProfile'] = [
+        ApiException.fromResponse(statusCode: 409, body: '{'),
+      ];
+      await comeBack(h);
+      expectStillProtected(h, log);
+      expect(waits, isEmpty);
+      expect(h.api.csrRequests, hasLength(1));
+    });
+
+    test('the previous queue hint does not apply to a new CSR', () async {
+      final (h, _) = await dueHarness();
+      h.api.ipFailures['renewOpenVpnProfile'] = [
+        pending,
+        const ApiException(
+          statusCode: 409,
+          errorCode: 'openvpn_renewal_expired',
+        ),
+        ApiException.fromResponse(statusCode: 409, body: '{'),
+      ];
+      await comeBack(h);
+      h.tunnel.openVpnRetryAfterSeconds = null;
+      await comeBack(h);
+      expect(h.api.csrRequests, hasLength(3));
+      expect(h.api.csrRequests[0].$2, h.api.csrRequests[1].$2);
+      expect(h.api.csrRequests[2].$2, isNot(h.api.csrRequests[1].$2));
+      expect(h.tunnel.openVpnConnections, isEmpty);
+    });
+
+    test('a definitive refusal after an acknowledged queue ends it', () async {
+      final (h, _) = await dueHarness();
+      h.api.ipFailures['renewOpenVpnProfile'] = [
+        pending,
+        const ApiException(
+          statusCode: 409,
+          errorCode: 'openvpn_profile_exists',
+        ),
+      ];
+      await comeBack(h);
+      h.tunnel.openVpnRetryAfterSeconds = null;
+      await comeBack(h);
+      expect(waits, [const Duration(seconds: 2)]);
+      expect(h.api.csrRequests, hasLength(2));
+      expect(h.tunnel.openVpnConnections, isEmpty);
+    });
+
+    test('a queued rotation survives a cut 409 on a later return', () async {
+      final (h, _) = await dueHarness();
+      h.api.ipFailures['renewOpenVpnProfile'] = [
+        const ApiException(
+          statusCode: 409,
+          errorCode: 'openvpn_operation_pending',
+          retryAfterSeconds: 60,
+        ),
+        ApiException.fromResponse(statusCode: 409, body: '{'),
+      ];
+      await comeBack(h);
+      expect(h.api.csrRequests, hasLength(1));
+      h.tunnel.openVpnRetryAfterSeconds = null;
+      await comeBack(h);
+      expect(waits, [const Duration(seconds: 2)]);
+      expect(h.api.csrRequests, hasLength(3));
+      expect(h.tunnel.openVpnConnections, hasLength(1));
+    });
+
+    test('a device change ends its deferred automatic rotation', () async {
+      final (h, _) = await dueHarness();
+      h.api.ipFailures['renewOpenVpnProfile'] = [
+        const ApiException(
+          statusCode: 409,
+          errorCode: 'openvpn_operation_pending',
+          retryAfterSeconds: 60,
+        ),
+      ];
+      await comeBack(h);
+      expect(h.api.csrRequests, hasLength(1));
+      h.tunnel.openVpnRetryAfterSeconds = null;
+      h.controller.currentDeviceId = 'device-next';
+      h.controller.currentDeviceId = 'device-current';
+      await comeBack(h);
+      expect(h.api.csrRequests, hasLength(1));
+      expect(h.tunnel.openVpnConnections, isEmpty);
+      expect(h.controller.isConnecting, isFalse);
+    });
+
     for (final (label, failures, seconds) in [
       (
         'a day-long gateway delay',
@@ -451,10 +771,13 @@ void openVpnRenewalOrderTests() {
         expect(h.controller.isConnecting, isFalse);
         expect(h.controller.isIdentityBusy, isFalse);
         expect(h.tunnel.openVpnConnections, isEmpty);
-        expect(h.tunnel.deferredOpenVpnRequests, [
-          'user-a/device-current $seconds',
-        ]);
-        expect(waits, List.filled(failures.length - 1, const Duration(seconds: 2)));
+        // Cancellation can release the controls during any of these waits.
+        // Each deadline must already be known by the device at that point.
+        expect(
+          h.tunnel.deferredOpenVpnRequests,
+          List.filled(failures.length, 'user-a/device-current $seconds'),
+        );
+        expect(waits, failures.length == 1 ? isEmpty : legacyQueuePauses);
         await comeBack(h);
         expect(h.api.csrRequests, hasLength(failures.length));
         h.tunnel.openVpnRetryAfterSeconds = null;
@@ -464,32 +787,37 @@ void openVpnRenewalOrderTests() {
       });
     }
 
-    test('cancellation during the first Retry-After prevents a resend', () async {
-      final waiting = Completer<Duration>();
-      final release = Completer<void>();
-      final (h, _) = await dueHarness(
-        delay: (wait) {
-          waiting.complete(wait);
-          return release.future;
-        },
-      );
-      h.api.ipFailures['renewOpenVpnProfile'] = [pending];
-      await h.controller.onAppResumed();
-      expect(await waiting.future, const Duration(seconds: 2));
-      expect(h.api.csrRequests, hasLength(1));
-      await h.controller.cancelConnectionAttempt();
-      release.complete();
-      await settle(h);
-      await comeBack(h);
-      expect(h.api.csrRequests, hasLength(1));
-      expect(h.tunnel.openVpnConnections, isEmpty);
-    });
+    test(
+      'cancellation during the first Retry-After prevents a resend',
+      () async {
+        final waiting = Completer<Duration>();
+        final release = Completer<void>();
+        final (h, _) = await dueHarness(
+          delay: (wait) {
+            waiting.complete(wait);
+            return release.future;
+          },
+        );
+        h.api.ipFailures['renewOpenVpnProfile'] = [pending];
+        await h.controller.onAppResumed();
+        expect(await waiting.future, const Duration(seconds: 2));
+        expect(h.api.csrRequests, hasLength(1));
+        await h.controller.cancelConnectionAttempt();
+        release.complete();
+        await settle(h);
+        await comeBack(h);
+        expect(h.api.csrRequests, hasLength(1));
+        expect(h.tunnel.openVpnConnections, isEmpty);
+      },
+    );
 
     test('a node still not done is asked again, two seconds apart', () async {
       final (h, log) = await dueHarness();
       h.api.ipFailures['renewOpenVpnProfile'] = [pending, pending, pending];
       await comeBack(h);
-      expect(waits, List.filled(3, const Duration(seconds: 2)));
+      // Repeated short hints from a legacy queue reserve the final resend
+      // for its first possible retry, fifteen seconds after the first hint.
+      expect(waits, legacyQueuePauses);
       expect(h.api.csrRequests, hasLength(4));
       expect(log.where((call) => call == 'native.disconnect'), hasLength(1));
       expect(h.controller.isConnected, isTrue);
@@ -870,8 +1198,7 @@ void openVpnRenewalOrderTests() {
       );
     });
 
-    test('an IPv4 fallback while the app was hidden is not shown', () async {
-      final (h, _) = await dueHarness();
+    void ipv6Unavailable(_RestoredHarness h) {
       h.api
         ..locationsResult = [
           Location(
@@ -886,14 +1213,72 @@ void openVpnRenewalOrderTests() {
         ..ipFailures['renewOpenVpnProfile'] = [
           const ApiException(statusCode: 503, errorCode: 'ipv6_unavailable'),
         ];
+    }
+
+    test('an IPv4 fallback while the app was hidden is not shown', () async {
+      final (h, _) = await dueHarness();
+      ipv6Unavailable(h);
+      // Hide while the second POST is already in flight. Its answer can
+      // contain the replacement certificate and must still be applied.
+      h.api.hooks['renewOpenVpnProfile'] = () async {
+        if (h.api.csrRequests.length == 1) h.controller.onAppPaused();
+      };
+      await h.controller.onAppResumed();
+      await settle(h);
+      expect(h.api.csrRequests, hasLength(2));
+      expect(h.api.ipRequests.where((e) => e.$1 == 'renewOpenVpnProfile'), [
+        ('renewOpenVpnProfile', true),
+        ('renewOpenVpnProfile', false),
+      ]);
+      expect(h.tunnel.openVpnConnections, hasLength(1));
+      expect(h.controller.isConnected, isTrue);
+      expect(h.controller.notice, isNull);
+    });
+
+    test('hiding before the IPv4 fallback defers it to the return', () async {
+      final (h, log) = await dueHarness();
+      ipv6Unavailable(h);
       h.api.hooks['renewOpenVpnProfile'] = () async =>
           h.controller.onAppPaused();
       await h.controller.onAppResumed();
       await settle(h);
-      expect(h.api.csrRequests, hasLength(2));
+      expect(h.api.csrRequests, hasLength(1));
+      expectStillProtected(h, log);
+      expect(h.controller.notice, isNull);
+      h.api.hooks.remove('renewOpenVpnProfile');
+      ipv6Unavailable(h);
+      await comeBack(h);
+      expect(h.api.csrRequests, hasLength(3));
+      expect(h.api.csrRequests.map((e) => e.$2).toSet(), hasLength(1));
+      expect(h.api.ipRequests.where((e) => e.$1 == 'renewOpenVpnProfile'), [
+        ('renewOpenVpnProfile', true),
+        ('renewOpenVpnProfile', true),
+        ('renewOpenVpnProfile', false),
+      ]);
       expect(h.tunnel.openVpnConnections, hasLength(1));
       expect(h.controller.isConnected, isTrue);
-      expect(h.controller.notice, isNull);
+    });
+
+    test('hiding while IPv4 fallback opens prevents HTTP writes', () async {
+      final (h, log) = await dueHarness();
+      ipv6Unavailable(h);
+      final second = DelayedHttpOpening();
+      h.api.hooks['renewOpenVpnProfile'] = () async {
+        if (h.api.csrRequests.length == 1) await second.send();
+      };
+      await h.controller.onAppResumed();
+      await second.opening.future.timeout(const Duration(seconds: 5));
+      h.controller.onAppPaused();
+      second.opened.complete();
+      await settle(h);
+      expect(second.bytes, 0);
+      expect(second.requestsClosed, 0);
+      expect(h.api.csrRequests, hasLength(1));
+      expectStillProtected(h, log);
+      h.api.hooks.remove('renewOpenVpnProfile');
+      await comeBack(h);
+      expect(h.api.csrRequests, hasLength(2));
+      expect(h.tunnel.openVpnConnections, hasLength(1));
     });
 
     for (final bool back in [false, true]) {
@@ -1209,18 +1594,21 @@ void openVpnRenewalOrderTests() {
       expect(notice?.diagnosticCode, contains('openvpn_connection_timeout'));
     });
 
-    test('a stop from Settings during the reconnection is no failure', () async {
-      final (h, log) = await dueHarness();
-      h.tunnel.hooks['connectOpenVpn'] = () {
-        log.add('native.connectOpenVpn');
-        return _stopFromSettings(h.tunnel, VpnProtocol.openVpn);
-      };
-      await comeBack(h);
-      expect(log, renewal);
-      expect(h.controller.isConnecting, isFalse);
-      expect(h.controller.tunnelState.phase, VpnRuntimePhase.idle);
-      expect(h.controller.notice, isNull);
-    });
+    test(
+      'a stop from Settings during the reconnection is no failure',
+      () async {
+        final (h, log) = await dueHarness();
+        h.tunnel.hooks['connectOpenVpn'] = () {
+          log.add('native.connectOpenVpn');
+          return _stopFromSettings(h.tunnel, VpnProtocol.openVpn);
+        };
+        await comeBack(h);
+        expect(log, renewal);
+        expect(h.controller.isConnecting, isFalse);
+        expect(h.controller.tunnelState.phase, VpnRuntimePhase.idle);
+        expect(h.controller.notice, isNull);
+      },
+    );
 
     test('audit7 a 401 and a temporary session refresh failure keep OpenVPN '
         'running', () async {
@@ -1307,7 +1695,9 @@ void openVpnRenewalOrderTests() {
         expect(h.controller.isConnected, isTrue);
         if (hidden) h.controller.onAppPaused();
         if (replacement != null) {
-          h.tunnel.emitState(const VpnRuntimeState(phase: VpnRuntimePhase.idle));
+          h.tunnel.emitState(
+            const VpnRuntimeState(phase: VpnRuntimePhase.idle),
+          );
           await tester.pump();
           h.tunnel.emitConnected(replacement);
           await tester.pump();

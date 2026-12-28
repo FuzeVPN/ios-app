@@ -1,14 +1,14 @@
 import 'dart:async';
+import 'dart:convert' show utf8;
 
+import 'package:crypto/crypto.dart' show sha256;
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart' show DateFormat, Intl;
 
 import '../../app_controller.dart';
 import '../../app_theme.dart';
 import '../../core/device_profile.dart';
-import '../../core/diagnostics.dart';
 import '../../core/excluded_apps.dart';
 import '../../core/location_grouping.dart';
 import '../../core/location_presentation.dart';
@@ -17,6 +17,7 @@ import '../../core/platform_features.dart';
 import '../../core/public_links.dart';
 import '../../core/repositories.dart';
 import '../../core/smart_dns.dart';
+import '../../core/unicode_nfd.dart';
 import '../../l10n/app_copy.dart';
 import '../../l10n/app_formats.dart';
 import '../../widgets/account_deletion_dialog.dart';
@@ -29,21 +30,40 @@ import '../../widgets/fuze_design.dart';
 import '../../widgets/language_settings.dart';
 import '../../widgets/licenses_title.dart';
 import '../../widgets/notice_card.dart';
+import '../../widgets/page_body.dart';
+import '../../widgets/preference_sheet.dart';
 import '../../widgets/third_party_notices.dart';
+import '../../widgets/verification_banner.dart';
 import '../../widgets/whole_words.dart';
 import '../auth/auth_page.dart';
 import '../auth/guest_claim_page.dart';
 import '../billing/subscription_card.dart';
+import 'diagnostics_page.dart';
+
+export 'diagnostics_page.dart' show DiagnosticsPage;
 
 part 'account_page.dart';
 part 'amnezia_profile.dart';
 part 'connection_components.dart';
 part 'connection_page.dart';
-part 'diagnostics_page.dart';
 part 'home_components.dart';
 part 'locations_page.dart';
 part 'smart_dns_page.dart';
 part 'split_tunnel_page.dart';
+
+// IndexedStack keeps all tabs mounted. A return to a tab starts a new visit,
+// even if both changes happened before the next frame.
+bool Function() _captureHomeVisit(BuildContext context) {
+  final shell = context.findAncestorStateOfType<_HomeShellState>();
+  final revision = shell?._tabRevision;
+  final route = ModalRoute.of(context);
+  return () =>
+      (shell == null || (shell.mounted && shell._tabRevision == revision)) &&
+      (route?.isCurrent ?? context.mounted);
+}
+
+Future<void> _openHomeLink(BuildContext context, Uri url) =>
+    openExternalLink(context, url, stillVisiting: _captureHomeVisit(context));
 
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key, required this.controller});
@@ -56,6 +76,7 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   int _index = 0;
+  int _tabRevision = 0;
   final _connectionScroll = ScrollController();
   // Crossing 720 dp (rotation, multi-window, unfolding) swaps the rail and the
   // bar. The pages keep their identity so search, navigation and a pending
@@ -87,6 +108,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   }
 
   void _showConnectionProgress() {
+    if (!mounted) return;
     _selectDestination(0);
     if (_connectionScroll.hasClients) _connectionScroll.jumpTo(0);
   }
@@ -94,7 +116,10 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   void _selectDestination(int index) {
     if (_index == index) return;
     FocusManager.instance.primaryFocus?.unfocus();
-    setState(() => _index = index);
+    setState(() {
+      _index = index;
+      _tabRevision++;
+    });
     if (index == 2) {
       unawaited(widget.controller.billing.refreshSubscriptionIfStale());
       unawaited(widget.controller.refreshAdBlocker());
@@ -137,6 +162,10 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final bool useRail = constraints.maxWidth >= 720;
+        final controller = widget.controller;
+        final refresh = controller.isLoadingLocations
+            ? null
+            : controller.refreshLocations;
         final Widget content = SafeArea(
           key: _contentKey,
           top: false,
@@ -145,7 +174,24 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         return Scaffold(
           appBar: AppBar(
             titleSpacing: 20,
-            title: const FuzeBrand(emblemSize: 32),
+            title: const FittedBox(fit: BoxFit.scaleDown, child: FuzeBrand()),
+            actions: [
+              if (PlatformFeatures.isIos &&
+                  _index == 1 &&
+                  controller.locations.isNotEmpty)
+                if (constraints.maxWidth < 375 ||
+                    MediaQuery.textScalerOf(context).scale(14) > 18)
+                  IconButton(
+                    tooltip: context.copy('action.refresh'),
+                    onPressed: refresh,
+                    icon: const Icon(Icons.refresh),
+                  )
+                else
+                  TextButton(
+                    onPressed: refresh,
+                    child: Text(context.copy('action.refresh')),
+                  ),
+            ],
             bottom: PreferredSize(
               preferredSize: const Size.fromHeight(1),
               child: Divider(

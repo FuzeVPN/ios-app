@@ -35,9 +35,9 @@ struct WireGuardServices {
     let recoverPath: () -> Void
     /// Whether a recovery observation is in progress (WireGuardRecovery).
     let isRecovering: () -> Bool
-    /// Leaves the tunnel of this generation, frozen right after its proof
-    /// (non-blocking).
-    let recoverFrozen: (UInt64) -> Void
+    /// The engine generation, received data count and attachment at the
+    /// freeze verdict. Any of them may have changed by the time it runs.
+    let recoverFrozen: (UInt64, UInt64, PathObserver.State) -> Void
     /// The data of this protocol passes on the current network.
     let unblockOwner: (TunnelOwner) -> Void
 }
@@ -46,33 +46,6 @@ extension WireGuardPeerStats {
     init(_ status: EngineStatus) {
         self.init(tx: status.txBytes, rx: status.rxBytes, handshake: status.handshake,
                   sentPackets: status.txDataPackets, stoppedCode: status.stoppedCode)
-    }
-}
-
-/// Bounded wait for an asynchronous completion.
-final class WireGuardWaitSlot<Value> {
-    private let semaphore = DispatchSemaphore(value: 0)
-    private let lock = NSLock()
-    private var value: Value?
-    private var filled = false
-
-    func fill(_ newValue: Value) {
-        lock.lock()
-        let first = !filled
-        if first {
-            filled = true
-            value = newValue
-        }
-        lock.unlock()
-        if first { semaphore.signal() }
-    }
-
-    /// The value, or nil after `timeout` seconds.
-    func wait(timeout: TimeInterval) -> Value?? {
-        guard semaphore.wait(timeout: .now() + timeout) == .success else { return nil }
-        lock.lock()
-        defer { lock.unlock() }
-        return .some(value)
     }
 }
 
@@ -162,10 +135,8 @@ final class WireGuardController: EngineController {
             reply(connectAmneziaWg(request))
         case "reconnect":
             reply(reconnect(request))
-        case "disconnect":
-            reply(disconnect(request))
-        case "suspendForMigration":
-            reply(suspendForMigration(request))
+        case "disconnect", "suspendForMigration":
+            reply(enterStandby(request, migrating: name == "suspendForMigration"))
         case "trafficStatistics":
             reply(.success(request.id, trafficStatistics()))
         case "resetIdentity", "recreateIdentityForAccount", "prepareIdentityForAccount":
@@ -243,6 +214,7 @@ final class WireGuardController: EngineController {
         // The silence of a lost or replaced network says nothing about the
         // protocol. The recovery watches the new one.
         if moved || !path.satisfied { endInitialWatchLocked() }
+        if moved && path.satisfied { activePeer.socketsReopened(nowMs: MonotonicClock.nowMs()) }
         lock.unlock()
         guard handle >= 0 else { return true }
         if moved {
@@ -433,12 +405,27 @@ final class WireGuardController: EngineController {
                 lock.unlock()
                 return
             }
+            let stats = WireGuardPeerStats(sample)
+            if let lastStatus, stats.precedes(WireGuardPeerStats(lastStatus)) {
+                lock.unlock()
+                return
+            }
             let now = MonotonicClock.nowMs()
             lastStatus = sample
             lastStatusAt = now
-            let stats = WireGuardPeerStats(sample)
             let healthy = activePeer.observe(stats, nowMs: now)
             peerHealthy = healthy
+            // An initial freeze may already have started recovery. A local
+            // write failure is a separate decision for this live handle.
+            var localRebind = false
+            if activePeer.needsRebind {
+                // PathObserver publishes its state before calling us. A new
+                // attachment already has a rebind pending in pathDidChange.
+                let path = services.currentPath()
+                localRebind = path.satisfied && pathFilter.observed?.sameAttachment(as: path) == true &&
+                    activePeer.takeRebind()
+            }
+            if localRebind { wakeCheck.cancel() }
             // A wake left the counters still: rebind as after a change of
             // network, on a usable path (else the observer's next change).
             var rebind = false
@@ -455,10 +442,13 @@ final class WireGuardController: EngineController {
                 initialWatch == nil
             let initial = initialWatch?.observe(sent: sample.txDataPackets, received: sample.rxDataMessages,
                                                 nowMs: now) ?? .wait
+            let path = pathFilter.observed ?? services.currentPath()
+            let wakeEpoch = wakeCheck.epoch
             let answered = initial == .stable && initialWatch?.answered == true
             let probe = initialProbe
             if initial == .stable || initial == .frozen { endInitialWatchLocked() }
             lock.unlock()
+            if localRebind { FuzeEngine.pathChanged(handle) }
             host.updatePeerHealth(healthy)
             // A protocol that froze here before works again.
             if answered { services.unblockOwner(kind) }
@@ -467,10 +457,22 @@ final class WireGuardController: EngineController {
                 probe?.tick()
             } else if initial == .frozen {
                 TunnelLog.wireguard.notice("wireguard initial_freeze")
-                services.recoverFrozen(expected)
+                services.recoverFrozen(expected, sample.rxDataMessages, path)
             }
             // A recovery started meanwhile (stalled peer) keeps its attempts.
             if rebind && !services.isRecovering() {
+                // A wake can expire just before the local write threshold.
+                // Judge the new sockets from this decision, provided the
+                // wake was not superseded and the peer has not answered.
+                lock.lock()
+                guard generation == expected, activePeer.isActive, wakeCheck.epoch == wakeEpoch,
+                      lastStatus?.rxBytes == stats.rx, lastStatus?.handshake == stats.handshake,
+                      path.sameAttachment(as: services.currentPath()) else {
+                    lock.unlock()
+                    return
+                }
+                activePeer.socketsReopened(nowMs: MonotonicClock.nowMs())
+                lock.unlock()
                 TunnelLog.wireguard.notice("wireguard wake_unanswered")
                 FuzeEngine.pathChanged(handle)
                 services.recoverPath()
@@ -486,15 +488,6 @@ final class WireGuardController: EngineController {
         host.updatePeerHealth(nil)
         let failure: WireGuardFailure = kind == .stealth && !relayAlive ? .stealthTransportFailure : .serviceFailure
         host.engineDidStopUnexpectedly(owner: kind, error: failure.error())
-    }
-
-    /// A sustained stall with no successful UDP writes can come from the
-    /// local socket. Reopen it once at the start of the recovery.
-    func rebindIfWritesFailed() {
-        lock.lock()
-        let handle = activePeer.needsRebind ? tunnelHandle : -1
-        lock.unlock()
-        if handle >= 0 { FuzeEngine.pathChanged(handle) }
     }
 
     /// Use one sample for the health and counters in `session.status`.
@@ -524,10 +517,14 @@ final class WireGuardController: EngineController {
             lastStatus = nil
             return nil
         }
+        let stats = WireGuardPeerStats(sample)
+        if let lastStatus, stats.precedes(WireGuardPeerStats(lastStatus)) {
+            return (peerHealthy, lastStatus)
+        }
         let now = MonotonicClock.nowMs()
         lastStatus = sample
         lastStatusAt = now
-        let healthy = activePeer.observe(WireGuardPeerStats(sample), nowMs: now)
+        let healthy = activePeer.observe(stats, nowMs: now)
         peerHealthy = healthy
         return (healthy, sample)
     }
@@ -566,26 +563,18 @@ final class WireGuardController: EngineController {
 
     /// Applies settings and waits; returns the NSError code on failure.
     func applySettingsAndWait(_ settings: NEPacketTunnelNetworkSettings) -> Int? {
-        let slot = WireGuardWaitSlot<Int?>()
-        host.applyNetworkSettings(settings) { error in
-            slot.fill(error.map { ($0 as NSError).code })
+        let result = OneShotReply<Int?>.wait(timeout: Self.settingsTimeout) { complete in
+            host.applyNetworkSettings(settings) { complete($0.map { ($0 as NSError).code }) }
         }
-        guard let result = slot.wait(timeout: WireGuardController.settingsTimeout) else {
-            return Int(ETIMEDOUT)
-        }
-        return result ?? nil
+        return result ?? Int(ETIMEDOUT)
     }
 
     /// Re-applies the standby settings of the current options and waits.
     func enterStandbyAndWait() -> TunnelError? {
-        let slot = WireGuardWaitSlot<TunnelError?>()
-        host.enterStandby { error in
-            slot.fill(error)
-        }
-        guard let result = slot.wait(timeout: WireGuardController.settingsTimeout) else {
+        guard let result = OneShotReply<TunnelError?>.wait(timeout: Self.settingsTimeout, start: host.enterStandby) else {
             return TunnelError.stage("network_protection_failed", "network_settings", osError: Int(ETIMEDOUT))
         }
-        return result ?? nil
+        return result
     }
 
     static func osError(of error: TunnelError) -> Int {
@@ -610,7 +599,9 @@ final class WireGuardController: EngineController {
 
     // MARK: Disconnect and suspend
 
-    private func disconnect(_ request: TunnelRequest) -> TunnelReply {
+    /// Both commands stop the engine and clear cached profiles. Only a
+    /// migration keeps ownership while the session is in standby.
+    private func enterStandby(_ request: TunnelRequest, migrating: Bool) -> TunnelReply {
         lock.lock()
         reconnectCache = nil
         amneziaWgCache = nil
@@ -618,25 +609,8 @@ final class WireGuardController: EngineController {
         stopEngines()
         services.domainRoutes.clear()
         host.updatePeerHealth(nil)
-        host.updateSession(owner: .none, phase: .standby, engineRunning: false)
-        if let error = enterStandbyAndWait() {
-            return .failure(request.id, WireGuardFailure.networkProtectionFailure(
-                osError: WireGuardController.osError(of: error)).error())
-        }
-        return .success(request.id)
-    }
-
-    /// Stops the engines and clears the caches, keeping the session and its
-    /// standby protection whatever the kill switch.
-    private func suspendForMigration(_ request: TunnelRequest) -> TunnelReply {
-        lock.lock()
-        reconnectCache = nil
-        amneziaWgCache = nil
-        lock.unlock()
-        stopEngines()
-        services.domainRoutes.clear()
-        host.updatePeerHealth(nil)
-        host.updateSession(owner: services.sessionOwner(), phase: .standby, engineRunning: false)
+        host.updateSession(owner: migrating ? services.sessionOwner() : .none,
+                           phase: .standby, engineRunning: false)
         if let error = enterStandbyAndWait() {
             return .failure(request.id, WireGuardFailure.networkProtectionFailure(
                 osError: WireGuardController.osError(of: error)).error())

@@ -591,7 +591,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'A VPN az alkalmazás elhagyása után is bekapcsolva marad. A leállításhoz használja a Kapcsolat lapon lévő Leválasztás gombot.';
+      'A VPN a háttérben is működhet. Az OpenVPN-tanúsítvány megújításakor megszakadhat a kapcsolat, és az újracsatlakozás késhet. A leállításhoz használja a Kapcsolat lapon lévő Leválasztás gombot.';
 
   @override
   String get theme_system => 'Rendszer';
@@ -1073,9 +1073,9 @@ class AppLocalizationsHu extends AppLocalizations {
       'wireguard_identity_in_use': 'A WireGuard-identitás már használatban van',
       'wireguard_configuration_invalid': 'Érvénytelen WireGuard-konfiguráció',
       'wireguard_operation_pending': 'A WireGuard-művelet még folyamatban van',
-      'wireguard_start_failed': 'A WireGuard indítása elutasítva',
+      'wireguard_start_failed': 'A $protocol indítása elutasítva',
       'wireguard_stop_timeout': 'A WireGuard leállítása nincs megerősítve',
-      'wireguard_handshake_timeout': 'A WireGuard nem válaszolt',
+      'wireguard_handshake_timeout': 'A $protocol nem válaszolt',
       'openvpn_connection_timeout': 'Az OpenVPN nem válaszolt',
       'openvpn_core_unavailable': 'Az OpenVPN-motor nem érhető el',
       'openvpn_operation_pending': 'Az OpenVPN-munkamenet még aktív',
@@ -1228,7 +1228,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'wireguard_operation_pending':
           'Az előző WireGuard-művelet még nem szabadította fel a natív szolgáltatását.',
       'wireguard_start_failed':
-          'A WireGuard-motor elutasította a konfiguráció aktiválását.',
+          'A $protocol-motor elutasította a konfiguráció aktiválását.',
       'wireguard_stop_timeout':
           'A WireGuard-szolgáltatás a megadott időn belül nem erősítette meg a VPN-interfész felszabadítását.',
       'wireguard_handshake_timeout':
@@ -1314,8 +1314,7 @@ class AppLocalizationsHu extends AppLocalizations {
           'A JNI-hívás az OpenVPN Core felé meghaladta a maximális időtartamot.',
       'openvpn_start_failed':
           'Az Android-szolgáltatás kész, de az OpenVPN Core nem fogadta el a profil indítását.',
-      'openvpn_connection_failed':
-          'Az OpenVPN Core a CONNECTED esemény kiadása előtt leállt.',
+      'openvpn_connection_failed': 'Indítson új kapcsolatot az alkalmazásban.',
       'openvpn_core_status_error':
           'A natív OpenVPN-ciklus hibával ért véget, pontosabb záró esemény nélkül.',
       'openvpn_stopped_before_connected':
@@ -2304,6 +2303,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'A fiókja létrejött. Előfizetése és VPN-hozzáférése megmarad.';
+
+  @override
+  String get guest_claimRecovered =>
+      'Visszaállítottuk a korábban létrehozott fiókodat. A most megadott e-mail-címet és jelszót nem mentettük.';
 
   @override
   String get guest_emailExists =>

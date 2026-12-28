@@ -8,8 +8,12 @@ sdk=iphoneos
 case "$*" in
   "") args+=(--release --no-codesign) ;;
   --signed) args+=(--release --codesign) ;;
+  --staging)
+    python3 -I "$FUZE_ROOT/tools/xcode/staging.py"
+    args+=(--debug --codesign "--dart-define=FUZEVPN_API_BASE_URL=https://$FUZE_STAGING_API_HOST/")
+    ;;
   --simulator) sdk=iphonesimulator; args+=(--simulator --debug --no-codesign) ;;
-  *) fuze_die "usage: bash tools/build-ios.sh [--signed|--simulator]" ;;
+  *) fuze_die "usage: bash tools/build-ios.sh [--signed|--staging|--simulator]" ;;
 esac
 # Release and signed builds must use the Xcode and SDK App Store Connect accepts.
 if [[ "$sdk" == iphoneos ]]; then
@@ -31,9 +35,4 @@ fi
 # Make generated headers available before Xcode scans C++ dependencies.
 # Subsequent builds in Xcode run the same builders for their actual ARCHS.
 bash tools/build-native.sh "$sdk"
-flutter "${args[@]}"
-verify=(--bundle "build/ios/$sdk/Runner.app")
-if [[ "$*" == --signed ]]; then
-  verify+=(--require-signed)
-fi
-python3 tools/xcode/validate_project.py "${verify[@]}"
+python3 -I tools/xcode/flutter_build.py "$sdk" "$(command -v flutter)" "${args[@]}"

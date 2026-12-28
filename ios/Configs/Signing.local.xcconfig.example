@@ -1,6 +1,10 @@
 // Copy to Signing.local.xcconfig. Never include a key, certificate or token.
 DEVELOPMENT_TEAM = ABCDE12345
 
+// Optional Debug-only API host used by both Runner and Dart.
+// For a staging build, set the same expected host for tools/build-ios.sh --staging.
+// FUZE_STAGING_API_HOST = staging.example.test
+
 // Optional manual signing. Set the profile names for the selected build.
 // CODE_SIGN_STYLE = Manual
 // CODE_SIGN_IDENTITY[sdk=iphoneos*] = Apple Development

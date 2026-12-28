@@ -397,10 +397,7 @@ void main() {
         theme: FuzeVpnTheme.light(),
         home: Scaffold(
           body: SingleChildScrollView(
-            child: SubscriptionCard(
-              controller: h.controller.billing,
-              appController: h.controller,
-            ),
+            child: SubscriptionCard(appController: h.controller),
           ),
         ),
       ),

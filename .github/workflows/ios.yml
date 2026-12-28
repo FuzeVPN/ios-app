@@ -111,8 +111,8 @@ jobs:
           for script in tools/*.sh tools/lib/*.sh tools/tests/*.sh; do
             bash -n "$script"
           done
-          python3 tools/xcode/generate_project.py --check
           python3 tools/xcode/validate_project.py
+          python3 -B tools/generate_translations.py --check
           python3 -B tools/tests/test_openvpn_build.py
           python3 -B tools/tests/test_ios_release_checks.py
           python3 -B tools/tests/test_ipa_export.py
@@ -137,6 +137,11 @@ jobs:
         run: |
           set -euo pipefail
           changed="$(git status --porcelain --untracked-files=no)"
+          generated="$(git ls-files --others -- lib/l10n/generated/)"
+          if [[ -n "$generated" ]]; then
+            printf 'Untracked generated translations:\n%s\n' "$generated" >&2
+            exit 1
+          fi
           if [[ -n "$changed" ]]; then
             printf '%s\n' "$changed"
             echo "Commit the exact output of flutter pub get." >&2

@@ -925,6 +925,7 @@ UserProfile _googleRegisteredProfile(String userId) => UserProfile(
 Future<_GoogleControllerHarness> _googleHarness({
   VpnProtocol protocol = VpnProtocol.wireGuard,
   bool nativeLogout = false,
+  _GoogleGuestSessionStore? sessionStore,
 }) async {
   final api = _GoogleControllerApi()
     ..profilesByToken['guest-google-token'] = const UserProfile(
@@ -943,7 +944,10 @@ Future<_GoogleControllerHarness> _googleHarness({
       protocol: protocol,
     );
   final store =
-      (nativeLogout ? _GoogleRenewalSessionStore() : _GoogleGuestSessionStore())
+      (sessionStore ??
+            (nativeLogout
+                ? _GoogleRenewalSessionStore()
+                : _GoogleGuestSessionStore()))
         ..storedSession = _session('guest-google-token')
         ..deviceIds['guest-google-user'] = 'guest-google-device'
         ..tunnel = tunnel;

@@ -595,7 +595,7 @@ class AppLocalizationsMg extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'Mijanona mavitrika ny VPN rehefa mivoaka ny fampiharana. Mba hampiatoana azy, tsindrio ny Hiala ao amin’ny fizarana Fifandraisana.';
+      'Afaka mandeha any ambadika ny VPN. Rehefa havaozina ny taratasy fanamarinana OpenVPN dia mety ho tapaka ny fifandraisana ary mety ho tara ny fifandraisana indray. Mba hampiatoana azy, tsindrio ny Hiala ao amin’ny fizarana Fifandraisana.';
 
   @override
   String get theme_system => 'Rafitra';
@@ -1083,9 +1083,9 @@ class AppLocalizationsMg extends AppLocalizations {
           'Efa ampiasaina ny fanamarinan-tena WireGuard',
       'wireguard_configuration_invalid': 'Tsy mety ny fanamboarana WireGuard',
       'wireguard_operation_pending': 'Mbola mandeha ny asa WireGuard',
-      'wireguard_start_failed': 'Nolavina ny fanombohana WireGuard',
+      'wireguard_start_failed': 'Nolavina ny fanombohana $protocol',
       'wireguard_stop_timeout': 'Tsy voamarina ny fampiatoana ny WireGuard',
-      'wireguard_handshake_timeout': 'Tsy namaly ny WireGuard',
+      'wireguard_handshake_timeout': 'Tsy namaly ny $protocol',
       'openvpn_connection_timeout': 'Tsy namaly ny OpenVPN',
       'openvpn_core_unavailable': 'Tsy azo ampiasaina ny motera OpenVPN',
       'openvpn_operation_pending': 'Mbola mandeha ny fidirana OpenVPN',
@@ -1240,7 +1240,7 @@ class AppLocalizationsMg extends AppLocalizations {
       'wireguard_operation_pending':
           'Tsy mbola nanafaka ny serivisy anatiny ny asa WireGuard teo aloha.',
       'wireguard_start_failed':
-          'Nolavin’ny motera WireGuard ny fampandehanana ny fanamboarana.',
+          'Nolavin’ny motera $protocol ny fampandehanana ny fanamboarana.',
       'wireguard_stop_timeout':
           'Tsy nanamarina ny fanafahana ny interface VPN tao anatin’ny fe-potoana voafetra ny serivisy WireGuard.',
       'wireguard_handshake_timeout':
@@ -1327,7 +1327,7 @@ class AppLocalizationsMg extends AppLocalizations {
       'openvpn_start_failed':
           'Vonona ny serivisy Android, fa tsy nanaiky ny hanomboka ny profil ny OpenVPN Core.',
       'openvpn_connection_failed':
-          'Niato ny OpenVPN Core talohan’ny nandefasany ny hetsika CONNECTED.',
+          'Atombohy ny fifandraisana vaovao ao amin’ny fampiharana.',
       'openvpn_core_status_error':
           'Niafara tamin’ny hadisoana ny faribolan’ny OpenVPN anatiny, tsy nisy hetsika farany mazava kokoa.',
       'openvpn_stopped_before_connected':
@@ -2323,6 +2323,10 @@ class AppLocalizationsMg extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'Voaforona ny kaonty. Voatahiry ny famandrihana sy ny fidirana VPN.';
+
+  @override
+  String get guest_claimRecovered =>
+      'Tafaverina ny kaonty noforoninao teo aloha. Tsy voatahiry ny adiresy mailaka sy ny tenimiafina vao nampidirinao.';
 
   @override
   String get guest_emailExists =>

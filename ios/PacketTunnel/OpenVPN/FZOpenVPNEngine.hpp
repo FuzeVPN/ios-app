@@ -193,6 +193,8 @@ class Engine {
     // Core reconnect(0) of the running session (network change, wake).
     void ReconnectTransport();
     void CheckLiveness();
+    // Zero unless the active worker was declared stalled and asked to stop.
+    std::uint64_t StalledGeneration() const;
     // Re-applies the settings of the established tunnel (split-tunnel
     // domains learned new addresses). A refused update keeps the previous
     // settings.

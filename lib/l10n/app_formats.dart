@@ -3,11 +3,27 @@ import 'package:intl/intl.dart';
 
 import 'app_languages.dart';
 
+/// A region change can leave Flutter's translation locale unchanged.
+class FormattingLocale extends InheritedWidget {
+  const FormattingLocale({
+    super.key,
+    required this.locale,
+    required super.child,
+  });
+  final Locale locale;
+
+  @override
+  bool updateShouldNotify(FormattingLocale oldWidget) =>
+      locale != oldWidget.locale;
+}
+
 abstract final class AppFormats {
-  static Locale localeOf(BuildContext context) => AppLanguages.formattingLocale(
-    Localizations.localeOf(context),
-    WidgetsBinding.instance.platformDispatcher.locales,
-  );
+  static Locale localeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<FormattingLocale>()?.locale ??
+      AppLanguages.formattingLocale(
+        Localizations.localeOf(context),
+        WidgetsBinding.instance.platformDispatcher.locales,
+      );
 
   /// Flutter ships date patterns for most app languages; the others (Hausa,
   /// Malagasy, Somali, Yoruba, Igbo, Kinyarwanda) use day-first British

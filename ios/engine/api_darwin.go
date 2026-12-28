@@ -11,7 +11,7 @@ package main
 // defined in logsink_darwin.go.
 
 /*
-#cgo CFLAGS: -I${SRCDIR}/include
+#cgo CFLAGS: -Iinclude
 #define FUZEENGINE_CGO_PREAMBLE 1
 #include <stdlib.h>
 #include "fuzeengine.h"

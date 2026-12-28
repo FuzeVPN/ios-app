@@ -293,6 +293,92 @@ void main() {
     );
   }
 
+  testWidgets('a keyboard login reserves Back before the next frame', (
+    tester,
+  ) async {
+    final controller = _SettingsLoginController()
+      ..loginResult = Completer<bool>();
+    addTearDown(controller.dispose);
+    await _openLogin(tester, controller);
+    await _fillLogin(tester);
+    final route = ModalRoute.of(tester.element(find.byKey(_dialogKey)))!;
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    expect(controller.isAuthenticating, isTrue);
+    expect(route.popDisposition, RoutePopDisposition.doNotPop);
+    await tester.binding.handlePopRoute();
+    expect(route.isCurrent, isTrue);
+    controller.loginResult!.complete(false);
+    await tester.pumpAndSettle();
+    expect(route.popDisposition, RoutePopDisposition.pop);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byKey(_dialogKey), findsNothing);
+    expect(controller.profile?.isGuest, isTrue);
+  });
+
+  testWidgets('an accepted close rejects a stale submit callback', (
+    tester,
+  ) async {
+    final controller = _SettingsLoginController();
+    addTearDown(controller.dispose);
+    await _openLogin(tester, controller);
+    await _fillLogin(tester);
+    final submit = tester.widget<FilledButton>(find.byKey(_submitKey));
+    await tester.binding.handlePopRoute();
+    submit.onPressed!();
+    await tester.pumpAndSettle();
+    expect(find.byKey(_dialogKey), findsNothing);
+    expect(controller.signIns, isEmpty);
+    expect(controller.profile?.isGuest, isTrue);
+  });
+
+  testWidgets('a personal profile arriving before the dialog is built', (
+    tester,
+  ) async {
+    final controller = _SettingsLoginController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(_settingsApp(controller));
+    await _revealSettings(tester, find.byKey(_entryKey));
+    await tester.tap(find.byKey(_entryKey));
+    controller.profile = const UserProfile(
+      userId: 'converted',
+      identityKind: 'registered',
+      canManageAccount: true,
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(_dialogKey), findsNothing);
+    expect(find.byType(AccountPage), findsOneWidget);
+    expect(controller.signIns, isEmpty);
+  });
+
+  testWidgets('a refreshed guest keeps the login behind password recovery', (
+    tester,
+  ) async {
+    final controller = _SettingsLoginController();
+    addTearDown(controller.dispose);
+    await _openLogin(tester, controller);
+    await _fillLogin(tester);
+    final forgot = find.text('Mot de passe oublié ?');
+    await _revealDialog(tester, forgot);
+    await tester.tap(forgot);
+    await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsOneWidget);
+    controller.confirmVpnAccess();
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsNothing);
+    expect(find.byKey(_dialogKey), findsOneWidget);
+    expect(
+      tester.widget<TextFormField>(find.byKey(_emailKey)).controller!.text,
+      ' member@example.invalid ',
+    );
+    expect(
+      tester.widget<TextFormField>(find.byKey(_passwordKey)).controller!.text,
+      'fixture password',
+    );
+  });
+
   testWidgets('in-flight login blocks dismissal and unlocks after a failure', (
     tester,
   ) async {
@@ -481,6 +567,9 @@ class _SettingsLoginController extends WelcomeUiController {
   @override
   bool get isConnecting => false;
   @override
+  VpnRuntimeState get tunnelState =>
+      const VpnRuntimeState(phase: VpnRuntimePhase.idle);
+  @override
   bool get isLoadingDevices => false;
   @override
   bool get isRevoking => false;
@@ -488,6 +577,12 @@ class _SettingsLoginController extends WelcomeUiController {
   DeviceList get deviceList => const DeviceList(limit: 2, devices: []);
   @override
   bool get deviceListMayBeOutdated => false;
+  @override
+  bool get deviceCleanupPending => false;
+  @override
+  int? get knownDeviceLimit => deviceList.limit;
+  @override
+  int? get knownDeviceUsage => null;
   @override
   ThemeMode get themeMode => ThemeMode.light;
   @override

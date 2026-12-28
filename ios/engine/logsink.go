@@ -39,14 +39,6 @@ const (
 	logXrayVersionMismatch = "xray_version_mismatch"
 )
 
-// allLogCodes lists every code the engine can emit (tests check the shape).
-var allLogCodes = []string{
-	logWGTunIO, logWGConfig, logWGStart, logWGBind, logWGSend, logWGHandshake, logWGEngineError,
-	logAWGInvalidConfig, logWGInvalidConfig, logTunOpenFailed, logProbePassed, logProbeHTTPFailed,
-	logProbeDNSFailed, logXrayError, logXrayWarning, logXrayDialRefused, logXrayBindFailed,
-	logXrayStopTimeout, logXrayVersionMismatch,
-}
-
 type logFunc func(level int32, code string)
 
 // The sink installed by fuze_set_logger (or by tests). Called from any
@@ -100,17 +92,20 @@ func deviceLogCode(format string) string {
 	return logWGEngineError
 }
 
-// newDeviceLogger reports each fixed category at most once for the device,
-// including unknown upstream formats. Verbose output is discarded.
-func newDeviceLogger() *device.Logger {
-	var seen sync.Map
+// The path worker and upstream engine share one set of codes per device.
+type deviceLog struct{ seen sync.Map }
+
+func (l *deviceLog) report(level int32, code string) {
+	if _, duplicate := l.seen.LoadOrStore(code, true); !duplicate {
+		logCode(level, code)
+	}
+}
+
+func (l *deviceLog) logger() *device.Logger {
 	return &device.Logger{
 		Verbosef: device.DiscardLogf,
 		Errorf: func(format string, _ ...any) {
-			code := deviceLogCode(format)
-			if _, duplicate := seen.LoadOrStore(code, true); !duplicate {
-				logCode(logError, code)
-			}
+			l.report(logError, deviceLogCode(format))
 		},
 	}
 }

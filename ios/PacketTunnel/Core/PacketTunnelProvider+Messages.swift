@@ -136,13 +136,10 @@ extension PacketTunnelProvider {
     /// Calls one controller and waits for its reply (bounded).
     func call(_ controller: EngineController, _ request: TunnelRequest,
               timeout: TimeInterval = PacketTunnelProvider.engineCallTimeout) -> TunnelReply {
-        let slot = WireGuardWaitSlot<TunnelReply>()
-        controller.handle(request) { reply in
-            slot.fill(reply)
+        let reply = OneShotReply<TunnelReply>.wait(timeout: timeout) { complete in
+            controller.handle(request, reply: complete)
         }
-        if let answered = slot.wait(timeout: timeout), let reply = answered {
-            return reply
-        }
+        if let reply = reply { return reply }
         TunnelLog.provider.error("provider engine_call_timeout")
         return .failure(request.id, TunnelError("tunnel_failure", details: ["stage": .string("provider_timeout")]))
     }
@@ -355,8 +352,7 @@ extension PacketTunnelProvider {
         let recovering = recoveringOwner
         let stalled = stealthRecoveryStalled
         let replaced = replacedOwner
-        let blocked = blockedOwners
-        let changes = networkChanges
+        let blocked = blockages
         stateLock.unlock()
         var wireSample: EngineStatus?
         if currentOwner.isWireGuardFamily && currentPhase == .tunnel && running {
@@ -381,8 +377,7 @@ extension PacketTunnelProvider {
             relayPort: relay.activePort
         )
         status.replacedOwner = replaced
-        if !blocked.isEmpty { status.blockedOwners = blocked }
-        status.networkChanges = changes
+        blocked.report(to: &status)
         if let sample = wireSample {
             status.received = Int(clamping: sample.rxBytes)
             status.sent = Int(clamping: sample.txBytes)
@@ -390,9 +385,7 @@ extension PacketTunnelProvider {
         } else if running && currentPhase == .tunnel && currentOwner == .openvpn {
             let query = TunnelRequest(method: TunnelMethod.openvpn("trafficStatistics"))
             let counters = call(openVpn, query, timeout: 1).result
-            status.received = counters?["received"]?.intValue.map { Int(clamping: $0) }
-            status.sent = counters?["sent"]?.intValue.map { Int(clamping: $0) }
-            status.latestHandshake = counters?["latestHandshake"]?.intValue.map { Int(clamping: $0) }
+            status.sampleOpenVpnCounters(counters)
         }
         if let recovering = recovering {
             status.owner = recovering

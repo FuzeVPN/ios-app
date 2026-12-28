@@ -12,6 +12,21 @@ struct StealthReplay {
     /// protocol, itself. The attempt after it is the first one.
     static let last = -1
 
+    /// Keep a position relative to an attempt, never an offset into a
+    /// filtered list. A failed relay's identity includes its whole entry
+    /// (two transports can share an address). Keep it sealed like the plan.
+    enum Cursor {
+        case first, last, afterCurrent
+        case afterFailure(StealthReplay)
+
+        static func following(_ failed: TunnelRequest) -> Cursor {
+            let entry = failed.args?["stealth"]
+            let marker = TunnelRequest(method: failed.method, args: entry.map { .object(["stealth": $0]) })
+            guard let saved = StealthReplay(marker) else { return .first }
+            return .afterFailure(saved)
+        }
+    }
+
     private let key: SymmetricKey
     private let sealed: AES.GCM.SealedBox
 
@@ -63,7 +78,21 @@ struct StealthReplay {
         return (replacement, true)
     }
 
-    /// The caller rotates through the attempts usable now.
+    /// Resolve the cursor in the same snapshot used for dispatch. Expiry,
+    /// an app refresh or IPv6 availability can change the list at any time.
+    func request(at cursor: Cursor, ipv6: Bool) -> (request: TunnelRequest, count: Int)? {
+        let previous: TunnelRequest?
+        switch cursor {
+        case .first: return request(index: 0, ipv6: ipv6)
+        case .last: return request(index: StealthReplay.last, ipv6: ipv6)
+        case .afterCurrent: previous = open()
+        case .afterFailure(let saved): previous = saved.open()
+        }
+        let attempts = self.attempts(ipv6: ipv6)
+        guard !attempts.isEmpty else { return nil }
+        return (attempts[successor(of: previous, in: attempts)], attempts.count)
+    }
+
     func request(index: Int, ipv6: Bool) -> (request: TunnelRequest, count: Int)? {
         let attempts = self.attempts(ipv6: ipv6)
         guard index >= StealthReplay.last, !attempts.isEmpty else { return nil }
@@ -74,11 +103,14 @@ struct StealthReplay {
     /// first attempt follows a direct protocol, or an entry no longer listed.
     func following(ipv6: Bool) -> (index: Int, count: Int) {
         let attempts = self.attempts(ipv6: ipv6)
-        guard let entry = open()?.args?["stealth"],
-              let index = attempts.firstIndex(where: { $0.args?["stealth"] == entry }) else {
-            return (0, attempts.count)
-        }
-        return ((index + 1) % attempts.count, attempts.count)
+        return (successor(of: open(), in: attempts), attempts.count)
+    }
+
+    private func successor(of previous: TunnelRequest?, in attempts: [TunnelRequest]) -> Int {
+        guard let previous, let index = attempts.firstIndex(where: {
+            $0.method == previous.method && $0.args?["stealth"] == previous.args?["stealth"]
+        }) else { return 0 }
+        return (index + 1) % attempts.count
     }
 
     /// Stealth rotates through its entries. On expiry only Automatic may fall
@@ -127,8 +159,11 @@ struct StealthReplay {
               let candidates = request.secret?["stealthCandidates"]?.arrayValue,
               candidates.count <= 12 else { return nil }
         guard Int64(Date().timeIntervalSince1970 * 1_000) < expiry else { return [] }
+        var seen = [JSONValue]()
         return candidates.compactMap { candidate in
-            guard let address = candidate["address"]?.stringValue, ipv6 || !address.contains(":") else { return nil }
+            guard let address = candidate["address"]?.stringValue, ipv6 || !address.contains(":"),
+                  !seen.contains(candidate) else { return nil }
+            seen.append(candidate)
             var fields = args
             fields["stealth"] = candidate
             var attempt = request

@@ -22,7 +22,7 @@ if [[ "$xcode_archive" == 1 ]]; then
   # Without ITSEncryptionExportComplianceCode, App Store Connect asks the export
   # compliance questions for every upload: a warning, or an error when the
   # delivery sets FUZE_REQUIRE_EXPORT_COMPLIANCE=1 (docs/IOS.md).
-  compliance=(--export-compliance)
+  compliance=(--export-compliance --flutter-archive)
   if [[ "${FUZE_REQUIRE_EXPORT_COMPLIANCE:-}" == 1 ]]; then
     compliance+=(--require-export-compliance)
   fi
@@ -34,12 +34,15 @@ if [[ "$xcode_archive" == 1 ]]; then
   app_store_id=""
   IFS=, read -r -a dart_defines <<< "${DART_DEFINES:-}"
   for define in ${dart_defines[@]+"${dart_defines[@]}"}; do
-    define="$(printf '%s' "$define" | base64 --decode 2>/dev/null || true)"
-    if [[ "$define" =~ ^FUZE_APP_STORE_ID=([1-9][0-9]*)$ ]]; then
-      app_store_id="${BASH_REMATCH[1]}"
+    # Keep trailing newlines, which invalidate an otherwise numeric value.
+    define="$(printf '%s' "$define" | base64 --decode 2>/dev/null || true; printf .)"
+    define="${define%.}"
+    # Dart uses the last occurrence, even if it is empty or non-numeric.
+    if [[ "$define" == FUZE_APP_STORE_ID=* ]]; then
+      app_store_id="${define#FUZE_APP_STORE_ID=}"
     fi
   done
-  if [[ -z "$app_store_id" ]]; then
+  if ! [[ "$app_store_id" =~ ^[1-9][0-9]*$ ]]; then
     printf 'warning: no --dart-define=FUZE_APP_STORE_ID=<id>: the update link of this archive opens an App Store search\n' >&2
   fi
   # The license page links to <repository>/tree/ios-v<version>-<build>: an
@@ -63,6 +66,7 @@ if [[ "$xcode_archive" == 1 ]]; then
   fi
 fi
 args=(--output "$FUZE_ROOT/build/ios-native")
+simulator=0
 case "$*" in
   --from-xcode)
     case "${PLATFORM_NAME:-}" in
@@ -70,11 +74,26 @@ case "$*" in
       *) fuze_die "unexpected Xcode platform: ${PLATFORM_NAME:-unset}" ;;
     esac
     [[ -n "${ARCHS:-}" ]] || fuze_die "Xcode did not set ARCHS"
-    args+=(--sdk "$PLATFORM_NAME" --archs "$ARCHS")
+    if [[ "$PLATFORM_NAME" == iphonesimulator ]]; then
+      # Parallel Xcode builds share the SDK output directory. Never replace
+      # the libraries another simulator build needs with thin archives.
+      arch_pattern='^[[:space:]]*(arm64([[:space:]]+x86_64)?|x86_64([[:space:]]+arm64)?)[[:space:]]*$'
+      [[ "$ARCHS" =~ $arch_pattern ]] || fuze_die "unsupported simulator architectures: $ARCHS"
+      simulator=1
+      args+=(--sdk "$PLATFORM_NAME" --archs "arm64 x86_64")
+    else
+      args+=(--sdk "$PLATFORM_NAME" --archs "$ARCHS")
+    fi
     ;;
-  iphoneos|iphonesimulator) args+=(--sdk "$1") ;;
-  "") ;;
+  iphoneos) args+=(--sdk "$1") ;;
+  iphonesimulator) simulator=1; args+=(--sdk "$1") ;;
+  "") simulator=1 ;;
   *) fuze_die "usage: bash tools/build-native.sh [iphoneos|iphonesimulator|--from-xcode]" ;;
 esac
 bash tools/build-engine.sh "${args[@]}"
 bash tools/build-openvpn.sh "${args[@]}"
+if [[ "$simulator" == 1 ]]; then
+  for library in fuzeengine ssl crypto fmt lz4 fuzexkey; do
+    xcrun lipo "$FUZE_ROOT/build/ios-native/iphonesimulator/lib/lib$library.a" -verify_arch arm64 x86_64
+  done
+fi

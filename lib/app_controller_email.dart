@@ -52,15 +52,16 @@ extension _EmailAuthentication on VpnAppController {
       return null;
     }
     _challengeRetry.remove(action);
+    bool challengeRefused(ApiException error) =>
+        error.statusCode == 403 &&
+        (error.code == 'turnstile_required' ||
+            error.code == 'turnstile_invalid');
+
     try {
       try {
         return await send(null);
       } on ApiException catch (error) {
-        if (error.statusCode != 403 ||
-            (error.code != 'turnstile_required' &&
-                error.code != 'turnstile_invalid')) {
-          rethrow;
-        }
+        if (!challengeRefused(error)) rethrow;
       }
       if (!isCurrent()) return null;
       if (_api is! EmailChallengeRepository) {
@@ -72,12 +73,7 @@ extension _EmailAuthentication on VpnAppController {
       return await send(proof);
     } on SecurityChallengeException catch (error) {
       if (!isCurrent()) return null;
-      show(switch (error.code) {
-        'cancelled' || 'interrupted' => 'google.challengeCancelled',
-        'expired' => 'google.challengeExpired',
-        'unavailable' => 'google.challengeBlocked',
-        _ => 'google.challengeFailed',
-      });
+      show(error.messageKey);
     } on ApiException catch (error) {
       if (!isCurrent()) return null;
       if (error.statusCode == 503 && error.code == 'turnstile_unavailable') {
@@ -86,9 +82,7 @@ extension _EmailAuthentication on VpnAppController {
         );
         _challengeRetry[action] = deadline;
         unavailable(deadline);
-      } else if (error.statusCode == 403 &&
-          (error.code == 'turnstile_invalid' ||
-              error.code == 'turnstile_required')) {
+      } else if (challengeRefused(error)) {
         // A second challenge refusal ends the attempt. No implicit loop.
         show('google.challengeFailed');
       } else {

@@ -592,7 +592,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'VPN-ul rămâne pornit când părăsești aplicația. Pentru a-l opri, folosește „Deconectează-te” din fila Conexiune.';
+      'VPN-ul poate funcționa în fundal. La reînnoirea certificatului OpenVPN, conexiunea se poate întrerupe, iar reconectarea poate întârzia. Pentru a-l opri, folosește „Deconectează-te” din fila Conexiune.';
 
   @override
   String get theme_system => 'Sistem';
@@ -1084,9 +1084,9 @@ class AppLocalizationsRo extends AppLocalizations {
       'wireguard_identity_in_use': 'Identitatea WireGuard este deja utilizată',
       'wireguard_configuration_invalid': 'Configurație WireGuard nevalidă',
       'wireguard_operation_pending': 'Operațiunea WireGuard este încă activă',
-      'wireguard_start_failed': 'Pornirea WireGuard a fost respinsă',
+      'wireguard_start_failed': 'Pornirea $protocol a fost respinsă',
       'wireguard_stop_timeout': 'Oprirea WireGuard nu este confirmată',
-      'wireguard_handshake_timeout': 'WireGuard nu a răspuns',
+      'wireguard_handshake_timeout': '$protocol nu a răspuns',
       'openvpn_connection_timeout': 'OpenVPN nu a răspuns',
       'openvpn_core_unavailable': 'Motorul OpenVPN nu este disponibil',
       'openvpn_operation_pending': 'Sesiunea OpenVPN este încă activă',
@@ -1237,7 +1237,7 @@ class AppLocalizationsRo extends AppLocalizations {
       'wireguard_operation_pending':
           'Operațiunea WireGuard anterioară nu și-a eliberat încă serviciul nativ.',
       'wireguard_start_failed':
-          'Motorul WireGuard a respins activarea configurației.',
+          'Motorul $protocol a respins activarea configurației.',
       'wireguard_stop_timeout':
           'Serviciul WireGuard nu a confirmat eliberarea interfeței VPN în limita de timp.',
       'wireguard_handshake_timeout':
@@ -1323,8 +1323,7 @@ class AppLocalizationsRo extends AppLocalizations {
           'Un apel JNI către OpenVPN Core a depășit durata maximă.',
       'openvpn_start_failed':
           'Serviciul Android este pregătit, dar OpenVPN Core nu a acceptat pornirea profilului.',
-      'openvpn_connection_failed':
-          'OpenVPN Core s-a oprit înainte de a emite evenimentul CONNECTED.',
+      'openvpn_connection_failed': 'Pornește o conexiune nouă din aplicație.',
       'openvpn_core_status_error':
           'Bucla OpenVPN nativă s-a încheiat cu o eroare și fără un eveniment terminal mai specific.',
       'openvpn_stopped_before_connected':
@@ -2323,6 +2322,10 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'Contul tău a fost creat. Abonamentul și accesul la VPN sunt păstrate.';
+
+  @override
+  String get guest_claimRecovered =>
+      'Contul creat anterior a fost recuperat. Adresa de e-mail și parola introduse acum nu au fost salvate.';
 
   @override
   String get guest_emailExists =>

@@ -203,6 +203,8 @@ func TestStopAllOvertakesAStart(t *testing.T) {
 	opened := useTestDevices(t, loopbackIndex(t), func(context.Context) bool { return false })
 	inner := openTunnelDevice
 	entered, release := make(chan struct{}), make(chan struct{})
+	unblock := sync.OnceFunc(func() { close(release) })
+	defer unblock()
 	openTunnelDevice = func(fd int32) (tun.Device, uint32, error) {
 		close(entered)
 		<-release
@@ -214,8 +216,20 @@ func TestStopAllOvertakesAStart(t *testing.T) {
 	if code := tunnelStart(kindAmneziaWG, 7, []byte(awgFixture)); code != codeBusy {
 		t.Fatalf("a start during a start returned %d", code)
 	}
-	stopAll()
-	close(release)
+	stopped := make(chan struct{})
+	go func() { stopAll(); close(stopped) }()
+	eventually(t, "the cancellation of the pending open", func() bool {
+		engine.Lock()
+		defer engine.Unlock()
+		return engine.draining != nil
+	})
+	select {
+	case <-stopped:
+		t.Fatal("stop completed while a descriptor was still being opened")
+	default:
+	}
+	unblock()
+	<-stopped
 	if code := <-result; code != codeEngineStopped {
 		t.Fatalf("an overtaken start returned %d", code)
 	}
@@ -368,7 +382,7 @@ func TestConcurrentCallsAreSafe(t *testing.T) {
 	stopAll()
 	engine.Lock()
 	defer engine.Unlock()
-	if engine.tunnel != nil || engine.tunnelStarting || engine.stealthStarting {
+	if engine.tunnel != nil || engine.tunnelChange.done != nil || engine.stealthChange.done != nil || engine.draining != nil {
 		t.Fatal("the engine state leaked")
 	}
 }

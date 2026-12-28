@@ -89,9 +89,13 @@ void main() {
     final tunnel = _source('ios/engine/tunnel.go');
     final start = _body(tunnel, 'func openTunnel(', end: '\n}\n');
     final resolve = start.indexOf(
-      'endpoint, resolved := resolveTransport(config.origin, config.endpoint)',
+      'endpoint, resolved := resolveTransport(ctx.Done(), initialLookupBudget, '
+      'config.origin, config.endpoint)',
     );
     expect(resolve, greaterThanOrEqualTo(0));
+    final cancelled = start.indexOf('if ctx.Err() != nil', resolve);
+    expect(cancelled, greaterThan(resolve));
+    expect(start.indexOf('openTunnelDevice(fd)'), greaterThan(cancelled));
     final assign = start.indexOf('config.endpoint = endpoint');
     expect(assign, greaterThan(resolve));
     expect(start.indexOf('config.uapi()'), greaterThan(assign));
@@ -107,13 +111,30 @@ void main() {
     expect(refresh, greaterThan(retry));
     expect(worker.indexOf('t.dev.BindUpdate()'), greaterThan(refresh));
     expect(worker, contains('if needsBind || !resolved {'));
-    expect(
-      _body(tunnel, 'func (t *tunnel) refreshEndpoint()', end: '\n}\n'),
-      contains('resolveTransport(t.origin, t.endpoint)'),
+    final update = _body(
+      tunnel,
+      'func (t *tunnel) refreshEndpoint()',
+      end: '\n}\n',
     );
+    final answer = update.indexOf(
+      'resolveTransport(t.dev.Wait(), pathLookupBudget, t.origin, t.endpoint)',
+    );
+    expect(answer, greaterThanOrEqualTo(0));
+    final changed = update.indexOf('t.pathPending.Load()', answer);
+    expect(changed, greaterThan(answer));
+    expect(update.indexOf('t.bind.setEndpoint('), greaterThan(changed));
+    final dial = _source('ios/engine/stealth_dialer.go');
+    final lookup = dial.indexOf(
+      'resolveTransport(ctx.Done(), pathLookupBudget, t.remote.Addr(), t.remote)',
+    );
+    expect(lookup, greaterThanOrEqualTo(0));
+    final cancelledDial = dial.indexOf('if err := ctx.Err()', lookup);
+    expect(cancelledDial, greaterThan(lookup));
+    final release = dial.indexOf('t.track(id, nil)', cancelledDial);
+    expect(release, greaterThan(cancelledDial));
     expect(
-      _source('ios/engine/stealth_dialer.go'),
-      contains('remote := nat64Transport(t.remote.Addr(), t.remote)'),
+      dial.indexOf('t.openTCP(ctx, network, remote.String())'),
+      greaterThan(release),
     );
     final darwin = _source('ios/engine/nat64_darwin.go');
     expect(darwin, contains('hints.ai_family = AF_UNSPEC;'));

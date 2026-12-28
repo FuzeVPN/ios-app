@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -49,6 +50,43 @@ void main() {
     expect(paragraph.didExceedMaxLines, isFalse);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'the first correction stays visible while the keyboard retreats at 312%',
+    (tester) async {
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = const Size(375, 667)
+        ..viewInsets = const FakeViewPadding(bottom: 250);
+      addTearDown(tester.view.reset);
+      final controller = _UiController();
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(_app(controller, const TextScaler.linear(3.12)));
+      final email = find.byKey(const ValueKey('auth-login-email'));
+      final password = find.byKey(const ValueKey('auth-login-password'));
+      final copy = AppLocalizations.of(
+        tester.element(find.byType(AuthenticationPage)),
+      );
+      await _reveal(tester, password);
+      await tester.showKeyboard(password);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(find.text(copy.validation_required), findsOneWidget);
+      for (final inset in [250.0, 130.0, 0.0]) {
+        tester.view.viewInsets = FakeViewPadding(bottom: inset);
+        await tester.pumpAndSettle();
+        final area = tester.getRect(find.byType(ListView));
+        final error = tester.getRect(find.text(copy.validation_email));
+        expect(tester.getTopLeft(email).dy, greaterThanOrEqualTo(area.top - 1));
+        expect(error.top, greaterThanOrEqualTo(area.top));
+        expect(error.bottom, lessThanOrEqualTo(area.bottom));
+      }
+      // Flutter delays the first validation announcement by one second on iOS.
+      await tester.pump(const Duration(seconds: 1));
+      expect(controller.isAuthenticating, isFalse);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
 
   testWidgets('phone and country correction instructions wrap at 200%', (
     tester,
@@ -191,6 +229,53 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('a back swipe already under way prevents a new login', (
+    tester,
+  ) async {
+    final controller = _UiController();
+    addTearDown(controller.dispose);
+    final navigator = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      _app(
+        controller,
+        TextScaler.noScaling,
+        navigator: navigator,
+        home: const Scaffold(),
+      ),
+    );
+    unawaited(
+      navigator.currentState!.push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              AuthenticationPage(controller: controller, loginOnly: true),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('auth-login-email')),
+      'audit@example.invalid',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('auth-login-password')),
+      'audit-password',
+    );
+    final submit = find.byKey(const ValueKey('auth-login-submit'));
+    await _reveal(tester, submit);
+    final callback = tester.widget<FilledButton>(submit).onPressed!;
+    final swipe = await tester.startGesture(const Offset(2, 220));
+    await swipe.moveBy(const Offset(90, 0));
+    await tester.pump();
+    expect(navigator.currentState!.userGestureInProgress, isTrue);
+    callback();
+    expect(controller.isAuthenticating, isFalse);
+    await swipe.moveBy(const Offset(600, 0));
+    await swipe.up();
+    await tester.pumpAndSettle();
+    expect(find.byType(AuthenticationPage), findsNothing);
+    expect(controller.isSignedIn, isFalse);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   for (final initialWidth in [600.0, 1000.0]) {
     testWidgets(
@@ -595,7 +680,8 @@ Widget _app(
   locale: const Locale('fr'),
   supportedLocales: AppLanguages.supportedLocales,
   localizationsDelegates: AppLocalizationDelegates.all,
-  theme: FuzeVpnTheme.light(),
+  // The app caches its theme. The test process switches platforms per case.
+  theme: FuzeVpnTheme.light().copyWith(platform: defaultTargetPlatform),
   builder: (context, child) => MediaQuery(
     data: MediaQuery.of(context).copyWith(textScaler: scaler),
     child: child!,
@@ -624,6 +710,8 @@ class _UiController extends ChangeNotifier implements VpnAppController {
   bool get isGuestActionBusy => false;
   @override
   bool get awaitingClaimedProfile => false;
+  @override
+  final Object sessionIdentity = Object();
   @override
   String? get guestMessageKey => null;
   @override

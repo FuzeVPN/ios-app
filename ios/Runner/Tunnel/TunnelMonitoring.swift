@@ -1,6 +1,21 @@
 import Foundation
 import NetworkExtension
 
+/// Keep the reason observed at the end until the durable trace is consumed.
+/// A delayed retry must never report it for a new session or connection.
+struct DeferredTunnelEnd {
+    let ticket: UInt64
+    let record: ActiveTunnel
+    let outcome: (status: String, message: String?)
+
+    func matches(_ other: ActiveTunnel, ticket: UInt64) -> Bool {
+        self.ticket == ticket && record.accountId == other.accountId &&
+            record.deviceId == other.deviceId && record.locationId == other.locationId &&
+            (record.owner == other.owner || (record.automatic == true && other.automatic == true)) &&
+            record.connectedAt == other.connectedAt && record.pendingSince == other.pendingSince
+    }
+}
+
 extension TunnelModule {
     func scheduleRefresh(reload: Bool = false) {
         queue.async { [weak self] in self?.refresh(reload: reload) }
@@ -19,6 +34,13 @@ extension TunnelModule {
     }
 
     func refresh(reload: Bool = false) {
+        // Never let getState's fallback reuse a positive sample while we wait
+        // for preferences or a disconnect cause after the system changed.
+        if state.status == "connected", manager.status != .connected || paths.current.online == false {
+            lastSample = nil
+            if !manager.running || manager.status == .disconnecting { publish("disconnecting") }
+            else { publish(.checking, sample: nil) }
+        }
         let initial = !manager.loaded
         if initial || reload {
             do {
@@ -27,12 +49,23 @@ extension TunnelModule {
                 if !manager.loaded { scheduleCheck() }
                 return
             }
-            if state.termination == nil, session.lifecycle.isCurrent(session.lifecycle.ticket()) {
-                let marker = try? openvpn.revocation()
-                if marker != nil || state.revocation != nil {
-                    state.revocation = marker
-                    publish(state.status, state.message, owner: state.owner)
-                }
+        }
+        // An IPC read may outlast getState's deadline. Publish a stoppable
+        // state before any storage or IPC work, even when no binding can yet
+        // be read. An already verified marker keeps its place and protocol.
+        if manager.running, !state.awaitsNextStop, state.termination == nil,
+           manager.status != .disconnecting,
+           state.status == "disconnecting" ||
+            (state.active == nil && state.pending == nil && !state.awaitingAssociation) {
+            try? session.lifecycle.current(session.lifecycle.ticket()) {
+                publish(.checking, sample: nil)
+            }
+        }
+        if initial || reload, state.termination == nil, session.lifecycle.isCurrent(session.lifecycle.ticket()) {
+            let marker = try? openvpn.revocation()
+            if marker != nil || state.revocation != nil {
+                state.revocation = marker
+                publish(state.status, state.message, owner: state.owner)
             }
         }
         if !(initial || reload), !manager.running, state.active != nil || state.pending != nil {
@@ -41,20 +74,25 @@ extension TunnelModule {
             try? manager.load()
         }
         guard manager.running else {
-            // An attempt still waited for after a relaunch ends as a proven
-            // record would, without a record to clear.
+            // A pending marker and a proven record are both durable. Keep
+            // their reason until the same transaction would clear either.
             if let ended = state.active ?? state.pending {
+                let ticket = session.lifecycle.ticket()
                 let cause = manager.lastDisconnectCause()
-                clearActive()
-                if state.termination == nil {
-                    // A stop from Settings, or the late end of a timed-out
-                    // stop, leaves no provider error and ends idle.
-                    let end = TunnelState.unrequestedEnd(authorized: manager.authorized, cause: cause) {
-                        Self.failure($0, owner: ended.owner).code
-                    }
-                    publish(end.status, end.message, owner: end.status == "error" ? ended.owner : nil)
+                guard !manager.running else { scheduleCheck(); return }
+                let end = TunnelState.unrequestedEnd(authorized: manager.authorized, cause: cause) {
+                    Self.failure($0, owner: ended.owner).code
                 }
-            } else if initial || reload {
+                consumeEnd(DeferredTunnelEnd(ticket: ticket, record: ended, outcome: end), visible: true)
+            } else if state.stopUnconfirmed {
+                clearActive()
+                if state.termination == nil { publish("idle") }
+            } else if state.awaitingAssociation, state.termination == nil {
+                // The system ended the provider before its binding could be
+                // read. It is now safe to return to idle, even without a record.
+                publish("idle")
+                reportUnseenEnd()
+            } else if initial || reload || retryUnseenEnd {
                 reportUnseenEnd()
             }
             return
@@ -65,6 +103,15 @@ extension TunnelModule {
         if state.awaitsNextStop {
             // A stop timeout leaves the record, or the attempt still shown,
             // in place for the next stop.
+            if state.pendingWithdrawal {
+                state.pendingWithdrawal = !ActiveTunnel.clearPending(in: store)
+            }
+            return
+        }
+        // A provider already leaving is not an unowned attempt to reject.
+        // Let NetworkExtension finish and supply its reason before cleanup.
+        if manager.status == .disconnecting {
+            if state.status != "disconnecting" { publish("disconnecting") }
             return
         }
         var recovered = false
@@ -75,6 +122,7 @@ extension TunnelModule {
             do {
                 guard let record = try ActiveTunnel.read(from: store) ?? adoptPending(ticket: ticket),
                       try accountStillBound(record) else {
+                    guard manager.running, manager.status != .disconnecting else { return }
                     try stop(interrupt: true)
                     return
                 }
@@ -115,6 +163,11 @@ extension TunnelModule {
         let before = paths.current
         let sampledAt = TunnelState.now
         let status = try? manager.client?.status(timeout: 0.8)
+        if !manager.running || manager.status == .disconnecting ||
+            state.waitingForEnd(of: active, sample: status) {
+            try? session.lifecycle.current(ticket) { publish(.checking, sample: nil) }
+            return
+        }
         if status?.owner == .stealth, active.owner == .stealth {
             refreshStealthEntries(ticket: ticket)
         }
@@ -146,27 +199,65 @@ extension TunnelModule {
         }
     }
 
+    /// The provider has stopped irrespective of storage availability. The
+    /// notice, however, must wait for durable consumption, also across launches.
+    private func consumeEnd(_ ended: DeferredTunnelEnd, visible: Bool) {
+        let consumed = clearActive()
+        guard state.termination == nil else { return }
+        try? session.lifecycle.current(ended.ticket) {
+            guard consumed else {
+                deferredEnd = ended
+                retryUnseenEnd = true
+                if visible { publish("idle") }
+                scheduleCheck()
+                return
+            }
+            let end = ended.outcome
+            if visible || end.message != nil {
+                publish(end.status, end.message, owner: end.status == "error" ? ended.record.owner : nil)
+            }
+        }
+    }
+
     /// The provider of a saved record, or of an interrupted connection, ended
     /// while this process was not running. Tell its failure once; a stop from
     /// Settings, or a confirmed stop the app's termination interrupted, stays
     /// idle.
     private func reportUnseenEnd() {
-        let proven = (try? store.read(StoreKeys.activeTunnel)) != nil
-        guard proven || (try? store.read(StoreKeys.pendingTunnel)) != nil else { return }
-        let saved = proven ? (try? ActiveTunnel.read(from: store)) : (try? ActiveTunnel.readPending(from: store))
+        retryUnseenEnd = false
         let ticket = session.lifecycle.ticket()
-        guard let record = saved, state.termination == nil, (try? accountStillBound(record)) == true else {
-            clearActive()
+        guard state.termination == nil, session.lifecycle.isCurrent(ticket) else {
+            deferredEnd = nil
             return
         }
-        let cause = manager.lastDisconnectCause()
-        clearActive()
-        let end = TunnelState.unseenEnd(authorized: manager.authorized, cause: cause) {
-            Self.failure($0, owner: record.owner).code
-        }
-        guard let code = end.message else { return }
-        try? session.lifecycle.current(ticket) {
-            publish(end.status, code, owner: end.status == "error" ? record.owner : nil)
+        do {
+            guard let record = try ActiveTunnel.read(from: store) ?? ActiveTunnel.readPending(from: store)
+            else { deferredEnd = nil; return }
+            let bound = try accountStillBound(record)
+            let ended: DeferredTunnelEnd
+            if let deferredEnd, deferredEnd.matches(record, ticket: ticket) {
+                ended = deferredEnd
+            } else {
+                let cause = manager.lastDisconnectCause()
+                let end = TunnelState.unseenEnd(authorized: manager.authorized, cause: cause) {
+                    Self.failure($0, owner: record.owner).code
+                }
+                ended = DeferredTunnelEnd(ticket: ticket, record: record, outcome: end)
+            }
+            try session.lifecycle.current(ticket) {
+                guard !manager.running else {
+                    retryUnseenEnd = true
+                    scheduleCheck()
+                    return
+                }
+                guard bound else { clearActive(); return }
+                consumeEnd(ended, visible: false)
+            }
+        } catch let error as BridgeError where error.code == "secure_storage_corrupt" {
+            clearActive()
+        } catch {
+            retryUnseenEnd = true
+            scheduleCheck()
         }
     }
 
@@ -181,19 +272,25 @@ extension TunnelModule {
     /// the old identity generation waits for the next proof.
     private func adoptPending(ticket: UInt64) throws -> ActiveTunnel? {
         guard let marker = try ActiveTunnel.readPending(from: store) else { return nil }
-        let bound = try store.snapshot { transaction in
-            try transaction.checkRestoration()
-            return marker.bound(activeUser: transaction.read(StoreKeys.activeUser),
-                                device: transaction.read(StoreKeys.currentDevice(marker.accountId)))
-        }
-        guard bound else { return nil }
+        guard try accountStillBound(marker) else { return nil }
         let system = manager.status
         let sample = try? manager.client?.status(timeout: 1.5)
+        if !manager.running || manager.status == .disconnecting ||
+            state.waitingForEnd(of: marker, sample: sample) {
+            throw PendingTunnelUnsettled(marker: marker)
+        }
         switch marker.adoption(by: sample, systemConnected: system == .connected,
                                systemSettling: system == .connecting || system == .reasserting) {
         case .adopt(let record):
             return try session.lifecycle.current(ticket) {
-                try record.persist(in: store)
+                do {
+                    try record.persist(in: store)
+                } catch let error as BridgeError where error.code == "secure_storage_write_failed"
+                    || error.code == "secure_storage_read_failed" {
+                    // This attempt is still bound and its marker survived
+                    // the failed transaction. Keep Cancel available.
+                    throw PendingTunnelUnsettled(marker: marker)
+                }
                 if record.owner == .openvpn { try? store.remove(StoreKeys.quickTileProfile) }
                 return record
             }
@@ -207,8 +304,8 @@ extension TunnelModule {
     private func accountStillBound(_ record: ActiveTunnel) throws -> Bool {
         try store.snapshot { transaction in
             try transaction.checkRestoration()
-            return transaction.read(StoreKeys.activeUser) == record.accountId &&
-                transaction.read(StoreKeys.currentDevice(record.accountId)) == record.deviceId
+            return record.bound(activeUser: transaction.read(StoreKeys.activeUser),
+                                device: transaction.read(StoreKeys.currentDevice(record.accountId)))
         }
     }
 

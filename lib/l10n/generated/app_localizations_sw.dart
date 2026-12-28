@@ -591,7 +591,7 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'VPN inabaki imewashwa unapoondoka kwenye programu. Ili kuisimamisha, tumia Tenganisha kwenye kichupo cha Muunganisho.';
+      'VPN inaweza kufanya kazi chinichini. Wakati cheti cha OpenVPN kinasasishwa, muunganisho unaweza kukatika na kuunganisha tena kunaweza kuchelewa. Ili kuisimamisha, tumia Tenganisha kwenye kichupo cha Muunganisho.';
 
   @override
   String get theme_system => 'Mfumo';
@@ -1071,9 +1071,9 @@ class AppLocalizationsSw extends AppLocalizations {
       'wireguard_identity_in_use': 'Utambulisho wa WireGuard unatumika tayari',
       'wireguard_configuration_invalid': 'Usanidi wa WireGuard si sahihi',
       'wireguard_operation_pending': 'Operesheni ya WireGuard bado inaendelea',
-      'wireguard_start_failed': 'WireGuard imekataa kuanza',
+      'wireguard_start_failed': '$protocol imekataa kuanza',
       'wireguard_stop_timeout': 'Kusimamisha WireGuard hakujathibitishwa',
-      'wireguard_handshake_timeout': 'WireGuard haijajibu',
+      'wireguard_handshake_timeout': '$protocol haijajibu',
       'openvpn_connection_timeout': 'OpenVPN haijajibu',
       'openvpn_core_unavailable': 'Injini ya OpenVPN haipatikani',
       'openvpn_operation_pending': 'Kipindi cha OpenVPN bado kinatumika',
@@ -1225,7 +1225,7 @@ class AppLocalizationsSw extends AppLocalizations {
           'Anwani, DNS, ufunguo wa seva, au njia za WireGuard zilizopokelewa si sahihi.',
       'wireguard_operation_pending':
           'Operesheni iliyotangulia ya WireGuard bado haijaachilia huduma yake asilia.',
-      'wireguard_start_failed': 'Injini ya WireGuard imekataa kuwasha usanidi.',
+      'wireguard_start_failed': 'Injini ya $protocol imekataa kuwasha usanidi.',
       'wireguard_stop_timeout':
           'Huduma ya WireGuard haikuthibitisha kuachilia kiolesura cha VPN ndani ya muda uliowekwa.',
       'wireguard_handshake_timeout':
@@ -1311,8 +1311,7 @@ class AppLocalizationsSw extends AppLocalizations {
           'Mwito wa JNI kwenda OpenVPN Core umezidi muda wake wa juu zaidi.',
       'openvpn_start_failed':
           'Huduma ya Android iko tayari, lakini OpenVPN Core haikukubali kuanzisha wasifu.',
-      'openvpn_connection_failed':
-          'OpenVPN Core imesimama kabla ya kutoa tukio la CONNECTED.',
+      'openvpn_connection_failed': 'Anzisha muunganisho mpya kwenye programu.',
       'openvpn_core_status_error':
           'Kitanzi asilia cha OpenVPN kimemaliza kwa hitilafu bila tukio maalum la mwisho.',
       'openvpn_stopped_before_connected':
@@ -2299,6 +2298,10 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'Akaunti yako imeundwa. Usajili wako na ufikiaji wako wa VPN vimehifadhiwa.';
+
+  @override
+  String get guest_claimRecovered =>
+      'Akaunti uliyofungua awali imerejeshwa. Anwani ya barua pepe na nenosiri uliloweka sasa havijahifadhiwa.';
 
   @override
   String get guest_emailExists =>

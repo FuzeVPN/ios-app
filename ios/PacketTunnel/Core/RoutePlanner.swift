@@ -30,14 +30,6 @@ struct RoutePlan: Equatable {
     /// nil = no DNS settings (system resolvers untouched).
     var dnsServers: [String]?
     var mtu: Int
-
-    /// Tunnel addresses as "address/length" (diagnostics).
-    var addressFamilies: [String] {
-        var result: [String] = []
-        if ipv4 != nil { result.append("ipv4") }
-        if ipv6 != nil { result.append("ipv6") }
-        return result
-    }
 }
 
 /// Addresses of a running tunnel, after validation and IPv4-only filtering.

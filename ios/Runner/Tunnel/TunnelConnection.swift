@@ -38,9 +38,7 @@ extension TunnelModule {
                     guard !stages.isEmpty else { throw BridgeError("cached_profile_unavailable") }
                 }
                 guard !cancelled() else { throw BridgeError.cancelled }
-                if self.manager.running || self.state.active != nil || self.state.pending != nil {
-                    try self.stop()
-                }
+                if self.needsStop { try self.stop() }
                 guard !cancelled() else { throw BridgeError.cancelled }
                 try self.session.requireCurrent(accountId: accountId, deviceId: deviceId)
                 if owner == .openvpn {
@@ -56,6 +54,7 @@ extension TunnelModule {
                 reply.success(nil)
             } catch {
                 var stoppedOutside = false
+                var reason = error
                 if started {
                     owner = self.state.active?.owner ?? owner
                     let system = self.manager.status
@@ -63,7 +62,13 @@ extension TunnelModule {
                         error, systemConnected: system == .connected || system == .reasserting)
                     do { try self.stop(interrupt: true) }
                     catch { reply.failure(error); return }
-                    stoppedOutside = lost && self.manager.lastDisconnectCause() == .none
+                    if lost {
+                        switch self.manager.lastDisconnectCause() {
+                        case .none: stoppedOutside = true
+                        case .provider(let cause): reason = cause
+                        case .system, .unanswered: break
+                        }
+                    }
                     // Another app's VPN may have disabled this configuration
                     // in the meantime.
                     try? self.manager.load(cancelled: cancelled)
@@ -73,7 +78,7 @@ extension TunnelModule {
                     return
                 }
                 let failure = TunnelState.startFailure(
-                    Self.failure(error, owner: owner), stoppedOutside: stoppedOutside,
+                    Self.failure(reason, owner: owner), stoppedOutside: stoppedOutside,
                     authorized: !started || self.manager.authorized)
                 if self.state.active == nil, failure.code != "session_operation_cancelled",
                    failure.code != "cached_profile_unavailable" {
@@ -88,13 +93,32 @@ extension TunnelModule {
                          call: BridgeCall, ticket: UInt64, cancelled: () -> Bool) throws {
         var stages = stages
         var before = path
+        routes.beginAttempt()
         var pending = automatic ? routes.plan(stages, path: before) : stages
-        var retriedNetwork = false
+        var attempts = TunnelAttempts()
+        var relayIPv6 = path.ipv6
+
+        // IPv6 availability can change without a new attachment. Preserve
+        // the order and exclusions of the direct stages on the same path.
+        @discardableResult
+        func refreshRelays(on path: TunnelPaths.Snapshot) throws -> Bool {
+            guard relayIPv6 != path.ipv6, stages.contains(where: { $0.owner == .stealth }) else { return false }
+            relayIPv6 = path.ipv6
+            stages = try wireProfiles.stages(for: call, ipv6: relayIPv6)
+            pending.removeAll { $0.owner == .stealth }
+            if automatic, !stages.contains(where: { $0.owner == .stealth }) {
+                pending = attempts.remainingDirect(stages)
+            } else {
+                pending += attempts.remainingRelays(stages)
+            }
+            return true
+        }
+
         // Direct stages that failed, and the network each one failed on.
         var failures = [(stage: TunnelStage, path: TunnelPaths.Snapshot)]()
         while !pending.isEmpty {
             guard !cancelled() else { throw BridgeError.cancelled }
-            let stage = pending.removeFirst()
+            var stage = pending.removeFirst()
             let relayed = pending.first { $0.owner == .stealth }?.connect.args?["endpoint"]?.stringValue
             try session.requireCurrent(accountId: stage.accountId, deviceId: stage.deviceId)
             state.active = ActiveTunnel(stage)
@@ -110,12 +134,24 @@ extension TunnelModule {
             try manager.prepare(stage.prepare, cancelled: cancelled)
             guard let client = manager.client else { throw TunnelError("broker_unavailable") }
             var sampledAt: Int?
+            var proofPath = paths.current
             func readProof() throws -> TunnelSessionStatus {
                 sampledAt = TunnelState.now
+                proofPath = paths.current
                 return try client.status(timeout: 1.5)
             }
             var late: TunnelSessionStatus?
+            var issued = false
             do {
+                // All entries share this preparation and marker. Select the
+                // first still usable address just before the actual send.
+                if stage.owner == .stealth, try refreshRelays(on: paths.current) {
+                    guard pending.first?.owner == .stealth else {
+                        let expired = !stages.contains { $0.owner == .stealth }
+                        throw TunnelError(expired ? "stealth_entries_unavailable" : "stealth_transport_failed")
+                    }
+                    stage = pending.removeFirst()
+                }
                 // The extension can move on by itself from a protocol that
                 // freezes right after its proof.
                 var request = stage.request(automatic: automatic, pending: pending, plan: stages)
@@ -125,6 +161,8 @@ extension TunnelModule {
                    let moved = request.afterRoaming() {
                     request = moved
                 }
+                attempts.sent(stage)
+                issued = true
                 try client.send(request, timeout: 80, cancelled: cancelled)
             } catch let error as TunnelError where error.code == "broker_response_timeout" {
                 // A suspended process can miss connect's reply although the
@@ -146,27 +184,56 @@ extension TunnelModule {
                 // Transport loss or a timeout on the IPC itself does not
                 // establish that an engine stopped. Only advance on an
                 // explicit provider failure that has returned to standby.
-                guard stage.owner.isWireGuardFamily, Self.canAdvance(error) else { throw error }
+                let expired = automatic && stage.owner == .stealth && error.code == "stealth_entries_unavailable"
+                guard stage.owner.isWireGuardFamily, expired || Self.canAdvance(error) else { throw error }
+                guard !cancelled() else { throw BridgeError.cancelled }
+                if paths.current.online == false { throw BridgeError("network_unavailable") }
+                guard automatic || stage.owner == .stealth else { throw error }
+                // Even a final failure can arrive on another network. Do
+                // not issue another command without confirmed standby.
+                let status: TunnelSessionStatus
+                do {
+                    status = try client.status(timeout: 1.5)
+                } catch {
+                    if automatic && pending.isEmpty { routes.forget(stage) }
+                    throw error
+                }
+                guard !status.engineRunning, status.phase == .standby, !status.connectInFlight,
+                      status.recovering != true else {
+                    if automatic && pending.isEmpty { routes.forget(stage) }
+                    throw error
+                }
                 guard !cancelled() else { throw BridgeError.cancelled }
                 let after = paths.current
                 if after.online == false { throw BridgeError("network_unavailable") }
-                if automatic {
+                if automatic, stage.owner != .stealth {
                     failures.append((stage, before))
-                    if !retriedNetwork, after.online == true, after.generation != before.generation {
-                        retriedNetwork = true
-                        before = after
+                }
+                let providerMoved = routes.countNetworks(status)
+                if providerMoved || before.generation != after.generation { failures.removeAll() }
+                if automatic, attempts.restartIfMoved(before: before, after: after, providerMoved: providerMoved) {
+                    before = after
+                    relayIPv6 = after.ipv6
+                    stages = try wireProfiles.stages(for: call, ipv6: after.ipv6)
+                    pending = routes.plan(stages, path: after)
+                } else if expired {
+                    // This entire batch shares the expiry refused by the
+                    // provider. Keep only direct stages not attempted yet.
+                    if issued {
                         stages = try wireProfiles.stages(for: call, ipv6: after.ipv6)
-                        pending = routes.plan(stages, path: after)
                     }
+                    stages.removeAll { $0.owner == .stealth }
+                    pending = attempts.remainingDirect(stages)
+                } else if issued {
+                    // If the last address disappeared during preparation,
+                    // refreshing it again after every standby check could
+                    // loop without issuing a single command on a flaky path.
+                    try refreshRelays(on: after)
                 }
                 guard !pending.isEmpty else {
                     // Nothing passed: the network or the server was down, not
                     // one protocol. The next connection tries them all.
                     if automatic { routes.forget(stage) }
-                    throw error
-                }
-                let status = try client.status(timeout: 1.5)
-                guard !status.engineRunning, status.phase == .standby, !status.connectInFlight else {
                     throw error
                 }
                 continue
@@ -192,11 +259,19 @@ extension TunnelModule {
             // After a suspension, Automatic may already have moved to another
             // engine inside the extension: that stage is then proven.
             let proven = marker.provenStage(stage, of: stages, by: proof)
-            guard let observation = observe(proof, owner: proven.owner) else {
+            guard observe(proof, owner: proven.owner) != nil else {
+                // A failed OpenVPN engine can disappear before NE changes
+                // status. Read its explicit cause before our stop clears it.
+                if stage.owner == .openvpn, proof.owner == .openvpn, proof.phase == .tunnel,
+                   !proof.engineRunning, !proof.connectInFlight,
+                   case .provider(let cause) = manager.lastDisconnectCause(),
+                   cause.code.hasPrefix("openvpn_") || cause.code == "connection_cancelled" {
+                    throw cause
+                }
                 throw BridgeError(stage.owner == .openvpn ?
                     "openvpn_connection_proof_missing" : "wireguard_handshake_timeout")
             }
-            try session.lifecycle.current(ticket) {
+            let observation = try session.lifecycle.current(ticket) { () throws -> TunnelObservation in
                 guard !cancelled() else { throw BridgeError.cancelled }
                 try session.requireCurrent(accountId: stage.accountId, deviceId: stage.deviceId)
                 if stage.owner == .openvpn {
@@ -210,10 +285,18 @@ extension TunnelModule {
                 record.stealthEndpoint = record.stealthEndpoint ?? relayed
                 try record.persist(in: store)
                 guard !cancelled() else { throw BridgeError.cancelled }
+                // Persistence can outlast the provider or the network that gave
+                // us the proof. Only this final observation can confirm success.
+                guard manager.running, manager.status != .disconnecting,
+                      let observation = observe(proof, owner: proven.owner) else {
+                    throw TunnelError("broker_unavailable")
+                }
                 state.active = record
                 lastSample = .now()
                 publish(observation, sample: proof, sampledAt: sampledAt)
+                return observation
             }
+            if routes.countNetworks(proof) { failures.removeAll() }
             routes.begin(proof, manual: automatic ? nil : proven)
             if observation == .connected {
                 // This stage passed where the ones before it failed.
@@ -224,6 +307,17 @@ extension TunnelModule {
                     routes.observe(failure.stage, success: false, before: failure.path, after: after)
                 }
                 routes.observe(proven, success: true, before: before, after: after)
+            } else if automatic {
+                let after = paths.current
+                for failure in failures {
+                    routes.awaitFallback(for: failure.stage, before: failure.path, after: after)
+                }
+            }
+            // The extension may have already left a frozen protocol by
+            // the first proof. There may be no later sample before stop.
+            if automatic, proof.owner == proven.owner, proof.owner.isWireGuardFamily {
+                routes.follow(proof, accountId: proven.accountId, deviceId: proven.deviceId,
+                              locationId: proven.locationId, before: proofPath, after: paths.current)
             }
             scheduleCheck()
             return

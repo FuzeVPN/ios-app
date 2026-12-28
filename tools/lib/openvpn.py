@@ -18,6 +18,7 @@ import tempfile
 
 TOOLS = Path(__file__).resolve().parents[1]
 PINS = TOOLS / "openvpn-pins.json"
+RECIPE = Path(__file__).read_bytes()
 TARGETS = {
     "iphoneos": {"arm64": "ios64-xcrun"},
     "iphonesimulator": {
@@ -67,9 +68,9 @@ def archive(cache, name, pin):
     return path
 
 
-def verified_sources(cache):
+def verified_sources(cache, manifest):
     return {name: archive(cache, name, pin)
-            for name, pin in json.loads(PINS.read_text()).items()}
+            for name, pin in json.loads(manifest).items()}
 
 
 def extract(path, destination):
@@ -183,7 +184,29 @@ def build_slice(sdk, arch, sysroot, src, tmp, headers):
     return generated
 
 
-def build(output, sdk, archs, cache):
+def output_digest(destination):
+    """Include every generated header, source, notice and static archive."""
+    libraries = [destination / "lib" / f"lib{name}.a" for name in LIBS]
+    include = destination / "include"
+    notices = destination / "openvpn-notices"
+    if not include.is_dir() or not notices.is_dir():
+        return None
+    result = hashlib.sha256()
+    files = libraries + sorted(include.rglob("*")) + sorted(notices.rglob("*"))
+    for path in files:
+        if path.is_dir() and path not in libraries:
+            continue
+        if not path.is_file() or (path in libraries and path.stat().st_size == 0):
+            return None
+        result.update(path.relative_to(destination).as_posix().encode() + b"\0")
+        result.update(digest(path).encode())
+    return result.hexdigest()
+
+
+def build(output, sdk, archs, cache, manifest=None):
+    # Keep one immutable manifest from the input digest to source selection.
+    if manifest is None:
+        manifest = PINS.read_bytes()
     destination = output / sdk
     lib = destination / "lib"
     lib.mkdir(parents=True, exist_ok=True)
@@ -191,24 +214,23 @@ def build(output, sdk, archs, cache):
         ["xcrun", "--sdk", sdk, "--show-sdk-path"], text=True
     ).strip()
     fingerprint = hashlib.sha256(
-        Path(__file__).read_bytes() + PINS.read_bytes()
+        RECIPE + manifest
         + subprocess.check_output(["xcodebuild", "-version"])
         + json.dumps([sdk, sysroot, archs]).encode()
     ).hexdigest()
     stamp = lib / ".openvpn.stamp"
-    headers = ("client/ovpncli.cpp", "openvpn/crypto/data_epoch.cpp",
-               "openssl/configuration.h", "fmt/format.h", "asio.hpp", "lz4.h")
-    if (stamp.is_file() and stamp.read_text() == fingerprint
-            and all((lib / f"lib{name}.a").is_file() for name in LIBS)
-            and all((destination / "include" / h).is_file() for h in headers)
-            and all((destination / "openvpn-notices" / f"{n}.txt").is_file() for n in NOTICES)):
-        print(f"OpenVPN dependencies are current for {sdk} ({' '.join(archs)})")
-        return
+    if stamp.is_file():
+        saved = stamp.read_bytes().splitlines()
+        if len(saved) == 2 and saved[0] == fingerprint.encode():
+            contents = output_digest(destination)
+            if contents and saved[1] == contents.encode():
+                print(f"OpenVPN dependencies are current for {sdk} ({' '.join(archs)})")
+                return
 
     with tempfile.TemporaryDirectory(prefix="openvpn-", dir=output) as folder:
         work = Path(folder)
         src = work / "sources"
-        for name, path in verified_sources(cache).items():
+        for name, path in verified_sources(cache, manifest).items():
             extract(path, src / name)
         include = work / "include"
         source_headers(src, include, work / "openvpn-notices")
@@ -233,7 +255,10 @@ def build(output, sdk, archs, cache):
             (work / folder).replace(dest)
         for name in LIBS:
             (work / f"lib{name}.a").replace(lib / f"lib{name}.a")
-        stamp.write_text(fingerprint)
+        contents = output_digest(destination)
+        if not contents:
+            raise SystemExit(f"error: incomplete OpenVPN build for {sdk}")
+        stamp.write_text(f"{fingerprint}\n{contents}\n")
 
 
 def main():
@@ -255,14 +280,19 @@ def main():
     cache.mkdir(parents=True, exist_ok=True)
     with (cache / ".openvpn.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
+        manifest = PINS.read_bytes()
         if args.initialize:
-            verified_sources(cache)
+            verified_sources(cache, manifest)
             return
-        for sdk in ([args.sdk] if args.sdk else TARGETS):
-            archs = list(TARGETS[sdk]) if args.archs is None else args.archs.split()
-            if not archs or len(set(archs)) != len(archs) or set(archs) - set(TARGETS[sdk]):
-                parser.error(f"unsupported architectures for {sdk}: {archs}")
-            build(output, sdk, archs, cache)
+        # Different toolchain caches can publish to the same Xcode products.
+        output.mkdir(parents=True, exist_ok=True)
+        with (output / ".openvpn-build.lock").open("a") as publication:
+            fcntl.flock(publication, fcntl.LOCK_EX)
+            for sdk in ([args.sdk] if args.sdk else TARGETS):
+                archs = list(TARGETS[sdk]) if args.archs is None else args.archs.split()
+                if not archs or len(set(archs)) != len(archs) or set(archs) - set(TARGETS[sdk]):
+                    parser.error(f"unsupported architectures for {sdk}: {archs}")
+                build(output, sdk, archs, cache, manifest)
 
 
 if __name__ == "__main__":

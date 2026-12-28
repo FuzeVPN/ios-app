@@ -42,14 +42,7 @@ def download_flag(pair):
 with concurrent.futures.ThreadPoolExecutor(max_workers=10) as pool:
     hashes = dict(pool.map(download_flag, sorted(flags.items())))
 
-names = {}
-for language in ['fr', 'en', 'de', 'es']:
-    url = f'https://raw.githubusercontent.com/unicode-org/cldr-json/{CLDR}/cldr-json/cldr-localenames-full/main/{language}/territories.json'
-    source = json.loads(fetch(url))['main'][language]['localeDisplayNames']['territories']
-    names[language] = {key: value for key, value in source.items() if re.fullmatch('[A-Z]{2}', key)}
-
 dart = '// Generated from Unicode CLDR 47.0.0. See assets/licenses/UNICODE.txt.\n'
-dart += 'const Map<String, Map<String, String>> countryNames = ' + json.dumps(names, ensure_ascii=False, indent=2) + ';\n'
 dart += '\nconst Set<String> bundledCountryFlags = {\n' + ''.join(f"  '{code}',\n" for code in sorted(flags)) + '};\n'
 folds = {}
 for number in list(range(0xA0, 0x0250)) + list(range(0x1E00, 0x1F00)):
@@ -66,4 +59,4 @@ save('assets/licenses/TWEMOJI.txt', fetch(f'https://raw.githubusercontent.com/tw
 save('assets/licenses/UNICODE.txt', fetch(f'https://raw.githubusercontent.com/unicode-org/cldr-json/{CLDR}/LICENSE'))
 provenance = {'twemoji_tag': TWEMOJI, 'cldr_tag': CLDR, 'twemoji_tree_sha': tree['sha'], 'flags_sha256': hashes}
 save('assets/licenses/country-assets.json', json.dumps(provenance, indent=2).encode())
-print(f'Bundled {len(flags)} flags and {len(names)} country-name languages.')
+print(f'Bundled {len(flags)} flags.')

@@ -176,11 +176,11 @@ class _Storage {
     final messenger = tester.binding.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(channel, _handle);
     addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
-    final store = NativeSecureStore(NativeVpnBridge(channel: channel));
+    final bridge = NativeVpnBridge(channel: channel);
     final controller = VpnAppController(
       api: _Api(),
-      preferences: store,
-      sessionStore: store,
+      preferences: bridge,
+      sessionStore: NativeSecureStore(bridge),
       tunnel: _Tunnel(),
     );
     addTearDown(controller.dispose);

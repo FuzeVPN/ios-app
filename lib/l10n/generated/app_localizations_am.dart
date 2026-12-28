@@ -573,7 +573,7 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'መተግበሪያውን ሲለቁ VPN በርቶ ይቆያል። ለማቆም በ“ግንኙነት” ትር ላይ “ግንኙነት ያቋርጡ” የሚለውን ይጠቀሙ።';
+      'VPN በስተጀርባ ሊሠራ ይችላል። የOpenVPN የምስክር ወረቀት ሲታደስ ግንኙነቱ ሊቋረጥና ዳግም መገናኘት ሊዘገይ ይችላል። ለማቆም በ“ግንኙነት” ትር ላይ “ግንኙነት ያቋርጡ” የሚለውን ይጠቀሙ።';
 
   @override
   String get theme_system => 'ስርዓት';
@@ -1013,9 +1013,9 @@ class AppLocalizationsAm extends AppLocalizations {
       'wireguard_identity_in_use': 'የWireGuard ማንነት አስቀድሞ በጥቅም ላይ ነው',
       'wireguard_configuration_invalid': 'የWireGuard ውቅር ልክ አይደለም',
       'wireguard_operation_pending': 'የWireGuard ስራ አሁንም በሂደት ላይ ነው',
-      'wireguard_start_failed': 'የWireGuard መጀመር ውድቅ ተደርጓል',
+      'wireguard_start_failed': 'የ$protocol መጀመር ውድቅ ተደርጓል',
       'wireguard_stop_timeout': 'የWireGuard ማቆም አልተረጋገጠም',
-      'wireguard_handshake_timeout': 'WireGuard ምላሽ አልሰጠም',
+      'wireguard_handshake_timeout': '$protocol ምላሽ አልሰጠም',
       'openvpn_connection_timeout': 'OpenVPN ምላሽ አልሰጠም',
       'openvpn_core_unavailable': 'የOpenVPN ሞተር አይገኝም',
       'openvpn_operation_pending': 'የOpenVPN ክፍለ ጊዜ አሁንም ንቁ ነው',
@@ -1156,7 +1156,7 @@ class AppLocalizationsAm extends AppLocalizations {
           'የተቀበሉት የWireGuard አድራሻ፣ DNS፣ የአገልጋይ ቁልፍ ወይም መስመሮች ልክ አይደሉም።',
       'wireguard_operation_pending':
           'ቀዳሚው የWireGuard ስራ ቤተኛ አገልግሎቱን ገና አልለቀቀም።',
-      'wireguard_start_failed': 'የWireGuard ሞተር የውቅሩን ማንቃት ውድቅ አድርጓል።',
+      'wireguard_start_failed': 'የ$protocol ሞተር የውቅሩን ማንቃት ውድቅ አድርጓል።',
       'wireguard_stop_timeout':
           'የWireGuard አገልግሎት በተቀመጠው ጊዜ ውስጥ የVPN በይነገጹን መልቀቅ አላረጋገጠም።',
       'wireguard_handshake_timeout':
@@ -1232,8 +1232,7 @@ class AppLocalizationsAm extends AppLocalizations {
           'ወደ OpenVPN ሞተር የተደረገ የJNI ጥሪ ከፍተኛውን ጊዜ አልፏል።',
       'openvpn_start_failed':
           'የAndroid አገልግሎቱ ዝግጁ ነው፣ ነገር ግን የOpenVPN ሞተር መገለጫውን ለማስጀመር አልተቀበለም።',
-      'openvpn_connection_failed':
-          'የOpenVPN ሞተር የCONNECTED ክስተቱን ከማሳየቱ በፊት ቆሟል።',
+      'openvpn_connection_failed': 'በመተግበሪያው ውስጥ አዲስ ግንኙነት ይጀምሩ።',
       'openvpn_core_status_error':
           'ቤተኛው የOpenVPN ዑደት በስህተት ተጠናቅቋል፤ የበለጠ ግልጽ የመጨረሻ ክስተት አልነበረም።',
       'openvpn_stopped_before_connected':
@@ -2178,6 +2177,10 @@ class AppLocalizationsAm extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'መለያዎ ተፈጥሯል። የደንበኝነት ምዝገባዎ እና የVPN መዳረሻዎ ተጠብቀው ይቆያሉ።';
+
+  @override
+  String get guest_claimRecovered =>
+      'ቀድሞ የፈጠሩት መለያ ተመልሷል። አሁን ያስገቡት ኢሜይል እና የይለፍ ቃል አልተቀመጡም።';
 
   @override
   String get guest_emailExists =>

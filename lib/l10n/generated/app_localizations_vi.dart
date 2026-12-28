@@ -586,7 +586,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'VPN vẫn hoạt động khi bạn rời ứng dụng. Để dừng VPN, hãy chọn Ngắt kết nối trong tab Kết nối.';
+      'VPN có thể chạy trong nền. Khi gia hạn chứng chỉ OpenVPN, kết nối có thể bị gián đoạn và việc kết nối lại có thể mất thời gian. Để dừng VPN, hãy chọn Ngắt kết nối trong tab Kết nối.';
 
   @override
   String get theme_system => 'Theo hệ thống';
@@ -1054,9 +1054,9 @@ class AppLocalizationsVi extends AppLocalizations {
       'wireguard_identity_in_use': 'Danh tính WireGuard đang được sử dụng',
       'wireguard_configuration_invalid': 'Cấu hình WireGuard không hợp lệ',
       'wireguard_operation_pending': 'Thao tác WireGuard vẫn đang hoạt động',
-      'wireguard_start_failed': 'WireGuard từ chối khởi động',
+      'wireguard_start_failed': '$protocol từ chối khởi động',
       'wireguard_stop_timeout': 'Chưa xác nhận WireGuard đã dừng',
-      'wireguard_handshake_timeout': 'WireGuard không phản hồi',
+      'wireguard_handshake_timeout': '$protocol không phản hồi',
       'openvpn_connection_timeout': 'OpenVPN không phản hồi',
       'openvpn_core_unavailable': 'Công cụ OpenVPN không khả dụng',
       'openvpn_operation_pending': 'Phiên OpenVPN vẫn đang hoạt động',
@@ -1203,7 +1203,7 @@ class AppLocalizationsVi extends AppLocalizations {
           'Địa chỉ WireGuard, DNS, khóa máy chủ hoặc tuyến nhận được không hợp lệ.',
       'wireguard_operation_pending':
           'Thao tác WireGuard trước đó chưa giải phóng dịch vụ gốc.',
-      'wireguard_start_failed': 'Công cụ WireGuard từ chối kích hoạt cấu hình.',
+      'wireguard_start_failed': 'Công cụ $protocol từ chối kích hoạt cấu hình.',
       'wireguard_stop_timeout':
           'Dịch vụ WireGuard không xác nhận giải phóng giao diện VPN trong thời hạn.',
       'wireguard_handshake_timeout':
@@ -1288,8 +1288,7 @@ class AppLocalizationsVi extends AppLocalizations {
           'Cuộc gọi JNI đến OpenVPN Core vượt quá thời lượng tối đa.',
       'openvpn_start_failed':
           'Dịch vụ Android đã sẵn sàng nhưng OpenVPN Core không chấp nhận khởi động hồ sơ.',
-      'openvpn_connection_failed':
-          'OpenVPN Core dừng trước khi phát sự kiện CONNECTED.',
+      'openvpn_connection_failed': 'Hãy bắt đầu kết nối mới trong ứng dụng.',
       'openvpn_core_status_error':
           'Vòng lặp OpenVPN gốc kết thúc với lỗi và không có sự kiện kết thúc cụ thể hơn.',
       'openvpn_stopped_before_connected':
@@ -2272,6 +2271,10 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'Tài khoản đã được tạo. Gói đăng ký và quyền truy cập VPN của bạn được giữ nguyên.';
+
+  @override
+  String get guest_claimRecovered =>
+      'Tài khoản bạn tạo trước đó đã được khôi phục. Địa chỉ email và mật khẩu bạn vừa nhập chưa được áp dụng.';
 
   @override
   String get guest_emailExists =>

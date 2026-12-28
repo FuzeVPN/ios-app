@@ -32,7 +32,7 @@ struct RenewalResponse {
         let issuedAt = httpDate(response.value(forHTTPHeaderField: "Date")) ?? now
         serverTime = issuedAt
         let raw = response.value(forHTTPHeaderField: "Retry-After")?.trimmingCharacters(in: .whitespaces)
-        let seconds = raw.flatMap { Int($0) } ?? httpDate(raw).map { Int(floor($0.timeIntervalSince(issuedAt))) }
+        let seconds = raw.flatMap { Int($0) } ?? httpDate(raw).map { Int(ceil($0.timeIntervalSince(issuedAt))) }
         retryAfter = seconds.map { min(86_400, max(0, $0)) }
     }
 }
@@ -61,7 +61,7 @@ enum SessionRenewalAPI {
 
     private static func send(_ route: String, token: String, body: Data?,
                              isCurrent: @escaping () -> Bool) async -> RenewalResponse? {
-        guard let url = URL(string: "https://api.fuzevpn.com/v1/auth/" + route),
+        guard let url = APIOrigin.current?.authURL(route),
               SessionGrant.validToken(token), isCurrent() else { return nil }
         let timeout = body == nil ? 10 : 20
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData,

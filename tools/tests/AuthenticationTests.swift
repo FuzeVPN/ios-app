@@ -128,12 +128,15 @@ enum AuthenticationTests {
             else { preconditionFailure("Missing challenge action") }
             let html = try TurnstileDocument.html(action: request.action)
             try checkWidget(html: html, action: action)
+            for event in ["expired", "timeout", "error"] {
+                try checkWidget(html: html, action: action, event: event)
+            }
         }
         fields["unknown"] = "extra"
         precondition(TurnstilePolicy.SolveRequest(fields) == nil)
     }
 
-    private static func checkWidget(html: String, action: String) throws {
+    private static func checkWidget(html: String, action: String, event: String? = nil) throws {
         guard let begin = html.range(of: "<script nonce=\""),
               let open = html[begin.upperBound...].firstIndex(of: ">"),
               let end = html.range(of: "</script>") else { preconditionFailure("Widget script") }
@@ -156,6 +159,17 @@ enum AuthenticationTests {
         js.evaluateScript("window.__fuzeTurnstileReady()")
         guard case .ready = try poll() else { preconditionFailure("Provider startup") }
         precondition(js.evaluateScript("options.action")?.toString() == action)
+        if let event {
+            js.evaluateScript("options['\(event)-callback'](); options.callback('ignored')")
+            switch (event, try poll()) {
+            case ("expired", .expired), ("timeout", .expired), ("error", .failed):
+                break
+            default:
+                preconditionFailure("Wrong terminal outcome for \(event)")
+            }
+            guard case .pending = try poll() else { preconditionFailure("Repeated outcome") }
+            return
+        }
         js.evaluateScript("options.callback('first'); options.callback('ignored')")
         guard case .token("first") = try poll(), case .pending = try poll()
         else { preconditionFailure("The proof must be consumed exactly once") }

@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:qr/qr.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../app_theme.dart';
 import '../core/device_profile.dart';
 import '../l10n/app_copy.dart';
+import 'copy_outcome.dart';
 import 'fuze_design.dart';
 import 'whole_words.dart';
+
+// A route owns its launch until the fallback dialog has also been closed.
+final _pendingLinks = Expando<Set<Uri>>();
 
 /// Offers a usable address when Android cannot open the public page: to copy,
 /// or to scan with a phone, the only way out on a TV without a browser.
@@ -18,28 +21,45 @@ import 'whole_words.dart';
 ///
 /// A `mailto:` link opens the mail app. Without one, the bare address is
 /// offered to copy: it is written to, not opened in a browser.
-Future<void> openExternalLink(BuildContext context, Uri url) async {
-  final bool television = DeviceProfile.of(context).television;
-  bool opened = false;
-  if (!television) {
-    try {
-      opened = await launchUrl(url, mode: LaunchMode.externalApplication);
-    } on Exception {
-      // A missing browser and a platform launch refusal use the same fallback.
+Future<void> openExternalLink(
+  BuildContext context,
+  Uri url, {
+  bool Function()? stillVisiting,
+}) async {
+  final route = ModalRoute.of(context);
+  if (route?.isCurrent == false) return;
+  final pending = _pendingLinks[route ?? context] ??= <Uri>{};
+  if (!pending.add(url)) return;
+  try {
+    final bool television = DeviceProfile.of(context).television;
+    bool opened = false;
+    if (!television) {
+      try {
+        opened = await launchUrl(url, mode: LaunchMode.externalApplication);
+      } on Exception {
+        // A missing browser and a platform launch refusal use the same fallback.
+      }
     }
+    if (opened ||
+        !context.mounted ||
+        route?.isCurrent == false ||
+        stillVisiting?.call() == false) {
+      return;
+    }
+    await showDialog<void>(
+      context: context,
+      builder: (_) => _ExternalLinkFailureDialog(
+        url: url,
+        titleKey: url.isScheme('mailto')
+            ? 'settings.contactSupport'
+            : television
+            ? 'externalLink.elsewhere'
+            : 'externalLink.failed',
+      ),
+    );
+  } finally {
+    pending.remove(url);
   }
-  if (opened || !context.mounted) return;
-  await showDialog<void>(
-    context: context,
-    builder: (_) => _ExternalLinkFailureDialog(
-      url: url,
-      titleKey: url.isScheme('mailto')
-          ? 'settings.contactSupport'
-          : television
-          ? 'externalLink.elsewhere'
-          : 'externalLink.failed',
-    ),
-  );
 }
 
 class _ExternalLinkFailureDialog extends StatefulWidget {
@@ -66,24 +86,29 @@ enum _CopyResult {
 class _ExternalLinkFailureDialogState
     extends State<_ExternalLinkFailureDialog> {
   bool _copying = false;
-  _CopyResult? _copyResult;
+  ({GlobalKey key, _CopyResult result})? _copyResult;
 
   bool get _mail => widget.url.isScheme('mailto');
   String get _address => _mail ? widget.url.path : widget.url.toString();
 
   Future<void> _copy() async {
+    if (_copying || ModalRoute.of(context)?.isCurrent != true) return;
     setState(() => _copying = true);
-    _CopyResult result;
-    try {
-      await Clipboard.setData(ClipboardData(text: _address));
-      result = _CopyResult.copied;
-    } on Exception {
-      result = _CopyResult.failed;
-    }
+    final copied = await copyToClipboard(_address);
     if (!mounted) return;
+    // Reveal a fresh live region even for two identical results. A small
+    // screen can be scrolled to either the title or the QR code.
+    final key = GlobalKey();
     setState(() {
       _copying = false;
-      _copyResult = result;
+      _copyResult = (
+        key: key,
+        result: copied ? _CopyResult.copied : _CopyResult.failed,
+      );
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final result = key.currentContext;
+      if (result != null) await Scrollable.ensureVisible(result);
     });
   }
 
@@ -118,6 +143,25 @@ class _ExternalLinkFailureDialogState
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
+        // The failure message directs the reader to the address below.
+        if (_copyResult case final copy?) ...<Widget>[
+          Semantics(
+            key: copy.key,
+            container: true,
+            liveRegion: true,
+            child: Text(
+              context.copy(
+                _mail ? copy.result.mailKey : copy.result.messageKey,
+              ),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: copy.result == _CopyResult.failed
+                    ? Theme.of(context).colorScheme.error
+                    : Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
         FuzePanel(
           tone: FuzePanelTone.wash,
           padding: const EdgeInsets.all(14),
@@ -148,27 +192,15 @@ class _ExternalLinkFailureDialogState
             ),
           ),
         ],
-        if (_copyResult != null) ...<Widget>[
-          const SizedBox(height: 12),
-          Semantics(
-            liveRegion: true,
-            child: Text(
-              context.copy(
-                _mail ? _copyResult!.mailKey : _copyResult!.messageKey,
-              ),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: _copyResult == _CopyResult.failed
-                    ? Theme.of(context).colorScheme.error
-                    : Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-        ],
       ],
     ),
     actions: <Widget>[
       TextButton(
-        onPressed: () => Navigator.of(context).pop(),
+        onPressed: () {
+          if (ModalRoute.of(context)?.isCurrent == true) {
+            Navigator.of(context).pop();
+          }
+        },
         child: WholeWords(child: Text(context.copy('action.close'))),
       ),
       FilledButton.icon(

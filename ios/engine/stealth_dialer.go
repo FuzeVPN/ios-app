@@ -124,7 +124,7 @@ func (t *stealthTarget) dial(ctx context.Context, dest xnet.Destination) (net.Co
 		refusedDial()
 		return nil, errInvalidDestination
 	}
-	ctx, cancel := context.WithCancel(ctx)
+	ctx, cancel := context.WithTimeout(ctx, 4*time.Second)
 	defer cancel()
 	path, _ := ctx.Value(stealthSourceEpochKey{}).(*stealthSourceEpoch)
 	id, err := t.reserve(path, cancel)
@@ -132,7 +132,11 @@ func (t *stealthTarget) dial(ctx context.Context, dest xnet.Destination) (net.Co
 		return nil, err
 	}
 	// An IPv4 entry is reached through the NAT64 address of the current path.
-	remote := nat64Transport(t.remote.Addr(), t.remote)
+	remote, _ := resolveTransport(ctx.Done(), pathLookupBudget, t.remote.Addr(), t.remote)
+	if err := ctx.Err(); err != nil {
+		t.track(id, nil)
+		return nil, err
+	}
 	network := "tcp4"
 	if remote.Addr().Is6() {
 		network = "tcp6"
@@ -225,12 +229,6 @@ func (t *stealthTarget) resetConnections(stop bool) {
 	for _, closer := range closers {
 		_ = closer()
 	}
-}
-
-func (t *stealthTarget) openConnections() int {
-	t.mu.Lock()
-	defer t.mu.Unlock()
-	return len(t.conns)
 }
 
 type stealthConn struct {

@@ -39,9 +39,10 @@ expiration interrompt ce parcours.
 Pour un compte sans mot de passe FuzeVPN (`has_password` faux dans
 `/v1/me`), par exemple créé avec Google seul, la boîte propose ce lien et
 masque le champ et le bouton de suppression. Après avoir choisi un mot de
-passe, se reconnecter puis redemander la suppression. Si l’envoi du lien
-échoue, la boîte propose **Contacter le support**. L’app ne demande jamais
-le mot de passe Google.
+passe, se reconnecter puis redemander la suppression. Dès la réponse,
+la boîte défile jusqu’au début du résultat de l’envoi. En cas d’échec,
+elle propose **Contacter le support**. L’app ne demande jamais le mot
+de passe Google.
 
 En cas d’échec, **Réessayer** exige une nouvelle saisie du mot de passe pour
 un inscrit. Un mot de passe refusé rouvre directement la première boîte avec
@@ -117,6 +118,11 @@ proposé pour la route invitée prévoit les contrôles suivants.
 
 ### Réponse perdue
 
+Les en-têtes reçus dans le délai suffisent pour confirmer l’acceptation
+sur les deux routes de suppression (202 pour un inscrit, 202 ou 204 pour
+un invité). L’app n’attend pas le corps de ces réponses. Une interruption
+du corps ne demande donc aucun nouvel envoi.
+
 Pour un inscrit, le service peut fermer les sessions avant que la réponse
 202 parvienne à l’app. Si une autre opération constate l’expiration de cette
 même session pendant la demande, elle attend le résultat de la suppression.
@@ -152,7 +158,11 @@ L’app lève aussi le doute en cas de nouvelle connexion au même compte ou de
 succès d’une requête de ce compte envoyée après l’échec. Si le code natif
 fournit un jeton différent pour un inscrit, l’app vérifie l’identité via
 `GET /v1/me`. Elle conserve le doute si la lecture échoue ou désigne un
-autre compte. Une requête partie avant l’échec ne permet pas de conclure.
+autre compte. L’envoi correspond à la première écriture HTTP, après
+l’ouverture de la connexion et les éventuelles écritures locales. Une
+requête partie avant l’échec ne permet pas de conclure, même si sa réponse
+arrive après. Chaque nouvelle demande de suppression à l’issue incertaine
+crée son propre doute.
 
 **Limites.** Ce doute disparaît au redémarrage. Si le service répond
 encore pendant une suppression différée, l’app peut aussi le lever à tort.
@@ -198,9 +208,16 @@ permet de retirer ensemble la portée du compte et ces deux indications.
 Une interruption avant la première écriture durable du motif peut encore
 empêcher cette reprise.
 
+Tant que l’app reste ouverte, l’écran de nettoyage puis l’accueil indiquent
+si la suppression a été acceptée ou si elle a probablement été traitée.
+Réessayer le nettoyage ne renvoie aucune demande de suppression. Après un
+redémarrage, le motif conservé pour la purge ne permet pas de distinguer
+ces deux résultats.
+
 ## Validation avant diffusion
 
-Utiliser des comptes de test dédiés sur iPhone avec l’API de recette.
+Utiliser des comptes de test dédiés sur iPhone avec
+[l’API de recette sur appareil signé](IOS.md#api-de-recette-sur-appareil-signé).
 
 1. Essayer un invité avant et après activation, un inscrit avec et sans mot
    de passe et un profil restreint. Vérifier le mot de passe faux, le 401

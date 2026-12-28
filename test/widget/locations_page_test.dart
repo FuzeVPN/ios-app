@@ -744,21 +744,24 @@ void main() {
     },
   );
 
-  for (final nativeProtocol in VpnProtocol.values) {
+  for (final (nativeProtocol, preference, compatible) in [
+    (VpnProtocol.wireGuard, ProtocolPreference.openVpn, false),
+    (VpnProtocol.openVpn, ProtocolPreference.wireGuard, true),
+    (VpnProtocol.amneziaWg, ProtocolPreference.wireGuard, true),
+    (VpnProtocol.amneziaWg, ProtocolPreference.automatic, true),
+    (VpnProtocol.openVpn, ProtocolPreference.automatic, true),
+  ]) {
     _locationsTest(
-      'group and server compatibility follow the native protocol (${nativeProtocol.name})',
+      'group and server compatibility follow the next protocol (${preference.name} over ${nativeProtocol.name})',
       (tester, h) async {
-        h.controller.protocolPreference =
-            nativeProtocol == VpnProtocol.wireGuard
-            ? ProtocolPreference.openVpn
-            : ProtocolPreference.wireGuard;
+        h.controller.protocolPreference = preference;
         h.controller.tunnelState = VpnRuntimeState(
           phase: VpnRuntimePhase.connected,
           protocol: nativeProtocol,
           locationId: _paris.id,
         );
         await h.mount(tester, searchAll: false);
-        final compatible = nativeProtocol == VpnProtocol.wireGuard;
+        expect(h.controller.tunnelState.protocol, nativeProtocol);
         expect(
           tester
                   .widget<InkWell>(
@@ -792,9 +795,71 @@ void main() {
         );
         expect(h.tunnel.actions, isEmpty);
         expect(h.api.reads, 1);
+        expect(h.controller.tunnelState.protocol, nativeProtocol);
+        expect(h.controller.protocolPreference, preference);
       },
     );
   }
+
+  _locationsTest(
+    'a protocol withdrawn during confirmation keeps the picker open',
+    (tester, h) async {
+      h.controller.tunnelState = VpnRuntimeState(
+        phase: VpnRuntimePhase.connected,
+        protocol: VpnProtocol.openVpn,
+        locationId: _paris.id,
+      );
+      await h.mount(tester, searchAll: false);
+      await _tap(tester, 'select-country-BR');
+      await tester.pumpAndSettle();
+      const changed = Location(
+        id: 'sao-paulo-01',
+        city: 'São Paulo',
+        countryCode: 'BR',
+        displayName: 'São Paulo',
+        supportedProtocols: {VpnProtocol.openVpn},
+      );
+      h.api.catalog = [_paris, changed];
+      await h.controller.refreshLocations();
+      await tester.pumpAndSettle();
+      await _tap(tester, 'location-change-confirm');
+      await tester.pumpAndSettle();
+      expect(h.selectedCalls, 0);
+      expect(h.tunnel.actions, isEmpty);
+      expect(h.api.registeredLocations, isEmpty);
+      expect(h.preferences.selectedWrites, isEmpty);
+      expect(h.controller.selectedLocation, _paris);
+      expect(h.controller.isConnected, isTrue);
+      expect(h.controller.showingLocationsFailure, isTrue);
+      expect(
+        h.controller.notice?.arguments['code'],
+        'protocol_unavailable_at_location',
+      );
+    },
+  );
+
+  _locationsTest(
+    'a stale favorite removal cannot add the server back before redraw',
+    (tester, h) async {
+      await h.controller.toggleFavoriteLocation(_saoPaulo);
+      await h.mount(tester);
+      final star = find.byKey(const ValueKey('favorite-location-sao-paulo-01'));
+      await _ensureVisible(tester, star);
+      final remove = tester.widget<IconButton>(star).tooltip;
+      await tester.tap(star);
+      expect(h.controller.favoritesSaving, isFalse);
+      expect(h.preferences.favorites, isEmpty);
+      expect(tester.widget<IconButton>(star).tooltip, remove);
+      await tester.tap(star);
+      await tester.pumpAndSettle();
+      expect(h.preferences.favorites, isEmpty);
+      expect(tester.widget<IconButton>(star).tooltip, isNot(remove));
+      await tester.tap(star);
+      await tester.pumpAndSettle();
+      expect(h.preferences.favorites, {_saoPaulo.id});
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
 
   _locationsTest(
     'global search and favorites restore the previously browsed server list',

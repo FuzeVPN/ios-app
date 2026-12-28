@@ -5,11 +5,13 @@ package main
 import (
 	"context"
 	"errors"
+	"fmt"
 	"sync/atomic"
 	"testing"
 	"time"
 
 	"github.com/amnezia-vpn/amneziawg-go/v3/conn"
+	"github.com/amnezia-vpn/amneziawg-go/v3/tun"
 )
 
 // Keep the initial loopback connection and reject only the next N opens.
@@ -174,6 +176,113 @@ func TestPendingRebindIsCancelled(t *testing.T) {
 			}
 			if got := bind.opens.Load(); got != want {
 				t.Fatalf("superseded retry ran: got %d opens, want %d", got, want)
+			}
+		})
+	}
+}
+
+// Events are unbuffered. Acceptance of the next event proves the path
+// worker has finished handling this one.
+func (s *testSession) signalInterface(event tun.Event) {
+	s.Helper()
+	for _, signal := range []tun.Event{event, tun.EventMTUUpdate} {
+		select {
+		case s.client.events <- signal:
+		case <-time.After(5 * time.Second):
+			s.Fatal("the path worker did not consume an interface event")
+		}
+	}
+}
+
+func TestInterfaceRecovery(t *testing.T) {
+	for _, kind := range []tunnelKind{kindWireGuard, kindAmneziaWG} {
+		for _, failures := range []int32{0, 1, 10} {
+			t.Run(fmt.Sprintf("protocol-%d/errors-%d", kind, failures), func(t *testing.T) {
+				bind := &busyBind{Bind: conn.NewStdNetBind(), failures: failures}
+				session := openTestSessionWithBind(t, kind, bind)
+				live := session.tunnel
+				next := holdRetries(t, live)
+				session.signalInterface(tun.EventUp)
+				session.signalInterface(tun.EventDown)
+				live.pathChanged()
+				session.settled()
+				if live.bind.isOpen() || bind.opens.Load() != 1 {
+					t.Fatal("a path change reopened an interface that was still down")
+				}
+				session.signalInterface(tun.EventUp)
+				// No network notification and no outbound traffic to wake it.
+				for range failures {
+					next() <- time.Now()
+				}
+				eventually(t, "a working socket after reactivation", live.bind.isOpen)
+				session.settled()
+				if got := bind.opens.Load(); got != failures+2 {
+					t.Fatalf("got %d opens after %d temporary failures", got, failures)
+				}
+				session.exchange(5 * time.Second)
+			})
+		}
+	}
+}
+
+// Exercise the path signal on its own when a failed activation has
+// already left the module down. No interface event is pending.
+func TestInterfaceRecoveryFromPathAlone(t *testing.T) {
+	for _, kind := range []tunnelKind{kindWireGuard, kindAmneziaWG} {
+		t.Run(fmt.Sprintf("protocol-%d", kind), func(t *testing.T) {
+			bind := &busyBind{Bind: conn.NewStdNetBind(), failures: 1}
+			session := openTestSessionWithBind(t, kind, bind)
+			live := session.tunnel
+			if err := live.dev.Down(); err != nil {
+				t.Fatal(err)
+			}
+			if live.dev.Up() == nil || live.bind.isOpen() {
+				t.Fatal("expected one failed reactivation")
+			}
+			live.pathChanged()
+			session.settled()
+			if !live.bind.isOpen() || bind.opens.Load() != 3 {
+				t.Fatal("the path change did not reactivate the device")
+			}
+			session.exchange(5 * time.Second)
+		})
+	}
+}
+
+func TestInterfaceRetryIsSuperseded(t *testing.T) {
+	for _, action := range []string{"stop", "down", "new path"} {
+		t.Run(action, func(t *testing.T) {
+			bind := &busyBind{Bind: conn.NewStdNetBind(), failures: 1}
+			session := openTestSessionWithBind(t, kindWireGuard, bind)
+			live := session.tunnel
+			next := holdRetries(t, live)
+			session.signalInterface(tun.EventDown)
+			session.signalInterface(tun.EventUp)
+			stale := next()
+			switch action {
+			case "stop":
+				live.stop()
+				stale <- time.Now()
+				if live.bind.isOpen() || bind.opens.Load() != 2 {
+					t.Fatal("a stopped tunnel reopened its socket")
+				}
+				return
+			case "down":
+				session.signalInterface(tun.EventDown)
+				stale <- time.Now()
+				session.signalInterface(tun.EventMTUUpdate)
+				if live.bind.isOpen() || bind.opens.Load() != 2 {
+					t.Fatal("a cancelled retry reactivated a disabled interface")
+				}
+				session.signalInterface(tun.EventUp)
+			case "new path":
+				live.pathChanged()
+				session.settled()
+				stale <- time.Now()
+			}
+			session.exchange(5 * time.Second)
+			if got := bind.opens.Load(); got != 3 {
+				t.Fatalf("expected one successful reactivation, got %d opens", got)
 			}
 		})
 	}

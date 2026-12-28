@@ -587,7 +587,7 @@ class AppLocalizationsAz extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'Tətbiqdən çıxdıqda VPN aktiv qalır. Onu dayandırmaq üçün Bağlantı sekməsindəki Bağlantını kəsin düyməsindən istifadə edin.';
+      'VPN arxa planda işləyə bilər. OpenVPN sertifikatı yenilənərkən bağlantı kəsilə və yenidən qoşulma gecikə bilər. Onu dayandırmaq üçün Bağlantı sekməsindəki Bağlantını kəsin düyməsindən istifadə edin.';
 
   @override
   String get theme_system => 'Sistem';
@@ -1065,9 +1065,9 @@ class AppLocalizationsAz extends AppLocalizations {
       'wireguard_identity_in_use': 'WireGuard kimliyi artıq istifadə olunur',
       'wireguard_configuration_invalid': 'Etibarsız WireGuard konfiqurasiyası',
       'wireguard_operation_pending': 'WireGuard əməliyyatı hələ aktivdir',
-      'wireguard_start_failed': 'WireGuard-ın işə salınması rədd edildi',
+      'wireguard_start_failed': '$protocol-ın işə salınması rədd edildi',
       'wireguard_stop_timeout': 'WireGuard-ın dayandırılması təsdiqlənmədi',
-      'wireguard_handshake_timeout': 'WireGuard cavab vermədi',
+      'wireguard_handshake_timeout': '$protocol cavab vermədi',
       'openvpn_connection_timeout': 'OpenVPN cavab vermədi',
       'openvpn_core_unavailable': 'OpenVPN mühərriki əlçatan deyil',
       'openvpn_operation_pending': 'OpenVPN sessiyası hələ aktivdir',
@@ -1219,7 +1219,7 @@ class AppLocalizationsAz extends AppLocalizations {
       'wireguard_operation_pending':
           'Əvvəlki WireGuard əməliyyatı daxili xidməti hələ azad etməyib.',
       'wireguard_start_failed':
-          'WireGuard mühərriki konfiqurasiyanın aktivləşdirilməsini rədd etdi.',
+          '$protocol mühərriki konfiqurasiyanın aktivləşdirilməsini rədd etdi.',
       'wireguard_stop_timeout':
           'WireGuard xidməti VPN interfeysinin azad edilməsini vaxt limitində təsdiqləmədi.',
       'wireguard_handshake_timeout':
@@ -1306,8 +1306,7 @@ class AppLocalizationsAz extends AppLocalizations {
           'OpenVPN Core-a JNI çağırışı icazə verilən maksimum müddəti aşdı.',
       'openvpn_start_failed':
           'Android xidməti hazırdır, lakin OpenVPN Core profilin işə salınmasını qəbul etmədi.',
-      'openvpn_connection_failed':
-          'OpenVPN Core CONNECTED hadisəsi göndərilməzdən əvvəl dayandı.',
+      'openvpn_connection_failed': 'Tətbiqdə yeni bağlantı başladın.',
       'openvpn_core_status_error':
           'Daxili OpenVPN dövrü daha dəqiq yekun hadisə olmadan xəta ilə başa çatdı.',
       'openvpn_stopped_before_connected':
@@ -2300,6 +2299,10 @@ class AppLocalizationsAz extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'Hesabınız yaradıldı. Abunəliyiniz və VPN girişiniz saxlanılıb.';
+
+  @override
+  String get guest_claimRecovered =>
+      'Əvvəl yaratdığınız hesab bərpa olundu. İndicə daxil etdiyiniz e-poçt ünvanı və parol yadda saxlanmadı.';
 
   @override
   String get guest_emailExists =>

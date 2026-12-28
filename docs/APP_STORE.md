@@ -246,6 +246,14 @@ Chaque transaction a son propre décompte et son propre délai de relance.
 Le traitement d’une ancienne transaction inachevée ne consomme donc aucun
 des essais prévus pour un renouvellement.
 
+Pendant ce délai, une restauration ou une notification StoreKit peut révéler
+qu’une transaction de la file donne désormais un droit courant. L’app met à
+jour le justificatif de cette transaction sans avancer la vérification.
+Si le service confirme le retrait du droit Apple (`withdrawn`), la relance
+est annulée lorsque deux lectures complètes du même cycle confirment
+l’absence de la transaction dans les droits courants et la file, et
+qu’aucune notification simultanée ne la signale.
+
 Traiter chaque transaction de façon idempotente. Vérifier côté serveur la
 signature Apple, l’environnement, l’identifiant d’app, le produit et son groupe,
 la validité des droits, les éventuels remboursements et la correspondance
@@ -270,6 +278,13 @@ l’app ne finalise pas la transaction et ne la présente pas comme un paiement
 en attente. Elle affiche ce même message, bloque un nouvel achat et propose
 la gestion de l’abonnement. Une restauration ultérieure renvoie la
 transaction au serveur.
+
+Dans une même session, le refus définitif d’un reçu Apple par le service
+reste valable après l’expiration d’un abonnement Web ou la résolution d’un
+impayé chez un autre fournisseur. Le blocage et le lien de gestion persistent
+jusqu’à ce qu’un inventaire confirme la disparition du reçu ou que le service
+rende une nouvelle décision sur cette transaction. Une panne de vérification
+conserve le refus.
 
 ### Transactions Sandbox et Xcode
 
@@ -321,6 +336,13 @@ Un renouvellement plus récent ou une expiration ne dispensent pas de vérifier
 une ancienne transaction encore ouverte. Le champ `transactionId` circule
 entre Swift et Flutter sous forme de chaîne décimale. Le justificatif JWS
 reste le seul champ envoyé à la route de vérification.
+
+En cas d’échec de la vérification locale d’une entrée, le canal renvoie
+`{"complete":false,"purchases":[…]}` avec les seuls reçus lisibles et
+vérifiés. Une lecture complète conserve la réponse habituelle en liste.
+L’app peut vérifier les reçus lisibles auprès du service. Elle attend une
+lecture complète des droits et de la file avant de conclure au retrait
+d’une transaction incertaine et de remplacer l’invité.
 
 Pour tester la reprise en sandbox, interrompre l’app après la réponse
 `verified` et avant `finish()`, laisser passer un renouvellement, puis
@@ -405,8 +427,17 @@ même session conserve l’attente. Une nouvelle session n’en hérite pas.
 L’événement `pending` sans reçu indique une autorisation en attente
 (« Demander l’autorisation d’achat »). Après approbation, une vérification
 réussie ou un refus définitif du reçu courant met fin à cette attente.
+Le champ local `purchaseDateMillis` donne la date d’achat vérifiée par
+StoreKit, en millisecondes depuis l’époque Unix. Une transaction antérieure
+au lancement de la feuille reste indépendante de la demande, même si
+l’app la découvre après coup. Seul le service décide de l’accès.
 Une [suppression de compte](ACCOUNT_DELETION.md#paiement-en-cours) en cours
 empêche le lancement d’un achat.
+
+Si une période expirée arrive pendant la vérification du prix, le pont
+relit les droits et le statut du groupe avant de présenter la feuille.
+Une période de grâce ou de relance du paiement bloque le nouvel achat.
+L’utilisateur peut toujours annuler pendant cette relecture.
 
 **Limite à reproduire en Sandbox.** Si la feuille ne rend jamais sa réponse
 directe, un reçu spontané vérifié peut ouvrir les droits. L’app permet alors
@@ -430,8 +461,11 @@ résultat de l’achat. Fermer la feuille StoreKit sans passer en arrière-plan
 ne déclenche aucune restauration.
 
 Après vérification serveur, `finishTransaction` reçoit
-`{"purchaseToken":"<JWS>"}`. En cas d’échec, la restauration peut reprendre
-la transaction.
+`{"purchaseToken":"<JWS>"}`. Si la file révèle plus tard que le reçu
+du même propriétaire reste ouvert, l’app demande une seule finalisation
+dans ce cycle, même si StoreKit a renouvelé la signature. Une file
+incomplète ne confirme aucune disparition. En cas d’échec, la restauration
+suivante peut reprendre la transaction.
 
 ### Révocation et remboursement
 
@@ -450,7 +484,7 @@ entre le remboursement, l’événement Apple et la mise à jour du service.
 
 Les [tests de facturation](../test/app_store_billing_test.dart) simulent
 les événements StoreKit. Vérifier les justificatifs réels et la propagation
-des remboursements avec l’API de recette sur appareil signé.
+des remboursements avec [l’API de recette sur appareil signé](IOS.md#api-de-recette-sur-appareil-signé).
 
 Configurer côté serveur les notifications App Store Server Notifications V2 et
 les accès App Store Server API pour suivre les renouvellements, interruptions

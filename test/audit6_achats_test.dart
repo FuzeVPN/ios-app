@@ -77,6 +77,38 @@ void main() {
     );
   }
 
+  test('a guest can switch after a partial queue becomes complete', () async {
+    final h = await started(PurchaseHarness());
+    await h.leaveCheckout();
+    h.shop.unfinished = [
+      const PlayPurchase(
+        productId: 'premium',
+        purchaseToken: 'jws-earlier',
+        storeKitTransactionId: '49',
+        state: 'purchased',
+        obfuscatedAccountId: storeOwner,
+        acknowledged: false,
+        unfinishedOnly: true,
+      ),
+    ];
+    h.server.down['verify'] = refusal(503, 'app_store_unavailable');
+    await h.away();
+    expect(h.server.count('verify'), 1);
+    h.shop.unfinished.clear();
+    h.shop.unfinishedIncomplete = true;
+    await h.controller.restoreGuestPurchases();
+    await pumpEventQueue();
+    expect(h.userId, 'guest-1');
+    expect(h.server.count('guest-restore'), 0);
+    expect(h.store.causes, isEmpty);
+    h.shop.unfinishedIncomplete = false;
+    await h.controller.restoreGuestPurchases();
+    await pumpEventQueue();
+    expect(h.userId, 'guest-paid');
+    expect(h.server.count('guest-restore'), 2);
+    expect(h.store.causes, hasLength(1));
+  });
+
   test('audit7 renewing the same guest keeps its pending approval', () async {
     final h = await started(PurchaseHarness());
     h.shop.sheetAnswer = 'pending';
@@ -889,10 +921,7 @@ void main() {
         SubscriptionPaywallPage(controller: h.controller);
     Widget card(PurchaseHarness h) => Scaffold(
       body: SingleChildScrollView(
-        child: SubscriptionCard(
-          controller: h.controller.billing,
-          appController: h.controller,
-        ),
+        child: SubscriptionCard(appController: h.controller),
       ),
     );
 

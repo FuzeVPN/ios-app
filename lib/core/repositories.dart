@@ -1,6 +1,7 @@
 import 'excluded_apps.dart';
 import 'models.dart';
 import 'openvpn_revocation.dart';
+import 'platform_features.dart';
 import 'session_lifecycle.dart';
 
 export 'openvpn_revocation.dart';
@@ -320,9 +321,9 @@ abstract interface class VpnTunnelGateway {
     bool replacePending = false,
   });
 
-  /// Gives native code the API's `Retry-After` of a refused OpenVPN profile
-  /// creation or renewal (`429 rate_limited`): neither Flutter nor the native
-  /// renewals send one for this device before it. Read back through
+  /// Stores the API's `Retry-After` for OpenVPN profile creation or renewal
+  /// on this device, including a pending operation or a quota refusal.
+  /// The deadline survives a cancelled command. Read back through
   /// [OpenVpnCertificateStatus.retryAfterSeconds].
   Future<void> deferOpenVpnProfileRequests({
     required String accountId,
@@ -482,7 +483,7 @@ class OpenVpnCertificateStatus {
   final String? pendingRelease;
 
   /// Seconds before the API accepts a creation or renewal for this device
-  /// again, after its `429`; null when one may be sent now.
+  /// again, after a quota refusal or pending operation.
   final int? retryAfterSeconds;
 
   bool get requiresRenewal =>
@@ -717,11 +718,18 @@ class VpnRuntimeState {
               value['transport'] == VpnTransport.stealth.wireValue
           ? VpnTransport.stealth
           : VpnTransport.direct,
-      // Native code names a tunnel's location and start only while that
-      // tunnel is still its active one (publishState): an error without
-      // them was published once the tunnel was released, or had none.
+      // iOS may have withdrawn the pending marker before the app was
+      // interrupted. A failed stop then has neither a place nor a start.
       noTunnelLeft:
           rawPhase == 'error' &&
+          value['stop_unconfirmed'] != true &&
+          !(PlatformFeatures.isIos &&
+              const {
+                'wireguard_stop_timeout',
+                'openvpn_stop_timeout',
+                'tunnel_stop_timeout',
+                'tunnel_stop_failed',
+              }.contains(messageCode)) &&
           value['location_id'] == null &&
           value['location_name'] == null &&
           value['connected_at'] == null,

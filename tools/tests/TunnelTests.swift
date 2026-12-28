@@ -51,6 +51,7 @@ struct TunnelTests {
         try relaunchWait()
         try automaticFallback()
         try relaunchShowsPending()
+        uncertainProviderAndDelayedEnd()
         identityActions()
     }
 
@@ -255,7 +256,7 @@ struct TunnelTests {
         var state = TunnelState()
         state.recover(previous)
         store.failNextCommit = true
-        state.clearTunnel(in: store)
+        precondition(!state.clearTunnel(in: store), "The durable trace still owns the terminal notice")
         let stale = try ActiveTunnel.read(from: store)
         precondition(state.active == nil && stale?.owner == .wireguard && store.commits == 1)
 
@@ -293,9 +294,60 @@ struct TunnelTests {
         let active = try ActiveTunnel.read(from: store)
         let cleared = try ActiveTunnel.readPending(from: store)
         precondition(active?.owner == .openvpn && cleared == nil && store.commits == 3)
-        state.clearTunnel(in: store)
+        precondition(state.clearTunnel(in: store))
         let stopped = try ActiveTunnel.read(from: store)
         precondition(stopped == nil && store.commits == 4)
+    }
+
+    /// Before reading a binding, a live provider offers a stop but gives no
+    /// account, location, protocol or IP family to the UI. A dying engine
+    /// gets a bounded wait for the corresponding system notification.
+    private static func uncertainProviderAndDelayedEnd() {
+        var state = TunnelState()
+        let store = SecureStore()
+        state.update("connecting", TunnelObservation.checking.rawValue, owner: nil)
+        precondition(state.awaitingAssociation && !state.awaitsNextStop)
+        precondition(state.map["location_id"] == nil && state.map["protocol"] == nil)
+        precondition(state.map["ip_families"] == nil && state.map["observed_at"] == nil)
+        state.update("disconnecting", nil, owner: nil)
+        precondition(state.awaitingAssociation)
+        state.stopUnconfirmed = true
+        precondition(!state.awaitingAssociation && state.awaitsNextStop)
+        precondition(state.clearTunnel(in: store))
+        state.update("idle", nil, owner: nil)
+        precondition(!state.awaitingAssociation)
+
+        let record = ActiveTunnel(stage(.openvpn))
+        precondition(state.showPending(record) && !state.awaitingAssociation)
+        let t = DispatchTime.now()
+        var stopped = proven(.openvpn)
+        stopped.engineRunning = false
+        stopped.peerHealthy = nil
+        precondition(state.waitingForEnd(of: record, sample: stopped, now: t))
+        precondition(state.waitingForEnd(of: record, sample: stopped, now: t + 1))
+        precondition(!state.waitingForEnd(of: record, sample: stopped, now: t + 2))
+        precondition(!state.waitingForEnd(of: record, sample: stopped, now: t + 3))
+        precondition(!state.waitingForEnd(of: record, sample: proven(.openvpn), now: t + 4))
+        precondition(state.waitingForEnd(of: record, sample: stopped, now: t + 5))
+        precondition(!state.waitingForEnd(of: ActiveTunnel(stage(.wireguard)), sample: stopped))
+        stopped.connectInFlight = true
+        precondition(!state.waitingForEnd(of: record, sample: stopped))
+        stopped.connectInFlight = false
+        stopped.recovering = true
+        precondition(!state.waitingForEnd(of: record, sample: stopped))
+        stopped.recovering = nil
+        stopped.phase = .standby
+        precondition(!state.waitingForEnd(of: record, sample: stopped))
+
+        var moved = ActiveTunnel(stage(.wireguard))
+        stopped.phase = .tunnel
+        stopped.owner = .amneziawg
+        stopped.replacedOwner = .wireguard
+        precondition(!state.waitingForEnd(of: moved, sample: stopped))
+        moved.automatic = true
+        precondition(state.waitingForEnd(of: moved, sample: stopped, now: t + 6))
+        precondition(state.clearTunnel(in: store))
+        precondition(state.waitingForEnd(of: moved, sample: stopped, now: t + 10))
     }
 
     /// A relaunch adopts a running provider only from its own unproven
@@ -620,7 +672,11 @@ struct TunnelTests {
 
         // stop withdraws the marker first, then addresses the attempt's
         // engine; a timed-out stop keeps the attempt shown.
-        ActiveTunnel.clearPending(in: store)
+        store.failNextCommit = true
+        precondition(!ActiveTunnel.clearPending(in: store))
+        let keptAfterFailure = try ActiveTunnel.readPending(from: store)
+        precondition(keptAfterFailure?.pendingSince == marker.pendingSince)
+        precondition(ActiveTunnel.clearPending(in: store))
         let withdrawn = try ActiveTunnel.readPending(from: store)
         precondition(withdrawn == nil)
         let owner = state.stopOwner
@@ -647,6 +703,15 @@ struct TunnelTests {
         // A provider this process knows nothing of is stopped again.
         state.update("error", "tunnel_stop_failed", owner: .wireguard)
         precondition(!state.awaitsNextStop)
+        // A stop issued by a new process after withdrawal has no location.
+        // Keep the retry visible until the system confirms disconnection.
+        state.stopUnconfirmed = true
+        state.pendingWithdrawal = true
+        precondition(state.awaitsNextStop && state.map["location_id"] == nil)
+        precondition(state.map["stop_unconfirmed"] as? Bool == true)
+        state.clearTunnel(in: store)
+        precondition(!state.awaitsNextStop && !state.pendingWithdrawal)
+        precondition(state.map["stop_unconfirmed"] == nil)
 
         // A stealth attempt keeps its transport; a later attempt is shown anew.
         try ActiveTunnel(stage(.stealth)).persistPending(in: store, at: started + 1)
@@ -888,8 +953,15 @@ struct TunnelTests {
         precondition(map["observed_at"] as? Int == 1_755_123_456_800)
         let snapshots = TunnelSnapshots()
         snapshots.publish(state)
+        var notices = 0
+        let initial = snapshots.subscribe { _ in notices += 1 }
+        precondition(initial["observed_at"] as? Int == 1_755_123_456_800 && notices == 0)
         state.revocation = ["stale": true]
         snapshots.publish(state)
+        precondition(notices == 1 && initial["openvpn_revocation"] == nil)
+        _ = snapshots.subscribe(nil)
+        snapshots.publish(state)
+        precondition(notices == 1)
         precondition(snapshots.value["observed_at"] as? Int == 1_755_123_456_800)
         precondition(map["protocol"] as? String == "wireguard")
         precondition(map["transport"] as? String == "stealth")
@@ -923,6 +995,14 @@ struct TunnelTests {
     }
 
     private static func ipc() throws {
+        var aged = proven(.amneziawg)
+        aged.blockedOwners = [.wireguard]
+        for ages in [nil, ["wireguard": 86_399]] as [[String: Int]?] {
+            aged.blockedAgeSeconds = ages
+            let data = try JSONEncoder().encode(aged)
+            let copied = try JSONDecoder().decode(TunnelSessionStatus.self, from: data)
+            precondition(copied == aged)
+        }
         var prepare = TunnelRequest(method: "wireguard.prepareConnection", args: .object([
             "killSwitch": .bool(false), "dnsProtection": .bool(true),
             "webRtcProtection": .bool(false), "ipv4Only": .bool(true)

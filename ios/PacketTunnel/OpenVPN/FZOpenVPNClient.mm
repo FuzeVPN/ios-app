@@ -732,10 +732,12 @@ class BridgePlatform final : public fuzevpn::ovpn::Platform {
     }
 }
 
-- (void)checkLiveness {
+- (uint64_t)checkLiveness {
     try {
         _engine->CheckLiveness();
+        return _engine->StalledGeneration();
     } catch (...) {
+        return 0;
     }
 }
 

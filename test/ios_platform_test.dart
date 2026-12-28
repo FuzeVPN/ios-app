@@ -34,7 +34,7 @@ VpnAppController _controller() {
   final controller = VpnAppController(
     api: api,
     sessionStore: store,
-    preferences: store,
+    preferences: bridge,
     tunnel: bridge,
   );
   addTearDown(controller.dispose);

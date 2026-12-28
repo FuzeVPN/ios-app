@@ -12,11 +12,11 @@ import '../../widgets/fuze_brand.dart';
 import '../../widgets/fuze_design.dart';
 import '../../widgets/language_settings.dart';
 import '../../widgets/notice_card.dart';
+import '../../widgets/onboarding.dart';
 import '../../widgets/whole_words.dart';
 import '../billing/subscription_card.dart';
 import 'auth_page.dart';
 import 'google_auth_page.dart';
-import 'guest_claim_page.dart';
 
 /// The three entry points share the same honest, account-optional welcome.
 class WelcomePage extends StatelessWidget {
@@ -70,10 +70,7 @@ class WelcomePage extends StatelessWidget {
                       SliverPadding(
                         padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
                         sliver: SliverToBoxAdapter(
-                          child: NoticeCard(
-                            notice: controller.notice,
-                            onDismiss: controller.clearNotice,
-                          ),
+                          child: NoticeCard.fromController(controller),
                         ),
                       ),
                     // A VPN host native code keeps without a tunnel of this
@@ -201,11 +198,18 @@ class WelcomePage extends StatelessWidget {
     }.contains(controller.guestMessageKey);
     // A guest who paid here, or asked for an approval, must not read an
     // invitation to subscribe instead.
-    final messageKey =
-        controller.guestMessageKey ??
-        (billing.hasUnsettledPurchase && billing.subscription?.hasAccess != true
-            ? 'billing.pending'
-            : null);
+    final manage = subscriptionManagementAction(controller);
+    final receiptMessage = switch (billing.messageKey) {
+      'billing.managementError' when manage != null => billing.messageKey,
+      'billing.verificationError' when billing.returnedVerificationError =>
+        billing.messageKey,
+      _ => billing.playCheckoutBlockedMessageKey,
+    };
+    final messageKey = controller.guestMessageKey ?? receiptMessage;
+    final needsProfile =
+        billing.subscription?.hasAccess == true &&
+        controller.profile?.isGuest == true &&
+        controller.profile?.canUseVpn == false;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -221,26 +225,28 @@ class WelcomePage extends StatelessWidget {
                   liveRegion: true,
                   child: Text(
                     context.copy(
-                      google.state.messageKey ?? 'google.uncertain',
+                      google.recoveryMessage ?? 'google.uncertain',
                       arguments: google.state.messageArguments,
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
-                FilledButton(
-                  key: const ValueKey('welcome-google-resume'),
-                  onPressed: google.isBusy
-                      ? null
-                      : () => openGoogleAuthentication(
-                          context,
-                          controller,
-                          GoogleAuthPurpose.authenticate,
-                        ),
-                  child: Text(
-                    context.copy('google.resume'),
-                    textAlign: TextAlign.center,
+                if (google.canResume) ...[
+                  const SizedBox(height: 16),
+                  FilledButton(
+                    key: const ValueKey('welcome-google-resume'),
+                    onPressed: google.isBusy
+                        ? null
+                        : () => openGoogleAuthentication(
+                            context,
+                            controller,
+                            GoogleAuthPurpose.authenticate,
+                          ),
+                    child: Text(
+                      context.copy('google.resume'),
+                      textAlign: TextAlign.center,
+                    ),
                   ),
-                ),
+                ],
                 const SizedBox(height: 4),
                 TextButton(
                   key: const ValueKey('welcome-google-cancel'),
@@ -255,16 +261,32 @@ class WelcomePage extends StatelessWidget {
           ),
           const SizedBox(height: 16),
         ],
-        if (messageKey != null) ...[
+        if (messageKey != null &&
+            !(guestBusy && messageKey == 'billing.verifying')) ...[
           GuestActionMessage(messageKey: messageKey),
           const SizedBox(height: 16),
         ],
-        if (controller.canManageUnlinkedGuestReceipt) ...[
+        if (showPendingPayment(billing, messageKey)) ...[
+          const GuestActionMessage(messageKey: 'billing.pending'),
+          const SizedBox(height: 16),
+        ],
+        if (needsProfile) ...[
+          if (messageKey != 'billing.active' &&
+              messageKey != 'billing.success') ...[
+            const GuestActionMessage(messageKey: 'billing.active'),
+            const SizedBox(height: 12),
+          ],
+          PaidAccessRefresh(
+            controller: controller,
+            buttonKey: const ValueKey('welcome-access-refresh'),
+            onRefresh: busy ? null : controller.refreshPaidAccess,
+          ),
+          const SizedBox(height: 16),
+        ],
+        if (manage != null) ...[
           OutlinedButton(
             key: const ValueKey('welcome-manage-subscription'),
-            onPressed: busy
-                ? null
-                : controller.openUnlinkedGuestReceiptManagement,
+            onPressed: busy || billing.isBusy ? null : manage,
             child: Text(
               context.copy('billing.manage'),
               textAlign: TextAlign.center,
@@ -278,12 +300,15 @@ class WelcomePage extends StatelessWidget {
             autofocus: device.television,
             onPressed: busy
                 ? null
-                : () => Navigator.of(context).push<void>(
-                    MaterialPageRoute<void>(
-                      builder: (_) =>
-                          SubscriptionPaywallPage(controller: controller),
-                    ),
-                  ),
+                : () async {
+                    await Navigator.of(context).push<void>(
+                      MaterialPageRoute<void>(
+                        builder: (_) =>
+                            SubscriptionPaywallPage(controller: controller),
+                      ),
+                    );
+                    if (context.mounted) billing.returnFromOffers();
+                  },
             child: Text(
               context.copy('welcome.start'),
               textAlign: TextAlign.center,
@@ -311,9 +336,9 @@ class WelcomePage extends StatelessWidget {
                 : controller.restoreGuestPurchases,
             child: Text(
               context.copy(
-                guestBusy
+                guestBusy && !needsProfile
                     ? 'billing.restoring'
-                    : billing.isBusy
+                    : billing.isBusy && !billing.isManaging && !needsProfile
                     ? 'billing.verifying'
                     : restoreFailed
                     ? 'action.retry'
@@ -344,30 +369,6 @@ class WelcomePage extends StatelessWidget {
       ],
     );
   }
-}
-
-Future<void> openFuzeSignIn(
-  BuildContext context,
-  VpnAppController controller,
-) => Navigator.of(context).push<void>(
-  MaterialPageRoute<void>(
-    builder: (_) => AuthenticationPage(controller: controller, loginOnly: true),
-  ),
-);
-
-class GuestActionMessage extends StatelessWidget {
-  const GuestActionMessage({super.key, required this.messageKey});
-  final String messageKey;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    liveRegion: true,
-    child: FuzePanel(
-      tone: FuzePanelTone.wash,
-      padding: const EdgeInsets.all(16),
-      child: Text(context.copy(messageKey)),
-    ),
-  );
 }
 
 /// A decorative tunnel diagram built from the existing Fuze shield emblem.

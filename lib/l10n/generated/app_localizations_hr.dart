@@ -588,7 +588,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'VPN ostaje uključen kada napustite aplikaciju. Da biste ga zaustavili, upotrijebite Prekini vezu na kartici Veza.';
+      'VPN može raditi u pozadini. Tijekom obnove certifikata za OpenVPN veza se može prekinuti i ponovno povezivanje može potrajati. Da biste ga zaustavili, upotrijebite Prekini vezu na kartici Veza.';
 
   @override
   String get theme_system => 'Sustav';
@@ -1061,9 +1061,9 @@ class AppLocalizationsHr extends AppLocalizations {
       'wireguard_identity_in_use': 'WireGuard identitet je već u upotrebi',
       'wireguard_configuration_invalid': 'Nevažeća WireGuard konfiguracija',
       'wireguard_operation_pending': 'WireGuard radnja je još aktivna',
-      'wireguard_start_failed': 'Pokretanje WireGuarda je odbijeno',
+      'wireguard_start_failed': 'Pokretanje ${protocol}a je odbijeno',
       'wireguard_stop_timeout': 'Zaustavljanje WireGuarda nije potvrđeno',
-      'wireguard_handshake_timeout': 'WireGuard ne odgovara',
+      'wireguard_handshake_timeout': '$protocol ne odgovara',
       'openvpn_connection_timeout': 'OpenVPN ne odgovara',
       'openvpn_core_unavailable': 'OpenVPN motor nije dostupan',
       'openvpn_operation_pending': 'OpenVPN sesija je još aktivna',
@@ -1213,7 +1213,7 @@ class AppLocalizationsHr extends AppLocalizations {
       'wireguard_operation_pending':
           'Prethodna WireGuard radnja još nije oslobodila izvornu uslugu.',
       'wireguard_start_failed':
-          'WireGuard motor je odbio aktivaciju konfiguracije.',
+          '$protocol motor je odbio aktivaciju konfiguracije.',
       'wireguard_stop_timeout':
           'WireGuard usluga nije u zadanom roku potvrdila oslobađanje VPN sučelja.',
       'wireguard_handshake_timeout':
@@ -1298,8 +1298,7 @@ class AppLocalizationsHr extends AppLocalizations {
           'JNI poziv za OpenVPN Core premašio je najdulje dopušteno trajanje.',
       'openvpn_start_failed':
           'Android usluga je spremna, ali OpenVPN Core nije prihvatio pokretanje profila.',
-      'openvpn_connection_failed':
-          'OpenVPN Core zaustavio se prije slanja događaja CONNECTED.',
+      'openvpn_connection_failed': 'Pokrenite novu vezu u aplikaciji.',
       'openvpn_core_status_error':
           'Izvorna OpenVPN petlja završila je s pogreškom bez preciznijeg završnog događaja.',
       'openvpn_stopped_before_connected':
@@ -2294,6 +2293,10 @@ class AppLocalizationsHr extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'Vaš je račun izrađen. Vaša su pretplata i pristup VPN-u zadržani.';
+
+  @override
+  String get guest_claimRecovered =>
+      'Vaš ranije izrađeni račun je vraćen. Upravo unesena e-adresa i lozinka nisu spremljene.';
 
   @override
   String get guest_emailExists =>

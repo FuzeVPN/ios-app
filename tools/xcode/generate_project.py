@@ -384,6 +384,8 @@ def project_config(name: str) -> dict:
                 "SWIFT_OPTIMIZATION_LEVEL": "-O",
             }
         )
+        if name == "Profile":
+            settings["SWIFT_ACTIVE_COMPILATION_CONDITIONS"] = "PROFILE"
     return dict(sorted(settings.items()))
 
 
@@ -508,7 +510,12 @@ def build_project() -> Project:
             "runOnlyForDeploymentPostprocessing": 0, "shellPath": "/bin/sh", "shellScript": command})
 
     backend = '/bin/sh "$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh"'
-    script(T["run_script"], "Run Script", f"{backend} build")
+    # Check Runner's effective settings as well as those of PacketTunnel.
+    # Xcode can override the two targets independently.
+    script(T["run_script"], "Run Script",
+           'set -e\nif [ "$ACTION" = install ] && [ "$PLATFORM_NAME" = iphoneos ]; then\n'
+           '  /usr/bin/python3 -I "$PROJECT_DIR/../tools/xcode/validate_project.py" --flutter-archive\n'
+           f'fi\n{backend} build')
     phase(T["runner_sources"], "PBXSourcesBuildPhase", "Sources", sources["Runner"])
     phase(T["runner_frameworks"], "PBXFrameworksBuildPhase", "Frameworks", runner_links)
     phase(T["runner_resources"], "PBXResourcesBuildPhase", "Resources", resources["Runner"])

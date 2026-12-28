@@ -5,7 +5,7 @@
 package main
 
 /*
-#cgo CFLAGS: -I${SRCDIR}/include
+#cgo CFLAGS: -Iinclude
 #define FUZEENGINE_CGO_PREAMBLE 1
 #include <stdlib.h>
 #include "fuzeengine.h"

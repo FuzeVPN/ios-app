@@ -91,18 +91,29 @@ sélectionné compatible, sinon le premier nom dans l'ordre naturel. Il ne
 prétend pas mesurer le serveur le plus rapide.
 
 Choisir un autre emplacement ouvre une confirmation indiquant le serveur exact.
-Confirmer revient sur Connexion, attend l'arrêt du tunnel existant, conserve le
-protocole actif, sélectionne la destination et lance la connexion. Annuler ne
-change rien. Une opération concurrente, un arrêt non confirmé ou un changement
-de session empêche la suite du démarrage. Le contrôle correspondant est
+Le pays, la ville et le serveur suivent le protocole choisi pour la prochaine
+connexion. Automatique essaie normalement WireGuard en premier. Sur iOS, après
+un repli réussi, il saute les protocoles directs reconnus bloqués pour le
+même appareil, le même réseau et le même lieu, pendant 24 h au maximum.
+Le bandeau indique le protocole du tunnel en cours.
+À la confirmation, l'app vérifie à nouveau la compatibilité avant de quitter
+le sélecteur. Si Furtif est imposé, elle vérifie aussi sa disponibilité pour
+la destination avant l'arrêt du tunnel, le retrait de profils et l'inscription.
+Une destination encore compatible ouvre Connexion, où l'app attend l'arrêt du
+tunnel existant, sélectionne la destination et lance la connexion.
+Annuler ne change rien. Une opération concurrente, un arrêt non confirmé ou un
+changement de session empêche la suite du démarrage. Le contrôle correspondant est
 `changeLocationAndConnect()` dans `lib/app_controller_location_change.dart`.
 
-La recherche locale ignore la casse, les accents latins et les séparateurs.
-Elle compare ville, nom de serveur, code pays et noms de pays des soixante-dix langues
-embarquées. Les villes et serveurs restent ceux du catalogue reçu. Recherche
-et favoris affichent directement les serveurs ; quitter ces modes retrouve la
-navigation hiérarchique. Les serveurs incompatibles avec le protocole effectif
-ne sont pas sélectionnables.
+La recherche locale et les clés de ville utilisent la même décomposition
+canonique Unicode (NFD) avant de neutraliser la casse, les accents latins et
+grecs et les séparateurs. Les marques distinctives des autres écritures sont
+conservées, notamment le tréma de ё et le voisement de ば.
+Les libellés restent ceux du catalogue.
+La recherche compare ville, nom de serveur, code pays et noms de pays des
+soixante-dix langues embarquées. Recherche et favoris affichent directement
+les serveurs. Quitter ces modes rétablit la navigation hiérarchique. Les
+serveurs incompatibles avec le protocole choisi ne sont pas sélectionnables.
 
 Le filtre « P2P », à côté de « Favoris », garde la navigation pays, ville,
 serveur, limitée aux serveurs dont `p2p_allowed` vaut `true`. Un badge doré
@@ -117,8 +128,10 @@ réaffiche tous les emplacements.
 Les favoris sont des identifiants d'emplacement stockés dans une préférence
 Android chiffrée, locale au téléphone et indépendante du compte, avec une limite
 de 500. Ils survivent à la déconnexion et à l'absence temporaire d'un serveur
-du catalogue. Les écritures sont ordonnées ; un échec rétablit les étoiles dans
-leur dernier état sauvegardé. Les autres préférences d'interface prennent effet
+du catalogue. Chaque étoile exécute uniquement l'action affichée. Un second
+appui avant son actualisation ne peut donc pas inverser le premier.
+Les écritures sont ordonnées et un échec rétablit les étoiles dans leur
+dernier état sauvegardé. Les autres préférences d'interface prennent effet
 dans la session même si leur enregistrement échoue, avec un message explicite.
 
 Le catalogue utilise `GET /v1/locations`, sans requête de disponibilité par
@@ -132,7 +145,10 @@ Sur iOS, avant la première inscription WireGuard, l'app conserve l'emplacement
 dans le stockage chiffré du compte avec l'empreinte de la clé publique. Si
 l'écriture échoue, elle n'envoie rien. Si la réponse de l'API se perd, la
 préparation et la connexion gardent cet emplacement, même hors catalogue ou
-au quota. Un autre choix explicite peut le remplacer. La nouvelle inscription
+au quota. Un autre choix explicite peut le remplacer. Une annulation ou un
+refus avant le marquage de ce choix laisse la première inscription prioritaire,
+y compris pour les préparations déclenchées par une actualisation ou une
+reprise de l'application. La nouvelle inscription
 avec la même clé donne l'identifiant de l'appareil, sans le déduire du nom ni
 de l'ordre des appareils. L'enregistrement de cet identifiant et l'effacement
 du lieu en attente sont atomiques. Un changement de clé invalide aussi ce lieu.
@@ -150,6 +166,12 @@ arrêté. Le choix d'un autre emplacement ou le retrait de l'appareil y met fin.
 D'ici là, le catalogue est relu à l'arrêt du VPN et à chaque retour dans l'app.
 Il en va de même si l'emplacement quitte le catalogue pendant une connexion, ou
 s'il en est retiré par un refus de capacité.
+
+La connexion ordinaire peut elle aussi déplacer l'appareil vers un lieu
+mémorisé. Elle revalide les protocoles de la destination après la lecture du
+catalogue, avant les retraits, à l'envoi des mutations et avant le démarrage.
+Le retrait explicite d'un protocole arrête la tentative. L'absence de la ligne
+du lieu actuel permet toujours de réutiliser les profils de l'appareil.
 
 Retrouver l'emplacement de l'appareil suppose de connaître la liste des
 appareils. Si sa lecture échoue au lancement, elle est refaite une fois, sans
@@ -241,17 +263,20 @@ routes d'appareil, d'activation et de migration exigent une réponse
 `invalid_api_response` ; le client n'invente aucun endpoint, port ou profil de
 secours. Les identifiants incorporés aux chemins sont encodés.
 
-Un corps `2xx` doit être de l'UTF-8 valide et tenir dans 1 Mio. Le corps
-d'une autre réponse n'est qu'une enveloppe d'erreur : s'il est mal encodé
-(octets non UTF-8, `Content-Encoding` invalide) ou dépasse 1 Mio, une fois
+La suppression de compte et les demandes de courriel de réinitialisation
+ou de liaison Google sont acceptées dès les en-têtes attendus. Le corps
+facultatif est ignoré. Une réponse métier `2xx` avec données requises doit
+tenir dans 1 Mio et utiliser UTF-8, sous peine d’erreur de protocole.
+Dans une enveloppe d’erreur, les octets UTF-8 invalides sont remplacés
+avant la lecture du JSON. Si la décompression échoue ou si le corps dépasse 1 Mio, une fois
 décompressé compris (la lecture s'arrête alors au plafond et le corps est
 ignoré), le statut HTTP et `Retry-After` sont conservés, de sorte qu'un `5xx`
 reste une indisponibilité temporaire. Il en va de même, dès lors que les
 en-têtes sont arrivés avant l'échéance, pour un corps tronqué, un découpage
 `chunked` invalide, une connexion fermée ou un corps encore incomplet à
 l'échéance : la réponse garde son statut avec un corps vide, sans prolonger
-l'échéance, et aucune enveloppe partielle n'est interprétée. Un corps `2xx`
-dans ces cas reste une erreur réseau. Derrière un proxy
+l'échéance, et aucune enveloppe partielle n'est interprétée. Un corps `2xx` obligatoire
+interrompu reste une erreur réseau. Derrière un proxy
 d'environnement, la réponse `CONNECT` est lue comme par le SDK (fins de ligne
 CRLF ou LF seul, obs-fold, réponse fragmentée en plusieurs lectures), dans la
 limite de 16 Kio d'en-têtes au total, réponses intermédiaires comprises, et de
@@ -591,12 +616,16 @@ HTTP-date, mesurée depuis l'en-tête `Date` de la réponse) prime sur
 puis deux secondes, et l'écran n'affiche pas de délai. Un
 délai supérieur à 300 s est ramené à 300 s et un délai illisible est ignoré : il
 ne fait jamais perdre une migration acceptée. Le nombre de vérifications est
-borné. Après `ready`, une lecture des appareils doit confirmer la destination
-avant de préparer le tunnel.
+borné. L'application enregistre `ready` dès sa réception, que ce soit à la
+demande initiale ou pendant le suivi. Une lecture des appareils doit ensuite
+confirmer la destination avant de préparer le tunnel.
 
 Si l'application a été fermée entre `ready` et cette vérification, la liste
 des appareils lue à la restauration suffit à confirmer le même appareil à la
-destination prévue. L'application efface alors la migration et libère les
+destination prévue. Cette destination remplace une ancienne préférence de
+lieu. Si sa sauvegarde échoue, l'application conserve la destination affichée
+et l'état `ready` pour permettre la reprise. Une fois la destination
+mémorisée, l'application efface la migration et libère les
 choix de protocole et de lieu, même si le serveur ne propose plus le protocole
 mémorisé. Si la liste manque, si le rattachement diffère ou si l'effacement
 échoue, « Reprendre le changement » relit la liste sans relancer la migration
@@ -618,9 +647,15 @@ l'API rend la migration déjà commencée. Un délai dépassé ou un refus de l'
 comme `503 target_unavailable`, ne sont pas renvoyés.
 
 Pendant le suivi, le tunnel est déjà arrêté alors que le serveur continue. Une
-lecture qui échoue pour une raison passagère (réseau, `429`, `5xx`) est donc
+lecture qui échoue pour une raison passagère (réseau, `429`, panne du service
+en `5xx`) est donc
 refaite, après le délai demandé par l'API ou deux secondes : lecture de la
-migration, liste des appareils après `ready`, activation AmneziaWG. Le suivi
+migration, liste des appareils après `ready`, activation AmneziaWG. Cette
+règle inclut la première interrogation de la migration après une reprise.
+Un refus explicite comme `503 capacity_unavailable` interrompt le suivi
+et déclenche l'actualisation du catalogue prévue pour cette erreur.
+Seule la lecture est répétée. L'arrêt ne l'est pas et le suivi ne reconnecte
+aucun tunnel de lui-même. Le suivi
 s'arrête au quatrième échec de suite, ou si l'API demande plus de 30 s. La
 migration reste alors enregistrée, l'erreur s'affiche et le bouton principal
 devient « Reprendre le changement », comme quand le nombre de vérifications
@@ -857,7 +892,7 @@ confirmé, même si la préférence mémorisée désigne un autre lieu.
 | `openvpn_profile_exists` | Conserve la clé locale. Même si la liste des appareils indique une échéance passée, ce refus ne prouve pas que le certificat correspond au CSR présenté. |
 | `409 openvpn_renewal_expired` | Le certificat obtenu par ce CSR a expiré : nouvelle clé et nouveau CSR, puis un seul renouvellement aussitôt, y compris après une création. |
 | `429 rate_limited` sur une création ou un renouvellement OpenVPN | Affiche le délai de `Retry-After` (« Réessayez dans X minutes ») ; le pont garde l'échéance de l'appareil et rien n'est envoyé avant, par l'app ou sans elle. |
-| `openvpn_operation_pending`, `location_migration_pending` | Garde une attente contrôlée et l'opération en cours, sans multiplier les activations. Un renouvellement OpenVPN renvoie le même CSR, tunnel arrêté, trois fois au plus à 2 s d'intervalle. |
+| `openvpn_operation_pending`, `location_migration_pending` | Garde une attente contrôlée et l'opération en cours, sans multiplier les activations. Un renouvellement OpenVPN renvoie le même CSR, tunnel arrêté, trois fois au plus, en respectant `Retry-After` et un minimum de 2 s entre renvois. En file, une pause peut durer 30 s. Au-delà, le VPN reste coupé et l’app rend la main. |
 | `location_migration_blocked`, `target_ca_mismatch` | Conserve l'état et indique l'intervention nécessaire. Un certificat OpenVPN trop près de son échéance n'arrive plus à ce refus : son profil est révoqué avant la demande (voir [Déplacement et révocation](#déplacement-et-révocation)). |
 | `location_migration_conflict` | Actualise les appareils avant un nouvel essai contrôlé. |
 | `target_unavailable`, `node_unavailable`, `openvpn_signer_unavailable` | Affiche l'indisponibilité et respecte les délais applicables sans recréer l'appareil. Un `target_unavailable` à une demande de migration mène à l'inscription directe si le nœud quitté n'est plus au catalogue. |

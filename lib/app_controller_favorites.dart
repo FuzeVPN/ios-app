@@ -1,102 +1,137 @@
 part of 'app_controller.dart';
 
-extension VpnFavorites on VpnAppController {
-  Set<String> get favoriteLocationIds => _favoriteLocationIds;
-  bool get favoritesSaving => _favoriteWritesPending > 0;
-  bool get favoritesLoading => _favoriteRead != null && !_favoritesLoaded;
-  bool get canChangeFavorites => !_disposed && _favoritesLoaded;
-  bool isFavoriteLocation(String id) => _favoriteLocationIds.contains(id);
+/// Both device-local selections have the same ordering rules. Each owns
+/// its read, durable snapshot and write queue, independent of the account.
+final class _StoredSelection {
+  _StoredSelection(this.owner, this.checked, {required this.syncAccount});
 
-  void dismissFavoriteSaveFailure() {
-    if (_disposed || !favoritesSaveFailed) return;
-    favoritesSaveFailed = false;
-    notifyListeners();
-  }
+  final VpnAppController owner;
+  final Set<String> Function(Set<String>) checked;
+  final bool syncAccount;
+  Set<String> value = const {};
+  Set<String> _saved = const {};
+  Future<void>? _read;
+  Future<void> _writes = Future.value();
+  int _revision = 0;
+  int _writing = 0;
+  bool loaded = false;
+  bool loadFailed = false;
+  bool saveFailed = false;
 
-  Future<void> _initializeFavorites() => reloadFavoriteLocations();
+  bool get saving => _writing > 0;
+  bool get canEdit => loaded && !owner._disposed;
 
-  Future<void> reloadFavoriteLocations() async {
-    if (_disposed || _favoritesLoaded) return;
-    final store = _preferences;
-    if (store is! FavoriteLocationStore) return;
-    final read = _favoriteRead ??= Future<void>.microtask(
-      () => _readFavorites(store as FavoriteLocationStore),
-    );
-    favoritesLoadFailed = false;
-    notifyListeners();
-    // Bound startup without abandoning the original read. A slow Keystore can
-    // still restore the saved set, and retry never starts a concurrent read.
-    await read.timeout(
+  void _notify() => owner._notifyChanges(syncAccount: syncAccount);
+
+  Future<void> load(Future<Set<String>> Function() read) async {
+    if (loaded || owner._disposed) return;
+    final task = _read ??= Future<void>.microtask(() async {
+      try {
+        final saved = checked(await read());
+        if (owner._disposed) return;
+        _saved = value = saved;
+        loaded = true;
+        loadFailed = false;
+      } catch (_) {
+        if (!owner._disposed) loadFailed = true;
+      } finally {
+        _read = null;
+        _notify();
+      }
+    });
+    loadFailed = false;
+    _notify();
+    // Bound startup without abandoning the read. A retry while the
+    // Keystore is slow shares the original result, even after a timeout.
+    await task.timeout(
       const Duration(seconds: 4),
       onTimeout: () {
-        if (!_disposed && !_favoritesLoaded) {
-          favoritesLoadFailed = true;
-          notifyListeners();
+        if (!loaded && !owner._disposed) {
+          loadFailed = true;
+          _notify();
         }
       },
     );
   }
 
-  Future<void> _readFavorites(FavoriteLocationStore store) async {
-    final epoch = _favoriteEpoch;
+  /// Display changes immediately. Only the newest action can roll back,
+  /// and always to the last successful write, even if it arrived late.
+  Future<void> update(
+    Set<String> next,
+    Future<void> Function(Set<String>) write,
+  ) async {
+    if (!canEdit) return;
     try {
-      final saved = FavoriteLocations.checked(
-        await store.readFavoriteLocations(),
-      );
-      if (_disposed || epoch != _favoriteEpoch) return;
-      _favoriteLocationIds = saved;
-      _savedFavoriteLocationIds = saved;
-      _favoritesLoaded = true;
-      favoritesLoadFailed = false;
+      next = checked(next);
     } catch (_) {
-      if (!_disposed && epoch == _favoriteEpoch) favoritesLoadFailed = true;
-    } finally {
-      _favoriteRead = null;
-      if (!_disposed) notifyListeners();
+      saveFailed = true;
+      _notify();
+      return;
+    }
+    if (setEquals(value, next)) return;
+    final revision = ++_revision;
+    value = next;
+    _writing++;
+    saveFailed = false;
+    _notify();
+    // No timeout: an earlier write could otherwise finish after a later one.
+    final task = _writes.then((_) async {
+      var failed = false;
+      try {
+        await write(next);
+        _saved = next;
+      } catch (_) {
+        failed = true;
+      }
+      if (!owner._disposed && revision == _revision) {
+        if (failed) value = _saved;
+        saveFailed = failed;
+      }
+      _writing--;
+      _notify();
+    });
+    _writes = task;
+    await task;
+  }
+}
+
+extension VpnFavorites on VpnAppController {
+  Set<String> get favoriteLocationIds => _favorites.value;
+  bool get favoritesFull => favoriteLocationIds.length >= FavoriteLocations.maximumCount;
+  int get favoriteLimit => FavoriteLocations.maximumCount;
+  bool get favoritesSaving => _favorites.saving;
+  bool get favoritesLoading => _favorites._read != null;
+  bool get canChangeFavorites => _favorites.canEdit;
+  bool isFavoriteLocation(String id) => favoriteLocationIds.contains(id);
+
+  void dismissFavoriteSaveFailure() {
+    if (_disposed || !favoritesSaveFailed) return;
+    favoritesSaveFailed = false;
+    _favorites._notify();
+  }
+
+  Future<void> reloadFavoriteLocations() async {
+    final Object store = _preferences;
+    if (store is FavoriteLocationStore) {
+      await _favorites.load(store.readFavoriteLocations);
     }
   }
 
-  /// Optimistic selection with ordered durable writes. Failure restores the
-  /// last saved state, and a late result never overwrites a newer user action.
   Future<void> toggleFavoriteLocation(Location location) async {
-    if (_disposed || !_favoritesLoaded) return;
-    final Set<String> next;
-    try {
-      final updated = Set<String>.of(_favoriteLocationIds);
-      if (!updated.remove(location.id)) updated.add(location.id);
-      next = FavoriteLocations.checked(updated);
-    } catch (_) {
-      favoritesSaveFailed = true;
-      notifyListeners();
-      return;
-    }
-    final epoch = ++_favoriteEpoch;
-    _favoriteLocationIds = next;
-    _favoriteWritesPending++;
-    favoritesSaveFailed = false;
-    notifyListeners();
-    final store = _preferences;
-    final write = _favoriteWrites.then((_) async {
-      try {
-        if (store is! FavoriteLocationStore) {
-          throw const NativeVpnException('native_bridge_unavailable');
-        }
-        // Await the actual write: a timeout would allow older writes to
-        // complete after a newer selection and restore stale preferences.
-        await (store as FavoriteLocationStore).writeFavoriteLocations(next);
-        _savedFavoriteLocationIds = next;
-        if (!_disposed && epoch == _favoriteEpoch) favoritesSaveFailed = false;
-      } catch (_) {
-        if (!_disposed && epoch == _favoriteEpoch) {
-          _favoriteLocationIds = _savedFavoriteLocationIds;
-          favoritesSaveFailed = true;
-        }
-      } finally {
-        _favoriteWritesPending--;
-        if (!_disposed) notifyListeners();
-      }
-    });
-    _favoriteWrites = write;
-    await write;
+    if (!canChangeFavorites) return;
+    final next = Set.of(favoriteLocationIds);
+    if (!next.remove(location.id)) next.add(location.id);
+    await _saveFavorites(next);
+  }
+
+  Future<void> removeUnavailableFavorite(String id) async {
+    if (favoritesSaving || _listed(id) != null || !isFavoriteLocation(id)) return;
+    await _saveFavorites(Set.of(favoriteLocationIds)..remove(id));
+  }
+
+  Future<void> _saveFavorites(Set<String> next) async {
+    // Only the same immutable preferences gateway could have loaded it.
+    final store = _preferences as FavoriteLocationStore;
+    await _favorites.update(next, store.writeFavoriteLocations);
   }
 }

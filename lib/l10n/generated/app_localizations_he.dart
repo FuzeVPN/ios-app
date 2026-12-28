@@ -578,7 +578,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'ה-VPN נשאר פעיל כשיוצאים מהאפליקציה. כדי לעצור אותו, הקש על “נתק” בלשונית החיבור.';
+      'ה-VPN יכול לפעול ברקע. בעת חידוש האישור של OpenVPN החיבור עלול להתנתק והחיבור מחדש עלול להתעכב. כדי לעצור אותו, הקש על “נתק” בלשונית החיבור.';
 
   @override
   String get theme_system => 'מערכת';
@@ -1028,9 +1028,9 @@ class AppLocalizationsHe extends AppLocalizations {
       'wireguard_identity_in_use': 'זהות WireGuard כבר בשימוש',
       'wireguard_configuration_invalid': 'הגדרות WireGuard אינן תקינות',
       'wireguard_operation_pending': 'פעולת WireGuard עדיין פעילה',
-      'wireguard_start_failed': 'הפעלת WireGuard נדחתה',
+      'wireguard_start_failed': 'הפעלת $protocol נדחתה',
       'wireguard_stop_timeout': 'עצירת WireGuard לא אושרה',
-      'wireguard_handshake_timeout': 'WireGuard לא הגיב',
+      'wireguard_handshake_timeout': '$protocol לא הגיב',
       'openvpn_connection_timeout': 'OpenVPN לא הגיב',
       'openvpn_core_unavailable': 'מנוע OpenVPN אינו זמין',
       'openvpn_operation_pending': 'ההפעלה של OpenVPN עדיין פעילה',
@@ -1173,7 +1173,7 @@ class AppLocalizationsHe extends AppLocalizations {
           'כתובת WireGuard, DNS, מפתח שרת או נתיבים שהתקבלו אינם תקינים.',
       'wireguard_operation_pending':
           'הפעולה הקודמת של WireGuard עדיין לא שחררה את השירות המקומי שלה.',
-      'wireguard_start_failed': 'מנוע WireGuard דחה את הפעלת ההגדרות.',
+      'wireguard_start_failed': 'מנוע $protocol דחה את הפעלת ההגדרות.',
       'wireguard_stop_timeout':
           'שירות WireGuard לא אישר את שחרור ממשק ה-VPN בתוך פרק הזמן המותר.',
       'wireguard_handshake_timeout':
@@ -1248,8 +1248,7 @@ class AppLocalizationsHe extends AppLocalizations {
           'קריאת JNI אל ליבת OpenVPN חרגה ממשך הזמן המרבי שלה.',
       'openvpn_start_failed':
           'שירות Android מוכן, אך ליבת OpenVPN לא קיבלה את הפעלת הפרופיל.',
-      'openvpn_connection_failed':
-          'ליבת OpenVPN הופסקה לפני שהפיקה את אירוע CONNECTED.',
+      'openvpn_connection_failed': 'התחל חיבור חדש באפליקציה.',
       'openvpn_core_status_error':
           'הלולאה המקומית של OpenVPN הסתיימה בשגיאה, ללא אירוע סיום מפורט יותר.',
       'openvpn_stopped_before_connected':
@@ -2211,6 +2210,10 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'החשבון שלך נוצר. המנוי והגישה שלך ל-VPN נשמרו.';
+
+  @override
+  String get guest_claimRecovered =>
+      'החשבון שיצרת קודם שוחזר. כתובת האימייל והסיסמה שהזנת עכשיו לא נשמרו.';
 
   @override
   String get guest_emailExists =>

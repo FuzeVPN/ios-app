@@ -15,16 +15,17 @@ class ConnectionPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool compact = _compactConnectionLayout(context);
-    final protocolFailure =
+    final pinNotice =
+        _hasTunnelFailure(controller) ||
         controller.notice?.messageKey == 'notice.preferenceSave.message' &&
-        controller.notice?.arguments['preference'] == 'protocol';
-    final notice = _ConnectionNotice(
-      controller: controller,
-      onBrowseLocations: onBrowseLocations,
+            controller.notice?.arguments['preference'] == 'protocol';
+    final notice = NoticeCard.fromController(
+      controller,
+      key: const ValueKey('connection-error-notice'),
     );
-    return _PageBody(
+    return PageBody(
       controller: scrollController,
-      feedback: protocolFailure ? notice : null,
+      pinnedNotice: pinNotice ? notice : null,
       children: <Widget>[
         FuzePageHeader(
           title: context.copy('connection.title'),
@@ -41,14 +42,19 @@ class ConnectionPage extends StatelessWidget {
               onBrowseLocations: onBrowseLocations,
             ),
             const SizedBox(height: 20),
-            _RevealOnChange(
-              value: protocolFailure ? null : controller.notice,
-              child: protocolFailure ? const SizedBox.shrink() : notice,
+            RevealOnChange(
+              value: pinNotice ? null : controller.notice,
+              child: pinNotice
+                  ? const SizedBox.shrink()
+                  : _ConnectionNotice(
+                      card: notice,
+                      controller: controller,
+                      onBrowseLocations: onBrowseLocations,
+                    ),
             ),
           ],
         ),
-        if (controller.notice != null && !protocolFailure)
-          const SizedBox(height: 12),
+        if (controller.notice != null && !pinNotice) const SizedBox(height: 12),
         if (controller.mayNeedEmailVerification) ...<Widget>[
           if (controller.profile?.hasSessionCapabilities == true &&
               controller.profile?.canUseVpn == true &&
@@ -78,7 +84,8 @@ class ConnectionPage extends StatelessWidget {
           LocationMigrationBanner(controller: controller),
           const SizedBox(height: 12),
         ],
-        if (controller.isConnected) ...<Widget>[
+        if (controller.presentedTunnelPhase ==
+            VpnRuntimePhase.connected) ...<Widget>[
           TunnelMetricsCard(controller: controller),
           const SizedBox(height: 12),
         ],
@@ -101,10 +108,12 @@ class ConnectionPage extends StatelessWidget {
 /// The shared notice with what can be done about it from here.
 class _ConnectionNotice extends StatelessWidget {
   const _ConnectionNotice({
+    required this.card,
     required this.controller,
     required this.onBrowseLocations,
   });
 
+  final NoticeCard card;
   final VpnAppController controller;
   final VoidCallback onBrowseLocations;
 
@@ -112,11 +121,7 @@ class _ConnectionNotice extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: <Widget>[
-      NoticeCard(
-        key: const ValueKey('connection-error-notice'),
-        notice: controller.notice,
-        onDismiss: controller.clearNotice,
-      ),
+      card,
       if (controller.notice?.titleKey == 'notice.api.title' &&
           const {
             'server_full',
@@ -181,6 +186,28 @@ class _ConnectionNotice extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
           ),
+        ),
+      ],
+      if (controller.notice?.messageKey == 'guest.profileUnavailable' &&
+          controller.deviceSignInRequired) ...<Widget>[
+        const SizedBox(height: 8),
+        FilledButton(
+          key: const ValueKey('connection-error-device-sign-in'),
+          onPressed: controller.isIdentityBusy
+              ? null
+              : () => openFuzeSignIn(context, controller),
+          child: Text(context.copy('action.login')),
+        ),
+      ],
+      if (controller.notice?.messageKey == 'session.retryCleanup' &&
+          controller.deviceCleanupPending) ...<Widget>[
+        const SizedBox(height: 8),
+        FilledButton(
+          key: const ValueKey('connection-error-device-cleanup'),
+          onPressed: controller.isIdentityBusy
+              ? null
+              : controller.retryDeviceCleanup,
+          child: Text(context.copy('session.retryCleanup')),
         ),
       ],
       // What the API refuses a guest's device, an account gets past.

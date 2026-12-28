@@ -231,6 +231,49 @@ void main() {
     },
   );
 
+  for (final when in ['opening', 'commit', 'sent']) {
+    test('audit9 registration intent and cancellation during $when', () async {
+      final operation = SessionOperation();
+      final opening = DelayedHttpOpening();
+      final marking = Completer<void>();
+      final committed = Completer<void>();
+      final request = opening.sendWith((api) => ApiRequestDeadline.guarded(
+        () => ApiRequestDeadline.prepareBeforeWrite(
+          api,
+          () => api.registerDevice(
+            token: 'test',
+            name: 'fixture',
+            publicKey: 'fixture',
+            locationId: 'frankfurt-02',
+          ),
+          prepare: () async {
+            marking.complete();
+            await committed.future;
+          },
+        ),
+        beforeWrite: operation.check,
+      ));
+      final finished = expectLater(
+        request,
+        throwsA(when == 'sent' ? isA<ApiException>() : isA<SessionOperationCancelled>()),
+      );
+      await opening.opening.future;
+      expect(marking.isCompleted, isFalse);
+      if (when == 'opening') operation.invalidate();
+      opening.opened.complete();
+      if (when != 'opening') {
+        await marking.future;
+        expect(opening.bytes, 0);
+        if (when == 'commit') operation.invalidate();
+      }
+      committed.complete();
+      await finished;
+      expect(marking.isCompleted, when != 'opening');
+      expect(opening.requestsClosed, when == 'sent' ? 1 : 0);
+      expect(opening.bytes, when == 'sent' ? greaterThan(0) : equals(0));
+    });
+  }
+
   test('nested guards run exactly once before a successful POST', () async {
     final response = MemoryHttpResponse();
     unawaited(response.controller.close());

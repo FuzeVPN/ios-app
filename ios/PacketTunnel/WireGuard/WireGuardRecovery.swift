@@ -21,7 +21,7 @@ final class WireGuardRecovery {
     private var movedInStandby = false
     private var generation: UInt64 = 0
     private var nextAttempt: UInt64 = 0
-    private var candidate = 0
+    private var candidate = StealthReplay.Cursor.first
     private var rounds = 0
     /// Attempts failed since the rotation started or its last full turn.
     private var failures = 0
@@ -40,7 +40,8 @@ final class WireGuardRecovery {
     /// Wait of a direct protocol before Automatic leaves it.
     private var window: WireGuardRecoveryWindow?
     /// The handshakes still pass on a frozen path: only data ends its recovery.
-    private var needsData = false
+    private var frozenGeneration: UInt64?
+    private var needsData: Bool { frozenGeneration != nil }
     private var probe: WireGuardProbe?
     private var baseline: JSONValue?
 
@@ -58,10 +59,11 @@ final class WireGuardRecovery {
         probe?.stop()
         probe = nil
         baseline = nil
+        candidate = .first
         window = nil
         leaving = false
         suspect = false
-        needsData = false
+        frozenGeneration = nil
         provider.setRecovery(owner: nil)
     }
 
@@ -106,7 +108,7 @@ final class WireGuardRecovery {
             guard result.changed else { return .success(request.id, .bool(true)) }
             replay = result.plan
             if baseline != nil {
-                candidate = 0
+                // Continue after the same entry if the new list kept it.
                 rounds = 0
                 failures = 0
                 nextAttempt = MonotonicClock.nowMs() + 1_000
@@ -129,7 +131,6 @@ final class WireGuardRecovery {
     func silent(_ provider: PacketTunnelProvider) {
         guard !provider.isRecovering else { return }
         restart(provider, silent: true)
-        if provider.isRecovering { provider.wireGuard.rebindIfWritesFailed() }
     }
 
     private func restart(_ provider: PacketTunnelProvider, silent: Bool) {
@@ -141,21 +142,19 @@ final class WireGuardRecovery {
         let path = provider.pathObserver.current
         let running = provider.currentPhase == .tunnel
         if running || network?.sameAttachment(as: path) != true {
-            candidate = 0
-            if silent, let next = replay?.following(ipv6: path.supportsIPv6) { candidate = next.index }
+            candidate = silent ? .afterCurrent : .first
             rounds = 0
             failures = 0
             freezes = 0
             suspect = false
             // A direct engine still up gets its chance first.
             if running { leaving = false }
-            needsData = false
-            if !silent { provider.forgetBlockedOwners() }
+            frozenGeneration = nil
             nextAttempt = now + 5_000
             // One already left has no engine to come back by itself: it is
             // tried first, at once, before the stages that follow it.
             if leaving {
-                candidate = StealthReplay.last
+                candidate = .last
                 nextAttempt = now
             }
         } else {
@@ -173,25 +172,28 @@ final class WireGuardRecovery {
     /// The next attempt starts at once, then waits longer after each full
     /// turn of frozen ones. A direct protocol with nothing to follow it, as
     /// one chosen by the user, is only observed until the server answers.
-    func frozen(_ provider: PacketTunnelProvider) {
+    func frozen(_ provider: PacketTunnelProvider, generation engine: UInt64, received: UInt64,
+                path: PathObserver.State) {
         guard !provider.isStopping, !provider.isRecovering, owner.isWireGuardFamily else { return }
-        let path = provider.pathObserver.current
+        // The verdict was queued. A single data message since that sample
+        // suffices, even if a concurrent status read already saw it.
+        frozenGeneration = engine
+        network = path
+        baseline = .object(["receivedMessages": .int(Int64(clamping: received))])
+        if resumed(provider, counters: provider.wireGuard.trafficStatistics()) { return }
         let next = replay?.following(ipv6: path.supportsIPv6) ?? (index: 0, count: 0)
         leaving = owner != .stealth && next.count > 1
         suspect = leaving
-        needsData = true
         freezes += 1
         let turns = next.count > 0 ? freezes / next.count : 0
         generation &+= 1
         probe?.stop()
         provider.setRecovery(owner: owner)
-        candidate = next.index
+        candidate = .afterCurrent
         rounds = turns
         failures = 0
         nextAttempt = MonotonicClock.nowMs() + pause(turns)
-        network = path
         window = nil
-        baseline = provider.wireGuard.trafficStatistics()
         probe = provider.wireGuard.recoveryProbe()
         schedule(provider)
     }
@@ -203,7 +205,7 @@ final class WireGuardRecovery {
               window?.expired(sent: sent, nowMs: MonotonicClock.nowMs()) == true,
               let next = replay?.following(ipv6: ipv6), next.count > 1 else { return }
         leaving = true
-        candidate = next.index
+        candidate = .afterCurrent
         nextAttempt = 0
     }
 
@@ -222,11 +224,7 @@ final class WireGuardRecovery {
         }
     }
 
-    private func observe(_ provider: PacketTunnelProvider) {
-        let path = provider.pathObserver.current
-        // The next satisfied path notification restarts the observation.
-        guard path.satisfied else { return }
-        let counters = provider.wireGuard.trafficStatistics()
+    private func resumed(_ provider: PacketTunnelProvider, counters: JSONValue) -> Bool {
         let received = needsData ? "receivedMessages" : "received"
         if let rx = counters[received]?.intValue {
             if let previous = baseline?[received]?.intValue {
@@ -234,28 +232,54 @@ final class WireGuardRecovery {
                 let before = baseline?["latestHandshake"]?.intValue ?? 0
                 let renewed = latest > before && latest <= Int64(Date().timeIntervalSince1970 * 1_000) + 1_000
                 if rx > previous || (renewed && !needsData) {
-                    if needsData { provider.unblockOwner(owner) }
+                    if needsData {
+                        freezes = 0
+                        provider.unblockOwner(owner)
+                    }
                     provider.updatePeerHealth(true)
                     finishObservation(provider)
                     // A handshake proves no data: watch for a freeze again.
                     provider.wireGuard.watchTrafficAgain()
-                    return
+                    return true
                 }
             } else {
                 baseline = counters
             }
         }
+        return false
+    }
+
+    private func observationIsCurrent(_ provider: PacketTunnelProvider, path: PathObserver.State) -> Bool {
+        // A physical move queues its own restart, including between two
+        // failed attempts when the original engine is no longer running.
+        guard network?.sameAttachment(as: path) == true else { return false }
+        guard let engine = frozenGeneration else { return true }
+        guard provider.wireGuard.isRunning(generation: engine) else {
+            finishObservation(provider)
+            return false
+        }
+        return true
+    }
+
+    private func observe(_ provider: PacketTunnelProvider) {
+        let path = provider.pathObserver.current
+        // The next satisfied path notification restarts the observation.
+        guard path.satisfied, observationIsCurrent(provider, path: path) else { return }
+        let counters = provider.wireGuard.trafficStatistics()
+        if resumed(provider, counters: counters) { return }
         leaveIfUnanswered(counters, ipv6: path.supportsIPv6)
         probe?.tick()
         if (owner == .stealth || leaving) && MonotonicClock.nowMs() >= nextAttempt {
-            retry(provider, ipv6: path.supportsIPv6)
+            retry(provider)
         } else {
             schedule(provider)
         }
     }
 
-    private func retry(_ provider: PacketTunnelProvider, ipv6: Bool) {
-        guard let attempt = replay?.request(index: candidate, ipv6: ipv6) else {
+    private func retry(_ provider: PacketTunnelProvider) {
+        let path = provider.pathObserver.current
+        guard path.satisfied else { return }
+        guard let attempt = replay?.request(at: candidate, ipv6: path.supportsIPv6) else {
             // Only a missing access is worth a notice: the user has to act.
             provider.setRecovery(owner: owner, stalled: true)
             nextAttempt = MonotonicClock.nowMs() + 60_000
@@ -265,7 +289,22 @@ final class WireGuardRecovery {
         probe?.stop()
         probe = nil
         let started = MonotonicClock.nowMs()
-        let path = provider.pathObserver.current
+        // Selection and the probe take time. Recheck before replacing the
+        // live engine. An unavailable sample is not evidence of silence.
+        let latest = needsData ? provider.wireGuard.trafficStatistics() : nil
+        guard !provider.isStopping, observationIsCurrent(provider, path: path) else { return }
+        guard provider.pathObserver.current == path else {
+            // A change of IPv6 support alone does not queue a restart.
+            schedule(provider)
+            return
+        }
+        if let latest {
+            if resumed(provider, counters: latest) { return }
+            guard latest["receivedMessages"]?.intValue != nil else {
+                schedule(provider)
+                return
+            }
+        }
         let reply = provider.route(attempt.request)
         guard !provider.isStopping else { return }
         if reply.ok && provider.currentPhase == .tunnel {
@@ -279,7 +318,9 @@ final class WireGuardRecovery {
             return
         }
         if reply.error?.code == "connection_cancelled" { return }
-        candidate = (candidate + 1) % attempt.count
+        // A failed attempt can leave no engine. Keep rotating from standby.
+        if provider.currentPhase != .tunnel { frozenGeneration = nil }
+        candidate = .following(attempt.request)
         failures += 1
         if failures >= attempt.count {
             failures = 0

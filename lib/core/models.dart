@@ -77,9 +77,6 @@ enum VpnTransport {
   final String wireValue;
 }
 
-/// Backward-compatible helper for code ported from the Windows application.
-VpnProtocol? vpnProtocolFromApi(String value) => VpnProtocol.fromApi(value);
-
 /// A location advertised by the server. The protocol list is authoritative:
 /// an empty list means that no protocol can be offered for that location.
 class Location {
@@ -296,9 +293,6 @@ class DeviceConfiguration {
   String toString() =>
       'DeviceConfiguration(deviceId: $deviceId, redacted: true)';
 }
-
-/// Clearer name for new code; retained as a type alias for the Windows model.
-typedef WireGuardConfiguration = DeviceConfiguration;
 
 /// Metadata for one profile on an account device. It never carries credentials
 /// or tunnel configuration.
@@ -810,6 +804,46 @@ class UserProfile {
 
   bool get hasVerifiedEmail => emailVerified == true;
 
+  /// Combine two personal reads from the same session. Only the proof of
+  /// email confirmation is shared. In particular, keep the current VPN and
+  /// account capabilities even if the other response was more permissive.
+  UserProfile withConcurrentVerificationFrom(UserProfile other) {
+    if (hasVerifiedEmail ||
+        !other.hasVerifiedEmail ||
+        isGuest ||
+        other.isGuest ||
+        profileRedacted ||
+        other.profileRedacted ||
+        !canManageAccount ||
+        !other.canManageAccount ||
+        userId != other.userId ||
+        email.trim().isEmpty ||
+        email.trim().toLowerCase() != other.email.trim().toLowerCase()) {
+      return this;
+    }
+    return UserProfile(
+      userId: userId,
+      email: email,
+      firstName: firstName,
+      lastName: lastName,
+      phone: phone,
+      addressLine1: addressLine1,
+      addressLine2: addressLine2,
+      postalCode: postalCode,
+      city: city,
+      countryCode: countryCode,
+      emailVerified: true,
+      authMethods: authMethods,
+      hasPassword: hasPassword,
+      identityKind: identityKind,
+      hasSessionCapabilities: hasSessionCapabilities,
+      profileRedacted: profileRedacted,
+      canManageAccount: canManageAccount,
+      canClaimAccount: canClaimAccount,
+      canUseVpn: canUseVpn,
+    );
+  }
+
   factory UserProfile.fromJson(Map<String, dynamic> json) {
     const capabilityFields = <String>[
       'profile_redacted',
@@ -859,7 +893,8 @@ class UserProfile {
       throw const FormatException('Profil utilisateur invalide.');
     }
     if (identityKind == 'guest' &&
-        (json.containsKey('auth_methods') || json.containsKey('has_password'))) {
+        (json.containsKey('auth_methods') ||
+            json.containsKey('has_password'))) {
       throw const FormatException('Projection utilisateur invalide.');
     }
     List<String>? authMethods;

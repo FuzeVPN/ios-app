@@ -129,6 +129,8 @@ void main() {
   final unfinished = <Map<String, Object>>[];
   bool failOwnership = false;
   bool failFinish = false;
+  bool partialQueue = false;
+  Completer<void>? queueGate;
   String? launchFailure;
   Completer<void>? launchGate;
   Iterable<String> operations() => calls.map((call) => call.method);
@@ -136,19 +138,24 @@ void main() {
       .where((call) => call.method == 'finishTransaction')
       .map((call) => (call.arguments as Map)['purchaseToken']);
 
-  setUp(() {
+  setUp(() async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     calls.clear();
     receipts.clear();
     unfinished.clear();
     failOwnership = false;
     failFinish = false;
+    partialQueue = false;
+    queueGate = null;
     launchFailure = null;
     launchGate = null;
     messenger.setMockMethodCallHandler(methods, (call) async {
       calls.add(call);
       if (call.method == 'launchSubscription' && launchGate != null) {
         await launchGate!.future;
+      }
+      if (call.method == 'queryUnfinishedPurchases') {
+        await queueGate?.future;
       }
       return switch (call.method) {
         'queryPremiumPlans' => [_offer],
@@ -158,6 +165,10 @@ void main() {
           code: 'network',
         ),
         'queryOwnedPurchases' => receipts,
+        'queryUnfinishedPurchases' when partialQueue => {
+          'complete': false,
+          'purchases': unfinished,
+        },
         'queryUnfinishedPurchases' => unfinished,
         'finishTransaction' when failFinish => throw PlatformException(
           code: 'network',
@@ -165,9 +176,15 @@ void main() {
         _ => null,
       };
     });
+    var listening = false;
     messenger.setMockStreamHandler(
       events,
-      MockStreamHandler.inline(onListen: (_, sink) => stream = sink),
+      MockStreamHandler.inline(
+        onListen: (_, sink) {
+          stream = sink;
+          listening = true;
+        },
+      ),
     );
     account = BillingAccount(
       userId: 'fixture-account',
@@ -176,12 +193,23 @@ void main() {
     );
     server = _Server();
     api = ApiClient(transport: server);
-    billing = BillingController(
-      gateway: NativePlayBillingGateway(),
-      api: api,
-      currentAccount: () => account,
-      processingRetryDelays: const [],
-    );
+    // Capturing the sink alone does not prove that the listen reply decoded.
+    final previous = FlutterError.onError;
+    final activationErrors = <FlutterErrorDetails>[];
+    FlutterError.onError = activationErrors.add;
+    try {
+      billing = BillingController(
+        gateway: NativePlayBillingGateway(),
+        api: api,
+        currentAccount: () => account,
+        processingRetryDelays: const [],
+      );
+      await pumpEventQueue(times: 1);
+    } finally {
+      FlutterError.onError = previous;
+    }
+    expect(listening, isTrue);
+    expect(activationErrors, isEmpty);
   });
 
   tearDown(() {
@@ -838,6 +866,70 @@ void main() {
     },
   );
 
+  for (final refusal in [false, true]) {
+    test('only a new receipt settles Ask to Buy, refusal=$refusal', () async {
+      await billing.loadPlans();
+      await billing.purchase(billing.plans.single);
+      stream.success({'type': 'pending', 'obfuscatedAccountId': _owner});
+      await pumpEventQueue();
+      final now = DateTime.now().millisecondsSinceEpoch;
+      if (refusal) server.verificationError = 'app_store_account_mismatch';
+      stream.success({
+        'type': 'purchases',
+        'purchases': [
+          {..._past, 'purchaseDateMillis': now - Duration.millisecondsPerDay},
+        ],
+      });
+      await pumpEventQueue();
+      expect(billing.approvalAsked, isTrue);
+      expect(billing.awaitingPaymentDecision, isTrue);
+      expect(billing.messageKey, 'billing.pending');
+      // Even if the server still finds access (e.g. grace), the older
+      // transaction is not the answer to this sheet.
+      expect(billing.subscription?.hasAccess, !refusal);
+      expect(finishes(), refusal ? isEmpty : [_past['purchaseToken']]);
+      stream.success({
+        'type': 'purchases',
+        'purchases': [
+          {..._receipt, 'purchaseDateMillis': now + 1},
+        ],
+      });
+      await pumpEventQueue();
+      expect(billing.approvalAsked, isFalse);
+      expect(billing.awaitingPaymentDecision, isFalse);
+      expect(billing.hasUnsettledPurchase, isFalse);
+      expect(server.verifications, [
+        _past['purchaseToken'],
+        _receipt['purchaseToken'],
+      ]);
+      expect(finishes(), refusal ? isEmpty : server.verifications);
+      expect(
+        billing.messageKey,
+        refusal
+            ? BillingController.playExistingReceiptMessageKey
+            : 'billing.success',
+      );
+    });
+  }
+
+  test('a partial queue cannot dismiss an unanswered approval', () async {
+    await billing.loadPlans();
+    await billing.purchase(billing.plans.single);
+    stream.success({'type': 'pending', 'obfuscatedAccountId': _owner});
+    await pumpEventQueue();
+    partialQueue = true;
+    await billing.restorePurchases(userInitiated: true);
+    expect(billing.awaitingPaymentDecision, isTrue);
+    expect(billing.messageKey, 'billing.pending');
+    partialQueue = false;
+    await billing.restorePurchases(userInitiated: true);
+    expect(billing.awaitingPaymentDecision, isFalse);
+    expect(billing.approvalAsked, isTrue);
+    expect(billing.messageKey, 'billing.restoreEmpty');
+    expect(server.verifications, isEmpty);
+    expect(finishes(), isEmpty);
+  });
+
   test('an old unfinished period cannot clear a deferred checkout', () async {
     await billing.loadPlans();
     await billing.purchase(billing.plans.single);
@@ -895,6 +987,81 @@ void main() {
     expect(server.verifications, [_past['purchaseToken']]);
     expect(finishes(), isEmpty);
     expect(billing.subscription, isNull);
+  });
+
+  for (final later in ['re-signed', 'foreign', 'gone', 'switched']) {
+    test('late open evidence after server verification, $later', () async {
+      receipts.add({..._receipt, 'acknowledged': true});
+      queueGate = Completer<void>();
+      final restoring = billing.restorePurchases();
+      await pumpEventQueue();
+      expect(server.verifications, [_receipt['purchaseToken']]);
+      expect(billing.subscription?.hasAccess, isTrue);
+      expect(operations().last, 'queryUnfinishedPurchases');
+      expect(finishes(), isEmpty);
+      if (later == 'switched') {
+        account = BillingAccount(
+          userId: 'other-account',
+          accessToken: 'replacement',
+          scope: Object(),
+        );
+        billing.syncAccount();
+      }
+      if (later != 'gone') {
+        unfinished.addAll([
+          for (final signature in ['new', 'again'])
+            {
+              ..._receipt,
+              'purchaseToken': signature,
+              if (later == 'foreign') 'obfuscatedAccountId': _other,
+            },
+        ]);
+      }
+      queueGate!.complete();
+      await restoring;
+      await pumpEventQueue();
+      expect(server.verifications, [_receipt['purchaseToken']]);
+      expect(finishes(), later == 're-signed' ? ['new'] : isEmpty);
+    });
+  }
+
+  test('a live update waits for the ongoing verification', () async {
+    server.verification = Completer<void>();
+    receipts.add({..._receipt, 'acknowledged': true});
+    final restoring = billing.restorePurchases();
+    await pumpEventQueue();
+    expect(server.verifications, [_receipt['purchaseToken']]);
+    stream.success({
+      'type': 'purchases',
+      'purchases': [
+        {..._receipt, 'purchaseToken': 'resigned'},
+      ],
+    });
+    await pumpEventQueue();
+    expect(finishes(), isEmpty);
+    unfinished.add(_receipt);
+    server.verification!.complete();
+    await restoring;
+    await pumpEventQueue();
+    expect(server.verifications, [_receipt['purchaseToken']]);
+    expect(finishes(), ['resigned']);
+  });
+
+  test('verified members of a partial queue are still replayed', () async {
+    receipts.add({..._receipt, 'obfuscatedAccountId': _other});
+    unfinished.add(_past);
+    partialQueue = true;
+    server.verifiedSubscriptions[_past['purchaseToken']! as String] = _inactive;
+    await billing.restorePurchases();
+    await pumpEventQueue();
+    expect(server.verifications, [_past['purchaseToken']]);
+    expect(finishes(), [_past['purchaseToken']]);
+    expect(billing.holdsOnlyForeignReceipts, isFalse);
+    unfinished.clear();
+    partialQueue = false;
+    await billing.restorePurchases();
+    expect(billing.holdsOnlyForeignReceipts, isTrue);
+    expect(finishes(), [_past['purchaseToken']]);
   });
 
   test('a failed finish can retry during a later silent restore', () async {

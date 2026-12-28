@@ -1,5 +1,19 @@
+import 'dart:convert';
+
 import 'models.dart';
 import 'play_billing.dart';
+
+/// Guest conversion measures the lowercased, trimmed address in UTF-8 bytes.
+/// The spelling submitted by the user stays intact. Existing logins have
+/// their own validation rules.
+bool guestClaimEmailTooLong(String value) =>
+    utf8.encode(value.trim().toLowerCase()).length > 254;
+
+bool validGuestClaimEmail(String? value) {
+  final email = value?.trim() ?? '';
+  return !guestClaimEmailTooLong(email) &&
+      RegExp(r'^[^\s@\x00]+@[^\s@\x00]+\.[^\s@\x00]+$').hasMatch(email);
+}
 
 /// The credential stays in encrypted native storage, separate from the session.
 abstract interface class GuestCredentialStore {

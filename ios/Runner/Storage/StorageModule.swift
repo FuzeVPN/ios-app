@@ -26,7 +26,9 @@ final class StorageModule: VpnMethodModule {
                 if snapshot.read(StoreKeys.activeUser) != nil { return "account" }
                 return snapshot.read(StoreKeys.pendingSession) == nil ? nil : "pending"
             },
-            "storageWritePendingSession": mutation { call, transaction in
+            "storageWritePendingSession": mutation { [lifecycle] call, transaction in
+                try lifecycle.checkRestoration()
+                try transaction.checkRestoration()
                 transaction.write(StoreKeys.pendingSession, try StoragePolicies.nonblank(call.string("payload")))
             },
 
@@ -84,6 +86,8 @@ final class StorageModule: VpnMethodModule {
 
             "storageReadThemeMode": preference(StoreKeys.themeMode),
             "storageWriteThemeMode": writePreference(StoreKeys.themeMode),
+            "storageReadEnrollmentState": preference(StoreKeys.enrollmentState),
+            "storageWriteEnrollmentState": writePreference(StoreKeys.enrollmentState),
             "storageReadReviewPrompt": preference(StoreKeys.reviewPrompt),
             "storageWriteReviewPrompt": writePreference(StoreKeys.reviewPrompt),
             "storageReadProtocol": preference(StoreKeys.selectedProtocol),
@@ -152,7 +156,8 @@ final class StorageModule: VpnMethodModule {
                     // Pending admission is readable after a completed logout, but
                     // an account switch or incomplete purge invalidates this read.
                     let value = try lifecycle.mutate(ticket) {
-                        try store.snapshot { snapshot in
+                        try lifecycle.checkRestoration()
+                        return try store.snapshot { snapshot in
                             try snapshot.checkRestoration()
                             return body(snapshot)
                         }

@@ -591,7 +591,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'VPN lieka įjungtas, kai išeinate iš programos. Norėdami jį sustabdyti, naudokite mygtuką „Atjungti“ skirtuke „Ryšys“.';
+      'VPN gali veikti fone. Atnaujinant „OpenVPN“ sertifikatą ryšys gali nutrūkti, o pakartotinis prisijungimas gali užtrukti. Norėdami jį sustabdyti, naudokite mygtuką „Atjungti“ skirtuke „Ryšys“.';
 
   @override
   String get theme_system => 'Pagal sistemą';
@@ -1060,9 +1060,9 @@ class AppLocalizationsLt extends AppLocalizations {
       'wireguard_identity_in_use': 'WireGuard tapatybė jau naudojama',
       'wireguard_configuration_invalid': 'Netinkama WireGuard konfigūracija',
       'wireguard_operation_pending': 'WireGuard veiksmas dar vykdomas',
-      'wireguard_start_failed': 'WireGuard paleidimas atmestas',
+      'wireguard_start_failed': '$protocol paleidimas atmestas',
       'wireguard_stop_timeout': 'WireGuard sustabdymas nepatvirtintas',
-      'wireguard_handshake_timeout': 'WireGuard neatsako',
+      'wireguard_handshake_timeout': '$protocol neatsako',
       'openvpn_connection_timeout': 'OpenVPN neatsako',
       'openvpn_core_unavailable': 'OpenVPN variklis nepasiekiamas',
       'openvpn_operation_pending': 'OpenVPN sesija dar aktyvi',
@@ -1209,7 +1209,7 @@ class AppLocalizationsLt extends AppLocalizations {
       'wireguard_operation_pending':
           'Ankstesnis WireGuard veiksmas dar neatlaisvino savo vietinės paslaugos.',
       'wireguard_start_failed':
-          'WireGuard variklis atmetė konfigūracijos aktyvavimą.',
+          '$protocol variklis atmetė konfigūracijos aktyvavimą.',
       'wireguard_stop_timeout':
           'WireGuard paslauga per nustatytą laiką nepatvirtino VPN sąsajos atlaisvinimo.',
       'wireguard_handshake_timeout':
@@ -1291,8 +1291,7 @@ class AppLocalizationsLt extends AppLocalizations {
           'JNI iškvietimas į OpenVPN Core viršijo didžiausią leistiną trukmę.',
       'openvpn_start_failed':
           'Android paslauga paruošta, bet OpenVPN Core nepriėmė profilio paleidimo.',
-      'openvpn_connection_failed':
-          'OpenVPN Core sustojo prieš pateikdamas CONNECTED įvykį.',
+      'openvpn_connection_failed': 'Programoje pradėkite naują ryšį.',
       'openvpn_core_status_error':
           'Vietinis OpenVPN ciklas baigėsi klaida, nepateikdamas konkretesnio galutinio įvykio.',
       'openvpn_stopped_before_connected':
@@ -2285,6 +2284,10 @@ class AppLocalizationsLt extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'Paskyra sukurta. Jūsų prenumerata ir VPN prieiga išlieka.';
+
+  @override
+  String get guest_claimRecovered =>
+      'Anksčiau sukurta paskyra atkurta. Ką tik įvestas el. pašto adresas ir slaptažodis neišsaugoti.';
 
   @override
   String get guest_emailExists =>

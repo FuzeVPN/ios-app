@@ -1,9 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """A16-ui-l10n-08 / A18-tooling-evidence-01: pack validation survives python -O.
 
-Synthetic packs in a private copy; the real tool runs in a subprocess exactly as
-tools/validate_project.ps1 and tools/release_aab_safe.py run it, with and
-without -O and PYTHONOPTIMIZE. The repository packs are never read or written.
+Synthetic packs in a private copy. Exercise iOS and optional Android outputs
+without touching the repository packs, including optimized Python runs.
 """
 import ast
 import importlib.util
@@ -25,6 +24,9 @@ SOURCE = {
     "locale": "en",
     "arb": {
         "@@locale": "en",
+        "status_sample": "Ready",
+        "google_conflict": "Alias",
+        "billing_iosTrialTerms": "Explicit iOS terms",
         "greeting": "Hello {name}",
         "@greeting": {"description": "Greeting", "placeholders": {"name": {"type": "String"}}},
         "items": "{count, plural, one{{count} item} other{{count} items}}",
@@ -129,11 +131,49 @@ class TranslationPackValidationTests(unittest.TestCase):
                 self.assertIn("Missing translation: el", result.stderr)
 
     def test_android_resources_keep_legacy_indonesian_and_hebrew_codes(self):
+        self.assertEqual(0, self.run_tool("normal", "--android").returncode)
         resources = self.root / "android/app/src/main/res"
         for legacy, canonical in (("in", "id"), ("iw", "he")):
             with self.subTest(language=canonical):
                 self.assertTrue((resources / f"values-{legacy}/strings.xml").exists())
                 self.assertFalse((resources / f"values-{canonical}").exists())
+
+    def test_android_is_opt_in_and_checked_independently(self):
+        resources = self.root / "android/app/src/main/res"
+        self.assertFalse((self.root / "android").exists())
+        common = self.outputs()
+        self.assertEqual(71, sum(path.suffix == ".arb" for path in common))
+        self.assertEqual(1, self.run_tool("normal", "--check", "--android").returncode)
+        self.assertFalse((self.root / "android").exists())
+        self.assertEqual(0, self.run_tool("-O", "--android", "--require-all").returncode)
+        self.assertEqual(70, len(list(resources.glob("*/strings.xml"))))
+        self.assertTrue((resources / "values/strings.xml").exists())
+        self.assertTrue((resources / "values-b+zh+Hant/strings.xml").exists())
+        self.assertEqual(0, self.run_tool("-O", "--android", "--check").returncode)
+        self.assertEqual(common, {p: p.read_bytes() for p in common})
+        xml = resources / "values-en/strings.xml"
+        xml.write_text("stale", encoding="utf-8")
+        self.assertEqual(0, self.run_tool("normal", "--check").returncode)
+        self.assertEqual(0, self.run_tool("normal").returncode)
+        self.assertEqual("stale", xml.read_text(encoding="utf-8"))
+        self.assertEqual(1, self.run_tool("normal", "--check", "--android").returncode)
+
+    def test_derived_keys_and_stale_common_outputs(self):
+        l10n = self.root / "lib/l10n"
+        plain = l10n / "app_copy.g.dart"
+        self.assertEqual(["'status.sample' => l10n.status_sample,", "_ => key,"],
+                         [s.strip() for s in plain.read_text(encoding="utf-8").splitlines()
+                          if s.startswith("  ")])
+        zh = json.loads((l10n / "app_zh.arb").read_text(encoding="utf-8"))
+        hans = json.loads((l10n / "app_zh_Hans.arb").read_text(encoding="utf-8"))
+        self.assertEqual(zh, {**hans, "@@locale": "zh"})
+        for path in (plain, l10n / "translated_countries.dart", l10n / "app_zh_Hans.arb"):
+            path.write_text("stale", encoding="utf-8")
+            result = self.run_tool("-O", "--check")
+            self.assertEqual(1, result.returncode)
+            self.assertIn(path.name, result.stderr)
+            self.assertEqual("stale", path.read_text(encoding="utf-8"))
+            self.assertEqual(0, self.run_tool("normal").returncode)
 
     def test_each_native_message_case_needs_a_title_case(self):
         # Requested by the UI/l10n sub-lot (A16-ui-l10n-03): a message case without its title is refused.

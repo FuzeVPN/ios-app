@@ -178,7 +178,10 @@ abstract final class ApiErrorMessages {
     bool suggestStealth = false,
   }) {
     final int? retryAfter = failure.retryAfterSeconds;
-    final bool retryMessage = _retryCodes.contains(failure.code);
+    // A truncated 429 still carries the rate limit in its status and headers.
+    // Keep the parsed code (including api_error) intact for diagnostics.
+    final bool retryMessage =
+        failure.statusCode == 429 || _retryCodes.contains(failure.code);
     final String? networkCode = networkFailure(failure)
         ? switch (reachability) {
             NetworkReachability.offline => 'network_offline',
@@ -342,6 +345,19 @@ abstract final class ApiRetryAfter {
     try {
       date = HttpDate.parse(text);
     } catch (_) {
+      return null;
+    }
+    // HttpDate.parse normalizes calendar and time overflows through DateTime.
+    // The day precedes the month in both comma formats, follows it in asctime.
+    final fields = RegExp(
+      r'\d+',
+    ).allMatches(text).map((m) => int.tryParse(m[0]!)).toList();
+    final offset = text.contains(',') ? 2 : 1;
+    if (fields.length != 5 ||
+        fields.first != date.day ||
+        fields[offset] != date.hour ||
+        fields[offset + 1] != date.minute ||
+        fields[offset + 2] != date.second) {
       return null;
     }
     if (date.year >= 100) return date;

@@ -18,6 +18,12 @@ import (
 	xnet "github.com/xtls/xray-core/common/net"
 )
 
+func (t *stealthTarget) openConnections() int {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	return len(t.conns)
+}
+
 func TestStealthDialerRejectsInvalidTargetsAndLimits(t *testing.T) {
 	for _, target := range []string{
 		"0.0.0.0:443", "127.0.0.1:443", "224.0.0.1:443", "[::1]:443", "[::]:443",

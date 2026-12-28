@@ -589,7 +589,7 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'ඔබ යෙදුමෙන් ඉවත් වුවත් VPN ක්‍රියාත්මකව පවතී. එය නවත්වීමට, සම්බන්ධතාව ටැබයේ විසන්ධි කරන්න බොත්තම ඔබන්න.';
+      'VPN පසුබිමේ ක්‍රියා කළ හැක. OpenVPN සහතිකය අලුත් කරන විට සම්බන්ධතාව බිඳ වැටී නැවත සම්බන්ධ වීම ප්‍රමාද විය හැක. එය නවත්වීමට, සම්බන්ධතාව ටැබයේ විසන්ධි කරන්න බොත්තම ඔබන්න.';
 
   @override
   String get theme_system => 'පද්ධතිය';
@@ -1066,9 +1066,9 @@ class AppLocalizationsSi extends AppLocalizations {
       'wireguard_identity_in_use': 'WireGuard අනන්‍යතාව දැනටමත් භාවිතයේ ඇත',
       'wireguard_configuration_invalid': 'WireGuard වින්‍යාසය වලංගු නොවේ',
       'wireguard_operation_pending': 'WireGuard මෙහෙයුම තවමත් ක්‍රියාකාරී වේ',
-      'wireguard_start_failed': 'WireGuard ආරම්භය ප්‍රතික්ෂේප විය',
+      'wireguard_start_failed': '$protocol ආරම්භය ප්‍රතික්ෂේප විය',
       'wireguard_stop_timeout': 'WireGuard නැවතීම තහවුරු නොවීය',
-      'wireguard_handshake_timeout': 'WireGuard ප්‍රතිචාර දැක්වුවේ නැත',
+      'wireguard_handshake_timeout': '$protocol ප්‍රතිචාර දැක්වුවේ නැත',
       'openvpn_connection_timeout': 'OpenVPN ප්‍රතිචාර දැක්වුවේ නැත',
       'openvpn_core_unavailable': 'OpenVPN එන්ජිම ලබා ගත නොහැක',
       'openvpn_operation_pending': 'OpenVPN සැසිය තවමත් ක්‍රියාකාරී වේ',
@@ -1215,7 +1215,7 @@ class AppLocalizationsSi extends AppLocalizations {
       'wireguard_operation_pending':
           'පෙර WireGuard මෙහෙයුම තවමත් එහි නේටිව් සේවාව නිදහස් කර නැත.',
       'wireguard_start_failed':
-          'WireGuard එන්ජිම වින්‍යාසය සක්‍රිය කිරීම ප්‍රතික්ෂේප කළේය.',
+          '$protocol එන්ජිම වින්‍යාසය සක්‍රිය කිරීම ප්‍රතික්ෂේප කළේය.',
       'wireguard_stop_timeout':
           'නියමිත කාලය තුළ VPN අතුරුමුහුණත නිදහස් කිරීම WireGuard සේවාව තහවුරු කළේ නැත.',
       'wireguard_handshake_timeout':
@@ -1298,8 +1298,7 @@ class AppLocalizationsSi extends AppLocalizations {
           'OpenVPN හරය වෙත JNI ඉල්ලීමක් එහි උපරිම කාලසීමාව ඉක්මවා ගියේය.',
       'openvpn_start_failed':
           'Android සේවාව සූදානම් වුවද, පැතිකඩ ආරම්භ කිරීම OpenVPN හරය පිළිගත්තේ නැත.',
-      'openvpn_connection_failed':
-          'CONNECTED සිදුවීම නිකුත් කිරීමට පෙර OpenVPN හරය නැවතුණි.',
+      'openvpn_connection_failed': 'යෙදුමේ නව සම්බන්ධතාවක් ආරම්භ කරන්න.',
       'openvpn_core_status_error':
           'වඩාත් නිශ්චිත අවසාන සිදුවීමක් නොමැතිව, නේටිව් OpenVPN ලූපය දෝෂයකින් අවසන් විය.',
       'openvpn_stopped_before_connected':
@@ -2289,6 +2288,10 @@ class AppLocalizationsSi extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'ඔබේ ගිණුම සාදා ඇත. ඔබේ දායකත්වය සහ VPN ප්‍රවේශය ආරක්ෂිතව පවතී.';
+
+  @override
+  String get guest_claimRecovered =>
+      'ඔබ කලින් සෑදූ ගිණුම නැවත ලබා ගන්නා ලදී. ඔබ දැන් ඇතුළත් කළ ඊමේල් ලිපිනය සහ මුරපදය සුරැකුණේ නැත.';
 
   @override
   String get guest_emailExists =>

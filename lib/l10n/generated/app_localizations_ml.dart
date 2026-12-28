@@ -593,7 +593,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'ആപ്പ് വിട്ടുപോകുമ്പോഴും VPN ഓണായിരിക്കും. നിർത്താൻ, കണക്ഷൻ ടാബിലെ “വിച്ഛേദിക്കുക” ഉപയോഗിക്കുക.';
+      'VPN പശ്ചാത്തലത്തിൽ പ്രവർത്തിക്കാം. OpenVPN സർട്ടിഫിക്കറ്റ് പുതുക്കുമ്പോൾ കണക്ഷൻ വിച്ഛേദിക്കപ്പെടുകയും വീണ്ടും കണക്റ്റ് ചെയ്യാൻ കാലതാമസമുണ്ടാകുകയും ചെയ്യാം. നിർത്താൻ, കണക്ഷൻ ടാബിലെ “വിച്ഛേദിക്കുക” ഉപയോഗിക്കുക.';
 
   @override
   String get theme_system => 'സിസ്റ്റം';
@@ -1067,9 +1067,9 @@ class AppLocalizationsMl extends AppLocalizations {
           'WireGuard ഐഡന്റിറ്റി ഇതിനകം ഉപയോഗത്തിലുണ്ട്',
       'wireguard_configuration_invalid': 'WireGuard കോൺഫിഗറേഷൻ അസാധുവാണ്',
       'wireguard_operation_pending': 'WireGuard പ്രവർത്തനം ഇപ്പോഴും സജീവമാണ്',
-      'wireguard_start_failed': 'WireGuard ആരംഭം നിരസിച്ചു',
+      'wireguard_start_failed': '$protocol ആരംഭം നിരസിച്ചു',
       'wireguard_stop_timeout': 'WireGuard നിർത്തൽ സ്ഥിരീകരിച്ചില്ല',
-      'wireguard_handshake_timeout': 'WireGuard പ്രതികരിച്ചില്ല',
+      'wireguard_handshake_timeout': '$protocol പ്രതികരിച്ചില്ല',
       'openvpn_connection_timeout': 'OpenVPN പ്രതികരിച്ചില്ല',
       'openvpn_core_unavailable': 'OpenVPN എഞ്ചിൻ ലഭ്യമല്ല',
       'openvpn_operation_pending': 'OpenVPN സെഷൻ ഇപ്പോഴും സജീവമാണ്',
@@ -1221,7 +1221,7 @@ class AppLocalizationsMl extends AppLocalizations {
       'wireguard_operation_pending':
           'മുമ്പത്തെ WireGuard പ്രവർത്തനം അതിന്റെ നേറ്റീവ് സേവനം ഇതുവരെ റിലീസ് ചെയ്തിട്ടില്ല.',
       'wireguard_start_failed':
-          'കോൺഫിഗറേഷൻ സജീവമാക്കുന്നത് WireGuard എഞ്ചിൻ നിരസിച്ചു.',
+          'കോൺഫിഗറേഷൻ സജീവമാക്കുന്നത് $protocol എഞ്ചിൻ നിരസിച്ചു.',
       'wireguard_stop_timeout':
           'നിശ്ചിത സമയപരിധിക്കുള്ളിൽ VPN ഇന്റർഫേസ് റിലീസ് ചെയ്തതായി WireGuard സേവനം സ്ഥിരീകരിച്ചില്ല.',
       'wireguard_handshake_timeout':
@@ -1304,8 +1304,7 @@ class AppLocalizationsMl extends AppLocalizations {
           'OpenVPN എഞ്ചിനിലേക്കുള്ള JNI കോൾ പരമാവധി സമയപരിധി കവിഞ്ഞു.',
       'openvpn_start_failed':
           'Android സേവനം തയ്യാറാണ്, എന്നാൽ പ്രൊഫൈൽ ആരംഭിക്കുന്നത് OpenVPN എഞ്ചിൻ സ്വീകരിച്ചില്ല.',
-      'openvpn_connection_failed':
-          'CONNECTED ഇവന്റ് പുറപ്പെടുവിക്കുന്നതിന് മുമ്പ് OpenVPN എഞ്ചിൻ നിലച്ചു.',
+      'openvpn_connection_failed': 'ആപ്പിൽ ഒരു പുതിയ കണക്ഷൻ ആരംഭിക്കുക.',
       'openvpn_core_status_error':
           'നേറ്റീവ് OpenVPN ലൂപ്പ് പിശകോടെ അവസാനിച്ചു. കൂടുതൽ വ്യക്തമായ അന്തിമ ഇവന്റൊന്നും ലഭിച്ചില്ല.',
       'openvpn_stopped_before_connected':
@@ -2301,6 +2300,10 @@ class AppLocalizationsMl extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'നിങ്ങളുടെ അക്കൗണ്ട് സൃഷ്ടിച്ചു. നിങ്ങളുടെ സബ്‌സ്‌ക്രിപ്‌ഷനും VPN ആക്‌സസും നിലനിർത്തിയിട്ടുണ്ട്.';
+
+  @override
+  String get guest_claimRecovered =>
+      'മുമ്പ് സൃഷ്‌ടിച്ച അക്കൗണ്ട് വീണ്ടെടുത്തു. ഇപ്പോൾ നൽകിയ ഇമെയിൽ വിലാസവും പാസ്‌വേഡും സംരക്ഷിച്ചിട്ടില്ല.';
 
   @override
   String get guest_emailExists =>

@@ -29,9 +29,7 @@ enum TunnelIPC {
     static let errorDomain = "com.fuzevpn.tunnel"
     /// Key of the string error code in that NSError's userInfo.
     static let errorCodeKey = "FuzeErrorCode"
-    /// Keys of `NETunnelProviderProtocol.providerConfiguration` (no secrets).
-    static let configurationOwnerKey = "owner"
-    static let configurationProtectionKey = "protection"
+    /// Version in `NETunnelProviderProtocol.providerConfiguration`.
     static let configurationVersionKey = "version"
 }
 
@@ -535,6 +533,17 @@ struct TunnelSessionStatus: Codable, Equatable {
     /// Changes of network the extension counted since it started, also while
     /// the application was suspended. An older extension does not send it.
     var networkChanges: Int? = nil
+    /// Seconds since each direct protocol froze, measured by the extension.
+    /// A late first sample must not buy an extra day of exclusion.
+    var blockedAgeSeconds: [String: Int]? = nil
+
+    /// Core only returns counters for a connected client. A missed read
+    /// must not turn a previous healthy event into a new connection proof.
+    mutating func sampleOpenVpnCounters(_ counters: JSONValue?) {
+        received = counters?["received"]?.intValue.map { Int(clamping: $0) }
+        sent = counters?["sent"]?.intValue.map { Int(clamping: $0) }
+        if peerHealthy == true && (received == nil || sent == nil) { peerHealthy = nil }
+    }
 }
 
 /// Non-secret settings of a provider session.

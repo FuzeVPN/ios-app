@@ -588,7 +588,7 @@ class AppLocalizationsLo extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'VPN ຈະຍັງເປີດຢູ່ເມື່ອທ່ານອອກຈາກແອັບ. ເພື່ອຢຸດ, ກະລຸນາໃຊ້ປຸ່ມຕັດການເຊື່ອມຕໍ່ໃນແຖບການເຊື່ອມຕໍ່.';
+      'VPN ສາມາດເຮັດວຽກຢູ່ເບື້ອງຫຼັງໄດ້. ເມື່ອຕໍ່ອາຍຸໃບຢັ້ງຢືນ OpenVPN ການເຊື່ອມຕໍ່ອາດຂາດ ແລະ ການເຊື່ອມຕໍ່ຄືນອາດຊັກຊ້າ. ເພື່ອຢຸດ, ກະລຸນາໃຊ້ປຸ່ມຕັດການເຊື່ອມຕໍ່ໃນແຖບການເຊື່ອມຕໍ່.';
 
   @override
   String get theme_system => 'ຕາມລະບົບ';
@@ -1047,9 +1047,9 @@ class AppLocalizationsLo extends AppLocalizations {
       'wireguard_identity_in_use': 'ຕົວຕົນ WireGuard ກຳລັງຖືກໃຊ້ຢູ່ແລ້ວ',
       'wireguard_configuration_invalid': 'ການຕັ້ງຄ່າ WireGuard ບໍ່ຖືກຕ້ອງ',
       'wireguard_operation_pending': 'ການດຳເນີນການ WireGuard ຍັງໃຊ້ງານຢູ່',
-      'wireguard_start_failed': 'ການເລີ່ມ WireGuard ຖືກປະຕິເສດ',
+      'wireguard_start_failed': 'ການເລີ່ມ $protocol ຖືກປະຕິເສດ',
       'wireguard_stop_timeout': 'ການຢຸດ WireGuard ຍັງບໍ່ໄດ້ຮັບການຢືນຢັນ',
-      'wireguard_handshake_timeout': 'WireGuard ບໍ່ຕອບສະໜອງ',
+      'wireguard_handshake_timeout': '$protocol ບໍ່ຕອບສະໜອງ',
       'openvpn_connection_timeout': 'OpenVPN ບໍ່ຕອບສະໜອງ',
       'openvpn_core_unavailable': 'ເຄື່ອງຈັກ OpenVPN ບໍ່ພ້ອມໃຊ້ງານ',
       'openvpn_operation_pending': 'ເຊດຊັນ OpenVPN ຍັງເຮັດວຽກຢູ່',
@@ -1195,7 +1195,7 @@ class AppLocalizationsLo extends AppLocalizations {
       'wireguard_operation_pending':
           'ການດຳເນີນການ WireGuard ກ່ອນໜ້ານີ້ຍັງບໍ່ໄດ້ປ່ອຍບໍລິການເນທີຟຂອງມັນ.',
       'wireguard_start_failed':
-          'ເຄື່ອງຈັກ WireGuard ປະຕິເສດການເປີດໃຊ້ການຕັ້ງຄ່າ.',
+          'ເຄື່ອງຈັກ $protocol ປະຕິເສດການເປີດໃຊ້ການຕັ້ງຄ່າ.',
       'wireguard_stop_timeout':
           'ບໍລິການ WireGuard ບໍ່ໄດ້ຢືນຢັນການປ່ອຍອິນເຕີເຟດ VPN ພາຍໃນເວລາທີ່ກຳນົດ.',
       'wireguard_handshake_timeout':
@@ -1276,8 +1276,7 @@ class AppLocalizationsLo extends AppLocalizations {
           'ການເອີ້ນ JNI ໄປຫາແກນຫຼັກ OpenVPN ເກີນໄລຍະເວລາສູງສຸດ.',
       'openvpn_start_failed':
           'ບໍລິການ Android ພ້ອມແລ້ວ, ແຕ່ແກນຫຼັກ OpenVPN ບໍ່ຍອມຮັບການເລີ່ມໂປຣໄຟລ໌.',
-      'openvpn_connection_failed':
-          'ແກນຫຼັກ OpenVPN ຢຸດກ່ອນສົ່ງເຫດການ CONNECTED.',
+      'openvpn_connection_failed': 'ກະລຸນາເລີ່ມການເຊື່ອມຕໍ່ໃໝ່ໃນແອັບ.',
       'openvpn_core_status_error':
           'ວົງຈອນ OpenVPN ເນທີຟສິ້ນສຸດດ້ວຍຂໍ້ຜິດພາດ ໂດຍບໍ່ມີເຫດການສຸດທ້າຍທີ່ລະບຸເຈາະຈົງກວ່ານີ້.',
       'openvpn_stopped_before_connected':
@@ -2253,6 +2252,10 @@ class AppLocalizationsLo extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'ສ້າງບັນຊີຂອງທ່ານແລ້ວ. ການສະໝັກໃຊ້ງານ ແລະ ການເຂົ້າເຖິງ VPN ຂອງທ່ານຍັງຄົງຢູ່.';
+
+  @override
+  String get guest_claimRecovered =>
+      'ກູ້ຄືນບັນຊີທີ່ທ່ານສ້າງໄວ້ກ່ອນໜ້ານີ້ແລ້ວ. ທີ່ຢູ່ອີເມວ ແລະ ລະຫັດຜ່ານທີ່ຫາກໍປ້ອນບໍ່ໄດ້ຖືກບັນທຶກ.';
 
   @override
   String get guest_emailExists =>

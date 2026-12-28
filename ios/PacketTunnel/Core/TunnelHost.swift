@@ -7,6 +7,58 @@
 import Foundation
 import NetworkExtension
 
+/// Only the first completion counts. The outer optional is nil on timeout,
+/// even when a successful callback can itself return nil.
+final class OneShotReply<Value> {
+    private let ready = DispatchSemaphore(value: 0)
+    private let lock = NSLock()
+    private var result: Value?
+
+    private func fill(_ value: Value) {
+        lock.lock()
+        guard case .none = result else { lock.unlock(); return }
+        result = .some(value)
+        lock.unlock()
+        ready.signal()
+    }
+
+    static func wait(timeout: TimeInterval, start: (@escaping (Value) -> Void) -> Void) -> Value? {
+        let reply = OneShotReply()
+        start(reply.fill)
+        guard reply.ready.wait(timeout: .now() + timeout) == .success else { return nil }
+        // The first writer signalled. No later callback can change the result.
+        return reply.result
+    }
+}
+
+/// Copy the attachment count and its ordered blockages together under the
+/// provider's state lock. Derive both IPC fields from that same snapshot.
+struct NetworkBlockages {
+    private var changes = 0
+    private var entries: [(owner: TunnelOwner, since: ContinuousClock.Instant)] = []
+
+    mutating func block(_ owner: TunnelOwner, at now: ContinuousClock.Instant = ContinuousClock().now) {
+        guard !entries.contains(where: { $0.owner == owner }) else { return }
+        entries.append((owner, now))
+    }
+
+    mutating func unblock(_ owner: TunnelOwner) { entries.removeAll { $0.owner == owner } }
+    mutating func clear() { entries.removeAll() }
+
+    mutating func networkChanged() {
+        changes &+= 1
+        clear()
+    }
+
+    func report(to status: inout TunnelSessionStatus, at now: ContinuousClock.Instant = ContinuousClock().now) {
+        status.networkChanges = changes
+        status.blockedOwners = entries.isEmpty ? nil : entries.map { $0.owner }
+        status.blockedAgeSeconds = entries.isEmpty ? nil : Dictionary(uniqueKeysWithValues: entries.map {
+            ($0.owner.rawValue, Int(clamping: $0.since.duration(to: now).components.seconds))
+        })
+    }
+}
+
 /// A timeout ends the caller's wait, not the system's application of the
 /// settings. Keep the outstanding request as a barrier until its real reply.
 /// Only this queue delivers results, including the cached standby path.
@@ -133,9 +185,49 @@ protocol TunnelHost: AnyObject {
     func physicalInterfaceIndex() -> UInt32
 }
 
+/// A stop callback reports the end of the attempt. A controller can still
+/// retain a running client when its own stop timed out.
+protocol EngineStopping: AnyObject {
+    func stopEngine(completion: @escaping () -> Void)
+    var isEngineRunning: Bool { get }
+}
+
+enum TunnelShutdown {
+    /// Written once by the cleanup task, read only after it has left the group.
+    private final class Outcome {
+        var confirmed = false
+    }
+
+    /// One deadline for the controllers and the final engine cleanup. The
+    /// cleanup is requested even if a controller never calls back.
+    static func finalStage(_ controllers: [EngineStopping], timeout: TimeInterval,
+                           cleanup: @escaping () -> Void) -> String {
+        let deadline = DispatchTime.now() + timeout
+        let queue = DispatchQueue.global(qos: .userInitiated)
+        let group = DispatchGroup()
+        for controller in controllers {
+            group.enter()
+            queue.async {
+                controller.stopEngine { group.leave() }
+            }
+        }
+        let replied = group.wait(timeout: deadline) == .success
+        let outcome = Outcome()
+        queue.async(group: group) {
+            cleanup()
+            // Checking the native client's state also takes a lock.
+            outcome.confirmed = replied && controllers.allSatisfy { !$0.isEngineRunning }
+        }
+        guard replied, group.wait(timeout: deadline) == .success, outcome.confirmed else {
+            return "shutdown_unconfirmed"
+        }
+        return "shutdown_complete"
+    }
+}
+
 /// One engine family inside the provider. The provider routes requests whose
 /// method starts with `methodPrefix` to the controller.
-protocol EngineController: AnyObject {
+protocol EngineController: EngineStopping {
     /// "wireguard." or "openvpn."
     var methodPrefix: String { get }
 
@@ -145,14 +237,6 @@ protocol EngineController: AnyObject {
 
     /// Handles one request. `reply` must be called exactly once.
     func handle(_ request: TunnelRequest, reply: @escaping (TunnelReply) -> Void)
-
-    /// Stops this controller's engine (no-op when none runs), keeping the
-    /// session. Called before another family takes the session and from
-    /// `stopTunnel`.
-    func stopEngine(completion: @escaping () -> Void)
-
-    /// Whether this controller's engine currently runs.
-    var isEngineRunning: Bool { get }
 
     /// System sleep and wake notifications from the provider.
     func systemWillSleep(completion: @escaping () -> Void)

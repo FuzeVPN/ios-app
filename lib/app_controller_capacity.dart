@@ -1,6 +1,10 @@
 part of 'app_controller.dart';
 
 extension _LocationCapacityRecovery on VpnAppController {
+  bool _capacityRefused(ApiFailure failure) =>
+      (failure.statusCode == 409 && failure.code == 'server_full') ||
+      (failure.statusCode == 503 && failure.code == 'capacity_unavailable');
+
   List<Location> _filterCapacityRejections(
     List<Location> received,
     int capacityGeneration, {
@@ -25,9 +29,9 @@ extension _LocationCapacityRecovery on VpnAppController {
     String locationId, {
     required void Function() check,
   }) async {
-    if (!((failure.statusCode == 409 && failure.code == 'server_full') ||
-        (failure.statusCode == 503 &&
-            failure.code == 'capacity_unavailable'))) {
+    // A tap joining a preparation can receive the same refusal.
+    if (!_capacityRefused(failure) ||
+        _capacityRejectedLocations.containsKey(locationId)) {
       return;
     }
     check();

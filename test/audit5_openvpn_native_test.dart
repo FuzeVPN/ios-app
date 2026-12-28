@@ -80,11 +80,15 @@ void main() {
     _inOrder(_body(connection, '            } catch {\n'), [
       'let lost = TunnelState.lostProvider(',
       'try self.stop(interrupt: true)',
-      'stoppedOutside = lost && self.manager.lastDisconnectCause() == .none',
+      'if lost {',
+      'switch self.manager.lastDisconnectCause() {',
+      'case .none: stoppedOutside = true',
+      'case .provider(let cause): reason = cause',
       // Another VPN ends the attempt the same way, and is told.
       'try? self.manager.load(cancelled: cancelled)',
       'if cancelled() {',
       'TunnelState.startFailure(',
+      'Self.failure(reason, owner: owner)',
       'authorized: !started || self.manager.authorized)',
       'self.publish("error", failure.code, owner: owner)',
       'reply.failure(failure)',
@@ -96,21 +100,8 @@ void main() {
   });
 
   test('a relaunch reads why the tunnel ended before forgetting it', () {
-    final monitoring = _source('$tunnel/TunnelMonitoring.swift');
-    expect(
-      monitoring,
-      contains(
-        '} else if initial || reload {\n                reportUnseenEnd()',
-      ),
-    );
-    _inOrder(_body(monitoring, 'private func reportUnseenEnd() {'), [
-      'accountStillBound(record)',
-      'let cause = manager.lastDisconnectCause()',
-      'clearActive()',
-      'TunnelState.unseenEnd(',
-      'session.lifecycle.current(ticket)',
-      'publish(end.status, code, owner:',
-    ]);
+    // tools/tests/TunnelMonitoringTests.swift exercises consumption,
+    // retry on the same instance and delivery across relaunches.
     expect(
       _body(
         _source('$tunnel/TunnelManager.swift'),

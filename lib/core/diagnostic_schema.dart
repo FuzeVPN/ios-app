@@ -317,7 +317,7 @@ class DiagnosticMetadata {
         'architecture': {'x64', 'x86', 'arm64', 'armv7', 'unknown'},
         'os_family': {PlatformFeatures.isIos ? 'ios' : 'android'},
         'network_type': {'wifi', 'cellular', 'ethernet', 'none', 'unknown'},
-        'build_mode': {'debug', 'release', 'unknown'},
+        'build_mode': {'debug', 'profile', 'release', 'unknown'},
       }.entries) {
         final value = raw[entry.key];
         if (entry.value.contains(value)) _environment[entry.key] = value;

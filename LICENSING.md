@@ -27,7 +27,8 @@ configuration Flutter et de l’enregistrement des plugins, conservent
 | Autres modules Go, code adapté et données | Licences propres à chaque composant dans [assets/licenses](assets/licenses/) et [fuzeengine-NOTICES.txt](licenses/fuzeengine-NOTICES.txt). |
 | Flutter, Dart et paquets résolus par Pub | Notices des composants regroupées par Flutter dans `NOTICES.Z`. |
 | Archivo, IBM Plex Mono, Noto Sans Arabic, Google Sans | OFL-1.1. Conserver les notices, les noms réservés et les mentions de marques fournis avec les [polices](assets/fonts/). |
-| Drapeaux Twemoji et noms de pays CLDR | [CC-BY-4.0](assets/licenses/TWEMOJI.txt) et [Unicode-3.0](assets/licenses/UNICODE.txt). |
+| Drapeaux Twemoji | [CC-BY-4.0](assets/licenses/TWEMOJI.txt). |
+| Noms de pays CLDR et tables de décomposition Unicode | [Unicode-3.0](assets/licenses/UNICODE.txt). |
 
 Les [notices des composants tiers](THIRD_PARTY_NOTICES.md) donnent les versions,
 les sources de référence et les attributions. Les SDK externes gardent leurs

@@ -33,8 +33,8 @@ enum StoreKeys {
     static let favoriteLocations = global("fuzevpn.preference.ui.favorite_locations")
     static let automaticDiagnostics = global("fuzevpn.preference.diagnostics.automatic_opt_in")
     static let vpnDisclosureVersion = global("fuzevpn.preference.vpn.disclosure_version")
+    static let enrollmentState = global("fuzevpn.preference.enrollment.state")
     static let reviewPrompt = global("fuzevpn.preference.review.prompt")
-    static let excludedApps = global("fuzevpn.preference.vpn.excluded_apps")
 
     private static let accessKey = "fuzevpn.session.current"
     private static let refreshKey = "fuzevpn.session.refresh"

@@ -591,7 +591,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'আপনি অ্যাপ ছেড়ে গেলেও VPN চালু থাকে। এটি বন্ধ করতে, সংযোগ ট্যাবের “সংযোগ বিচ্ছিন্ন করুন” ব্যবহার করুন।';
+      'VPN ব্যাকগ্রাউন্ডে চলতে পারে। OpenVPN সার্টিফিকেট নবায়নের সময় সংযোগ বিচ্ছিন্ন হতে পারে এবং আবার সংযোগ করতে দেরি হতে পারে। এটি বন্ধ করতে, সংযোগ ট্যাবের “সংযোগ বিচ্ছিন্ন করুন” ব্যবহার করুন।';
 
   @override
   String get theme_system => 'সিস্টেম';
@@ -1065,9 +1065,9 @@ class AppLocalizationsBn extends AppLocalizations {
       'wireguard_identity_in_use': 'WireGuard পরিচয় ইতিমধ্যে ব্যবহৃত হচ্ছে',
       'wireguard_configuration_invalid': 'WireGuard কনফিগারেশন অবৈধ',
       'wireguard_operation_pending': 'WireGuard অপারেশন এখনও সক্রিয়',
-      'wireguard_start_failed': 'WireGuard শুরু প্রত্যাখ্যাত',
+      'wireguard_start_failed': '$protocol শুরু প্রত্যাখ্যাত',
       'wireguard_stop_timeout': 'WireGuard বন্ধ নিশ্চিত হয়নি',
-      'wireguard_handshake_timeout': 'WireGuard সাড়া দেয়নি',
+      'wireguard_handshake_timeout': '$protocol সাড়া দেয়নি',
       'openvpn_connection_timeout': 'OpenVPN সাড়া দেয়নি',
       'openvpn_core_unavailable': 'OpenVPN ইঞ্জিন উপলব্ধ নেই',
       'openvpn_operation_pending': 'OpenVPN সেশন এখনও সক্রিয়',
@@ -1218,7 +1218,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'wireguard_operation_pending':
           'আগের WireGuard অপারেশন এখনও তার নেটিভ পরিষেবা মুক্ত করেনি।',
       'wireguard_start_failed':
-          'WireGuard ইঞ্জিন কনফিগারেশন সক্রিয় করা প্রত্যাখ্যান করেছে।',
+          '$protocol ইঞ্জিন কনফিগারেশন সক্রিয় করা প্রত্যাখ্যান করেছে।',
       'wireguard_stop_timeout':
           'নির্ধারিত সময়ের মধ্যে WireGuard পরিষেবা VPN ইন্টারফেস মুক্ত করার বিষয়টি নিশ্চিত করেনি।',
       'wireguard_handshake_timeout':
@@ -1301,8 +1301,7 @@ class AppLocalizationsBn extends AppLocalizations {
           'OpenVPN ইঞ্জিনের JNI কল সর্বোচ্চ সময়সীমা অতিক্রম করেছে।',
       'openvpn_start_failed':
           'Android পরিষেবা প্রস্তুত, কিন্তু OpenVPN ইঞ্জিন প্রোফাইল শুরু করা গ্রহণ করেনি।',
-      'openvpn_connection_failed':
-          'OpenVPN ইঞ্জিন CONNECTED ইভেন্ট দেওয়ার আগেই বন্ধ হয়ে গেছে।',
+      'openvpn_connection_failed': 'অ্যাপে নতুন সংযোগ শুরু করুন।',
       'openvpn_core_status_error':
           'নেটিভ OpenVPN লুপ একটি ত্রুটি নিয়ে শেষ হয়েছে, এবং আরও নির্দিষ্ট কোনো সমাপ্তি ইভেন্ট পাওয়া যায়নি।',
       'openvpn_stopped_before_connected':
@@ -2295,6 +2294,10 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'আপনার অ্যাকাউন্ট তৈরি হয়েছে। আপনার সাবস্ক্রিপশন ও VPN অ্যাক্সেস বজায় আছে।';
+
+  @override
+  String get guest_claimRecovered =>
+      'আগে তৈরি করা অ্যাকাউন্টটি ফিরে পেয়েছেন। এইমাত্র দেওয়া ইমেল ও পাসওয়ার্ড সংরক্ষণ করা হয়নি।';
 
   @override
   String get guest_emailExists =>

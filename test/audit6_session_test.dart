@@ -1046,6 +1046,48 @@ void main() {
   group('an address still to be confirmed', () {
     onIos();
 
+    for (final before in [true, false]) {
+      test('confirmation preserves an unrelated rate limit '
+          'when the resend failure arrives before=$before', () async {
+        final h = await _Harness.start(profile: _registered(verified: false));
+        h.server.down['resend'] = refusal(429, 'rate_limited');
+        final gate = h.server.resendGate = Completer<void>();
+        final pending = h.controller.resendVerification();
+        await pumpEventQueue();
+        expect(h.server.count('resend'), 1);
+        if (before) {
+          gate.complete();
+          await pending;
+          expect(h.code, 'rate_limited');
+        }
+        const other = AppNotice(
+          titleKey: 'notice.api.title',
+          messageKey: 'notice.retryAfter',
+          arguments: {'code': 'rate_limited', 'seconds': 87},
+        );
+        h.controller.notice = other;
+        h.server.sessions[_token] = _registered();
+        await h.controller.refreshGuestAccount();
+        if (!before) {
+          gate.complete();
+          await pending;
+        }
+        expect(h.controller.mayNeedEmailVerification, isFalse);
+        expect(h.controller.notice, same(other));
+        expect(h.controller.isResendingVerification, isFalse);
+      });
+    }
+
+    test('confirmation retires a generic failure from the resend', () async {
+      final h = await _Harness.start(profile: _registered(verified: false));
+      h.server.down['resend'] = refusal(429, 'rate_limited');
+      await h.controller.resendVerification();
+      expect(h.code, 'rate_limited');
+      h.server.sessions[_token] = _registered();
+      await h.controller.refreshGuestAccount();
+      expect(h.controller.notice, isNull);
+    });
+
     test('the reminder goes once it is confirmed elsewhere, even with the '
         'VPN right', () async {
       final h = await _Harness.start(profile: _registered(verified: false));

@@ -49,9 +49,7 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
     private(set) var replacedOwner: TunnelOwner?
     /// Direct protocols that froze after a handshake on the current network,
     /// where another one then connected, until their data passes again.
-    private(set) var blockedOwners: [TunnelOwner] = []
-    /// Changes of physical attachment since this process started.
-    private(set) var networkChanges = 0
+    private(set) var blockages = NetworkBlockages()
     private var lastStandbyPlan: RoutePlan?
     private var settingsGeneration: UInt64 = 0
     private var prepared = false
@@ -88,7 +86,7 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
             currentPath: { [unowned self] in self.pathObserver.current },
             recoverPath: { [unowned self] in self.recoverPath() },
             isRecovering: { [unowned self] in self.isRecovering },
-            recoverFrozen: { [unowned self] in self.recoverFrozen($0) },
+            recoverFrozen: { [unowned self] in self.recoverFrozen($0, $1, $2) },
             unblockOwner: { [unowned self] in self.unblockOwner($0) }
         ))
     }
@@ -261,20 +259,9 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
 
     /// Standby re-application from the provider's own handlers; waits.
     func enterStandbyAndWait() -> TunnelError? {
-        let done = DispatchSemaphore(value: 0)
-        let lock = NSLock()
-        var result: TunnelError?
-        enterStandby { error in
-            lock.lock()
-            result = error
-            lock.unlock()
-            done.signal()
-        }
-        guard done.wait(timeout: .now() + PacketTunnelProvider.settingsTimeout + 1) == .success else {
+        guard let result = OneShotReply<TunnelError?>.wait(timeout: Self.settingsTimeout + 1, start: enterStandby) else {
             return WireGuardFailure.networkProtectionFailure(osError: Int(ETIMEDOUT)).error()
         }
-        lock.lock()
-        defer { lock.unlock() }
         return result
     }
 
@@ -314,9 +301,8 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
     }
 
     private func recoverPath() {
-        // Not behind a connect on the work queue: the application must not
-        // read the blockages of the previous network meanwhile.
-        forgetBlockedOwners()
+        // A failed wake check also asks for recovery on the same path.
+        // Only countNetworkChange invalidates the previous attachment.
         workQueue.async { [weak self] in
             guard let self = self else { return }
             self.recovery.pathChanged(self)
@@ -331,10 +317,11 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
         }
     }
 
-    private func recoverFrozen(_ generation: UInt64) {
+    private func recoverFrozen(_ generation: UInt64, _ received: UInt64, _ path: PathObserver.State) {
         workQueue.async { [weak self] in
-            guard let self = self, self.wireGuard.isRunning(generation: generation) else { return }
-            self.recovery.frozen(self)
+            guard let self = self, self.wireGuard.isRunning(generation: generation),
+                  path.satisfied, self.pathObserver.current.sameAttachment(as: path) else { return }
+            self.recovery.frozen(self, generation: generation, received: received, path: path)
         }
     }
 
@@ -349,7 +336,7 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
 
     func blockOwner(_ left: TunnelOwner) {
         stateLock.lock()
-        if !blockedOwners.contains(left) { blockedOwners.append(left) }
+        blockages.block(left)
         stateLock.unlock()
     }
 
@@ -357,13 +344,7 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
     /// through.
     func unblockOwner(_ working: TunnelOwner) {
         stateLock.lock()
-        blockedOwners.removeAll { $0 == working }
-        stateLock.unlock()
-    }
-
-    func forgetBlockedOwners() {
-        stateLock.lock()
-        blockedOwners = []
+        blockages.unblock(working)
         stateLock.unlock()
     }
 
@@ -371,8 +352,7 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
     /// of the previous one with the new count.
     private func countNetworkChange() {
         stateLock.lock()
-        networkChanges &+= 1
-        blockedOwners = []
+        blockages.networkChanged()
         stateLock.unlock()
         // Enqueued before recoverPath, including a move during a connect.
         workQueue.async { [weak self] in self?.recovery.networkChanged() }
@@ -381,7 +361,7 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
     func forgetAutomaticMoves() {
         stateLock.lock()
         replacedOwner = nil
-        blockedOwners = []
+        blockages.clear()
         stateLock.unlock()
     }
 
@@ -528,21 +508,11 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
             self.recovery.reset(self)
         }
         DispatchQueue.global(qos: .userInitiated).async { [self] in
-            let group = DispatchGroup()
-            for controller in controllers {
-                group.enter()
-                DispatchQueue.global(qos: .userInitiated).async {
-                    controller.stopEngine { group.leave() }
-                }
-            }
-            if group.wait(timeout: .now() + PacketTunnelProvider.stopTimeout) == .timedOut {
-                localTrace.stage("shutdown_unconfirmed")
-            }
-            FuzeEngine.stopAll()
+            let stage = TunnelShutdown.finalStage(controllers, timeout: Self.stopTimeout, cleanup: FuzeEngine.stopAll)
             drain.stop()
             relay.deactivate(release: true)
             domainRoutes.clear()
-            localTrace.stage("shutdown_complete")
+            localTrace.stage(stage)
             completionHandler()
         }
     }

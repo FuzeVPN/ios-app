@@ -590,7 +590,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'VPN tetap aktif saat Anda meninggalkan aplikasi. Untuk menghentikannya, gunakan Putuskan pada tab Koneksi.';
+      'VPN dapat berjalan di latar belakang. Saat sertifikat OpenVPN diperbarui, koneksi dapat terputus dan penyambungan ulang dapat tertunda. Untuk menghentikannya, gunakan Putuskan pada tab Koneksi.';
 
   @override
   String get theme_system => 'Sistem';
@@ -1063,9 +1063,9 @@ class AppLocalizationsId extends AppLocalizations {
       'wireguard_identity_in_use': 'Identitas WireGuard sudah digunakan',
       'wireguard_configuration_invalid': 'Konfigurasi WireGuard tidak valid',
       'wireguard_operation_pending': 'Operasi WireGuard masih aktif',
-      'wireguard_start_failed': 'Pemulai WireGuard ditolak',
+      'wireguard_start_failed': 'Pemulai $protocol ditolak',
       'wireguard_stop_timeout': 'Penghentian WireGuard belum dikonfirmasi',
-      'wireguard_handshake_timeout': 'WireGuard tidak merespons',
+      'wireguard_handshake_timeout': '$protocol tidak merespons',
       'openvpn_connection_timeout': 'OpenVPN tidak merespons',
       'openvpn_core_unavailable': 'Mesin OpenVPN tidak tersedia',
       'openvpn_operation_pending': 'Sesi OpenVPN masih aktif',
@@ -1210,7 +1210,7 @@ class AppLocalizationsId extends AppLocalizations {
           'Alamat WireGuard, DNS, kunci server, atau rute yang diterima tidak valid.',
       'wireguard_operation_pending':
           'Operasi WireGuard sebelumnya belum melepaskan layanan aslinya.',
-      'wireguard_start_failed': 'Mesin WireGuard menolak aktivasi konfigurasi.',
+      'wireguard_start_failed': 'Mesin $protocol menolak aktivasi konfigurasi.',
       'wireguard_stop_timeout':
           'Layanan WireGuard tidak mengonfirmasi pelepasan antarmuka VPN dalam batas waktu.',
       'wireguard_handshake_timeout':
@@ -1296,8 +1296,7 @@ class AppLocalizationsId extends AppLocalizations {
           'Panggilan JNI ke OpenVPN Core melampaui durasi maksimumnya.',
       'openvpn_start_failed':
           'Layanan Android siap, tetapi OpenVPN Core tidak menerima pemulaan profil.',
-      'openvpn_connection_failed':
-          'OpenVPN Core berhenti sebelum memancarkan peristiwa CONNECTED.',
+      'openvpn_connection_failed': 'Mulai koneksi baru di aplikasi.',
       'openvpn_core_status_error':
           'Loop OpenVPN asli berakhir dengan kesalahan dan tanpa peristiwa terminal yang lebih spesifik.',
       'openvpn_stopped_before_connected':
@@ -2285,6 +2284,10 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'Akun Anda telah dibuat. Langganan dan akses VPN Anda tetap terjaga.';
+
+  @override
+  String get guest_claimRecovered =>
+      'Akun yang Anda buat sebelumnya telah dipulihkan. Alamat email dan kata sandi yang baru Anda masukkan tidak diterapkan.';
 
   @override
   String get guest_emailExists =>

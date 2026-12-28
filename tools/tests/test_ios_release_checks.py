@@ -16,6 +16,7 @@ gives a warning, or an error for a delivery that requires the code.
 import contextlib
 import io
 import json
+import os
 from pathlib import Path
 import plistlib
 import re
@@ -32,6 +33,8 @@ IOS_SH = ROOT / "tools/lib/ios.sh"
 BASH = shutil.which("bash")
 sys.path.insert(0, str(ROOT / "tools/xcode"))
 import validate_project  # noqa: E402
+import flutter_build  # noqa: E402
+import staging  # noqa: E402
 
 
 def read(relative):
@@ -101,10 +104,41 @@ class XcodeVersionTests(unittest.TestCase):
         self.assertIn("FUZE_MIN_XCODE=26\n", text)
         self.assertIn("FUZE_MIN_IPHONEOS_SDK=26.0\n", text)
         body = text.split("fuze_check_xcode() {", 1)[1].split("\n}\n", 1)[0]
-        self.assertRegex(body, r"release\) fuze_check_app_store_xcode ;;")
+        self.assertIn('release) fuze_check_app_store_xcode "$version" ;;', body)
 
 
 class BuildScriptTests(unittest.TestCase):
+    def test_device_archive_requires_the_same_flutter_project_and_local_entry(self):
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work).resolve() / "native"
+            other = root.with_name("copy")
+            for path in (root, other):
+                (path / "lib").mkdir(parents=True)
+                (path / "lib/main.dart").touch()
+            check = validate_project.check_flutter_archive
+            check(root, {"FLUTTER_APPLICATION_PATH": str(root)})
+            check(root, {"SOURCE_ROOT": str(root / "ios"), "FLUTTER_TARGET": "lib/main.dart"})
+            check(root, {"FLUTTER_APPLICATION_PATH": str(root), "FLUTTER_TARGET": str(root / "lib/main.dart")})
+            for project in ("", ".", str(other), str(root / "missing")):
+                with self.subTest(project=project), self.assertRaisesRegex(SystemExit, "FLUTTER_APPLICATION_PATH"):
+                    check(root, {"FLUTTER_APPLICATION_PATH": project})
+            for target in ("", "lib/missing.dart", "../copy/lib/main.dart", str(other / "lib/main.dart")):
+                with self.subTest(target=target), self.assertRaisesRegex(SystemExit, "FLUTTER_TARGET"):
+                    check(root, {"FLUTTER_APPLICATION_PATH": str(root), "FLUTTER_TARGET": target})
+            if os.name != "nt":
+                alias = root.with_name("alias")
+                alias.symlink_to(root, target_is_directory=True)
+                check(root, {"FLUTTER_APPLICATION_PATH": str(alias)})
+                (root / "lib/local.dart").symlink_to(other / "lib/main.dart")
+                with self.assertRaisesRegex(SystemExit, "FLUTTER_TARGET"):
+                    check(root, {"FLUTTER_APPLICATION_PATH": str(alias), "FLUTTER_TARGET": "lib/local.dart"})
+        with mock.patch.object(os, "environ", dict(os.environ, FLUTTER_APPLICATION_PATH=str(ROOT / "ios"))):
+            for flags in ([], ["--export-compliance"]):
+                with self.assertRaisesRegex(SystemExit, "FLUTTER_APPLICATION_PATH"):
+                    validate_project.main(["--flutter-archive", *flags])
+        project = read("ios/Runner.xcodeproj/project.pbxproj")
+        self.assertLess(project.index("validate_project.py"), project.index('xcode_backend.sh\\" build'))
+
     def test_device_release_and_signed_builds_require_xcode_26(self):
         text = read("tools/build-ios.sh")
         cases = text.split('case "$*" in', 1)[1].split("esac", 1)[0]
@@ -270,6 +304,75 @@ class EngineCacheTests(unittest.TestCase):
         self.assertEqual(0, result.returncode, result.stderr)
         return result.stdout.strip()
 
+    def test_hash_and_compilation_use_the_same_copy_during_an_edit(self):
+        copy = self.builder.index('mkdir -p "$stage/inputs/tools/lib"')
+        recipe = self.builder[copy:self.builder.index('source "$stage/inputs/tools/build-engine.sh"', copy)]
+        begin = self.builder.index('cp "$FUZE_ROOT/tools/dependency-pins.json"')
+        end = self.builder.index('go_version=', begin)
+        stamp = self.builder[self.builder.index('cd "$stage"\n# The stamp'):self.builder.index("pending=()")]
+        setup = """
+FUZE_ROOT="$PWD"
+checkout="$FUZE_ROOT"
+stage="$PWD/build"
+FUZE_PINS="$stage/inputs/tools/dependency-pins.json"
+# Git Bash supplies sha256sum instead of shasum.
+if ! command -v shasum >/dev/null; then
+  shasum() { shift 2; sha256sum "$@"; }
+fi
+fuze_pin() {
+  case "$1" in
+    go_modules.directory) echo ios/engine ;;
+    *.patch) echo "ios/engine/$1" ;;
+    *) exit 1 ;;
+  esac
+}
+mkdir -p tools/lib ios/engine/{include,testdata}
+touch tools/{dependency-pins.json,build-engine.sh} tools/lib/{patch_engine_modules.py,common.sh}
+touch ios/engine/{go.mod,go.sum,include/fuzeengine.h,xray.patch,amneziawg.patch}
+echo A > ios/engine/engine.go
+"""
+        script = setup + recipe + self.builder[begin:end] + stamp + """
+original="$source_hash"
+echo B > "$FUZE_ROOT/ios/engine/engine.go"
+echo C > "$FUZE_ROOT/tools/build-engine.sh"
+echo D > "$FUZE_ROOT/tools/lib/common.sh"
+""" + stamp + """
+[[ "$source_hash" == "$original" ]]
+echo C > inputs/tools/build-engine.sh
+""" + stamp + """
+[[ "$source_hash" != "$original" ]]
+cat engine.go
+cat "$FUZE_ROOT/ios/engine/engine.go"
+"""
+        self.assertEqual(["A", "B"], self.shell(script).splitlines())
+
+    def test_project_path_with_apostrophe_is_one_cgo_argument(self):
+        import shlex
+        for name in ("api_darwin.go", "logsink_darwin.go"):
+            self.assertIn("#cgo CFLAGS: -Iinclude\n", read("ios/engine/" + name))
+        flags = re.search(r'(?m)^    flags=(.*)$', self.builder)[1]
+        cflags = re.search(r'CGO_CFLAGS=(.+) CGO_LDFLAGS=', self.builder)[1]
+        stage = "/tmp/R&D (Alice's copy)/build"
+        sdk = "/Applications/Xcode 26 (Alice's copy).app/sdk"
+        actual = self.shell(f"""stage="{stage}"
+sdk="{sdk}"
+triple=arm64-apple-ios16.0
+flags={flags}
+CGO_CFLAGS={cflags}
+printf '%s' "$CGO_CFLAGS"
+""")
+        self.assertEqual(["-O2", "-isysroot", sdk, "-target", "arm64-apple-ios16.0",
+                          f"-ffile-prefix-map={stage}=fuzeengine"], shlex.split(actual))
+
+    def test_go_compiler_path_remains_a_single_argument(self):
+        values = re.findall(r'\bCC=(\S+) SDKROOT=', self.builder)
+        self.assertEqual(2, len(values))
+        for value in values:
+            for path in ("/Applications/Xcode.app/clang", "/Applications/Xcode 26.app/clang"):
+                with self.subTest(value=value, path=path):
+                    actual = self.shell(f'cc="{path}"\nhost_cc="$cc"\nCC={value}\nprintf "%s" "$CC"')
+                    self.assertEqual(f'"{path}"', actual)
+
     @unittest.skipIf(sys.platform == "win32", "the Darwin builder uses POSIX file locks")
     def test_cache_lock_stays_held_until_the_build_shell_exits(self):
         import fcntl
@@ -292,6 +395,48 @@ PY
         with (self.work / ".fuzeengine.lock").open() as stream:
             fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
 
+    @unittest.skipIf(sys.platform == "win32", "SDK installation requires POSIX locks and executable bits")
+    def test_partial_go_sdk_is_preserved_and_replaced_once(self):
+        import tarfile
+        begin = self.builder.index('exec 8>"$FUZE_TOOLCHAIN/.go-install.lock"')
+        install = self.builder[begin:self.builder.index('exec 8>&-', begin)] + 'exec 8>&-\n'
+        source = self.work / "source"
+        source.write_text("#!/bin/sh\necho 'go version go1.2.3 darwin/arm64'\n")
+        source.chmod(0o755)
+        store = self.work / "downloads"
+        store.mkdir()
+        with tarfile.open(store / "sdk.tar.gz", "w:gz") as archive:
+            archive.add(source, arcname="go/bin/go")
+        script = """
+FUZE_TOOLCHAIN="$PWD"
+go_host=arm64
+go_version=1.2.3
+expected="go version go1.2.3 darwin/arm64"
+go() { echo 'go version go1.0 darwin/arm64'; }
+fuze_pin() { echo sdk.tar.gz; }
+fuze_fetch() { test -s "$3"; }
+fuze_die() { echo "$*" >&2; exit 1; }
+fuze_log() { :; }
+""" + install
+        sdk = self.work / "go1.2.3"
+        go = sdk / "bin/go"
+        self.shell(script)
+        self.assertEqual(source.read_bytes(), go.read_bytes())
+        for index, state in enumerate(("empty", "missing", "not executable"), start=1):
+            with self.subTest(state=state):
+                if state == "not executable":
+                    go.chmod(0o644)
+                else:
+                    go.unlink()
+                    if state == "empty":
+                        go.parent.rmdir()
+                # Two builds with different output directories can share this SDK.
+                self.shell("(\n" + script + ") & first=$!\n" + script + 'wait "$first"\n')
+                self.assertEqual(source.read_bytes(), go.read_bytes())
+                self.assertTrue(go.stat().st_mode & 0o111)
+                self.assertFalse((sdk / "go").exists())
+                self.assertEqual(index, len(list(self.work.glob(".go-incomplete.*/go1.2.3"))))
+
     def test_interrupted_publication_never_reuses_a_different_engine(self):
         # Run the real cache check and publication with tiny stand-ins for
         # two builds whose Go implementation differs but whose header matches.
@@ -309,6 +454,10 @@ stage=stage
 pending=()
 slices=(stage/input.a)
 fuze_log() { :; }
+if ! command -v shasum >/dev/null; then
+  shasum() { shift 2; sha256sum "$@"; }
+fi
+fuze_sha256() { shasum -a 256 "$1" | awk '{print $1}'; }
 """
         lib = self.work / "out/iphoneos/lib"
         stage = self.work / "stage"
@@ -322,6 +471,16 @@ fuze_log() { :; }
 
         def pending():
             return self.shell(setup + check + '\necho "${pending[0]:-}"')
+
+        prepare(b"v1.0")
+        self.shell(setup + publish)
+        self.assertEqual("", pending())
+        for data in (b"", b"v", b"v1.1"):
+            with self.subTest(data=data):
+                (lib / "libfuzeengine.a").write_bytes(data)
+                self.assertEqual("iphoneos", pending())
+                self.shell(setup + publish)
+                self.assertEqual("", pending())
 
         for last_step in ('rm -f "$stamp"', 'mv "$library.partial" "$library"',
                           'mv "$header.partial" "$header"', 'mv "$stamp.partial" "$stamp"'):
@@ -624,6 +783,154 @@ class ExportComplianceTests(unittest.TestCase):
         # The checklist before submission points to it.
         self.assertIn("Suivre la procédure de « Conformité d’export du chiffrement »",
                       " ".join(text.split()))
+
+
+@unittest.skipIf(os.name == "nt", "uses a POSIX build lock")
+class DevelopmentBuildTests(unittest.TestCase):
+    def test_only_the_new_product_in_the_flutter_output_directory_can_pass(self):
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work).resolve()
+            (root / "pubspec.yaml").write_text("version: 1.4.0+80400\n")
+            default = root / "build/ios/iphoneos"
+            custom = root / "sorties/ios/iphoneos"
+            app = custom / "Runner.app"
+            make = ExportComplianceTests().make_bundle
+            old = make(default, code="example")
+            (old / "old").touch()
+            for plist in (old / "Info.plist", old / "PlugIns/PacketTunnel.appex/Info.plist"):
+                values = plistlib.loads(plist.read_bytes())
+                plist.write_bytes(plistlib.dumps(dict(values, CFBundleVersion="80399")))
+            make(custom, code="example")
+            (app / "old").touch()
+
+            def run(command, **options):
+                self.assertEqual(root, options["cwd"])
+                if command == ["flutter", "config", "--machine"]:
+                    return subprocess.CompletedProcess(command, 0, '{"build-dir":"sorties"}')
+                self.assertEqual(["flutter", "build", "ios", "--no-pub", "--no-codesign",
+                                  "--build-name=1.4.0", "--build-number=80400"], command)
+                self.assertFalse(app.exists())
+                if outcome == "missing":
+                    return subprocess.CompletedProcess(command, 0)
+                make(custom, code="example")
+                if outcome == "stale":
+                    for plist in (app / "Info.plist", app / "PlugIns/PacketTunnel.appex/Info.plist"):
+                        values = plistlib.loads(plist.read_bytes())
+                        plist.write_bytes(plistlib.dumps(dict(values, CFBundleVersion="80399")))
+                if outcome == "incomplete":
+                    (app / "PlugIns/PacketTunnel.appex/Info.plist").unlink()
+                if outcome == "simulator":
+                    plist = app / "PlugIns/PacketTunnel.appex/Info.plist"
+                    values = plistlib.loads(plist.read_bytes())
+                    plist.write_bytes(plistlib.dumps(dict(values, DTPlatformName="iphonesimulator")))
+                if outcome == "error":
+                    raise subprocess.CalledProcessError(1, command)
+                return subprocess.CompletedProcess(command, 0)
+
+            def build():
+                flutter_build.build_app(root, "iphoneos", "flutter", ["build", "ios", "--no-pub", "--no-codesign"])
+
+            with mock.patch.object(subprocess, "run", side_effect=run), \
+                    mock.patch.object(subprocess, "check_output", return_value="arm64\n"), \
+                    mock.patch.object(flutter_build, "check_source"), contextlib.redirect_stdout(io.StringIO()):
+                for outcome, exception in (("missing", SystemExit), ("stale", SystemExit),
+                                           ("simulator", SystemExit),
+                                           ("incomplete", FileNotFoundError), ("error", subprocess.CalledProcessError)):
+                    with self.subTest(outcome=outcome), self.assertRaises(exception):
+                        build()
+                    self.assertTrue((app / "old").exists())
+                outcome = "ok"
+                build()
+                self.assertTrue((app / "Info.plist").exists())
+                self.assertFalse((app / "old").exists())
+                self.assertTrue((old / "old").exists())
+
+    def test_signed_debug_checks_the_staging_host_in_the_new_bundle(self):
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work).resolve()
+            (root / "pubspec.yaml").write_text("version: 1.4.0+80400\n")
+            output = root / "build/ios/iphoneos"
+
+            def run(command, **options):
+                if command == ["flutter", "config", "--machine"]:
+                    return subprocess.CompletedProcess(command, 0, "{}")
+                app = ExportComplianceTests().make_bundle(output, code="example")
+                plist = app / "Info.plist"
+                values = plistlib.loads(plist.read_bytes())
+                plist.write_bytes(plistlib.dumps(dict(values, FuzeDebugAPIHost="stage.example.org")))
+                return subprocess.CompletedProcess(command, 0)
+
+            def build():
+                flutter_build.build_app(root, "iphoneos", "flutter", ["build", "ios", "--debug", "--codesign"])
+
+            with mock.patch.object(subprocess, "run", side_effect=run), \
+                    mock.patch.object(flutter_build, "check_source"), \
+                    mock.patch.object(flutter_build, "check_bundle") as validate, \
+                    mock.patch.dict(os.environ, {"FUZE_STAGING_API_HOST": "other.example.org"}):
+                with self.assertRaisesRegex(SystemExit, "staging host"):
+                    build()
+                self.assertFalse((output / "Runner.app").exists())
+                os.environ["FUZE_STAGING_API_HOST"] = "stage.example.org"
+                build()
+                self.assertTrue((output / "Runner.app").exists())
+                self.assertEqual(validate.call_count, 2)
+                self.assertTrue(validate.call_args.kwargs["require_signed"])
+
+
+class StagingBuildTests(unittest.TestCase):
+    def test_only_a_distinct_canonical_dns_name_can_be_the_staging_host(self):
+        staging.check_staging_host("staging-1.example.test")
+        for value in (None, 42, "", "api.fuzevpn.com", "Example.test", "foo..test",
+                      "https://example.test", "host.test/", "host.test\n", "example.test:443",
+                      "a@b.test", "-x.test", "x-.test", "192.0.2.1", "a" * 64 + ".test",
+                      "abc." * 64 + "test"):
+            with self.subTest(value=value), self.assertRaises(SystemExit):
+                staging.check_staging_host(value)
+
+    def test_missing_or_unexpanded_plist_host_stops_the_build(self):
+        with tempfile.TemporaryDirectory() as work:
+            for value in (None, "", "$(FUZE_DEBUG_API_HOST)", "api.fuzevpn.com"):
+                info = {} if value is None else {"FuzeDebugAPIHost": value}
+                (Path(work) / "Info.plist").write_bytes(plistlib.dumps(info))
+                with self.subTest(value=value), self.assertRaises(SystemExit):
+                    staging.check_staging_bundle(work, "stage.example.test")
+
+    @unittest.skipUnless(BASH and os.name == "posix", "a POSIX host with bash is required")
+    def test_staging_signs_debug_only_and_signed_release_gets_no_api_override(self):
+        with tempfile.TemporaryDirectory() as work:
+            tools = Path(work) / "tools"
+            (tools / "lib").mkdir(parents=True)
+            (tools / "xcode").mkdir()
+            shutil.copy(ROOT / "tools/build-ios.sh", tools)
+            shutil.copy(ROOT / "tools/xcode/staging.py", tools / "xcode")
+            (tools / "build-native.sh").touch()
+            (tools / "xcode/validate_project.py").touch()
+            (tools / "lib/ios.sh").write_text(
+                'set -euo pipefail\nFUZE_ROOT="$PWD"\nFUZE_TOOLCHAIN="$PWD/.toolchain"\n'
+                'fuze_check_xcode() { :; }\nfuze_require() { :; }\n'
+                'fuze_verify_flutter() { :; }\nflutter() { :; }\n', encoding="utf-8")
+            (tools / "xcode/flutter_build.py").write_text(
+                'import json, sys\nprint(json.dumps(sys.argv[1:]))\n', encoding="utf-8")
+
+            def invoke(option, host="stage.example.test"):
+                return subprocess.run(
+                    [BASH, "tools/build-ios.sh", option], cwd=work, timeout=30,
+                    env=dict(os.environ, FUZE_STAGING_API_HOST=host, FUZE_APP_STORE_ID=""),
+                    capture_output=True, text=True)
+
+            base = ["iphoneos", "flutter", "build", "ios", "--no-pub"]
+            for option, args in (
+                ("--staging", ["--debug", "--codesign",
+                               "--dart-define=FUZEVPN_API_BASE_URL=https://stage.example.test/"]),
+                ("--signed", ["--release", "--codesign"]),
+            ):
+                result = invoke(option)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(json.loads(result.stdout), base + args)
+            for host in ("", "api.fuzevpn.com"):
+                result = invoke("--staging", host)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("FUZE_STAGING_API_HOST", result.stderr)
 
 
 class AppStoreProductTests(unittest.TestCase):

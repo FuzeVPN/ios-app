@@ -589,7 +589,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'तपाईं एपबाट बाहिर निस्कँदा पनि VPN सक्रिय रहन्छ। यसलाई रोक्न “जडान” ट्याबमा रहेको “जडान विच्छेद गर्नुहोस्” थिच्नुहोस्।';
+      'VPN पृष्ठभूमिमा चल्न सक्छ। OpenVPN प्रमाणपत्र नवीकरण गर्दा जडान टुट्न सक्छ र पुनः जडान हुन ढिलाइ हुन सक्छ। यसलाई रोक्न “जडान” ट्याबमा रहेको “जडान विच्छेद गर्नुहोस्” थिच्नुहोस्।';
 
   @override
   String get theme_system => 'सिस्टम';
@@ -1055,9 +1055,9 @@ class AppLocalizationsNe extends AppLocalizations {
       'wireguard_identity_in_use': 'WireGuard पहिचान पहिल्यै प्रयोगमा छ',
       'wireguard_configuration_invalid': 'अमान्य WireGuard कन्फिगरेसन',
       'wireguard_operation_pending': 'WireGuard सञ्चालन अझै सक्रिय छ',
-      'wireguard_start_failed': 'WireGuard सुरु गर्ने अनुरोध अस्वीकृत',
+      'wireguard_start_failed': '$protocol सुरु गर्ने अनुरोध अस्वीकृत',
       'wireguard_stop_timeout': 'WireGuard रोकिएको पुष्टि भएन',
-      'wireguard_handshake_timeout': 'WireGuard ले प्रतिक्रिया दिएन',
+      'wireguard_handshake_timeout': '$protocol ले प्रतिक्रिया दिएन',
       'openvpn_connection_timeout': 'OpenVPN ले प्रतिक्रिया दिएन',
       'openvpn_core_unavailable': 'OpenVPN इन्जिन उपलब्ध छैन',
       'openvpn_operation_pending': 'OpenVPN सत्र अझै सक्रिय छ',
@@ -1203,7 +1203,7 @@ class AppLocalizationsNe extends AppLocalizations {
       'wireguard_operation_pending':
           'अघिल्लो WireGuard सञ्चालनले अझै आफ्नो नेटिभ सेवा मुक्त गरेको छैन।',
       'wireguard_start_failed':
-          'WireGuard इन्जिनले कन्फिगरेसन सक्रिय गर्न अस्वीकार गर्यो।',
+          '$protocol इन्जिनले कन्फिगरेसन सक्रिय गर्न अस्वीकार गर्यो।',
       'wireguard_stop_timeout':
           'समय सीमाभित्र WireGuard सेवाले VPN इन्टरफेस मुक्त भएको पुष्टि गरेन।',
       'wireguard_handshake_timeout':
@@ -1285,8 +1285,7 @@ class AppLocalizationsNe extends AppLocalizations {
           'OpenVPN कोर मा गरिएको JNI कलले अधिकतम अवधि नाघ्यो।',
       'openvpn_start_failed':
           'Android सेवा तयार छ, तर OpenVPN कोर ले प्रोफाइल सुरु गर्न स्वीकार गरेन।',
-      'openvpn_connection_failed':
-          'CONNECTED इभेन्ट जारी गर्नुअघि OpenVPN कोर रोकियो।',
+      'openvpn_connection_failed': 'एपमा नयाँ जडान सुरु गर्नुहोस्।',
       'openvpn_core_status_error':
           'नेटिभ OpenVPN लुप त्रुटिसहित समाप्त भयो र थप विशिष्ट अन्तिम इभेन्ट भेटिएन।',
       'openvpn_stopped_before_connected':
@@ -2273,6 +2272,10 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'तपाईंको खाता बनाइयो। तपाईंको सदस्यता र VPN पहुँच कायम छन्।';
+
+  @override
+  String get guest_claimRecovered =>
+      'तपाईंले पहिले बनाएको खाता पुनः प्राप्त भयो। भर्खरै प्रविष्ट गरिएको इमेल ठेगाना र पासवर्ड सुरक्षित गरिएनन्।';
 
   @override
   String get guest_emailExists =>

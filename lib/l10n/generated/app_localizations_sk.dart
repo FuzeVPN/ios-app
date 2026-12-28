@@ -591,7 +591,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'VPN zostane zapnutá, keď opustíte aplikáciu. Na jej zastavenie použite možnosť Odpojiť na karte Pripojenie.';
+      'VPN môže fungovať na pozadí. Pri obnove certifikátu OpenVPN sa môže spojenie prerušiť a opätovné pripojenie môže chvíľu trvať. Na jej zastavenie použite možnosť Odpojiť na karte Pripojenie.';
 
   @override
   String get theme_system => 'Podľa systému';
@@ -1067,9 +1067,9 @@ class AppLocalizationsSk extends AppLocalizations {
       'wireguard_identity_in_use': 'Identita WireGuard sa už používa',
       'wireguard_configuration_invalid': 'Neplatná konfigurácia WireGuard',
       'wireguard_operation_pending': 'Operácia WireGuard stále prebieha',
-      'wireguard_start_failed': 'Spustenie WireGuard bolo odmietnuté',
+      'wireguard_start_failed': 'Spustenie $protocol bolo odmietnuté',
       'wireguard_stop_timeout': 'Zastavenie WireGuard nebolo potvrdené',
-      'wireguard_handshake_timeout': 'WireGuard neodpovedá',
+      'wireguard_handshake_timeout': '$protocol neodpovedá',
       'openvpn_connection_timeout': 'OpenVPN neodpovedá',
       'openvpn_core_unavailable': 'Modul OpenVPN nie je k dispozícii',
       'openvpn_operation_pending': 'Relácia OpenVPN je stále aktívna',
@@ -1219,7 +1219,7 @@ class AppLocalizationsSk extends AppLocalizations {
       'wireguard_operation_pending':
           'Predchádzajúca operácia WireGuard ešte neuvoľnila svoju natívnu službu.',
       'wireguard_start_failed':
-          'Modul WireGuard odmietol aktiváciu konfigurácie.',
+          'Modul $protocol odmietol aktiváciu konfigurácie.',
       'wireguard_stop_timeout':
           'Služba WireGuard v stanovenom čase nepotvrdila uvoľnenie rozhrania VPN.',
       'wireguard_handshake_timeout':
@@ -1301,8 +1301,7 @@ class AppLocalizationsSk extends AppLocalizations {
           'Volanie JNI na OpenVPN Core prekročilo maximálnu dobu trvania.',
       'openvpn_start_failed':
           'Služba systému Android je pripravená, ale OpenVPN Core neprijal spustenie profilu.',
-      'openvpn_connection_failed':
-          'OpenVPN Core sa zastavil skôr, ako vydal udalosť CONNECTED.',
+      'openvpn_connection_failed': 'Spustite nové pripojenie v aplikácii.',
       'openvpn_core_status_error':
           'Natívna slučka OpenVPN skončila chybou bez konkrétnejšej koncovej udalosti.',
       'openvpn_stopped_before_connected':
@@ -2296,6 +2295,10 @@ class AppLocalizationsSk extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'Váš účet bol vytvorený. Vaše predplatné a prístup k VPN sú zachované.';
+
+  @override
+  String get guest_claimRecovered =>
+      'Váš predtým vytvorený účet bol obnovený. Práve zadaná e-mailová adresa a heslo sa neuložili.';
 
   @override
   String get guest_emailExists =>

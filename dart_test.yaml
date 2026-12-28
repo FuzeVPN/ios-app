@@ -1,0 +1,3 @@
+# The native CI job selects non-golden cases, while local runs include both.
+tags:
+  golden: {}

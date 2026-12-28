@@ -1,5 +1,12 @@
 part of 'home_shell.dart';
 
+void _loadSmartDnsAfterFrame(VpnAppController controller) {
+  if (!controller.smartDnsNeedsLoad) return;
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (controller.smartDnsNeedsLoad) unawaited(controller.loadSmartDns());
+  });
+}
+
 /// The account's SmartDNS, under the ad blocker: what the account has
 /// authorized, and the way to [SmartDnsPage]. Read when it first shows in a
 /// session, then again at each return to the account screen (HomeShell).
@@ -10,11 +17,7 @@ class _SmartDnsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (controller.smartDnsNeedsLoad) {
-      WidgetsBinding.instance.addPostFrameCallback(
-        (_) => controller.loadSmartDns(),
-      );
-    }
+    _loadSmartDnsAfterFrame(controller);
     final ThemeData theme = Theme.of(context);
     final SmartDnsStatus? state = controller.smartDns;
     final bool failed = controller.smartDnsLoadFailed;
@@ -38,7 +41,7 @@ class _SmartDnsCard extends StatelessWidget {
         minVerticalPadding: 16,
         leading: MediaQuery.textScalerOf(context).scale(16) > 24
             ? null
-            : const _AccountIcon(icon: Icons.dns_outlined),
+            : const AccountIcon(icon: Icons.dns_outlined),
         title: Text(context.copy('smartDns.title')),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -58,11 +61,15 @@ class _SmartDnsCard extends StatelessWidget {
           ],
         ),
         trailing: const Icon(Icons.chevron_right),
-        onTap: () => Navigator.of(context).push<void>(
-          MaterialPageRoute<void>(
-            builder: (_) => SmartDnsPage(controller: controller),
-          ),
-        ),
+        onTap: () async {
+          if (ModalRoute.isCurrentOf(context) == false) return;
+          await Navigator.of(context).push<void>(
+            MaterialPageRoute<void>(
+              builder: (_) => SmartDnsPage(controller: controller),
+            ),
+          );
+          if (context.mounted) await controller.refreshAdBlocker();
+        },
       ),
     );
   }
@@ -89,10 +96,11 @@ class _SmartDnsPageState extends State<SmartDnsPage> {
   @override
   void initState() {
     super.initState();
-    // The network may have changed since the account screen read the state.
-    // Read after this frame: the controller notifies the page being built.
+    // The first load is scheduled by build. On later visits request a fresh
+    // network sample even when the account screen has a request in flight.
+    if (widget.controller.smartDnsNeedsLoad) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) unawaited(widget.controller.loadSmartDns());
+      if (mounted) unawaited(widget.controller.refreshSmartDns());
     });
   }
 
@@ -221,11 +229,7 @@ class _SmartDnsPageState extends State<SmartDnsPage> {
     animation: widget.controller,
     builder: (BuildContext context, _) {
       final VpnAppController controller = widget.controller;
-      if (controller.smartDnsNeedsLoad) {
-        WidgetsBinding.instance.addPostFrameCallback(
-          (_) => controller.loadSmartDns(),
-        );
-      }
+      _loadSmartDnsAfterFrame(controller);
       final SmartDnsStatus? state = controller.supportsSmartDns
           ? controller.smartDns
           : null;
@@ -249,7 +253,7 @@ class _SmartDnsPageState extends State<SmartDnsPage> {
         ),
         body: SafeArea(
           top: false,
-          child: _PageBody(
+          child: PageBody(
             children: <Widget>[
               _SmartDnsRemoteStop(
                 key: const ValueKey('smart-dns-description'),
@@ -267,6 +271,7 @@ class _SmartDnsPageState extends State<SmartDnsPage> {
               else if (controller.smartDnsLoadFailed) ...<Widget>[
                 _SmartDnsError(
                   key: const ValueKey('smart-dns-load-failed'),
+                  failureId: controller.smartDnsLoadFailureId,
                   text: context.copy('adBlocker.loadFailed'),
                   action: TextButton(
                     key: const ValueKey('smart-dns-retry'),
@@ -283,7 +288,7 @@ class _SmartDnsPageState extends State<SmartDnsPage> {
                     child: Center(child: CircularProgressIndicator()),
                   ),
               ] else ...<Widget>[
-                if (!state.available || !state.eligible) ...<Widget>[
+                if (!state.canChooseRelay) ...<Widget>[
                   _SmartDnsNote(
                     key: const ValueKey('smart-dns-inactive'),
                     icon: Icons.info_outline,
@@ -329,6 +334,18 @@ class _SmartDnsPageState extends State<SmartDnsPage> {
                         : nodeFailure,
                   ),
                 ],
+                if (state.nodes.isEmpty &&
+                    state.canChooseRelay &&
+                    state.effectiveNode == null &&
+                    controller.smartDnsFailure !=
+                        SmartDnsFailure.nodeUnavailable) ...<Widget>[
+                  const SizedBox(height: 12),
+                  _SmartDnsNote(
+                    key: const ValueKey('smart-dns-no-relay'),
+                    icon: Icons.info_outline,
+                    text: context.copy('locations.noCompatibleServer'),
+                  ),
+                ],
                 if (state.services.isNotEmpty) ...<Widget>[
                   const SizedBox(height: 12),
                   _SmartDnsRemoteStop(
@@ -366,8 +383,7 @@ class _SmartDnsAddressCard extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final String? authorized = state.ip;
     final String? current = controller.smartDnsCurrentIp;
-    final bool enabled =
-        state.available && state.eligible && !controller.smartDnsBusy;
+    final bool enabled = state.canAuthorizeIp && !controller.smartDnsBusy;
     final bool limited = state.changesLeft == 0;
     final DateTime? nextChangeAt = state.nextChangeAt;
     return Card(
@@ -396,16 +412,21 @@ class _SmartDnsAddressCard extends StatelessWidget {
                 icon: Icons.vpn_lock_outlined,
                 text: context.copy('smartDns.vpnOn'),
               )
-            else if (state.currentIpIsIpv6)
+            else if (controller.smartDnsCurrentIpIsIpv6)
               _SmartDnsNote(
                 key: const ValueKey('smart-dns-ipv6'),
                 icon: Icons.info_outline,
                 text: context.copy('smartDns.ipv4Required'),
               )
+            else if (current != null && state.currentIpIsPrivate)
+              _SmartDnsNote(
+                icon: Icons.info_outline,
+                text: context.copy('smartDns.notPublic'),
+              )
             else if (current == null) ...<Widget>[
               // Being read again once the tunnel has stopped, or the service
               // could not establish the address for the moment.
-              if (!controller.smartDnsBusy)
+              if (!controller.smartDnsBusy && !controller.smartDnsLoadFailed)
                 _SmartDnsNote(
                   key: const ValueKey('smart-dns-current-unknown'),
                   icon: Icons.info_outline,
@@ -426,7 +447,7 @@ class _SmartDnsAddressCard extends StatelessWidget {
               const SizedBox(height: 16),
               FilledButton(
                 key: const ValueKey('smart-dns-authorize'),
-                onPressed: enabled && !limited ? onAuthorize : null,
+                onPressed: enabled ? onAuthorize : null,
                 child: WholeWords(
                   child: Text(
                     context.copy(
@@ -455,8 +476,8 @@ class _SmartDnsAddressCard extends StatelessWidget {
                 ),
               ],
             ],
-            _RevealOnChange(
-              value: failure,
+            RevealOnChange(
+              value: failure == null ? null : controller.smartDnsFailureId,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
@@ -465,6 +486,7 @@ class _SmartDnsAddressCard extends StatelessWidget {
                       padding: const EdgeInsets.only(top: 12),
                       child: _SmartDnsError(
                         key: const ValueKey('smart-dns-address-failure'),
+                        failureId: controller.smartDnsFailureId,
                         text: failure!,
                       ),
                     ),
@@ -638,8 +660,16 @@ class _SmartDnsNodeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final String? choice = controller.smartDnsChoice;
-    final bool enabled =
-        state.available && state.eligible && !controller.smartDnsBusy;
+    final bool active = state.canChooseRelay;
+    final bool enabled = active && !controller.smartDnsBusy;
+    // Automatic can lose its relay without the service reporting a fallback.
+    final String? relayNotice = !active
+        ? null
+        : state.effectiveNode == null
+        ? context.copy('smartDns.nodeUnavailable')
+        : state.fallback
+        ? context.copy('smartDns.fallback')
+        : null;
     Widget option({
       required String id,
       required Widget leading,
@@ -692,23 +722,34 @@ class _SmartDnsNodeCard extends StatelessWidget {
                 leading: CountryFlag(countryCode: node.countryCode),
                 title: node.displayName,
               ),
-            _RevealOnChange(
-              value: failure,
-              child: state.fallback || failure != null
-                  ? Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: failure != null
-                          ? _SmartDnsError(
-                              key: const ValueKey('smart-dns-node-failure'),
-                              text: failure!,
-                            )
-                          : _SmartDnsNote(
-                              key: const ValueKey('smart-dns-fallback'),
-                              icon: Icons.info_outline,
-                              text: context.copy('smartDns.fallback'),
-                            ),
-                    )
-                  : const SizedBox.shrink(),
+            RevealOnChange(
+              value: failure != null
+                  ? controller.smartDnsFailureId
+                  : state.effectiveNode == null
+                  ? relayNotice
+                  : null,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  if (failure != null) ...<Widget>[
+                    const SizedBox(height: 8),
+                    _SmartDnsError(
+                      key: const ValueKey('smart-dns-node-failure'),
+                      failureId: controller.smartDnsFailureId,
+                      text: failure!,
+                    ),
+                  ],
+                  if (relayNotice != null &&
+                      relayNotice != failure) ...<Widget>[
+                    const SizedBox(height: 8),
+                    _SmartDnsNote(
+                      key: const ValueKey('smart-dns-fallback'),
+                      icon: Icons.info_outline,
+                      text: relayNotice,
+                    ),
+                  ],
+                ],
+              ),
             ),
           ],
         ),
@@ -840,14 +881,21 @@ class _SmartDnsNote extends StatelessWidget {
 }
 
 class _SmartDnsError extends StatelessWidget {
-  const _SmartDnsError({super.key, required this.text, this.action});
+  const _SmartDnsError({
+    super.key,
+    required this.text,
+    this.failureId,
+    this.action,
+  });
 
   final String text;
+  final Object? failureId;
   final Widget? action;
 
   @override
   Widget build(BuildContext context) => Semantics(
     // Its own node: merged into the card's, the whole card would be read.
+    key: ObjectKey(failureId),
     container: true,
     liveRegion: true,
     child: Column(

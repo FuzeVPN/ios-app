@@ -63,10 +63,6 @@ struct BridgeCall {
         return result
     }
 
-    func optionalInt(_ key: String) throws -> Int? {
-        try value(key) == nil ? nil : int(key)
-    }
-
     func stringList(_ key: String) throws -> [String] {
         guard let list = value(key) as? [String] else { throw BridgeError.invalidArguments }
         return list

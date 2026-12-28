@@ -13,6 +13,7 @@ Future<bool> showFailureDialog(
   required Key key,
   required AppNotice notice,
   String actionKey = 'action.retry',
+  Widget? retryDetails,
 }) async =>
     await showDialog<bool>(
       context: context,
@@ -36,6 +37,10 @@ Future<bool> showFailureDialog(
                 context.copy(notice.messageKey, arguments: notice.arguments),
               ),
             ),
+            if (retryDetails != null) ...[
+              const SizedBox(height: 10),
+              retryDetails,
+            ],
             if (notice.supportReference case final String reference) ...[
               const SizedBox(height: 10),
               SupportReference(reference: reference),

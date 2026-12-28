@@ -93,6 +93,13 @@ extension SecureStore {
             throw Self.readFailure
         }
         var directory = root.appendingPathComponent("Library/Application Support/FuzeVPN", isDirectory: true)
+        #if DEBUG
+        guard let origin = APIOrigin.current else { throw Self.readFailure }
+        if let scope = origin.stagingScope {
+            directory = directory.appendingPathComponent("Staging", isDirectory: true)
+                .appendingPathComponent(scope, isDirectory: true)
+        }
+        #endif
         do {
             try files.createDirectory(at: directory, withIntermediateDirectories: true, attributes: [
                 .posixPermissions: 0o700, .protectionKey: FileProtectionType.completeUntilFirstUserAuthentication,
@@ -142,10 +149,16 @@ extension SecureStore {
 
     private func keyQuery() throws -> [String: Any] {
         let group = try configured("FuzeKeychainAccessGroup")
+        #if DEBUG
+        guard let origin = APIOrigin.current else { throw Self.readFailure }
+        let service = origin.stagingScope.map { Self.service + ".staging." + $0 } ?? Self.service
+        #else
+        let service = Self.service
+        #endif
         return [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrAccessGroup as String: group,
-            kSecAttrService as String: Self.service,
+            kSecAttrService as String: service,
             kSecAttrAccount as String: "store.v1",
             kSecAttrSynchronizable as String: false,
         ]

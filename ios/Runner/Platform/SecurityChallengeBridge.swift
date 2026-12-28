@@ -152,7 +152,7 @@ private final class TurnstileController: UIViewController, WKNavigationDelegate,
                 self, selector: #selector(sceneUnavailable(_:)), name: name, object: window.windowScene
             )
         }
-        DispatchQueue.main.asyncAfter(deadline: deadline) { [weak self] in self?.unavailable() }
+        DispatchQueue.main.asyncAfter(deadline: deadline) { [weak self] in self?.expired() }
     }
 
     override func viewDidDisappear(_ animated: Bool) {
@@ -183,6 +183,7 @@ private final class TurnstileController: UIViewController, WKNavigationDelegate,
     @objc func cancel() { onFinish?(.failure(BridgeError("cancelled"))) }
     @objc private func sceneUnavailable(_ notification: Notification) { interrupted() }
     private func interrupted() { onFinish?(.failure(BridgeError("interrupted"))) }
+    private func expired() { onFinish?(.failure(BridgeError("expired"))) }
     func unavailable() { onFinish?(.failure(BridgeError("unavailable"))) }
     private func invalid() { onFinish?(.failure(BridgeError("invalid_response"))) }
     private func providerError() { onFinish?(.failure(BridgeError("provider_error"))) }
@@ -203,12 +204,13 @@ private final class TurnstileController: UIViewController, WKNavigationDelegate,
 
     private func poll() {
         guard onFinish != nil, let web = challenge else { return }
-        guard DispatchTime.now() < deadline else { return unavailable() }
+        guard DispatchTime.now() < deadline else { return expired() }
         guard web.window != nil else { return interrupted() }
         guard committed, web.url?.absoluteString == TurnstilePolicy.origin else { return invalid() }
         web.evaluateJavaScript(TurnstileDocument.takeResultScript) { [weak self] raw, error in
             guard let self, self.onFinish != nil else { return }
-            guard DispatchTime.now() < self.deadline, error == nil else { return self.unavailable() }
+            guard DispatchTime.now() < self.deadline else { return self.expired() }
+            guard error == nil else { return self.unavailable() }
             guard self.challenge?.url?.absoluteString == TurnstilePolicy.origin else { return self.invalid() }
             do {
                 switch try TurnstilePolicy.parse(raw) {
@@ -220,7 +222,7 @@ private final class TurnstileController: UIViewController, WKNavigationDelegate,
                 case .failed:
                     return self.providerError()
                 case .expired:
-                    return self.unavailable()
+                    return self.expired()
                 case .token(let token):
                     self.onFinish?(.success(token))
                     return

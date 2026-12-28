@@ -579,7 +579,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'يبقى VPN قيد التشغيل عند مغادرة التطبيق. لإيقافه، استخدم «قطع الاتصال» في علامة تبويب الاتصال.';
+      'يمكن أن يعمل VPN في الخلفية. قد ينقطع الاتصال عند تجديد شهادة OpenVPN وقد تتأخر إعادة الاتصال. لإيقافه، استخدم «قطع الاتصال» في علامة تبويب الاتصال.';
 
   @override
   String get theme_system => 'النظام';
@@ -1046,9 +1046,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'wireguard_identity_in_use': 'هوية WireGuard مستخدمة بالفعل',
       'wireguard_configuration_invalid': 'إعداد WireGuard غير صالح',
       'wireguard_operation_pending': 'لا تزال عملية WireGuard نشطة',
-      'wireguard_start_failed': 'رُفض تشغيل WireGuard',
+      'wireguard_start_failed': 'رُفض تشغيل $protocol',
       'wireguard_stop_timeout': 'لم يُؤكَّد إيقاف WireGuard',
-      'wireguard_handshake_timeout': 'لم يستجب WireGuard',
+      'wireguard_handshake_timeout': 'لم يستجب $protocol',
       'openvpn_connection_timeout': 'لم يستجب OpenVPN',
       'openvpn_core_unavailable': 'محرك OpenVPN غير متاح',
       'openvpn_operation_pending': 'لا تزال جلسة OpenVPN نشطة',
@@ -1190,7 +1190,7 @@ class AppLocalizationsAr extends AppLocalizations {
           'عنوان WireGuard أو DNS أو مفتاح الخادم أو المسارات المستلمة غير صالحة.',
       'wireguard_operation_pending':
           'لم تُفرغ عملية WireGuard السابقة خدمتها الأصلية بعد.',
-      'wireguard_start_failed': 'رفض محرك WireGuard تفعيل الإعداد.',
+      'wireguard_start_failed': 'رفض محرك $protocol تفعيل الإعداد.',
       'wireguard_stop_timeout':
           'لم تؤكد خدمة WireGuard تحرير واجهة VPN ضمن المهلة المحددة.',
       'wireguard_handshake_timeout':
@@ -1267,7 +1267,7 @@ class AppLocalizationsAr extends AppLocalizations {
           'تجاوز استدعاء JNI إلى OpenVPN Core أقصى مدة له.',
       'openvpn_start_failed':
           'خدمة Android جاهزة، لكن OpenVPN Core لم يقبل تشغيل الملف.',
-      'openvpn_connection_failed': 'توقف OpenVPN Core قبل إصدار حدث CONNECTED.',
+      'openvpn_connection_failed': 'ابدأ اتصالًا جديدًا في التطبيق.',
       'openvpn_core_status_error':
           'انتهت حلقة OpenVPN الأصلية بخطأ ومن دون حدث نهائي أكثر تحديدًا.',
       'openvpn_stopped_before_connected':
@@ -2244,6 +2244,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'تم إنشاء حسابك. اشتراكك وإمكانية استخدام VPN محفوظان.';
+
+  @override
+  String get guest_claimRecovered =>
+      'تمت استعادة حسابك السابق. لم يتم حفظ عنوان البريد الإلكتروني وكلمة المرور اللذين أدخلتهما للتو.';
 
   @override
   String get guest_emailExists =>

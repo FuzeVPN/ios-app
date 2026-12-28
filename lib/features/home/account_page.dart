@@ -5,42 +5,37 @@ class AccountPage extends StatelessWidget {
 
   final VpnAppController controller;
 
-  bool get _preferenceFailure =>
+  bool get _pinNotice =>
+      _hasTunnelFailure(controller) ||
       controller.notice?.messageKey == 'notice.preferenceSave.message' &&
-      const {
-        'theme',
-        'locale',
-      }.contains(controller.notice?.arguments['preference']);
+          const {
+            'theme',
+            'locale',
+          }.contains(controller.notice?.arguments['preference']);
 
   @override
-  Widget build(BuildContext context) => _PageBody(
+  Widget build(BuildContext context) => PageBody(
     // iOS may also take a touch on the Back button of a page above this one
     // for a tap on the status bar, which would scroll this list to its top.
     primary: false,
     onRefresh: controller.refreshDevices,
-    feedback: _preferenceFailure
-        ? NoticeCard(
-            notice: controller.notice,
-            onDismiss: controller.clearNotice,
-          )
-        : null,
+    pinnedNotice: _pinNotice ? NoticeCard.fromController(controller) : null,
     children: <Widget>[
       FuzePageHeader(
         title: context.copy('settings.title'),
         description: context.copy('settings.subtitle'),
       ),
-      if (!_preferenceFailure && controller.notice != null) ...<Widget>[
-        NoticeCard(
-          notice: controller.notice,
-          onDismiss: controller.clearNotice,
-        ),
+      if (!_pinNotice && controller.notice != null) ...<Widget>[
+        NoticeCard.fromController(controller),
         const SizedBox(height: 12),
       ],
       _AccountProfileCard(controller: controller),
       const SizedBox(height: 20),
       SubscriptionCard(
-        controller: controller.billing,
         appController: controller,
+        onUseVpn: context
+            .findAncestorStateOfType<_HomeShellState>()
+            ?._showConnectionProgress,
       ),
       const SizedBox(height: 28),
       _AccountSectionLabel(
@@ -52,21 +47,20 @@ class AccountPage extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: ExpansionTile(
           key: const PageStorageKey('account-devices-expansion'),
+          internalAddSemanticForOnTap: true,
           tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           leading: MediaQuery.textScalerOf(context).scale(16) > 24
               ? null
-              : const _AccountIcon(icon: Icons.devices_outlined),
+              : const AccountIcon(icon: Icons.devices_outlined),
           title: Text(context.copy('devices.manage')),
-          // The API lists only its own device to a guest, which says nothing
-          // of the places its subscription has left.
-          subtitle: controller.profile?.isGuest == true
+          subtitle: controller.knownDeviceLimit == null
               ? null
               : Text(
                   context.copy(
                     'devices.used',
                     arguments: <String, Object?>{
-                      'count': controller.deviceList.devices.length,
-                      'limit': controller.deviceList.limit,
+                      'count': controller.knownDeviceUsage ?? '—',
+                      'limit': controller.knownDeviceLimit,
                     },
                   ),
                 ),
@@ -104,18 +98,36 @@ class AccountPage extends StatelessWidget {
                   ),
                 ),
               ),
+            if (controller.deviceCleanupPending)
+              TextButton(
+                key: const ValueKey('retry-device-cleanup'),
+                onPressed: controller.isIdentityBusy
+                    ? null
+                    : controller.retryDeviceCleanup,
+                child: Text(context.copy('session.retryCleanup')),
+              ),
             if (controller.isLoadingDevices)
               const Padding(
                 padding: EdgeInsets.all(24),
                 child: Center(child: CircularProgressIndicator()),
               )
-            else if (controller.deviceList.devices.isEmpty)
+            else if (controller.deviceList.devices.isEmpty &&
+                controller.knownDeviceLimit != null &&
+                !controller.deviceCleanupPending)
               EmptyDevicesCard(controller: controller)
             else
               ...controller.deviceList.devices.map(
                 (VpnDevice device) => Padding(
                   padding: const EdgeInsets.only(bottom: 8),
-                  child: DeviceRow(device: device, controller: controller),
+                  child: DeviceRow(
+                    device: device,
+                    controller: controller,
+                    reference: _deviceReference(
+                      context,
+                      device,
+                      controller.deviceList.devices,
+                    ),
+                  ),
                 ),
               ),
           ],
@@ -170,7 +182,7 @@ class AccountPage extends StatelessWidget {
         label: context.copy('settings.help'),
         icon: Icons.support_agent,
       ),
-      _DiagnosticsSettingsCard(controller: controller),
+      DiagnosticsSettingsCard(controller: controller),
       const SizedBox(height: 12),
       const _SupportCard(),
       const SizedBox(height: 24),
@@ -178,7 +190,7 @@ class AccountPage extends StatelessWidget {
         label: context.copy('settings.about'),
         icon: Icons.info_outline,
       ),
-      _LegalCard(controller: controller),
+      _LegalCard(key: const ValueKey('account-legal'), controller: controller),
       const SizedBox(height: 16),
       const _BackgroundNote(),
     ],
@@ -268,6 +280,9 @@ class _AccountProfileCard extends StatelessWidget {
                             : name.isEmpty
                             ? email
                             : name,
+                        textDirection: !hiddenIdentity && name.isEmpty
+                            ? TextDirection.ltr
+                            : null,
                         style: Theme.of(
                           context,
                         ).textTheme.titleLarge?.copyWith(color: foreground),
@@ -276,6 +291,7 @@ class _AccountProfileCard extends StatelessWidget {
                         const SizedBox(height: 4),
                         Text(
                           email,
+                          textDirection: TextDirection.ltr,
                           style: Theme.of(context).textTheme.bodyMedium
                               ?.copyWith(
                                 color: foreground.withValues(alpha: .8),
@@ -348,19 +364,11 @@ class _AccountProfileCard extends StatelessWidget {
                     textAlign: TextAlign.center,
                   ),
                 ),
-              ] else if (profile?.profileRedacted == true &&
-                  profile?.isGuest != true) ...[
+              ] else if (controller.deviceSignInRequired) ...[
                 const SizedBox(height: 20),
                 FilledButton(
                   key: const ValueKey('redacted-sign-in'),
-                  onPressed: () => Navigator.of(context).push<void>(
-                    MaterialPageRoute<void>(
-                      builder: (_) => AuthenticationPage(
-                        controller: controller,
-                        loginOnly: true,
-                      ),
-                    ),
-                  ),
+                  onPressed: () => openFuzeSignIn(context, controller),
                   child: Text(
                     context.copy('action.login'),
                     textAlign: TextAlign.center,
@@ -469,10 +477,14 @@ class EmptyDevicesCard extends StatelessWidget {
       padding: const EdgeInsets.all(22),
       child: Column(
         children: <Widget>[
-          const _AccountIcon(icon: Icons.devices_other_outlined, size: 48),
+          const AccountIcon(icon: Icons.devices_other_outlined, size: 48),
           const SizedBox(height: 14),
           Text(
-            context.copy('devices.empty'),
+            context.copy(
+              controller.knownDeviceUsage == 0
+                  ? 'devices.empty'
+                  : 'devices.thisDevice',
+            ),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.titleSmall,
           ),
@@ -480,7 +492,9 @@ class EmptyDevicesCard extends StatelessWidget {
           Text(
             // The next connection adds this device, unless the API said no.
             context.copy(
-              controller.guestDeviceRefusal ?? 'devices.firstConnection',
+              controller.deviceSignInRequired
+                  ? 'guest.profileUnavailable'
+                  : controller.guestDeviceRefusal ?? 'devices.firstConnection',
               arguments: <String, Object?>{
                 'limit': controller.deviceList.limit,
               },
@@ -497,8 +511,14 @@ class EmptyDevicesCard extends StatelessWidget {
 }
 
 class DeviceRow extends StatelessWidget {
-  const DeviceRow({super.key, required this.device, required this.controller});
+  const DeviceRow({
+    super.key,
+    required this.device,
+    required this.controller,
+    this.reference,
+  });
 
+  final String? reference;
   final VpnDevice device;
   final VpnAppController controller;
 
@@ -507,7 +527,7 @@ class DeviceRow extends StatelessWidget {
     final bool current = controller.currentDeviceId == device.deviceId;
     final bool largeText = MediaQuery.textScalerOf(context).scale(16) > 24;
     final ThemeData theme = Theme.of(context);
-    final Widget icon = _AccountIcon(
+    final Widget icon = AccountIcon(
       icon: !current
           ? Icons.devices_other
           : PlatformFeatures.isIos
@@ -515,10 +535,9 @@ class DeviceRow extends StatelessWidget {
           : Icons.phone_android,
       size: 36,
     );
-    final Widget name = Text(
-      _deviceName(context, device.name),
-      style: theme.textTheme.titleMedium,
-    );
+    final deviceName = _deviceName(context, device.name);
+    final Widget name = Text(deviceName, style: theme.textTheme.titleMedium);
+    final remove = context.copy('action.remove');
     final Widget? currentLabel = current
         ? Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -573,7 +592,7 @@ class DeviceRow extends StatelessWidget {
                   ),
                 ],
               ),
-            _DeviceDetails(device: device),
+            _DeviceDetails(device: device, reference: reference),
             Divider(height: 24, color: theme.colorScheme.outlineVariant),
             Align(
               alignment: AlignmentDirectional.centerEnd,
@@ -589,10 +608,29 @@ class DeviceRow extends StatelessWidget {
                   ),
                   onPressed: controller.isRevoking
                       ? null
-                      : () => _confirmRevocation(context, controller, device),
+                      : () => _confirmRevocation(
+                          context,
+                          controller,
+                          device,
+                          reference,
+                        ),
                   icon: largeText ? null : const Icon(Icons.delete_outline),
                   label: Text(
-                    context.copy('action.remove'),
+                    remove,
+                    // Button-only navigation skips the rest of the row.
+                    semanticsLabel: [
+                      remove,
+                      deviceName,
+                      if (current) context.copy('devices.thisDevice'),
+                      if (reference != null)
+                        reference!
+                      else ...[
+                        if (device.location case final location?)
+                          _deviceLocationLabel(context, location),
+                        if (device.createdAt case final created?)
+                          AppFormats.date(context, created),
+                      ],
+                    ].join(', '),
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -605,20 +643,23 @@ class DeviceRow extends StatelessWidget {
   }
 }
 
+String _deviceLocationLabel(BuildContext context, Location location) {
+  final country = locationCountryName(
+    location,
+    Localizations.localeOf(context).toLanguageTag(),
+  );
+  return '${location.city}, $country';
+}
+
 /// Where a device is and since when it is listed: several may share a name.
 class _DeviceDetails extends StatelessWidget {
-  const _DeviceDetails({required this.device});
+  const _DeviceDetails({required this.device, this.reference});
   final VpnDevice device;
+  final String? reference;
 
   @override
   Widget build(BuildContext context) {
     final Location? location = device.location;
-    final String? country = location == null
-        ? null
-        : locationCountryName(
-            location,
-            Localizations.localeOf(context).toLanguageTag(),
-          );
     final TextStyle? style = Theme.of(context).textTheme.bodySmall?.copyWith(
       color: Theme.of(context).colorScheme.onSurfaceVariant,
     );
@@ -627,7 +668,11 @@ class _DeviceDetails extends StatelessWidget {
       children: <Widget>[
         if (location != null) ...<Widget>[
           const SizedBox(height: 10),
-          Text('${location.city}, $country', style: style),
+          Text(_deviceLocationLabel(context, location), style: style),
+        ],
+        if (reference != null) ...<Widget>[
+          const SizedBox(height: 2),
+          Text(reference!, style: style),
         ],
         if (device.createdAt != null) ...<Widget>[
           SizedBox(height: location == null ? 10 : 2),
@@ -635,7 +680,7 @@ class _DeviceDetails extends StatelessWidget {
             context.copy(
               'devices.added',
               arguments: <String, Object?>{
-                'date': _formatDate(context, device.createdAt!),
+                'date': AppFormats.date(context, device.createdAt!),
               },
             ),
             style: style,
@@ -669,26 +714,6 @@ class _AccountSectionLabel extends StatelessWidget {
   );
 }
 
-class _AccountIcon extends StatelessWidget {
-  const _AccountIcon({required this.icon, this.size = 40});
-  final IconData icon;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: FuzeVpnTheme.signal,
-        borderRadius: BorderRadius.circular(size * .2),
-      ),
-      child: Icon(icon, size: size * .5, color: FuzeVpnTheme.ink),
-    ),
-  );
-}
-
 class _AppearanceCard extends StatelessWidget {
   const _AppearanceCard({required this.controller});
   final VpnAppController controller;
@@ -698,86 +723,41 @@ class _AppearanceCard extends StatelessWidget {
     key: const ValueKey('appearance-settings'),
     contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
     minVerticalPadding: 16,
-    leading: const _AccountIcon(icon: Icons.palette_outlined),
+    leading: const AccountIcon(icon: Icons.palette_outlined),
     title: Text(context.copy('settings.appearance')),
     subtitle: Text(_themeLabel(context, controller.themeMode)),
     trailing: const Icon(Icons.chevron_right),
-    onTap: () => _showPreferenceSheet(
+    onTap: () => showPreferenceSheet<ThemeMode>(
       context,
-      title: context.copy('settings.appearance'),
-      children: (sheetContext) => ThemeMode.values
-          .map(
-            (mode) => ListTile(
-              key: ValueKey('theme-${mode.name}'),
-              minVerticalPadding: 14,
-              leading: Icon(switch (mode) {
-                ThemeMode.light => Icons.light_mode_outlined,
-                ThemeMode.dark => Icons.dark_mode_outlined,
-                ThemeMode.system => Icons.brightness_auto_outlined,
-              }),
-              title: Text(_themeLabel(sheetContext, mode)),
-              trailing: controller.themeMode == mode
-                  ? const Icon(Icons.check_circle)
-                  : null,
-              selected: controller.themeMode == mode,
-              onTap: () {
-                if (ModalRoute.isCurrentOf(sheetContext) != true) return;
-                Navigator.of(sheetContext).pop();
-                controller.setThemeMode(mode);
-              },
-            ),
-          )
-          .toList(growable: false),
+      onChanged: controller.setThemeMode,
+      children: (sheet, choose) => [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          child: Text(
+            sheet.copy('settings.appearance'),
+            style: Theme.of(sheet).textTheme.headlineSmall,
+          ),
+        ),
+        for (final mode in ThemeMode.values)
+          ListTile(
+            key: ValueKey('theme-${mode.name}'),
+            minVerticalPadding: 14,
+            leading: Icon(switch (mode) {
+              ThemeMode.light => Icons.light_mode_outlined,
+              ThemeMode.dark => Icons.dark_mode_outlined,
+              ThemeMode.system => Icons.brightness_auto_outlined,
+            }),
+            title: Text(_themeLabel(sheet, mode)),
+            trailing: controller.themeMode == mode
+                ? const Icon(Icons.check_circle)
+                : null,
+            selected: controller.themeMode == mode,
+            onTap: () => choose(mode),
+          ),
+      ],
     ),
   );
 }
-
-Future<void> _showPreferenceSheet(
-  BuildContext context, {
-  required String title,
-  String? description,
-  required List<Widget> Function(BuildContext) children,
-}) => showModalBottomSheet<void>(
-  context: context,
-  showDragHandle: true,
-  isScrollControlled: true,
-  useSafeArea: true,
-  builder: (sheetContext) => SafeArea(
-    top: false,
-    child: ConstrainedBox(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(sheetContext).height * .8,
-      ),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(12, 0, 12, 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-              child: Text(
-                title,
-                style: Theme.of(sheetContext).textTheme.headlineSmall,
-              ),
-            ),
-            ...children(sheetContext),
-            if (description != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                child: Text(
-                  description,
-                  style: Theme.of(sheetContext).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(sheetContext).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    ),
-  ),
-);
 
 /// The account's ad blocker: one switch, read when it first shows in a
 /// session, then again at each return to this screen (HomeShell).
@@ -795,15 +775,31 @@ class _AdBlockerCard extends StatelessWidget {
     }
     final ThemeData theme = Theme.of(context);
     final bool? enabled = controller.adBlocking;
-    final bool failed =
-        controller.adBlockerLoadFailed || controller.adBlockerSaveFailed;
-    final String? status = controller.adBlockerLoadFailed
-        ? context.copy('adBlocker.loadFailed')
-        : controller.adBlockerSaveFailed
-        ? context.copy('adBlocker.saveFailed')
-        : !controller.adBlockerAvailable
-        ? context.copy('adBlocker.unavailable')
-        : null;
+    final saveFailure = controller.adBlockerSaveFailureId;
+    final loadFailure = controller.adBlockerLoadFailureId;
+
+    // SwitchListTile merges its descendants into the switch label.
+    // Give each failure its own node, even on an immediate retry.
+    Widget failure(Object? id, String messageKey, String textKey) =>
+        RevealOnChange(
+          value: id,
+          child: id == null
+              ? const SizedBox.shrink()
+              : Semantics(
+                  key: ObjectKey(id),
+                  container: true,
+                  liveRegion: true,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                    child: Text(
+                      context.copy(messageKey),
+                      key: ValueKey(textKey),
+                      style: TextStyle(color: theme.colorScheme.error),
+                    ),
+                  ),
+                ),
+        );
+
     return Card(
       key: const ValueKey('ad-blocker'),
       clipBehavior: Clip.antiAlias,
@@ -818,21 +814,18 @@ class _AdBlockerCard extends StatelessWidget {
             ),
             secondary: MediaQuery.textScalerOf(context).scale(16) > 24
                 ? null
-                : const _AccountIcon(icon: Icons.block),
+                : const AccountIcon(icon: Icons.block),
             title: Text(context.copy('adBlocker.title')),
             subtitle: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(context.copy('adBlocker.description')),
-                if (status != null)
+                if (!controller.adBlockerAvailable)
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
                     child: Text(
-                      status,
-                      key: const ValueKey('ad-blocker-status'),
-                      style: failed
-                          ? TextStyle(color: theme.colorScheme.error)
-                          : null,
+                      context.copy('adBlocker.unavailable'),
+                      key: const ValueKey('ad-blocker-availability'),
                     ),
                   ),
               ],
@@ -842,7 +835,15 @@ class _AdBlockerCard extends StatelessWidget {
                 ? null
                 : controller.setAdBlocking,
           ),
-          if (controller.adBlockerLoadFailed)
+          failure(saveFailure, 'adBlocker.saveFailed', 'ad-blocker-status'),
+          failure(
+            loadFailure,
+            'adBlocker.loadFailed',
+            saveFailure == null
+                ? 'ad-blocker-status'
+                : 'ad-blocker-load-status',
+          ),
+          if (loadFailure != null)
             Padding(
               padding: const EdgeInsetsDirectional.only(end: 12, bottom: 8),
               child: Align(
@@ -886,7 +887,7 @@ class _NetworkProtectionCard extends StatelessWidget {
           children: <Widget>[
             Row(
               children: <Widget>[
-                const _AccountIcon(icon: Icons.shield_outlined),
+                const AccountIcon(icon: Icons.shield_outlined),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
@@ -1103,52 +1104,79 @@ class _SupportCard extends StatelessWidget {
     clipBehavior: Clip.antiAlias,
     child: ListTile(
       key: const ValueKey('contact-support'),
-      leading: const _AccountIcon(icon: Icons.mail_outline, size: 36),
+      leading: const AccountIcon(icon: Icons.mail_outline, size: 36),
       title: Text(context.copy('settings.contactSupport')),
       trailing: const Icon(Icons.open_in_new),
-      onTap: () => openExternalLink(context, PublicLinks.support),
+      onTap: () => _openHomeLink(context, PublicLinks.support),
     ),
   );
 }
 
-class _LegalCard extends StatelessWidget {
-  const _LegalCard({required this.controller});
+class _LegalCard extends StatefulWidget {
+  const _LegalCard({super.key, required this.controller});
   final VpnAppController controller;
 
   @override
+  State<_LegalCard> createState() => _LegalCardState();
+}
+
+class _LegalCardState extends State<_LegalCard> {
+  VpnAppController get controller => widget.controller;
+  bool _openingLicenses = false;
+
+  Future<void> _openLicenses() async {
+    if (_openingLicenses) return;
+    final owner = controller;
+    final sameOwner = owner.captureDiagnosticOwner();
+    final stillVisiting = _captureHomeVisit(context);
+    setState(() => _openingLicenses = true);
+    try {
+      final version = await owner.installedVersionLabel();
+      if (!mounted ||
+          !identical(owner, controller) ||
+          !sameOwner() ||
+          !stillVisiting()) {
+        return;
+      }
+      await Navigator.of(context).push<void>(_licensesRoute(version));
+    } finally {
+      if (mounted) setState(() => _openingLicenses = false);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) => Card(
-    key: const ValueKey('account-legal'),
     clipBehavior: Clip.antiAlias,
     child: Column(
       children: <Widget>[
         ListTile(
-          leading: const _AccountIcon(
+          leading: const AccountIcon(
             icon: Icons.privacy_tip_outlined,
             size: 36,
           ),
           title: Text(context.copy('settings.privacy')),
           trailing: const Icon(Icons.open_in_new),
-          onTap: () => openExternalLink(
+          onTap: () => _openHomeLink(
             context,
             PublicLinks.privacy(Localizations.localeOf(context)),
           ),
         ),
         const Divider(height: 1),
         ListTile(
-          leading: const _AccountIcon(icon: Icons.article_outlined, size: 36),
+          leading: const AccountIcon(icon: Icons.article_outlined, size: 36),
           title: Text(context.copy('settings.terms')),
           trailing: const Icon(Icons.open_in_new),
-          onTap: () => openExternalLink(
+          onTap: () => _openHomeLink(
             context,
             PublicLinks.terms(Localizations.localeOf(context)),
           ),
         ),
         const Divider(height: 1),
         ListTile(
-          leading: const _AccountIcon(icon: Icons.security_outlined, size: 36),
+          leading: const AccountIcon(icon: Icons.security_outlined, size: 36),
           title: Text(context.copy('settings.security')),
           trailing: const Icon(Icons.open_in_new),
-          onTap: () => openExternalLink(
+          onTap: () => _openHomeLink(
             context,
             PublicLinks.security(Localizations.localeOf(context)),
           ),
@@ -1161,7 +1189,7 @@ class _LegalCard extends StatelessWidget {
                   controller.profile?.profileRedacted != true) ...[
           ListTile(
             key: const ValueKey('delete-account'),
-            leading: const _AccountIcon(
+            leading: const AccountIcon(
               icon: Icons.person_remove_outlined,
               size: 36,
             ),
@@ -1180,11 +1208,12 @@ class _LegalCard extends StatelessWidget {
         ],
         ListTile(
           key: const ValueKey('account-licenses'),
-          leading: const _AccountIcon(icon: Icons.info_outline, size: 36),
+          leading: const AccountIcon(icon: Icons.info_outline, size: 36),
           title: Text(context.copy('settings.licenses')),
           subtitle: Text(context.copy('settings.licensesDetail')),
           trailing: const Icon(Icons.chevron_right),
-          onTap: () => _showLicenses(context, controller),
+          enabled: !_openingLicenses,
+          onTap: _openingLicenses ? null : _openLicenses,
         ),
       ],
     ),
@@ -1194,32 +1223,118 @@ class _LegalCard extends StatelessWidget {
 /// MPL-2.0 components require telling recipients where the corresponding
 /// source is available: the `ios-v<version>-<build>` tag of the installed
 /// build when both are known, otherwise the repository itself.
-Future<void> _showLicenses(
-  BuildContext context,
-  VpnAppController controller,
-) async {
-  final String? version = await controller.installedVersionLabel();
-  if (!context.mounted) return;
-  final String source = installedSourceCodeUrl(version);
-  unawaited(
-    Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        // Read in the page's own context: a language change while it is open
-        // updates the title and the legalese with the rest of the page.
-        builder: (pageContext) => LicensesTitle(
-          title: pageContext.copy('settings.licenses'),
-          child: LicensePage(
-            applicationName: 'FuzeVPN',
-            applicationVersion: version,
-            applicationLegalese: pageContext.copy(
-              'settings.licensesLegalese',
-              arguments: <String, Object?>{'url': source},
-            ),
-          ),
-        ),
+MaterialPageRoute<void> _licensesRoute(String? version) {
+  // LicensePage moves its header from a column to the first list item.
+  // Keep the source actions and their pending results for this route.
+  final source = installedSourceCodeUrl(version);
+  final sourceKey = GlobalKey();
+  return MaterialPageRoute<void>(
+    // Read in the page's own context: a language change while it is open
+    // updates the title and the legalese with the rest of the page.
+    builder: (pageContext) => LicensesTitle(
+      title: pageContext.copy('settings.licenses'),
+      child: LicensePage(
+        applicationName: 'FuzeVPN',
+        applicationVersion: version,
+        applicationIcon: PlatformFeatures.isIos
+            ? _LicenseSource(
+                key: sourceKey,
+                source: source,
+                route: ModalRoute.of(pageContext)!,
+              )
+            : null,
+        applicationLegalese: PlatformFeatures.isIos
+            ? null
+            : pageContext.copy(
+                'settings.licensesLegalese',
+                arguments: <String, Object?>{'url': source},
+              ),
       ),
     ),
   );
+}
+
+class _LicenseSource extends StatefulWidget {
+  const _LicenseSource({super.key, required this.source, required this.route});
+
+  final String source;
+  final ModalRoute<Object?> route;
+
+  @override
+  State<_LicenseSource> createState() => _LicenseSourceState();
+}
+
+class _LicenseSourceState extends State<_LicenseSource> {
+  bool _copying = false;
+  bool? _copied;
+  int _copyCount = 0;
+
+  Future<void> _open() => openExternalLink(
+    context,
+    Uri.parse(widget.source),
+    stillVisiting: () => widget.route.isCurrent,
+  );
+
+  Future<void> _copy() async {
+    if (_copying) return;
+    setState(() => _copying = true);
+    final success = await copyToClipboard(widget.source);
+    if (!mounted || !widget.route.isActive) return;
+    setState(() {
+      _copying = false;
+      _copied = success;
+      _copyCount++;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final actions = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        TextButton.icon(
+          key: const ValueKey('open-license-source'),
+          icon: const Icon(Icons.open_in_new),
+          label: Text(
+            context.copy(
+              'settings.licensesLegalese',
+              arguments: {'url': widget.source},
+            ),
+            textAlign: TextAlign.center,
+          ),
+          onPressed: _open,
+        ),
+        TextButton.icon(
+          key: const ValueKey('copy-license-source'),
+          onPressed: _copying ? null : _copy,
+          icon: const Icon(Icons.copy_outlined),
+          label: Text(context.copy('externalLink.copy')),
+        ),
+        RevealOnChange(
+          value: _copyCount,
+          child: CopyOutcome(
+            key: ValueKey(_copyCount),
+            copied: _copied,
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
+        ),
+      ],
+    );
+    if (Scrollable.maybeOf(context) != null) return actions;
+    // Before the list exists, leave room for the name, attribution and spinner.
+    final media = MediaQuery.of(context);
+    final toolbar =
+        Theme.of(context).appBarTheme.toolbarHeight ?? kToolbarHeight;
+    final available = media.size.height - media.viewPadding.vertical - toolbar;
+    final reserved =
+        120 + media.textScaler.scale(media.size.width < 600 ? 120 : 78);
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: (available - reserved).clamp(0.0, media.size.height),
+      ),
+      child: SingleChildScrollView(primary: false, child: actions),
+    );
+  }
 }
 
 class _BackgroundNote extends StatelessWidget {

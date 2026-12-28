@@ -1,25 +1,20 @@
 import Foundation
-import Network
 import StoreKit
 import UIKit
 
 final class PlatformModule: VpnMethodModule {
     private let state: VpnStatePublisher
-    private let monitor = NWPathMonitor()
-    private var path: NWPath?
+    private let paths: TunnelPaths
     private let export: DiagnosticExporter
     // Main queue only.
     private var appRequest: TunnelBackgroundActivity?
 
     @MainActor
-    init(state: VpnStatePublisher) {
+    init(state: VpnStatePublisher, paths: TunnelPaths) {
         self.state = state
+        self.paths = paths
         export = DiagnosticExporter()
-        monitor.pathUpdateHandler = { [weak self] path in self?.path = path }
-        monitor.start(queue: .main)
     }
-
-    deinit { monitor.cancel() }
 
     var methods: [String: VpnMethodHandler] {
         let names = [
@@ -57,8 +52,7 @@ final class PlatformModule: VpnMethodModule {
                 case "anotherVpnActive":
                     reply.success(false)
                 case "networkReachability":
-                    guard let path else { return reply.success("unknown") }
-                    reply.success(path.status == .satisfied ? "online" : "offline")
+                    reply.success(paths.current.online.map { $0 ? "online" : "offline" } ?? "unknown")
                 case "requestInAppReview":
                     guard let scene = Self.activeScene else { return reply.success(false) }
                     SKStoreReviewController.requestReview(in: scene)
@@ -88,15 +82,6 @@ final class PlatformModule: VpnMethodModule {
             .first { $0.activationState == .foregroundActive && $0.keyWindow != nil }
     }
 
-    private var networkType: String {
-        guard let path else { return "unknown" }
-        guard path.status == .satisfied else { return "none" }
-        if path.usesInterfaceType(.wifi) { return "wifi" }
-        if path.usesInterfaceType(.cellular) { return "cellular" }
-        if path.usesInterfaceType(.wiredEthernet) { return "ethernet" }
-        return "unknown"
-    }
-
     private func metadata() throws -> [String: Any] {
         guard let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,
               let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String,
@@ -108,12 +93,14 @@ final class PlatformModule: VpnMethodModule {
         #endif
         #if DEBUG
         let mode = "debug"
+        #elseif PROFILE
+        let mode = "profile"
         #else
         let mode = "release"
         #endif
         let environment: [String: Any] = [
             "os_family": "ios", "architecture": architecture, "build_mode": mode,
-            "network_type": networkType, "os_major": ProcessInfo.processInfo.operatingSystemVersion.majorVersion,
+            "network_type": paths.current.networkType, "os_major": ProcessInfo.processInfo.operatingSystemVersion.majorVersion,
         ]
         return ["app_version": version, "app_build": number, "environment": environment]
     }
@@ -126,7 +113,7 @@ final class PlatformModule: VpnMethodModule {
         }
         var result: [String: Any] = [
             "status": status,
-            "system_protection": ["always_on": false, "lockdown": false, "resume_state": "unavailable"] as [String: Any],
+            "system_protection": TunnelState.protection,
         ]
         if let name = cached["protocol"] as? String, ["wireguard", "amneziawg", "openvpn"].contains(name) {
             result["protocol"] = name

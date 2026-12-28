@@ -53,6 +53,9 @@ class _PreparedTunnel extends _StealthTunnel
     required Location location,
     required String publicKey,
   }) async {
+    if (hooks.containsKey('cacheAmneziaProfile')) {
+      await pause('cacheAmneziaProfile');
+    }
     cachedKeys[(
           accountId,
           profile.deviceId,
@@ -120,6 +123,7 @@ Future<_PreparedHarness> _preparedHarness({
   ProtocolPreference? preference,
   UserProfile? profile,
   bool signIn = false,
+  NativeVpnException? readFailure,
   void Function(_PreparedApi, _PreparedTunnel)? prepare,
 }) async {
   final api = _PreparedApi()
@@ -128,7 +132,7 @@ Future<_PreparedHarness> _preparedHarness({
     ..deviceConfiguration = _wireGuardConfigurationFor('device-current')
     ..profiles.addAll(profiles)
     ..updateDevices();
-  final store = _FakeSessionStore();
+  final store = _FakeSessionStore()..readFailure = readFailure;
   if (!signIn) store.storedSession = _session('session-a');
   if (profiles.isNotEmpty) store.deviceIds['user-a'] = 'device-current';
   final tunnel = _PreparedTunnel();
@@ -196,6 +200,44 @@ void preparedProfilesControllerTests() {
   }
 
   group('Prepared profiles', () {
+    for (final leave in [false, true]) {
+      test(
+        'session retry prepares only a current admission (leave=$leave)',
+        () async {
+          final h = await _preparedHarness(
+            profiles: {wg},
+            readFailure: const NativeVpnException('secure_storage_read_failed'),
+          );
+          await h.controller.retryAccountRestoration();
+          expect(h.controller.hasPendingAccountRestoration, isTrue);
+          final reading = Completer<void>();
+          final release = Completer<void>();
+          h.store.readFailure = null;
+          h.store.hooks['readSession'] = () {
+            reading.complete();
+            return release.future;
+          };
+          final retry = h.controller.retryAccountRestoration();
+          await reading.future;
+          await h.controller.retryAccountRestoration();
+          expect(h.api.availabilityCalls, 0);
+          expect(h.tunnel.cachedKeys, isEmpty);
+          if (leave) await h.controller.signOut();
+          release.complete();
+          await retry;
+          await pumpEventQueue();
+          expect(h.controller.isSignedIn, !leave);
+          expect(h.api.availabilityCalls, leave ? 0 : 1);
+          if (leave) {
+            expect(h.tunnel.cachedKeys, isEmpty);
+          } else {
+            expectProvisioned(h);
+          }
+          expectNoTunnel(h);
+        },
+      );
+    }
+
     for (final signIn in [false, true]) {
       test(
         'prepares on account activation before a tap (signIn=$signIn)',

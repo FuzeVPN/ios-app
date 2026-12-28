@@ -1,5 +1,193 @@
 part of 'app_controller.dart';
 
+/// Device enrolment and both profile attachments share one API quota per
+/// account. A busy node defers only requests for that node. A new preparation
+/// or tap must not restart the server's waiting period.
+final class _EnrollmentRefusal extends ApiException {
+  _EnrollmentRefusal(ApiException error, {Duration? restored})
+    : deferred = error is _EnrollmentRefusal,
+      _delay = error is _EnrollmentRefusal
+          ? error.remaining
+          : restored ?? Duration(seconds: error.retryAfterSeconds ?? 60),
+      super(
+        statusCode: error.statusCode,
+        errorCode: error.code,
+        retryAfterSeconds: error.retryAfterSeconds,
+        requestId: error.requestId,
+      );
+
+  /// A replay stopped the new request before its first byte, even if the
+  /// original HTTP response left the outcome of that earlier POST unknown.
+  final bool deferred;
+  final Stopwatch _elapsed = Stopwatch()..start();
+  final Duration _delay;
+  Duration get remaining => _delay - _elapsed.elapsed;
+
+  // With no header, the local backoff makes no promise about the service.
+  @override
+  int? get retryAfterSeconds => super.retryAfterSeconds == null
+      ? null
+      : max(1, (remaining.inMicroseconds + 999999) ~/ 1000000);
+}
+
+// Do not persist tokens, request IDs, or the account/key pair.
+String _enrollmentScope(List<String?> parts) =>
+    sha256.convert(utf8.encode(jsonEncode(parts))).toString();
+
+/// One cache per local store across controller replacements. Its encrypted
+/// backing store additionally survives termination of the process.
+final class _EnrollmentState {
+  _EnrollmentState(this._store);
+  static final _states = Expando<_EnrollmentState>();
+  static _EnrollmentState forStore(AppPreferenceStore store) =>
+      _states[store] ??= _EnrollmentState(
+        _capability<EnrollmentStateStore>(store),
+      );
+
+  final EnrollmentStateStore? _store;
+  final refusals = <String, _EnrollmentRefusal>{};
+  final moves = <String, ({Location previous, String? rollback})>{};
+  bool unreadable = false;
+  Future<void>? _loading;
+  Future<void> _writes = Future.value();
+
+  Future<void> load() => _loading ??= _read();
+
+  // An interrupted move always needs confirmation before enrolling again.
+  Future<(Location?, String?)> recover(
+    WireGuardRegistrationGateway gateway,
+    VpnTunnelGateway tunnel,
+    String userId,
+    void Function() check,
+    Future<void> Function(Future<void> Function()) write,
+  ) async {
+    final at = await gateway.readWireGuardRegistration(accountId: userId);
+    if (at == null || moves.isEmpty) return (at, null);
+    check();
+    final key = await tunnel.getOrCreateWireGuardPublicKey(accountId: userId);
+    final scope = _enrollmentScope([userId, key, at.id]);
+    check();
+    final move = moves[scope];
+    if (move == null) {
+      // The marker is already repaired. Still wait for an explicit connection.
+      for (final entry in moves.entries) {
+        if (entry.value.rollback == scope) return (at, entry.key);
+      }
+      return (at, null);
+    }
+    // A crash during a POST leaves its outcome unknown. Only a definite
+    // refusal authorizes rewriting the marker, for this account and key.
+    final previous = move.previous;
+    if (move.rollback == _enrollmentScope([userId, key, previous.id])) {
+      try {
+        await write(
+          () => gateway.rememberWireGuardRegistration(
+            accountId: userId,
+            publicKey: key,
+            location: previous,
+          ),
+        );
+      } on NativeVpnException catch (error) {
+        if (error.code != 'secure_storage_write_failed') rethrow;
+        // The journal survives a further outage. Retry on the next launch.
+      }
+    }
+    return (previous, scope);
+  }
+
+  Future<void> _read() async {
+    try {
+      final raw = await _store?.readEnrollmentState();
+      if (raw == null) return;
+      final records = jsonDecode(raw);
+      if (records is! Map<String, dynamic>) throw const FormatException();
+      final now = DateTime.now().microsecondsSinceEpoch;
+      const maximum = Duration(seconds: ApiRetryAfter.maximumSeconds);
+      for (final entry in records.entries) {
+        if (entry.value case {
+          'until': final int until,
+          'status': final int status,
+          'code': final String code,
+          'explicit': final bool explicit,
+        }) {
+          if (until <= now ||
+              until > now + maximum.inMicroseconds ||
+              (status != 429 && status != 503) ||
+              !RegExp(r'^[a-z0-9_]{1,64}$').hasMatch(code)) {
+            continue;
+          }
+          final left = Duration(microseconds: until - now);
+          refusals[entry.key] = _EnrollmentRefusal(
+            ApiException(
+              statusCode: status,
+              errorCode: code,
+              retryAfterSeconds: explicit
+                  ? (left.inMicroseconds + 999999) ~/ 1000000
+                  : null,
+            ),
+            restored: left,
+          );
+        } else if (entry.value case {
+          'previous': final Map<String, dynamic> prior,
+        }) {
+          final rollback = entry.value['rollback'];
+          moves[entry.key] = (
+            previous: Location.fromJson(prior),
+            rollback: rollback is String ? rollback : null,
+          );
+        }
+      }
+    } on FormatException {
+      unreadable = true;
+    } on NativeVpnException {
+      // A missing marker could allow an unattended enrolment on the wrong node.
+      unreadable = true;
+    }
+  }
+
+  Future<void> save() {
+    final store = _store;
+    if (store == null) return Future.value();
+    if (unreadable) {
+      return Future.error(
+        const NativeVpnException('secure_storage_unavailable'),
+      );
+    }
+    final write = _writes.then((_) {
+      final now = DateTime.now().microsecondsSinceEpoch;
+      return store.writeEnrollmentState(
+        jsonEncode({
+          for (final MapEntry(key: scope, value: error) in refusals.entries)
+            if (error.remaining > Duration.zero)
+              scope: {
+                'until': now + error.remaining.inMicroseconds,
+                'status': error.statusCode,
+                'code': error.code,
+                'explicit': error.retryAfterSeconds != null,
+              },
+          for (final MapEntry(
+                key: scope,
+                value: (previous: at, rollback: rollback),
+              )
+              in moves.entries)
+            scope: {
+              'rollback': ?rollback,
+              'previous': {
+                'id': at.id,
+                'city': at.city,
+                'country_code': at.countryCode,
+                'display_name': at.displayName,
+                'supported_protocols': ['wireguard'],
+              },
+            },
+        }),
+      );
+    });
+    _writes = write.catchError((Object _) {});
+    return write;
+  }
+}
+
 bool _hasAmnezia(VpnDevice? device) =>
     device?.profiles.any(
       (profile) =>
@@ -8,26 +196,31 @@ bool _hasAmnezia(VpnDevice? device) =>
     ) ??
     false;
 
+bool _hasActiveProfileBesidesAmnezia(VpnDevice device) => device.profiles.any(
+  (profile) =>
+      profile.protocol != VpnProtocol.amneziaWg && profile.status == 'active',
+);
+
 extension VpnAmneziaWg on VpnAppController {
   /// The catalogue row of the selected location, or what is known of it once
   /// the catalogue leaves it out: the server then answers for itself.
   Location? get _amneziaLocation =>
       _listed(selectedLocation?.id) ?? selectedLocation;
 
-  bool get amneziaProposable =>
-      _api is AmneziaApiRepository &&
-      _tunnel is AmneziaNativeGateway &&
-      (_amneziaLocation?.supports(VpnProtocol.amneziaWg) ?? false);
+  bool get amneziaProposable => _canUseAmneziaAt(_amneziaLocation);
+
+  bool get _hasAmneziaSupport =>
+      _api is AmneziaApiRepository && _tunnel is AmneziaNativeGateway;
+
+  bool _canUseAmneziaAt(Location? location) =>
+      _hasAmneziaSupport && location?.supports(VpnProtocol.amneziaWg) == true;
+
+  bool get _canAttachAmnezia => amneziaProposable && !_amneziaKeyRevoked;
 
   bool get hasAmneziaProfile => _hasAmnezia(currentDevice);
 
   bool get amneziaOnlyProfile =>
-      hasAmneziaProfile &&
-      !currentDevice!.profiles.any(
-        (profile) =>
-            profile.protocol != VpnProtocol.amneziaWg &&
-            profile.status == 'active',
-      );
+      hasAmneziaProfile && !_hasActiveProfileBesidesAmnezia(currentDevice!);
 
   // A token renewal keeps the lineage. A new sign-in, even with the same
   // account, never inherits an earlier confirmation dialog.
@@ -37,14 +230,14 @@ extension VpnAmneziaWg on VpnAppController {
   bool get amneziaRenewalRequired =>
       selectedProtocol == VpnProtocol.amneziaWg && _amneziaKeyRevoked;
 
+  bool get _canChangeAmneziaIdentity =>
+      isSignedIn && canSelectProtocol && _noTunnelRunning;
+
   bool get canRevokeAmneziaProfile =>
-      isSignedIn &&
+      _canChangeAmneziaIdentity &&
       _sessionOperation.isCurrent &&
-      canSelectProtocol &&
-      _noTunnelRunning &&
       hasAmneziaProfile &&
-      _api is AmneziaApiRepository &&
-      _tunnel is AmneziaNativeGateway;
+      _hasAmneziaSupport;
 
   Future<bool> revokeAmneziaProfile() async {
     if (!canRevokeAmneziaProfile) return false;
@@ -56,9 +249,7 @@ extension VpnAmneziaWg on VpnAppController {
   Future<void> confirmAmneziaRenewal() async {
     if (!amneziaRenewalRequired ||
         !amneziaProposable ||
-        !canSelectProtocol ||
-        !isSignedIn ||
-        !_noTunnelRunning) {
+        !_canChangeAmneziaIdentity) {
       return;
     }
     final userId = profile!.userId;
@@ -114,11 +305,7 @@ extension VpnAmneziaWg on VpnAppController {
         currentDeviceId = null;
       }
       _amneziaRenewalLineage = null;
-      if (location != selectedLocation?.id ||
-          !identical(owner, _identityMutation)) {
-        return;
-      }
-      _identityMutation = null;
+      if (location != selectedLocation?.id || !_releaseIdentity(owner)) return;
       await connect();
     } on SessionOperationCancelled {
       return;
@@ -139,10 +326,7 @@ extension VpnAmneziaWg on VpnAppController {
         );
       }
     } finally {
-      if (identical(_identityMutation, owner)) {
-        _identityMutation = null;
-        if (operation.isCurrent) notifyListeners();
-      }
+      if (_releaseIdentity(owner) && operation.isCurrent) notifyListeners();
     }
   }
 
@@ -162,16 +346,11 @@ extension VpnAmneziaWg on VpnAppController {
       profiles: List.unmodifiable(profiles),
     );
     // Older GET requests must not erase the just-confirmed mutation.
-    _devicesRefreshGeneration++;
-    isLoadingDevices = false;
-    deviceList = DeviceList(
-      limit: deviceList.limit,
-      devices: List.unmodifiable([
-        for (final item in deviceList.devices)
-          item.deviceId == deviceId ? updated : item,
-        if (previous == null) updated,
-      ]),
-    );
+    _applyDeviceChange([
+      for (final item in deviceList.devices)
+        item.deviceId == deviceId ? updated : item,
+      if (previous == null) updated,
+    ]);
   }
 
   /// The API ties an AmneziaWG profile to its node and refuses to move a
@@ -187,18 +366,20 @@ extension VpnAmneziaWg on VpnAppController {
     _MigrationContext context,
     UserProfile activeProfile,
     VpnDevice device,
-    IpActivationAttempt networkAttempt,
-  ) async {
-    final String deviceId = device.deviceId;
-    final bool lastProfile = !device.profiles.any(
-      (profile) =>
-          profile.protocol != VpnProtocol.amneziaWg &&
-          profile.status == 'active',
-    );
-    void checkRelease() {
+    IpActivationAttempt networkAttempt, {
+    required String targetLocationId,
+  }) async {
+    final deviceId = device.deviceId;
+    final lastProfile = !_hasActiveProfileBesidesAmnezia(device);
+    void check() {
       context.check();
       networkAttempt.check();
-      _checkP2pChoice();
+    }
+
+    void checkRelease() {
+      check();
+      _checkLocationChoice();
+      _checkEnrollment(activeProfile.userId, targetLocationId);
     }
 
     checkRelease();
@@ -232,8 +413,7 @@ extension VpnAmneziaWg on VpnAppController {
         );
         break;
       } on ApiNetworkException catch (error) {
-        context.check();
-        networkAttempt.check();
+        check();
         if (sent == pauses.length ||
             error.code == 'network_timeout' ||
             error.stage == 'client') {
@@ -241,14 +421,12 @@ extension VpnAmneziaWg on VpnAppController {
         }
         await _migrationDelay(pauses[sent]);
       } on ApiFailure catch (error) {
-        context.check();
-        networkAttempt.check();
+        check();
         if (sent == 0 || error.statusCode != 404) rethrow;
         break;
       }
     }
-    context.check();
-    networkAttempt.check();
+    check();
     if (lastProfile) {
       await _replaceRevokedLocalIdentity(
         activeProfile.userId,
@@ -261,8 +439,7 @@ extension VpnAmneziaWg on VpnAppController {
       accountId: activeProfile.userId,
       deviceId: deviceId,
     );
-    context.check();
-    networkAttempt.check();
+    check();
     _removeAmneziaMetadata(deviceId);
     return true;
   }
@@ -377,6 +554,53 @@ extension VpnAmneziaWg on VpnAppController {
     ]);
   }
 
+  _EnrollmentRefusal? _enrollmentRefusal(String account, String node) {
+    _enrollment.refusals.removeWhere(
+      (_, refusal) => refusal.remaining <= Duration.zero,
+    );
+    final entries = _enrollment.refusals;
+    if (entries.isEmpty) return null;
+    return entries[_enrollmentScope([account, null])] ??
+        entries[_enrollmentScope([account, node])];
+  }
+
+  void _checkEnrollment(String account, String node) {
+    final refusal = _enrollmentRefusal(account, node);
+    if (refusal != null) throw _EnrollmentRefusal(refusal);
+  }
+
+  /// Observe the actual POST, before a cancelled operation can discard its
+  /// answer or a storage write can fail while restoring the previous node.
+  Future<T> _sendEnrollment<T>(
+    String account,
+    String node,
+    Future<T> Function() send,
+  ) async {
+    _checkEnrollment(account, node);
+    try {
+      return await send();
+    } on ApiException catch (error) {
+      final busyNode =
+          error.statusCode == 503 &&
+          error.retryAfterSeconds != null &&
+          error.code != 'ipv6_unavailable';
+      if (error is _EnrollmentRefusal ||
+          error.retryAfterSeconds == 0 ||
+          (error.statusCode != 429 && !busyNode)) {
+        rethrow;
+      }
+      final scope = _enrollmentScope([account, busyNode ? node : null]);
+      final refusal = _EnrollmentRefusal(error);
+      final previous = _enrollment.refusals[scope];
+      if (previous == null || previous.remaining < refusal.remaining) {
+        _enrollment.refusals[scope] = refusal;
+        // A storage fault must not mask a refusal or restart its timer.
+        await _safe(_enrollment.save());
+      }
+      throw refusal;
+    }
+  }
+
   Future<({DeviceConfiguration configuration, String publicKey})>
   _wireGuardConfiguration(
     IpActivationAttempt attempt,
@@ -387,32 +611,168 @@ extension VpnAmneziaWg on VpnAppController {
     bool mayGiveUpIpv6 = true,
     String? removedDeviceId,
   }) async {
-    final registration = _tunnel;
-    if (amneziaDevice == null &&
-        attempt.deviceId == null &&
-        registration is WireGuardRegistrationGateway) {
-      // The response can be lost, including during background preparation.
-      // Commit the intended location under this key before any request.
+    // An abandoned request may already be on the wire. The same key can
+    // move the device, so finish the previous request and its location
+    // bookkeeping before allowing the next one to write anything.
+    final previous = _wireGuardEnrollments[publicKey];
+    final done = Completer<void>();
+    _wireGuardEnrollments[publicKey] = done.future;
+    try {
+      if (previous != null) await previous;
       attempt.check();
-      final account = profile!.userId;
+      return await _wireGuardConfigurationNow(
+        attempt,
+        amneziaDevice,
+        publicKey,
+        location,
+        renewRevokedKey: renewRevokedKey,
+        mayGiveUpIpv6: mayGiveUpIpv6,
+        removedDeviceId: removedDeviceId,
+      );
+    } finally {
+      if (identical(_wireGuardEnrollments[publicKey], done.future)) {
+        unawaited(_wireGuardEnrollments.remove(publicKey));
+      }
+      done.complete();
+    }
+  }
+
+  /// The preceding registration may have succeeded without a reply. Preserve
+  /// its location on an unsent or definitively refused move. Run inside the
+  /// per-key queue, before an obsolete attempt can mask the API reply.
+  Future<DeviceConfiguration> _rememberAndRegister(
+    WireGuardRegistrationGateway gateway,
+    IpActivationAttempt attempt,
+    String key,
+    Location location,
+    Future<DeviceConfiguration> Function() register,
+  ) async {
+    attempt.check();
+    final operation = _sessionOperation;
+    final account = profile!.userId;
+    final epoch = _deviceEpoch;
+    final generation = _locationSelectionGeneration;
+    final previous = _firstRegistration;
+    final move = previous == null || previous.at.id == location.id
+        ? null
+        : _enrollmentScope([account, key, location.id]);
+    Future<void> remember(Location at) => gateway.rememberWireGuardRegistration(
+      accountId: account,
+      publicKey: key,
+      location: at,
+    );
+    bool ownsKey() =>
+        operation.isCurrent &&
+        _deviceEpoch == epoch &&
+        currentDeviceId == null &&
+        profile?.userId == account;
+    var marked = false;
+    var unresolved = false;
+    Future<void> restore() async {
+      unresolved = marked;
+      if (previous == null || previous.at.id == location.id || !ownsKey()) {
+        return;
+      }
+      await _sessionWrite(operation, () async {
+        if (!ownsKey()) return;
+        // Keep this session on the old node even if the native write fails.
+        _firstRegistration = (at: previous.at, generation: generation);
+        // Native storage also checks the public key and the unbound slot.
+        if (marked) {
+          _pendingMove = move;
+          try {
+            await remember(previous.at);
+          } on NativeVpnException {
+            _enrollment.moves[move!] = (
+              previous: previous.at,
+              rollback: _enrollmentScope([account, key, previous.at.id]),
+            );
+            await _safe(_enrollment.save());
+            rethrow;
+          }
+          if (ownsKey()) _pendingMove = null;
+        }
+        unresolved = false;
+      });
+    }
+
+    Future<void> mark() async {
+      if (move != null) {
+        // If restoring A after a refusal of B fails, a relaunch must
+        // never turn B into an unattended registration.
+        _enrollment.moves[move] = (previous: previous!.at, rollback: null);
+        await _enrollment.save();
+      }
       await _sessionWrite(
-        _sessionOperation,
-        () => (registration as WireGuardRegistrationGateway)
-            .rememberWireGuardRegistration(
-              accountId: account,
-              publicKey: publicKey,
-              location: location,
-            ),
+        operation,
+        () => remember(location),
         networkAttempt: attempt,
       );
+      marked = true;
+      if (ownsKey()) {
+        _firstRegistration = (at: location, generation: generation);
+      }
       attempt.check();
-      _firstRegistration = (
-        at: location,
-        generation: _locationSelectionGeneration,
-      );
+      _checkLocationChoice();
     }
-    final ipv4Api = mayGiveUpIpv6 && _api is Ipv4EnrollmentRepository
-        ? _api as Ipv4EnrollmentRepository
+
+    try {
+      return await ApiRequestDeadline.prepareBeforeWrite(
+        _api,
+        () => _changingDevice(register),
+        prepare: mark,
+      );
+    } on SessionOperationCancelled {
+      // The HTTP write guard rejected the opened request.
+      await restore();
+      rethrow;
+    } on ApiNetworkException catch (error) {
+      if (error.definitelyNotSent) await restore();
+      rethrow;
+    } on ApiException catch (error) {
+      // These enrolment refusals leave the device untouched. A lost answer
+      // or a generic server error can follow a commit: retain the new node
+      // in that case, so a retry cannot undo the user's move.
+      final refused = switch (error.statusCode) {
+        400 || 401 || 403 || 404 || 409 || 429 => true,
+        503 => const {
+          'node_unavailable',
+          'capacity_unavailable',
+          'ipv6_unavailable',
+        }.contains(error.code),
+        _ => false,
+      };
+      if (refused || (error is _EnrollmentRefusal && error.deferred)) {
+        await restore();
+      }
+      rethrow;
+    } finally {
+      if (move != null &&
+          !unresolved &&
+          _enrollment.moves.remove(move) != null) {
+        await _safe(_enrollment.save());
+      }
+    }
+  }
+
+  Future<({DeviceConfiguration configuration, String publicKey})>
+  _wireGuardConfigurationNow(
+    IpActivationAttempt attempt,
+    VpnDevice? amneziaDevice,
+    String publicKey,
+    Location location, {
+    required bool renewRevokedKey,
+    required bool mayGiveUpIpv6,
+    required String? removedDeviceId,
+  }) async {
+    final account = profile!.userId;
+    void checkEnrollment() {
+      attempt.check();
+      _checkEnrollment(account, location.id);
+    }
+
+    final ipv4Api = mayGiveUpIpv6
+        ? _capability<Ipv4EnrollmentRepository>(_api)
         : null;
     // [ipv4Only]: through [ipv4Api], once the API refused IPv6 there.
     Future<DeviceConfiguration> send(
@@ -424,7 +784,7 @@ extension VpnAmneziaWg on VpnAppController {
         if (_api is! AmneziaApiRepository) {
           throw const _ControllerFailure('protocol_unavailable_at_location');
         }
-        return ipv4Only
+        Future<DeviceConfiguration> attach() => ipv4Only
             ? ipv4Api!.attachIpv4WireGuardProfile(
                 token: access,
                 deviceId: amneziaDevice.deviceId,
@@ -436,8 +796,9 @@ extension VpnAmneziaWg on VpnAppController {
                 publicKey: key,
                 requestIpv6: ipv6,
               );
+        return _sendEnrollment(account, location.id, attach);
       }
-      Future<DeviceConfiguration> register() => ipv4Only
+      Future<DeviceConfiguration> post() => ipv4Only
           ? ipv4Api!.registerIpv4Device(
               token: access,
               name: PlatformFeatures.deviceName,
@@ -451,10 +812,21 @@ extension VpnAmneziaWg on VpnAppController {
               locationId: location.id,
               requestIpv6: ipv6,
             );
-      return currentDevice?.location?.id == location.id
-          ? register()
-          : _changingDevice(register);
-    }, check: attempt.check);
+      Future<DeviceConfiguration> register() =>
+          _sendEnrollment(account, location.id, post);
+      if (currentDevice?.location?.id == location.id) return register();
+      final gateway = _tunnel;
+      if (attempt.deviceId == null && gateway is WireGuardRegistrationGateway) {
+        return _rememberAndRegister(
+          gateway as WireGuardRegistrationGateway,
+          attempt,
+          key,
+          location,
+          register,
+        );
+      }
+      return _changingDevice(register);
+    }, check: checkEnrollment);
     Future<DeviceConfiguration> request(String key) => attempt.request(
       (ipv6) => send(key, ipv6: ipv6),
       sendIpv4: ipv4Api == null ? null : () => send(key, ipv4Only: true),
@@ -497,10 +869,7 @@ extension VpnAmneziaWg on VpnAppController {
       if (configuration.deviceId != amneziaDevice.deviceId) {
         throw const _ControllerFailure('location_migration_device_changed');
       }
-      if (!amneziaDevice.profiles.any(
-        (item) =>
-            item.protocol == VpnProtocol.wireGuard && item.status == 'active',
-      )) {
+      if (!_activeWireGuard(amneziaDevice)) {
         _updateProfiles(amneziaDevice.deviceId, location, [
           for (final item in amneziaDevice.profiles)
             if (item.protocol != VpnProtocol.wireGuard) item,
@@ -558,9 +927,11 @@ extension VpnAmneziaWg on VpnAppController {
     IpActivationAttempt attempt,
     _MigrationContext? migration, {
     required bool missingDevice,
+    bool hadProfile = false,
     bool registersFirst = false,
-    SessionOperation? preparation,
+    _ProfilePreparation? job,
   }) async {
+    final preparation = job?.scope;
     final operation = _sessionOperation;
     final gateway = _tunnel as AmneziaNativeGateway;
     final api = _api as AmneziaApiRepository;
@@ -576,14 +947,43 @@ extension VpnAmneziaWg on VpnAppController {
     if (location == null || !location.supports(VpnProtocol.amneziaWg)) {
       throw const _ControllerFailure('protocol_unavailable_at_location');
     }
+    // A first attachment can legitimately start from a WireGuard-only row.
+    // Once reserved (even on 202), a new list must still confirm that slot.
+    var expectDevice = bound != null && !registersFirst;
+    var expectProfile = expectDevice && (hadProfile || hasAmneziaProfile);
+    bool deviceChanged() {
+      if (!expectDevice || !_deviceListKnown) return false;
+      final row = currentDevice;
+      return row == null ||
+          (row.location != null && row.location!.id != location.id) ||
+          (expectProfile && !_hasAmnezia(row));
+    }
+
+    // Omission from the catalogue preserves the last advertised capability.
+    bool withdrawn() =>
+        !(_listed(location.id) ?? _catalogueRows[location.id] ?? location)
+            .supports(VpnProtocol.amneziaWg);
+
     void check() {
       preparation?.check();
-      operation.check();
-      attempt.check();
-      migration?.check();
+      VpnAppController._checkAttempt(operation, attempt, migration);
       if (_amneziaKeyRevoked) throw const SessionOperationCancelled();
       if (!_sessionLive(_session!)) {
         throw const ApiException(statusCode: 401, errorCode: 'unauthorized');
+      }
+      if (profile?.canUseVpn != true) {
+        if (preparation == null) _noticeSubscriptionRequired();
+        throw const SessionOperationCancelled();
+      }
+      if (withdrawn()) {
+        throw const _ControllerFailure('protocol_unavailable_at_location');
+      }
+      if (deviceChanged()) {
+        if (_deviceGone && preparation == null) {
+          _tellDeviceRemoved(cancelledStart: true);
+          if (notice != null) throw const SessionOperationCancelled();
+        }
+        throw const _ControllerFailure('location_migration_device_changed');
       }
     }
 
@@ -609,6 +1009,7 @@ extension VpnAmneziaWg on VpnAppController {
         location,
         key,
       );
+      expectDevice = true;
       check();
     }
     final device = bound;
@@ -620,24 +1021,31 @@ extension VpnAmneziaWg on VpnAppController {
 
     AmneziaProfile result;
     try {
-      result = await _authorizedLocationMutation((token) {
-        return device == null
-            ? _registeringDevice(
-                () => api.createAmneziaDevice(
+      result = await _authorizedLocationMutation(
+        (token) {
+          Future<AmneziaProfile> post() => device == null
+              ? _registeringDevice(
+                  () => api.createAmneziaDevice(
+                    token: token,
+                    name: PlatformFeatures.deviceName,
+                    locationId: location.id,
+                    publicKey: key,
+                    requestIpv6: requireDual,
+                  ),
+                )
+              : api.attachAmneziaProfile(
                   token: token,
-                  name: PlatformFeatures.deviceName,
-                  locationId: location.id,
+                  deviceId: device,
                   publicKey: key,
                   requestIpv6: requireDual,
-                ),
-              )
-            : api.attachAmneziaProfile(
-                token: token,
-                deviceId: device,
-                publicKey: key,
-                requestIpv6: requireDual,
-              );
-      }, check: check);
+                );
+          return _sendEnrollment(account.userId, location.id, post);
+        },
+        check: () {
+          check();
+          _checkEnrollment(account.userId, location.id);
+        },
+      );
     } on ApiFailure catch (error) {
       check();
       if (device == null ||
@@ -668,6 +1076,8 @@ extension VpnAmneziaWg on VpnAppController {
         if (item.protocol != VpnProtocol.amneziaWg) item,
       const VpnProfile(protocol: VpnProtocol.amneziaWg, status: 'active'),
     ]);
+    expectDevice = true;
+    expectProfile = true;
     if (preparation == null) {
       await _sessionWrite(
         operation,
@@ -678,8 +1088,7 @@ extension VpnAmneziaWg on VpnAppController {
       check();
     }
     if (!result.isReady) {
-      final wait = preparation ?? SessionOperation();
-      if (preparation == null) _amneziaActivation = wait;
+      final wait = preparation ?? _connectionOwner!;
       notifyListeners();
       for (var poll = 0; !result.isReady; poll++) {
         check();
@@ -707,18 +1116,39 @@ extension VpnAmneziaWg on VpnAppController {
     if (prepared != null) {
       await _sessionWrite(
         operation,
-        () => prepared.cacheAmneziaProfile(
-          accountId: account.userId,
-          profile: result,
-          location: location,
-          publicKey: key,
-        ),
+        () async {
+          // A device, account or catalogue refresh can finish in the queue.
+          check();
+          await prepared.cacheAmneziaProfile(
+            accountId: account.userId,
+            profile: result,
+            location: location,
+            publicKey: key,
+          );
+          // If the refresh won during the native write, retire just this
+          // slot before the next queued write can replace it.
+          if (operation.isCurrent &&
+              currentDeviceId == id &&
+              (deviceChanged() || withdrawn() || profile?.canUseVpn == false)) {
+            await _safe<void>(
+              prepared.discardPreparedProfile(
+                accountId: account.userId,
+                deviceId: id,
+                locationId: location.id,
+                amnezia: true,
+              ),
+            );
+          }
+        },
         migrationContext: migration,
         networkAttempt: attempt,
       );
       check();
     }
-    if (preparation != null) return;
+    if (job != null) {
+      job.amneziaDualStack = result.dualStack;
+      return;
+    }
     await _settleVerificationReminder(
       operation,
       account.userId,
@@ -727,7 +1157,7 @@ extension VpnAmneziaWg on VpnAppController {
     );
     check();
     _showIpv4Fallback(attempt, dualStack: result.dualStack);
-    _checkP2pChoice();
+    _checkLocationChoice();
     await gateway.connectAmneziaWg(
       accountId: account.userId,
       profile: result,
@@ -748,67 +1178,70 @@ extension VpnAmneziaWg on VpnAppController {
   AppNotice _amneziaNotice(String key) =>
       AppNotice(titleKey: 'connection.protocol', messageKey: key);
 
+  // A preparation can set a fresh deadline. An explicit tap showing the
+  // same failure must instead show the time left, never restart the delay.
+  Duration? _recordAmneziaRetry(
+    ApiFailure failure, {
+    SessionOperation? preparation,
+  }) {
+    final seconds = failure.retryAfterSeconds;
+    if (seconds == null || !const {429, 503}.contains(failure.statusCode)) {
+      return null;
+    }
+    if (preparation == null && seconds <= 0) return null;
+    if (failure is _EnrollmentRefusal) return failure.remaining;
+    if (preparation != null || !identical(_amneziaRetry?.error, failure)) {
+      _amneziaRetry = (
+        lineage: (preparation ?? _sessionOperation).lineage,
+        deadline: DateTime.now().add(Duration(seconds: seconds)),
+        error: failure,
+      );
+    }
+    return _amneziaRetry!.deadline.difference(DateTime.now());
+  }
+
   void _explainAmneziaFailure(ApiFailure failure, {required bool amnezia}) {
     final shown = notice;
     if (shown == null) return;
+    var title = shown.titleKey;
+    var message = shown.messageKey;
+    var arguments = shown.arguments;
+    String? requestId;
     if (failure.code == 'device_limit') {
-      notice = AppNotice(
-        titleKey: 'devices.used',
-        messageKey: shown.messageKey,
-        arguments: {
-          ...shown.arguments,
-          'count': deviceList.devices.length,
-          'limit': deviceList.limit,
-        },
-        diagnosticCode: shown.diagnosticCode,
-      );
-      return;
-    }
-    if (failure is ApiException && failure.statusCode == 500) {
-      notice = AppNotice(
-        titleKey: shown.titleKey,
-        messageKey: shown.messageKey,
-        arguments: shown.arguments,
-        diagnosticCode: shown.diagnosticCode,
-        requestId: failure.requestId,
-      );
-      return;
-    }
-    final seconds = failure.retryAfterSeconds;
-    if (amnezia &&
-        (failure.statusCode == 429 || failure.statusCode == 503) &&
-        seconds != null &&
-        seconds > 0) {
-      if (!identical(_amneziaRetry?.error, failure)) {
-        _amneziaRetry = (
-          lineage: _sessionOperation.lineage,
-          deadline: DateTime.now().add(Duration(seconds: seconds)),
-          error: failure,
-        );
-      }
-      final remaining = _amneziaRetry!.deadline.difference(DateTime.now());
-      notice = AppNotice(
-        titleKey: shown.titleKey,
-        messageKey: 'notice.retryAfter',
-        arguments: {
-          ...shown.arguments,
+      if (knownDeviceLimit == null) return;
+      title = 'devices.used';
+      arguments = {
+        ...arguments,
+        'count': knownDeviceUsage ?? '—',
+        'limit': knownDeviceLimit,
+      };
+    } else if (failure is ApiException && failure.statusCode == 500) {
+      requestId = failure.requestId;
+    } else {
+      final remaining = amnezia ? _recordAmneziaRetry(failure) : null;
+      if (remaining != null) {
+        message = 'notice.retryAfter';
+        arguments = {
+          ...arguments,
           'seconds': max(1, (remaining.inMilliseconds + 999) ~/ 1000),
-        },
-        diagnosticCode: shown.diagnosticCode,
-      );
-      return;
+        };
+      } else {
+        switch (failure.code) {
+          case 'amneziawg_profile_exists':
+          case 'device_exists' when amnezia:
+            message = 'connection.amneziaConflict';
+          case 'device_identity_revoked' when amnezia:
+            message = 'connection.renewAmneziaBody';
+          default:
+            return;
+        }
+      }
     }
-    final key = switch (failure.code) {
-      'amneziawg_profile_exists' => 'connection.amneziaConflict',
-      'device_exists' when amnezia => 'connection.amneziaConflict',
-      'device_identity_revoked' when amnezia => 'connection.renewAmneziaBody',
-      _ => null,
-    };
-    if (key == null) return;
     notice = AppNotice(
-      titleKey: shown.titleKey,
-      messageKey: key,
-      arguments: shown.arguments,
+      titleKey: title,
+      messageKey: message,
+      arguments: arguments,
+      requestId: requestId,
       diagnosticCode: shown.diagnosticCode,
     );
   }

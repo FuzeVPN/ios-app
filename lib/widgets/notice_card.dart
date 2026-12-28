@@ -7,10 +7,32 @@ import '../l10n/app_copy.dart';
 import 'copy_outcome.dart';
 
 class NoticeCard extends StatelessWidget {
-  const NoticeCard({super.key, required this.notice, required this.onDismiss});
+  const NoticeCard({
+    super.key,
+    required this.notice,
+    required this.onDismiss,
+    this.textAnchor,
+  });
+
+  /// A second tap can reach the same button before its replacement is
+  /// painted. Only retire the notice that supplied this button.
+  factory NoticeCard.fromController(
+    VpnAppController controller, {
+    Key? key,
+    Key? textAnchor,
+  }) {
+    final shown = controller.notice;
+    return NoticeCard(
+      key: key,
+      textAnchor: textAnchor,
+      notice: shown,
+      onDismiss: () => controller.retireNotice(shown),
+    );
+  }
 
   final AppNotice? notice;
   final VoidCallback onDismiss;
+  final Key? textAnchor;
 
   @override
   Widget build(BuildContext context) {
@@ -70,6 +92,7 @@ class NoticeCard extends StatelessWidget {
         current.arguments['code'] == 'stealth_update_required' &&
         !DeviceProfile.of(context).updatesViaStore;
     final message = Column(
+      key: textAnchor,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         // A live region announces its own node's text only: the buttons of

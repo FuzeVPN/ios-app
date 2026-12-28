@@ -584,7 +584,7 @@ class AppLocalizationsIg extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'VPN na-anọgide na-arụ ọrụ mgbe ị hapụrụ ngwa a. Iji kwụsị ya, jiri “Kwụsị njikọ” na taabụ Njikọ.';
+      'VPN nwere ike ịrụ ọrụ n’azụ. Mgbe a na-emegharị asambodo OpenVPN, njikọ nwere ike ịkwụsị ma ijikọ ọzọ nwere ike iwe oge. Iji kwụsị ya, jiri “Kwụsị njikọ” na taabụ Njikọ.';
 
   @override
   String get theme_system => 'Sistemu';
@@ -1042,9 +1042,9 @@ class AppLocalizationsIg extends AppLocalizations {
       'wireguard_identity_in_use': 'Njirimara WireGuard ejirilarị',
       'wireguard_configuration_invalid': 'Nhazi WireGuard ezighị ezi',
       'wireguard_operation_pending': 'Ọrụ WireGuard ka na-arụ',
-      'wireguard_start_failed': 'Ajụrụ ịmalite WireGuard',
+      'wireguard_start_failed': 'Ajụrụ ịmalite $protocol',
       'wireguard_stop_timeout': 'Akwadoghị ịkwụsị WireGuard',
-      'wireguard_handshake_timeout': 'WireGuard enweghị nzaghachi',
+      'wireguard_handshake_timeout': '$protocol enweghị nzaghachi',
       'openvpn_connection_timeout': 'OpenVPN enweghị nzaghachi',
       'openvpn_core_unavailable': 'Injin OpenVPN adịghị dị',
       'openvpn_operation_pending': 'Oge njikọ OpenVPN ka na-arụ ọrụ',
@@ -1186,7 +1186,7 @@ class AppLocalizationsIg extends AppLocalizations {
           'Adreesị WireGuard, DNS, igodo sava ma ọ bụ ụzọ ndị e nwetara ezighị ezi.',
       'wireguard_operation_pending':
           'Ọrụ WireGuard gara aga ahapụbeghị ọrụ injin ya.',
-      'wireguard_start_failed': 'Injin WireGuard jụrụ ịgbanye nhazi ahụ.',
+      'wireguard_start_failed': 'Injin $protocol jụrụ ịgbanye nhazi ahụ.',
       'wireguard_stop_timeout':
           'Ọrụ WireGuard akwadoghị ịhapụ ọdụ netwọkụ VPN n’ime oge e kpebiri.',
       'wireguard_handshake_timeout':
@@ -1264,8 +1264,7 @@ class AppLocalizationsIg extends AppLocalizations {
           'Oku JNI gaa OpenVPN Core gafere oge kachasị ya.',
       'openvpn_start_failed':
           'Ọrụ Android dị njikere, mana OpenVPN Core anabataghị ịmalite profaịlụ ahụ.',
-      'openvpn_connection_failed':
-          'OpenVPN Core kwụsịrị tupu ọ wepụta ihe omume CONNECTED.',
+      'openvpn_connection_failed': 'Malite njikọ ọhụrụ na ngwa ahụ.',
       'openvpn_core_status_error':
           'Okirikiri ọrụ OpenVPN nke injin kwụsịrị n’ihi njehie, na-enweghị ihe omume ikpeazụ ka doro anya.',
       'openvpn_stopped_before_connected':
@@ -2237,6 +2236,10 @@ class AppLocalizationsIg extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'Emepụtala akaụntụ gị. Echekwara ndebanye gị na inweta VPN gị.';
+
+  @override
+  String get guest_claimRecovered =>
+      'Eweghachila akaụntụ i mepụtara na mbụ. Echekwaghị adreesị ozi ịntanetị na paswọọdụ i tinyere ugbu a.';
 
   @override
   String get guest_emailExists =>

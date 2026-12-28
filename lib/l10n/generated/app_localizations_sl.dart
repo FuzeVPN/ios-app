@@ -588,7 +588,7 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'VPN ostane vklopljen, ko zapustite aplikacijo. Če ga želite ustaviti, na zavihku Povezava uporabite možnost Prekini povezavo.';
+      'VPN lahko deluje v ozadju. Med obnovitvijo potrdila OpenVPN se lahko povezava prekine in ponovna vzpostavitev lahko traja nekaj časa. Če ga želite ustaviti, na zavihku Povezava uporabite možnost Prekini povezavo.';
 
   @override
   String get theme_system => 'Sistemska';
@@ -1069,9 +1069,9 @@ class AppLocalizationsSl extends AppLocalizations {
       'wireguard_identity_in_use': 'Identiteta WireGuard je že v uporabi',
       'wireguard_configuration_invalid': 'Neveljavna konfiguracija WireGuard',
       'wireguard_operation_pending': 'Operacija WireGuard je še vedno aktivna',
-      'wireguard_start_failed': 'Zagon WireGuard je zavrnjen',
+      'wireguard_start_failed': 'Zagon $protocol je zavrnjen',
       'wireguard_stop_timeout': 'Ustavitev WireGuard ni potrjena',
-      'wireguard_handshake_timeout': 'WireGuard se ni odzval',
+      'wireguard_handshake_timeout': '$protocol se ni odzval',
       'openvpn_connection_timeout': 'OpenVPN se ni odzval',
       'openvpn_core_unavailable': 'Pogon OpenVPN ni na voljo',
       'openvpn_operation_pending': 'Seja OpenVPN je še vedno aktivna',
@@ -1223,7 +1223,7 @@ class AppLocalizationsSl extends AppLocalizations {
       'wireguard_operation_pending':
           'Prejšnja operacija WireGuard še ni sprostila svoje nativne storitve.',
       'wireguard_start_failed':
-          'Pogon WireGuard je zavrnil aktivacijo konfiguracije.',
+          'Pogon $protocol je zavrnil aktivacijo konfiguracije.',
       'wireguard_stop_timeout':
           'Storitev WireGuard v dovoljenem času ni potrdila sprostitve vmesnika VPN.',
       'wireguard_handshake_timeout':
@@ -1307,8 +1307,7 @@ class AppLocalizationsSl extends AppLocalizations {
           'Klic JNI za OpenVPN Core je presegel največje dovoljeno trajanje.',
       'openvpn_start_failed':
           'Storitev Androida je pripravljena, vendar OpenVPN Core ni sprejel zagona profila.',
-      'openvpn_connection_failed':
-          'OpenVPN Core se je ustavil, preden je sprožil dogodek CONNECTED.',
+      'openvpn_connection_failed': 'V aplikaciji vzpostavite novo povezavo.',
       'openvpn_core_status_error':
           'Nativna zanka OpenVPN se je končala z napako, brez natančnejšega končnega dogodka.',
       'openvpn_stopped_before_connected':
@@ -2306,6 +2305,10 @@ class AppLocalizationsSl extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'Vaš račun je bil ustvarjen. Vaša naročnina in dostop do VPN-ja sta ohranjena.';
+
+  @override
+  String get guest_claimRecovered =>
+      'Vaš že ustvarjeni račun je obnovljen. Pravkar vnesena e-poštni naslov in geslo se nista shranila.';
 
   @override
   String get guest_emailExists =>

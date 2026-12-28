@@ -862,8 +862,16 @@ void audit6LieuxTests() {
         ..hide(here)
         ..hide(there);
       await app.choose(there);
+      final key = app.cloud.only.amneziaKey;
+      final registrations = app.cloud.count('register');
       await app.tap();
-      expect(app.controller.notice?.arguments['code'], 'server_full');
+      // The target disappeared. Asking it for a new registration would
+      // first revoke the profile at the current, also unlisted, node.
+      expect(app.controller.notice?.titleKey, 'notice.targetUnavailable.title');
+      expect(app.cloud.count('release amneziawg'), 0);
+      expect(app.cloud.count('register'), registrations);
+      expect(app.cloud.only.amneziaKey, key);
+      expect(app.cloud.only.location, here);
       await app.controller.refreshLocations();
       app.expectKept(here);
       expect(app.controller.amneziaProposable, isTrue);

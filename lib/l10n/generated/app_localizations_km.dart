@@ -586,7 +586,7 @@ class AppLocalizationsKm extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'VPN នៅតែដំណើរការនៅពេលអ្នកចាកចេញពីកម្មវិធី។ ដើម្បីបញ្ឈប់ សូមចុច ផ្តាច់ នៅក្នុងផ្ទាំងការតភ្ជាប់។';
+      'VPN អាចដំណើរការនៅផ្ទៃខាងក្រោយ។ នៅពេលបន្តសុពលភាពវិញ្ញាបនបត្រ OpenVPN ការតភ្ជាប់អាចដាច់ ហើយការតភ្ជាប់ឡើងវិញអាចយឺត។ ដើម្បីបញ្ឈប់ សូមចុច ផ្តាច់ នៅក្នុងផ្ទាំងការតភ្ជាប់។';
 
   @override
   String get theme_system => 'តាមប្រព័ន្ធ';
@@ -1052,9 +1052,9 @@ class AppLocalizationsKm extends AppLocalizations {
       'wireguard_identity_in_use': 'អត្តសញ្ញាណ WireGuard កំពុងប្រើរួចហើយ',
       'wireguard_configuration_invalid': 'ការកំណត់ WireGuard មិនត្រឹមត្រូវ',
       'wireguard_operation_pending': 'ប្រតិបត្តិការ WireGuard នៅតែដំណើរការ',
-      'wireguard_start_failed': 'ការចាប់ផ្តើម WireGuard ត្រូវបានបដិសេធ',
+      'wireguard_start_failed': 'ការចាប់ផ្តើម $protocol ត្រូវបានបដិសេធ',
       'wireguard_stop_timeout': 'មិនបានបញ្ជាក់ការបញ្ឈប់ WireGuard',
-      'wireguard_handshake_timeout': 'WireGuard មិនឆ្លើយតប',
+      'wireguard_handshake_timeout': '$protocol មិនឆ្លើយតប',
       'openvpn_connection_timeout': 'OpenVPN មិនឆ្លើយតប',
       'openvpn_core_unavailable': 'ម៉ាស៊ីន OpenVPN មិនអាចប្រើបាន',
       'openvpn_operation_pending': 'វគ្គ OpenVPN នៅតែដំណើរការ',
@@ -1205,7 +1205,7 @@ class AppLocalizationsKm extends AppLocalizations {
       'wireguard_operation_pending':
           'ប្រតិបត្តិការ WireGuard មុនមិនទាន់បានដោះលែងសេវាដើមរបស់វានៅឡើយទេ។',
       'wireguard_start_failed':
-          'ម៉ាស៊ីន WireGuard បានបដិសេធការបើកដំណើរការការកំណត់នេះ។',
+          'ម៉ាស៊ីន $protocol បានបដិសេធការបើកដំណើរការការកំណត់នេះ។',
       'wireguard_stop_timeout':
           'សេវា WireGuard មិនបានបញ្ជាក់ការដោះលែងចំណុចប្រទាក់ VPN ក្នុងរយៈពេលកំណត់ឡើយ។',
       'wireguard_handshake_timeout':
@@ -1289,8 +1289,7 @@ class AppLocalizationsKm extends AppLocalizations {
           'ការហៅ JNI ទៅស្នូល OpenVPN បានលើសរយៈពេលអតិបរមារបស់វា។',
       'openvpn_start_failed':
           'សេវា Android ត្រៀមរួចរាល់ ប៉ុន្តែ ស្នូល OpenVPN មិនបានទទួលយកការចាប់ផ្តើមប្រវត្តិរូបទេ។',
-      'openvpn_connection_failed':
-          'ស្នូល OpenVPN បានឈប់មុនពេលបញ្ចេញព្រឹត្តិការណ៍ CONNECTED។',
+      'openvpn_connection_failed': 'សូមចាប់ផ្តើមការតភ្ជាប់ថ្មីនៅក្នុងកម្មវិធី។',
       'openvpn_core_status_error':
           'រង្វិលជុំ OpenVPN ដើមបានបញ្ចប់ដោយកំហុស ដោយគ្មានព្រឹត្តិការណ៍បញ្ចប់ណាដែលជាក់លាក់ជាងនេះ។',
       'openvpn_stopped_before_connected':
@@ -2273,6 +2272,10 @@ class AppLocalizationsKm extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'គណនីរបស់អ្នកត្រូវបានបង្កើតហើយ។ ការជាវ និងការចូលប្រើ VPN របស់អ្នកត្រូវបានរក្សាទុក។';
+
+  @override
+  String get guest_claimRecovered =>
+      'គណនីដែលអ្នកបានបង្កើតពីមុនត្រូវបានស្ដារឡើងវិញ។ អាសយដ្ឋានអ៊ីមែល និងពាក្យសម្ងាត់ដែលអ្នកទើបតែបញ្ចូលមិនត្រូវបានរក្សាទុកទេ។';
 
   @override
   String get guest_emailExists =>

@@ -588,7 +588,7 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'तुम्ही ॲप सोडल्यावरही VPN सुरू राहते. ते थांबवण्यासाठी कनेक्शन टॅबवरील “डिस्कनेक्ट करा” वापरा.';
+      'VPN पार्श्वभूमीत चालू राहू शकते. OpenVPN प्रमाणपत्राचे नूतनीकरण करताना कनेक्शन तुटू शकते आणि पुन्हा कनेक्ट होण्यास उशीर होऊ शकतो. ते थांबवण्यासाठी कनेक्शन टॅबवरील “डिस्कनेक्ट करा” वापरा.';
 
   @override
   String get theme_system => 'सिस्टम';
@@ -1058,9 +1058,9 @@ class AppLocalizationsMr extends AppLocalizations {
       'wireguard_identity_in_use': 'WireGuard ओळख आधीच वापरात आहे',
       'wireguard_configuration_invalid': 'अवैध WireGuard कॉन्फिगरेशन',
       'wireguard_operation_pending': 'WireGuard क्रिया अजूनही सक्रिय आहे',
-      'wireguard_start_failed': 'WireGuard सुरू होणे नाकारले',
+      'wireguard_start_failed': '$protocol सुरू होणे नाकारले',
       'wireguard_stop_timeout': 'WireGuard थांबण्याची पुष्टी झाली नाही',
-      'wireguard_handshake_timeout': 'WireGuard कडून प्रतिसाद मिळाला नाही',
+      'wireguard_handshake_timeout': '$protocol कडून प्रतिसाद मिळाला नाही',
       'openvpn_connection_timeout': 'OpenVPN कडून प्रतिसाद मिळाला नाही',
       'openvpn_core_unavailable': 'OpenVPN इंजिन उपलब्ध नाही',
       'openvpn_operation_pending': 'OpenVPN सत्र अजूनही सक्रिय आहे',
@@ -1207,7 +1207,7 @@ class AppLocalizationsMr extends AppLocalizations {
       'wireguard_operation_pending':
           'मागील WireGuard क्रियेने अजून तिची नेटिव्ह सेवा मोकळी केलेली नाही.',
       'wireguard_start_failed':
-          'WireGuard इंजिनने कॉन्फिगरेशन सक्रिय करण्यास नकार दिला.',
+          '$protocol इंजिनने कॉन्फिगरेशन सक्रिय करण्यास नकार दिला.',
       'wireguard_stop_timeout':
           'ठरलेल्या वेळेत WireGuard सेवेने VPN इंटरफेस मोकळा झाल्याची पुष्टी केली नाही.',
       'wireguard_handshake_timeout':
@@ -1292,8 +1292,7 @@ class AppLocalizationsMr extends AppLocalizations {
           'OpenVPN कोअरला केलेल्या JNI कॉलने कमाल कालावधी ओलांडला.',
       'openvpn_start_failed':
           'Android सेवा तयार आहे, परंतु OpenVPN कोअरने प्रोफाइल सुरू करणे स्वीकारले नाही.',
-      'openvpn_connection_failed':
-          'CONNECTED इव्हेंट पाठवण्यापूर्वीच OpenVPN कोअर थांबला.',
+      'openvpn_connection_failed': 'ॲपमध्ये नवीन कनेक्शन सुरू करा.',
       'openvpn_core_status_error':
           'नेटिव्ह OpenVPN लूप अधिक नेमक्या अंतिम इव्हेंटशिवाय त्रुटीसह संपला.',
       'openvpn_stopped_before_connected':
@@ -2283,6 +2282,10 @@ class AppLocalizationsMr extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'तुमचे खाते तयार झाले आहे. तुमची सदस्यता आणि VPN प्रवेश कायम ठेवले आहेत.';
+
+  @override
+  String get guest_claimRecovered =>
+      'तुम्ही आधी तयार केलेले खाते पुन्हा मिळाले आहे. आत्ता दिलेला ईमेल पत्ता आणि पासवर्ड जतन केलेले नाहीत.';
 
   @override
   String get guest_emailExists =>

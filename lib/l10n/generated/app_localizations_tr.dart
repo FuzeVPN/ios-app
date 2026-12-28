@@ -587,7 +587,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'Uygulamadan çıktığınızda VPN açık kalır. Durdurmak için Bağlantı sekmesindeki Bağlantıyı kes seçeneğini kullanın.';
+      'VPN arka planda çalışabilir. OpenVPN sertifikası yenilenirken bağlantı kesilebilir ve yeniden bağlanma gecikebilir. Durdurmak için Bağlantı sekmesindeki Bağlantıyı kes seçeneğini kullanın.';
 
   @override
   String get theme_system => 'Sistem';
@@ -1064,9 +1064,9 @@ class AppLocalizationsTr extends AppLocalizations {
       'wireguard_identity_in_use': 'WireGuard kimliği zaten kullanımda',
       'wireguard_configuration_invalid': 'Geçersiz WireGuard yapılandırması',
       'wireguard_operation_pending': 'WireGuard işlemi hâlâ etkin',
-      'wireguard_start_failed': 'WireGuard başlatılması reddedildi',
+      'wireguard_start_failed': '$protocol başlatılması reddedildi',
       'wireguard_stop_timeout': 'WireGuard\'ın durduğu doğrulanamadı',
-      'wireguard_handshake_timeout': 'WireGuard yanıt vermedi',
+      'wireguard_handshake_timeout': '$protocol yanıt vermedi',
       'openvpn_connection_timeout': 'OpenVPN yanıt vermedi',
       'openvpn_core_unavailable': 'OpenVPN altyapısı kullanılamıyor',
       'openvpn_operation_pending': 'OpenVPN oturumu hâlâ etkin',
@@ -1215,7 +1215,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'wireguard_operation_pending':
           'Önceki WireGuard işlemi yerel hizmetini henüz serbest bırakmadı.',
       'wireguard_start_failed':
-          'WireGuard altyapısı yapılandırmanın etkinleştirilmesini reddetti.',
+          '$protocol altyapısı yapılandırmanın etkinleştirilmesini reddetti.',
       'wireguard_stop_timeout':
           'WireGuard hizmeti, VPN arayüzünün süre sınırı içinde serbest bırakıldığını doğrulamadı.',
       'wireguard_handshake_timeout':
@@ -1299,8 +1299,7 @@ class AppLocalizationsTr extends AppLocalizations {
           'OpenVPN Core\'a yapılan JNI çağrısı izin verilen süreyi aştı.',
       'openvpn_start_failed':
           'Android hizmeti hazır ancak OpenVPN Core profili başlatmayı kabul etmedi.',
-      'openvpn_connection_failed':
-          'OpenVPN Core CONNECTED olayını yayınlamadan durdu.',
+      'openvpn_connection_failed': 'Uygulamada yeni bir bağlantı başlatın.',
       'openvpn_core_status_error':
           'Yerel OpenVPN döngüsü bir hatayla ve daha özel bir son olay olmadan sona erdi.',
       'openvpn_stopped_before_connected':
@@ -2287,6 +2286,10 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'Hesabınız oluşturuldu. Aboneliğiniz ve VPN erişiminiz korunuyor.';
+
+  @override
+  String get guest_claimRecovered =>
+      'Daha önce oluşturduğunuz hesap kurtarıldı. Az önce girdiğiniz e-posta adresi ve parola kaydedilmedi.';
 
   @override
   String get guest_emailExists =>

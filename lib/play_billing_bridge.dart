@@ -73,13 +73,27 @@ class NativePlayBillingGateway
 
   @override
   Future<List<PlayPurchase>> queryOwnedPurchases() async =>
-      _purchases(await _invoke('queryOwnedPurchases'));
+      _inventory(await _invoke('queryOwnedPurchases'));
 
   @override
-  Future<List<PlayPurchase>> queryUnfinishedPurchases() async => _purchases(
+  Future<List<PlayPurchase>> queryUnfinishedPurchases() async => _inventory(
     await _invoke('queryUnfinishedPurchases'),
     unfinishedOnly: true,
   );
+
+  static List<PlayPurchase> _inventory(
+    dynamic value, {
+    bool unfinishedOnly = false,
+  }) {
+    if (BillingStore.current == BillingStore.appStore &&
+        value is Map &&
+        value['complete'] == false) {
+      throw IncompleteStoreKitInventory(
+        _purchases(value['purchases'], unfinishedOnly: unfinishedOnly),
+      );
+    }
+    return _purchases(value, unfinishedOnly: unfinishedOnly);
+  }
 
   @override
   Future<void> syncPurchases() async {

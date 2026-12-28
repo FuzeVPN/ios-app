@@ -122,6 +122,7 @@ Les notices des modules, dont le `NOTICE.txt` de gRPC, figurent dans
 | Logo Google « G » officiel | PNG public téléchargé le 5 octobre 2026 | Ressource de marque Google, [règles Sign in with Google](https://developers.google.com/identity/branding-guidelines), sans licence open source attribuée au logo dans cet inventaire |
 | Drapeaux Twemoji | v14.0.2 | CC-BY-4.0, `assets/licenses/TWEMOJI.txt` |
 | Noms de pays Unicode CLDR | 47.0.0 | Unicode-3.0, `assets/licenses/UNICODE.txt` |
+| Décomposition canonique et classes combinatoires Unicode | 16.0.0 | Unicode-3.0, `assets/licenses/UNICODE.txt` |
 
 Archivo — Copyright 2020 The Archivo Project Authors
 ([projet amont](https://github.com/Omnibus-Type/Archivo)). IBM Plex Mono —
@@ -164,6 +165,12 @@ Les noms CLDR proviennent de
 [unicode-org/cldr-json](https://github.com/unicode-org/cldr-json) et alimentent
 `lib/core/country_data.dart`. Les traductions additionnelles de l’application
 ne sont pas présentées comme des copies intégrales de CLDR.
+
+Les tables de recherche dans `lib/core/unicode_nfd_data.dart` proviennent de
+la base Unicode 16.0.0 fournie par `unicodedata` de Python 3.14.
+Pour les vérifier hors ligne, utiliser `python3.14 tools/generate_unicode_nfd.py --check`.
+La même commande sans `--check` les régénère. Le client et ses tests Dart
+utilisent directement les tables livrées.
 
 Le nom et l’emblème FuzeVPN relèvent des marques du projet. Ils ne sont pas
 soumis au même droit de réutilisation que le code propre MPL. Les marques et

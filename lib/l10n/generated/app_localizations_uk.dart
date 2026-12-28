@@ -595,7 +595,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'VPN залишається увімкненим, коли ви залишаєте програму. Щоб зупинити його, натисніть «Відключити» на вкладці «З’єднання».';
+      'VPN може працювати у фоновому режимі. Під час оновлення сертифіката OpenVPN з’єднання може перерватися, а повторне підключення може зайняти час. Щоб зупинити його, натисніть «Відключити» на вкладці «З’єднання».';
 
   @override
   String get theme_system => 'Системна';
@@ -1075,9 +1075,9 @@ class AppLocalizationsUk extends AppLocalizations {
           'Ідентифікація WireGuard уже використовується',
       'wireguard_configuration_invalid': 'Недійсна конфігурація WireGuard',
       'wireguard_operation_pending': 'Операція WireGuard усе ще активна',
-      'wireguard_start_failed': 'Запуск WireGuard відхилено',
+      'wireguard_start_failed': 'Запуск $protocol відхилено',
       'wireguard_stop_timeout': 'Зупинення WireGuard не підтверджено',
-      'wireguard_handshake_timeout': 'WireGuard не відповів',
+      'wireguard_handshake_timeout': '$protocol не відповів',
       'openvpn_connection_timeout': 'OpenVPN не відповів',
       'openvpn_core_unavailable': 'Механізм OpenVPN недоступний',
       'openvpn_operation_pending': 'Сеанс OpenVPN усе ще активний',
@@ -1225,7 +1225,7 @@ class AppLocalizationsUk extends AppLocalizations {
       'wireguard_operation_pending':
           'Попередня операція WireGuard ще не звільнила власну службу.',
       'wireguard_start_failed':
-          'Механізм WireGuard відхилив активацію конфігурації.',
+          'Механізм $protocol відхилив активацію конфігурації.',
       'wireguard_stop_timeout':
           'Служба WireGuard не підтвердила звільнення інтерфейсу VPN у встановлений час.',
       'wireguard_handshake_timeout':
@@ -1307,8 +1307,7 @@ class AppLocalizationsUk extends AppLocalizations {
           'Виклик JNI до OpenVPN Core перевищив максимальну тривалість.',
       'openvpn_start_failed':
           'Служба Android готова, але OpenVPN Core не прийняв запуск профілю.',
-      'openvpn_connection_failed':
-          'OpenVPN Core зупинився до надсилання події CONNECTED.',
+      'openvpn_connection_failed': 'Почніть нове підключення у програмі.',
       'openvpn_core_status_error':
           'Власний цикл OpenVPN завершився з помилкою без конкретнішої кінцевої події.',
       'openvpn_stopped_before_connected':
@@ -2307,6 +2306,10 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'Ваш обліковий запис створено. Підписку та доступ до VPN збережено.';
+
+  @override
+  String get guest_claimRecovered =>
+      'Ваш попередній обліковий запис відновлено. Щойно введені адресу електронної пошти й пароль не збережено.';
 
   @override
   String get guest_emailExists =>

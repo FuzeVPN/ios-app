@@ -8,18 +8,11 @@ part of 'app_controller.dart';
 /// does each return to the account screen ([refreshAdBlocker]).
 extension VpnAdBlocker on VpnAppController {
   DnsFilterApiRepository? get _dnsFilterApi =>
-      _api is DnsFilterApiRepository ? _api as DnsFilterApiRepository : null;
+      _capability<DnsFilterApiRepository>(_api);
 
   /// The current session's state, or null when nothing was read for it.
-  _AdBlockerState? get _adBlocker {
-    final _AdBlockerState? state = _adBlockerState;
-    final SessionOperation operation = _sessionOperation;
-    return state != null &&
-            operation.isCurrent &&
-            identical(state.lineage, operation.lineage)
-        ? state
-        : null;
-  }
+  _AdBlockerState? get _adBlocker =>
+      _ownsAccountSetting(_adBlockerState?.lineage) ? _adBlockerState : null;
 
   /// A server without the route (404) does not offer it to this session.
   bool get _adBlockerSupported =>
@@ -34,127 +27,105 @@ extension VpnAdBlocker on VpnAppController {
   /// False while the service has turned the blocker off for everyone.
   bool get adBlockerAvailable => _adBlocker?.settings?.available ?? true;
 
-  bool get adBlockerBusy {
-    final _AdBlockerState? state = _adBlocker;
-    return state != null && (state.loading || state.pending != null);
-  }
+  bool get adBlockerBusy => _adBlocker?.busy ?? false;
 
-  bool get adBlockerLoadFailed => _adBlocker?.loadFailed ?? false;
-  bool get adBlockerSaveFailed => _adBlocker?.saveFailed ?? false;
+  // Successive failures can have the same message, even in the same frame.
+  Object? get adBlockerLoadFailureId => _adBlocker?.loadFailureId;
+  Object? get adBlockerSaveFailureId => _adBlocker?.saveFailureId;
+  bool get adBlockerLoadFailed => adBlockerLoadFailureId != null;
+  bool get adBlockerSaveFailed => adBlockerSaveFailureId != null;
 
   /// Nothing was read yet for the current session.
   bool get adBlockerNeedsLoad => supportsAdBlocker && _adBlocker == null;
 
-  /// Reads the choice again once it was read for this session: the account
-  /// screen is shown again, or the app returns to the foreground on it. A
-  /// change made on another device, or by the service, then shows here.
+  /// Returning to Account queues a single read behind an active request.
   Future<void> refreshAdBlocker() async {
-    if (!supportsAdBlocker || _adBlocker == null) return;
+    final state = _adBlocker;
+    if (state == null || !supportsAdBlocker) return;
+    if (state.busy) {
+      state.refreshQueued = true;
+      return;
+    }
     await loadAdBlocker();
   }
 
-  /// Reads the account's choice; a failed read can be retried.
-  Future<void> loadAdBlocker() async {
-    final DnsFilterApiRepository? api = _dnsFilterApi;
-    final SessionOperation operation = _sessionOperation;
-    if (_disposed || api == null || token == null || !operation.isCurrent) {
-      return;
-    }
-    final _AdBlockerState state =
-        _adBlocker ?? (_adBlockerState = _AdBlockerState(operation.lineage));
-    if (state.absent || state.loading || state.pending != null) return;
-    state.loading = true;
-    state.loadFailed = false;
-    notifyListeners();
-    try {
-      final _AccountSettingAnswer<DnsFilterSettings> answer =
-          await _accountSettingRequest(operation, api.dnsFilter);
-      if (answer.value case final DnsFilterSettings settings) {
-        state
-          ..settings = settings
-          ..saveFailed = false;
-      } else if (answer.absent) {
-        state.absent = true;
-      } else {
-        state.loadFailed = true;
-      }
-    } finally {
-      state.loading = false;
-      if (!_disposed) notifyListeners();
-    }
-  }
+  Future<void> loadAdBlocker() => _syncAdBlocker();
 
-  /// Saves [enabled] for the account. The switch shows it at once; a refusal
-  /// puts back the account's choice and says so. When the answer is lost,
-  /// the server may hold the new choice: it is read again instead.
-  Future<void> setAdBlocking(bool enabled) async {
-    final DnsFilterApiRepository? api = _dnsFilterApi;
-    final SessionOperation operation = _sessionOperation;
-    final _AdBlockerState? state = _adBlocker;
-    final DnsFilterSettings? saved = state?.settings;
-    if (_disposed ||
-        api == null ||
-        state == null ||
-        saved == null ||
-        state.loading ||
-        state.pending != null ||
-        saved.adBlocking == enabled) {
-      return;
-    }
-    state.pending = enabled;
-    state.saveFailed = false;
-    notifyListeners();
-    try {
-      final _AccountSettingAnswer<DnsFilterSettings> answer =
-          await _accountSettingRequest(
-            operation,
-            (String token) =>
-                api.updateDnsFilter(token: token, adBlocking: enabled),
-          );
-      if (answer.value case final DnsFilterSettings settings) {
-        state
-          ..settings = settings
-          ..loadFailed = false;
-      } else if (answer.absent) {
-        state.absent = true;
-      } else if (answer.unconfirmed) {
-        await _readAfterUnconfirmedSave(state, api, enabled);
-      } else {
-        state.saveFailed = true;
-      }
-    } finally {
-      state.pending = null;
-      if (!_disposed) notifyListeners();
-    }
-  }
+  /// The optimistic choice is visible until the write, including any
+  /// reconciliation after a lost response, finishes.
+  Future<void> setAdBlocking(bool enabled) => _syncAdBlocker(save: enabled);
 
-  /// The server's choice after a save whose answer was lost. Unreadable too,
-  /// neither choice is shown: the switch waits for a read that succeeds.
-  Future<void> _readAfterUnconfirmedSave(
-    _AdBlockerState state,
-    DnsFilterApiRepository api,
-    bool requested,
-  ) async {
-    // A guest token renewal may have replaced the operation, not the lineage.
-    final SessionOperation operation = _sessionOperation;
-    if (!operation.isCurrent || !identical(operation.lineage, state.lineage)) {
-      return;
-    }
-    final _AccountSettingAnswer<DnsFilterSettings> answer =
-        await _accountSettingRequest(operation, api.dnsFilter);
-    if (answer.value case final DnsFilterSettings settings) {
-      state
-        ..settings = settings
-        ..loadFailed = false
-        ..saveFailed = settings.adBlocking != requested;
-    } else if (answer.absent) {
-      state.absent = true;
+  /// A refresh queued before a write failed must keep that failure unless
+  /// the account now has the requested choice, e.g. from another device.
+  Future<void> _syncAdBlocker({bool? save, bool? recheck}) async {
+    final api = _dnsFilterApi;
+    final operation = _sessionOperation;
+    if (_disposed || api == null || !operation.isCurrent) return;
+    final current = _adBlocker;
+    if (save == null) {
+      if (token == null) return;
     } else {
+      final saved = current?.settings;
+      if (saved == null || saved.adBlocking == save) return;
+    }
+    final state =
+        current ?? (_adBlockerState = _AdBlockerState(operation.lineage));
+    if (state.absent || state.busy) return;
+    state
+      ..busy = true
+      ..pending = save
+      ..loadFailureId = null;
+    if (save != null) state.saveFailureId = null;
+    notifyListeners();
+    try {
+      var answer = await _accountSettingRequest<DnsFilterSettings>(
+        operation,
+        save == null
+            ? api.dnsFilter
+            : (token) => api.updateDnsFilter(token: token, adBlocking: save),
+      );
+      // After an uncertain write, a successful GET is authoritative. A
+      // second failure hides both choices until a new read succeeds.
+      final reconcile = save != null && answer.unconfirmed;
+      if (reconcile) {
+        if (!_ownsAccountSetting(state.lineage)) return;
+        answer = await _accountSettingRequest(_sessionOperation, api.dnsFilter);
+      }
+      if (answer.value case final settings?) {
+        state.accept(settings, save ?? recheck);
+      } else if (answer.absent) {
+        state
+          ..absent = true
+          ..saveFailureId = null;
+      } else if (save == null || reconcile) {
+        if (reconcile) state.settings = null;
+        state.loadFailureId = Object();
+      } else {
+        state.saveFailureId = Object();
+      }
+    } finally {
       state
-        ..settings = null
-        ..loadFailed = true;
+        ..busy = false
+        ..pending = null;
+      if (!_disposed &&
+          state.refreshQueued &&
+          identical(state, _adBlocker) &&
+          supportsAdBlocker) {
+        state.refreshQueued = false;
+        final failed =
+            state.saveFailureId != null || state.loadFailureId != null;
+        unawaited(_syncAdBlocker(recheck: failed ? save : null));
+      } else {
+        notifyListeners();
+      }
     }
   }
+}
+
+extension _AccountSettings on VpnAppController {
+  bool _ownsAccountSetting(Object? lineage) =>
+      _sessionOperation.isCurrent &&
+      identical(_sessionOperation.lineage, lineage);
 
   /// [request] for an account setting (this blocker, or SmartDNS in
   /// app_controller_smart_dns.dart) with the session's access, renewed first
@@ -167,6 +138,7 @@ extension VpnAdBlocker on VpnAppController {
     Future<T> Function(String token) request, {
     bool afterGuestRenewal = false,
   }) async {
+    ApiFailure? failure;
     try {
       if (_accessDueForRenewal && !await _renewAccessForOperation()) {
         return const _AccountSettingAnswer.failed(null);
@@ -194,31 +166,20 @@ extension VpnAdBlocker on VpnAppController {
       } on SessionOperationCancelled {
         // The session ended or was replaced meanwhile, or another request
         // renewed the guest token this one was refused with.
-        renewed = error.code == 'unauthorized' || error.statusCode == 401;
+        renewed = _accessRefused(error);
       }
-      if (renewed && !afterGuestRenewal) {
-        final SessionOperation? next = await _renewedSettingOperation(
-          operation,
-        );
-        if (next != null) {
-          return _accountSettingRequest(
-            next,
-            request,
-            afterGuestRenewal: true,
-          );
-        }
-      }
-      return _AccountSettingAnswer.failed(error);
+      if (!renewed) return _AccountSettingAnswer.failed(error);
+      failure = error;
     } on SessionOperationCancelled {
-      // Another request renewed the guest token before this one was sent.
-      final SessionOperation? next = afterGuestRenewal
-          ? null
-          : await _renewedSettingOperation(operation);
+      // Another request may have renewed the token before this one was sent.
+    }
+    if (!afterGuestRenewal) {
+      final next = await _renewedSettingOperation(operation);
       if (next != null) {
         return _accountSettingRequest(next, request, afterGuestRenewal: true);
       }
-      return const _AccountSettingAnswer.failed(null);
     }
+    return _AccountSettingAnswer.failed(failure);
   }
 
   /// [_settingRenewal] once the renewal under way, if any, has ended: it
@@ -238,8 +199,7 @@ extension VpnAdBlocker on VpnAppController {
   SessionOperation? _settingRenewal(SessionOperation operation) {
     final SessionOperation current = _sessionOperation;
     return !identical(current, operation) &&
-            current.isCurrent &&
-            identical(current.lineage, operation.lineage)
+            _ownsAccountSetting(operation.lineage)
         ? current
         : null;
   }
@@ -256,12 +216,22 @@ class _AdBlockerState {
 
   /// The choice being saved.
   bool? pending;
-  bool loading = false;
-  bool loadFailed = false;
-  bool saveFailed = false;
+  bool busy = false;
+  bool refreshQueued = false;
+  Object? loadFailureId;
+  Object? saveFailureId;
 
   /// The server has no such route: nothing is offered for this session.
   bool absent = false;
+
+  void accept(DnsFilterSettings value, bool? requested) {
+    settings = value;
+    if (requested == null || value.adBlocking == requested) {
+      saveFailureId = null;
+    } else {
+      saveFailureId ??= Object();
+    }
+  }
 }
 
 /// One request's outcome: the server's answer, or the failure without one
@@ -279,9 +249,5 @@ class _AccountSettingAnswer<T extends Object> {
 
   /// No answer, one this app refused, a success outside the contract or a
   /// server error: a write may have been applied all the same.
-  bool get unconfirmed => switch (failure) {
-    ApiNetworkException() || ApiProtocolException() => true,
-    ApiFailure(:final int statusCode) => statusCode < 300 || statusCode >= 500,
-    _ => false,
-  };
+  bool get unconfirmed => _writeUnconfirmed(failure);
 }

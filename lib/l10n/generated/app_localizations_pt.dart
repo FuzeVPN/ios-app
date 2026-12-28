@@ -591,7 +591,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'A VPN permanece ativa quando você sai do aplicativo. Para pará-la, use Desconectar na aba Conexão.';
+      'A VPN pode funcionar em segundo plano. Durante a renovação do certificado OpenVPN, a conexão pode cair e demorar para ser restabelecida. Para pará-la, use Desconectar na aba Conexão.';
 
   @override
   String get theme_system => 'Sistema';
@@ -1077,9 +1077,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'wireguard_identity_in_use': 'Identidade WireGuard já em uso',
       'wireguard_configuration_invalid': 'Configuração WireGuard inválida',
       'wireguard_operation_pending': 'A operação WireGuard ainda está ativa',
-      'wireguard_start_failed': 'Inicialização do WireGuard rejeitada',
+      'wireguard_start_failed': 'Inicialização do $protocol rejeitada',
       'wireguard_stop_timeout': 'Parada do WireGuard não confirmada',
-      'wireguard_handshake_timeout': 'O WireGuard não respondeu',
+      'wireguard_handshake_timeout': 'O $protocol não respondeu',
       'openvpn_connection_timeout': 'O OpenVPN não respondeu',
       'openvpn_core_unavailable': 'Mecanismo OpenVPN indisponível',
       'openvpn_operation_pending': 'A sessão OpenVPN ainda está ativa',
@@ -1232,7 +1232,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'wireguard_operation_pending':
           'A operação WireGuard anterior ainda não liberou o serviço nativo.',
       'wireguard_start_failed':
-          'O mecanismo WireGuard rejeitou a ativação da configuração.',
+          'O mecanismo $protocol rejeitou a ativação da configuração.',
       'wireguard_stop_timeout':
           'O serviço WireGuard não confirmou a liberação da interface VPN dentro do limite de tempo.',
       'wireguard_handshake_timeout':
@@ -1318,8 +1318,7 @@ class AppLocalizationsPt extends AppLocalizations {
           'Uma chamada JNI ao OpenVPN Core excedeu sua duração máxima.',
       'openvpn_start_failed':
           'O serviço do Android está pronto, mas o OpenVPN Core não aceitou iniciar o perfil.',
-      'openvpn_connection_failed':
-          'O OpenVPN Core foi interrompido antes de emitir o evento CONNECTED.',
+      'openvpn_connection_failed': 'Inicie uma nova conexão no aplicativo.',
       'openvpn_core_status_error':
           'O loop nativo do OpenVPN terminou com um erro e sem um evento terminal mais específico.',
       'openvpn_stopped_before_connected':
@@ -2310,6 +2309,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'Sua conta foi criada. Sua assinatura e seu acesso ao VPN foram preservados.';
+
+  @override
+  String get guest_claimRecovered =>
+      'Recuperamos a conta que você criou antes. O e-mail e a senha que você acabou de inserir não foram aplicados.';
 
   @override
   String get guest_emailExists =>

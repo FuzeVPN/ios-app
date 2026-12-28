@@ -88,19 +88,21 @@ final class SessionHistory {
 /// Admit one exchange at a time, keeping storage and session locks out of HTTP.
 actor SessionRenewal {
     typealias Transport = (PendingRenewal, @escaping () -> Bool) async -> RenewalResponse?
+    typealias RetryClock = () -> (date: Date, instant: ContinuousClock.Instant)
 
     private let store: SecureStore
     private let lifecycle: SessionLifecycle
     private let history: SessionHistory
     private let transport: Transport
+    private let retryClock: RetryClock
     private var busy = false
     private var waiting: [CheckedContinuation<Void, Never>] = []
-    private var gates: [String: (until: ContinuousClock.Instant, failures: Int)] = [:]
+    private var gates: [String: (requestID: String, until: ContinuousClock.Instant, failures: Int)] = [:]
     private static let invalid = BridgeError("session_renewal_invalid")
 
     private struct Send {
-        let pending: PendingRenewal
-        let raw: String
+        var pending: PendingRenewal
+        var raw: String
         let created: Bool
     }
 
@@ -116,9 +118,16 @@ actor SessionRenewal {
 
     init(store: SecureStore, lifecycle: SessionLifecycle, history: SessionHistory,
          transport: @escaping Transport = SessionRenewalAPI.rotate) {
+        self.init(store: store, lifecycle: lifecycle, history: history,
+                  retryClock: { (Date(), ContinuousClock().now) }, transport: transport)
+    }
+
+    init(store: SecureStore, lifecycle: SessionLifecycle, history: SessionHistory,
+         retryClock: @escaping RetryClock, transport: @escaping Transport) {
         self.store = store
         self.lifecycle = lifecycle
         self.history = history
+        self.retryClock = retryClock
         self.transport = transport
     }
 
@@ -145,14 +154,14 @@ actor SessionRenewal {
             let plan = try prepare(account, ticket: ticket, upgrade: upgrade,
                                    refreshNow: force || followedUp, serverDecides: force && !followedUp,
                                    refused: refused)
-            let send: Send
+            var send: Send
             switch plan {
             case let .done(raw, renewable):
                 return ["state": renewable ? "renewable" : "classic", "payload": raw]
             case let .send(request):
                 send = request
             }
-            let outcome = try await exchange(account, send: send, ticket: ticket)
+            let outcome = try await exchange(account, send: &send, ticket: ticket)
             let answer = try commit(account, ticket: ticket, send: send, outcome: outcome)
             guard let answer else {
                 if restarted {
@@ -188,9 +197,8 @@ actor SessionRenewal {
                     // Making a different request for the same grant invalidates the session.
                     guard let pending = PendingRenewal(stored: original) else { throw Self.invalid }
                     if pending.matches(access: access, refresh: refresh) {
-                        if let refresh, !serverDecides, history.expired(account, refresh) {
-                            throw BridgeError("session_refresh_expired")
-                        }
+                        // The server may already have renewed this grant. Only
+                        // its response to the saved operation can settle that.
                         plan = .send(Send(pending: pending, raw: original, created: false))
                         return
                     }
@@ -276,7 +284,18 @@ actor SessionRenewal {
         }
     }
 
-    private func exchange(_ account: String, send: Send, ticket: UInt64) async throws -> Outcome {
+    private func exchange(_ account: String, send: inout Send, ticket: UInt64) async throws -> Outcome {
+        // A new login can use the same account. Only the original operation
+        // inherits its deadline. Restore the monotonic timer once per launch.
+        let id = send.pending.requestID
+        if send.created || gates[account]?.requestID != id {
+            gates.removeValue(forKey: account)
+            if let date = send.pending.retryNotBefore {
+                let now = retryClock()
+                let remaining = min(86_400, max(0, date.timeIntervalSince(now.date)))
+                gates[account] = (id, now.instant.advanced(by: .seconds(remaining)), 0)
+            }
+        }
         if let wait = blockedFor(account) { throw unavailable(wait) }
         for attempt in 1...2 {
             try lifecycle.check(ticket)
@@ -292,13 +311,43 @@ actor SessionRenewal {
                 }
                 let failures = min((gates[account]?.failures ?? 0) + 1, 7)
                 let delay = response.retryAfter ?? min(60, 1 << (failures - 1))
-                gates[account] = (ContinuousClock().now.advanced(by: .seconds(delay)), failures)
+                let now = retryClock()
+                gates[account] = (id, now.instant.advanced(by: .seconds(delay)), failures)
+                if response.retryAfter != nil, delay > 0 {
+                    let date = now.date.addingTimeInterval(TimeInterval(delay))
+                    try saveDeadline(date, account: account, send: &send, ticket: ticket)
+                }
             }
             let wait = blockedFor(account)
             guard attempt < 2, (wait ?? 0) <= 3 else { throw unavailable(wait) }
             try await Task.sleep(for: .seconds(max(wait ?? 0, 1)))
+            // A replacement on the same account can retire this request
+            // during the wait without a cross-account lifecycle transition.
+            try lifecycle.current(ticket) {
+                guard try store.read(StoreKeys.accountSessionRenewalPending(account)) == send.raw else {
+                    throw BridgeError.cancelled
+                }
+            }
         }
         throw unavailable(nil)
+    }
+
+    private func saveDeadline(_ date: Date, account: String, send: inout Send, ticket: UInt64) throws {
+        var pending = send.pending
+        pending.retryNotBefore = date
+        let updated = pending.encoded
+        try lifecycle.current(ticket) {
+            try store.commit { tx in
+                try tx.requireSession(account)
+                let slot = StoreKeys.accountSessionRenewalPending(account)
+                guard tx.read(slot) == send.raw else { throw BridgeError.cancelled }
+                tx.write(slot, updated)
+            }
+        }
+        // A short delay may be retried within this call. Commit against the
+        // updated record so a successful retry settles this very operation.
+        send.pending = pending
+        send.raw = updated
     }
 
     private func classify(_ response: RenewalResponse, route: PendingRenewal.Route,
@@ -322,7 +371,7 @@ actor SessionRenewal {
 
     private func blockedFor(_ account: String) -> Int? {
         guard let gate = gates[account] else { return nil }
-        let remaining = ContinuousClock().now.duration(to: gate.until)
+        let remaining = retryClock().instant.duration(to: gate.until)
         guard remaining > .zero else { return nil }
         let parts = remaining.components
         return Int(parts.seconds) + (parts.attoseconds > 0 ? 1 : 0)

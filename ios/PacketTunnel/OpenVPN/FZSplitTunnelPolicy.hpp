@@ -3,7 +3,7 @@
 #define FUZEVPN_IOS_OPENVPN_SPLIT_TUNNEL_POLICY_HPP
 
 // Pure split-tunnel policy: parsing, normalization and route arithmetic.
-// Unchanged port of the Windows runner's split_tunnel_policy.h (same
+// Port of the Windows runner's split_tunnel_policy.h (same
 // namespace, same rules, same limits) so that both platforms validate and
 // subtract ranges identically. Free of platform headers.
 
@@ -403,16 +403,6 @@ struct SplitTunnelPolicy {
     return false;
   }
 };
-
-inline bool SameSplitTunnelPolicy(const SplitTunnelPolicy& left,
-                                  const SplitTunnelPolicy& right) {
-  if (left.mode != right.mode || left.allow_lan != right.allow_lan ||
-      left.prefixes.size() != right.prefixes.size() || left.domains != right.domains)
-    return false;
-  for (std::size_t index = 0; index < left.prefixes.size(); ++index)
-    if (!SameIpPrefix(left.prefixes[index], right.prefixes[index])) return false;
-  return true;
-}
 
 // Validates the UI's request at the privileged boundary. An inert request
 // (no range or domain, or local network outside exclusion mode) normalizes

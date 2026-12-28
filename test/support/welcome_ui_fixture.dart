@@ -37,6 +37,8 @@ UserProfile guestUiProfile({required bool canUseVpn}) => UserProfile(
 class WelcomeUiController extends ChangeNotifier implements VpnAppController {
   @override
   bool get canManageUnlinkedGuestReceipt => false;
+  @override
+  bool get paidProfileUnavailable => false;
 
   WelcomeUiController({GoogleAuthController? googleAuth}) {
     this.googleAuth = googleAuth ?? GoogleAuthController();
@@ -60,6 +62,8 @@ class WelcomeUiController extends ChangeNotifier implements VpnAppController {
   bool isGuestActionBusy = false;
   @override
   bool get awaitingClaimedProfile => false;
+  @override
+  final Object sessionIdentity = Object();
   @override
   String? guestMessageKey;
   @override

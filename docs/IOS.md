@@ -15,17 +15,16 @@ Simulator, la licence Xcode acceptée et les composants de première ouverture
 installés. Prévoir Git, le Python 3 de Xcode, Bash, Perl, Make, curl et shasum.
 Lancer les commandes à la racine du dépôt.
 
-Pour les builds Release et les archives pour appareil, `tools/build-ios.sh`
-et la phase Xcode de compilation native exigent Xcode 26 et le SDK
-`iphoneos` 26.0 au minimum. Ce contrôle de version ne s’applique pas au
-simulateur ni aux builds Debug et Profile hors archive.
+`tools/build-ios.sh` exige Xcode 26 et le SDK `iphoneos` 26.0 au minimum
+pour toute compilation sur appareil, y compris la Debug signée de recette
+(`--staging`). Dans Xcode, la phase native applique ce contrôle aux Release
+et aux archives sur appareil. Le simulateur en est exempt.
 
 ```bash
 xcode-select -p
 xcodebuild -version
 xcrun --sdk iphoneos --show-sdk-path
 xcrun --sdk iphonesimulator --show-sdk-path
-python3 tools/xcode/generate_project.py --check
 python3 tools/xcode/validate_project.py
 bash tools/bootstrap-ios.sh
 source .toolchain/env.sh
@@ -43,7 +42,7 @@ de Go épinglée, et `tools/build-engine.sh` refuse tout autre compilateur.
 `tools/bootstrap-ios.sh` prépare les outils dans `.toolchain/` et lance
 `flutter pub get --enforce-lockfile`. Conserver dans Git la sortie exacte de
 cette commande pour `analysis_options.yaml` et `lib/l10n/generated`, en LF.
-La CI échoue si un fichier suivi change à cette étape. Pour réutiliser les
+La CI échoue si un fichier suivi change à cette étape ou si une traduction Dart générée manque au commit. Pour réutiliser les
 caches déjà alimentés, exécuter `bash tools/bootstrap-ios.sh --offline`.
 Dans un nouveau terminal, recharger
 `source .toolchain/env.sh`.
@@ -58,11 +57,18 @@ l’[essai VoiceOver sur appareil](#recette-sur-appareil-signé).
 |---|---|
 | `bash tools/build-ios.sh` | Release sans signature dans `build/ios/iphoneos/Runner.app` |
 | `bash tools/build-ios.sh --simulator` | Debug dans `build/ios/iphonesimulator/Runner.app` |
-| `bash tools/build-ios.sh --signed` | Release avec les paramètres locaux de signature, pour un appareil de développement |
+| `bash tools/build-ios.sh --signed` | Release signée pour appareil de développement, API de production |
+| `FUZE_STAGING_API_HOST=staging.example.test bash tools/build-ios.sh --staging` | Debug signée pour appareil, après [configuration de la recette](#api-de-recette-sur-appareil-signé) |
 | `bash tools/build-native.sh` | Bibliothèques pour les deux SDK |
 | `bash tools/build-native.sh iphoneos` | Bibliothèques arm64 pour appareil |
 
-Le script vérifie la présence de `PlugIns/PacketTunnel.appex` dans le produit.
+Les chemins du tableau supposent le réglage Flutter par défaut. Avec
+`flutter config --build-dir=sorties`, le script vérifie par exemple
+`sorties/ios/iphoneos/Runner.app`. Choisir un sous-dossier du projet sans
+`..` ni lien symbolique. Les bibliothèques natives restent dans `build/ios-native`.
+Le script met de côté une éventuelle app précédente pendant la compilation.
+Il vérifie la présence de `PlugIns/PacketTunnel.appex` dans le nouveau produit
+et compare les versions des deux cibles à celle demandée.
 Seule une application signée peut être installée sur un appareil physique. Ouvrir
 `ios/Runner.xcworkspace` une fois les paquets et en-têtes préparés. Le schéma
 `Runner` initialise les dépendances Flutter avec Swift Package Manager.
@@ -99,8 +105,48 @@ Avec `--bundle <chemin.app> --require-signed`, le validateur vérifie les deux
 signatures et lit les droits effectifs de chaque cible, même sans profil
 embarqué. Il exige le bon identifiant, la capacité Packet Tunnel et l’App Group
 commun. Runner doit avoir son groupe de trousseau. Pour PacketTunnel, seul son
-propre groupe implicite est admis si Xcode l’ajoute. Le script de développement
-`bash tools/build-ios.sh --signed` et l’export ci-dessous font ce contrôle.
+propre groupe implicite est admis si Xcode l’ajoute. Les modes `--signed` et
+`--staging` du script de développement et l’export ci-dessous font ce contrôle.
+
+### API de recette sur appareil signé
+
+Release et Profile utilisent toujours `https://api.fuzevpn.com/`, y compris
+avec `--signed` et dans TestFlight. Debug l’utilise aussi par défaut. Réserver
+un appareil et des comptes de test à la recette. Avant de changer de service,
+arrêter le tunnel et fermer la session. Le coffre local de Runner et les
+déconnexions en attente sont séparés par serveur de recette, mais le profil
+VPN système et l’App Group restent communs.
+
+Ce réglage concerne les appels applicatifs de Dart et les sessions natives.
+Les sondes de connectivité du tunnel conservent leur destination publique
+(`api.fuzevpn.com/healthz`). Pour vérifier la cible des opérations du compte,
+commencer sans VPN.
+
+1. Dans `ios/Configs/Signing.local.xcconfig`, ajouter
+   `FUZE_STAGING_API_HOST = staging.example.test`. Remplacer cet exemple ici
+   et dans la commande par le nom DNS réel du service HTTPS de recette, en
+   minuscules, sans schéma, port, chemin ni barre finale.
+2. À la racine du dépôt, après préparation du Mac et de la signature, exécuter
+   `FUZE_STAGING_API_HOST=staging.example.test bash tools/build-ios.sh --staging`.
+   Le script transmet l’URL attendue à Dart via `FUZEVPN_API_BASE_URL` et vérifie
+   la valeur native `FuzeDebugAPIHost` du produit signé. En cas d’échec, ne
+   rien installer, même si une compilation antérieure reste disponible.
+3. Vérifier la ligne `Verified staging API host https://staging.example.test/`
+   et le chemin de Runner. Lancer Runner en Debug depuis Xcode sur l’appareil
+   avec la même configuration. Avant toute saisie, contrôler dans la console
+   `FuzeVPN Debug API (Dart + Runner) https://staging.example.test/`.
+   Dart utilise l’origine de Runner et refuse une valeur attendue différente.
+   Une option `--dart-define` seule ne permet donc pas de changer de serveur.
+4. Avec le compte de test, vérifier dans les traces de recette la connexion
+   (`POST /v1/auth/login`), la lecture (`GET /v1/billing/subscription`), le
+   renouvellement natif (`POST /v1/auth/session/refresh` ou
+   `POST /v1/auth/session/upgrade` pour une session à migrer) et la déconnexion
+   (`POST /v1/auth/logout`). Interrompre la recette si une opération vise un
+   autre service. Vérifier séparément l’environnement Sandbox de StoreKit.
+
+Pour revenir au Debug par défaut, enlever le réglage local et relancer une
+compilation sans le paramètre Dart de recette, par exemple
+`bash tools/build-ios.sh --simulator` pour le simulateur.
 
 ### Export local de l’IPA
 
@@ -124,14 +170,26 @@ python3 tools/xcode/export_ipa.py --app-store-id 1234567890 \
   --export-options-plist ios/Configs/ExportOptions.plist
 ```
 
-Les deux commandes prennent la version et le numéro de build de `pubspec.yaml`
-par défaut. Ajouter par exemple `--build-number 80401` pour une nouvelle build.
-Le script demande à Xcode un export local sans modification de version et
-sans envoi à Apple. Flutter peut retourner zéro après un échec d’export.
-Le script exige donc une seule IPA nouvelle ou remplacée dans `build/ios/ipa`,
-l’extrait dans un dossier temporaire puis vérifie les versions, les signatures
-et les droits de l’app et de son extension. Pour la livraison, retenir uniquement
-le chemin indiqué par `Verified IPA` après succès de la commande.
+Les deux commandes prennent par défaut la version et le numéro de build
+du `pubspec.yaml` du commit extrait. Ajouter par exemple `--build-number 80401`
+pour une nouvelle build. Une modification locale du manifeste est refusée pour
+la distribution et ignorée en mode interne.
+Le script vérifie la version et les révisions de Flutter et Dart avec le même
+contrôle que `build-ios.sh`. Il compile une copie temporaire du commit contrôlé,
+y recopie `Signing.local.xcconfig` s’il existe, prépare les dépendances avec le
+verrou du projet et demande à Xcode un export local sans modification de version
+ni envoi à Apple. Même en mode interne `FUZE_SKIP_SOURCE_URL_CHECK=1`, la copie
+part du commit `HEAD` et exclut les modifications locales.
+
+Flutter peut retourner zéro après un échec d’export. Le script exige une seule
+IPA dans le répertoire de compilation Flutter de la copie isolée, l’extrait
+puis vérifie les versions, les signatures
+et les droits de l’app et de son extension. Chaque invocation réussie conserve
+son IPA et l’archive Xcode disponible dans un nouveau sous-dossier de
+`build/ios/ipa`. Pour la livraison, retenir uniquement le chemin indiqué par
+`Verified IPA` après succès de la commande. Si l’export échoue après création
+de l’archive, retrouver celle-ci et ses symboles dans le sous-dossier
+indiqué de `build/ios/failed-exports`. Cette archive reste à vérifier.
 
 ### Google et Turnstile
 
@@ -198,6 +256,9 @@ sans autre commande Flutter ensuite : chacune réécrit
 n’est lue que par `tools/build-ios.sh`, qui ne produit pas d’archive. Sans cette
 valeur, le lien lance une recherche FuzeVPN sur l’App Store et l’archive affiche
 l’avertissement « no --dart-define=FUZE_APP_STORE_ID=<id> » dans le journal Xcode.
+Si plusieurs définitions sont présentes, la dernière prévaut, y compris si
+elle est vide ou invalide. Dans ces deux cas, la recherche et l’avertissement
+restent actifs.
 
 ### Sources MPL
 
@@ -226,9 +287,11 @@ version ou le numéro de build. Hors Xcode, le script lit `pubspec.yaml`. Il
 échoue si cette adresse ne répond pas 200 à une requête sans authentification
 ni redirection, si un fichier suivi par Git a une modification non commitée, ou
 si le tag local ou celui du dépôt public ne désigne pas `HEAD`. Le script
-refuse également les sources Go, en-têtes et correctifs du moteur absents de
-l’index, même ignorés par Git, et les entrées masquées par `assume-unchanged`
-ou `skip-worktree`. Conserver hors de `ios/engine` les sources de test locales
+refuse également les sources Go, en-têtes et correctifs du moteur, sources Dart,
+ressources Flutter et variantes de résolution absents de l’index, même ignorés
+par Git, et les entrées masquées par `assume-unchanged`
+ou `skip-worktree` dans tout l’index, y compris les deux cibles natives, leur
+configuration et le projet Xcode. Conserver hors de `ios/engine` les sources de test locales
 qui ne doivent pas entrer dans la compilation. La configuration locale de
 signature et les fichiers générés par Flutter restent autorisés. Quand le tag
 désigne déjà un autre commit, le message demande un nouveau numéro de build et
@@ -246,6 +309,12 @@ par exemple une installation ad hoc interne avant publication, lancer
 l’archive en ligne de commande avec `FUZE_SKIP_SOURCE_URL_CHECK=1` : la phase
 affiche alors un avertissement. Cette variable est interdite pour toute
 archive soumise.
+
+Lors d’une archive sur appareil, les deux cibles vérifient que le projet
+Flutter actif correspond au dossier compilé et que le fichier Dart de départ
+se trouve sous `lib/`. Après déplacement ou duplication d’un projet, régénérer
+`ios/Flutter/Generated.xcconfig` dans le nouveau dossier avec la commande
+`flutter build ios --config-only` indiquée plus haut avant d’archiver.
 
 ### Conformité d’export du chiffrement
 
@@ -379,11 +448,20 @@ confidentialité. Adapter aussi les tests du manifeste au contenu envoyé.
 - `ios/engine` est compilé avec `GOOS=ios` en archive C. L’appareil utilise arm64,
   le simulateur arm64 et x86_64. Les correctifs Xray et AmneziaWG s’appliquent
   à des copies vérifiées des sources. Les sorties de chaque SDK restent
-  séparées sous `build/ios-native`. Un verrou commun protège la lecture et
+  séparées sous `build/ios-native`. Pour le simulateur, `tools/build-native.sh`
+  prépare et vérifie les deux architectures dans les six bibliothèques, même
+  quand Xcode n’en demande qu’une. Deux compilations simultanées du simulateur
+  peuvent ainsi partager les mêmes sorties. Un verrou commun protège la lecture et
   l’écriture du cache du moteur Go, car les deux SDK partagent son en-tête.
+  Le calcul de l’empreinte et la compilation utilisent la même copie des
+  scripts, des sources, du manifeste de dépendances et des correctifs.
+  Le marqueur contient aussi l’empreinte de la bibliothèque produite.
   Le script retire le marqueur du SDK avant de remplacer la bibliothèque
   et l’en-tête, puis le publie en dernier. Une interruption entre ces étapes
   entraîne une recompilation à la prochaine demande.
+  Si l’exécutable du SDK Go privé manque et qu’une réinstallation est nécessaire,
+  le script préserve le dossier incomplet sous `.toolchain/.go-incomplete.*`
+  avant d’installer la copie vérifiée.
 - En cas d’échec de réouverture UDP après un changement de réseau, le moteur
   continue après dix refus. Le délai augmente jusqu’à 30 s. Un nouveau réseau
   interrompt l’attente et l’arrêt du tunnel termine les essais. Si la résolution
@@ -429,9 +507,12 @@ confidentialité. Adapter aussi les tests du manifeste au contenu envoyé.
     tait sur le même réseau. Elle constate ce silence après 240 s de tentatives
     d’envoi sans réponse, y compris si le système refuse les écritures UDP.
     Si aucune écriture n’a réussi pendant les 60 dernières secondes, elle
-    demande d’abord au moteur de rouvrir ses sockets. Un tunnel au repos ne
-    déclenche pas cette reprise. En Furtif, un tel silence mène à l’entrée
-    suivante, un autre réseau à la première.
+    demande au moteur de rouvrir ses sockets une seule fois pour ce silence
+    sur ce réseau. Elle vérifie ce délai à chaque nouvelle tentative, même
+    si la reprise a déjà commencé. Après un changement de réseau ou un
+    réveil qui a nécessité de rouvrir les sockets, ces 60 s repartent de
+    zéro. Un tunnel au repos ne déclenche pas cette reprise. En Furtif, un
+    tel silence mène à l’entrée suivante, un autre réseau à la première.
   - Une entrée Furtif en XHTTP qui se fige rouvre seule sa connexion après
     environ 60 s de silence. Si des données repassent à chaque fois, les 240 s
     ne sont jamais atteintes et l’extension reste sur cette entrée. Se
@@ -451,6 +532,9 @@ confidentialité. Adapter aussi les tests du manifeste au contenu envoyé.
     garde le tunnel établi tant que l’identité et le profil correspondent.
     Chaque nouvel essai Furtif exige une entrée encore valide et compatible
     avec le réseau. Tant qu’il en reste, la reprise alterne entre ces entrées.
+    Si la liste change pendant la reprise, l’extension recherche la dernière
+    entrée essayée dans la nouvelle liste et prend la suivante. Si cette
+    entrée a disparu, elle reprend à la première entrée utilisable.
     En leur absence, le mode Automatique essaie WireGuard puis le profil
     AmneziaWG du même nœud si disponible. Un choix manuel reste en Furtif.
   - L’app retient les protocoles directs bloqués : ceux qui échouent à la
@@ -470,13 +554,17 @@ confidentialité. Adapter aussi les tests du manifeste au contenu envoyé.
     (`networkChanges`). S’il a changé, l’app oublie les blocages, puis ajoute
     ceux du nouveau réseau. Perdre puis retrouver le même Wi-Fi compte aussi
     comme un changement : la connexion Automatique suivante réessaie alors une
-    fois les protocoles bloqués. VPN coupé, l’app compare seulement les
+    fois les protocoles bloqués. Au réveil sur le même Wi-Fi, rouvrir les
+    sockets faute de réponse conserve les blocages et leur durée initiale.
+    VPN coupé, l’app compare seulement les
     passerelles : deux box de même adresse restent alors indiscernables.
     L’extension ne les distingue pas non plus si l’iPhone a dormi pendant tout
     le trajet et ne lui a signalé aucun état intermédiaire.
-  - Un protocole bloqué n’est plus sauté dès que ses données passent de nouveau :
-    elles reprennent avant que l’extension le quitte, ou elle y revient et le
-    serveur répond pendant les premières secondes. Une connexion manuelle
+  - Avant de quitter un tunnel jugé figé, l’extension relit le compteur de
+    données du pair. Une seule réponse depuis le constat de gel, sur le même
+    moteur et le même réseau, annule la bascule et lève le blocage. Celui-ci
+    est aussi levé si l’extension revient au protocole et que le serveur
+    répond pendant les premières secondes. Une connexion manuelle
     réussie au même serveur lève aussi le blocage de ce protocole. Une poignée
     de main seule ne suffit pas. La dernière option n’est jamais retirée.
   - Un protocole direct choisi à la main n’a pas de suite. L’accueil affiche
@@ -484,6 +572,10 @@ confidentialité. Adapter aussi les tests du manifeste au contenu envoyé.
 
 ### OpenVPN
 
+- Une seule lecture du manifeste définit les archives OpenVPN et la clé du cache
+  pour les deux SDK. Pour réutiliser le cache, le constructeur vérifie l’empreinte de tous
+  les en-têtes et fichiers sources générés, des notices et des bibliothèques.
+  Une sortie manquante ou altérée entraîne une reconstruction.
 - OpenVPN est manuel. `tools/build-openvpn.sh` prépare Core 3.12_git (`master`,
   commit `566cd3a5`, fusion de `release/3.11.8`), OpenSSL, Asio, LZ4 et fmt. Ce
   commit, qui s’annonce `3.12_git:master`, n’est pas la version publiée 3.11.8 :
@@ -507,6 +599,16 @@ confidentialité. Adapter aussi les tests du manifeste au contenu envoyé.
   `tools/tests/openvpn.sh` vérifie ces deux règles.
   Suivre les avis de sécurité de `master` et de la ligne 3.11.x. Xcode compile
   l’adaptateur Objective-C++ et Core dans PacketTunnel.
+- **Reprise réseau.** Pendant la première négociation, Core peut réessayer après
+  un événement non fatal `TRANSPORT_ERROR`, `CLIENT_RESTART` ou `TUN_ERROR`.
+  Le délai total reste de 25 s. Une annulation ou un refus définitif met fin
+  à la tentative. Après un changement de réseau ou un réveil, l’extension
+  attend une seconde et vérifie si Core a déjà rouvert sa socket sur le
+  réseau courant avant de lui demander de se reconnecter.
+  Après 15 contrôles consécutifs sans progression de l’horloge de Core,
+  l’extension retire la preuve de connexion et les compteurs de trafic,
+  puis demande l’arrêt du moteur. Seule une nouvelle tentative peut rétablir
+  cette preuve. La surveillance effectue un contrôle par seconde d’activité.
 - **Identité.** L’app conserve la clé P-256 chiffrée et la fournit en mémoire
   à Core. La demande de signature de certificat (CSR) porte le nom `FuzeVPN iOS`.
   Une reprise réseau réutilise le profil déjà remis en mémoire.
@@ -527,7 +629,10 @@ confidentialité. Adapter aussi les tests du manifeste au contenu envoyé.
   ou expire dans les 7 jours, l’app vérifie l’accès, les appareils et les
   familles IP. Elle prépare une CSR sans toucher aux clés actives, puis
   l’envoie à travers le tunnel. Si l’app est masquée avant l’envoi, elle
-  reprend au retour suivant.
+  reprend au retour suivant. Une observation manquante ou une reprise réseau
+  du même tunnel conserve la demande en cours si le protocole, le lieu et
+  l’instant de début restent identiques. Un arrêt ou un remplacement
+  l’invalide.
 - **Perte de réponse.** L’API révoque l’ancien certificat et attend jusqu’à
   8 s que le nœud l’applique avant de répondre. Le nœud ferme alors la session de ce
   certificat. La réponse peut donc se perdre. Si le client a commencé
@@ -536,11 +641,18 @@ confidentialité. Adapter aussi les tests du manifeste au contenu envoyé.
   la reconnaît et redonne le certificat sans compter une nouvelle émission.
   La fenêtre de réponse est de 10 s par POST initial. Un 401 reçu avant
   expiration laisse le tunnel intact pendant le renouvellement de session.
-  Avant l’écriture, l’app vérifie encore sa visibilité et le tunnel visé.
+  Avant l’écriture, l’app vérifie encore sa visibilité, le tunnel visé et
+  les délais reçus entre-temps pour ce compte et cet appareil.
   Après l’arrêt, le budget de trois renvois inclut les replis de famille IP.
   Dès le premier 409, le client respecte `Retry-After`. Les renvois successifs
-  sont espacés d’au moins 2 s. Un délai de plus de 10 s ou celui de la dernière
-  tentative rend la main. Le client garde alors l’échéance par identité, au
+  sont espacés d’au moins 2 s. Sur un 409 d’attente, il accepte une pause
+  annulable de 30 s maximum pour laisser la file serveur reprendre le travail.
+  Si une ancienne API répète trois fois le délai de 2 s, le dernier renvoi
+  attend au moins 15 s depuis la première réponse. Un 409 illisible et sans
+  délai peut encore être repris si la même opération a déjà été annoncée
+  en attente. Un délai plus long, un délai supérieur à 10 s hors de cette
+  file ou celui de la dernière tentative rend la main.
+  Le client garde alors l’échéance par identité, au
   maximum 24 h en mémoire, et reprend lors d’un retour éligible. La fermeture
   du processus efface ce délai. Le VPN reste coupé jusqu’à la reconnexion.
   Pendant le traitement, l’app garde une tâche d’arrière-plan (`setAppRequest`).
@@ -598,7 +710,6 @@ exécuter les commandes suivantes dans Bash à la racine du dépôt.
 ```bash
 source .toolchain/env.sh
 for script in tools/*.sh tools/lib/*.sh tools/tests/*.sh; do bash -n "$script" || exit 1; done
-python3 tools/xcode/generate_project.py --check
 python3 tools/xcode/validate_project.py
 python3 -B tools/tests/test_openvpn_build.py
 python3 -B tools/tests/test_ios_release_checks.py
@@ -626,7 +737,13 @@ Pour une passe complète sur Windows, lancer aussi `flutter analyze --no-pub` et
 `flutter test --no-pub --reporter expanded --concurrency=4`. Cette dernière
 commande inclut les images de référence. Le contrôle complémentaire
 `python3 -B tools/tests/test_generate_translations.py` teste le générateur
-sur des traductions synthétiques. Faire relire séparément les textes de l’app.
+sur des traductions synthétiques. La CI vérifie aussi les 70 packs du dépôt
+avec `python3 -B tools/generate_translations.py --check`. Après modification
+des packs, lancer `python3 -B tools/generate_translations.py` puis
+`flutter gen-l10n`. Le premier génère les catalogues ARB, les noms de pays
+et les correspondances simples de `lib/l10n/app_copy.g.dart`. Les cas
+particuliers de `app_copy.dart` restent manuels. Les ressources XML Android
+sont produites uniquement avec `--android`. Faire relire séparément les textes.
 
 | Contrôle | Portée |
 |---|---|
@@ -754,8 +871,10 @@ test est publique. Ne jamais installer cette autorité dans le trousseau systèm
 
 ### Recette sur appareil signé
 
-Installer une build signée sur iPhone ou iPad. Utiliser des comptes de test
-et le service de recette. Pour chaque essai, relever la build, le modèle,
+Installer sur iPhone ou iPad la [Debug signée pour la recette](#api-de-recette-sur-appareil-signé)
+et vérifier le service avant d’utiliser les comptes de test. Les contrôles
+propres à TestFlight ou à l’archive se font séparément en production.
+Pour chaque essai, relever la build, le modèle,
 la version d’iOS, le réseau, le protocole, le résultat et le délai observés.
 Les délais ci-dessous sont des critères à mesurer. Conserver les traces
 sans identifiant personnel, jeton, adresse réelle ni profil VPN.
@@ -925,10 +1044,21 @@ sans identifiant personnel, jeton, adresse réelle ni profil VPN.
    - Provoquer un 401, puis masquer l’app pendant le renouvellement de
      session. Aucun nouvel envoi de CSR ne doit partir en arrière-plan.
      Le tunnel valide reste en place.
-   - Faire répondre `409 openvpn_operation_pending` avec `Retry-After` de 7 s,
-     puis de plus de 10 s. Vérifier le premier délai, puis la disponibilité
-     des commandes pendant le report. Changer de protocole et revenir au
-     choix initial doit annuler l’ancienne reprise.
+   - Masquer l’app après un refus IPv6, avant l’envoi du repli IPv4.
+     Le tunnel reste actif jusqu’au retour. Si le repli est déjà parti,
+     la réponse doit au contraire être traitée sans afficher d’avis de repli.
+   - Retarder une activation déjà acceptée pendant une perte d’observation
+     du tunnel ou une reprise réseau. Vérifier une seule reconnexion si le
+     lieu et l’heure de démarrage sont inchangés. Refaire avec un arrêt
+     volontaire du VPN et vérifier l’absence de reconnexion.
+   - Retarder un 429 de 300 s, arrêter la connexion et relancer OpenVPN.
+     Libérer le refus pendant l’ouverture HTTP suivante. Aucune nouvelle
+     demande de profil ne doit partir pour cet appareil avant l’échéance.
+   - Faire répondre `409 openvpn_operation_pending` avec `Retry-After` de 2,
+     6, 15, 30 puis 60 s dans des essais distincts. Vérifier l’absence
+     d’envoi anticipé et l’annulation pendant les pauses. À 60 s, vérifier
+     la disponibilité des commandes pendant le report. Changer de protocole
+     et revenir au choix initial doit annuler l’ancienne reprise.
    - Émettre un certificat de 2 heures, connecter OpenVPN, passer l’app en
      arrière-plan puis la rouvrir. Vérifier la reconnexion au même lieu après
      une brève coupure et la nouvelle échéance `NotAfter`. Les réouvertures
@@ -988,10 +1118,11 @@ sans identifiant personnel, jeton, adresse réelle ni profil VPN.
    retour, absente ou vieille de plus de 3 s doit donner `phase=unknown`.
    Après un arrêt en échec, vérifier que le rapport garde l’erreur et écarte
    les anciens compteurs et familles IP.
-9. Sur une build TestFlight, ouvrir Compte > Licences des composants. Le lien
-   doit viser `https://github.com/FuzeVPN/ios-app/tree/ios-v<version>-<build>`
-   avec la version et le build installés, et l’adresse doit répondre
-   publiquement.
+9. Sur une build TestFlight, ouvrir Compte > Licences des composants.
+   Copier l’adresse puis toucher le lien. Les deux actions doivent donner
+   `https://github.com/FuzeVPN/ios-app/tree/ios-v<version>-<build>`
+   avec la version et le build installés. Vérifier l’accès public au tag.
+   Si iOS refuse d’ouvrir le lien, vérifier que l’adresse reste copiable.
 10. Après la première archive, le journal Xcode affiche l’avertissement « no
     valid ITSEncryptionExportComplianceCode » tant que le code manque. Il
     disparaît une fois le code ajouté à `Info.plist`.

@@ -587,7 +587,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'VPN förblir aktivt när du lämnar appen. Använd Koppla från på fliken Anslutning för att stänga av det.';
+      'VPN kan köras i bakgrunden. När OpenVPN-certifikatet förnyas kan anslutningen brytas och det kan ta tid att ansluta igen. Använd Koppla från på fliken Anslutning för att stänga av det.';
 
   @override
   String get theme_system => 'System';
@@ -1066,9 +1066,9 @@ class AppLocalizationsSv extends AppLocalizations {
       'wireguard_identity_in_use': 'WireGuard-identiteten används redan',
       'wireguard_configuration_invalid': 'Ogiltig WireGuard-konfiguration',
       'wireguard_operation_pending': 'WireGuard-åtgärden är fortfarande aktiv',
-      'wireguard_start_failed': 'WireGuard-starten nekades',
+      'wireguard_start_failed': '$protocol-starten nekades',
       'wireguard_stop_timeout': 'WireGuard-avstängningen bekräftades inte',
-      'wireguard_handshake_timeout': 'WireGuard svarade inte',
+      'wireguard_handshake_timeout': '$protocol svarade inte',
       'openvpn_connection_timeout': 'OpenVPN svarade inte',
       'openvpn_core_unavailable': 'OpenVPN-motorn är inte tillgänglig',
       'openvpn_operation_pending': 'OpenVPN-sessionen är fortfarande aktiv',
@@ -1220,7 +1220,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'wireguard_operation_pending':
           'Den tidigare WireGuard-åtgärden har ännu inte släppt sin inbyggda tjänst.',
       'wireguard_start_failed':
-          'WireGuard-motorn nekade aktivering av konfigurationen.',
+          '$protocol-motorn nekade aktivering av konfigurationen.',
       'wireguard_stop_timeout':
           'WireGuard-tjänsten bekräftade inte att VPN-gränssnittet släpptes inom tidsgränsen.',
       'wireguard_handshake_timeout':
@@ -1306,8 +1306,7 @@ class AppLocalizationsSv extends AppLocalizations {
           'Ett JNI-anrop till OpenVPN Core överskred sin maximala varaktighet.',
       'openvpn_start_failed':
           'Android-tjänsten är klar, men OpenVPN Core godkände inte att profilen startades.',
-      'openvpn_connection_failed':
-          'OpenVPN Core stoppades innan CONNECTED-händelsen skickades.',
+      'openvpn_connection_failed': 'Starta en ny anslutning i appen.',
       'openvpn_core_status_error':
           'Den inbyggda OpenVPN-loopen avslutades med ett fel utan någon mer specifik sluthändelse.',
       'openvpn_stopped_before_connected':
@@ -2301,6 +2300,10 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'Ditt konto har skapats. Din prenumeration och VPN-åtkomst är kvar.';
+
+  @override
+  String get guest_claimRecovered =>
+      'Ditt befintliga konto har återställts. E-postadressen och lösenordet som du nyss angav sparades inte.';
 
   @override
   String get guest_emailExists =>

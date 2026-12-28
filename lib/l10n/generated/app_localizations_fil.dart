@@ -596,7 +596,7 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'Mananatiling naka-on ang VPN kapag umalis ka sa app. Para ihinto ito, gamitin ang Idiskonekta sa tab na Koneksyon.';
+      'Maaaring gumana ang VPN sa background. Kapag nire-renew ang sertipiko ng OpenVPN, maaaring maputol ang koneksyon at matagalan ang muling pagkonekta. Para ihinto ito, gamitin ang Idiskonekta sa tab na Koneksyon.';
 
   @override
   String get theme_system => 'System';
@@ -1096,9 +1096,9 @@ class AppLocalizationsFil extends AppLocalizations {
       'wireguard_configuration_invalid':
           'Hindi wastong configuration ng WireGuard',
       'wireguard_operation_pending': 'Aktibo pa rin ang operasyon ng WireGuard',
-      'wireguard_start_failed': 'Tinanggihan ang pagsisimula ng WireGuard',
+      'wireguard_start_failed': 'Tinanggihan ang pagsisimula ng $protocol',
       'wireguard_stop_timeout': 'Hindi nakumpirma ang paghinto ng WireGuard',
-      'wireguard_handshake_timeout': 'Hindi tumugon ang WireGuard',
+      'wireguard_handshake_timeout': 'Hindi tumugon ang $protocol',
       'openvpn_connection_timeout': 'Hindi tumugon ang OpenVPN',
       'openvpn_core_unavailable': 'Hindi magagamit ang OpenVPN engine',
       'openvpn_operation_pending': 'Aktibo pa rin ang session ng OpenVPN',
@@ -1260,7 +1260,7 @@ class AppLocalizationsFil extends AppLocalizations {
       'wireguard_operation_pending':
           'Hindi pa nailalabas ng nakaraang operasyon ng WireGuard ang native service nito.',
       'wireguard_start_failed':
-          'Tinanggihan ng WireGuard engine ang pag-activate ng configuration.',
+          'Tinanggihan ng $protocol engine ang pag-activate ng configuration.',
       'wireguard_stop_timeout':
           'Hindi nakumpirma ng serbisyo ng WireGuard ang pag-release ng interface ng VPN sa itinakdang oras.',
       'wireguard_handshake_timeout':
@@ -1347,8 +1347,7 @@ class AppLocalizationsFil extends AppLocalizations {
           'Lumampas sa maximum na tagal ang JNI call sa OpenVPN Core.',
       'openvpn_start_failed':
           'Handa na ang serbisyo ng Android, ngunit hindi tinanggap ng OpenVPN Core ang pagsisimula ng profile.',
-      'openvpn_connection_failed':
-          'Nahinto ang OpenVPN Core bago ilabas ang CONNECTED event.',
+      'openvpn_connection_failed': 'Magsimula ng bagong koneksyon sa app.',
       'openvpn_core_status_error':
           'Nagtapos ang native OpenVPN loop nang may error at walang mas tiyak na terminal event.',
       'openvpn_stopped_before_connected':
@@ -2345,6 +2344,10 @@ class AppLocalizationsFil extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'Nagawa na ang iyong account. Napanatili ang iyong subscription at access sa VPN.';
+
+  @override
+  String get guest_claimRecovered =>
+      'Naibalik ang dati mong account. Hindi ginamit ang email address at password na inilagay mo ngayon.';
 
   @override
   String get guest_emailExists =>

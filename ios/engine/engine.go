@@ -3,6 +3,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json/v2"
 	"math"
 	"runtime"
@@ -18,15 +19,34 @@ var engine struct {
 	nextHandle int32
 	// fuze_stop_all increments epoch: a start it overtook does not
 	// register its object but stops it.
-	epoch uint64
+	epoch    uint64
+	draining chan struct{}
 
-	tunnel         *tunnel
-	tunnelHandle   int32
-	tunnelStarting bool
+	tunnel       *tunnel
+	tunnelHandle int32
+	tunnelChange engineChange
 
-	stealth         *stealthInstance
-	stealthHandle   int32
-	stealthStarting bool
+	stealth       *stealthInstance
+	stealthHandle int32
+	stealthChange engineChange
+}
+
+// A kind stays reserved from admission to publication or complete cleanup.
+// The provider can join a concurrent start or stop without holding the
+// registry lock while waiting for the device to release its resources.
+type engineChange struct {
+	done   chan struct{}
+	cancel context.CancelFunc
+}
+
+func (c *engineChange) beginLocked(cancel context.CancelFunc) {
+	c.done = make(chan struct{})
+	c.cancel = cancel
+}
+
+func (c *engineChange) endLocked() {
+	close(c.done)
+	*c = engineChange{}
 }
 
 // Versions reported by fuze_engine_info. go.mod pins the same modules
@@ -37,7 +57,7 @@ const (
 	amneziaWGProtocol = "3.1"
 )
 
-// A start reserves its kind (tunnelStarting, stealthStarting) and takes a
+// A start reserves its kind (tunnelChange, stealthChange) and takes a
 // handle only once its object runs: a failed start consumes no handle.
 func exhaustedLocked() bool { return engine.nextHandle == math.MaxInt32 }
 
@@ -56,6 +76,13 @@ func registerLocked() int32 {
 // device. It clears data before returning.
 func tunnelStart(kind tunnelKind, fd int32, data []byte) int32 {
 	defer clear(data)
+	engine.Lock()
+	epoch := engine.epoch
+	draining := engine.draining != nil
+	engine.Unlock()
+	if draining {
+		return codeBusy
+	}
 	invalidLog := logWGInvalidConfig
 	if kind == kindAmneziaWG {
 		invalidLog = logAWGInvalidConfig
@@ -76,7 +103,11 @@ func tunnelStart(kind tunnelKind, fd int32, data []byte) int32 {
 	defer config.wipe()
 
 	engine.Lock()
-	if engine.tunnel != nil || engine.tunnelStarting {
+	if epoch != engine.epoch {
+		engine.Unlock()
+		return codeEngineStopped
+	}
+	if engine.tunnel != nil || engine.tunnelChange.done != nil {
 		engine.Unlock()
 		return codeBusy
 	}
@@ -94,30 +125,29 @@ func tunnelStart(kind tunnelKind, fd int32, data []byte) int32 {
 		engine.Unlock()
 		return codeExhausted
 	}
-	engine.tunnelStarting = true
-	epoch := engine.epoch
+	ctx, cancel := context.WithCancel(context.Background())
+	engine.tunnelChange.beginLocked(cancel)
 	engine.Unlock()
 
-	t, code := openTunnel(config, fd, relay)
+	t, code := openTunnel(ctx, config, fd, relay)
+	cancel()
 
 	engine.Lock()
-	engine.tunnelStarting = false
-	if code != codeOK {
+	if epoch != engine.epoch || (relay != nil && (relay != engine.stealth || !relay.alive())) {
+		code = codeEngineStopped
+	} else if code == codeOK {
+		code = registerLocked()
+	}
+	if code >= 0 {
+		engine.tunnel, engine.tunnelHandle = t, code
+	} else if t != nil {
 		engine.Unlock()
-		return code
-	}
-	handle := codeEngineStopped
-	if epoch == engine.epoch && (relay == nil || relay == engine.stealth && relay.alive()) {
-		handle = registerLocked()
-	}
-	if handle >= 0 {
-		engine.tunnel, engine.tunnelHandle = t, handle
-	}
-	engine.Unlock()
-	if handle < 0 {
 		t.stop()
+		engine.Lock()
 	}
-	return handle
+	engine.tunnelChange.endLocked()
+	engine.Unlock()
+	return code
 }
 
 func lookupTunnel(handle int32) *tunnel {
@@ -163,8 +193,12 @@ func tunnelStop(handle int32) {
 		return
 	}
 	engine.tunnel = nil
+	engine.tunnelChange.beginLocked(nil)
 	engine.Unlock()
 	t.stop()
+	engine.Lock()
+	engine.tunnelChange.endLocked()
+	engine.Unlock()
 }
 
 // stealthStart returns the relay handle and its loopback UDP port. It
@@ -172,7 +206,7 @@ func tunnelStop(handle int32) {
 func stealthStart(data []byte, boundIf uint32) (int32, uint16) {
 	defer clear(data)
 	engine.Lock()
-	if engine.stealth != nil || engine.stealthStarting {
+	if engine.draining != nil || engine.stealth != nil || engine.stealthChange.done != nil {
 		engine.Unlock()
 		return codeBusy, 0
 	}
@@ -180,31 +214,30 @@ func stealthStart(data []byte, boundIf uint32) (int32, uint16) {
 		engine.Unlock()
 		return codeExhausted, 0
 	}
-	engine.stealthStarting = true
+	engine.stealthChange.beginLocked(nil)
 	epoch := engine.epoch
 	engine.Unlock()
 
 	instance, code := openStealth(data, boundIf)
 
 	engine.Lock()
-	engine.stealthStarting = false
-	if code != codeOK {
+	if epoch != engine.epoch {
+		code = codeEngineStopped
+	} else if code == codeOK {
+		code = registerLocked()
+	}
+	var port uint16
+	if code >= 0 {
+		engine.stealth, engine.stealthHandle = instance, code
+		port = instance.port
+	} else if instance != nil {
 		engine.Unlock()
-		return code, 0
-	}
-	handle := codeEngineStopped
-	if epoch == engine.epoch {
-		handle = registerLocked()
-	}
-	if handle >= 0 {
-		engine.stealth, engine.stealthHandle = instance, handle
-	}
-	engine.Unlock()
-	if handle < 0 {
 		instance.stop()
-		return handle, 0
+		engine.Lock()
 	}
-	return handle, instance.port
+	engine.stealthChange.endLocked()
+	engine.Unlock()
+	return code, port
 }
 
 // stealthAlive: 1 while the relay runs, 0 once Xray stopped by itself.
@@ -228,24 +261,48 @@ func stealthStop(handle int32) {
 		return
 	}
 	engine.stealth = nil
+	engine.stealthChange.beginLocked(nil)
 	engine.Unlock()
 	instance.stop()
+	engine.Lock()
+	engine.stealthChange.endLocked()
+	engine.Unlock()
 }
 
-// stopAll stops the tunnel, then the relay, and makes any start in
-// progress stop what it opens.
+// stopAll cancels admission and waits for every earlier operation to drop
+// its resources. Another stop joins the same barrier.
 func stopAll() {
 	engine.Lock()
+	if done := engine.draining; done != nil {
+		engine.Unlock()
+		<-done
+		return
+	}
+	engine.draining = make(chan struct{})
 	engine.epoch++
+	if cancel := engine.tunnelChange.cancel; cancel != nil {
+		cancel()
+	}
+	tunnelDone, stealthDone := engine.tunnelChange.done, engine.stealthChange.done
 	t, instance := engine.tunnel, engine.stealth
 	engine.tunnel, engine.stealth = nil, nil
 	engine.Unlock()
+	if tunnelDone != nil {
+		<-tunnelDone
+	}
 	if t != nil {
 		t.stop()
+	}
+	if stealthDone != nil {
+		<-stealthDone
 	}
 	if instance != nil {
 		instance.stop()
 	}
+	engine.Lock()
+	close(engine.draining)
+	engine.draining = nil
+	engine.Unlock()
 }
 
 // engineInfo is the JSON of fuze_engine_info. "xray" is null unless this

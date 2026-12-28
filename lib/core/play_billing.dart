@@ -236,6 +236,7 @@ class PlayPurchase {
     required this.acknowledged,
     this.suspended = false,
     this.storeKitTransactionId,
+    this.storeKitPurchaseDateMillis,
     this.unfinishedOnly = false,
   });
   final String productId, purchaseToken, state;
@@ -246,11 +247,16 @@ class PlayPurchase {
   /// to reconciliation. The API still requires the complete signed evidence.
   final String? storeKitTransactionId;
 
+  /// Signed transaction date for matching an Apple approval to its sheet.
+  /// It never decides whether access is granted.
+  final int? storeKitPurchaseDateMillis;
+
   /// An unfinished transaction is not evidence of a current subscription.
   final bool unfinishedOnly;
 
   /// Inactive purchase evidence can recover its owner, never grant VPN access.
   final bool suspended;
+
   factory PlayPurchase.fromJson(
     Map<dynamic, dynamic> json, {
     bool unfinishedOnly = false,
@@ -277,6 +283,12 @@ class PlayPurchase {
             !RegExp(r'^(0|[1-9][0-9]{0,19})$').hasMatch(transactionId))) {
       throw const FormatException('invalid_transaction_id');
     }
+    final purchaseDate = BillingStore.current == BillingStore.appStore
+        ? json['purchaseDateMillis']
+        : null;
+    if (purchaseDate != null && (purchaseDate is! int || purchaseDate < 0)) {
+      throw const FormatException('invalid_storekit_purchase_date');
+    }
     return PlayPurchase(
       productId: 'premium',
       purchaseToken: _text(json, 'purchaseToken'),
@@ -285,6 +297,7 @@ class PlayPurchase {
       acknowledged: json['acknowledged'] as bool,
       suspended: json['suspended'] as bool? ?? false,
       storeKitTransactionId: transactionId as String?,
+      storeKitPurchaseDateMillis: purchaseDate as int?,
       unfinishedOnly: unfinishedOnly,
     );
   }
@@ -307,6 +320,13 @@ class PlayBillingException implements Exception {
   final String code;
   @override
   String toString() => 'PlayBillingException';
+}
+
+/// An incomplete read can still provide individually verified receipts.
+/// Only a complete inventory can prove that a purchase has disappeared.
+class IncompleteStoreKitInventory extends PlayBillingException {
+  const IncompleteStoreKitInventory(this.purchases) : super('unavailable');
+  final List<PlayPurchase> purchases;
 }
 
 bool validBillingAccountId(String value) {

@@ -600,7 +600,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'Το VPN παραμένει ενεργό όταν φεύγετε από την εφαρμογή. Για να το σταματήσετε, χρησιμοποιήστε την επιλογή Αποσύνδεση στην καρτέλα Σύνδεση.';
+      'Το VPN μπορεί να λειτουργεί στο παρασκήνιο. Κατά την ανανέωση του πιστοποιητικού OpenVPN, η σύνδεση ενδέχεται να διακοπεί και η επανασύνδεση να καθυστερήσει. Για να το σταματήσετε, χρησιμοποιήστε την επιλογή Αποσύνδεση στην καρτέλα Σύνδεση.';
 
   @override
   String get theme_system => 'Σύστημα';
@@ -1095,9 +1095,9 @@ class AppLocalizationsEl extends AppLocalizations {
       'wireguard_identity_in_use': 'Η ταυτότητα WireGuard χρησιμοποιείται ήδη',
       'wireguard_configuration_invalid': 'Μη έγκυρη διαμόρφωση WireGuard',
       'wireguard_operation_pending': 'Η λειτουργία WireGuard παραμένει ενεργή',
-      'wireguard_start_failed': 'Η εκκίνηση του WireGuard απορρίφθηκε',
+      'wireguard_start_failed': 'Η εκκίνηση του $protocol απορρίφθηκε',
       'wireguard_stop_timeout': 'Ο τερματισμός του WireGuard δεν επιβεβαιώθηκε',
-      'wireguard_handshake_timeout': 'Το WireGuard δεν ανταποκρίθηκε',
+      'wireguard_handshake_timeout': 'Το $protocol δεν ανταποκρίθηκε',
       'openvpn_connection_timeout': 'Το OpenVPN δεν ανταποκρίθηκε',
       'openvpn_core_unavailable': 'Η μηχανή OpenVPN δεν είναι διαθέσιμη',
       'openvpn_operation_pending': 'Η συνεδρία OpenVPN παραμένει ενεργή',
@@ -1260,7 +1260,7 @@ class AppLocalizationsEl extends AppLocalizations {
       'wireguard_operation_pending':
           'Η προηγούμενη λειτουργία WireGuard δεν έχει ακόμη απελευθερώσει την εγγενή υπηρεσία.',
       'wireguard_start_failed':
-          'Η μηχανή WireGuard απέρριψε την ενεργοποίηση της διαμόρφωσης.',
+          'Η μηχανή $protocol απέρριψε την ενεργοποίηση της διαμόρφωσης.',
       'wireguard_stop_timeout':
           'Η υπηρεσία WireGuard δεν επιβεβαίωσε την απελευθέρωση της διεπαφής VPN εντός του χρονικού ορίου.',
       'wireguard_handshake_timeout':
@@ -1346,8 +1346,7 @@ class AppLocalizationsEl extends AppLocalizations {
           'Μια κλήση JNI στο OpenVPN Core ξεπέρασε τη μέγιστη διάρκειά της.',
       'openvpn_start_failed':
           'Η υπηρεσία Android είναι έτοιμη, αλλά το OpenVPN Core δεν αποδέχτηκε την εκκίνηση του προφίλ.',
-      'openvpn_connection_failed':
-          'Το OpenVPN Core σταμάτησε πριν εκπέμψει το συμβάν CONNECTED.',
+      'openvpn_connection_failed': 'Ξεκινήστε νέα σύνδεση στην εφαρμογή.',
       'openvpn_core_status_error':
           'Ο εγγενής βρόχος OpenVPN τερματίστηκε με σφάλμα και χωρίς πιο συγκεκριμένο τελικό συμβάν.',
       'openvpn_stopped_before_connected':
@@ -2343,6 +2342,10 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'Ο λογαριασμός σου δημιουργήθηκε. Η συνδρομή και η πρόσβαση στο VPN διατηρούνται.';
+
+  @override
+  String get guest_claimRecovered =>
+      'Ανακτήθηκε ο λογαριασμός που δημιουργήσατε νωρίτερα. Το email και ο κωδικός πρόσβασης που μόλις εισαγάγατε δεν αποθηκεύτηκαν.';
 
   @override
   String get guest_emailExists =>

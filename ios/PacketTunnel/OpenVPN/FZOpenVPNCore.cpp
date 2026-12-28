@@ -200,19 +200,26 @@ class CoreClient final : public openvpn::ClientAPI::OpenVPNClient {
 
     void clock_tick() override { ticks_.fetch_add(1, std::memory_order_relaxed); }
 
+    bool Stalled() const { return stalled_.load(); }
+
     // Sampled once a second under client_mutex. A suspended process does
-    // not accumulate missed samples when iOS wakes it up.
-    bool Stalled() {
+    // not accumulate missed samples when iOS wakes it up. Revoke proof
+    // before asking the worker to stop: that thread might never run again.
+    bool DetectStall() {
+        if (Stalled()) return false;
         const auto ticks = ticks_.load(std::memory_order_relaxed);
         if (ticks != last_ticks_) {
             last_ticks_ = ticks;
             silent_samples_ = 0;
             return false;
         }
-        return ++silent_samples_ == 15;
+        if (++silent_samples_ < 15) return false;
+        stalled_.store(true);
+        return true;
     }
 
     void event(const openvpn::ClientAPI::Event &event) override {
+        if (Stalled()) return;
         diagnostics_->Event(event.name);
         bool protection_ready = true;
         if (event.name == "CONNECTED") {
@@ -226,11 +233,12 @@ class CoreClient final : public openvpn::ClientAPI::OpenVPNClient {
         }
         {
             std::lock_guard<std::mutex> lock(mutex_);
+            if (Stalled() || connection_.terminal) return;
             connection_.Event(event.name, event.error, event.fatal, protection_ready);
             if (event.error || event.fatal) impl_.SetFailure(ClassifyOpenVpnCoreEvent(event.name, event.info));
         }
         condition_.notify_all();
-        if (event.name == "CONNECTED" && protection_ready) {
+        if (event.name == "CONNECTED" && protection_ready && !event.error && !event.fatal) {
             impl_.PeerHealth(attempt_, true);
         } else if (event.name == "RECONNECTING") {
             impl_.PeerHealth(attempt_, false);
@@ -362,7 +370,14 @@ class CoreClient final : public openvpn::ClientAPI::OpenVPNClient {
 
     void tun_builder_establish_lite() override {}
 
-    void tun_builder_teardown(bool) override { impl_.Teardown(); }
+    void tun_builder_teardown(bool) override {
+        // Revoke the proof before detaching. Only CONNECTED after a new
+        // establishment can make this client's counters available again.
+        std::unique_lock<std::mutex> lock(mutex_);
+        connection_.connected = false;
+        lock.unlock();
+        impl_.Teardown();
+    }
 
     // ---- attempt control ----
 
@@ -392,10 +407,18 @@ class CoreClient final : public openvpn::ClientAPI::OpenVPNClient {
             const auto slice = std::min<std::chrono::steady_clock::duration>(remaining, kWaitSlice);
             condition_.wait_for(lock, slice, settled);
         }
-        return connection_.connected && !worker_completion_.failed();
+        // Publish the commit while holding the same mutex as event().
+        // A RECONNECTING transition either precedes this proof or reaches
+        // PeerHealth after the commit. It cannot fall between the two.
+        if (!connection_.connected || worker_completion_.failed()) return false;
+        std::lock_guard<std::mutex> lifecycle(impl_.lifecycle_mutex);
+        if (impl_.worker_ended || WorkerFinished() || impl_.stopping.load()) return false;
+        impl_.committed.store(true);
+        return true;
     }
 
     bool Connected() const {
+        if (Stalled()) return false;
         std::lock_guard<std::mutex> lock(mutex_);
         return connection_.connected && !worker_completion_.failed();
     }
@@ -417,7 +440,7 @@ class CoreClient final : public openvpn::ClientAPI::OpenVPNClient {
   private:
     void Complete(const openvpn::ClientAPI::Status &status) {
         std::lock_guard<std::mutex> lock(mutex_);
-        if (!connection_.terminal && status.error)
+        if (!Stalled() && !connection_.terminal && status.error)
             impl_.SetFailure(ClassifyOpenVpnCoreEvent(status.status, status.message));
         connection_.Complete();
     }
@@ -430,6 +453,7 @@ class CoreClient final : public openvpn::ClientAPI::OpenVPNClient {
     std::mutex transport_mutex_;
     openvpn::ScopedFD transport_;
     std::atomic<std::uint64_t> ticks_{0};
+    std::atomic<bool> stalled_{false};
     std::uint64_t last_ticks_ = 0;
     unsigned silent_samples_ = 0;
     // Core worker thread only.
@@ -556,13 +580,7 @@ Outcome Engine::Impl::Connect(const ActivationInput &activation, std::string *pr
     }
 
     bool cancelled = false;
-    bool connected = connecting->Wait(cancel_requested, &cancelled);
-    if (connected) {
-        // Commit, unless the worker ended in the meantime.
-        std::lock_guard<std::mutex> lock(lifecycle_mutex);
-        if (worker_ended || connecting->WorkerFinished()) connected = false;
-        else committed.store(true);
-    }
+    const bool connected = connecting->Wait(cancel_requested, &cancelled);
     if (!connected) {
         const bool worker_exception = connecting->WorkerFailed();
         if (worker_exception) SetFailure("openvpn_connection_failed");
@@ -846,7 +864,7 @@ bool Engine::StopGeneration(std::uint64_t attempt, std::string *failure_code) {
 
 bool Engine::Connected() const {
     std::lock_guard<std::mutex> lock(impl_->client_mutex);
-    return impl_->client && impl_->committed.load() && impl_->client->Connected();
+    return impl_->client && impl_->committed.load() && !impl_->stopping.load() && impl_->client->Connected();
 }
 
 bool Engine::Running() const {
@@ -857,7 +875,8 @@ bool Engine::Running() const {
 bool Engine::TrafficStatistics(std::int64_t *received, std::int64_t *sent) const {
     if (!received || !sent) return false;
     std::lock_guard<std::mutex> lock(impl_->client_mutex);
-    if (!impl_->client || !impl_->committed.load() || !impl_->client->Connected()) return false;
+    if (!impl_->client || !impl_->committed.load() || impl_->stopping.load() || !impl_->client->Connected())
+        return false;
     const auto stats = impl_->client->transport_stats();
     *received = stats.bytesIn < 0 ? 0 : static_cast<std::int64_t>(stats.bytesIn);
     *sent = stats.bytesOut < 0 ? 0 : static_cast<std::int64_t>(stats.bytesOut);
@@ -866,17 +885,23 @@ bool Engine::TrafficStatistics(std::int64_t *received, std::int64_t *sent) const
 
 void Engine::ReconnectTransport() {
     std::lock_guard<std::mutex> lock(impl_->client_mutex);
-    if (impl_->client && impl_->committed.load() && !impl_->stopping.load()) impl_->client->reconnect(0);
+    if (impl_->client && impl_->committed.load() && !impl_->stopping.load() && impl_->client->Connected())
+        impl_->client->reconnect(0);
 }
 
 void Engine::CheckLiveness() {
     std::lock_guard<std::mutex> lock(impl_->client_mutex);
     if (!impl_->client || !impl_->committed.load() || impl_->stopping.load()) return;
-    if (impl_->client->Stalled()) {
+    if (impl_->client->DetectStall()) {
         impl_->SetFailure("openvpn_core_stalled");
         impl_->client->stop();
         impl_->client->AbortTransport();
     }
+}
+
+std::uint64_t Engine::StalledGeneration() const {
+    std::lock_guard<std::mutex> lock(impl_->client_mutex);
+    return impl_->client && impl_->client->Stalled() ? impl_->generation.load() : 0;
 }
 
 void Engine::ReapplySettings() {

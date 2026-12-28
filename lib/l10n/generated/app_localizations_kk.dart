@@ -587,7 +587,7 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'Қолданбадан шыққан кезде VPN қосулы күйінде қалады. Оны тоқтату үшін Қосылым қойындысындағы Ажырату түймесін пайдаланыңыз.';
+      'VPN фондық режимде жұмыс істей алады. OpenVPN сертификатын жаңартқанда қосылым үзіліп, қайта қосылу кешігуі мүмкін. Оны тоқтату үшін Қосылым қойындысындағы Ажырату түймесін пайдаланыңыз.';
 
   @override
   String get theme_system => 'Жүйелік';
@@ -1061,9 +1061,9 @@ class AppLocalizationsKk extends AppLocalizations {
       'wireguard_identity_in_use': 'WireGuard сәйкестендіруі қолданыста',
       'wireguard_configuration_invalid': 'WireGuard конфигурациясы жарамсыз',
       'wireguard_operation_pending': 'WireGuard әрекеті әлі орындалуда',
-      'wireguard_start_failed': 'WireGuard іске қосу қабылданбады',
+      'wireguard_start_failed': '$protocol іске қосу қабылданбады',
       'wireguard_stop_timeout': 'WireGuard тоқтатылуы расталмады',
-      'wireguard_handshake_timeout': 'WireGuard жауап бермеді',
+      'wireguard_handshake_timeout': '$protocol жауап бермеді',
       'openvpn_connection_timeout': 'OpenVPN жауап бермеді',
       'openvpn_core_unavailable': 'OpenVPN қозғалтқышы қолжетімсіз',
       'openvpn_operation_pending': 'OpenVPN сеансы әлі белсенді',
@@ -1214,7 +1214,7 @@ class AppLocalizationsKk extends AppLocalizations {
       'wireguard_operation_pending':
           'Алдыңғы WireGuard әрекеті жергілікті қызметін әлі босатқан жоқ.',
       'wireguard_start_failed':
-          'WireGuard қозғалтқышы конфигурацияны іске қосудан бас тартты.',
+          '$protocol қозғалтқышы конфигурацияны іске қосудан бас тартты.',
       'wireguard_stop_timeout':
           'WireGuard қызметі белгіленген уақыт ішінде VPN интерфейсінің босатылғанын растаған жоқ.',
       'wireguard_handshake_timeout':
@@ -1298,8 +1298,7 @@ class AppLocalizationsKk extends AppLocalizations {
           'OpenVPN қозғалтқышына жасалған JNI шақыруы рұқсат етілген ең ұзақ уақыттан асып кетті.',
       'openvpn_start_failed':
           'Android қызметі дайын, бірақ OpenVPN қозғалтқышы профильді іске қосуды қабылдамады.',
-      'openvpn_connection_failed':
-          'OpenVPN қозғалтқышы CONNECTED оқиғасын шығармай тұрып тоқтады.',
+      'openvpn_connection_failed': 'Қолданбада жаңа қосылымды бастаңыз.',
       'openvpn_core_status_error':
           'Жергілікті OpenVPN циклі қатемен аяқталды, нақтырақ соңғы оқиға жоқ.',
       'openvpn_stopped_before_connected':
@@ -2283,6 +2282,10 @@ class AppLocalizationsKk extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'Аккаунтыңыз жасалды. Жазылымыңыз бен VPN қолжетімділігіңіз сақталды.';
+
+  @override
+  String get guest_claimRecovered =>
+      'Бұрын ашқан есептік жазбаңыз қалпына келтірілді. Жаңа ғана енгізген электрондық пошта мекенжайы мен құпиясөз сақталмады.';
 
   @override
   String get guest_emailExists =>

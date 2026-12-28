@@ -62,6 +62,10 @@ func TestNAT64OriginIsTheEmbeddedIPv4Address(t *testing.T) {
 }
 
 func TestNAT64TransportKeepsOnlyTheOriginOrItsSynthesis(t *testing.T) {
+	nat64Transport := func(origin netip.Addr, current netip.AddrPort) netip.AddrPort {
+		address, _ := resolveTransport(t.Context().Done(), pathLookupBudget, origin, current)
+		return address
+	}
 	origin := netip.MustParseAddr("192.0.2.10")
 	current := netip.MustParseAddrPort("192.0.2.10:51821")
 	set := useLiteralAnswers(t, "64:ff9b::c000:20a", "192.0.2.10")

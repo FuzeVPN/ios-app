@@ -590,7 +590,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'وقتی برنامه را ترک می‌کنید، وی‌پی‌ان روشن می‌ماند. برای توقف آن، در زبانه اتصال گزینه «قطع اتصال» را بزنید.';
+      'وی‌پی‌ان می‌تواند در پس‌زمینه کار کند. هنگام تمدید گواهی OpenVPN ممکن است اتصال قطع شود و برقراری دوبارهٔ آن به تأخیر بیفتد. برای توقف آن، در زبانه اتصال گزینه «قطع اتصال» را بزنید.';
 
   @override
   String get theme_system => 'سیستم';
@@ -1052,9 +1052,9 @@ class AppLocalizationsFa extends AppLocalizations {
       'wireguard_identity_in_use': 'هویت WireGuard از قبل در حال استفاده است',
       'wireguard_configuration_invalid': 'پیکربندی WireGuard نامعتبر است',
       'wireguard_operation_pending': 'عملیات WireGuard همچنان فعال است',
-      'wireguard_start_failed': 'شروع WireGuard رد شد',
+      'wireguard_start_failed': 'شروع $protocol رد شد',
       'wireguard_stop_timeout': 'توقف WireGuard تأیید نشد',
-      'wireguard_handshake_timeout': 'WireGuard پاسخ نداد',
+      'wireguard_handshake_timeout': '$protocol پاسخ نداد',
       'openvpn_connection_timeout': 'OpenVPN پاسخ نداد',
       'openvpn_core_unavailable': 'موتور OpenVPN در دسترس نیست',
       'openvpn_operation_pending': 'نشست OpenVPN همچنان فعال است',
@@ -1199,7 +1199,7 @@ class AppLocalizationsFa extends AppLocalizations {
           'نشانی WireGuard، DNS، کلید سرور یا مسیرهای دریافت‌شده نامعتبرند.',
       'wireguard_operation_pending':
           'عملیات قبلی WireGuard هنوز سرویس محلی خود را آزاد نکرده است.',
-      'wireguard_start_failed': 'موتور WireGuard فعال‌سازی پیکربندی را رد کرد.',
+      'wireguard_start_failed': 'موتور $protocol فعال‌سازی پیکربندی را رد کرد.',
       'wireguard_stop_timeout':
           'سرویس WireGuard آزادسازی رابط وی‌پی‌ان را در مهلت مقرر تأیید نکرد.',
       'wireguard_handshake_timeout':
@@ -1280,8 +1280,7 @@ class AppLocalizationsFa extends AppLocalizations {
           'فراخوانی JNI به هسته OpenVPN از حداکثر زمان مجاز فراتر رفت.',
       'openvpn_start_failed':
           'سرویس Android آماده است، اما هسته OpenVPN شروع نمایه را نپذیرفت.',
-      'openvpn_connection_failed':
-          'هسته OpenVPN پیش از انتشار رویداد CONNECTED متوقف شد.',
+      'openvpn_connection_failed': 'اتصال جدیدی در برنامه آغاز کنید.',
       'openvpn_core_status_error':
           'حلقه محلی OpenVPN با خطا و بدون رویداد پایانی مشخص‌تری پایان یافت.',
       'openvpn_stopped_before_connected':
@@ -2253,6 +2252,10 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'حساب شما ساخته شد. اشتراک و دسترسی شما به VPN حفظ شده است.';
+
+  @override
+  String get guest_claimRecovered =>
+      'حسابی که قبلاً ساخته بودید بازیابی شد. نشانی ایمیل و گذرواژه‌ای که همین حالا وارد کردید اعمال نشدند.';
 
   @override
   String get guest_emailExists =>

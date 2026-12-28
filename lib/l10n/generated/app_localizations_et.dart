@@ -589,7 +589,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'VPN jääb tööle ka siis, kui rakendusest lahkud. Peatamiseks kasuta vahekaardil „Ühendus“ nuppu „Katkesta ühendus“.';
+      'VPN võib töötada taustal. OpenVPN-i sertifikaadi uuendamisel võib ühendus katkeda ja taasühendamine viibida. Peatamiseks kasuta vahekaardil „Ühendus“ nuppu „Katkesta ühendus“.';
 
   @override
   String get theme_system => 'Süsteem';
@@ -1059,9 +1059,9 @@ class AppLocalizationsEt extends AppLocalizations {
       'wireguard_identity_in_use': 'WireGuardi identiteet on juba kasutusel',
       'wireguard_configuration_invalid': 'Vigane WireGuardi konfiguratsioon',
       'wireguard_operation_pending': 'WireGuardi toiming on veel käimas',
-      'wireguard_start_failed': 'WireGuardi käivitamine lükati tagasi',
+      'wireguard_start_failed': '${protocol}i käivitamine lükati tagasi',
       'wireguard_stop_timeout': 'WireGuardi peatamist ei kinnitatud',
-      'wireguard_handshake_timeout': 'WireGuard ei vastanud',
+      'wireguard_handshake_timeout': '$protocol ei vastanud',
       'openvpn_connection_timeout': 'OpenVPN ei vastanud',
       'openvpn_core_unavailable': 'OpenVPN-i mootor pole saadaval',
       'openvpn_operation_pending': 'OpenVPN-i seanss on veel aktiivne',
@@ -1216,7 +1216,7 @@ class AppLocalizationsEt extends AppLocalizations {
       'wireguard_operation_pending':
           'Eelmine WireGuardi toiming pole veel oma natiivset teenust vabastanud.',
       'wireguard_start_failed':
-          'WireGuardi mootor lükkas konfiguratsiooni aktiveerimise tagasi.',
+          '${protocol}i mootor lükkas konfiguratsiooni aktiveerimise tagasi.',
       'wireguard_stop_timeout':
           'WireGuardi teenus ei kinnitanud VPN-liidese vabastamist ettenähtud aja jooksul.',
       'wireguard_handshake_timeout':
@@ -1300,8 +1300,7 @@ class AppLocalizationsEt extends AppLocalizations {
           'JNI-päring OpenVPN Core’ile ületas maksimaalse kestuse.',
       'openvpn_start_failed':
           'Androidi teenus on valmis, kuid OpenVPN Core ei võtnud profiili käivitamist vastu.',
-      'openvpn_connection_failed':
-          'OpenVPN Core peatus enne CONNECTED-sündmuse väljastamist.',
+      'openvpn_connection_failed': 'Loo rakenduses uus ühendus.',
       'openvpn_core_status_error':
           'Natiivne OpenVPN-i tsükkel lõppes veaga, ilma täpsema lõppsündmuseta.',
       'openvpn_stopped_before_connected':
@@ -2288,6 +2287,10 @@ class AppLocalizationsEt extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'Sinu konto on loodud. Sinu tellimus ja VPN-i juurdepääs on säilinud.';
+
+  @override
+  String get guest_claimRecovered =>
+      'Teie varem loodud konto taastati. Äsja sisestatud e-posti aadressi ja parooli ei salvestatud.';
 
   @override
   String get guest_emailExists =>

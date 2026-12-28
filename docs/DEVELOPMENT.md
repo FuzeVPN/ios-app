@@ -139,7 +139,7 @@ reconstruction des moteurs.
 Après préparation des dépendances :
 
 ```powershell
-python tools/generate_translations.py --check --require-all
+python tools/generate_translations.py --check --require-all --android
 flutter analyze --no-pub
 flutter test --no-pub
 
@@ -417,15 +417,17 @@ bn sw my km uz ne si ta te mr gu ha am hu bg fi sk hr sr he
 pa kn ml or ps lt lv et sl sq kk az hy ka lo mg so yo ig rw
 ```
 
-Le générateur écrit les ARB de toutes les langues, les `strings.xml` Android,
-le français dans `android/app/src/main/res/values/strings.xml` et
-`lib/l10n/translated_countries.dart`. Flutter produit ensuite les classes de
+Le générateur écrit les ARB de toutes les langues, les noms de pays de
+`lib/l10n/translated_countries.dart` et les clés simples de
+`lib/l10n/app_copy.g.dart`. L’option `--android` ajoute les `strings.xml`,
+avec le français dans `android/app/src/main/res/values/strings.xml`.
+Pour iOS seul, omettre cette option. Flutter produit ensuite les classes de
 `lib/l10n/generated/` selon `l10n.yaml`, dont le catalogue modèle est
 `app_fr.arb`.
 
 ```powershell
-python tools/generate_translations.py --require-all
-python tools/generate_translations.py --check --require-all
+python tools/generate_translations.py --require-all --android
+python tools/generate_translations.py --check --require-all --android
 flutter gen-l10n
 flutter analyze --no-pub
 flutter test --no-pub

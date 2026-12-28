@@ -38,12 +38,20 @@ class ApiHttpRequest {
     required Map<String, String> headers,
     this.body,
     this.ipv4Only = false,
-  }) : headers = Map<String, String>.unmodifiable(headers);
+    Set<int> statusOnly = const {},
+  }) : headers = Map<String, String>.unmodifiable(headers),
+       statusOnly = statusOnly.isEmpty
+           ? const {}
+           : Set.unmodifiable(statusOnly);
 
   final String method;
   final Uri uri;
   final Map<String, String> headers;
   final String? body;
+
+  /// Only these success statuses complete the operation at the headers.
+  /// Other responses still need a business payload or an error envelope.
+  final Set<int> statusOnly;
 
   /// The request must reach the API over IPv4: the service reads the public
   /// IPv4 it comes from (SmartDNS). The owned HTTPS transport then uses only
@@ -53,7 +61,7 @@ class ApiHttpRequest {
   final bool ipv4Only;
 }
 
-/// A fully read HTTP response. Its body must only be used by [ApiClient] while
+/// An HTTP response. Its body must only be used by [ApiClient] while
 /// parsing a documented public response shape; it is never placed in errors.
 class ApiHttpResponse {
   ApiHttpResponse({
@@ -93,10 +101,33 @@ final class ApiRequestDeadline {
 
   static final Object _key = Object();
   static final Object _writeKey = Object();
+  static final Object _preparationKey = Object();
   final Duration _timeout;
   final Stopwatch _elapsed = Stopwatch()..start();
   bool _bound = false;
   bool _closed = false;
+
+  /// Commit the local intent as late as possible, once the socket is open.
+  /// A repository without the IO transport has no later observable boundary.
+  static Future<T> prepareBeforeWrite<T>(
+    VpnApiRepository api,
+    Future<T> Function() send, {
+    required Future<void> Function() prepare,
+  }) async {
+    if (api is! ApiClient || api._transport is! IoApiHttpTransport) {
+      await prepare();
+      return send();
+    }
+    Future<void>? pending;
+    Future<void> prepareOnce() => pending ??= prepare();
+    try {
+      return await runZoned(send, zoneValues: {_preparationKey: prepareOnce});
+    } finally {
+      // A transport timeout can race a storage commit. Join it before the
+      // caller restores the previous record or releases its per-key queue.
+      await pending;
+    }
+  }
 
   /// Revalidate a mutation after the asynchronous opening. Throwing
   /// [SessionOperationCancelled] aborts it without a network failure or retry.
@@ -223,6 +254,9 @@ class IoApiHttpTransport extends ApiHttpTransport {
   Future<ApiHttpResponse> send(ApiHttpRequest request) async {
     final Duration budget = ApiRequestDeadline._limit(requestTimeout);
     final beforeWrite = ApiRequestDeadline._writeGuard;
+    final prepareWrite =
+        Zone.current[ApiRequestDeadline._preparationKey]
+            as Future<void> Function()?;
     final Stopwatch elapsed = Stopwatch()..start();
     HttpClientRequest? selectedRequest;
     final primaryOpening = ApiSocketOpenAttempt();
@@ -324,6 +358,11 @@ class IoApiHttpTransport extends ApiHttpTransport {
         request.headers.forEach((String name, String value) {
           outgoing.headers.set(name, value);
         });
+        if (prepareWrite != null) {
+          beforeWrite?.call();
+          await prepareWrite();
+          // beginWrite rechecks the guard and deadline after storage.
+        }
         final String? body = request.body;
         if (body != null) {
           final bytes = utf8.encode(body);
@@ -340,17 +379,29 @@ class IoApiHttpTransport extends ApiHttpTransport {
           },
         );
         ConnectionTiming.event('http.response', status: incoming.statusCode);
-        // Only a 2xx body can carry a business payload, so it stays strict.
-        // Any other body is at most an error envelope: when it cannot be
-        // decoded, exceeds the byte budget, breaks its framing, loses its
-        // connection or is still pending at the deadline, a response whose
-        // headers arrived in time keeps its status and Retry-After.
         final int status = incoming.statusCode;
         final bool payload = status >= 200 && status < 300;
         final Map<String, String> headers = <String, String>{};
         incoming.headers.forEach((String name, List<String> values) {
           headers[name] = values.join(',');
         });
+        if (payload && request.statusOnly.contains(status)) {
+          // The server already accepted this operation. An optional body
+          // must neither delay it nor turn a broken stream into a failure.
+          try {
+            checkDeadline();
+          } finally {
+            unawaited(_discardBody(incoming));
+          }
+          succeeded = true;
+          return ApiHttpResponse(
+            statusCode: status,
+            headers: headers,
+            body: '',
+          );
+        }
+        // A business payload stays strict. If an error envelope is unreadable
+        // or times out, preserve the status and Retry-After received in time.
         if (!payload && !deadlineReached()) {
           withoutBody = ApiHttpResponse(
             statusCode: status,
@@ -490,6 +541,14 @@ class IoApiHttpTransport extends ApiHttpTransport {
     }
   }
 
+  static Future<void> _discardBody(HttpClientResponse response) async {
+    try {
+      await response.listen(null, onError: (Object _) {}).cancel();
+    } catch (_) {
+      // Releasing an unused stream cannot invalidate the received status.
+    }
+  }
+
   /// The next request uses a new client, so it can never take a connection of
   /// the previous ones. Without idle time, those close at once when idle, and
   /// as soon as their request in flight ends otherwise.
@@ -553,6 +612,7 @@ class ApiClient
       token: token,
       body: const {'confirm': true},
       expectedStatusCodes: const {202, 204},
+      statusOnly: true,
     );
   }
 
@@ -567,6 +627,7 @@ class ApiClient
       token: token,
       body: <String, Object?>{'current_password': currentPassword},
       expectedStatusCodes: const {202},
+      statusOnly: true,
     );
   }
 
@@ -730,6 +791,7 @@ class ApiClient
       extraHeaders: _googleContextHeaders(browserContext),
       body: const <String, Object?>{},
       expectedStatusCodes: const {202},
+      statusOnly: true,
     );
   }
 
@@ -791,6 +853,7 @@ class ApiClient
     Map<String, String>? extraHeaders,
     Map<String, Object?>? body,
     required Set<int> expectedStatusCodes,
+    bool statusOnly = false,
   }) async {
     if (token != null) _googleHeaderValue(token);
     try {
@@ -801,6 +864,7 @@ class ApiClient
         extraHeaders: extraHeaders,
         body: body,
         expectedStatusCodes: expectedStatusCodes,
+        statusOnly: statusOnly,
         requireNoStore: true,
       );
     } on ApiException catch (failure) {
@@ -1007,8 +1071,9 @@ class ApiClient
         (result.purchaseStatus == 'processing')) {
       throw ApiProtocolException(statusCode: response.statusCode);
     }
-    final retryAfterSeconds = int.tryParse(
-      response.header('retry-after')?.trim() ?? '',
+    final retryAfterSeconds = ApiRetryAfter.parseHeader(
+      response.header('retry-after'),
+      dateHeader: response.header('date'),
     );
     return BillingVerification(
       purchaseStatus: result.purchaseStatus,
@@ -1101,6 +1166,7 @@ class ApiClient
         if (turnstileToken != null) 'turnstile_token': turnstileToken,
       },
       expectedStatusCodes: const <int>{202},
+      statusOnly: true,
     );
   }
 
@@ -1386,11 +1452,7 @@ class ApiClient
       expectedStatusCodes: const <int>{201},
       requireNoStore: true,
     );
-    try {
-      return DeviceConfiguration.fromJson(_jsonObject(response));
-    } on FormatException {
-      throw ApiProtocolException(statusCode: response.statusCode);
-    }
+    return _parseObject(response, DeviceConfiguration.fromJson);
   }
 
   @override
@@ -1571,11 +1633,7 @@ class ApiClient
       expectedStatusCodes: const <int>{200},
       requireNoStore: true,
     );
-    try {
-      return DeviceList.fromJson(_jsonObject(response));
-    } on FormatException {
-      throw ApiProtocolException(statusCode: response.statusCode);
-    }
+    return _parseObject(response, DeviceList.fromJson);
   }
 
   /// Compatibility alias for code ported from the Windows application.
@@ -1647,17 +1705,11 @@ class ApiClient
       expectedStatusCodes: const <int>{200},
       requireNoStore: true,
     );
-    try {
-      final DeviceProfiles profiles = DeviceProfiles.fromJson(
-        _jsonObject(response),
-      );
-      if (profiles.deviceId != deviceId) {
-        throw ApiProtocolException(statusCode: response.statusCode);
-      }
-      return profiles;
-    } on FormatException {
+    final profiles = _parseObject(response, DeviceProfiles.fromJson);
+    if (profiles.deviceId != deviceId) {
       throw ApiProtocolException(statusCode: response.statusCode);
     }
+    return profiles;
   }
 
   @override
@@ -1720,42 +1772,31 @@ class ApiClient
       expectedStatusCodes: const <int>{201},
       requireNoStore: true,
     );
-    try {
-      return OpenVpnActivation.fromJson(
-        _jsonObject(response),
-        expectedDeviceId: deviceId,
-      );
-    } on FormatException {
-      throw ApiProtocolException(statusCode: response.statusCode);
-    }
+    return _parseObject(
+      response,
+      (json) => OpenVpnActivation.fromJson(json, expectedDeviceId: deviceId),
+    );
   }
 
   DeviceLocationMigration _parseLocationMigration(
     ApiHttpResponse response, {
     required String expectedDeviceId,
-  }) {
-    try {
-      final DeviceLocationMigration migration =
-          DeviceLocationMigration.fromJson(
-            _jsonObject(response),
-            expectedDeviceId: expectedDeviceId,
-          );
-      // The server has accepted or reported this migration: an unreadable
-      // delay is ignored and an excessive one bounded, never a rejection.
-      final int? headerRetryAfter = ApiRetryAfter.parseHeader(
-        response.header('retry-after'),
-        dateHeader: response.header('date'),
-        maximum: DeviceLocationMigration.maximumRetryAfterSeconds,
-      );
-      return headerRetryAfter == null
-          ? migration
-          : migration.withRetryAfterSeconds(headerRetryAfter);
-    } on ApiProtocolException {
-      rethrow;
-    } on FormatException {
-      throw ApiProtocolException(statusCode: response.statusCode);
-    }
-  }
+  }) => _parseObject(response, (json) {
+    final migration = DeviceLocationMigration.fromJson(
+      json,
+      expectedDeviceId: expectedDeviceId,
+    );
+    // The server has accepted or reported this migration: an unreadable
+    // delay is ignored and an excessive one bounded, never a rejection.
+    final headerRetryAfter = ApiRetryAfter.parseHeader(
+      response.header('retry-after'),
+      dateHeader: response.header('date'),
+      maximum: DeviceLocationMigration.maximumRetryAfterSeconds,
+    );
+    return headerRetryAfter == null
+        ? migration
+        : migration.withRetryAfterSeconds(headerRetryAfter);
+  });
 
   Future<ApiHttpResponse> _request(
     String method,
@@ -1764,6 +1805,7 @@ class ApiClient
     Map<String, String>? extraHeaders,
     Map<String, Object?>? body,
     required Set<int> expectedStatusCodes,
+    bool statusOnly = false,
     bool requireNoStore = false,
     bool ipv4Only = false,
   }) async {
@@ -1791,6 +1833,7 @@ class ApiClient
           headers: headers,
           body: encodedBody,
           ipv4Only: ipv4Only,
+          statusOnly: statusOnly ? expectedStatusCodes : const {},
         ),
       );
       response = timingStage == null

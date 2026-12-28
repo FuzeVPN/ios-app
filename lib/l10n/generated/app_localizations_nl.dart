@@ -591,7 +591,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'De VPN blijft actief wanneer je de app verlaat. Gebruik Verbinding verbreken op het tabblad Verbinding om de VPN te stoppen.';
+      'De VPN kan op de achtergrond werken. Bij het vernieuwen van het OpenVPN-certificaat kan de verbinding wegvallen en kan het even duren voordat deze is hersteld. Gebruik Verbinding verbreken op het tabblad Verbinding om de VPN te stoppen.';
 
   @override
   String get theme_system => 'Systeem';
@@ -1081,9 +1081,9 @@ class AppLocalizationsNl extends AppLocalizations {
       'wireguard_identity_in_use': 'WireGuard-identiteit al in gebruik',
       'wireguard_configuration_invalid': 'Ongeldige WireGuard-configuratie',
       'wireguard_operation_pending': 'WireGuard-bewerking nog actief',
-      'wireguard_start_failed': 'Start van WireGuard geweigerd',
+      'wireguard_start_failed': 'Start van $protocol geweigerd',
       'wireguard_stop_timeout': 'Stoppen van WireGuard niet bevestigd',
-      'wireguard_handshake_timeout': 'WireGuard reageerde niet',
+      'wireguard_handshake_timeout': '$protocol reageerde niet',
       'openvpn_connection_timeout': 'OpenVPN reageerde niet',
       'openvpn_core_unavailable': 'OpenVPN-engine niet beschikbaar',
       'openvpn_operation_pending': 'OpenVPN-sessie nog actief',
@@ -1235,7 +1235,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'wireguard_operation_pending':
           'De vorige WireGuard-bewerking heeft de native service nog niet vrijgegeven.',
       'wireguard_start_failed':
-          'De WireGuard-engine heeft activering van de configuratie geweigerd.',
+          'De $protocol-engine heeft activering van de configuratie geweigerd.',
       'wireguard_stop_timeout':
           'De WireGuard-service heeft niet binnen de tijdslimiet bevestigd dat de VPN-interface is vrijgegeven.',
       'wireguard_handshake_timeout':
@@ -1321,8 +1321,7 @@ class AppLocalizationsNl extends AppLocalizations {
           'Een JNI-aanroep naar OpenVPN Core overschreed de maximale duur.',
       'openvpn_start_failed':
           'De Android-service is klaar, maar OpenVPN Core accepteerde het starten van het profiel niet.',
-      'openvpn_connection_failed':
-          'OpenVPN Core is gestopt voordat de gebeurtenis CONNECTED werd uitgegeven.',
+      'openvpn_connection_failed': 'Start een nieuwe verbinding in de app.',
       'openvpn_core_status_error':
           'De native OpenVPN-lus eindigde met een fout zonder specifiekere eindgebeurtenis.',
       'openvpn_stopped_before_connected':
@@ -2314,6 +2313,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'Je account is aangemaakt. Je abonnement en VPN-toegang blijven behouden.';
+
+  @override
+  String get guest_claimRecovered =>
+      'Je bestaande account is hersteld. Het e-mailadres en wachtwoord die je net hebt ingevoerd, zijn niet overgenomen.';
 
   @override
   String get guest_emailExists =>

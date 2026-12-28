@@ -167,6 +167,7 @@ class PurchaseShop extends LaunchCheckGateway {
   Completer<void>? catalogueGate, syncGate;
   List<PlayPurchase> unfinished = <PlayPurchase>[];
   bool unfinishedUnreadable = false;
+  bool unfinishedIncomplete = false;
 
   /// Preparations dropped in native code.
   int invalidations = 0;
@@ -190,6 +191,9 @@ class PurchaseShop extends LaunchCheckGateway {
   @override
   Future<List<PlayPurchase>> queryUnfinishedPurchases() async {
     if (unfinishedUnreadable) throw const PlayBillingException('unavailable');
+    if (unfinishedIncomplete) {
+      throw IncompleteStoreKitInventory(List.of(unfinished));
+    }
     return List.of(unfinished);
   }
 

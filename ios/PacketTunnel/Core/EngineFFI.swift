@@ -81,7 +81,7 @@ struct EngineStatus: Equatable {
 private func engineLogText(_ code: UnsafePointer<CChar>?) -> String? {
     guard let code = code else { return nil }
     // A future engine must never send arbitrary text to the unified log.
-    // Keep this list in sync with allLogCodes in engine/logsink.go.
+    // Keep this list in sync with allLogCodes in engine/logsink_test.go.
     let text = String(cString: code)
     switch text {
     case "wg_tun_io", "wg_config", "wg_start", "wg_bind", "wg_send",

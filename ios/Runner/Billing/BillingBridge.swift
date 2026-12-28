@@ -38,7 +38,8 @@ final class BillingBridge {
     private let receipts = ReceiptConfirmation()
     private var updates: Task<Void, Never>?
     private var operations: [UUID: Operation] = [:]
-    private var preparing: UUID?
+    private var preparing: (id: UUID, buyer: UUID)?
+    private var expiredUpdate: Transaction?
     private static var presentation: UUID?
 
     init(messenger: FlutterBinaryMessenger) {
@@ -67,10 +68,23 @@ final class BillingBridge {
                     self?.events.sink?(event)
                     continue
                 }
+                if case .unverified = result, let id = self?.preparing?.id {
+                    self?.cancel(id, reason: .unavailable)
+                    continue
+                }
                 guard let receipt = StoreReceipt(result) else { continue }
                 // An approval on another device can arrive after the ownership
                 // read but before a newly selected price has been revalidated.
-                if let id = self?.preparing { self?.cancel(id, reason: .alreadyOwned) }
+                if let (id, buyer) = self?.preparing {
+                    if let expiry = receipt.transaction.expirationDate, expiry <= Date() {
+                        // Expiration alone proves neither ownership nor its absence.
+                        // Recheck the group for grace or billing retry before launch.
+                        self?.expiredUpdate = receipt.transaction
+                    } else if let block = BillingFailure.checkoutBlock(
+                        owners: [receipt.transaction.appAccountToken], buyer: buyer) {
+                        self?.cancel(id, reason: block)
+                    }
+                }
                 // This covers approvals, external purchases and renewals. A later
                 // restore reads the same evidence if Flutter is not listening yet.
                 self?.publish(receipt)
@@ -92,7 +106,7 @@ final class BillingBridge {
                 return
             }
             // A sheet that is already open stays bound to its original owner.
-            if let id = preparing { cancel(id, reason: .cancelled) }
+            if let id = preparing?.id { cancel(id, reason: .cancelled) }
             result(nil)
             return
         }
@@ -147,7 +161,7 @@ final class BillingBridge {
                 return
             }
             Self.presentation = id
-            if selection != nil { preparing = id }
+            if let selection { preparing = (id, selection.owner) }
         }
 
         let task = Task {
@@ -165,11 +179,13 @@ final class BillingBridge {
                     case "queryPremiumPlans":
                         value = try await PremiumOffer.available().map(\.channelValue)
                     case "queryOwnedPurchases":
-                        value = try await StoreReceipt.owned().map(receipts.project)
+                        let inventory = try await StoreReceipt.owned()
+                        try Task.checkCancellation()
+                        value = project(inventory, unfinished: false)
                     case "queryUnfinishedPurchases":
                         let unfinished = try await StoreReceipt.unfinished()
                         try Task.checkCancellation()
-                        value = receipts.projectUnfinished(unfinished)
+                        value = project(unfinished, unfinished: true)
                     case "syncPurchases":
                         // Only the explicit restore action may prompt for Apple Account credentials.
                         try await AppStore.sync()
@@ -197,6 +213,15 @@ final class BillingBridge {
         operations[id] = Operation(reply: result, task: task, timeout: timeout)
     }
 
+    private func project(_ inventory: StoreReceipt.Inventory, unfinished: Bool) -> Any {
+        // A partial inventory must never look like a successful empty read.
+        // Do not replace the last complete signature snapshot on such a read.
+        if !inventory.complete {
+            return ["complete": false, "purchases": inventory.receipts.map(receipts.project)] as [String: Any]
+        }
+        return unfinished ? receipts.projectUnfinished(inventory.receipts) : inventory.receipts.map(receipts.project)
+    }
+
     private func cancel(_ id: UUID, reason: BillingFailure) {
         operations[id]?.task.cancel()
         complete(id, with: reason.channelError)
@@ -205,25 +230,39 @@ final class BillingBridge {
     private func complete(_ id: UUID, with value: Any?) {
         guard let operation = operations.removeValue(forKey: id) else { return }
         operation.timeout?.cancel()
-        if preparing == id { preparing = nil }
+        if preparing?.id == id {
+            preparing = nil
+            expiredUpdate = nil
+        }
         if Self.presentation == id { Self.presentation = nil }
         operation.reply(value)
     }
 
-    private func launch(_ selection: PremiumSelection, id: UUID) async throws {
+    private func checkOwnership(for buyer: UUID, group: String? = nil) async throws {
         // StoreKit keeps one renewal chain per group. An active chain owned by
         // another account token is refused here with its own explanation. A
         // family-shared subscription is not read as owned and blocks nothing.
-        let owners = try await StoreReceipt.owned().map { $0.transaction.appAccountToken }
-        if let block = BillingFailure.checkoutBlock(owners: owners, buyer: selection.owner) { throw block }
+        let inventory = try await StoreReceipt.owned(recheckingGroup: group)
         try Task.checkCancellation()
+        let owners = inventory.receipts.map { $0.transaction.appAccountToken }
+        if let block = BillingFailure.checkoutBlock(owners: owners, buyer: buyer) { throw block }
+        guard inventory.complete else { throw BillingFailure.unavailable }
+    }
+
+    private func launch(_ selection: PremiumSelection, id: UUID) async throws {
+        try await checkOwnership(for: selection.owner)
         let offers = try await PremiumOffer.available()
         guard let offer = offers.first(where: { selection.matches($0.channelValue) }) else {
             throw BillingFailure.priceChanged
         }
         try Task.checkCancellation()
+        while let update = expiredUpdate {
+            expiredUpdate = nil
+            try await checkOwnership(for: selection.owner, group: update.subscriptionGroupID)
+            try Task.checkCancellation()
+        }
         guard let scene = activeScene, AppStore.canMakePayments else { throw BillingFailure.unavailable }
-        guard preparing == id, Self.presentation == id,
+        guard preparing?.id == id, Self.presentation == id,
               let operation = operations.removeValue(forKey: id) else { throw BillingFailure.cancelled }
         preparing = nil
         operation.timeout?.cancel()

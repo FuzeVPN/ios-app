@@ -36,9 +36,26 @@ import 'package:fuzevpn_ios/native_vpn_bridge.dart';
 import 'support/http_transport_doubles.dart'
     show DelayedHttpOpening, HeldHttpRefusal;
 
+part 'support/audit10_api_cases.dart';
+part 'support/audit10_capacite_cases.dart';
+part 'support/audit10_certificat_cases.dart';
+part 'support/audit10_connexion_cases.dart';
+part 'support/audit10_google_cases.dart';
+part 'support/audit10_lieux_cases.dart';
+part 'support/audit10_modes_cases.dart';
+part 'support/audit10_picker_cases.dart';
+part 'support/audit10_pont_cases.dart';
+part 'support/audit10_preferences_cases.dart';
+part 'support/audit10_session_cases.dart';
+part 'support/audit9_certificat_cases.dart';
+part 'support/audit9_connexion_cases.dart';
+part 'support/permission_and_enrollment_cases.dart';
+part 'support/audit9_lieux_cases.dart';
+part 'support/location_recovery_cases.dart';
 part 'support/amneziawg_controller_cases.dart';
 part 'support/amneziawg_interface_cases.dart';
 part 'support/api_refresh_cases.dart';
+part 'support/enrolment_refusal_cases.dart';
 part 'support/audit5_openvpn_settings_stop_cases.dart';
 part 'support/audit6_tunnel_cases.dart';
 part 'support/audit6_lieux_cases.dart';
@@ -49,6 +66,7 @@ part 'support/device_doubt_cases.dart';
 part 'support/diagnostics_controller_cases.dart';
 part 'support/favorite_controller_cases.dart';
 part 'support/google_controller_cases.dart';
+part 'support/google_claim_race_cases.dart';
 part 'support/location_change_controller_cases.dart';
 part 'support/location_capacity_controller_cases.dart';
 part 'support/offline_restore_cases.dart';
@@ -56,6 +74,7 @@ part 'support/openvpn_certificate_cases.dart';
 part 'support/openvpn_profile_limit_cases.dart';
 part 'support/openvpn_renewal_order_cases.dart';
 part 'support/prepared_profiles_controller_cases.dart';
+part 'support/profile_preparation_order_cases.dart';
 part 'support/split_tunnel_controller_cases.dart';
 part 'support/stealth_controller_cases.dart';
 part 'support/stealth_interface_cases.dart';
@@ -165,6 +184,22 @@ DeviceLocationMigration _locationMigration({
 );
 
 void main() {
+  audit10Api();
+  audit10Capacite();
+  audit10CertificatCases();
+  audit10Connexion();
+  audit10Google();
+  audit10Lieux();
+  audit10Modes();
+  audit10Picker();
+  audit10Pont();
+  audit10Preferences();
+  audit10Session();
+  audit9CertificatCases();
+  audit9ConnexionTests();
+  permissionAndEnrollmentTests();
+  audit9LieuxTests();
+  locationRecoveryTests();
   amneziaControllerTests();
   amneziaInterfaceTests();
   locationCapacityControllerTests();
@@ -174,7 +209,9 @@ void main() {
   wireGuardRoamingTests();
   auditRegressionTests();
   apiRefreshTests();
+  enrolmentRefusalTests();
   googleControllerTests();
+  googleClaimRaceTests();
   offlineRestoreTests();
   openVpnCertificateTests();
   openVpnProfileLimitTests();
@@ -185,6 +222,7 @@ void main() {
   openVpnRenewalOrderTests();
   audit6LieuxTests();
   preparedProfilesControllerTests();
+  profilePreparationOrderTests();
   deviceDoubtTests();
   splitTunnelControllerTests();
   stealthControllerTests();
@@ -1568,6 +1606,8 @@ void main() {
           _devices('device-current'),
           _devices('device-current', location: _frankfurt02),
         ]);
+        h.api.locationsResult = const [_frankfurt, _frankfurt02];
+        await h.controller.refreshLocations();
         await h.controller.selectLocation(_frankfurt02);
         await h.controller.selectProtocol(VpnProtocol.openVpn);
         h.tunnel.cleanupResult = OpenVpnRevocationResult(
@@ -1645,6 +1685,8 @@ void main() {
         () async {
           final h = await _restoredHarness(events: []);
           addTearDown(h.close);
+          h.api.locationsResult = const [_frankfurt, _frankfurt02];
+          await h.controller.refreshLocations();
           await h.controller.selectLocation(_frankfurt02);
           h.store.migrations['user-a/device-current'] = _locationMigration(
             status: LocationMigrationStatus.ready,
@@ -1709,6 +1751,8 @@ void main() {
             _devices('device-current'),
             _devices('device-current', location: _frankfurt02),
           ]);
+          h.api.locationsResult = const [_frankfurt, _frankfurt02];
+          await h.controller.refreshLocations();
           await h.controller.selectLocation(_frankfurt02);
           await h.controller.selectProtocol(VpnProtocol.openVpn);
           final entered = Completer<void>();
@@ -3720,14 +3764,14 @@ void main() {
       await h.controller.resumeLocationMigration();
       await pumpEventQueue();
       expect(h.tunnel.disconnectCalls, 1);
-      expect(h.api.migrationPollCalls, hasLength(1));
+      expect(h.api.migrationPollCalls, hasLength(4));
       expect(h.controller.tunnelState.phase, VpnRuntimePhase.idle);
       expect(h.controller.isLocationMigrationPending, isTrue);
 
       h.tunnel.emitState(const VpnRuntimeState(phase: VpnRuntimePhase.idle));
       await pumpEventQueue();
       expect(h.tunnel.disconnectCalls, 1);
-      expect(h.api.migrationPollCalls, hasLength(1));
+      expect(h.api.migrationPollCalls, hasLength(4));
       expect(h.controller.isLocationMigrationPending, isTrue);
     });
 
@@ -3747,13 +3791,13 @@ void main() {
       );
       h.tunnel.emitState(const VpnRuntimeState(phase: VpnRuntimePhase.idle));
       await pumpEventQueue();
-      expect(h.api.migrationPollCalls, hasLength(1));
+      expect(h.api.migrationPollCalls, hasLength(4));
       expect(h.controller.isLocationMigrationPending, isTrue);
 
       h.tunnel.emitState(const VpnRuntimeState(phase: VpnRuntimePhase.idle));
       await pumpEventQueue();
       expect(h.tunnel.disconnectCalls, 0);
-      expect(h.api.migrationPollCalls, hasLength(1));
+      expect(h.api.migrationPollCalls, hasLength(4));
     });
 
     test('reprend sur demande sans recréer ni révoquer l appareil', () async {

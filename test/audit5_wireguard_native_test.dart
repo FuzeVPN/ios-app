@@ -34,8 +34,16 @@ void main() {
     final engine = _source('ios/engine/tunnel.go');
     expect(engine, contains('time.Now().Round(0)'));
     _inOrder(_body(engine, 'func (t *tunnel) solicit() {', end: '\n}\n'), [
+      'if t.lifetime.Err() == nil',
       't.renewStaleSession(expiryInterval)',
-      'solicit(t.ifIndex, t.addresses, t.resolvers)',
+      'solicit(t.lifetime, t.ifIndex, t.addresses, t.resolvers)',
+    ]);
+    _inOrder(_source('ios/engine/solicit.go'), [
+      'context.WithTimeout(parent, time.Second)',
+      'if ctx.Err() != nil',
+      'dialer.DialContext(ctx, network,',
+      'if ctx.Err() == nil',
+      'conn.Write(solicitationQuery)',
     ]);
     expect(engine, contains('go t.watchPaths(resolved)'));
     expect(
@@ -68,7 +76,9 @@ void main() {
     );
     _inOrder(renew, [
       'wait := t.expireStaleSession(interval)',
-      'time.Sleep(wait)',
+      'case <-t.lifetime.Done():',
+      'return',
+      'case <-time.After(wait):',
     ]);
     expect(renew, isNot(contains('.Lock()')));
     _inOrder(
@@ -116,13 +126,29 @@ void main() {
     _inOrder(_body(recovery, 'func silent('), [
       'guard !provider.isRecovering',
       'restart(provider, silent: true)',
-      'provider.wireGuard.rebindIfWritesFailed()',
     ]);
-    _inOrder(_body(controller, 'func rebindIfWritesFailed()'), [
+    // The local rebind also has to work while an earlier freeze is already
+    // recovering. The runtime alone consumes it for the sampled handle.
+    _inOrder(_body(controller, 'private func runtimeTick() {'), [
+      'guard generation == expected, activePeer.isActive',
+      'activePeer.observe(stats, nowMs: now)',
       'activePeer.needsRebind',
+      'let path = services.currentPath()',
+      'path.satisfied && pathFilter.observed?.sameAttachment(as: path) == true',
+      'activePeer.takeRebind()',
+      'if localRebind { wakeCheck.cancel() }',
       'lock.unlock()',
-      'FuzeEngine.pathChanged(handle)',
+      'if localRebind { FuzeEngine.pathChanged(handle) }',
+      'host.updatePeerHealth(healthy)',
     ]);
+    expect(
+      _body(controller, 'func observePeerHealth()'),
+      isNot(contains('takeRebind()')),
+    );
+    expect(
+      _source('tools/tests/PacketTunnelTests.swift'),
+      contains('        localRebindEpisodes()\n'),
+    );
   });
 
   test('a stopped engine cannot prove a connection or a status refresh', () {
@@ -178,7 +204,7 @@ void main() {
       'initialWatch?.observe(sent: sample.txDataPackets, received: sample.rxDataMessages,',
       'if initial == .stable || initial == .frozen { endInitialWatchLocked() }',
       'lock.unlock()',
-      'services.recoverFrozen(expected)',
+      'services.recoverFrozen(expected, sample.rxDataMessages, path)',
     ]);
     // Another network, a stop or a rebind ends the watch without a verdict.
     expect(
@@ -193,7 +219,8 @@ void main() {
     _inOrder(_body(provider, 'private func recoverFrozen('), [
       'workQueue.async',
       'self.wireGuard.isRunning(generation: generation)',
-      'self.recovery.frozen(self)',
+      'self.pathObserver.current.sameAttachment(as: path)',
+      'self.recovery.frozen(self, generation: generation, received: received, path: path)',
     ]);
   });
 
@@ -205,21 +232,33 @@ void main() {
     expect(frozen, isNot(contains('blockOwner')));
     expect(frozen, contains('leaving = owner != .stealth && next.count > 1'));
     // The handshakes still pass on such a network: they end no recovery.
+    final resumed = _body(recovery, 'private func resumed(');
+    expect(resumed, contains('needsData ? "receivedMessages" : "received"'));
+    _inOrder(frozen, [
+      'frozenGeneration = engine',
+      '"receivedMessages": .int(Int64(clamping: received))',
+      'if resumed(provider, counters: provider.wireGuard.trafficStatistics())',
+    ]);
     final observe = _body(recovery, 'private func observe(');
-    expect(observe, contains('needsData ? "receivedMessages" : "received"'));
-    expect(observe, contains('if rx > previous || (renewed && !needsData) {'));
+    expect(observe, contains('if resumed(provider, counters: counters)'));
     expect(observe, contains('if (owner == .stealth || leaving) &&'));
     // The first engine is named before the new one shows.
     _inOrder(_body(recovery, 'private func retry('), [
+      'let latest = needsData ? provider.wireGuard.trafficStatistics() : nil',
+      'observationIsCurrent(provider, path: path)',
+      'guard provider.pathObserver.current == path else',
+      'if resumed(provider, counters: latest)',
+      'provider.route(attempt.request)',
       'provider.replaceOwner(owner)',
       'keep(attempt.request, provider: provider)',
       'finishObservation(provider)',
     ]);
     // Only data clears a protocol that froze: on the tunnel left waiting, or
     // in the first seconds of a later return to it.
-    _inOrder(observe, [
+    _inOrder(resumed, [
       'if rx > previous || (renewed && !needsData) {',
-      'if needsData { provider.unblockOwner(owner) }',
+      'if needsData {',
+      'provider.unblockOwner(owner)',
       'finishObservation(provider)',
     ]);
     expect(
@@ -240,10 +279,30 @@ void main() {
     );
     // A blockage never outlives its network, even behind a busy work queue.
     final provider = _source('$extension/Core/PacketTunnelProvider.swift');
-    _inOrder(_body(provider, 'private func recoverPath() {'), [
-      'forgetBlockedOwners()',
+    _inOrder(_body(provider, 'private func countNetworkChange() {'), [
+      'stateLock.lock()',
+      'blockages.networkChanged()',
+      'stateLock.unlock()',
       'workQueue.async',
     ]);
+    final host = _source('$extension/Core/TunnelHost.swift');
+    _inOrder(_body(host, 'mutating func networkChanged() {'), [
+      'changes &+= 1',
+      'clear()',
+    ]);
+    expect(host, contains('mutating func clear() { entries.removeAll() }'));
+    // This also runs after an unanswered wake on the same attachment.
+    final path = _body(provider, 'private func recoverPath() {');
+    expect(path, contains('self.recovery.pathChanged(self)'));
+    expect(path, isNot(contains('forgetBlockedOwners(')));
+    expect(path, isNot(contains('forgetAutomaticMoves(')));
+    expect(path, isNot(contains('blockedOwners')));
+    expect(path, isNot(contains('blockedSince')));
+    expect(path, isNot(contains('blockages')));
+    expect(
+      _source('tools/tests/PacketTunnelTests.swift'),
+      contains('        wakeKeepsBlockedOwner()\n'),
+    );
   });
 
   test('the app hands over the next stages, follows and remembers', () {

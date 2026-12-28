@@ -569,7 +569,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settings_background =>
-      '앱을 나가도 VPN은 켜져 있습니다. 중지하려면 연결 탭에서 연결 해제를 사용하세요.';
+      'VPN은 백그라운드에서 실행될 수 있습니다. OpenVPN 인증서를 갱신할 때 연결이 끊기고 다시 연결되기까지 시간이 걸릴 수 있습니다. 중지하려면 연결 탭에서 연결 해제를 사용하세요.';
 
   @override
   String get theme_system => '시스템 설정';
@@ -1002,9 +1002,9 @@ class AppLocalizationsKo extends AppLocalizations {
       'wireguard_identity_in_use': 'WireGuard 신원이 이미 사용 중',
       'wireguard_configuration_invalid': '잘못된 WireGuard 구성',
       'wireguard_operation_pending': 'WireGuard 작업이 아직 활성 상태',
-      'wireguard_start_failed': 'WireGuard 시작 거부됨',
+      'wireguard_start_failed': '$protocol 시작 거부됨',
       'wireguard_stop_timeout': 'WireGuard 중지가 확인되지 않음',
-      'wireguard_handshake_timeout': 'WireGuard가 응답하지 않음',
+      'wireguard_handshake_timeout': '$protocol가 응답하지 않음',
       'openvpn_connection_timeout': 'OpenVPN이 응답하지 않음',
       'openvpn_core_unavailable': 'OpenVPN 엔진을 사용할 수 없음',
       'openvpn_operation_pending': 'OpenVPN 세션이 아직 활성 상태',
@@ -1139,7 +1139,7 @@ class AppLocalizationsKo extends AppLocalizations {
           '받은 WireGuard 주소, DNS, 서버 키 또는 라우팅이 올바르지 않습니다.',
       'wireguard_operation_pending':
           '이전 WireGuard 작업에서 아직 네이티브 서비스를 해제하지 않았습니다.',
-      'wireguard_start_failed': 'WireGuard 엔진이 구성 활성화를 거부했습니다.',
+      'wireguard_start_failed': '$protocol 엔진이 구성 활성화를 거부했습니다.',
       'wireguard_stop_timeout':
           'WireGuard 서비스가 제한 시간 내에 VPN 인터페이스 해제를 확인하지 않았습니다.',
       'wireguard_handshake_timeout':
@@ -1206,8 +1206,7 @@ class AppLocalizationsKo extends AppLocalizations {
       'openvpn_operation_timeout': 'OpenVPN Core에 대한 JNI 호출이 최대 시간을 초과했습니다.',
       'openvpn_start_failed':
           'Android 서비스는 준비되었지만 OpenVPN Core에서 프로필 시작을 수락하지 않았습니다.',
-      'openvpn_connection_failed':
-          'CONNECTED 이벤트를 내보내기 전에 OpenVPN Core가 중지되었습니다.',
+      'openvpn_connection_failed': '앱에서 새 연결을 시작하세요.',
       'openvpn_core_status_error':
           '네이티브 OpenVPN 루프가 더 구체적인 종료 이벤트 없이 오류로 끝났습니다.',
       'openvpn_stopped_before_connected':
@@ -2125,6 +2124,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get guest_claimSuccess => '계정이 생성되었습니다. 구독과 VPN 이용 권한은 유지됩니다.';
+
+  @override
+  String get guest_claimRecovered =>
+      '이전에 만든 계정을 복구했습니다. 방금 입력한 이메일 주소와 비밀번호는 적용되지 않았습니다.';
 
   @override
   String get guest_emailExists =>

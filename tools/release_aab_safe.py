@@ -392,7 +392,7 @@ def prepare_build(scope, **inputs):
     run('flutter-version', [FLUTTER, '--version'])
     run('java-version', [Path(CONFIG['java_home']) / 'bin/java.exe', '-version'])
     run('pub-get', [FLUTTER, 'pub', 'get', '--offline', '--enforce-lockfile'])
-    run('translations', [sys.executable, 'tools/generate_translations.py', '--check', '--require-all'])
+    run('translations', [sys.executable, 'tools/generate_translations.py', '--check', '--require-all', '--android'])
     run('validation-docs', [sys.executable, 'tools/check_validation.py'])
     run('source-integrity', [sys.executable, 'tools/package_android_sources.py', '--check', '--commit', PIN])
 

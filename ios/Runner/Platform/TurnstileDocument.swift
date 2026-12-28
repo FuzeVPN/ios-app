@@ -44,7 +44,7 @@ enum TurnstileDocument {
                 },
                 'error-callback': function() { finish({kind:'error'}); },
                 'expired-callback': function() { finish({kind:'expired'}); },
-                'timeout-callback': function() { finish({kind:'error'}); }
+                'timeout-callback': function() { finish({kind:'expired'}); }
               });
             } catch (_) { finish({kind:'error'}); }
           };
