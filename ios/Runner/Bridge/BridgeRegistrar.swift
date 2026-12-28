@@ -22,7 +22,7 @@ final class BridgeRegistrar: NSObject {
         let tunnel = TunnelModule(store: store, session: session)
         session.tunnel = tunnel
         let storage = StorageModule(store: store, lifecycle: session.lifecycle, tunnel: tunnel)
-        let platform = PlatformModule(state: tunnel)
+        let platform = PlatformModule(state: tunnel, paths: tunnel.paths)
         vpn = VpnBridge(messenger: messenger, modules: [session, storage, tunnel, platform], state: tunnel)
         device = DeviceBridge(messenger: messenger)
         google = GoogleAuthBridge(messenger: messenger, store: store)

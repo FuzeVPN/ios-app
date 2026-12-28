@@ -304,7 +304,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Рекомендовано. FuzeVPN використовує найшвидше з’єднання і змінює протокол, лише якщо ваша мережа блокує це з’єднання. Вам нічого не потрібно налаштовувати.';
+      'Рекомендовано. Якщо не вдається підключитися або з’єднання перестає відповідати, FuzeVPN може спробувати інший протокол. Вам нічого не потрібно налаштовувати.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -398,6 +398,9 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get verification_resend => 'Надіслати лист повторно';
+
+  @override
+  String get verification_requestReceived => 'Ваш запит отримано.';
 
   @override
   String get migration_title => 'Зміна розташування';
@@ -592,7 +595,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'VPN залишається увімкненим, коли ви залишаєте програму. Щоб зупинити його, натисніть «Відключити» на вкладці «З’єднання».';
+      'VPN може працювати у фоновому режимі. Під час оновлення сертифіката OpenVPN з’єднання може перерватися, а повторне підключення може зайняти час. Щоб зупинити його, натисніть «Відключити» на вкладці «З’єднання».';
 
   @override
   String get theme_system => 'Системна';
@@ -915,6 +918,7 @@ class AppLocalizationsUk extends AppLocalizations {
       'network_captive_portal': 'Потрібно увійти в мережу',
       'network_unvalidated': 'Мережа без інтернету',
       'api_unreachable': 'FuzeVPN не відповідає',
+      'guest_checkout_pending': 'Платіж обробляється',
       'guest_claim_pending': 'Покупку не завершено',
       'other': 'Служба недоступна',
     });
@@ -987,8 +991,10 @@ class AppLocalizationsUk extends AppLocalizations {
           'Схоже, ця мережа не дає доступу до інтернету. Спробуйте іншу мережу.',
       'api_unreachable':
           'FuzeVPN не відповідає з цієї мережі. Спробуйте пізніше або скористайтеся іншою мережею.',
+      'guest_checkout_pending':
+          'На сайті триває обробка платежу, пов’язаного з цією адресою. Повторіть спробу після її завершення.',
       'guest_claim_pending':
-          'Покупка, зроблена на сайті, очікує завершення для цієї адреси. Відкрийте лист, який ми щойно вам надіслали.',
+          'Покупка, зроблена на сайті, очікує завершення для цієї адреси. Відкрийте посилання з електронного листа або зверніться до служби підтримки.',
       'other': 'Сталася помилка сервера. Спробуйте пізніше.',
     });
     return '$_temp0';
@@ -1069,9 +1075,9 @@ class AppLocalizationsUk extends AppLocalizations {
           'Ідентифікація WireGuard уже використовується',
       'wireguard_configuration_invalid': 'Недійсна конфігурація WireGuard',
       'wireguard_operation_pending': 'Операція WireGuard усе ще активна',
-      'wireguard_start_failed': 'Запуск WireGuard відхилено',
+      'wireguard_start_failed': 'Запуск $protocol відхилено',
       'wireguard_stop_timeout': 'Зупинення WireGuard не підтверджено',
-      'wireguard_handshake_timeout': 'WireGuard не відповів',
+      'wireguard_handshake_timeout': '$protocol не відповів',
       'openvpn_connection_timeout': 'OpenVPN не відповів',
       'openvpn_core_unavailable': 'Механізм OpenVPN недоступний',
       'openvpn_operation_pending': 'Сеанс OpenVPN усе ще активний',
@@ -1219,7 +1225,7 @@ class AppLocalizationsUk extends AppLocalizations {
       'wireguard_operation_pending':
           'Попередня операція WireGuard ще не звільнила власну службу.',
       'wireguard_start_failed':
-          'Механізм WireGuard відхилив активацію конфігурації.',
+          'Механізм $protocol відхилив активацію конфігурації.',
       'wireguard_stop_timeout':
           'Служба WireGuard не підтвердила звільнення інтерфейсу VPN у встановлений час.',
       'wireguard_handshake_timeout':
@@ -1301,8 +1307,7 @@ class AppLocalizationsUk extends AppLocalizations {
           'Виклик JNI до OpenVPN Core перевищив максимальну тривалість.',
       'openvpn_start_failed':
           'Служба Android готова, але OpenVPN Core не прийняв запуск профілю.',
-      'openvpn_connection_failed':
-          'OpenVPN Core зупинився до надсилання події CONNECTED.',
+      'openvpn_connection_failed': 'Почніть нове підключення у програмі.',
       'openvpn_core_status_error':
           'Власний цикл OpenVPN завершився з помилкою без конкретнішої кінцевої події.',
       'openvpn_stopped_before_connected':
@@ -2301,6 +2306,10 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'Ваш обліковий запис створено. Підписку та доступ до VPN збережено.';
+
+  @override
+  String get guest_claimRecovered =>
+      'Ваш попередній обліковий запис відновлено. Щойно введені адресу електронної пошти й пароль не збережено.';
 
   @override
   String get guest_emailExists =>

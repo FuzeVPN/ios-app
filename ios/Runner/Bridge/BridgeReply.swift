@@ -35,7 +35,7 @@ protocol VpnMethodModule: AnyObject {
 
 protocol VpnStatePublisher: AnyObject {
     func currentStateMap() -> [String: Any]
-    var onChange: (([String: Any]) -> Void)? { get set }
+    func subscribe(_ notify: (([String: Any]) -> Void)?) -> [String: Any]
 }
 
 protocol SessionAccess: AnyObject {

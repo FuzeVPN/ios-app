@@ -73,6 +73,7 @@ func (r *logRecorder) reset() {
 type testTUN struct {
 	tun.Device
 	channel   *tuntest.ChannelTUN
+	events    chan tun.Event
 	fail      chan struct{}
 	closed    chan struct{}
 	failOnce  sync.Once
@@ -83,8 +84,11 @@ func newTestTUN() *testTUN {
 	channel := tuntest.NewChannelTUN()
 	adapter := channel.TUN()
 	<-adapter.Events() // the device is brought up explicitly, after IpcSet
-	return &testTUN{Device: adapter, channel: channel, fail: make(chan struct{}), closed: make(chan struct{})}
+	return &testTUN{Device: adapter, channel: channel, events: make(chan tun.Event),
+		fail: make(chan struct{}), closed: make(chan struct{})}
 }
+
+func (t *testTUN) Events() <-chan tun.Event { return t.events }
 
 var errTestTUNGone = errors.New("test utun removed")
 
@@ -105,6 +109,7 @@ func (t *testTUN) breakDevice() { t.failOnce.Do(func() { close(t.fail) }) }
 func (t *testTUN) Close() error {
 	t.closeOnce.Do(func() {
 		close(t.closed)
+		close(t.events)
 		t.Device.Close()
 	})
 	return nil

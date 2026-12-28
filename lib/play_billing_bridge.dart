@@ -5,25 +5,32 @@ class NativePlayBillingGateway
     implements StoreKitGateway, BillingSessionGateway {
   static const _methods = MethodChannel('com.fuzevpn/billing');
   static const _events = EventChannel('com.fuzevpn/billing/events');
-  late final Stream<PlayBillingEvent> _stream = _events
-      .receiveBroadcastStream()
-      .map((event) {
-        if (event is! Map) throw const PlayBillingException('invalid_response');
-        final type = event['type'];
-        if (!const ['purchases', 'cancelled', 'error'].contains(type) &&
-            !(type == 'pending' &&
-                BillingStore.current == BillingStore.appStore)) {
-          throw const PlayBillingException('invalid_response');
-        }
-        return PlayBillingEvent(
-          type: type as String,
-          purchases: type == 'purchases'
-              ? _purchases(event['purchases'])
-              : const [],
-          code: _safeCode(event['code']),
-          obfuscatedAccountId: event['obfuscatedAccountId'] as String?,
-        );
-      });
+  late final Stream<PlayBillingEvent>
+  _stream = _events.receiveBroadcastStream().map((event) {
+    if (event is! Map) throw const PlayBillingException('invalid_response');
+    final type = event['type'];
+    if (type == 'revoked' && BillingStore.current == BillingStore.appStore) {
+      // An unrelated update cannot complete a payment sheet, even if its
+      // owner is missing or malformed. Never decode a receipt from it.
+      final owner = event['obfuscatedAccountId'];
+      return PlayBillingEvent(
+        type: 'revoked',
+        obfuscatedAccountId: owner is String ? owner : null,
+      );
+    }
+    if (!const ['purchases', 'cancelled', 'error'].contains(type) &&
+        !(type == 'pending' && BillingStore.current == BillingStore.appStore)) {
+      throw const PlayBillingException('invalid_response');
+    }
+    return PlayBillingEvent(
+      type: type as String,
+      purchases: type == 'purchases'
+          ? _purchases(event['purchases'])
+          : const [],
+      code: _safeCode(event['code']),
+      obfuscatedAccountId: event['obfuscatedAccountId'] as String?,
+    );
+  });
   @override
   Stream<PlayBillingEvent> get events => _stream;
   @override
@@ -66,13 +73,27 @@ class NativePlayBillingGateway
 
   @override
   Future<List<PlayPurchase>> queryOwnedPurchases() async =>
-      _purchases(await _invoke('queryOwnedPurchases'));
+      _inventory(await _invoke('queryOwnedPurchases'));
 
   @override
-  Future<List<PlayPurchase>> queryUnfinishedPurchases() async => _purchases(
+  Future<List<PlayPurchase>> queryUnfinishedPurchases() async => _inventory(
     await _invoke('queryUnfinishedPurchases'),
     unfinishedOnly: true,
   );
+
+  static List<PlayPurchase> _inventory(
+    dynamic value, {
+    bool unfinishedOnly = false,
+  }) {
+    if (BillingStore.current == BillingStore.appStore &&
+        value is Map &&
+        value['complete'] == false) {
+      throw IncompleteStoreKitInventory(
+        _purchases(value['purchases'], unfinishedOnly: unfinishedOnly),
+      );
+    }
+    return _purchases(value, unfinishedOnly: unfinishedOnly);
+  }
 
   @override
   Future<void> syncPurchases() async {

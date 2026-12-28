@@ -207,18 +207,20 @@ void main() {
       expect(h.controller.notice?.arguments['code'], 'device_revoked');
     });
 
-    test('a removal it refused keeps the device', () async {
+    test('an unsent removal keeps the device and its count', () async {
       final h = await InterfaceHarness.account();
       addTearDown(h.close);
       h.api.onDevices = _listing([_device('device-b')]);
       await h.controller.refreshDevices();
-      h.api.onRevoke = (_, _) async => throw _networkCut;
+      h.api.onRevoke = (_, _) async =>
+          throw const ApiNetworkException(definitelyNotSent: true);
       expect(
         await h.controller.revokeDevice(h.controller.deviceList.devices.single),
         isFalse,
       );
       expect(h.controller.deviceList.devices, hasLength(1));
       expect(h.controller.deviceListMayBeOutdated, isFalse);
+      expect(h.controller.knownDeviceUsage, 1);
     });
   });
 
@@ -600,7 +602,7 @@ void main() {
     });
   });
 
-  testWidgets('an account keeps its count, its text and its removal', (
+  testWidgets('an account verifies a conflicting limit and keeps removal', (
     tester,
   ) async {
     usePhone(tester, phone15);
@@ -614,7 +616,14 @@ void main() {
     await h.showHome(tester);
     expect(_createAccount, findsNothing);
     await _showDevices(tester);
+    // The full-account list had free slots, but registration just proved
+    // that stale. Only a fresh inventory can establish the count again.
+    expect(find.text(french.devices_used('1', '5')), findsNothing);
+    expect(find.text(french.devices_outdated), findsOneWidget);
+    await h.controller.refreshDevices();
+    await tester.pumpAndSettle();
     expect(find.text(french.devices_used('1', '5')), findsOneWidget);
+    expect(find.text(french.devices_outdated), findsNothing);
     await _askRemoval(tester);
     expect(find.text(french.guest_removeDeviceWarning), findsNothing);
     expect(

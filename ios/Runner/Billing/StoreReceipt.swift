@@ -24,6 +24,20 @@ struct StoreReceipt {
         let owner: UUID?
     }
 
+    /// Keep usable evidence, but an unreadable entry prevents proving absence.
+    struct Inventory {
+        var receipts: [StoreReceipt] = []
+        var complete = true
+
+        mutating func verified(_ result: VerificationResult<Transaction>) -> Transaction? {
+            guard case .verified(let transaction) = result else {
+                complete = false
+                return nil
+            }
+            return transaction
+        }
+    }
+
     let transaction: Transaction
     let jws: String
     let suspended: Bool
@@ -42,10 +56,22 @@ struct StoreReceipt {
     /// with that member's account token or none: it is never sent for
     /// verification or recovery and never refuses a checkout, since Apple
     /// lets a family member buy their own subscription.
-    static func isEvidence<T: StoreEvidence>(_ transaction: T, includeUpgraded: Bool) -> Bool {
+    private static func isPremiumPurchase<T: StoreEvidence>(_ transaction: T) -> Bool {
         transaction.ownershipType == .purchased && transaction.productType == .autoRenewable
             && PremiumDuration.productIDs.contains(transaction.productID)
+    }
+
+    static func isEvidence<T: StoreEvidence>(_ transaction: T, includeUpgraded: Bool) -> Bool {
+        isPremiumPurchase(transaction)
             && transaction.revocationDate == nil && (includeUpgraded || !transaction.isUpgraded)
+    }
+
+    /// Only a hint to reread the owner's rights. A revoked transaction is
+    /// never projected as a purchase or submitted for verification.
+    static func revocationEvent<T: StoreEvidence>(_ transaction: T) -> [String: String]? {
+        guard isPremiumPurchase(transaction), transaction.revocationDate != nil,
+              let owner = transaction.appAccountToken else { return nil }
+        return ["type": "revoked", "obfuscatedAccountId": owner.uuidString.lowercased()]
     }
 
     /// A premium subscription shared by a family member. It is no evidence
@@ -58,10 +84,15 @@ struct StoreReceipt {
         Identity(id: transaction.id, productID: transaction.productID, owner: transaction.appAccountToken)
     }
 
+    static func purchaseDateMillis(_ date: Date) -> Int64 {
+        Int64(date.timeIntervalSince1970 * 1000)
+    }
+
     var channelValue: [String: Any] {
         var value: [String: Any] = [
             "productId": "premium", "purchaseToken": jws, "state": "purchased",
             "transactionId": String(transaction.id),
+            "purchaseDateMillis": Self.purchaseDateMillis(transaction.purchaseDate),
             "acknowledged": acknowledged, "suspended": suspended,
         ]
         if let owner = transaction.appAccountToken {
@@ -72,21 +103,23 @@ struct StoreReceipt {
 
     /// An expired or superseded period can still need confirmation. Do not
     /// collapse by originalID or use these receipts for checkout eligibility.
-    static func unfinished() async throws -> [StoreReceipt] {
-        var pending: [StoreReceipt] = []
+    static func unfinished() async throws -> Inventory {
+        var pending = Inventory()
         for await result in Transaction.unfinished {
             try Task.checkCancellation()
-            if let receipt = StoreReceipt(result, includeUpgraded: true) {
-                pending.append(receipt)
+            if pending.verified(result) != nil,
+               let receipt = StoreReceipt(result, includeUpgraded: true) {
+                pending.receipts.append(receipt)
             }
         }
         return pending
     }
 
     /// This read runs on session changes and foreground transitions. Never trigger a login prompt.
-    static func owned() async throws -> [StoreReceipt] {
+    static func owned(recheckingGroup: String? = nil) async throws -> Inventory {
+        var inventory = Inventory()
         var current: [UInt64: StoreReceipt] = [:]
-        var unfinished: Set<UInt64> = []
+        var unfinished: Set<Identity> = []
         func insert(_ receipt: StoreReceipt) {
             let tx = receipt.transaction
             if let prior = current[tx.originalID], prior.transaction.purchaseDate > tx.purchaseDate {
@@ -96,23 +129,25 @@ struct StoreReceipt {
         }
         for await result in Transaction.currentEntitlements {
             try Task.checkCancellation()
-            if let receipt = StoreReceipt(result) { insert(receipt) }
+            if inventory.verified(result) != nil, let receipt = StoreReceipt(result) { insert(receipt) }
         }
         // A subscription in billing retry is absent from currentEntitlements.
         // The two products share one group. An active subscriber can use the
         // local evidence even when status lookups are unavailable.
         if current.isEmpty {
             var groups: Set<String> = []
+            if let recheckingGroup { groups.insert(recheckingGroup) }
             for id in PremiumDuration.productIDs {
                 try Task.checkCancellation()
                 guard let result = await Transaction.latest(for: id),
-                      case .verified(let tx) = result,
+                      let tx = inventory.verified(result),
                       let group = tx.subscriptionGroupID else { continue }
                 groups.insert(group)
             }
             for group in groups {
                 try Task.checkCancellation()
                 for status in try await Product.SubscriptionInfo.status(for: group) {
+                    guard inventory.verified(status.transaction) != nil else { continue }
                     let retry = status.state == .inBillingRetryPeriod
                     guard retry || status.state == .subscribed || status.state == .inGracePeriod,
                           let receipt = StoreReceipt(status.transaction, suspended: retry) else { continue }
@@ -122,8 +157,8 @@ struct StoreReceipt {
         }
         for await result in Transaction.unfinished {
             try Task.checkCancellation()
-            guard let receipt = StoreReceipt(result) else { continue }
-            unfinished.insert(receipt.transaction.id)
+            guard inventory.verified(result) != nil, let receipt = StoreReceipt(result) else { continue }
+            unfinished.insert(receipt.identity)
             // An older unfinished renewal must not displace a newer entitlement
             // or turn an expired subscription into a permanent checkout block.
             if let expiry = receipt.transaction.expirationDate, expiry > Date(),
@@ -131,44 +166,38 @@ struct StoreReceipt {
                 insert(receipt)
             }
         }
-        return current.values.map { receipt in
+        inventory.receipts = current.values.map { receipt in
             var value = receipt
-            value.acknowledged = !unfinished.contains(receipt.transaction.id)
+            value.acknowledged = !unfinished.contains(receipt.identity)
             return value
         }
+        return inventory
     }
 }
 
-/// StoreKit can re-sign a transaction between query and confirmation. Keep
-/// digests for the latest unfinished snapshot independently of recent events
-/// so a long subscription history cannot evict its own first receipts.
+/// StoreKit can re-sign a transaction between query and confirmation.
+/// A partial read cannot retire signatures from earlier reads or events.
 struct ReceiptSignatures {
     private var snapshot: [SHA256.Digest: StoreReceipt.Identity] = [:]
-    private var recent: [SHA256.Digest: StoreReceipt.Identity] = [:]
 
     mutating func replaceSnapshot(_ entries: [(String, StoreReceipt.Identity)]) {
-        snapshot.removeAll()
-        for (token, identity) in entries {
-            snapshot[SHA256.hash(data: Data(token.utf8))] = identity
-        }
+        // A server check may still be using an older signature of a period
+        // StoreKit re-signed since the last read. Retire only absent periods.
+        let unfinished = Set(entries.map { $0.1 })
+        snapshot = snapshot.filter { unfinished.contains($0.value) }
+        for (token, identity) in entries { remember(token, identity: identity) }
     }
 
     mutating func remember(_ token: String, identity: StoreReceipt.Identity) {
-        let key = SHA256.hash(data: Data(token.utf8))
-        if recent[key] == nil, recent.count >= 32, let first = recent.keys.first {
-            recent.removeValue(forKey: first)
-        }
-        recent[key] = identity
+        snapshot[SHA256.hash(data: Data(token.utf8))] = identity
     }
 
     func identity(for token: String) -> StoreReceipt.Identity? {
-        let key = SHA256.hash(data: Data(token.utf8))
-        return snapshot[key] ?? recent[key]
+        snapshot[SHA256.hash(data: Data(token.utf8))]
     }
 
     mutating func remove(_ identity: StoreReceipt.Identity) {
         snapshot = snapshot.filter { $0.value != identity }
-        recent = recent.filter { $0.value != identity }
     }
 }
 
@@ -192,16 +221,23 @@ final class ReceiptConfirmation {
     /// Called only after the backend has verified the transaction for its owner.
     func finish(_ token: String) async throws {
         let expected = signatures.identity(for: token)
+        var complete = true
         for await result in Transaction.unfinished {
             try Task.checkCancellation()
+            guard case .verified = result else {
+                complete = false
+                continue
+            }
             guard let receipt = StoreReceipt(result, includeUpgraded: true),
-                  receipt.jws == token || receipt.identity == expected else { continue }
+                  expected.map({ receipt.identity == $0 }) ?? (receipt.jws == token) else { continue }
             guard finishing.insert(receipt.identity).inserted else { return }
             defer { finishing.remove(receipt.identity) }
             await receipt.transaction.finish()
             signatures.remove(receipt.identity)
             return
         }
+        try Task.checkCancellation()
+        guard complete else { throw BillingFailure.unavailable }
         // A duplicated confirmation or a transaction finished on another device is settled.
         if let expected { signatures.remove(expected) }
     }

@@ -301,7 +301,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Disyorkan. FuzeVPN menggunakan sambungan terpantas dan hanya menukar protokol jika rangkaian anda menyekatnya. Anda tidak perlu menetapkan apa-apa.';
+      'Disyorkan. Jika sambungan gagal atau tidak lagi memberikan respons, FuzeVPN boleh mencuba protokol lain. Anda tidak perlu menetapkan apa-apa.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -394,6 +394,9 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get verification_resend => 'Hantar semula e-mel';
+
+  @override
+  String get verification_requestReceived => 'Permintaan anda telah diterima.';
 
   @override
   String get migration_title => 'Perubahan lokasi';
@@ -587,7 +590,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'VPN kekal hidup apabila anda meninggalkan aplikasi. Untuk menghentikannya, gunakan Putuskan sambungan pada tab Sambungan.';
+      'VPN boleh berjalan di latar belakang. Semasa sijil OpenVPN diperbaharui, sambungan mungkin terputus dan penyambungan semula mungkin tertangguh. Untuk menghentikannya, gunakan Putuskan sambungan pada tab Sambungan.';
 
   @override
   String get theme_system => 'Sistem';
@@ -908,6 +911,7 @@ class AppLocalizationsMs extends AppLocalizations {
       'network_captive_portal': 'Log masuk ke rangkaian diperlukan',
       'network_unvalidated': 'Rangkaian tanpa Internet',
       'api_unreachable': 'FuzeVPN tidak bertindak balas',
+      'guest_checkout_pending': 'Pembayaran sedang diproses',
       'guest_claim_pending': 'Pembelian belum selesai',
       'other': 'Perkhidmatan tidak tersedia',
     });
@@ -980,8 +984,10 @@ class AppLocalizationsMs extends AppLocalizations {
           'Rangkaian ini nampaknya tidak memberi akses Internet. Cuba rangkaian lain.',
       'api_unreachable':
           'FuzeVPN tidak bertindak balas dari rangkaian ini. Cuba lagi nanti atau gunakan rangkaian lain.',
+      'guest_checkout_pending':
+          'Pembayaran untuk alamat ini sedang diproses di laman web. Cuba lagi selepas ia selesai.',
       'guest_claim_pending':
-          'Pembelian yang dibuat di laman web sedang menunggu untuk diselesaikan bagi alamat ini. Buka e-mel yang baru sahaja kami hantar kepada anda.',
+          'Pembelian yang dibuat di laman web sedang menunggu untuk diselesaikan bagi alamat ini. Buka pautan yang anda terima melalui e-mel atau hubungi pasukan sokongan.',
       'other': 'Ralat pelayan berlaku. Cuba lagi kemudian.',
     });
     return '$_temp0';
@@ -1060,9 +1066,9 @@ class AppLocalizationsMs extends AppLocalizations {
       'wireguard_identity_in_use': 'Identiti WireGuard sudah digunakan',
       'wireguard_configuration_invalid': 'Konfigurasi WireGuard tidak sah',
       'wireguard_operation_pending': 'Operasi WireGuard masih aktif',
-      'wireguard_start_failed': 'Permulaan WireGuard ditolak',
+      'wireguard_start_failed': 'Permulaan $protocol ditolak',
       'wireguard_stop_timeout': 'Pemberhentian WireGuard belum disahkan',
-      'wireguard_handshake_timeout': 'WireGuard tidak memberi respons',
+      'wireguard_handshake_timeout': '$protocol tidak memberi respons',
       'openvpn_connection_timeout': 'OpenVPN tidak memberi respons',
       'openvpn_core_unavailable': 'Enjin OpenVPN tidak tersedia',
       'openvpn_operation_pending': 'Sesi OpenVPN masih aktif',
@@ -1209,7 +1215,7 @@ class AppLocalizationsMs extends AppLocalizations {
       'wireguard_operation_pending':
           'Operasi WireGuard sebelumnya masih belum melepaskan perkhidmatan aslinya.',
       'wireguard_start_failed':
-          'Enjin WireGuard menolak pengaktifan konfigurasi.',
+          'Enjin $protocol menolak pengaktifan konfigurasi.',
       'wireguard_stop_timeout':
           'Perkhidmatan WireGuard tidak mengesahkan pelepasan antara muka VPN dalam had masa.',
       'wireguard_handshake_timeout':
@@ -1296,8 +1302,7 @@ class AppLocalizationsMs extends AppLocalizations {
           'Panggilan JNI ke OpenVPN Core melebihi tempoh maksimumnya.',
       'openvpn_start_failed':
           'Perkhidmatan Android sedia, tetapi OpenVPN Core tidak menerima permulaan profil.',
-      'openvpn_connection_failed':
-          'OpenVPN Core berhenti sebelum mengeluarkan peristiwa CONNECTED.',
+      'openvpn_connection_failed': 'Mulakan sambungan baharu dalam aplikasi.',
       'openvpn_core_status_error':
           'Gelung OpenVPN asli berakhir dengan ralat dan tiada peristiwa terminal yang lebih khusus.',
       'openvpn_stopped_before_connected':
@@ -2285,6 +2290,10 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'Akaun anda telah dicipta. Langganan dan akses VPN anda dikekalkan.';
+
+  @override
+  String get guest_claimRecovered =>
+      'Akaun yang anda cipta sebelum ini telah dipulihkan. Alamat e-mel dan kata laluan yang baru anda masukkan tidak disimpan.';
 
   @override
   String get guest_emailExists =>

@@ -304,7 +304,7 @@ class AppLocalizationsRw extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Ni byo dusaba. FuzeVPN ikoresha ihuza ryihuta kurusha ayandi, igahindura porotokole gusa iyo umuyoboro wanyu uribujije. Nta cyo mukeneye gutunganya.';
+      'Ni byo dusaba. Iyo ihuza ridakunze cyangwa ritagisubiza, FuzeVPN ishobora kugerageza indi porotokole. Nta cyo mukeneye gutunganya.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -399,6 +399,9 @@ class AppLocalizationsRw extends AppLocalizations {
 
   @override
   String get verification_resend => 'Kongera kohereza imeyili';
+
+  @override
+  String get verification_requestReceived => 'Ubusabe bwanyu bwakiriwe.';
 
   @override
   String get migration_title => 'Guhindura ahantu';
@@ -593,7 +596,7 @@ class AppLocalizationsRw extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'Igihe muvuye muri porogaramu, VPN ikomeza gukora. Kugira ngo muyihagarike, mukoreshe Guhagarika ku gice cy’Ihuza.';
+      'VPN ishobora gukomeza gukora n’iyo muvuye muri porogaramu. Mu gihe cyo kuvugurura icyemezo cya OpenVPN, ihuza rishobora guhagarara kandi kongera guhuza bigatinda. Kugira ngo muyihagarike, mukoreshe Guhagarika ku gice cy’Ihuza.';
 
   @override
   String get theme_system => 'Sisitemu';
@@ -917,6 +920,7 @@ class AppLocalizationsRw extends AppLocalizations {
       'network_captive_portal': 'Birasaba kwinjira mu muyoboro',
       'network_unvalidated': 'Umuyoboro udafite interineti',
       'api_unreachable': 'FuzeVPN ntisubiza',
+      'guest_checkout_pending': 'Kwishyura biracyakorwa',
       'guest_claim_pending': 'Ukugura kugomba kurangizwa',
       'other': 'Serivisi ntiboneka',
     });
@@ -995,8 +999,10 @@ class AppLocalizationsRw extends AppLocalizations {
           'Bigaragara ko uyu muyoboro udatanga interineti. Mugerageze undi muyoboro.',
       'api_unreachable':
           'FuzeVPN ntisubiza kuri uyu muyoboro. Mwongere mugerageze nyuma cyangwa mukoreshe undi muyoboro.',
+      'guest_checkout_pending':
+          'Hari igikorwa cyo kwishyura kirimo gukorwa ku rubuga kuri iyi aderesi. Mwongere mugerageze nikirangira.',
       'guest_claim_pending':
-          'Hari ukugura kwakorewe ku rubuga gutegereje kurangizwa kuri iyi aderesi. Mufungure imeyili tumaze kuboherereza.',
+          'Hari ukugura kwakorewe ku rubuga gutegereje kurangizwa kuri iyi aderesi. Mufungure ihuza mwakiriye kuri imeyili cyangwa muvugane n’abashinzwe kubafasha.',
       'other': 'Habaye ikosa rya seriveri. Mwongere mugerageze nyuma.',
     });
     return '$_temp0';
@@ -1075,9 +1081,9 @@ class AppLocalizationsRw extends AppLocalizations {
       'wireguard_configuration_invalid':
           'Igenamiterere rya WireGuard ntirikwiye',
       'wireguard_operation_pending': 'Igikorwa cya WireGuard kiracyakora',
-      'wireguard_start_failed': 'WireGuard yanze gutangira',
+      'wireguard_start_failed': '$protocol yanze gutangira',
       'wireguard_stop_timeout': 'WireGuard ntiyemeje guhagarara',
-      'wireguard_handshake_timeout': 'WireGuard ntiyasubije',
+      'wireguard_handshake_timeout': '$protocol ntiyasubije',
       'openvpn_connection_timeout': 'OpenVPN ntiyasubije',
       'openvpn_core_unavailable': 'Moteri ya OpenVPN ntiboneka',
       'openvpn_operation_pending': 'OpenVPN iracyakora',
@@ -1232,7 +1238,7 @@ class AppLocalizationsRw extends AppLocalizations {
       'wireguard_operation_pending':
           'Igikorwa cya WireGuard cyabanje ntikirarekura serivisi yacyo kavukire.',
       'wireguard_start_failed':
-          'Moteri ya WireGuard yanze gutangiza igenamiterere.',
+          'Moteri ya $protocol yanze gutangiza igenamiterere.',
       'wireguard_stop_timeout':
           'Serivisi ya WireGuard ntiyemeje ko interfase ya VPN yarekuwe mu gihe cyagenwe.',
       'wireguard_handshake_timeout':
@@ -1317,8 +1323,7 @@ class AppLocalizationsRw extends AppLocalizations {
           'Ihamagarwa rya JNI rya OpenVPN Core ryarenze igihe ntarengwa.',
       'openvpn_start_failed':
           'Serivisi ya Android iteguye, ariko OpenVPN Core ntiyemeye gutangiza profayili.',
-      'openvpn_connection_failed':
-          'OpenVPN Core yahagaze mbere yo kohereza ikimenyetso CONNECTED.',
+      'openvpn_connection_failed': 'Mutangire ihuza rishya muri porogaramu.',
       'openvpn_core_status_error':
           'Umuzingo kavukire wa OpenVPN warangiye ufite ikosa kandi nta kimenyetso cyihariye cy’iherezo cyabonetse.',
       'openvpn_stopped_before_connected':
@@ -2309,6 +2314,10 @@ class AppLocalizationsRw extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'Konti yanyu yakozwe. Ifatabuguzi ryanyu n’uburenganzira bwanyu bwa VPN birabitswe.';
+
+  @override
+  String get guest_claimRecovered =>
+      'Konti wari warafunguye mbere yagaruwe. Imeyili n’ijambobanga umaze kwandika ntibyabitswe.';
 
   @override
   String get guest_emailExists =>

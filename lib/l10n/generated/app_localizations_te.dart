@@ -300,7 +300,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'సిఫార్సు చేయబడింది. FuzeVPN అత్యంత వేగవంతమైన కనెక్షన్‌ను ఉపయోగిస్తుంది, మీ నెట్‌వర్క్ దాన్ని బ్లాక్ చేస్తేనే ప్రోటోకాల్‌ను మారుస్తుంది. మీరు ఏమీ సెట్ చేయాల్సిన అవసరం లేదు.';
+      'సిఫార్సు చేయబడింది. కనెక్షన్ విఫలమైతే లేదా ప్రతిస్పందించడం ఆపివేస్తే FuzeVPN మరో ప్రోటోకాల్‌ను ప్రయత్నించవచ్చు. మీరు ఏమీ సెట్ చేయాల్సిన అవసరం లేదు.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -394,6 +394,9 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get verification_resend => 'ఇమెయిల్‌ను మళ్లీ పంపండి';
+
+  @override
+  String get verification_requestReceived => 'మీ అభ్యర్థన అందింది.';
 
   @override
   String get migration_title => 'స్థాన మార్పు';
@@ -586,7 +589,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'మీరు యాప్ నుండి నిష్క్రమించినప్పుడు VPN ఆన్‌లోనే ఉంటుంది. దాన్ని ఆపడానికి, కనెక్షన్ ట్యాబ్‌లో ‘డిస్‌కనెక్ట్ చేయండి’ నొక్కండి.';
+      'VPN నేపథ్యంలో పని చేయగలదు. OpenVPN సర్టిఫికెట్‌ను పునరుద్ధరించేటప్పుడు కనెక్షన్ తెగిపోవచ్చు, మళ్లీ కనెక్ట్ కావడానికి ఆలస్యం కావచ్చు. దాన్ని ఆపడానికి, కనెక్షన్ ట్యాబ్‌లో ‘డిస్‌కనెక్ట్ చేయండి’ నొక్కండి.';
 
   @override
   String get theme_system => 'సిస్టమ్';
@@ -906,6 +909,7 @@ class AppLocalizationsTe extends AppLocalizations {
       'network_captive_portal': 'నెట్‌వర్క్‌కు సైన్ ఇన్ అవసరం',
       'network_unvalidated': 'ఇంటర్నెట్ లేని నెట్‌వర్క్',
       'api_unreachable': 'FuzeVPN స్పందించడం లేదు',
+      'guest_checkout_pending': 'చెల్లింపు జరుగుతోంది',
       'guest_claim_pending': 'పూర్తి చేయాల్సిన కొనుగోలు',
       'other': 'సేవ అందుబాటులో లేదు',
     });
@@ -983,8 +987,10 @@ class AppLocalizationsTe extends AppLocalizations {
           'ఈ నెట్‌వర్క్ ఇంటర్నెట్ యాక్సెస్ ఇవ్వడం లేదనిపిస్తోంది. మరో నెట్‌వర్క్‌ను ప్రయత్నించండి.',
       'api_unreachable':
           'ఈ నెట్‌వర్క్ నుండి FuzeVPN స్పందించడం లేదు. తర్వాత మళ్లీ ప్రయత్నించండి లేదా మరో నెట్‌వర్క్‌ను ఉపయోగించండి.',
+      'guest_checkout_pending':
+          'ఈ చిరునామా కోసం వెబ్‌సైట్‌లో చెల్లింపు ప్రక్రియ జరుగుతోంది. అది పూర్తయిన తర్వాత మళ్లీ ప్రయత్నించండి.',
       'guest_claim_pending':
-          'వెబ్‌సైట్‌లో చేసిన ఒక కొనుగోలు ఈ చిరునామా కోసం ఇంకా పూర్తి కావాల్సి ఉంది. మేము ఇప్పుడే మీకు పంపిన ఇమెయిల్‌ను తెరవండి.',
+          'వెబ్‌సైట్‌లో చేసిన ఒక కొనుగోలు ఈ చిరునామా కోసం ఇంకా పూర్తి కావాల్సి ఉంది. ఇమెయిల్‌లో అందుకున్న లింక్‌ను తెరవండి లేదా సహాయ బృందాన్ని సంప్రదించండి.',
       'other': 'సర్వర్ లోపం ఏర్పడింది. కొంత సేపటి తర్వాత మళ్లీ ప్రయత్నించండి.',
     });
     return '$_temp0';
@@ -1058,9 +1064,9 @@ class AppLocalizationsTe extends AppLocalizations {
       'wireguard_identity_in_use': 'WireGuard గుర్తింపు ఇప్పటికే ఉపయోగంలో ఉంది',
       'wireguard_configuration_invalid': 'చెల్లని WireGuard కాన్ఫిగరేషన్',
       'wireguard_operation_pending': 'WireGuard ఆపరేషన్ ఇంకా యాక్టివ్‌గా ఉంది',
-      'wireguard_start_failed': 'WireGuard ప్రారంభం తిరస్కరించబడింది',
+      'wireguard_start_failed': '$protocol ప్రారంభం తిరస్కరించబడింది',
       'wireguard_stop_timeout': 'WireGuard ఆపివేత నిర్ధారణ కాలేదు',
-      'wireguard_handshake_timeout': 'WireGuard స్పందించలేదు',
+      'wireguard_handshake_timeout': '$protocol స్పందించలేదు',
       'openvpn_connection_timeout': 'OpenVPN స్పందించలేదు',
       'openvpn_core_unavailable': 'OpenVPN ఇంజిన్ అందుబాటులో లేదు',
       'openvpn_operation_pending': 'OpenVPN సెషన్ ఇంకా యాక్టివ్‌గా ఉంది',
@@ -1211,7 +1217,7 @@ class AppLocalizationsTe extends AppLocalizations {
       'wireguard_operation_pending':
           'మునుపటి WireGuard ఆపరేషన్ ఇంకా దాని నేటివ్ సేవను విడుదల చేయలేదు.',
       'wireguard_start_failed':
-          'కాన్ఫిగరేషన్‌ను యాక్టివేట్ చేయడాన్ని WireGuard ఇంజిన్ తిరస్కరించింది.',
+          'కాన్ఫిగరేషన్‌ను యాక్టివేట్ చేయడాన్ని $protocol ఇంజిన్ తిరస్కరించింది.',
       'wireguard_stop_timeout':
           'నిర్ణీత సమయంలోగా VPN ఇంటర్‌ఫేస్ విడుదలను WireGuard సేవ నిర్ధారించలేదు.',
       'wireguard_handshake_timeout':
@@ -1296,8 +1302,7 @@ class AppLocalizationsTe extends AppLocalizations {
           'OpenVPN కోర్‌కు చేసిన JNI కాల్ గరిష్ట వ్యవధిని మించిపోయింది.',
       'openvpn_start_failed':
           'Android సేవ సిద్ధంగా ఉంది, కానీ ప్రొఫైల్‌ను ప్రారంభించడాన్ని OpenVPN కోర్ అంగీకరించలేదు.',
-      'openvpn_connection_failed':
-          'CONNECTED ఈవెంట్‌ను పంపే ముందే OpenVPN కోర్ ఆగిపోయింది.',
+      'openvpn_connection_failed': 'యాప్‌లో కొత్త కనెక్షన్‌ను ప్రారంభించండి.',
       'openvpn_core_status_error':
           'నేటివ్ OpenVPN లూప్ లోపంతో ముగిసింది; మరింత నిర్దిష్టమైన ముగింపు ఈవెంట్ లేదు.',
       'openvpn_stopped_before_connected':
@@ -2292,6 +2297,10 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'మీ ఖాతా సృష్టించబడింది. మీ సబ్‌స్క్రిప్షన్ మరియు VPN యాక్సెస్ భద్రపరచబడ్డాయి.';
+
+  @override
+  String get guest_claimRecovered =>
+      'మీరు ఇంతకు ముందు సృష్టించిన ఖాతా పునరుద్ధరించబడింది. ఇప్పుడే నమోదు చేసిన ఇమెయిల్ చిరునామా, పాస్‌వర్డ్ సేవ్ కాలేదు.';
 
   @override
   String get guest_emailExists =>

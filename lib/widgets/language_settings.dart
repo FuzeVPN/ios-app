@@ -5,6 +5,7 @@ import '../l10n/app_copy.dart';
 import '../l10n/app_languages.dart';
 import 'country_flag.dart';
 import 'fuze_design.dart';
+import 'preference_sheet.dart';
 
 /// The same language choices are available before and after authentication.
 class LanguageSettings extends StatelessWidget {
@@ -44,68 +45,49 @@ class LanguageSettings extends StatelessWidget {
     );
   }
 
-  Future<void> _showPicker(BuildContext context) => showModalBottomSheet<void>(
-    context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
-    useSafeArea: true,
-    builder: (sheetContext) => SafeArea(
-      top: false,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(sheetContext).height * .8,
-        ),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: FuzePageHeader(
-                  title: sheetContext.copy('settings.language'),
-                  compact: true,
-                ),
-              ),
-              for (final choice in <Locale?>[
-                null,
-                ...AppLanguages.sorted.map((language) => language.locale),
-              ])
-                ListTile(
-                  key: ValueKey(
-                    'language-${choice?.toLanguageTag() ?? 'system'}',
-                  ),
-                  minVerticalPadding: 14,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  leading: _LanguageFlag(locale: choice),
-                  title: Text(_languageLabel(sheetContext, choice)),
-                  trailing: locale == choice
-                      ? const Icon(Icons.check_circle)
-                      : null,
-                  selected: locale == choice,
-                  onTap: () {
-                    Navigator.of(sheetContext).pop();
-                    onChanged(choice);
-                  },
-                ),
-              if (PlatformFeatures.supportsVpnNotifications)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                  child: Text(
-                    sheetContext.copy('settings.languageDescription'),
-                    style: Theme.of(sheetContext).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(sheetContext).colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-            ],
-          ),
+  Future<void> _showPicker(
+    BuildContext context,
+  ) => showPreferenceSheet<Locale?>(
+    context,
+    onChanged: onChanged,
+    children: (sheet, choose) => [
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: FuzePageHeader(
+          title: sheet.copy('settings.language'),
+          compact: true,
         ),
       ),
-    ),
+      for (final choice in <Locale?>[
+        null,
+        ...AppLanguages.sorted.map((language) => language.locale),
+      ])
+        Semantics(
+          localeForSubtree: choice,
+          child: ListTile(
+            key: ValueKey('language-${choice?.toLanguageTag() ?? 'system'}'),
+            minVerticalPadding: 14,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+            leading: _LanguageFlag(locale: choice),
+            title: Text(_languageLabel(sheet, choice)),
+            trailing: locale == choice ? const Icon(Icons.check_circle) : null,
+            selected: locale == choice,
+            onTap: () => choose(choice),
+          ),
+        ),
+      if (PlatformFeatures.supportsVpnNotifications)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+          child: Text(
+            sheet.copy('settings.languageDescription'),
+            style: Theme.of(sheet).textTheme.bodySmall?.copyWith(
+              color: Theme.of(sheet).colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+    ],
   );
 }
 

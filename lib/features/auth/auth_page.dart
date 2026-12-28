@@ -10,17 +10,28 @@ import '../../core/platform_features.dart';
 import '../../core/public_links.dart';
 import '../../google_auth_controller.dart';
 import '../../l10n/app_copy.dart';
+import '../../widgets/email_challenge.dart';
 import '../../widgets/external_link.dart';
+import '../../widgets/form_pop_scope.dart';
 import '../../widgets/fuze_brand.dart';
 import '../../widgets/fuze_design.dart';
 import '../../widgets/google_sign_in_button.dart';
 import '../../widgets/language_settings.dart';
 import '../../widgets/notice_card.dart';
+import '../../widgets/onboarding.dart';
 import '../../widgets/validation_error.dart';
 import '../../widgets/whole_words.dart';
-import '../home/home_shell.dart' show DiagnosticsPage;
+import '../home/diagnostics_page.dart' show DiagnosticsPage;
 import 'google_auth_page.dart';
-import 'welcome_page.dart' show GuestActionMessage;
+
+Future<void> openFuzeSignIn(
+  BuildContext context,
+  VpnAppController controller,
+) => Navigator.of(context).push<void>(
+  MaterialPageRoute<void>(
+    builder: (_) => AuthenticationPage(controller: controller, loginOnly: true),
+  ),
+);
 
 /// Separate account login. Dismissing an idle dialog never ends the guest session.
 class AuthenticationDialog extends StatefulWidget {
@@ -39,27 +50,50 @@ class _AuthenticationDialogState extends State<AuthenticationDialog> {
   void initState() {
     super.initState();
     widget.controller.addListener(_onControllerChanged);
+    _dismissIfSignedIn();
+  }
+
+  bool get _hasPersonalAccount {
+    final profile = widget.controller.profile;
+    return !widget.controller.isAuthenticating &&
+        widget.controller.isSignedIn &&
+        profile?.isGuest == false &&
+        profile?.profileRedacted == false &&
+        profile?.canManageAccount == true;
+  }
+
+  void _closeDialog() {
+    if (widget.controller.isAuthenticating ||
+        ModalRoute.of(context)?.isCurrent != true) {
+      return;
+    }
+    Navigator.of(context).maybePop();
   }
 
   void _onControllerChanged() {
     if (!mounted) return;
     setState(() {});
-    final profile = widget.controller.profile;
-    if (_dismissScheduled ||
-        widget.controller.isAuthenticating ||
-        !widget.controller.isSignedIn ||
-        profile?.isGuest != false ||
-        profile?.profileRedacted != false ||
-        profile?.canManageAccount != true) {
-      return;
-    }
+    _dismissIfSignedIn();
+  }
+
+  void _dismissIfSignedIn() {
+    if (_dismissScheduled || !_hasPersonalAccount) return;
     _dismissScheduled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _dismissScheduled = false;
-      // Account cleanup may already have replaced the app's navigator.
-      if (ModalRoute.of(context)?.isCurrent == true) {
+      final route = ModalRoute.of(context);
+      if (!_hasPersonalAccount ||
+          route == null ||
+          !route.isActive ||
+          route.isFirst) {
+        return;
+      }
+      if (route.isCurrent) {
         Navigator.of(context).pop();
+      } else {
+        // A password reset sheet can still be open over this stale login.
+        Navigator.of(context).removeRoute(route);
       }
     });
   }
@@ -80,37 +114,35 @@ class _AuthenticationDialogState extends State<AuthenticationDialog> {
         guestBusy ||
         widget.controller.isIdentityBusy ||
         widget.controller.isConnecting;
-    return PopScope(
-      // A submitted login must not replace the account after a silent dismissal.
-      canPop: !busy,
+    final height = MediaQuery.sizeOf(context).height;
+    final largeText = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    final compact =
+        largeText || height - MediaQuery.viewInsetsOf(context).bottom < 240;
+    return FormPopScope(
+      changes: widget.controller,
+      canPop: () => !widget.controller.isAuthenticating,
       child: Dialog(
         key: const ValueKey('guest-login-dialog'),
         clipBehavior: Clip.antiAlias,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+        insetPadding: compact
+            ? EdgeInsets.zero
+            : const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),
           child: SizedBox(
-            height: (MediaQuery.sizeOf(context).height * .85).clamp(
-              240.0,
-              640.0,
-            ),
+            height: compact ? height : (height * .85).clamp(240.0, 640.0),
             child: LayoutBuilder(
               builder: (context, constraints) {
                 // A fixed multiline title can leave less room than a submit
                 // button with large text once the keyboard reduces the dialog.
-                final scrollTitle =
-                    constraints.maxHeight < 440 ||
-                    MediaQuery.textScalerOf(context).scale(1) > 1.3;
+                final scrollTitle = constraints.maxHeight < 440 || largeText;
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Padding(
-                      padding: const EdgeInsetsDirectional.fromSTEB(
-                        24,
-                        16,
-                        12,
-                        8,
-                      ),
+                      padding: compact
+                          ? const EdgeInsetsDirectional.only(end: 12)
+                          : const EdgeInsetsDirectional.fromSTEB(24, 16, 12, 8),
                       child: Row(
                         children: [
                           Expanded(
@@ -127,9 +159,7 @@ class _AuthenticationDialogState extends State<AuthenticationDialog> {
                           IconButton(
                             key: const ValueKey('guest-login-close'),
                             tooltip: context.copy('action.close'),
-                            onPressed: busy
-                                ? null
-                                : () => Navigator.of(context).pop(),
+                            onPressed: busy ? null : _closeDialog,
                             icon: const Icon(Icons.close),
                           ),
                         ],
@@ -139,7 +169,9 @@ class _AuthenticationDialogState extends State<AuthenticationDialog> {
                       child: ListView(
                         keyboardDismissBehavior:
                             ScrollViewKeyboardDismissBehavior.onDrag,
-                        padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+                        padding: compact
+                            ? const EdgeInsets.fromLTRB(16, 8, 16, 16)
+                            : const EdgeInsets.fromLTRB(24, 8, 24, 24),
                         children: [
                           // Keep this item in place when IME/scale changes so the
                           // form retains its state and the close action stays fixed.
@@ -155,28 +187,33 @@ class _AuthenticationDialogState extends State<AuthenticationDialog> {
                               ),
                             ),
                           ),
-                          NoticeCard(
-                            notice: widget.controller.notice,
-                            onDismiss: widget.controller.clearNotice,
-                          ),
-                          SizedBox(
-                            height: widget.controller.notice != null ? 16 : 0,
-                          ),
-                          if (blocked) ...<Widget>[
-                            GuestActionMessage(
-                              key: const ValueKey('guest-login-busy-message'),
-                              messageKey: guestBusy
-                                  ? widget.controller.guestMessageKey ??
-                                        'notice.retryLater'
-                                  : 'notice.retryLater',
-                            ),
-                            const SizedBox(height: 16),
-                          ],
-                          _LoginForm(
-                            key: const ValueKey('guest-login-form'),
+                          _AuthFields(
                             controller: widget.controller,
-                            // That work would refuse the login.
-                            busy: busy || blocked,
+                            fields: <Widget>[
+                              SizedBox(
+                                height: widget.controller.notice != null
+                                    ? 16
+                                    : 0,
+                              ),
+                              if (blocked) ...<Widget>[
+                                GuestActionMessage(
+                                  key: const ValueKey(
+                                    'guest-login-busy-message',
+                                  ),
+                                  messageKey: guestBusy
+                                      ? widget.controller.guestMessageKey ??
+                                            'notice.retryLater'
+                                      : 'notice.retryLater',
+                                ),
+                                const SizedBox(height: 16),
+                              ],
+                              _LoginForm(
+                                key: const ValueKey('guest-login-form'),
+                                controller: widget.controller,
+                                // That work would refuse the login.
+                                busy: busy || blocked,
+                              ),
+                            ],
                           ),
                         ],
                       ),
@@ -273,8 +310,9 @@ class _AuthenticationPageState extends State<AuthenticationPage>
             (profile?.isGuest == true || profile?.profileRedacted == true) &&
             (widget.controller.isIdentityBusy ||
                 widget.controller.isConnecting));
-    return PopScope(
-      canPop: !busy,
+    return FormPopScope(
+      changes: widget.controller,
+      canPop: () => !widget.controller.isAuthenticating,
       child: Scaffold(
         appBar: widget.loginOnly
             ? AppBar(
@@ -493,73 +531,80 @@ class _AuthPanel extends StatelessWidget {
           compact: true,
         ),
       ],
-      NoticeCard(notice: controller.notice, onDismiss: controller.clearNotice),
-      SizedBox(height: controller.notice != null ? 20 : 0),
-      if (guestMessageKey case final String messageKey) ...<Widget>[
-        GuestActionMessage(
-          key: const ValueKey('auth-guest-busy-message'),
-          messageKey: messageKey,
-        ),
-        const SizedBox(height: 20),
-      ],
-      if (!loginOnly)
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            borderRadius: BorderRadius.circular(FuzeVpnTheme.cornerRadius),
-            border: Border.all(color: Theme.of(context).colorScheme.outline),
-          ),
-          child: TabBar(
-            controller: tabs,
-            indicatorSize: TabBarIndicatorSize.tab,
-            dividerColor: Colors.transparent,
-            indicatorPadding: const EdgeInsets.all(4),
-            indicator: BoxDecoration(
-              color: FuzeVpnTheme.signal,
-              borderRadius: BorderRadius.circular(
-                FuzeVpnTheme.cornerRadius - 2,
+      _AuthFields(
+        key: const ValueKey('auth-fields'),
+        controller: controller,
+        fields: <Widget>[
+          SizedBox(height: controller.notice != null ? 20 : 0),
+          if (guestMessageKey case final String messageKey) ...<Widget>[
+            GuestActionMessage(
+              key: const ValueKey('auth-guest-busy-message'),
+              messageKey: messageKey,
+            ),
+            const SizedBox(height: 20),
+          ],
+          if (!loginOnly)
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surface,
+                borderRadius: BorderRadius.circular(FuzeVpnTheme.cornerRadius),
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.outline,
+                ),
+              ),
+              child: TabBar(
+                controller: tabs,
+                indicatorSize: TabBarIndicatorSize.tab,
+                dividerColor: Colors.transparent,
+                indicatorPadding: const EdgeInsets.all(4),
+                indicator: BoxDecoration(
+                  color: FuzeVpnTheme.signal,
+                  borderRadius: BorderRadius.circular(
+                    FuzeVpnTheme.cornerRadius - 2,
+                  ),
+                ),
+                labelColor: FuzeVpnTheme.ink,
+                isScrollable: MediaQuery.textScalerOf(context).scale(1) > 1.3,
+                tabAlignment: MediaQuery.textScalerOf(context).scale(1) > 1.3
+                    ? TabAlignment.start
+                    : TabAlignment.fill,
+                tabs: <Widget>[
+                  Tab(text: context.copy('auth.tab.login')),
+                  Tab(text: context.copy('auth.tab.register')),
+                ],
               ),
             ),
-            labelColor: FuzeVpnTheme.ink,
-            isScrollable: MediaQuery.textScalerOf(context).scale(1) > 1.3,
-            tabAlignment: MediaQuery.textScalerOf(context).scale(1) > 1.3
-                ? TabAlignment.start
-                : TabAlignment.fill,
-            tabs: <Widget>[
-              Tab(text: context.copy('auth.tab.login')),
-              Tab(text: context.copy('auth.tab.register')),
-            ],
-          ),
-        ),
-      const SizedBox(height: 28),
-      if (loginOnly)
-        _LoginForm(
-          key: const ValueKey('auth-login-form'),
-          controller: controller,
-          busy: busy,
-        )
-      else
-        AnimatedBuilder(
-          key: const ValueKey('auth-forms'),
-          animation: tabs,
-          builder: (BuildContext context, Widget? child) => IndexedStack(
-            index: tabs.index,
-            children: <Widget>[
-              _LoginForm(
-                key: const ValueKey('auth-login-form'),
-                controller: controller,
-                busy: busy,
-                onCreateAccount: () => tabs.animateTo(1),
+          const SizedBox(height: 28),
+          if (loginOnly)
+            _LoginForm(
+              key: const ValueKey('auth-login-form'),
+              controller: controller,
+              busy: busy,
+            )
+          else
+            AnimatedBuilder(
+              key: const ValueKey('auth-forms'),
+              animation: tabs,
+              builder: (BuildContext context, Widget? child) => IndexedStack(
+                index: tabs.index,
+                children: <Widget>[
+                  _LoginForm(
+                    key: const ValueKey('auth-login-form'),
+                    controller: controller,
+                    busy: busy,
+                    onCreateAccount: () => tabs.animateTo(1),
+                  ),
+                  _RegistrationForm(
+                    key: const ValueKey('auth-registration-form'),
+                    controller: controller,
+                    busy: busy,
+                    active: tabs.index == 1,
+                  ),
+                ],
               ),
-              _RegistrationForm(
-                key: const ValueKey('auth-registration-form'),
-                controller: controller,
-                busy: busy,
-                active: tabs.index == 1,
-              ),
-            ],
-          ),
-        ),
+            ),
+        ],
+      ),
       if (showCompactBrand) ...<Widget>[
         const SizedBox(height: 28),
         Divider(color: Theme.of(context).colorScheme.outline),
@@ -598,6 +643,57 @@ class _AuthPanel extends StatelessWidget {
   );
 }
 
+// Center short feedback with its dismissal button. A long result starts
+// at the heading so the message can be read by scrolling down.
+Future<void> _revealAuthNotice(GlobalKey anchor) async {
+  final text = anchor.currentContext;
+  if (text == null) return;
+  final viewport = Scrollable.of(text).position.viewportDimension;
+  await Scrollable.ensureVisible(
+    text,
+    alignment: text.size!.height > viewport ? 0 : .5,
+  );
+}
+
+/// Keep the notice in the same list item as the login form. Otherwise a
+/// large text scale can leave the result of a reset outside the lazy list.
+class _AuthFields extends StatefulWidget {
+  _AuthFields({super.key, required this.controller, required this.fields})
+    : notice = controller.notice;
+
+  final VpnAppController controller;
+  final AppNotice? notice;
+  final List<Widget> fields;
+
+  @override
+  State<_AuthFields> createState() => _AuthFieldsState();
+}
+
+class _AuthFieldsState extends State<_AuthFields> {
+  final _card = GlobalKey();
+
+  @override
+  void didUpdateWidget(_AuthFields oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final result = widget.notice;
+    if (result == null || identical(result, oldWidget.notice)) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted || !identical(result, widget.notice)) return;
+      await _revealAuthNotice(_card);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: <Widget>[
+      NoticeCard.fromController(widget.controller, textAnchor: _card),
+      ...widget.fields,
+    ],
+  );
+}
+
 class _LoginForm extends StatefulWidget {
   const _LoginForm({
     super.key,
@@ -614,13 +710,19 @@ class _LoginForm extends StatefulWidget {
   State<_LoginForm> createState() => _LoginFormState();
 }
 
-class _LoginFormState extends State<_LoginForm> {
+class _LoginFormState extends State<_LoginForm>
+    with AutomaticKeepAliveClientMixin, LocalizedFormValidation {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _email = TextEditingController();
   final TextEditingController _password = TextEditingController();
   bool _obscurePassword = true;
   // The notice of the last refused sign-in: it leaves with this form.
   AppNotice? _refusal;
+
+  // Reading the notice above this lazy list item can move the entire form
+  // off screen. Keep the fields and the notice's owner until the route leaves.
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   void dispose() {
@@ -631,15 +733,23 @@ class _LoginFormState extends State<_LoginForm> {
     super.dispose();
   }
 
+  bool get _canStart =>
+      mounted &&
+      !widget.busy &&
+      !widget.controller.isAuthenticating &&
+      FormPopScope.canSubmit(context);
+
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!_canStart || !validateForm(_formKey)) return;
     FocusScope.of(context).unfocus();
     final AppNotice? before = widget.controller.notice;
     final bool signedIn = await widget.controller.signIn(
       email: _email.text.trim(),
       password: _password.text,
       onCredentialsAccepted: _offerToPasswordManager,
+      confirmChallenge: emailChallengePrompt(context, login: true),
     );
+    if (!mounted) return;
     // A sign-in that could not start leaves an older notice in place.
     final AppNotice? after = widget.controller.notice;
     // Accepted credentials whose account could not be read are no refusal: the
@@ -657,8 +767,26 @@ class _LoginFormState extends State<_LoginForm> {
     if (mounted) TextInput.finishAutofillContext();
   }
 
+  void _resetPassword() {
+    if (_canStart) _showPasswordResetSheet(context, widget.controller);
+  }
+
+  void _openGoogle() {
+    if (!_canStart) return;
+    openGoogleAuthentication(
+      context,
+      widget.controller,
+      GoogleAuthPurpose.authenticate,
+    );
+  }
+
   @override
-  Widget build(BuildContext context) => PopScope<Object?>(
+  Widget build(BuildContext context) {
+    super.build(context);
+    return _login(context);
+  }
+
+  Widget _login(BuildContext context) => PopScope<Object?>(
     onPopInvokedWithResult: (bool didPop, _) {
       final AppNotice? refusal = _refusal;
       if (didPop && refusal != null) widget.controller.retireNotice(refusal);
@@ -675,13 +803,7 @@ class _LoginFormState extends State<_LoginForm> {
             if (DeviceProfile.of(context).supportsGoogleSignIn) ...[
               GoogleSignInButton(
                 key: const ValueKey('auth-google'),
-                onPressed: widget.busy
-                    ? null
-                    : () => openGoogleAuthentication(
-                        context,
-                        widget.controller,
-                        GoogleAuthPurpose.authenticate,
-                      ),
+                onPressed: widget.busy ? null : _openGoogle,
               ),
               const GoogleAuthMethodsDivider(),
             ],
@@ -690,6 +812,7 @@ class _LoginFormState extends State<_LoginForm> {
               controller: _email,
               enabled: !widget.busy,
               keyboardType: TextInputType.emailAddress,
+              textDirection: TextDirection.ltr,
               autofillHints: const <String>[
                 AutofillHints.username,
                 AutofillHints.email,
@@ -757,9 +880,7 @@ class _LoginFormState extends State<_LoginForm> {
             Align(
               alignment: AlignmentDirectional.centerEnd,
               child: TextButton(
-                onPressed: widget.busy
-                    ? null
-                    : () => _showPasswordResetSheet(context, widget.controller),
+                onPressed: widget.busy ? null : _resetPassword,
                 child: Text(context.copy('action.forgotPassword')),
               ),
             ),
@@ -801,7 +922,8 @@ class _RegistrationForm extends StatefulWidget {
   State<_RegistrationForm> createState() => _RegistrationFormState();
 }
 
-class _RegistrationFormState extends State<_RegistrationForm> {
+class _RegistrationFormState extends State<_RegistrationForm>
+    with LocalizedFormValidation {
   static const int _stepCount = 3;
 
   final List<GlobalKey<FormState>> _formKeys =
@@ -846,7 +968,7 @@ class _RegistrationFormState extends State<_RegistrationForm> {
   }
 
   void _previous() {
-    if (_step == 0 || widget.busy) return;
+    if (_step == 0 || widget.busy || widget.controller.isAuthenticating) return;
     FocusScope.of(context).unfocus();
     setState(() {
       _showConsentErrors = false;
@@ -855,13 +977,19 @@ class _RegistrationFormState extends State<_RegistrationForm> {
   }
 
   void _next() {
-    if (widget.busy || !_formKeys[_step].currentState!.validate()) return;
+    if (widget.busy || !validateForm(_formKeys[_step])) return;
     FocusScope.of(context).unfocus();
     setState(() => _step += 1);
   }
 
   Future<void> _submit() async {
-    final bool valid = _formKeys[_step].currentState!.validate();
+    if (!mounted ||
+        widget.busy ||
+        widget.controller.isAuthenticating ||
+        !FormPopScope.canSubmit(context)) {
+      return;
+    }
+    final bool valid = validateForm(_formKeys[_step]);
     final bool consentsValid = _termsAccepted && _privacyAccepted;
     if (!valid || !consentsValid) {
       setState(() => _showConsentErrors = true);
@@ -1155,6 +1283,9 @@ class _RegistrationFormState extends State<_RegistrationForm> {
     controller: controller,
     enabled: !widget.busy,
     keyboardType: keyboardType,
+    textDirection: keyboardType == TextInputType.emailAddress
+        ? TextDirection.ltr
+        : null,
     textCapitalization: textCapitalization,
     textInputAction: textInputAction,
     onFieldSubmitted: onFieldSubmitted,
@@ -1432,7 +1563,9 @@ class _PasswordResetSheet extends StatefulWidget {
   State<_PasswordResetSheet> createState() => _PasswordResetSheetState();
 }
 
-class _PasswordResetSheetState extends State<_PasswordResetSheet> {
+class _PasswordResetSheetState extends State<_PasswordResetSheet>
+    with LocalizedFormValidation {
+  final _card = GlobalKey();
   final TextEditingController _email = TextEditingController();
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   bool _sending = false;
@@ -1445,8 +1578,23 @@ class _PasswordResetSheetState extends State<_PasswordResetSheet> {
     super.dispose();
   }
 
+  void _revealNotice() {
+    final shown = _notice;
+    if (shown == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted || !identical(shown, _notice)) return;
+      await _revealAuthNotice(_card);
+    });
+  }
+
   Future<void> _submit() async {
-    if (_sending || !_formKey.currentState!.validate()) return;
+    if (!mounted ||
+        _sending ||
+        !FormPopScope.canSubmit(context) ||
+        !validateForm(_formKey)) {
+      return;
+    }
+    FocusScope.of(context).unfocus();
     setState(() {
       _sending = true;
       _notice = null;
@@ -1454,6 +1602,15 @@ class _PasswordResetSheetState extends State<_PasswordResetSheet> {
     final AppNotice? before = widget.controller.notice;
     final bool sent = await widget.controller.requestPasswordReset(
       _email.text.trim(),
+      confirmChallenge: emailChallengePrompt(context, login: false),
+      onFailureRefined: (original, refined) {
+        if (mounted &&
+            identical(_notice, original) &&
+            ModalRoute.of(context)?.isActive == true) {
+          setState(() => _notice = refined);
+          _revealNotice();
+        }
+      },
     );
     if (!mounted) return;
     final ModalRoute<Object?>? route = ModalRoute.of(context);
@@ -1481,6 +1638,7 @@ class _PasswordResetSheetState extends State<_PasswordResetSheet> {
               )
             : null;
       });
+      _revealNotice();
       // The modal owns this failure while it is open. A response received
       // after dismissal stays on the authentication page instead.
       if (_notice != null && identical(widget.controller.notice, _notice)) {
@@ -1507,11 +1665,14 @@ class _PasswordResetSheetState extends State<_PasswordResetSheet> {
             ),
             const SizedBox(height: 8),
             Text(context.copy('passwordReset.description')),
-            if (_notice != null) ...<Widget>[
+            if (_notice case final shown?) ...<Widget>[
               const SizedBox(height: 16),
               NoticeCard(
-                notice: _notice,
-                onDismiss: () => setState(() => _notice = null),
+                textAnchor: _card,
+                notice: shown,
+                onDismiss: () {
+                  if (identical(_notice, shown)) setState(() => _notice = null);
+                },
               ),
             ],
             const SizedBox(height: 20),
@@ -1520,6 +1681,7 @@ class _PasswordResetSheetState extends State<_PasswordResetSheet> {
               enabled: !_sending,
               autofocus: true,
               keyboardType: TextInputType.emailAddress,
+              textDirection: TextDirection.ltr,
               autofillHints: const <String>[AutofillHints.email],
               textInputAction: TextInputAction.send,
               onFieldSubmitted: (_) => _submit(),

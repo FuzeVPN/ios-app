@@ -58,16 +58,27 @@ void main() {
         '                // A suspended process',
         end: '} catch let error as TunnelError {',
       );
+      expect('reply = try? readProof()'.allMatches(timeout).length, 2);
       expect(
-        'reply = try? client.status(timeout: 1.5)'.allMatches(timeout).length,
-        2,
+        _body(connection, 'func readProof() throws', end: '\n            }'),
+        contains('return try client.status(timeout: 1.5)'),
       );
       expect(timeout, contains('publish(.checking, sample: nil)'));
       expect(timeout, contains('marker.completedOwner(sample) != nil'));
-      // The commit below still observes the sample before saving anything.
+      // Check ownership before saving, then re-evaluate the system and
+      // network state after the write before publishing the first success.
+      const observation = 'observe(proof, owner: proven.owner)';
+      final first = connection.indexOf('guard $observation != nil');
+      final save = connection.indexOf('try record.persist(in: store)');
+      final second = connection.indexOf('let observation = $observation');
+      final emit = connection.indexOf('publish(observation, sample: proof');
+      expect(first, greaterThan(0));
+      expect(save, greaterThan(first));
+      expect(second, greaterThan(save));
+      expect(emit, greaterThan(second));
       expect(
-        connection,
-        contains('guard let observation = observe(proof, owner: proven.owner)'),
+        connection.substring(save, second),
+        contains('guard manager.running, manager.status != .disconnecting'),
       );
     });
   });
@@ -135,19 +146,25 @@ void main() {
       final stop = _body(module, 'func stop(interrupt: Bool = false) throws {');
       final withdraw = stop.indexOf('ActiveTunnel.clearPending(in: store)');
       expect(withdraw, greaterThan(0));
-      expect(stop.indexOf('let owner = state.stopOwner'), greaterThan(withdraw));
+      expect(
+        stop.indexOf('let owner = state.stopOwner'),
+        greaterThan(withdraw),
+      );
       expect(
         stop.indexOf('try manager.stop(owner: owner'),
         greaterThan(withdraw),
       );
       expect(
-        _body(module, 'func clearActive() {'),
-        contains('state.clearTunnel(in: store)'),
+        _body(module, 'func clearActive() -> Bool {'),
+        contains('return state.clearTunnel(in: store)'),
       );
       expect(module, contains('state.update(status, message, owner: owner)'));
       final state = _source('$tunnel/TunnelState.swift');
       expect(
-        _body(state, 'mutating func clearTunnel(in store: SecureStore) {'),
+        _body(
+          state,
+          'mutating func clearTunnel(in store: SecureStore) -> Bool {',
+        ),
         contains('pending = nil'),
       );
       expect(
@@ -171,10 +188,11 @@ void main() {
         contains('(active != nil || pending != nil)'),
       );
       final connect = _source('$tunnel/TunnelConnection.swift');
+      expect(connect, contains('if self.needsStop { try self.stop() }'));
       expect(
-        connect,
+        _body(module, 'var needsStop: Bool {'),
         contains(
-          'if self.manager.running || self.state.active != nil || self.state.pending != nil {',
+          'manager.running || state.active != nil || state.pending != nil || state.stopUnconfirmed',
         ),
       );
     });
@@ -199,12 +217,12 @@ void main() {
       final release = _body(identities, 'private func releaseIdentity(');
       expect(release, contains('state.active ?? state.pending'));
       expect(release, contains('case .stopFirst:\n            try stop()'));
-      expect(
-        release,
-        contains('throw BridgeError("openvpn_identity_in_use")'),
-      );
+      expect(release, contains('throw BridgeError("openvpn_identity_in_use")'));
       final clean = _body(identities, 'private func cleanRevokedIdentity(');
-      expect(clean, contains('(state.active ?? state.pending)?.identityAction('));
+      expect(
+        clean,
+        contains('(state.active ?? state.pending)?.identityAction('),
+      );
       // Another engine's attempt keeps its state, never an OpenVPN error.
       expect(clean, contains('if state.active == nil, state.pending == nil {'));
     });

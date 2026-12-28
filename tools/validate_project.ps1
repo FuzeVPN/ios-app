@@ -143,7 +143,7 @@ try {
     Invoke-ValidationStep 'pub-offline' $flutter @('pub', 'get', '--offline', '--enforce-lockfile')
     $drift = (& $PythonExecutable $supportScript compare-fingerprint --directory $generatedDirectory --fingerprint $generatedLocalizations 2>&1 | Out-String)
     if ($LASTEXITCODE -ne 0) { throw "pub get regenerated lib/l10n/generated differently from the versioned files: $($drift.Trim())" }
-    Invoke-ValidationStep 'translations' $PythonExecutable @('tools/generate_translations.py', '--check', '--require-all')
+    Invoke-ValidationStep 'translations' $PythonExecutable @('tools/generate_translations.py', '--check', '--require-all', '--android')
     Invoke-ValidationStep 'google-sdk-notices' $PythonExecutable @('tools/generate_google_sdk_notices.py', '--check', '--module-cache', $moduleCache)
     Invoke-ValidationStep 'flutter-analyze' $flutter @('analyze', '--no-pub')
     Invoke-ValidationStep 'flutter-test' $flutter @('test', '--no-pub', '--concurrency=2', '--reporter=json')

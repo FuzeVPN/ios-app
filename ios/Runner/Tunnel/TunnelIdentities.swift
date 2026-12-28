@@ -19,6 +19,13 @@ extension TunnelModule {
             do {
                 if call.method == "getOpenVpnRevocation", DispatchTime.now() >= fallback { return }
                 guard ticket == self.session.lifecycle.ticket() else { throw BridgeError.cancelled }
+                // Even settling an unknown provider may stop it. A stale
+                // DELETE must leave a newer connection entirely alone.
+                if call.method == "clearOpenVpnIdentity",
+                   try !self.openvpn.permitsRelease(call, ticket: ticket) {
+                    reply.success(nil)
+                    return
+                }
                 if ["renewRevokedWireGuardKey", "clearAmneziaIdentity", "clearAccountIdentity",
                     "getOrCreateOpenVpnCsr", "clearOpenVpnIdentity", "cleanRevokedOpenVpnIdentity"]
                     .contains(call.method) {

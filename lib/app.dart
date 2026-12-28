@@ -15,6 +15,7 @@ import 'core/play_billing.dart';
 import 'features/auth/welcome_page.dart';
 import 'features/home/home_shell.dart';
 import 'l10n/app_copy.dart';
+import 'l10n/app_formats.dart';
 import 'l10n/app_languages.dart';
 import 'l10n/app_localization_delegates.dart';
 import 'l10n/generated/app_localizations.dart';
@@ -35,21 +36,19 @@ class FuzeVpnApp extends StatefulWidget {
     this.controller,
     this.autoInitialize = true,
     this.device = DeviceProfile.handheld,
+    this.debugApi,
   });
 
   final VpnAppController? controller;
   final bool autoInitialize;
   final DeviceProfile device;
+  final Uri? debugApi;
 
   @override
   State<FuzeVpnApp> createState() => _FuzeVpnAppState();
 }
 
 class _FuzeVpnAppState extends State<FuzeVpnApp> with WidgetsBindingObserver {
-  static const String _debugApiBaseUrl = String.fromEnvironment(
-    'FUZEVPN_API_BASE_URL',
-  );
-
   late final VpnAppController _controller;
   late final bool _ownsController;
   ApiHttpTransport? _diagnosticTransport;
@@ -75,6 +74,11 @@ class _FuzeVpnAppState extends State<FuzeVpnApp> with WidgetsBindingObserver {
       !_controller.isAuthenticating;
 
   void _revealPendingRestoration() {
+    // Cleanup can start and finish between two frames. Invalidate the old
+    // routes as soon as it starts, even if its page is never rendered.
+    if (_navigatorScope == _RootScope.app && _rootScope != _RootScope.app) {
+      _navigatorScope = null;
+    }
     final bool settled = _pendingRestorationSettled;
     final bool appeared = settled && !_pendingSettled;
     _pendingSettled = settled;
@@ -110,13 +114,15 @@ class _FuzeVpnAppState extends State<FuzeVpnApp> with WidgetsBindingObserver {
         },
       );
       final NativeSecureStore store = NativeSecureStore(bridge);
-      final ApiClient api = ApiClient(baseUri: _debugBaseUri());
+      final ApiClient api = ApiClient(
+        baseUri: kDebugMode ? widget.debugApi : null,
+      );
       final google = NativeGoogleCredentialGateway();
       _diagnosticTransport = IoApiHttpTransport();
       _controller = VpnAppController(
         api: api,
         sessionStore: store,
-        preferences: store,
+        preferences: bridge,
         tunnel: bridge,
         // Fire TV has no Google Play: an account subscribed elsewhere signs in.
         billingGateway: widget.device.amazon
@@ -137,15 +143,6 @@ class _FuzeVpnAppState extends State<FuzeVpnApp> with WidgetsBindingObserver {
     if (widget.autoInitialize) unawaited(_controller.initialize());
   }
 
-  /// An endpoint override is accepted only in debug builds. Release and
-  /// profile builds always use the production control plane.
-  Uri? _debugBaseUri() {
-    if (!kDebugMode || _debugApiBaseUrl.isEmpty) {
-      return null;
-    }
-    return Uri.tryParse(_debugApiBaseUrl);
-  }
-
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
@@ -154,6 +151,9 @@ class _FuzeVpnAppState extends State<FuzeVpnApp> with WidgetsBindingObserver {
     _diagnosticTransport?.close();
     super.dispose();
   }
+
+  @override
+  void didChangeLocales(List<Locale>? locales) => setState(() {});
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -185,14 +185,22 @@ class _FuzeVpnAppState extends State<FuzeVpnApp> with WidgetsBindingObserver {
       theme: FuzeVpnTheme.light(),
       darkTheme: FuzeVpnTheme.dark(),
       themeMode: _controller.themeMode,
-      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
-        value: FuzeVpnTheme.systemUiOverlayStyle(Theme.of(context).brightness),
-        child: DeviceProfileScope(
-          profile: widget.device,
-          child: RemoteFocusHighlight(
-            child: widget.device.television
-                ? _TelevisionSafeArea(child: TelevisionRemote(child: child!))
-                : child!,
+      builder: (context, child) => FormattingLocale(
+        locale: AppLanguages.formattingLocale(
+          Localizations.localeOf(context),
+          WidgetsBinding.instance.platformDispatcher.locales,
+        ),
+        child: AnnotatedRegion<SystemUiOverlayStyle>(
+          value: FuzeVpnTheme.systemUiOverlayStyle(
+            Theme.of(context).brightness,
+          ),
+          child: DeviceProfileScope(
+            profile: widget.device,
+            child: RemoteFocusHighlight(
+              child: widget.device.television
+                  ? _TelevisionSafeArea(child: TelevisionRemote(child: child!))
+                  : child!,
+            ),
           ),
         ),
       ),
@@ -441,10 +449,7 @@ class _AccountRestorationPage extends StatelessWidget {
         ),
         if (controller.notice != null) ...[
           const SizedBox(height: 16),
-          NoticeCard(
-            notice: controller.notice,
-            onDismiss: controller.clearNotice,
-          ),
+          NoticeCard.fromController(controller),
         ],
       ],
     );
@@ -486,7 +491,10 @@ class _RetryCountdownState extends State<_RetryCountdown> {
       context.copy(
         'notice.retryAfter',
         arguments: <String, Object?>{
-          'seconds': ((milliseconds + 999) ~/ 1000).clamp(1, 60),
+          'seconds': ((milliseconds + 999) ~/ 1000).clamp(
+            1,
+            ApiRetryAfter.maximumSeconds,
+          ),
         },
       ),
       key: const ValueKey('restoration-retry-countdown'),
@@ -589,6 +597,14 @@ class _SessionTerminationPage extends StatelessWidget {
       ),
       icon: Icons.logout,
       children: <Widget>[
+        if (controller.deletionCleanupNotice case final deletion?) ...[
+          Semantics(
+            container: true,
+            liveRegion: true,
+            child: Text(context.copy(deletion.messageKey)),
+          ),
+          const SizedBox(height: 16),
+        ],
         if (PlatformFeatures.supportsSystemProtection) ...[
           FuzePanel(
             tone: FuzePanelTone.wash,
@@ -604,7 +620,8 @@ class _SessionTerminationPage extends StatelessWidget {
           const _StatePageProgress()
         else
           FilledButton.icon(
-            onPressed: controller.retrySessionTermination,
+            onPressed: () =>
+                controller.retrySessionTermination(expected: result),
             icon: const Icon(Icons.refresh),
             label: Text(
               context.copy(
@@ -871,9 +888,10 @@ void _registerBundledLicenses() {
       '${await rootBundle.loadString('assets/licenses/TWEMOJI.txt')}',
     );
     yield LicenseEntryWithLineBreaks(
-      <String>['Unicode CLDR'],
+      <String>['Unicode CLDR', 'Unicode Character Database'],
       'Country names from Unicode CLDR 47.0.0. '
       'https://github.com/unicode-org/cldr-json\n\n'
+      'Canonical decomposition and combining classes from Unicode 16.0.0.\n\n'
       '${await rootBundle.loadString('assets/licenses/UNICODE.txt')}',
     );
     if (PlatformFeatures.isIos) {
@@ -907,13 +925,20 @@ void _registerBundledLicenses() {
         '${await rootBundle.loadString('assets/licenses/WIREGUARD.txt')}',
       );
     }
+    final amneziaChanges = PlatformFeatures.isIos
+        ? ' FuzeVPN modified conn/bind_std.go (IPv6 destination reuse) and '
+              'device/timers.go (timer synchronization). '
+              'See ios/engine/amneziawg-ios.patch at $sourceCodeRepository.'
+        : '';
     yield LicenseEntryWithLineBreaks(
       <String>['github.com/amnezia-vpn/amneziawg-go/v3'],
-      'AmneziaWG v3.1.20260814 (commit 1b86b2ae0e49).\n\n'
+      'AmneziaWG v3.1.20260814 (commit 1b86b2ae0e49).$amneziaChanges\n\n'
       '${await rootBundle.loadString('assets/licenses/AMNEZIAWG-GO.txt')}',
     );
     final xrayChanges = PlatformFeatures.isIos
         ? 'FuzeVPN modified app/proxyman/inbound/worker.go (UDP queues), '
+              'transport/pipe/pipe.go and transport/pipe/impl.go '
+              '(cap the number of queued buffers), '
               'transport/internet/reality/reality.go (failed handshakes), '
               'common/platform/platform.go (environment overrides) and '
               'transport/internet/splithttp/dialer.go (XHTTP cache). '

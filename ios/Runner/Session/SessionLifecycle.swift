@@ -46,14 +46,36 @@ struct SessionTermination {
 /// Session work takes a ticket at channel entry, before dispatch to a worker.
 /// Only a durable login can reopen the fence after a successful termination.
 final class SessionLifecycle {
+    // Channel entry only touches state. Workers serialize transactions separately
+    // and may check state while holding workLock, never the other way round.
     private let lock = NSRecursiveLock()
+    private let workLock = NSRecursiveLock()
     private var epoch: UInt64 = 0
     private var closed: SessionTermination?
     private var switching = false
+    typealias LogoutRecovery = (inout SecureStore.Transaction) throws -> Bool
+    private var logoutRecovery: LogoutRecovery?
+
+    /// Only the admission that requested logout can own a deferred write.
+    func recoverLogoutOnPurge(_ recovery: LogoutRecovery?) {
+        locked { logoutRecovery = recovery }
+    }
+
+    /// Until the purge can save the logout, its original grant must remain
+    /// available. Treat a deferred write like the durable sign-out marker.
+    func checkRestoration() throws {
+        guard locked({ logoutRecovery == nil }) else { throw BridgeError("session_logout_pending") }
+    }
 
     private func locked<T>(_ action: () throws -> T) rethrows -> T {
         lock.lock()
         defer { lock.unlock() }
+        return try action()
+    }
+
+    private func serialized<T>(_ action: () throws -> T) rethrows -> T {
+        workLock.lock()
+        defer { workLock.unlock() }
         return try action()
     }
 
@@ -68,7 +90,7 @@ final class SessionLifecycle {
     }
 
     func current<T>(_ ticket: UInt64, _ action: () throws -> T) throws -> T {
-        try locked {
+        try serialized {
             try check(ticket)
             return try action()
         }
@@ -85,16 +107,22 @@ final class SessionLifecycle {
         try locked { try checkMutation(ticket) }
         // Tunnel callbacks may take this lock. Never hold it during preparation.
         try prepare()
-        return try locked {
-            try checkMutation(ticket)
+        return try serialized {
+            try locked { try checkMutation(ticket) }
             return try action()
         }
     }
 
     func activate(_ ticket: UInt64, _ action: () throws -> Void) throws {
         try mutate(ticket) {
+            try checkRestoration()
             try action()
-            closed = nil
+            // An end can start while the commit is running. It owns the
+            // purge of that commit and must never be reopened by its result.
+            try locked {
+                try checkMutation(ticket)
+                closed = nil
+            }
         }
     }
 
@@ -103,6 +131,7 @@ final class SessionLifecycle {
     func beginSwitch(_ ticket: UInt64) throws -> UInt64 {
         try locked {
             try checkMutation(ticket)
+            try checkRestoration()
             epoch &+= 1
             switching = true
             return epoch
@@ -110,10 +139,14 @@ final class SessionLifecycle {
     }
 
     func finishSwitch(_ ticket: UInt64, _ action: () throws -> Void) throws {
-        try locked {
-            guard switching, epoch == ticket else { throw BridgeError.cancelled }
-            switching = false
-            try activate(ticket, action)
+        try serialized {
+            guard locked({ switching && epoch == ticket }) else { throw BridgeError.cancelled }
+            defer { locked { if epoch == ticket { switching = false } } }
+            try action()
+            try locked {
+                guard switching, epoch == ticket else { throw BridgeError.cancelled }
+                closed = nil
+            }
         }
     }
 
@@ -157,16 +190,38 @@ final class SessionLifecycle {
     /// The session purge of this end, in one transaction. A deleted account's
     /// scope, keys included, goes only once its tunnel is confirmed stopped;
     /// the account this purge ended is kept for a joining or retried purge.
-    func purgeSession(_ termination: SessionTermination, in store: SecureStore, stopped: Bool) throws {
+    @discardableResult
+    func purgeSession(_ termination: SessionTermination, in store: SecureStore, stopped: Bool) throws -> Bool {
         var ended: String?
+        // beginEnd has already fenced new writes. Drain any worker admitted
+        // before it, including a logout still attempting to save its cause.
+        let recover = serialized { locked { logoutRecovery } }
+        var queued = false
         try store.commit { tx in
+            // If the store was inaccessible at logout, this may be the first
+            // transaction able to read the grant. Queue it before erasing it.
+            if let recover { queued = try recover(&tx) }
+            // After a process restart Dart only knows that a sign-out is
+            // pending. The durable cause still owns the original scope.
+            let cause = tx.read(StoreKeys.signOutInProgress).flatMap(SessionEndCause.init(rawValue:))
+            let guest = termination.guestCleanup == .deleteCredentials || cause == .deletedGuest
+            let deleting = termination.purgeAccountScope || guest || cause == .deletedAccount
             ended = tx.clearSessionMaterial(
-                guestCleanup: termination.guestCleanup,
-                purgeAccountScope: termination.purgeAccountScope && stopped,
-                endedAccount: termination.endedAccount
+                guestCleanup: guest ? .deleteCredentials : termination.guestCleanup,
+                purgeAccountScope: deleting && stopped,
+                endedAccount: termination.endedAccount ?? tx.read(StoreKeys.deletionAwaitingStop)
             )
+            if deleting, !stopped, let ended {
+                // The session is gone. Keep only the account to erase once
+                // a stop is confirmed, even across another process restart.
+                tx.write(StoreKeys.deletionAwaitingStop, ended)
+                let retry: SessionEndCause = guest ? .deletedGuest : .deletedAccount
+                tx.write(StoreKeys.signOutInProgress, retry.rawValue)
+            }
         }
+        recoverLogoutOnPurge(nil)
         recordEndedAccount(ended)
+        return queued
     }
 
     /// A request that joined while the first purge was writing, and changed

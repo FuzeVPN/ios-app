@@ -127,8 +127,14 @@ void locationChangeControllerTests() {
         if (preference == ProtocolPreference.stealth) {
           // No stealth engine in this harness.
           expect(h.tunnel.wireGuardConnections, isEmpty);
-          expect(h.controller.tunnelState.messageCode,
-              'stealth_entries_unavailable');
+          expect(h.tunnel.disconnectCalls, 0);
+          expect(h.api.registerDeviceCalls, isEmpty);
+          expect(h.controller.tunnelState, same(h.tunnel.state));
+          expect(h.controller.selectedLocation?.id, _frankfurt.id);
+          expect(
+            h.controller.notice?.arguments['code'],
+            'stealth_preference_unavailable',
+          );
         } else {
           expect(h.tunnel.wireGuardConnections, hasLength(1));
         }
@@ -156,8 +162,14 @@ void locationChangeControllerTests() {
         expect(preferences.selectedProtocol, 'stealth');
         expect(h.tunnel.wireGuardConnections, isEmpty);
         expect(h.tunnel.openVpnConnections, isEmpty);
-        expect(h.controller.tunnelState.messageCode,
-            'stealth_entries_unavailable');
+        expect(h.tunnel.disconnectCalls, 0);
+        expect(h.api.registerDeviceCalls, isEmpty);
+        expect(h.controller.tunnelState, same(h.tunnel.state));
+        expect(h.controller.selectedLocation?.id, _frankfurt.id);
+        expect(
+          h.controller.notice?.arguments['code'],
+          'stealth_preference_unavailable',
+        );
       },
     );
 
@@ -203,9 +215,8 @@ void locationChangeControllerTests() {
     test('Automatic reconnects an old OpenVPN start using the requested '
         'node and its prepared WireGuard profile', () async {
       final h = await _stealthHarness(
-        prepare: (api, tunnel) => tunnel.keepEntries(
-          'device-current', locationId: _frankfurt02.id,
-        ),
+        prepare: (api, tunnel) =>
+            tunnel.keepEntries('device-current', locationId: _frankfurt02.id),
       );
       addTearDown(h.close);
       h.api.locationsResult = const [_frankfurt, _frankfurt02];
@@ -228,12 +239,11 @@ void locationChangeControllerTests() {
       expect(h.controller.notice, isNull);
     });
 
-    test('a change under Stealth whose new location has no entries ends in '
-        'the refusal, never a direct tunnel', () async {
-      final h = await _stealthHarness(preference: 'stealth');
+    test('a change under Stealth whose offered location returns no entries '
+        'ends in the refusal, never a direct tunnel', () async {
+      final h = await _twoStealthLocations();
       addTearDown(h.close);
-      h.api.locationsResult = const [_frankfurt, _frankfurt02];
-      await h.controller.refreshLocations();
+      expect(h.controller.isStealthLocation(_frankfurt02), isTrue);
       h.tunnel.state = VpnRuntimeState(
         phase: VpnRuntimePhase.connected,
         protocol: VpnProtocol.wireGuard,
@@ -268,12 +278,32 @@ void locationChangeControllerTests() {
       expect(h.preferences.selectedProtocol, 'stealth');
     });
 
-    test('a change asked while Stealth is shown keeps that, whatever the '
-        'mode becomes while the old tunnel stops', () async {
-      final h = await _stealthHarness(preference: 'stealth');
+    void expectStealthChangeRefused(
+      _StealthHarness h, {
+      String code = 'stealth_preference_unavailable',
+    }) {
+      expect(h.controller.selectedLocation?.id, _frankfurt.id);
+      expect(h.controller.protocolPreference, ProtocolPreference.stealth);
+      expect(
+        h.controller.effectiveProtocolPreference,
+        ProtocolPreference.stealth,
+      );
+      expect(h.preferences.selectedProtocol, 'stealth');
+      expect(h.api.registerDeviceCalls, isEmpty);
+      expect(h.api.entriesRequests, isEmpty);
+      expect(h.tunnel.wireGuardConnections, isEmpty);
+      expect(h.tunnel.openVpnConnections, isEmpty);
+      expect(h.tunnel.transportConnections, isEmpty);
+      expect(h.tunnel.cachedConnections, isEmpty);
+      expect(h.controller.tunnelState.messageCode, isNull);
+      expect(h.controller.showingLocationsFailure, isTrue);
+      expect(h.controller.notice?.titleKey, 'notice.controller.title');
+      expect(h.controller.notice?.arguments['code'], code);
+    }
+
+    test('Stealth withdrawn during stop blocks registration', () async {
+      final h = await _twoStealthLocations();
       addTearDown(h.close);
-      h.api.locationsResult = const [_frankfurt, _frankfurt02];
-      await h.controller.refreshLocations();
       h.tunnel.state = VpnRuntimeState(
         phase: VpnRuntimePhase.connected,
         protocol: VpnProtocol.wireGuard,
@@ -302,8 +332,9 @@ void locationChangeControllerTests() {
       await h.controller.changeLocationAndConnect(_frankfurt02);
 
       expect(h.controller.stealthProposable, isFalse);
-      expect(h.api.registerDeviceCalls, hasLength(1));
-      _expectStealthUnavailable(h);
+      expect(h.tunnel.disconnectCalls, 1);
+      expect(h.controller.tunnelState.phase, VpnRuntimePhase.idle);
+      expectStealthChangeRefused(h);
     });
 
     // A withdrawn option remains selected on changes and reconnects.
@@ -314,12 +345,7 @@ void locationChangeControllerTests() {
           bool updateRequired,
         )
         in <(String, StealthAvailability, bool, bool)>[
-          (
-            'a change',
-            const StealthAvailability.unavailable(),
-            false,
-            false,
-          ),
+          ('a change', const StealthAvailability.unavailable(), false, false),
           (
             'a reconnection at the same location',
             const StealthAvailability.unavailable(),
@@ -335,10 +361,8 @@ void locationChangeControllerTests() {
         ]) {
       test('$what over a Stealth tunnel whose mode was withdrawn before it '
           'was asked ends in the refusal, never a direct tunnel', () async {
-        final h = await _stealthHarness(preference: 'stealth');
+        final h = await _twoStealthLocations();
         addTearDown(h.close);
-        h.api.locationsResult = const [_frankfurt, _frankfurt02];
-        await h.controller.refreshLocations();
         h.tunnel.state = VpnRuntimeState(
           phase: VpnRuntimePhase.connected,
           protocol: VpnProtocol.wireGuard,
@@ -363,14 +387,192 @@ void locationChangeControllerTests() {
           reconnect: reconnect,
         );
 
-        // The tunnel it replaced was stopped first; nothing direct takes its
-        // place.
-        expect(h.tunnel.disconnectCalls, greaterThan(0));
-        expect(h.api.registerDeviceCalls, hasLength(1));
-        expect(h.api.entriesRequests, isEmpty);
-        _expectStealthUnavailable(h, updateRequired: updateRequired);
+        expect(h.tunnel.disconnectCalls, 0);
+        expect(h.controller.tunnelState.phase, VpnRuntimePhase.connected);
+        expect(h.controller.tunnelState.transport, VpnTransport.stealth);
+        expectStealthChangeRefused(
+          h,
+          code: updateRequired
+              ? 'stealth_update_required'
+              : 'stealth_preference_unavailable',
+        );
       });
     }
+
+    for (final (choice, cachedAtTarget) in [
+      (ProtocolPreference.stealth, true),
+      (ProtocolPreference.stealth, false),
+      (ProtocolPreference.automatic, false),
+    ]) {
+      test('a withdrawn offer with ${choice.name} and a cache at the '
+          'destination=$cachedAtTarget', () async {
+        final h = await _stealthHarness(
+          preference: choice.storageValue,
+          prepare: (api, tunnel) {
+            api
+              ..locationsResult = [_frankfurt, _frankfurt02]
+              ..availabilityAnswer = const StealthAvailability.unavailable();
+            tunnel.keepEntries(
+              'device-current',
+              locationId: cachedAtTarget ? _frankfurt02.id : _frankfurt.id,
+            );
+          },
+        );
+        addTearDown(h.close);
+        h.tunnel.state = VpnRuntimeState(
+          phase: VpnRuntimePhase.connected,
+          protocol: VpnProtocol.wireGuard,
+          locationId: _frankfurt.id,
+        );
+        h.controller.tunnelState = h.tunnel.state;
+        expect(h.controller.isStealthLocation(_frankfurt02), cachedAtTarget);
+        expect(h.controller.isStealthLocation(_frankfurt), !cachedAtTarget);
+
+        await h.controller.changeLocationAndConnect(_frankfurt02);
+
+        if (choice == ProtocolPreference.stealth && !cachedAtTarget) {
+          expectStealthChangeRefused(
+            h,
+            code: 'protocol_unavailable_at_location',
+          );
+          expect(h.tunnel.disconnectCalls, 0);
+          expect(h.controller.isConnected, isTrue);
+          return;
+        }
+        expect(h.tunnel.disconnectCalls, 1);
+        expect(h.controller.selectedLocation?.id, _frankfurt02.id);
+        expect(h.api.registerDeviceCalls.single.locationId, _frankfurt02.id);
+        expect(h.api.entriesRequests, isEmpty);
+        expect(h.controller.notice, isNull);
+        expect(
+          h.tunnel.transportConnections,
+          cachedAtTarget ? [WireGuardTransport.stealth] : isEmpty,
+        );
+        expect(
+          h.tunnel.wireGuardConnections,
+          cachedAtTarget ? isEmpty : hasLength(1),
+        );
+      });
+    }
+
+    test('Stealth withdrawn during permission blocks enrolment', () async {
+      final h = await _twoStealthLocations();
+      addTearDown(h.close);
+      final gate = Completer<void>();
+      addTearDown(() {
+        if (!gate.isCompleted) gate.complete();
+      });
+      h.api
+        ..availabilityAnswer = _stealthOffered()
+        ..availabilityGate = gate;
+      await h.controller.onAppResumed();
+      await pumpEventQueue();
+      expect(h.api.availabilityCalls, 2);
+      expect(h.controller.isStealthLocation(_frankfurt02), isTrue);
+      h.tunnel.hooks['requestVpnPermission'] = () async {
+        gate.complete();
+        await pumpEventQueue();
+      };
+
+      await h.controller.changeLocationAndConnect(_frankfurt02);
+
+      expect(h.tunnel.permissionCalls, 1);
+      expect(h.controller.isStealthLocation(_frankfurt02), isFalse);
+      expect(h.api.registerDeviceCalls, isEmpty);
+      expect(h.tunnel.wireGuardConnections, isEmpty);
+      expect(h.tunnel.transportConnections, isEmpty);
+      expect(h.controller.isChangingLocation, isFalse);
+      expect(
+        h.controller.notice?.arguments['code'],
+        'protocol_unavailable_at_location',
+      );
+    });
+
+    for (final fromPicker in [false, true]) {
+      test('Stealth withdrawn during preparation prevents profile release '
+          '(picker=$fromPicker)', () async {
+        final h = await _preparedHarness(
+          profiles: {VpnProtocol.wireGuard, VpnProtocol.amneziaWg},
+          preference: ProtocolPreference.stealth,
+          prepare: (api, _) => api.availabilityAnswer = _stealthOffered(
+            locations: [_frankfurt.id, _frankfurt02.id],
+          ),
+        );
+        if (!fromPicker) await h.controller.selectLocation(_frankfurt02);
+        final gate = Completer<void>();
+        addTearDown(() {
+          if (!gate.isCompleted) gate.complete();
+        });
+        h.api
+          ..availabilityAnswer = _stealthOffered()
+          ..availabilityGate = gate;
+        await h.controller.onAppResumed();
+        await pumpEventQueue();
+        expect(h.controller.isStealthLocation(_frankfurt02), isTrue);
+        expect(h.controller.activeDeviceLocation?.id, _frankfurt.id);
+        final registrations = h.api.registerDeviceCalls.length;
+        h.tunnel.hooks['prepareTunnelRequest'] = () async {
+          gate.complete();
+          await pumpEventQueue();
+        };
+
+        if (fromPicker) {
+          await h.controller.changeLocationAndConnect(_frankfurt02);
+        } else {
+          await h.controller.connect();
+        }
+
+        expect(gate.isCompleted, isTrue);
+        expect(h.controller.isStealthLocation(_frankfurt02), isFalse);
+        expect(h.api.revokedAmnezia, isEmpty);
+        expect(h.api.registerDeviceCalls.length, registrations);
+        expect(h.tunnel.starts, isEmpty);
+        expect(h.controller.activeDeviceLocation?.id, _frankfurt.id);
+        expect(
+          h.controller.notice?.arguments['code'],
+          'protocol_unavailable_at_location',
+        );
+      });
+    }
+
+    test('AmneziaWG compatibility belongs to the target node', () async {
+      final h = await _amneziaHarness();
+      final target = h.controller.locations.first;
+      expect(h.controller.amneziaProposable, isTrue);
+      expect(h.controller.locationServesPreference(_frankfurt02), isFalse);
+      await h.controller.selectLocation(_frankfurt02);
+      expect(h.controller.amneziaProposable, isFalse);
+      expect(h.controller.locationServesPreference(target), isTrue);
+      await h.controller.changeLocationAndConnect(target);
+      expect(h.controller.selectedLocation?.id, target.id);
+      expect(h.tunnel.amneziaConnections, hasLength(1));
+      expect(h.tunnel.wireGuardConnections, isEmpty);
+    });
+
+    test('an unknown Stealth offer preserves a reconnecting tunnel', () async {
+      final h = await _stealthHarness(
+        preference: 'stealth',
+        prepare: (api, _) {
+          api
+            ..locationsResult = [_frankfurt, _frankfurt02]
+            ..availabilityAnswer = const ApiNetworkException(stage: 'connect');
+        },
+      );
+      addTearDown(h.close);
+      h.controller.tunnelState = VpnRuntimeState(
+        phase: VpnRuntimePhase.connecting,
+        protocol: VpnProtocol.openVpn,
+        locationId: _frankfurt.id,
+        messageCode: 'openvpn_reconnecting',
+      );
+      expect(h.controller.canChangeLocation, isTrue);
+      expect(h.controller.isStealthLocation(_frankfurt02), isFalse);
+      await h.controller.changeLocationAndConnect(_frankfurt02);
+      expect(h.tunnel.disconnectCalls, 0);
+      expect(h.controller.tunnelState.isReconnecting, isTrue);
+      expect(h.api.registerDeviceCalls, isEmpty);
+      expect(h.controller.selectedLocation?.id, _frankfurt.id);
+    });
   });
 
   group('location switching', () {

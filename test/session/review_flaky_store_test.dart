@@ -72,6 +72,33 @@ class _Rig {
 }
 
 void main() {
+  test('an interrupted sign-out finishes before guest recovery', () async {
+    final r = _Rig();
+    addTearDown(r.close);
+    r.store.activeUser = 'guest-a';
+    r.store.accountSessions['guest-a'] = session('token-a0');
+    r.store.credential = guestCredential;
+    r.store.autoResume = true;
+    r.tunnel.state = connectedAt(frankfurt);
+    r.api.meScript['token-a0'] = <Object>[unauthorized];
+    r.store.readFailure = const NativeVpnException('session_logout_pending');
+
+    await r.controller.initialize();
+    await r.controller.onAppResumed();
+    await pumpEventQueue();
+
+    expect(r.store.causes, [SessionEndCause.voluntary]);
+    expect(r.store.stored, isNull);
+    expect(r.store.autoResume, isFalse);
+    expect(r.store.credential, guestCredential);
+    expect(r.api.meTokens, isEmpty);
+    expect(r.api.createdCredentials, isEmpty);
+    expect(r.tunnel.disconnectCalls, 1);
+    expect(r.controller.sessionTermination, isNull);
+    expect(r.controller.hasPendingAccountRestoration, isFalse);
+    expect(r.controller.isSignedIn, isFalse);
+  });
+
   test('P5 a startup 401 with a transient auto-resume read keeps the '
       'guest and its tunnel', () async {
     final r = _Rig();

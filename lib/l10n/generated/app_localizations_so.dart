@@ -303,7 +303,7 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Waa lagu talinayaa. FuzeVPN waxay isticmaashaa xiriirka ugu xawaaraha badan, waxayna beddeshaa borotokoolka oo keliya haddii shabakaddaadu xannibto. Uma baahnid inaad wax dejiso.';
+      'Waa lagu talinayaa. Haddii xiriirku fashilmo ama uu joojiyo ka jawaabista, FuzeVPN waxay isku dayi kartaa borotokool kale. Uma baahnid inaad wax dejiso.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -398,6 +398,9 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get verification_resend => 'Dib u dir iimaylka';
+
+  @override
+  String get verification_requestReceived => 'Codsigaaga waa la helay.';
 
   @override
   String get migration_title => 'Beddelka goobta';
@@ -592,7 +595,7 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'VPN-ku wuu sii shaqeynayaa marka aad barnaamijka ka baxdo. Si aad u joojiso, qaybta Xidhiidh ka isticmaal “Jooji”.';
+      'VPN-ku wuxuu ka shaqayn karaa gadaal. Marka la cusboonaysiinayo shahaadada OpenVPN, xidhiidhku wuu go’i karaa, dib u xidhidduna way daahi kartaa. Si aad u joojiso, qaybta Xidhiidh ka isticmaal “Jooji”.';
 
   @override
   String get theme_system => 'Nidaamka';
@@ -917,6 +920,7 @@ class AppLocalizationsSo extends AppLocalizations {
       'network_captive_portal': 'Waa inaad gasho shabakadda',
       'network_unvalidated': 'Shabakad aan internet lahayn',
       'api_unreachable': 'FuzeVPN ma jawaabayso',
+      'guest_checkout_pending': 'Lacag bixin ayaa socota',
       'guest_claim_pending': 'Iibsi u baahan in la dhammaystiro',
       'other': 'Adeegga lama heli karo',
     });
@@ -996,8 +1000,10 @@ class AppLocalizationsSo extends AppLocalizations {
           'Waxay u muuqataa in shabakaddan aysan bixin gelitaanka internetka. Isku day shabakad kale.',
       'api_unreachable':
           'FuzeVPN kama jawaabayso shabakaddan. Isku day mar dambe ama isticmaal shabakad kale.',
+      'guest_checkout_pending':
+          'Lacag bixin ayaa ka socota mareegta oo ku saabsan cinwaankan. Mar kale isku day marka ay dhammaato.',
       'guest_claim_pending':
-          'Iibsi lagu sameeyay mareegta ayaa sugaya in loo dhammaystiro cinwaankan. Fur iimaylka aan hadda kuu dirnay.',
+          'Iibsi lagu sameeyay mareegta ayaa sugaya in loo dhammaystiro cinwaankan. Fur xiriiriyaha aad iimaylka ku heshay ama la xiriir kooxda taageerada.',
       'other': 'Khalad dhinaca server-ka ah ayaa dhacay. Mar dambe isku day.',
     });
     return '$_temp0';
@@ -1079,9 +1085,9 @@ class AppLocalizationsSo extends AppLocalizations {
           'Aqoonsiga WireGuard horeba waa la isticmaalayaa',
       'wireguard_configuration_invalid': 'Habaynta WireGuard ma sax aha',
       'wireguard_operation_pending': 'Hawsha WireGuard weli waa socotaa',
-      'wireguard_start_failed': 'Bilaabista WireGuard waa la diiday',
+      'wireguard_start_failed': 'Bilaabista $protocol waa la diiday',
       'wireguard_stop_timeout': 'Joojinta WireGuard lama xaqiijin',
-      'wireguard_handshake_timeout': 'WireGuard ma jawaabin',
+      'wireguard_handshake_timeout': '$protocol ma jawaabin',
       'openvpn_connection_timeout': 'OpenVPN ma jawaabin',
       'openvpn_core_unavailable': 'Mishiinka OpenVPN lama heli karo',
       'openvpn_operation_pending': 'Fadhiga OpenVPN weli waa firfircoon yahay',
@@ -1238,7 +1244,7 @@ class AppLocalizationsSo extends AppLocalizations {
       'wireguard_operation_pending':
           'Hawshii hore ee WireGuard weli ma sii deyn adeeggeeda asalka ah.',
       'wireguard_start_failed':
-          'Mishiinka WireGuard wuu diiday hawlgelinta habaynta.',
+          'Mishiinka $protocol wuu diiday hawlgelinta habaynta.',
       'wireguard_stop_timeout':
           'Adeegga WireGuard ma xaqiijin inuu sii daayay interface-ka VPN muddada loo cayimay gudaheeda.',
       'wireguard_handshake_timeout':
@@ -1325,8 +1331,7 @@ class AppLocalizationsSo extends AppLocalizations {
           'Wicitaan JNI ah oo loo diray OpenVPN Core ayaa dhaafay muddadiisa ugu badan.',
       'openvpn_start_failed':
           'Adeegga Android waa diyaar, laakiin OpenVPN Core ma aqbalin bilaabista profiilka.',
-      'openvpn_connection_failed':
-          'OpenVPN Core wuu joogsaday ka hor inta uusan soo saarin dhacdada CONNECTED.',
+      'openvpn_connection_failed': 'Barnaamijka ka bilow xidhiidh cusub.',
       'openvpn_core_status_error':
           'Wareegga OpenVPN ee asalka ah wuxuu ku dhammaaday khalad, dhacdo dhammaad oo gaar ah oo kale ma jirin.',
       'openvpn_stopped_before_connected':
@@ -2322,6 +2327,10 @@ class AppLocalizationsSo extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'Akoonkaaga waa la sameeyay. Isdiiwaangelintaada iyo gelitaankaaga VPN waa la ilaaliyay.';
+
+  @override
+  String get guest_claimRecovered =>
+      'Akoonkii aad hore u samaysay waa la soo celiyey. Cinwaanka iimaylka iyo erayga sirta ah ee aad hadda gelisay lama kaydin.';
 
   @override
   String get guest_emailExists =>

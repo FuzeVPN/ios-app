@@ -198,6 +198,10 @@ final class TunnelManager {
                 response.resolve(.success(.system))
             }
         }
+        if let cause = try? response.wait(seconds: 0.5) { return cause }
+        // Keep the original callback and record for one extra interval only
+        // after a stop. A new provider must never inherit this outcome.
+        guard !running else { return .unanswered }
         return (try? response.wait(seconds: 0.5)) ?? .unanswered
     }
 }

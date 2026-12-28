@@ -104,6 +104,7 @@ struct OpenVpnConnectionState {
     bool connected = false;
     bool terminal = false;
     void Event(std::string_view name, bool error, bool fatal, bool protection_ready = true) {
+        if (terminal) return;
         if (name == "CONNECTED") {
             connected = protection_ready && !error && !fatal;
             terminal = !connected;
@@ -111,7 +112,10 @@ struct OpenVpnConnectionState {
                    name == "RESUME" || error || fatal) {
             connected = false;
         }
-        if (name == "DISCONNECTED" || error || fatal) terminal = true;
+        // Core schedules its own retry for these nonfatal events. Wait
+        // keeps the original deadline, including during the first handshake.
+        const bool retry = name == "TRANSPORT_ERROR" || name == "CLIENT_RESTART" || name == "TUN_ERROR";
+        if (name == "DISCONNECTED" || fatal || (error && !retry)) terminal = true;
     }
     void Complete() {
         connected = false;

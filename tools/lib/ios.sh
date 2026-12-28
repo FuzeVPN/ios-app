@@ -24,11 +24,10 @@ fuze_version_at_least() {
   return 0
 }
 
-# fuze_check_app_store_xcode: refuses an Xcode or iPhoneOS SDK that App Store
-# Connect no longer accepts. Release and signed builds call it.
+# Reuse the version printed by fuze_check_xcode or query it when called directly.
 fuze_check_app_store_xcode() {
   local output xcode sdk
-  output="$(xcodebuild -version)" || fuze_die "xcodebuild -version failed"
+  output="${1-$(xcodebuild -version)}" || fuze_die "xcodebuild -version failed"
   if [[ "$output" =~ ^Xcode\ ([0-9]+(\.[0-9]+)*) ]]; then
     xcode="${BASH_REMATCH[1]}"
   else
@@ -47,12 +46,14 @@ fuze_check_app_store_xcode() {
 fuze_check_xcode() {
   [[ "$(uname -s)" == Darwin ]] || fuze_die "building FuzeVPN for iOS requires macOS and Xcode"
   fuze_require xcodebuild xcrun /usr/bin/python3 git curl make perl shasum
-  xcodebuild -version
+  local version
+  version="$(xcodebuild -version)" || fuze_die "xcodebuild -version failed"
+  printf '%s\n' "$version"
   xcrun --sdk iphoneos --show-sdk-path >/dev/null || fuze_die "no iPhoneOS SDK"
   xcrun --sdk iphonesimulator --show-sdk-path >/dev/null || fuze_die "no iPhoneSimulator SDK"
   case "${1:-}" in
     "") ;;
-    release) fuze_check_app_store_xcode ;;
+    release) fuze_check_app_store_xcode "$version" ;;
     *) fuze_die "fuze_check_xcode: unknown mode $1" ;;
   esac
 }

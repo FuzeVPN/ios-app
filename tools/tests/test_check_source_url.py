@@ -69,6 +69,8 @@ class FakeTools:
             return subprocess.CompletedProcess(command, 0, self.head + "\n", "")
         if arguments[0] == "status":
             return subprocess.CompletedProcess(command, 0, self.changes, "")
+        if arguments[0] == "ls-files":
+            return subprocess.CompletedProcess(command, 0, "H ios/engine/main.go\0", "")
         if arguments[0] == "rev-parse":
             if self.local_tag is None:
                 return subprocess.CompletedProcess(command, 1, "", "")
@@ -101,7 +103,10 @@ class RequireHeadTests(unittest.TestCase):
         self.assertEqual(0, self.run_main(tools))
         names = [command[0] if command[0] == "curl" else command[3] for command, _ in tools.commands]
         # Local checks come before any network request.
-        self.assertEqual(["rev-parse", "status", "rev-parse", "curl", "ls-remote"], names)
+        self.assertEqual(["rev-parse", "status", "rev-parse", "ls-files", "ls-files",
+                          "curl", "ls-remote"], names)
+        self.assertEqual(["ls-files", "--cached", "-v", "-z"], tools.commands[3][0][3:])
+        self.assertIn("--others", tools.commands[4][0])
         ls_remote = tools.commands[-1][0]
         self.assertEqual(["git", "-c", "credential.helper=", "ls-remote", "--tags",
                           "https://github.com/Example/ios"], ls_remote)
@@ -182,16 +187,20 @@ class RequireHeadTests(unittest.TestCase):
                 check_source_url.main(["--print-url", "--require-head"], run=FakeTools())
 
 
+def printed_url(root, *arguments):
+    with mock.patch("sys.stdout", new_callable=io.StringIO) as output:
+        code = check_source_url.main(["--print-url", *arguments], run=FakeTools(), root=root)
+    return code, output.getvalue().strip()
+
+
 class BuildIdentityTests(unittest.TestCase):
     """Version and build number: from Xcode when passed, else pubspec.yaml."""
 
     def url(self, *arguments, version="1.4.0+12"):
         with tempfile.TemporaryDirectory() as folder:
-            root = published_root(folder, version)
-            with mock.patch("sys.stdout", new_callable=io.StringIO) as output:
-                self.assertEqual(0, check_source_url.main(["--print-url", *arguments],
-                                                          run=FakeTools(), root=root))
-            return output.getvalue().strip()
+            code, url = printed_url(published_root(folder, version), *arguments)
+            self.assertEqual(0, code)
+            return url
 
     def test_pubspec_is_the_fallback_outside_xcode(self):
         self.assertEqual("https://github.com/Example/ios/tree/ios-v1.4.0-12", self.url())
@@ -294,6 +303,95 @@ class RealGitTests(unittest.TestCase):
         (self.work / "untracked.txt").write_text("x\n", encoding="utf-8")
         check_source_url.clean_head("ios-v1.4.0-2", subprocess.run, self.work)
 
+    def test_engine_inputs_must_come_from_the_tag_even_if_ignored(self):
+        engine = self.work / "ios/engine"
+        (engine / "include").mkdir(parents=True)
+        (engine / "main.go").write_text("package main\n", encoding="utf-8")
+        (self.work / ".gitignore").write_text("ignored.go\n*.h\n*.local.xcconfig\n", encoding="utf-8")
+        self.git(self.work, "add", "ios", ".gitignore")
+        self.git(self.work, "commit", "-qm", "engine")
+        self.git(self.work, "tag", "build")
+        for path in ("ios/Configs/Signing.local.xcconfig", "ios/Flutter/Generated.xcconfig",
+                     "ios/Runner/GeneratedPluginRegistrant.m", "build/ios-native/include/fuzeengine.h"):
+            output = self.work / path
+            output.parent.mkdir(exist_ok=True, parents=True)
+            output.touch()
+        check_source_url.clean_head("build", subprocess.run, self.work)
+        for path in ("ios/engine/local trace.go", "ios/engine/ignored.go", "ios/engine/include/extra.h",
+                     "ios/engine/new.patch", "ios/engine/testdata/amneziawg/conn/ios_test.go",
+                     "ios/engine/testdata/amneziawg/device/ios_test.go", "tools/lib/patch_engine_modules.py",
+                     "tools/build-engine.sh", "tools/lib/common.sh"):
+            with self.subTest(path=path):
+                source = self.work / path
+                source.parent.mkdir(parents=True, exist_ok=True)
+                source.touch()
+                try:
+                    with self.assertRaisesRegex(SystemExit, re.escape(path)):
+                        check_source_url.clean_head("build", subprocess.run, self.work)
+                finally:
+                    source.unlink()
+
+    def test_hidden_index_flags_cannot_hide_changes_to_a_go_source(self):
+        source = self.work / "ios/engine/main.go"
+        source.parent.mkdir(parents=True)
+        source.write_text("package main\n", encoding="utf-8")
+        self.git(self.work, "add", "ios")
+        self.git(self.work, "commit", "-qm", "engine")
+        self.git(self.work, "tag", "build")
+        for flag in ("assume-unchanged", "skip-worktree"):
+            with self.subTest(flag=flag):
+                self.git(self.work, "update-index", "--" + flag, "ios/engine/main.go")
+                source.write_text("package main\nfunc init() {}\n", encoding="utf-8")
+                with self.assertRaisesRegex(SystemExit, "main.go"):
+                    check_source_url.clean_head("build", subprocess.run, self.work)
+                source.write_text("package main\n", encoding="utf-8")
+                self.git(self.work, "update-index", "--no-" + flag, "ios/engine/main.go")
+
+    def test_native_targets_and_project_must_have_normal_index_flags(self):
+        paths = ("ios/Runner/Platform/PlatformModule.swift", "ios/PacketTunnel/Core/Provider.swift",
+                 "ios/Shared/Session.swift", "ios/Configs/Common.xcconfig",
+                 "ios/Runner.xcodeproj/project.pbxproj", "ios/Runner/Info.plist",
+                 "tools/flutter-pins.json")
+        for path in paths:
+            file = self.work / path
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_bytes(b"checked")
+        self.git(self.work, "add", ".")
+        self.git(self.work, "commit", "-qm", "native")
+        self.git(self.work, "tag", "build")
+        (self.work / "ios/Configs/Signing.local.xcconfig").touch()
+        (self.work / "ios/Configs/ExportOptions.plist").touch()
+        check_source_url.clean_head("build", subprocess.run, self.work)
+        for flag in ("assume-unchanged", "skip-worktree"):
+            for path in paths:
+                with self.subTest(flag=flag, path=path):
+                    self.git(self.work, "update-index", "--" + flag, path)
+                    (self.work / path).write_bytes(b"changed")
+                    with self.assertRaisesRegex(SystemExit, re.escape(path)):
+                        check_source_url.clean_head("build", subprocess.run, self.work)
+                    (self.work / path).write_bytes(b"checked")
+                    self.git(self.work, "update-index", "--no-" + flag, path)
+        check_source_url.clean_head("build", subprocess.run, self.work)
+
+    def test_flutter_variants_must_be_tagged_even_when_ignored(self):
+        flags = self.work / "assets/flags"
+        flags.mkdir(parents=True)
+        (flags / "fr.png").write_bytes(b"base")
+        (self.work / ".gitignore").write_text("2.0x/\n")
+        self.git(self.work, "add", "assets", ".gitignore")
+        self.git(self.work, "commit", "-qm", "base")
+        self.git(self.work, "tag", "build")
+        check_source_url.clean_head("build", subprocess.run, self.work)
+        for density in ("2.0x", "3.0x"):
+            directory = flags / density
+            directory.mkdir()
+            variant = directory / "fr.png"
+            variant.write_bytes(b"local")
+            with self.assertRaisesRegex(SystemExit, "assets/flags/.*/fr.png"):
+                check_source_url.clean_head("build", subprocess.run, self.work)
+            variant.unlink()
+        check_source_url.clean_head("build", subprocess.run, self.work)
+
     def test_two_successive_builds_of_one_version(self):
         """A first build, then a second one of the same version after a fix:
         each passes with its own tag, and the first tag stays where it was."""
@@ -347,8 +445,8 @@ class SourceUrlTests(unittest.TestCase):
     def test_url_matches_the_license_page_of_this_build(self):
         pubspec = (ROOT / "pubspec.yaml").read_text(encoding="utf-8")
         version, build = re.search(r"(?m)^version:\s*([0-9.]+)\+([0-9]+)", pubspec).groups()
-        self.assertEqual("https://github.com/FuzeVPN/ios-app/tree/ios-v%s-%s" % (version, build),
-                         check_source_url.source_url())
+        self.assertEqual((0, "https://github.com/FuzeVPN/ios-app/tree/ios-v%s-%s" % (version, build)),
+                         printed_url(ROOT))
         # The page links installedSourceCodeUrl('<version> (<build>)'), which
         # names the same tag as tag_name.
         page = (ROOT / "lib/features/home/account_page.dart").read_text(encoding="utf-8")
@@ -374,21 +472,15 @@ class SourceUrlTests(unittest.TestCase):
 
     def test_url_follows_pubspec_and_repository(self):
         with tempfile.TemporaryDirectory() as folder:
-            root = Path(folder)
-            (root / "lib/widgets").mkdir(parents=True)
-            (root / "pubspec.yaml").write_text("name: app\nversion: 2.3.4+90\n", encoding="utf-8")
-            (root / "lib/widgets/third_party_notices.dart").write_text(
-                "String get sourceCodeRepository => PlatformFeatures.isIos\n"
-                "    ? 'https://github.com/Example/ios'\n"
-                "    : 'https://github.com/Example/android';\n", encoding="utf-8")
-            self.assertEqual("https://github.com/Example/ios/tree/ios-v2.3.4-90",
-                             check_source_url.source_url(root))
+            root = published_root(folder, "2.3.4+90")
+            self.assertEqual((0, "https://github.com/Example/ios/tree/ios-v2.3.4-90"),
+                             printed_url(root))
 
     def test_missing_version_or_repository_is_an_error(self):
         with self.assertRaises(SystemExit):
-            check_source_url.app_version("name: app\n")
+            check_source_url.pubspec_version("name: app\n")
         with self.assertRaises(SystemExit):
-            check_source_url.app_version("version: 1.4\n")
+            check_source_url.pubspec_version("version: 1.4\n")
         with self.assertRaises(SystemExit):
             check_source_url.ios_repository("const repository = 'https://example.com';")
 
@@ -414,7 +506,9 @@ class SourceUrlTests(unittest.TestCase):
 
     def test_network_failures_are_errors(self):
         url = "https://github.com/a/b/tree/v1.0.0"
-        for run in (Recorder("000", 6, "curl: (6) Could not resolve host"),
+        for run in (Recorder("200", 18, "transfer closed early"),
+                    Recorder("200", 28, "operation timed out"),
+                    Recorder("000", 6, "curl: (6) Could not resolve host"),
                     Recorder("", 127),
                     Recorder(error=FileNotFoundError("curl")),
                     Recorder(error=subprocess.TimeoutExpired("curl", 75))):
@@ -439,6 +533,10 @@ STUB_LIB = """set -euo pipefail
 FUZE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 fuze_die() { printf 'error: %s\\n' "$*" >&2; exit 1; }
 fuze_check_xcode() { echo "xcode ${1:-default}" >> "$FUZE_ROOT/log"; }
+xcrun() {
+  echo "xcrun $*" >> "$FUZE_ROOT/log"
+  if [[ -n "${STUB_FAIL:-}" && "$*" == *"$STUB_FAIL"* ]]; then return 1; fi
+}
 """
 STUB_TOOL = """#!/usr/bin/env bash
 echo "$(basename "$0") $*" >> "$(dirname "$0")/../log"
@@ -471,7 +569,7 @@ class ArchivePhaseTests(unittest.TestCase):
                    if key not in ("ACTION", "CONFIGURATION", "PLATFORM_NAME", "STUB_FAIL", "DART_DEFINES",
                                   "FUZE_SKIP_SOURCE_URL_CHECK", "FUZE_ALLOW_BUILD_NAME_OVERRIDE",
                                   "FUZE_REQUIRE_EXPORT_COMPLIANCE") + VERSION_SETTINGS}
-            env.update(ARCHS="arm64", **environment)
+            env.update({"ARCHS": "arm64", **environment})
             result = subprocess.run([BASH, "tools/build-native.sh", "--from-xcode"], cwd=str(root),
                                     env=env, capture_output=True, text=True, timeout=60)
             log = (root / "log").read_text(encoding="utf-8").splitlines() if (root / "log").exists() else []
@@ -489,7 +587,7 @@ class ArchivePhaseTests(unittest.TestCase):
                 self.assertEqual(0, result.returncode, result.stderr)
                 self.assertEqual("xcode release", log[0])
                 self.assertRegex(log[1], r"^python3 -I \S*/tools/xcode/validate_project\.py "
-                                         r"--export-compliance$")
+                                         r"--export-compliance --flutter-archive$")
                 # The tag of the version and build number Xcode embeds.
                 self.assertRegex(log[2], r"^python3 -I \S*/tools/check_source_url\.py --require-head "
                                          r"--build-name 1\.4\.0 --build-number 80400$")
@@ -528,7 +626,7 @@ class ArchivePhaseTests(unittest.TestCase):
     def test_export_compliance_warns_unless_the_delivery_requires_it(self):
         result, log = self.archive(FUZE_REQUIRE_EXPORT_COMPLIANCE="1")
         self.assertEqual(0, result.returncode, result.stderr)
-        self.assertTrue(log[1].endswith("validate_project.py --export-compliance "
+        self.assertTrue(log[1].endswith("validate_project.py --export-compliance --flutter-archive "
                                         "--require-export-compliance"), log)
         result, log = self.archive(STUB_FAIL="--require-export-compliance",
                                    FUZE_REQUIRE_EXPORT_COMPLIANCE="1")
@@ -544,6 +642,10 @@ class ArchivePhaseTests(unittest.TestCase):
 
         flutter = "FLUTTER_VERSION=3.47.8"
         for values in ((), (flutter,), (flutter, "FUZE_APP_STORE_ID="), ("FUZE_APP_STORE_ID=abc",),
+                       ("FUZE_APP_STORE_ID=123", "FUZE_APP_STORE_ID=abc"),
+                       ("FUZE_APP_STORE_ID=123", flutter, "FUZE_APP_STORE_ID="),
+                       ("FUZE_APP_STORE_ID=123", "FUZE_APP_STORE_ID=0"),
+                       ("FUZE_APP_STORE_ID=123", "FUZE_APP_STORE_ID=234\n"),
                        ("OTHER_FUZE_APP_STORE_ID=1234567890",)):
             with self.subTest(values=values):
                 # The variable of tools/build-ios.sh does not reach the app.
@@ -554,6 +656,8 @@ class ArchivePhaseTests(unittest.TestCase):
         result, _ = self.archive()
         self.assertIn(warning, result.stderr)
         for values in (("FUZE_APP_STORE_ID=1234567890",),
+                       ("FUZE_APP_STORE_ID=abc", "FUZE_APP_STORE_ID=123"),
+                       ("FUZE_APP_STORE_ID=123", "OTHER_FUZE_APP_STORE_ID=abc"),
                        (flutter, "FUZE_APP_STORE_ID=1234567890", "FLUTTER_CHANNEL=stable")):
             with self.subTest(values=values):
                 result, _ = self.archive(DART_DEFINES=defines(*values))
@@ -585,6 +689,27 @@ class ArchivePhaseTests(unittest.TestCase):
                 self.assertEqual(xcode, log[0])
                 self.assertNotIn("check_source_url", " ".join(log))
                 self.assertNotIn("validate_project", " ".join(log))
+
+    def test_simulator_consumers_share_verified_universal_archives(self):
+        for archs in ("arm64", "x86_64", "x86_64 arm64"):
+            with self.subTest(archs=archs):
+                result, log = self.run_phase(PLATFORM_NAME="iphonesimulator", ARCHS=archs)
+                self.assertEqual(0, result.returncode, result.stderr)
+                builders = [line for line in log if line.startswith(("build-engine.sh ", "build-openvpn.sh "))]
+                self.assertEqual(2, len(builders))
+                for line in builders:
+                    self.assertTrue(line.endswith("--sdk iphonesimulator --archs arm64 x86_64"), line)
+                checks = [line for line in log if line.startswith("xcrun lipo ")]
+                self.assertCountEqual([line.split("/")[-1] for line in checks],
+                                      [f"lib{name}.a -verify_arch arm64 x86_64" for name in
+                                       ("fuzeengine", "ssl", "crypto", "fmt", "lz4", "fuzexkey")])
+        result, _ = self.run_phase(PLATFORM_NAME="iphonesimulator", STUB_FAIL="libfmt.a")
+        self.assertNotEqual(0, result.returncode)
+        for archs in ("arm64 arm64e", "arm64 arm64", "x86_64 arm64 x86_64", "   "):
+            with self.subTest(archs=archs):
+                result, log = self.run_phase(PLATFORM_NAME="iphonesimulator", ARCHS=archs)
+                self.assertNotEqual(0, result.returncode)
+                self.assertNotIn("build-engine.sh", " ".join(log))
 
 
 class ReleasePathTests(unittest.TestCase):

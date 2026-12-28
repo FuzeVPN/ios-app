@@ -9,34 +9,105 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fuzevpn_ios/app_controller.dart';
 import 'package:fuzevpn_ios/app_theme.dart';
-import 'package:fuzevpn_ios/core/models.dart';
-import 'package:fuzevpn_ios/core/repositories.dart';
 import 'package:fuzevpn_ios/features/home/home_shell.dart';
 import 'package:fuzevpn_ios/l10n/app_copy.dart';
 import 'package:fuzevpn_ios/l10n/app_languages.dart';
 import 'package:fuzevpn_ios/l10n/app_localization_delegates.dart';
 import 'package:fuzevpn_ios/l10n/generated/app_localizations.dart';
-import 'package:fuzevpn_ios/native_vpn_bridge.dart';
 import 'package:fuzevpn_ios/widgets/third_party_notices.dart';
 
+import '../support/licenses_harness.dart';
+
 const _repository = 'https://github.com/FuzeVPN/android-app';
-const _profile = UserProfile(
-  userId: 'fixture-user',
-  email: 'fixture@example.test',
-  firstName: '',
-  lastName: '',
-  phone: '',
-  addressLine1: '',
-  addressLine2: '',
-  postalCode: '',
-  city: '',
-  countryCode: 'FR',
-);
 
 void main() {
+  for (final known in [false, true]) {
+    testWidgets('audit10 licenses copy and browser fallback known=$known', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      const launcher = MethodChannel('plugins.flutter.io/url_launcher');
+      final messenger = tester.binding.defaultBinaryMessenger;
+      final semantics = tester.ensureSemantics();
+      final browser = Completer<bool>();
+      final copied = <String>[];
+      final opened = <String>[];
+      final h = LicenseHarness(<String, Object?>{
+        if (known) ...{'app_version': '1.4.0', 'app_build': 80401},
+      });
+      final url = known
+          ? 'https://github.com/FuzeVPN/ios-app/tree/ios-v1.4.0-80401'
+          : 'https://github.com/FuzeVPN/ios-app';
+      messenger.setMockMethodCallHandler(launcher, (call) async {
+        opened.add((call.arguments as Map)['url'] as String);
+        return browser.future;
+      });
+      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied.add((call.arguments as Map)['text'] as String);
+        }
+        return null;
+      });
+      try {
+        tester.view.physicalSize = const Size(375, 700);
+        tester.view.devicePixelRatio = 1;
+        await h.controller.initialize();
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: const Locale('fr'),
+            supportedLocales: AppLanguages.supportedLocales,
+            localizationsDelegates: AppLocalizationDelegates.all,
+            theme: FuzeVpnTheme.light(),
+            home: Scaffold(body: AccountPage(controller: h.controller)),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final tile = find.byKey(const ValueKey('account-licenses'));
+        await tester.scrollUntilVisible(
+          tile,
+          250,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(tile);
+        for (var i = 0; i < 10; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        await tester.tap(find.byKey(const ValueKey('copy-license-source')));
+        await tester.pump();
+        expect(copied, [url]);
+        expect(opened, isEmpty);
+        final link = find.byKey(const ValueKey('open-license-source'));
+        expect(tester.getSemantics(link).label, contains(url));
+        await tester.tap(link);
+        await tester.tap(link);
+        await tester.pump();
+        expect(opened, [url]);
+        browser.complete(false);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(opened, [url]);
+        expect(find.widgetWithText(SelectableText, url), findsOneWidget);
+        await tester.tap(find.byKey(const ValueKey('copy-external-link')));
+        await tester.pump();
+        expect(copied, [url, url]);
+      } finally {
+        semantics.dispose();
+        await tester.pumpWidget(const SizedBox.shrink());
+        h.controller.dispose();
+        await h.tunnel.dispose();
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+        messenger.setMockMethodCallHandler(launcher, null);
+        messenger.setMockMethodCallHandler(SystemChannels.platform, null);
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+  }
+
   group('lien des sources MPL du build installé', () {
     setUp(() => debugDefaultTargetPlatformOverride = TargetPlatform.iOS);
     tearDown(() => debugDefaultTargetPlatformOverride = null);
@@ -117,7 +188,7 @@ void main() {
           tester.view.devicePixelRatio = 1;
           addTearDown(tester.view.resetPhysicalSize);
           addTearDown(tester.view.resetDevicePixelRatio);
-          final h = _Harness(metadata);
+          final h = LicenseHarness(metadata);
           await h.controller.initialize();
           final copy = lookupAppLocalizations(locale);
           try {
@@ -199,97 +270,4 @@ void main() {
       );
     }
   }
-}
-
-class _Harness {
-  _Harness(Object metadata) : tunnel = _Tunnel(metadata) {
-    controller = VpnAppController(
-      api: _Api(),
-      sessionStore: _Session(),
-      preferences: _Preferences(),
-      tunnel: tunnel,
-    );
-  }
-  final _Tunnel tunnel;
-  late final VpnAppController controller;
-}
-
-class _Api implements VpnApiRepository {
-  @override
-  Future<List<Location>> locations() async => const [];
-  @override
-  Future<UserProfile> me(String token) async => _profile;
-  @override
-  Future<DeviceList> listDevices(String token) async =>
-      const DeviceList(limit: 2, devices: []);
-  @override
-  Future<void> logout(String token) async {}
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _Session implements SecureSessionStore {
-  AuthSession? value = AuthSession(
-    accessToken: 'fixture-token',
-    expiresAt: DateTime.utc(2099),
-  );
-  @override
-  Future<AuthSession?> readSession() async => value;
-  @override
-  Future<void> writeSession(AuthSession session, {String? userId}) async =>
-      value = session;
-  @override
-  Future<String?> readCurrentDeviceId({required String userId}) async => null;
-  @override
-  Future<SessionTerminationResult> clearSession({bool expired = false}) async {
-    value = null;
-    return const SessionTerminationResult.complete();
-  }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _Preferences implements AppPreferenceStore, FavoriteLocationStore {
-  @override
-  Future<Set<String>> readFavoriteLocations() async => <String>{};
-  @override
-  Future<void> writeFavoriteLocations(Set<String> locationIds) async {}
-  @override
-  Future<String?> readThemeMode() async => null;
-  @override
-  Future<String?> readLocale() async => 'fr';
-  @override
-  Future<String?> readSelectedProtocol() async => null;
-  @override
-  Future<String?> readSelectedLocation() async => null;
-  @override
-  Future<bool?> readVerificationNeeded({required String userId}) async => false;
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-/// The native bridge also serves diagnostic metadata: versionName and
-/// versionCode of the installed package.
-class _Tunnel implements VpnTunnelGateway, DiagnosticPlatformGateway {
-  _Tunnel(this.metadata);
-  final Object metadata;
-  int metadataReads = 0;
-  final events = StreamController<VpnRuntimeState>.broadcast();
-  Future<void> dispose() => events.close();
-  @override
-  Stream<VpnRuntimeState> get states => events.stream;
-  @override
-  Future<VpnRuntimeState> getState() async =>
-      const VpnRuntimeState(phase: VpnRuntimePhase.idle);
-  @override
-  Future<Map<String, Object?>> diagnosticMetadata() async {
-    metadataReads++;
-    final value = metadata;
-    if (value is Map<String, Object?>) return value;
-    throw value;
-  }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

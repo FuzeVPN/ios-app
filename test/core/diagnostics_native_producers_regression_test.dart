@@ -306,6 +306,7 @@ void main() {
       'diagnostic_snapshot_unavailable',
       'session_operation_cancelled',
       'session_ending',
+      'session_logout_pending',
       'session_renewal_invalid',
       'session_renewal_unavailable',
       'session_refresh_expired',

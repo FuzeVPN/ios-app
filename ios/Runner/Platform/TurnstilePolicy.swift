@@ -6,6 +6,32 @@ enum TurnstilePolicy {
     static let startupMilliseconds = 30_000
     static let pollMilliseconds = 250
 
+    enum Action: String {
+        case signup, login
+        case passwordReset = "password_reset"
+    }
+
+    struct SolveRequest {
+        let id: String
+        let title: String
+        let cancelLabel: String
+        let action: Action
+
+        init?(_ fields: [String: String]) {
+            // The original Google registration flow sends exactly three fields.
+            guard fields.count == (fields["action"] == nil ? 3 : 4),
+                  let id = fields["requestId"], TurnstilePolicy.validID(id),
+                  let title = fields["title"], TurnstilePolicy.validLabel(title, max: 120),
+                  let cancel = fields["cancelLabel"], TurnstilePolicy.validLabel(cancel, max: 64),
+                  let action = Action(rawValue: fields["action"] ?? Action.signup.rawValue)
+            else { return nil }
+            self.id = id
+            self.title = title
+            self.cancelLabel = cancel
+            self.action = action
+        }
+    }
+
     static func validID(_ value: String) -> Bool {
         (16...128).contains(value.utf8.count) &&
             value.range(of: #"\A[A-Za-z0-9_-]+\z"#, options: .regularExpression) != nil

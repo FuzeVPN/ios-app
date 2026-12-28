@@ -6,8 +6,10 @@ import '../core/platform_features.dart';
 import '../core/public_links.dart';
 import '../l10n/app_copy.dart';
 import '../l10n/generated/app_localizations.dart';
+import 'email_challenge.dart';
 import 'external_link.dart';
 import 'failure_dialog.dart';
+import 'notice_card.dart';
 import 'validation_error.dart';
 import 'whole_words.dart';
 
@@ -31,18 +33,24 @@ Future<void> showAccountDeletionRequest(
     return;
   }
   final Object? session = controller.sessionIdentity;
-  if (session == null || !controller.canRequestAccountDeletion) return;
+  final scope = controller.deletionDialogScope;
+  if (session == null ||
+      scope == null ||
+      !controller.canRequestAccountDeletion) {
+    return;
+  }
   // The notice at the top of the page moves the row that was tapped, which
   // then leaves the tree: the navigator stays.
   final NavigatorState navigator = Navigator.of(context, rootNavigator: true);
   final String? account = controller.profile?.userId;
   // A guest's renewed access is another session of the same account.
   bool signedIn() =>
+      identical(controller.deletionDialogScope, scope) &&
       controller.sessionIdentity != null &&
       controller.profile?.userId == account;
   _Confirmation? confirmation = await _confirmDeletion(context, controller);
   Object expected = session;
-  while (confirmation != null) {
+  while (confirmation != null && signedIn()) {
     final AppNotice? failure = await controller.requestAccountDeletion(
       expected,
       password: confirmation.password,
@@ -60,6 +68,11 @@ Future<void> showAccountDeletionRequest(
     } else {
       final bool unavailable =
           failure?.messageKey == 'account.deletionUnavailable';
+      final bool checkApproval =
+          failure?.messageKey == 'account.deletionPaymentPending' &&
+          controller.billing.awaitingPaymentDecision &&
+          controller.billing.approvalAsked;
+      final int billingRevision = controller.billing.accountRevision;
       final bool proceed = await showFailureDialog(
         navigator.context,
         key: const ValueKey('delete-account-failure'),
@@ -69,7 +82,11 @@ Future<void> showAccountDeletionRequest(
               titleKey: 'settings.deleteAccount',
               messageKey: 'account.deletionFailed',
             ),
-        actionKey: unavailable ? 'settings.contactSupport' : 'action.retry',
+        actionKey: unavailable
+            ? 'settings.contactSupport'
+            : checkApproval
+            ? 'billing.restore'
+            : 'action.retry',
       );
       if (!proceed || !navigator.mounted) return;
       if (unavailable) {
@@ -77,6 +94,14 @@ Future<void> showAccountDeletionRequest(
         return;
       }
       if (!signedIn()) return;
+      if (checkApproval) {
+        // A parent can decline without an event. Offer a fresh store check.
+        // Never repeat deletion on its own after the subscription changes.
+        if (controller.billing.accountRevision == billingRevision) {
+          await controller.restoreAccountPurchases();
+        }
+        return;
+      }
       // A password is typed again for each request: none is kept. The guest
       // may also have become a registered account meanwhile.
       if (controller.profile?.isGuest == false) {
@@ -117,9 +142,6 @@ class _AccountDeletionDialog extends StatefulWidget {
 
 class _AccountDeletionDialogState extends State<_AccountDeletionDialog> {
   final bool _ios = PlatformFeatures.isIos;
-  late final String? _provider = _ios
-      ? widget.controller.billing.subscription?.provider
-      : 'google_play';
 
   /// The account this dialog was opened for.
   late final UserProfile? _account = widget.controller.profile;
@@ -141,6 +163,7 @@ class _AccountDeletionDialogState extends State<_AccountDeletionDialog> {
   /// The outcome of the last reset request.
   bool? _resetSent;
   AppNotice? _resetNotice;
+  final _resetMessage = GlobalKey();
 
   @override
   void dispose() {
@@ -164,7 +187,24 @@ class _AccountDeletionDialogState extends State<_AccountDeletionDialog> {
     Navigator.of(context).pop((password: password));
   }
 
+  void _revealResetNotice() {
+    final shown = _resetNotice;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted ||
+          !identical(shown, _resetNotice) ||
+          ModalRoute.of(context)?.isActive != true) {
+        return;
+      }
+      final message = _resetMessage.currentContext;
+      // Start at the first line even if the message exceeds the viewport.
+      if (message != null) await Scrollable.ensureVisible(message);
+    });
+  }
+
   Future<void> _resetPassword() async {
+    if (_sendingReset) return;
+    final session = widget.controller.sessionIdentity;
+    FocusScope.of(context).unfocus();
     setState(() {
       _sendingReset = true;
       _resetSent = null;
@@ -173,9 +213,22 @@ class _AccountDeletionDialogState extends State<_AccountDeletionDialog> {
     final AppNotice? before = widget.controller.notice;
     final bool sent = await widget.controller.requestPasswordReset(
       _account!.email,
+      confirmChallenge: emailChallengePrompt(context, login: false),
+      onFailureRefined: (original, refined) {
+        if (mounted &&
+            identical(_resetNotice, original) &&
+            ModalRoute.of(context)?.isActive == true) {
+          setState(() => _resetNotice = refined);
+          _revealResetNotice();
+        }
+      },
     );
     // After a dismissal, the outcome stays on the page.
-    if (!mounted || ModalRoute.of(context)?.isActive != true) return;
+    if (!mounted ||
+        ModalRoute.of(context)?.isActive != true ||
+        !identical(session, widget.controller.sessionIdentity)) {
+      return;
+    }
     final AppNotice? after = widget.controller.notice;
     setState(() {
       _sendingReset = false;
@@ -191,11 +244,24 @@ class _AccountDeletionDialogState extends State<_AccountDeletionDialog> {
     if (identical(widget.controller.notice, _resetNotice)) {
       widget.controller.clearNotice();
     }
+    _revealResetNotice();
   }
 
   @override
-  Widget build(BuildContext context) {
-    final Uri? manager = PublicLinks.subscriptionManager(_provider);
+  Widget build(BuildContext context) => _ios
+      ? ListenableBuilder(
+          listenable: widget.controller.billing,
+          builder: (context, _) => _dialog(
+            context,
+            widget.controller.profile?.userId == _account?.userId
+                ? widget.controller.billing.subscription?.provider
+                : null,
+          ),
+        )
+      : _dialog(context, 'google_play');
+
+  Widget _dialog(BuildContext context, String? provider) {
+    final Uri? manager = PublicLinks.subscriptionManager(provider);
     final Widget forgotPassword = WholeWords(
       child: Text(
         context.copy('action.forgotPassword'),
@@ -216,7 +282,7 @@ class _AccountDeletionDialogState extends State<_AccountDeletionDialog> {
             const SizedBox(height: 12),
           ],
           WholeWords(
-            child: Text(switch (_provider) {
+            child: Text(switch (provider) {
               'app_store' => context.copy('billing.deleteAccountWarning'),
               'google_play' => AppLocalizations.of(
                 context,
@@ -224,7 +290,7 @@ class _AccountDeletionDialogState extends State<_AccountDeletionDialog> {
               _ => context.copy('billing.externalDeletionWarning'),
             }),
           ),
-          if (_provider == 'sumup') ...[
+          if (provider == 'sumup') ...[
             const SizedBox(height: 8),
             WholeWords(child: Text(context.copy('billing.webManaged'))),
           ],
@@ -232,9 +298,9 @@ class _AccountDeletionDialogState extends State<_AccountDeletionDialog> {
             const SizedBox(height: 20),
             OutlinedButton(
               key: ValueKey(
-                _provider == 'google_play'
+                provider == 'google_play'
                     ? 'delete-account-manage-play'
-                    : 'delete-account-manage-$_provider',
+                    : 'delete-account-manage-$provider',
               ),
               onPressed: () => openExternalLink(context, manager),
               child: WholeWords(
@@ -269,6 +335,7 @@ class _AccountDeletionDialogState extends State<_AccountDeletionDialog> {
             if (_resetNotice case final AppNotice notice) ...[
               const SizedBox(height: 8),
               Semantics(
+                key: _resetMessage,
                 container: true,
                 liveRegion: true,
                 child: WholeWords(
@@ -283,6 +350,10 @@ class _AccountDeletionDialogState extends State<_AccountDeletionDialog> {
                   ),
                 ),
               ),
+              if (notice.supportReference case final String reference) ...[
+                const SizedBox(height: 10),
+                SupportReference(reference: reference),
+              ],
               if (_resetSent == false)
                 TextButton(
                   key: const ValueKey('delete-account-support'),

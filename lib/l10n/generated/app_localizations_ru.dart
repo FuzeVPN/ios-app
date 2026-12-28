@@ -302,7 +302,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Рекомендуется. FuzeVPN использует самое быстрое подключение и меняет протокол, только если ваша сеть его блокирует. Ничего настраивать не нужно.';
+      'Рекомендуется. Если подключиться не удаётся или соединение перестаёт отвечать, FuzeVPN может попробовать другой протокол. Ничего настраивать не нужно.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -396,6 +396,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get verification_resend => 'Отправить письмо повторно';
+
+  @override
+  String get verification_requestReceived => 'Ваш запрос получен.';
 
   @override
   String get migration_title => 'Изменение локации';
@@ -589,7 +592,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'VPN остаётся включённым, когда вы покидаете приложение. Чтобы остановить его, нажмите «Отключиться» на вкладке «Подключение».';
+      'VPN может работать в фоновом режиме. При продлении сертификата OpenVPN соединение может прерваться, а повторное подключение может занять время. Чтобы остановить его, нажмите «Отключиться» на вкладке «Подключение».';
 
   @override
   String get theme_system => 'Системная';
@@ -913,6 +916,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'network_captive_portal': 'Требуется вход в сеть',
       'network_unvalidated': 'Сеть без интернета',
       'api_unreachable': 'FuzeVPN не отвечает',
+      'guest_checkout_pending': 'Платёж в обработке',
       'guest_claim_pending': 'Покупка не завершена',
       'other': 'Служба недоступна',
     });
@@ -989,8 +993,10 @@ class AppLocalizationsRu extends AppLocalizations {
           'Похоже, эта сеть не даёт доступа в интернет. Попробуйте другую сеть.',
       'api_unreachable':
           'FuzeVPN не отвечает из этой сети. Повторите попытку позже или используйте другую сеть.',
+      'guest_checkout_pending':
+          'На сайте обрабатывается платёж, связанный с этим адресом. Повторите попытку после его завершения.',
       'guest_claim_pending':
-          'Покупка, сделанная на сайте, ожидает завершения для этого адреса. Откройте письмо, которое мы только что вам отправили.',
+          'Покупка, сделанная на сайте, ожидает завершения для этого адреса. Откройте ссылку из письма или обратитесь в службу поддержки.',
       'other': 'Произошла ошибка сервера. Повторите попытку позже.',
     });
     return '$_temp0';
@@ -1075,9 +1081,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'wireguard_configuration_invalid':
           'Недействительная конфигурация WireGuard',
       'wireguard_operation_pending': 'Операция WireGuard всё ещё выполняется',
-      'wireguard_start_failed': 'Запуск WireGuard отклонён',
+      'wireguard_start_failed': 'Запуск $protocol отклонён',
       'wireguard_stop_timeout': 'Остановка WireGuard не подтверждена',
-      'wireguard_handshake_timeout': 'WireGuard не ответил',
+      'wireguard_handshake_timeout': '$protocol не ответил',
       'openvpn_connection_timeout': 'OpenVPN не ответил',
       'openvpn_core_unavailable': 'Ядро OpenVPN недоступно',
       'openvpn_operation_pending': 'Сессия OpenVPN всё ещё активна',
@@ -1224,7 +1230,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'wireguard_operation_pending':
           'Предыдущая операция WireGuard ещё не освободила нативную службу.',
       'wireguard_start_failed':
-          'Ядро WireGuard отклонило активацию конфигурации.',
+          'Ядро $protocol отклонило активацию конфигурации.',
       'wireguard_stop_timeout':
           'Служба WireGuard не подтвердила освобождение интерфейса VPN в течение установленного времени.',
       'wireguard_handshake_timeout':
@@ -1306,8 +1312,7 @@ class AppLocalizationsRu extends AppLocalizations {
           'Вызов JNI к ядру OpenVPN превысил максимально допустимую длительность.',
       'openvpn_start_failed':
           'Служба Android готова, но ядро OpenVPN не приняло запуск профиля.',
-      'openvpn_connection_failed':
-          'Ядро OpenVPN остановилось до отправки события CONNECTED.',
+      'openvpn_connection_failed': 'Запустите новое подключение в приложении.',
       'openvpn_core_status_error':
           'Нативный цикл OpenVPN завершился с ошибкой без более конкретного конечного события.',
       'openvpn_stopped_before_connected':
@@ -2305,6 +2310,10 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'Ваш аккаунт создан. Подписка и доступ к VPN сохранены.';
+
+  @override
+  String get guest_claimRecovered =>
+      'Ваш прежний аккаунт восстановлен. Только что введённые адрес электронной почты и пароль не сохранены.';
 
   @override
   String get guest_emailExists =>

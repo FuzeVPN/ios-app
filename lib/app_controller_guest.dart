@@ -30,13 +30,21 @@ class _GuestRenewal {
   /// The server answered that the stored guest credential opens no account
   /// (deleted or revoked guest), rather than failing for the moment.
   bool credentialRefused = false;
+
+  /// A 401 on this access, including one that joined a preventive renewal.
+  bool accessRefused = false;
+
+  /// Only a network probe made for this renewal may permit a cached start.
+  NetworkReachability? reachability;
 }
 
-/// Automatic guest recovery deferred by a temporary failure, for [session]
-/// only (null: it was attempted without any session).
+/// Automatic guest recovery waiting for a retry or the end of a live VPN,
+/// for [session] only (null: it was attempted without any session).
 class _GuestRecoveryDeferral {
-  const _GuestRecoveryDeferral(this.session);
+  const _GuestRecoveryDeferral(this.session, {this.loginRequired = false});
   final AuthSession? session;
+  // A converted guest can only finish opting out locally. No new request.
+  final bool loginRequired;
 }
 
 /// The guest messages withdrawn by what published them.
@@ -58,9 +66,15 @@ class _GuestRetryDelay {
 /// A purchase or a restoration asked by the user. [operation] follows its
 /// session when it leaves a technical guest for the one that paid.
 class _GuestPurchaseAction {
-  _GuestPurchaseAction(this.operation);
+  _GuestPurchaseAction(this.operation, {this.preparation});
   SessionOperation operation;
+  // Only a purchase is abandoned when the offers page closes. An explicit
+  // restore and an admission already sent keep their own outcome.
+  final int? preparation;
 }
+
+/// This form alone knows if the submitted credentials were accepted.
+class _GuestClaimAction {}
 
 /// Guest credentials never enter preferences, diagnostics or presentation.
 extension GuestAccountsController on VpnAppController {
@@ -107,11 +121,9 @@ extension GuestAccountsController on VpnAppController {
     return true;
   }
 
-  GuestApiRepository? get _guestApi =>
-      _api is GuestApiRepository ? _api as GuestApiRepository : null;
-  GuestCredentialStore? get _guestStore => _sessionStore is GuestCredentialStore
-      ? _sessionStore as GuestCredentialStore
-      : null;
+  GuestApiRepository? get _guestApi => _capability<GuestApiRepository>(_api);
+  GuestCredentialStore? get _guestStore =>
+      _capability<GuestCredentialStore>(_sessionStore);
 
   String _newGuestCredential() {
     final random = Random.secure();
@@ -129,50 +141,33 @@ extension GuestAccountsController on VpnAppController {
     }
   }
 
-  /// The guest message for a failure that may come from the phone's
-  /// network, once native code has said what it sees: no Internet, a
-  /// captive portal whose page asks to sign in, or an API that does not
-  /// answer from a present network. A network that Android could not
-  /// validate is present (censored networks often block its check): the
-  /// API does not answer from it. Null without a probe: the caller then
-  /// keeps its message, at once as before. The answer is kept for
-  /// [_guestConnectsFromCache].
-  Future<String?>? _guestNetworkMessage(Object error) {
-    if (error is PlayBillingException) return _guestStoreNetworkMessage(error);
-    if (error is! ApiFailure) return null;
-    final Future<NetworkReachability?>? probe = _reachabilityProbe(error);
-    if (probe == null) return null;
-    return probe.then((NetworkReachability? reachability) {
-      _guestReachability = reachability;
-      return switch (reachability) {
-        NetworkReachability.online ||
-        NetworkReachability.unvalidated => 'guest.apiUnreachable',
-        NetworkReachability.offline => 'guest.networkOffline',
-        NetworkReachability.captive => 'guest.captivePortal',
-        _ => null,
-      };
-    });
-  }
-
-  /// The same for a failure of the store, which says nothing of the API: only
-  /// a missing network explains it. Without an answer from native code, the
-  /// store's own word is taken.
-  Future<String?>? _guestStoreNetworkMessage(PlayBillingException error) {
-    final String? unanswered = error.code == 'network'
-        ? 'guest.networkOffline'
+  // The API may be unreachable even on a present, unvalidated network.
+  // A store failure never implies an API outage; absent a probe, only the
+  // store's own network verdict is authoritative.
+  Future<String?>? _guestNetworkMessage(
+    Object error, {
+    _GuestRenewal? renewal,
+  }) {
+    final store = error is PlayBillingException ? error : null;
+    final unanswered = store?.code == 'network' ? 'guest.networkOffline' : null;
+    final probe = store != null
+        ? _networkReachability()
+        : error is ApiFailure
+        ? _reachabilityProbe(error)
         : null;
-    final Future<NetworkReachability?>? probe = _networkReachability();
     if (probe == null) {
       return unanswered == null ? null : Future<String?>.value(unanswered);
     }
-    return probe.then(
-      (NetworkReachability? reachability) => switch (reachability) {
+    return probe.then((reachability) {
+      if (store == null) renewal?.reachability = reachability;
+      return switch (reachability) {
         NetworkReachability.offline => 'guest.networkOffline',
         NetworkReachability.captive => 'guest.captivePortal',
-        NetworkReachability.online || NetworkReachability.unvalidated => null,
-        NetworkReachability.unknown || null => unanswered,
-      },
-    );
+        NetworkReachability.online || NetworkReachability.unvalidated =>
+          store == null ? 'guest.apiUnreachable' : null,
+        _ => unanswered,
+      };
+    });
   }
 
   /// The guest network message last shown, for the notices that repeat it.
@@ -187,11 +182,13 @@ extension GuestAccountsController on VpnAppController {
   /// connect: it is valid, a network is present but the API does not answer,
   /// and the mode is offered with entries this device keeps. The connection
   /// then reaches its cached profile once the API fails again.
-  Future<bool> _guestConnectsFromCache() async {
+  Future<bool> _guestConnectsFromCache(_GuestRenewal renewal) async {
     final AuthSession? session = _session;
-    final NetworkReachability? reachability = _guestReachability;
+    final NetworkReachability? reachability = renewal.reachability;
     final ProtocolPreference preference = effectiveProtocolPreference;
-    if (session == null ||
+    if (renewal.accessRefused ||
+        renewal.credentialRefused ||
+        session == null ||
         !session.expiresAt.isAfter(session.serverNow ?? DateTime.now()) ||
         (reachability != NetworkReachability.online &&
             reachability != NetworkReachability.unvalidated) ||
@@ -211,7 +208,9 @@ extension GuestAccountsController on VpnAppController {
   void _noticeGuestUnavailable() {
     notice = _guestRecoveryNotice = AppNotice(
       titleKey: 'billing.title',
-      messageKey: _guestNetworkMessageKey ?? 'guest.serviceUnavailable',
+      messageKey: _identityOf(_session)?.guestLoginRequired == true
+          ? 'guest.loginRequired'
+          : _guestNetworkMessageKey ?? 'guest.serviceUnavailable',
     );
   }
 
@@ -225,6 +224,16 @@ extension GuestAccountsController on VpnAppController {
     }
   }
 
+  /// A personal profile satisfies this request even while its purchase is
+  /// pending. Leave the receipt status and unrelated notices in place.
+  void _retireGuestLoginRequest() {
+    if (_guestMessage == 'guest.loginRequired') _guestMessage = null;
+    if (_guestRecoveryNotice?.messageKey == 'guest.loginRequired') {
+      if (_isShown(_guestRecoveryNotice)) notice = null;
+      _guestRecoveryNotice = null;
+    }
+  }
+
   /// The API's own answer that a stored credential opens no guest: one it
   /// never created (the request of a first purchase never reached it), or a
   /// guest it closed since.
@@ -234,6 +243,10 @@ extension GuestAccountsController on VpnAppController {
     _ => false,
   };
 
+  bool _appleCancelled(PlayBillingException error) =>
+      error.code == 'cancelled' &&
+      BillingStore.current == BillingStore.appStore;
+
   /// [source]: what alone may withdraw this message later, if anything.
   void _guestFailure(
     Object error, {
@@ -241,11 +254,13 @@ extension GuestAccountsController on VpnAppController {
     _GuestMessageSource? source,
   }) {
     _guestMessage = switch (error) {
-      ApiFailure(code: 'account_login_required') => 'guest.loginRequired',
+      ApiException(statusCode: 409, code: 'account_login_required') =>
+        'guest.loginRequired',
       ApiFailure(code: 'email_exists') => 'guest.emailExists',
-      PlayBillingException(code: 'cancelled')
-          when BillingStore.current == BillingStore.appStore =>
-        'billing.cancelled',
+      ApiFailure(statusCode: 400, code: 'invalid_guest_claim')
+          when source == _GuestMessageSource.claim =>
+        'notice.invalidCredentials.message',
+      PlayBillingException() when _appleCancelled(error) => 'billing.cancelled',
       NativeVpnException() => 'guest.secureStorageError',
       ApiFailure(
         statusCode: 409,
@@ -264,7 +279,10 @@ extension GuestAccountsController on VpnAppController {
         error.statusCode != null &&
         _isTransientFailure(error)) {
       _guestRetryDelay?.timer.cancel();
-      final seconds = (error.retryAfterSeconds ?? 5).clamp(1, 60);
+      final seconds = (error.retryAfterSeconds ?? 5).clamp(
+        1,
+        ApiRetryAfter.maximumSeconds,
+      );
       _guestRetryDelay = _GuestRetryDelay(
         DateTime.now().add(Duration(seconds: seconds)),
         Timer(Duration(seconds: seconds), () {
@@ -275,11 +293,40 @@ extension GuestAccountsController on VpnAppController {
     }
   }
 
-  bool _guestCurrent(Object owner, SessionOperation operation) =>
+  void _startGuestAction(Object owner, String? message) {
+    _guestActionOwner = owner;
+    _guestMessage = message;
+    notifyListeners();
+  }
+
+  void _endGuestAction(Object owner) {
+    if (!identical(_guestActionOwner, owner)) return;
+    _guestActionOwner = null;
+    if (!_disposed) notifyListeners();
+  }
+
+  bool _guestOperationCurrent(SessionOperation operation) =>
       !_disposed &&
       operation.isCurrent &&
-      identical(operation, _sessionOperation) &&
-      identical(owner, _guestActionOwner);
+      identical(operation, _sessionOperation);
+
+  bool _guestCurrent(Object owner, SessionOperation operation) =>
+      _guestOperationCurrent(operation) && identical(owner, _guestActionOwner);
+
+  bool _guestAdmissionWanted(_GuestPurchaseAction owner) =>
+      _guestCurrent(owner, owner.operation) &&
+      (owner.preparation == null ||
+          owner.preparation == _billing.purchasePreparation);
+
+  void _checkGuestAction(Object owner, SessionOperation operation) {
+    if (!_guestCurrent(owner, operation)) {
+      throw const SessionOperationCancelled();
+    }
+  }
+
+  void _checkGuestAdmission(_GuestPurchaseAction owner) {
+    if (!_guestAdmissionWanted(owner)) throw const SessionOperationCancelled();
+  }
 
   /// The server answered that a guest credential opens no account (deleted or
   /// revoked guest). An account created since then asks for its sign-in.
@@ -296,14 +343,15 @@ extension GuestAccountsController on VpnAppController {
     required String retained,
     required GuestCredentialStore store,
     required Future<GuestSessionResult> Function(String credential) open,
-    required bool Function() current,
+    required _GuestPurchaseAction owner,
   }) async {
+    bool current() => _guestCurrent(owner, owner.operation);
     var credential = await store.readPendingGuestCredential();
-    if (!current()) return null;
+    if (!_guestAdmissionWanted(owner)) return null;
     if (credential == null || credential == retained) {
       credential = _newGuestCredential();
       await store.writePendingGuestCredential(credential);
-      if (!current()) return null;
+      if (!_guestAdmissionWanted(owner)) return null;
     }
     final GuestSessionResult result;
     try {
@@ -321,10 +369,18 @@ extension GuestAccountsController on VpnAppController {
     return current() ? result : null;
   }
 
-  Future<bool> _beginGuestPurchase(PlaySubscriptionPlan plan) async {
-    if (_disposed ||
-        isGuestActionBusy ||
-        isAuthenticating ||
+  bool get _guestActionBlocked =>
+      _disposed || isGuestActionBusy || isAuthenticating;
+
+  Future<bool> _beginGuestPurchase(PlaySubscriptionPlan plan) =>
+      _guestCheckout(plan);
+
+  Future<bool> _restoreGuestPurchases() => _guestCheckout(null);
+
+  // Only an explicit restore may open the store prompt. Only a purchase
+  // is abandoned on leaving the offers page.
+  Future<bool> _guestCheckout(PlaySubscriptionPlan? plan) async {
+    if (_guestActionBlocked ||
         isInitializing ||
         sessionTermination != null ||
         _billing.isBusy) {
@@ -332,27 +388,28 @@ extension GuestAccountsController on VpnAppController {
     }
     _ensureAnonymousGuestScope();
     final operation = _sessionOperation;
-    final owner = _GuestPurchaseAction(operation);
-    _guestActionOwner = owner;
-    final preparation = _billing.purchasePreparation;
-    // Leaving the offers gives up the purchase: no guest is created for it and
-    // no payment sheet opens. A guest already requested is still adopted.
-    bool purchaseCurrent() =>
-        _guestCurrent(owner, operation) &&
-        preparation == _billing.purchasePreparation;
-    _guestMessage = null;
-    notifyListeners();
+    final restoring = plan == null;
+    final owner = _GuestPurchaseAction(
+      operation,
+      preparation: restoring ? null : _billing.purchasePreparation,
+    );
+    _startGuestAction(owner, restoring ? 'billing.verifying' : null);
     try {
-      // Discover existing/pending purchases before creating a new principal.
-      // The receipt can recover its original guest, never transfer ownership.
-      final purchases = await _billing.queryRecoveryPurchases();
-      if (!_guestCurrent(owner, operation)) return false;
+      if (restoring && isSignedIn) {
+        return await _restoreSignedInPurchases(owner, userInitiated: true);
+      }
+      // Recover existing purchases before creating any new guest. The
+      // receipt can recover its original owner, never transfer ownership.
+      final purchases = await _billing.queryRecoveryPurchases(
+        userInitiated: restoring,
+      );
+      _checkGuestAdmission(owner);
+      if (plan == null) return await _recoverGuestPurchase(purchases, owner);
       if (purchases.isNotEmpty) {
         return isSignedIn
             ? await _restoreSignedInPurchases(owner)
             : await _recoverGuestPurchase(purchases, owner);
       }
-      if (!purchaseCurrent()) return false;
       if (!isSignedIn) {
         final store = _guestStore;
         final api = _guestApi;
@@ -361,14 +418,25 @@ extension GuestAccountsController on VpnAppController {
           return false;
         }
         final retained = await store.readGuestCredential();
-        if (!_guestCurrent(owner, operation)) return false;
+        _checkGuestAdmission(owner);
         final credential = retained ?? _newGuestCredential();
-        if (retained == null) await store.writeGuestCredential(credential);
-        if (!purchaseCurrent()) return false;
-        // Written before HTTP: a lost response resumes the same owner later.
-        // From here on this guest is requested, even if the user leaves.
-        await store.writeGuestAutoResume(true);
-        if (!_guestCurrent(owner, operation)) return false;
+        if (retained == null) {
+          await store.writeGuestCredential(credential);
+          _checkGuestAdmission(owner);
+        }
+        // Persist the recovery intent before HTTP, but do not arm it for a
+        // purchase abandoned during that write.
+        final resumed = await store.readGuestAutoResume();
+        _checkGuestAdmission(owner);
+        if (!resumed) {
+          await store.writeGuestAutoResume(true);
+          if (!_guestAdmissionWanted(owner)) {
+            if (_guestCurrent(owner, operation)) {
+              await store.writeGuestAutoResume(false);
+            }
+            return false;
+          }
+        }
         Future<GuestSessionResult> open(String credential) =>
             api.createGuestSession(
               guestCredential: credential,
@@ -380,22 +448,26 @@ extension GuestAccountsController on VpnAppController {
           result = await open(credential);
         } on ApiFailure catch (error) {
           if (retained == null || !_guestCredentialRefused(error)) rethrow;
-          if (!_guestCurrent(owner, operation)) return false;
-          result = await _openReplacementGuest(
-            retained: retained,
-            store: store,
-            open: open,
-            current: () => _guestCurrent(owner, operation),
-          );
+          if (_guestAdmissionWanted(owner)) {
+            result = await _openReplacementGuest(
+              retained: retained,
+              store: store,
+              open: open,
+              owner: owner,
+            );
+          }
+          if (result == null && !resumed && _guestCurrent(owner, operation)) {
+            await store.writeGuestAutoResume(false);
+          }
         }
         if (result == null || !_guestCurrent(owner, operation)) return false;
         if (!await _adoptGuestSession(result, operation)) return false;
       }
-      if (!_guestCurrent(owner, operation)) return false;
+      _checkGuestAdmission(owner);
       // Adopting an account invalidates the anonymous catalogue. Requery and
       // require exactly the price/offer the user selected before launching.
       await _billing.loadPlans();
-      if (!purchaseCurrent()) return false;
+      _checkGuestAdmission(owner);
       final matches = _billing.plans.where((p) => p.sameOffer(plan));
       if (matches.isEmpty) {
         // Another price, or no trial any more: the plans just read again are
@@ -412,70 +484,38 @@ extension GuestAccountsController on VpnAppController {
     } catch (error) {
       final Future<String?>? network = _guestNetworkMessage(error);
       final String? networkMessage = network == null ? null : await network;
-      if (_guestCurrent(owner, owner.operation)) {
-        _guestFailure(
-          error,
-          fallback: networkMessage ?? 'billing.purchaseError',
-        );
+      if (!_guestCurrent(owner, owner.operation)) return false;
+      if (restoring && error is PlayBillingException) {
+        // A missing network explains even a cancelled prompt. Dismissing a
+        // restore prompt on its own does not cancel a purchase.
+        if (networkMessage != null || _appleCancelled(error)) {
+          _guestMessage = networkMessage;
+          return false;
+        }
+        if (error.code == 'network') {
+          _guestFailure(error, fallback: 'billing.restoreError');
+          return false;
+        }
       }
+      _guestFailure(
+        error,
+        fallback:
+            networkMessage ??
+            (restoring ? 'guest.restoreError' : 'billing.purchaseError'),
+      );
       return false;
     } finally {
-      if (identical(_guestActionOwner, owner)) {
-        _guestActionOwner = null;
-        if (!_disposed) notifyListeners();
-      }
+      _endGuestAction(owner);
     }
   }
 
-  Future<bool> _restoreGuestPurchases() async {
-    if (_disposed ||
-        isGuestActionBusy ||
-        isAuthenticating ||
-        isInitializing ||
-        sessionTermination != null ||
-        _billing.isBusy) {
-      return false;
-    }
-    _ensureAnonymousGuestScope();
-    final operation = _sessionOperation;
-    final owner = _GuestPurchaseAction(operation);
-    _guestActionOwner = owner;
-    _guestMessage = 'billing.verifying';
-    notifyListeners();
-    try {
-      if (isSignedIn) {
-        return await _restoreSignedInPurchases(owner, userInitiated: true);
-      }
-      final purchases = await _billing.queryRecoveryPurchases(
-        userInitiated: true,
-      );
-      if (!_guestCurrent(owner, operation)) return false;
-      return await _recoverGuestPurchase(purchases, owner);
-    } on SessionOperationCancelled {
-      return false;
-    } catch (error) {
-      final Future<String?>? network = _guestNetworkMessage(error);
-      final String? networkMessage = network == null ? null : await network;
-      if (_guestCurrent(owner, owner.operation)) {
-        if (error is PlayBillingException && networkMessage != null) {
-          // Even a closed prompt: without a network, it could not succeed.
-          _guestMessage = networkMessage;
-        } else {
-          _guestFailure(
-            error,
-            // The App Store did not answer: the Apple Account is not at fault.
-            fallback: error is PlayBillingException && error.code == 'network'
-                ? 'billing.restoreError'
-                : networkMessage ?? 'guest.restoreError',
-          );
-        }
-      }
-      return false;
-    } finally {
-      if (identical(_guestActionOwner, owner)) {
-        _guestActionOwner = null;
-        if (!_disposed) notifyListeners();
-      }
+  /// An activated guest also needs the guest reservation to renew its
+  /// access. A personal session rotates its token inside the billing API.
+  Future<void> restoreAccountPurchases() async {
+    if (profile?.isGuest == true) {
+      await restoreGuestPurchases();
+    } else {
+      await billing.restorePurchases(userInitiated: true);
     }
   }
 
@@ -500,16 +540,48 @@ extension GuestAccountsController on VpnAppController {
     _GuestPurchaseAction owner, {
     bool userInitiated = false,
   }) async {
-    final operation = owner.operation;
-    await _billing.restorePurchases(userInitiated: userInitiated);
-    if (!_guestCurrent(owner, operation)) return false;
+    var refused = false;
+    Future<void> restore() => _billing.restorePurchases(
+      userInitiated: userInitiated,
+      onAccessRefused: () => refused = true,
+    );
+
+    await restore();
+    _checkGuestAction(owner, owner.operation);
+    if (refused && profile?.isGuest == true && !awaitingClaimedProfile) {
+      _checkGuestAdmission(owner);
+      final previous = token;
+      // Renewal verifies the guest's ID and retires the old operation.
+      // Follow only this action through that renewal, never a new login.
+      final renewal = await _renewGuestSession(
+        owner: owner,
+        accessRefused: true,
+      );
+      if (!identical(owner.operation.lineage, _sessionOperation.lineage)) {
+        return false;
+      }
+      owner.operation = _sessionOperation;
+      _checkGuestAdmission(owner);
+      if (renewal == _GuestRecovery.admitted && token != previous) {
+        refused = false;
+        await restore();
+        _checkGuestAction(owner, owner.operation);
+      }
+      if (refused) {
+        if (_guestMessageSource != _GuestMessageSource.recovery) {
+          _guestMessage = _billing.messageKey ?? 'guest.serviceUnavailable';
+        }
+        return false;
+      }
+    }
     if (_isTechnicalGuest) {
+      _checkGuestAdmission(owner);
       final purchases = await _billing.queryRecoveryPurchases();
-      if (!_guestCurrent(owner, operation)) return false;
+      if (!_guestAdmissionWanted(owner) || !_isTechnicalGuest) return false;
       return _recoverGuestPurchase(purchases, owner);
     }
     await refreshGuestAccount();
-    if (!_guestCurrent(owner, operation)) return false;
+    _checkGuestAction(owner, owner.operation);
     _guestMessage = _billing.messageKey;
     return profile?.canUseVpn == true &&
         _billing.subscription?.hasAccess == true;
@@ -524,11 +596,7 @@ extension GuestAccountsController on VpnAppController {
     _GuestPurchaseAction owner,
   ) async {
     await _terminateSession(abandoned: true);
-    if (_disposed) return null;
-    if (_terminationVoluntary ||
-        _session != null ||
-        isAuthenticating ||
-        isGuestActionBusy) {
+    if (_guestActionBlocked || _terminationVoluntary || _session != null) {
       return null;
     }
     if (sessionTermination != null) {
@@ -560,8 +628,7 @@ extension GuestAccountsController on VpnAppController {
     }
     // Refuse an ambiguous set of unrelated active owners. Never pick a
     // different owner's receipt silently or bind an existing credential to it.
-    final owners = purchases.map((p) => p.obfuscatedAccountId).toSet();
-    if (owners.length != 1 || purchases.length != 1) {
+    if (purchases.length != 1) {
       _guestMessage = 'guest.restoreError';
       return false;
     }
@@ -571,45 +638,63 @@ extension GuestAccountsController on VpnAppController {
     // for the account used to buy it would mislead. Its management is
     // offered instead (canManageUnlinkedGuestReceipt).
     if (purchase.obfuscatedAccountId == null) {
+      _billing.rememberUnlinkedGuestReceipt(purchase);
       _guestMessage = BillingController.playExistingReceiptMessageKey;
       return false;
     }
+    void checkReceiptOwner() {
+      _checkGuestAdmission(owner);
+      if (isSignedIn && !_isTechnicalGuest) {
+        throw const SessionOperationCancelled();
+      }
+    }
+
     var pending = await store.readPendingGuestCredential();
-    if (!_guestCurrent(owner, operation)) return false;
+    checkReceiptOwner();
     if (pending == null) {
       // An explicit restore may resume this device's retained credential.
       // Only the server, after checking the receipt, may confirm its owner.
       // Keep a separate pending slot so a lost reply retries the same pair.
       pending = await store.readGuestCredential();
-      if (!_guestCurrent(owner, operation)) return false;
+      checkReceiptOwner();
       pending ??= _newGuestCredential();
       await store.writePendingGuestCredential(pending);
+      checkReceiptOwner();
     }
-    if (!_guestCurrent(owner, operation)) return false;
+    Future<GuestRestoreResult> restore(String credential) async {
+      try {
+        return await api.restoreGuestSession(
+          purchaseToken: purchase.purchaseToken,
+          guestCredential: credential,
+        );
+      } on ApiFailure catch (error) {
+        if (error.statusCode == 409 &&
+            error.code == 'app_store_account_mismatch' &&
+            _guestCurrent(owner, operation)) {
+          _billing.rememberUnlinkedGuestReceipt(purchase);
+        }
+        rethrow;
+      }
+    }
+
     GuestRestoreResult result;
     try {
-      result = await api.restoreGuestSession(
-        purchaseToken: purchase.purchaseToken,
-        guestCredential: pending,
-      );
+      result = await restore(pending);
     } on ApiFailure catch (error) {
       if (error.statusCode != 409 ||
           error.code != 'guest_credential_conflict') {
         rethrow;
       }
-      if (!_guestCurrent(owner, operation)) return false;
+      checkReceiptOwner();
       // A certain owner conflict never reassigns the retained credential.
       // Persist a fresh recovery credential before the single retry. A 503,
       // lost reply or registered owner leaves the original pending pair intact.
       pending = _newGuestCredential();
       await store.writePendingGuestCredential(pending);
-      if (!_guestCurrent(owner, operation)) return false;
-      result = await api.restoreGuestSession(
-        purchaseToken: purchase.purchaseToken,
-        guestCredential: pending,
-      );
+      checkReceiptOwner();
+      result = await restore(pending);
     }
-    if (!_guestCurrent(owner, operation)) return false;
+    _checkGuestAction(owner, operation);
     if (isSignedIn) {
       // Its own payment or a tunnel may have arrived while the server
       // answered: it is kept, and so is the credential still pending.
@@ -623,11 +708,11 @@ extension GuestAccountsController on VpnAppController {
     }
     // Native storage promotes active and removes pending atomically.
     await store.writeGuestCredential(pending);
-    if (!_guestCurrent(owner, operation)) return false;
+    _checkGuestAction(owner, operation);
     await store.writeGuestAutoResume(true);
-    if (!_guestCurrent(owner, operation)) return false;
+    _checkGuestAction(owner, operation);
     if (!await _adoptGuestSession(result, operation)) return false;
-    if (!_guestCurrent(owner, operation)) return false;
+    _checkGuestAction(owner, operation);
     _billing.acceptRecoveredSubscription(
       recovered: result.subscription,
       purchaseStatus: result.purchaseStatus,
@@ -638,7 +723,7 @@ extension GuestAccountsController on VpnAppController {
         : _billing.messageKey;
     if (!result.subscription.hasAccess) {
       await _billing.loadPlans();
-      if (!_guestCurrent(owner, operation)) return false;
+      _checkGuestAction(owner, operation);
     }
     return result.purchaseStatus == 'verified' &&
         result.subscription.hasAccess &&
@@ -650,6 +735,7 @@ extension GuestAccountsController on VpnAppController {
     SessionOperation operation, {
     bool Function()? authorizationCurrent,
     void Function()? onSessionWriteSubmitted,
+    GuestSessionRenewalStore? replacement,
   }) async {
     void check() {
       operation.check();
@@ -667,52 +753,121 @@ extension GuestAccountsController on VpnAppController {
     if (verified.userId != result.userId || !verified.isGuest) {
       throw const ApiProtocolException();
     }
-    _withdrawAutomaticDiagnostics();
+    // A replacement keeps the current diagnostic consent and reminder.
+    if (replacement == null) _withdrawAutomaticDiagnostics();
     await _sessionWrite(operation, () {
       check();
       onSessionWriteSubmitted?.call();
-      return _sessionStore.writeSession(result.session, userId: result.userId);
+      return replacement == null
+          ? _sessionStore.writeSession(result.session, userId: result.userId)
+          : replacement.replaceGuestSession(
+              result.session,
+              userId: result.userId,
+            );
     });
     check();
     // Automatic recovery is blocked, so only an explicit guest action admits
     // a guest now: that choice supersedes the earlier registered intent.
-    _guestRecoveryBlocked = false;
-    _issuedSession = result.session;
-    _session = result.session;
-    _forgetGuestRecoveryFailure();
+    if (replacement == null) _guestRecoveryBlocked = false;
+    _publishGuestSession(result.session);
     final restored = await _restoreAccount(
-      verificationNeeded: false,
+      verificationNeeded: replacement == null ? false : null,
       notify: false,
       expectedUserId: result.userId,
       authorizationCurrent: authorizationCurrent,
     );
+    // On replacement the caller owns the final notification and checks
+    // whether an unsuccessful restoration left a candidate pending.
+    if (replacement != null) return restored;
     check();
     notifyListeners();
     return restored;
   }
 
+  void _publishGuestSession(AuthSession session) {
+    _issuedSession = session;
+    _session = session;
+    _forgetGuestRecoveryFailure();
+  }
+
+  bool get _paidProfilePending =>
+      profile?.canUseVpn == false && _billing.subscription?.hasAccess == true;
+
+  bool _sameGuestSession(_SessionIdentity session) =>
+      !_disposed && identical(session, sessionIdentity);
+
+  /// A confirmed subscription and the profile's VPN permission can arrive
+  /// separately. One gesture owns both the profile read and, if still needed,
+  /// the subscription check. Join an existing read without queuing a repeat.
+  Future<void> _refreshPaidAccess() async {
+    final session = _identityOf(_session);
+    if (_disposed ||
+        session == null ||
+        isGuestActionBusy ||
+        !isSignedIn ||
+        !_paidProfilePending ||
+        (!_billing.canRefreshSubscription && !_billing.isLoadingCatalog)) {
+      return;
+    }
+    session.paidAccessRefreshing = true;
+    session.profileReadFailed = false;
+    bool current() => _sameGuestSession(session);
+    try {
+      if (BillingController.endedByAnswer(_billing.messageKey)) {
+        _billing.messageKey = null;
+      }
+      if (BillingController.endedByAnswer(_guestMessage)) {
+        _dismissGuestOutcome();
+      }
+      notifyListeners();
+      if (!current()) return;
+      await (session.profileRefresh ?? _refreshGuestAccount());
+      if (current() && _paidProfilePending && _billing.canRefreshSubscription) {
+        await _billing.refreshSubscription();
+      }
+    } finally {
+      session.paidAccessRefreshing = false;
+      if (current()) notifyListeners();
+    }
+  }
+
   Future<bool> _refreshGuestAccount() {
-    final existing = _guestRefreshTask;
+    final session = _identityOf(_session);
+    if (_disposed || session == null || profile == null) {
+      return Future.value(false);
+    }
+    final existing = session.profileRefresh;
     if (existing != null) {
-      _guestRefreshQueued = true;
+      session.profileRefreshQueued = true;
       return existing;
     }
     final done = Completer<bool>();
-    _guestRefreshTask = done.future;
+    session.profileRefresh = done.future;
     unawaited(() async {
       var refreshed = false;
       try {
         do {
-          _guestRefreshQueued = false;
+          session.profileRefreshQueued = false;
           refreshed = await _performGuestProfileRefresh();
-        } while (_guestRefreshQueued && !_disposed && profile != null);
+        } while (session.profileRefreshQueued &&
+            _sameGuestSession(session) &&
+            profile != null &&
+            identical(session.profileRefresh, done.future));
         done.complete(refreshed);
       } catch (_) {
         done.complete(false);
       } finally {
-        if (identical(_guestRefreshTask, done.future)) {
-          _guestRefreshTask = null;
-          _guestRefreshQueued = false;
+        if (identical(session.profileRefresh, done.future)) {
+          session.profileRefresh = null;
+          session.profileRefreshQueued = false;
+          final failed = !refreshed;
+          if (_sameGuestSession(session) &&
+              session.profileReadFailed != failed) {
+            session.profileReadFailed = failed;
+            if (_paidProfilePending) {
+              notifyListeners();
+            }
+          }
         }
       }
     }());
@@ -728,18 +883,38 @@ extension GuestAccountsController on VpnAppController {
     final operation = _sessionOperation;
     // Both kinds of claim replace the profile but keep its user ID and
     // session. A read of the previous profile can no longer publish or end it.
-    bool current() =>
-        operation.isCurrent &&
-        identical(_identityOf(_session), session) &&
-        identical(profile, before);
+    bool sameSession() =>
+        operation.isCurrent && identical(_identityOf(_session), session);
+    bool current() => sameSession() && identical(profile, before);
     try {
-      final next = await _authorized(_api.me);
-      if (!current() || next.userId != before.userId) return false;
-      if (before.isGuest && _isPersonal(next)) {
+      // The server already converted this guest. Its obsolete credential
+      // cannot renew the access. Use the same expiry path as restoration.
+      if (awaitingClaimedProfile && _guestExpiresWithin(Duration.zero)) {
+        final renewed = await _renewExpiredAccess(_session!, operation);
+        if (!renewed || !current()) return false;
+      }
+      final read = _beginGuestProfileRead();
+      final response = await _authorized(_api.me);
+      if (!sameSession() || response.userId != before.userId) return false;
+      final shown = profile;
+      final UserProfile next;
+      // The form may have shown the converted account during this read.
+      // Both paths reconcile concurrent evidence of email verification.
+      if (identical(shown, before)) {
+        next = response;
+      } else {
+        if (shown == null || !_isPersonal(shown)) return false;
+        // An untrusted response yields the existing personal profile.
+        next = _resolveClaimProfile(read, response)!;
+        if (identical(next, shown)) return false;
+      }
+      if (shown?.isGuest == true && _isPersonal(next)) {
         // The first proof of a conversion whose own answers were lost.
-        final bool announced = _claimAwaitsProfile;
+        final bool announced = awaitingClaimedProfile;
         _publishClaimedProfile(next, byEmail: announced);
-        if (!announced) _announceClaimedAccount();
+        if (!announced && _guestActionOwner is! _GuestClaimAction) {
+          _announceClaimedAccount();
+        }
         _prepareProfilesInBackground();
         notifyListeners();
         await _forgetClaimedGuest(operation);
@@ -750,26 +925,37 @@ extension GuestAccountsController on VpnAppController {
       // for a subscription or for a confirmed address.
       if (next.canUseVpn && notice?.messageKey == 'guest.premiumRequired' ||
           next.hasVerifiedEmail &&
-              const {
-                'email_verification_required',
-                'verification_email_sent',
-                'account_created_email_unavailable',
-              }.contains(notice?.arguments['code'])) {
+              (_isShown(_verificationFailure?.target) ||
+                  notice?.messageKey == 'verification.requestReceived' ||
+                  const {
+                    'email_verification_required',
+                    'verification_email_sent',
+                    'account_created_email_unavailable',
+                  }.contains(notice?.arguments['code']))) {
         notice = null;
       }
-      if (before.isGuest) _liftGuestLimits();
+      if (shown != null && !_isPersonal(shown)) _liftGuestLimits();
       // Play also refreshes personal profiles when access changes.
-      final confirmed = mayNeedEmailVerification && next.hasVerifiedEmail;
-      if (next.profileRedacted || confirmed) mayNeedEmailVerification = false;
+      final previousReminder = mayNeedEmailVerification;
+      if (next.profileRedacted || next.hasVerifiedEmail) {
+        mayNeedEmailVerification = false;
+      } else if (_unconfirmedAddress(next)) {
+        mayNeedEmailVerification = true;
+      }
+      final reminder = mayNeedEmailVerification;
       _prepareProfilesInBackground();
       notifyListeners();
-      if (confirmed) {
-        await _safe<void>(
+      if ((previousReminder != reminder || session.reminderWritePending) &&
+          _isPersonal(next)) {
+        await session.saveReminder(
           _sessionWrite(operation, () async {
-            if (!identical(profile, next) || mayNeedEmailVerification) return;
+            if (!identical(profile, next) ||
+                mayNeedEmailVerification != reminder) {
+              return;
+            }
             await _preferences.writeVerificationNeeded(
               userId: next.userId,
-              value: false,
+              value: reminder,
             );
           }),
         );
@@ -789,11 +975,39 @@ extension GuestAccountsController on VpnAppController {
   static bool _isPersonal(UserProfile value) =>
       !value.isGuest && value.canManageAccount && !value.profileRedacted;
 
-  /// The server accepted this session's account, but no personal profile has
-  /// shown it yet.
-  bool get _claimAwaitsProfile =>
-      _claimedIdentity != null &&
-      identical(_claimedIdentity, _identityOf(_session));
+  Object _beginGuestProfileRead() =>
+      _identityOf(_session)!.latestGuestProfileRead = Object();
+
+  /// The caller checks the session and user after the read. Request order
+  /// alone cannot tell which concurrent read saw the confirmation first.
+  /// Prefer proof for that same address only. A later independent refresh
+  /// remains free to report a new address or a change of status.
+  UserProfile? _resolveClaimProfile(Object read, UserProfile? next) {
+    final shown = profile;
+    if (shown == null || !_isPersonal(shown)) return next;
+    if (next == null || !_isPersonal(next)) return shown;
+    return identical(_identityOf(_session)?.latestGuestProfileRead, read)
+        ? next.withConcurrentVerificationFrom(shown)
+        : shown.withConcurrentVerificationFrom(next);
+  }
+
+  /// A conversion on another phone does not grant this session management
+  /// of every device on the account.
+  bool get deviceSignInRequired {
+    final value = profile;
+    return value != null && !value.isGuest && !_isPersonal(value);
+  }
+
+  /// A cached guest profile can outlive an accepted conversion.
+  bool get canSubmitGuestClaim {
+    if (profile?.isGuest != true ||
+        profile?.canClaimAccount != true ||
+        awaitingClaimedProfile) {
+      return false;
+    }
+    final identity = sessionIdentity;
+    return identity is! _SessionIdentity || !identity.guestLoginRequired;
+  }
 
   /// Ends the conversion of a guest on its first personal profile, whichever
   /// read brings it. The session, the device and the tunnel are unchanged.
@@ -801,14 +1015,14 @@ extension GuestAccountsController on VpnAppController {
   /// profile says otherwise.
   void _publishClaimedProfile(UserProfile next, {required bool byEmail}) {
     _claimedIdentity = null;
+    final before = profile;
     profile = next;
-    _liftGuestLimits();
+    if (before == null || !_isPersonal(before)) _liftGuestLimits();
     mayNeedEmailVerification = byEmail
         ? next.emailVerified != true
         : next.emailVerified == false;
     // The failure this account just contradicted.
-    if (_guestMessageSource == _GuestMessageSource.claim ||
-        _guestMessage == 'guest.loginRequired') {
+    if (_guestMessageSource == _GuestMessageSource.claim) {
       _guestMessage = null;
     }
   }
@@ -823,11 +1037,29 @@ extension GuestAccountsController on VpnAppController {
           );
   }
 
+  /// Always called inside the session write queue. A Google intent resuming
+  /// after restoration and a concurrent profile read can prove the same
+  /// conversion. Only failed cleanups should be repeated.
+  Future<void> _clearConvertedGuest(
+    GuestCredentialStore store,
+    _SessionIdentity identity,
+  ) async {
+    if (identity.guestCredentialsCleared) return;
+    await store.clearGuestCredentials();
+    identity.guestCredentialsCleared = true;
+  }
+
   /// A cleanup failure cannot undo an already committed conversion.
   Future<void> _forgetClaimedGuest(SessionOperation operation) async {
     final store = _guestStore;
-    if (store == null) return;
-    await _safe<void>(_sessionWrite(operation, store.clearGuestCredentials));
+    final identity = _identityOf(_session);
+    if (store == null || identity == null) return;
+    await _safe<void>(
+      _sessionWrite(operation, () async {
+        if (!identical(_identityOf(_session), identity)) return;
+        await _clearConvertedGuest(store, identity);
+      }),
+    );
   }
 
   /// A new action of the offers page replaces the outcome of the last one.
@@ -845,46 +1077,92 @@ extension GuestAccountsController on VpnAppController {
     notifyListeners();
   }
 
+  bool _claimAccessRefused(Object? error) =>
+      error is ApiException &&
+      error.statusCode == 401 &&
+      error.code == 'unauthorized';
+
   Future<bool> _claimGuestAccount({
     required String email,
     required String password,
     VoidCallback? onCredentialsAccepted,
   }) async {
     final before = profile;
-    final activeToken = token;
+    var activeToken = token;
     final api = _guestApi;
-    if (_disposed ||
+    if (_guestActionBlocked ||
         api == null ||
         before == null ||
         activeToken == null ||
-        !before.canClaimAccount ||
-        isGuestActionBusy ||
-        isAuthenticating) {
+        !canSubmitGuestClaim) {
       return false;
     }
-    final owner = Object();
-    final operation = _sessionOperation;
-    _guestActionOwner = owner;
-    _guestMessage = null;
-    notifyListeners();
+    if (!validGuestClaimEmail(email)) {
+      _guestMessage = 'validation.email';
+      _guestMessageSource = _GuestMessageSource.claim;
+      notifyListeners();
+      return false;
+    }
+    final owner = _GuestClaimAction();
+    var operation = _sessionOperation;
+    _startGuestAction(owner, null);
     GuestClaimResult? accepted;
     Object? failure;
     try {
+      // The form can remain on screen across the guest's expiry. Keep this
+      // submission locked while switching to the same guest's new operation.
+      final expired = _guestExpiresWithin(Duration.zero);
+      if (expired) {
+        final renewal = await _renewGuestSession(owner: owner);
+        if (!identical(operation.lineage, _sessionOperation.lineage)) {
+          return false;
+        }
+        operation = _sessionOperation;
+        if (!_guestCurrent(owner, operation) || !canSubmitGuestClaim) {
+          return false;
+        }
+        activeToken = token;
+        if (renewal != _GuestRecovery.admitted || activeToken == null) {
+          _guestMessage ??= 'guest.serviceUnavailable';
+          return false;
+        }
+      }
       try {
-        accepted = await api.claimGuestAccount(
-          token: activeToken,
-          email: email.trim(),
-          password: password,
+        final access = activeToken;
+        accepted = await _withDeletionProof(
+          () => api.claimGuestAccount(
+            token: access,
+            email: email.trim(),
+            password: password,
+          ),
         );
       } catch (error) {
         failure = error;
       }
-      if (!_guestCurrent(owner, operation)) return false;
+      _checkGuestAction(owner, operation);
+      final webConflict = switch (failure) {
+        ApiFailure(statusCode: 409, code: 'guest_claim_pending') =>
+          'guest.webClaimPending',
+        ApiFailure(statusCode: 409, code: 'guest_checkout_pending') =>
+          'guest.webCheckoutPending',
+        _ => null,
+      };
+      if (webConflict != null) {
+        // The website has reserved this address. Neither guest changed.
+        // Only a completed payment can lead to a recovery link.
+        _guestMessage = webConflict;
+        _guestMessageSource = _GuestMessageSource.claim;
+        return false;
+      }
       if (accepted != null) {
         _claimedIdentity = _identityOf(_session);
         // The account holds these credentials: the form offers them now,
         // before the profile, which removes the form, is shown.
         onCredentialsAccepted?.call();
+        // The service committed the conversion. Do not retain the guest
+        // credential through a failed profile read or an intervening restart.
+        await _forgetClaimedGuest(operation);
+        _checkGuestAction(owner, operation);
       }
       final bool emailUnsent =
           accepted != null &&
@@ -894,35 +1172,51 @@ extension GuestAccountsController on VpnAppController {
       // initiator's unchanged token is the sole source of personal permissions.
       UserProfile? next;
       Object? unread;
+      final read = _beginGuestProfileRead();
       try {
-        next = await _api.me(activeToken);
+        next = await _authorized(_api.me);
       } catch (error) {
         unread = error;
       }
-      if (!_guestCurrent(owner, operation)) return false;
+      _checkGuestAction(owner, operation);
       if (next != null && next.userId != before.userId) {
         throw const ApiProtocolException();
       }
       // Another read may have shown the account meanwhile: this older answer,
       // or its failure, never undoes it.
-      if (next == null || !_isPersonal(next)) {
-        final UserProfile? shown = profile;
-        if (shown != null && _isPersonal(shown)) next = shown;
-      }
-      if (next != null &&
-          _isPersonal(next) &&
-          (_claimAwaitsProfile ||
-              next.email.trim().toLowerCase() == email.trim().toLowerCase())) {
-        if (accepted == null) onCredentialsAccepted?.call();
+      next = _resolveClaimProfile(read, next);
+      if (next != null && _isPersonal(next)) {
+        // A previous submission may have succeeded before both answers were
+        // lost. Its account is ours even if this different form was refused.
+        final refused = switch (failure) {
+          ApiException(statusCode: final int status)
+              when status >= 400 && status < 500 =>
+            true,
+          ApiNetworkException(definitelyNotSent: true) => true,
+          _ => false,
+        };
+        final matches =
+            accepted != null ||
+            (!refused &&
+                next.email.trim().toLowerCase() == email.trim().toLowerCase());
+        // A personal profile can confirm the account, never the password
+        // submitted by this form. Only an explicit acceptance offers it.
         _publishClaimedProfile(next, byEmail: true);
-        _announceClaimedAccount(
-          emailUnsent: emailUnsent && mayNeedEmailVerification,
-        );
+        if (matches) {
+          _announceClaimedAccount(
+            emailUnsent: emailUnsent && mayNeedEmailVerification,
+          );
+        } else {
+          notice = const AppNotice(
+            titleKey: 'settings.account',
+            messageKey: 'guest.claimRecovered',
+          );
+        }
         // Claim never rewrites the session or touches keys/device/tunnel.
         await _forgetClaimedGuest(operation);
-        return _guestCurrent(owner, operation);
+        return matches && _guestCurrent(owner, operation);
       }
-      if (_claimAwaitsProfile) {
+      if (awaitingClaimedProfile) {
         // The account exists, whatever became of this read. Its permissions
         // come with its first personal profile: read again now, then as any
         // guest's at each return.
@@ -933,7 +1227,26 @@ extension GuestAccountsController on VpnAppController {
         });
         return true;
       }
-      if (next == null) throw unread!;
+      if (next == null) {
+        // The server can reject an access before the local clock does.
+        // Renew on a certain refusal, leaving resubmission to the user.
+        // Never repeat a conversion whose response may have been lost.
+        if (!expired &&
+            _claimAccessRefused(failure) &&
+            _claimAccessRefused(unread)) {
+          final renewal = await _renewGuestSession(
+            owner: owner,
+            accessRefused: true,
+          );
+          if (renewal == _GuestRecovery.admitted &&
+              identical(owner, _guestActionOwner)) {
+            _guestMessage = 'guest.claimError';
+            _guestMessageSource = _GuestMessageSource.claim;
+          }
+          return false;
+        }
+        throw unread!;
+      }
       profile = next;
       _liftGuestLimits();
       if (!next.isGuest || !next.canClaimAccount) {
@@ -964,10 +1277,7 @@ extension GuestAccountsController on VpnAppController {
       }
       return false;
     } finally {
-      if (identical(_guestActionOwner, owner)) {
-        _guestActionOwner = null;
-        if (!_disposed) notifyListeners();
-      }
+      _endGuestAction(owner);
     }
   }
 
@@ -980,12 +1290,25 @@ extension GuestAccountsController on VpnAppController {
     try {
       return await send();
     } on ApiFailure catch (error) {
+      if (!identical(lineage, _sessionOperation.lineage)) rethrow;
       final removed = error.statusCode == 404 && error.code == 'not_found';
+      // The first registration can have reached the server even before a
+      // local binding exists. A refused retry of an earlier POST sent nothing.
+      if ((_writeUnconfirmed(error) &&
+              !(error is _EnrollmentRefusal && error.deferred)) ||
+          (error.code == 'device_limit' &&
+              knownDeviceUsage != null &&
+              deviceList.devices.length < deviceList.limit)) {
+        _markDeviceListOutdated();
+      }
       if ((removed || error.code == 'device_limit') &&
-          profile?.isGuest == true &&
-          identical(lineage, _sessionOperation.lineage)) {
+          (profile?.isGuest == true || deviceSignInRequired)) {
         _noteGuestRefusal(
-          removed ? 'guest.deviceRemoved' : 'guest.deviceLimit',
+          deviceSignInRequired
+              ? 'guest.profileUnavailable'
+              : removed
+              ? 'guest.deviceRemoved'
+              : 'guest.deviceLimit',
           error,
         );
         // The same answer would meet every preparation in the background.
@@ -1009,6 +1332,10 @@ extension GuestAccountsController on VpnAppController {
     final refusal = _guestRefusal;
     if (shown == null || !identical(refusal?.failure, error)) return false;
     final removed = refusal!.messageKey == 'guest.deviceRemoved';
+    if (refusal.messageKey == 'guest.deviceLimit' && knownDeviceLimit == null) {
+      // The API failure is accurate. The default list's quota is not.
+      return true;
+    }
     notice = AppNotice(
       titleKey: removed ? 'notice.controller.title' : shown.titleKey,
       messageKey: refusal.messageKey,
@@ -1035,14 +1362,34 @@ extension GuestAccountsController on VpnAppController {
   /// devices that a guest is not told of.
   void _liftGuestLimits() {
     if (profile?.isGuest != false) return;
+    if (deviceSignInRequired) {
+      if (_guestRefusal != null) {
+        _noteGuestRefusal('guest.profileUnavailable', _guestRefusal?.failure);
+      }
+      if (const {
+        'guest.deviceLimit',
+        'guest.deviceRemoved',
+      }.contains(notice?.messageKey)) {
+        notice = const AppNotice(
+          titleKey: 'settings.account',
+          messageKey: 'guest.profileUnavailable',
+        );
+      }
+      return;
+    }
+    _retireGuestLoginRequest();
     if (_guestRefusal?.failure != null) _deviceRemovedIn = null;
     _guestRefusal = null;
     if (const {
       'guest.deviceLimit',
       'guest.deviceRemoved',
+      'guest.profileUnavailable',
     }.contains(notice?.messageKey)) {
       notice = null;
     }
+    // The guest's projection does not become an account-wide inventory when
+    // permissions change. This also invalidates a guest GET still in flight.
+    _markDeviceListOutdated();
     // Once the caller is done with this profile: the form that created the
     // account hands its credentials over before it is shown.
     scheduleMicrotask(() => _refreshDevices(quiet: true));
@@ -1052,17 +1399,15 @@ extension GuestAccountsController on VpnAppController {
     if (_disposed) return;
     // A purchase or a restore may have relayed its outcome to the welcome
     // page. Further Play callbacks and signed-in restores go through Billing
-    // alone. Retire that relay once the state it describes is over. A receipt
-    // message shown without an account stays: Billing knows nothing of it.
+    // alone. Retire that relay once the state it describes is over.
     final hasAccess = _billing.subscription?.hasAccess == true;
     // The service answered since: a failure to reach it is over.
     final answered = hasAccess || _billing.answersRead != _guestMessageAnswers;
     final relayOver =
         !_billing.isBusy &&
         switch (_guestMessage) {
-          'billing.pending' ||
-          'billing.verifying' ||
-          'billing.verificationError' => !_billing.hasUnsettledPurchase,
+          final message when _billing.receiptMessageEnded(message) => true,
+          'billing.managementError' => !_billing.hasUnlinkedGuestReceipt,
           'billing.catalogError' ||
           'billing.storeUnavailable' ||
           'billing.unavailable' => _billing.plans.isNotEmpty || hasAccess,
@@ -1099,30 +1444,30 @@ extension GuestAccountsController on VpnAppController {
       _guestProfileReadFor = null;
       return;
     }
-    final subscription = _billing.subscription;
-    final access = subscription?.hasAccess;
-    if (access == null) return;
-    // On a return to the app, the profile is read before the receipt that
-    // renews the right: the access is then the same before and after.
+    final access = _billing.subscription?.hasAccess;
+    final session = _identityOf(_session);
+    if (access == null || session == null) return;
+    final revision = _billing.subscriptionRevision;
+    // A purchase fallback records the revision without asking for the
+    // same read twice. In other cases an unobserved payment update may
+    // have preceded the answer of the refresh it requires.
+    final ownRefresh = session.paidAccessRefreshing && !value.canUseVpn;
     final missed =
-        access &&
-        !value.canUseVpn &&
-        !_billing.isBusy &&
-        !identical(subscription, _guestProfileReadFor);
-    if (access == _guestObservedAccess && !missed) return;
+        ((access && !value.canUseVpn) || session.profileReadFailed) &&
+        _billing.canRefreshSubscription &&
+        revision != _guestProfileReadFor;
+    if (access == _guestObservedAccess && !missed && !ownRefresh) return;
     _guestObservedAccess = access;
-    _guestProfileReadFor = subscription;
-    scheduleMicrotask(() async {
-      if (_disposed || await refreshGuestAccount() || _disposed) return;
-      // Not read: the next billing event asks for the profile again.
-      if (_guestObservedAccess == access) _guestObservedAccess = null;
+    _guestProfileReadFor = revision;
+    if (ownRefresh) return;
+    scheduleMicrotask(() {
+      if (!_sameGuestSession(session) ||
+          session.paidAccessRefreshing ||
+          _guestProfileReadFor != revision) {
+        return;
+      }
+      unawaited(refreshGuestAccount());
     });
-  }
-
-  void _invalidateGuestResume() {
-    // Termination invalidates the session scope first. A new login must not
-    // wait for the abandoned lookup; its old callback still owns that scope.
-    _guestResumeTask = null;
   }
 
   Future<_GuestRecovery> _resumeGuestSession(
@@ -1145,8 +1490,6 @@ extension GuestAccountsController on VpnAppController {
         done.complete(
           await _performGuestResume(activeOperation, previous: previous),
         );
-      } on SessionOperationCancelled {
-        done.complete(_GuestRecovery.refused);
       } catch (_) {
         done.complete(_GuestRecovery.refused);
       } finally {
@@ -1158,6 +1501,16 @@ extension GuestAccountsController on VpnAppController {
     }());
     return done.future;
   }
+
+  // An unreadable success or an inconsistent profile cannot authorize a
+  // replacement. Neither is a refusal of the guest's existing recovery.
+  bool _canRetryGuestRecovery(Object error) => switch (error) {
+    ApiProtocolException(statusCode: null) => true,
+    ApiFailure(:final int statusCode)
+        when statusCode >= 200 && statusCode < 300 =>
+      true,
+    _ => _isTransientFailure(error),
+  };
 
   Future<_GuestRecovery> _performGuestResume(
     SessionOperation operation, {
@@ -1175,106 +1528,102 @@ extension GuestAccountsController on VpnAppController {
     final originalSession = _session;
     final originalUserId = profile?.userId;
     final authenticationGeneration = _authenticationGeneration;
-    AuthSession? candidateSession;
-    String? candidateUserId;
+    GuestSessionResult? candidate;
     var sessionWriteSubmitted = false;
-    bool authorizationCurrent() {
+
+    // Admission may replace its own session and profile, never another
+    // account. A newer authentication also prevents further work, but
+    // need not prevent cleanup of this action's already submitted write.
+    bool ownsStorage() {
       final currentUserId = profile?.userId;
-      // Admission may replace its own session and profile, never another one.
-      return !_disposed &&
-          !isAuthenticating &&
-          authenticationGeneration == _authenticationGeneration &&
+      return _guestOperationCurrent(operation) &&
           sessionTermination == null &&
-          identical(operation, _sessionOperation) &&
-          operation.isCurrent &&
           (identical(_session, originalSession) ||
-              (candidateSession != null &&
-                  identical(_session, candidateSession))) &&
+              candidate != null && identical(_session, candidate.session)) &&
           (currentUserId == null ||
               currentUserId == originalUserId ||
-              currentUserId == candidateUserId);
+              currentUserId == candidate?.userId);
     }
 
+    bool authorizationCurrent() =>
+        !isAuthenticating &&
+        authenticationGeneration == _authenticationGeneration &&
+        ownsStorage();
+
     void check() {
-      operation.check();
       if (!authorizationCurrent()) throw const SessionOperationCancelled();
     }
 
     Future<void> reconcileSubmittedWrite() async {
-      // A submitted write can commit before cancellation or a late exception.
-      // A logout or a newer account owns its own cleanup; never purge it.
-      // This abandoned automatic admission only erases what it may have
-      // committed: it is neither an expiry nor a logout, so automatic
-      // recovery, its message and any Retry-After delay are kept.
-      final currentUserId = profile?.userId;
-      if (sessionWriteSubmitted &&
-          !_disposed &&
-          operation.isCurrent &&
-          identical(operation, _sessionOperation) &&
-          sessionTermination == null &&
-          (identical(_session, originalSession) ||
-              identical(_session, candidateSession)) &&
-          (currentUserId == null ||
-              currentUserId == originalUserId ||
-              currentUserId == candidateUserId)) {
+      if (sessionWriteSubmitted && ownsStorage()) {
         await _terminateSession(abandoned: true);
       }
     }
 
-    // A committed candidate whose restoration failed stays pending; anything
-    // else (a 401 already ended it) is refused.
-    _GuestRecovery restorationOutcome(bool restored) => restored
-        ? _GuestRecovery.admitted
-        : candidateSession != null &&
-              identical(_session, candidateSession) &&
-              sessionTermination == null
-        ? _GuestRecovery.pending
-        : _GuestRecovery.refused;
+    // At startup a refused or expired stored session may not yet be in
+    // _session. Let its caller keep Disconnect while the VPN is running and
+    // end the session only once the local opt-out has been committed.
+    Future<_GuestRecovery> requireLogin() async {
+      check();
+      _markGuestLoginRequired(_identityOf(previous));
+      bool canFinish() =>
+          previous == null || (_noTunnelRunning && !isDisconnecting);
+      if (canFinish()) {
+        try {
+          await _sessionWrite(operation, () {
+            check();
+            return store.writeGuestAutoResume(false);
+          });
+          check();
+          if (canFinish()) return _GuestRecovery.refused;
+        } on NativeVpnException catch (error) {
+          check();
+          notice = _nativeNotice(error.code);
+        }
+      }
+      _guestRecoveryDeferral = _GuestRecoveryDeferral(
+        previous,
+        loginRequired: true,
+      );
+      return _GuestRecovery.deferred;
+    }
 
     check();
+    final finishOptOut =
+        _guestRecoveryDeferredHere && _guestRecoveryDeferral!.loginRequired;
     _guestRecoveryDeferral = null;
+    if (finishOptOut) return requireLogin();
     try {
       if (!await store.readGuestAutoResume()) return _GuestRecovery.refused;
       check();
       final credential = await store.readGuestCredential();
       check();
       if (credential == null) return _GuestRecovery.refused;
-      final result = await api.createGuestSession(guestCredential: credential);
-      check();
-      candidateSession = result.session;
-      candidateUserId = result.userId;
-      if (previous != null && _sessionStore is GuestSessionRenewalStore) {
-        final next = await _api.me(result.session.accessToken);
-        check();
-        if (!next.isGuest || next.userId != result.userId) {
-          throw const ApiProtocolException();
-        }
-        await _sessionWrite(operation, () {
-          check();
-          sessionWriteSubmitted = true;
-          return (_sessionStore as GuestSessionRenewalStore)
-              .replaceGuestSession(result.session, userId: result.userId);
-        });
-        check();
-        _issuedSession = result.session;
-        _session = result.session;
-        _forgetGuestRecoveryFailure();
-        return restorationOutcome(
-          await _restoreAccount(
-            notify: false,
-            expectedUserId: result.userId,
-            authorizationCurrent: authorizationCurrent,
-          ),
-        );
+      final GuestSessionResult result;
+      try {
+        result = await api.createGuestSession(guestCredential: credential);
+      } on ApiException catch (error) {
+        if (_guestLoginRequired(error)) return await requireLogin();
+        rethrow;
       }
-      return restorationOutcome(
-        await _adoptGuestSession(
-          result,
-          operation,
-          authorizationCurrent: authorizationCurrent,
-          onSessionWriteSubmitted: () => sessionWriteSubmitted = true,
-        ),
+      check();
+      candidate = result;
+      final storeToReplace = _sessionStore;
+      final restored = await _adoptGuestSession(
+        result,
+        operation,
+        authorizationCurrent: authorizationCurrent,
+        onSessionWriteSubmitted: () => sessionWriteSubmitted = true,
+        replacement:
+            previous != null && storeToReplace is GuestSessionRenewalStore
+            ? storeToReplace as GuestSessionRenewalStore
+            : null,
       );
+      if (restored) return _GuestRecovery.admitted;
+      // A 401 can end even the newly committed candidate.
+      return identical(_session, result.session) && sessionTermination == null
+          ? _GuestRecovery.pending
+          : _GuestRecovery.refused;
     } on SessionOperationCancelled {
       await reconcileSubmittedWrite();
       rethrow;
@@ -1285,9 +1634,7 @@ extension GuestAccountsController on VpnAppController {
         await reconcileSubmittedWrite();
         return _GuestRecovery.refused;
       }
-      if (previous == null &&
-          candidateSession == null &&
-          _opensNoGuest(error)) {
+      if (previous == null && candidate == null && _opensNoGuest(error)) {
         // Nobody to bring back, and the service works: nothing is announced.
         // The credential stays for the next purchase, and so does automatic
         // recovery: a filter may have answered instead of the API.
@@ -1300,7 +1647,7 @@ extension GuestAccountsController on VpnAppController {
         fallback: networkMessage ?? 'guest.serviceUnavailable',
         source: _GuestMessageSource.recovery,
       );
-      if (!sessionWriteSubmitted && _isTransientFailure(error)) {
+      if (!sessionWriteSubmitted && _canRetryGuestRecovery(error)) {
         _guestRecoveryDeferral = _GuestRecoveryDeferral(previous);
         return _GuestRecovery.deferred;
       }
@@ -1310,9 +1657,8 @@ extension GuestAccountsController on VpnAppController {
   }
 
   /// Attempts again the recovery a temporary failure deferred for the current
-  /// session, and says what this attempt met. Only the user's own retry
-  /// ([asked]) ends a session whose recovery is refused, and never the tunnel
-  /// still running behind it: the page keeps Disconnect and that retry.
+  /// session. End a refused recovery only after an explicit retry or a
+  /// confirmed conversion, and never while its VPN is still running.
   Future<void> _retryGuestRecovery({required bool asked}) async {
     final SessionOperation operation = _sessionOperation;
     final AuthSession? previous = _session;
@@ -1332,31 +1678,46 @@ extension GuestAccountsController on VpnAppController {
       _noticeGuestUnavailable();
       return;
     }
-    if (asked && _noTunnelRunning) return _terminateSession(expired: true);
+    if ((asked || _identityOf(previous)?.guestLoginRequired == true) &&
+        _noTunnelRunning) {
+      return _terminateSession(expired: true);
+    }
     _guestRecoveryDeferral = _GuestRecoveryDeferral(previous);
     _showSessionExpiredNotice();
   }
 
+  bool _liveGuestLineage(Object lineage) =>
+      !_disposed &&
+      _sessionOperation.isCurrent &&
+      identical(_sessionOperation.lineage, lineage);
+
   /// A guest renewal replaces the session operation before activation starts.
   /// Keep the tap bound to its lineage and cancellable through the store write.
   Future<bool> _renewGuestForConnection({required bool allowCache}) async {
-    if (isConnecting || isIdentityBusy || isDisconnecting) return false;
+    if (isIdentityBusy || isDisconnecting) return false;
     final lineage = _sessionOperation.lineage;
     final epoch = ++_networkAttemptEpoch;
     final owner = _beginConnectionWork();
     _tunnelAttemptOwner = owner;
     bool current() =>
-        !_disposed &&
-        _sessionOperation.isCurrent &&
-        identical(_sessionOperation.lineage, lineage) &&
-        _networkAttemptEpoch == epoch;
+        _liveGuestLineage(lineage) && _networkAttemptEpoch == epoch;
     notifyListeners();
     try {
       if (!current()) return false;
-      final result = await _renewGuestSession(owner: owner);
+      if (awaitingClaimedProfile) {
+        await refreshGuestAccount();
+        if (!current()) return false;
+        if (awaitingClaimedProfile && _guestExpiresWithin(Duration.zero)) {
+          _noticeGuestUnavailable();
+          return false;
+        }
+        return isSignedIn;
+      }
+      final attempt = _startGuestRenewal(owner: owner);
+      final result = await attempt.task;
       if (!current()) return false;
       if (result != _GuestRecovery.admitted) {
-        final cached = allowCache && await _guestConnectsFromCache();
+        final cached = allowCache && await _guestConnectsFromCache(attempt);
         if (!current()) return false;
         if (!cached) {
           _noticeGuestUnavailable();
@@ -1374,11 +1735,22 @@ extension GuestAccountsController on VpnAppController {
 
   /// [owner] is the connection or identity work whose request was refused: it
   /// hands its session over to the renewal and is released if it succeeds.
-  Future<_GuestRecovery> _renewGuestSession({Object? owner}) {
+  Future<_GuestRecovery> _renewGuestSession({
+    Object? owner,
+    bool accessRefused = false,
+  }) => _startGuestRenewal(owner: owner, accessRefused: accessRefused).task;
+
+  _GuestRenewal _startGuestRenewal({
+    Object? owner,
+    bool accessRefused = false,
+  }) {
     final existing = _guestRenewal;
-    if (existing != null) return existing.task;
+    if (existing != null) {
+      existing.accessRefused |= accessRefused;
+      return existing;
+    }
     final done = Completer<_GuestRecovery>();
-    final attempt = _GuestRenewal(done.future);
+    final attempt = _GuestRenewal(done.future)..accessRefused = accessRefused;
     _guestRenewal = attempt;
     unawaited(() async {
       try {
@@ -1391,7 +1763,7 @@ extension GuestAccountsController on VpnAppController {
         }
       }
     }());
-    return done.future;
+    return attempt;
   }
 
   /// [_renewGuestSession], with whether the server explicitly refused the
@@ -1399,15 +1771,42 @@ extension GuestAccountsController on VpnAppController {
   Future<(_GuestRecovery, bool)> _renewGuestSessionReportingRefusal({
     Object? owner,
   }) async {
-    final task = _renewGuestSession(owner: owner);
-    final attempt = _guestRenewal;
-    final result = await task;
-    return (
-      result,
-      attempt != null &&
-          identical(attempt.task, task) &&
-          attempt.credentialRefused,
-    );
+    final attempt = _startGuestRenewal(owner: owner);
+    return (await attempt.task, attempt.credentialRefused);
+  }
+
+  static bool _guestLoginRequired(Object error) =>
+      error is ApiException &&
+      error.statusCode == 409 &&
+      error.code == 'account_login_required';
+
+  void _markGuestLoginRequired(_SessionIdentity? identity) {
+    identity?.guestLoginRequired = true;
+    _guestMessage = 'guest.loginRequired';
+    _guestMessageSource = _GuestMessageSource.recovery;
+  }
+
+  // A live guest VPN still needs its Disconnect button.
+  bool get _guestMayEnd =>
+      _noTunnelRunning && !isDisconnecting && !isAuthenticating;
+
+  Future<_GuestRecovery> _requireGuestLogin(SessionOperation operation) async {
+    operation.check();
+    final identity = _identityOf(_session)!;
+    _markGuestLoginRequired(identity);
+    if (_guestMayEnd) {
+      if (!await _confirmGuestOptOut(operation)) return _GuestRecovery.deferred;
+      operation.check();
+      if (_guestMayEnd &&
+          identical(identity, _identityOf(_session)) &&
+          profile?.isGuest == true) {
+        await _terminateSession(expired: true);
+        return _GuestRecovery.refused;
+      }
+    }
+    // A caller reconciling a 401 must not end the live VPN either.
+    _noticeGuestUnavailable();
+    return _GuestRecovery.deferred;
   }
 
   Future<_GuestRecovery> _performGuestSessionRenewal(
@@ -1419,6 +1818,7 @@ extension GuestAccountsController on VpnAppController {
     final store = _guestStore;
     final renewal = _sessionStore;
     if (_disposed ||
+        awaitingClaimedProfile ||
         before?.isGuest != true ||
         api == null ||
         store == null ||
@@ -1432,10 +1832,9 @@ extension GuestAccountsController on VpnAppController {
         identical(owner, _deletionOwner) &&
         _ownsAuthentication(owner);
     if ((isAuthenticating && !deletingOwnGuest) ||
-        _guestActionOwner != null ||
+        ownedByOther(_guestActionOwner) ||
         ownedByOther(_connectionOwner) ||
-        ownedByOther(_identityMutation) ||
-        (isConnecting && _connectionOwner == null)) {
+        ownedByOther(_identityMutation)) {
       return _GuestRecovery.busy;
     }
     // The server's Retry-After delay owns the next attempt (A13-dart-vpn-02).
@@ -1443,6 +1842,9 @@ extension GuestAccountsController on VpnAppController {
     final oldOperation = _sessionOperation;
     attempt.renewing = true;
     try {
+      if (_identityOf(_session)?.guestLoginRequired == true) {
+        return await _requireGuestLogin(oldOperation);
+      }
       if (!await store.readGuestAutoResume()) return _GuestRecovery.refused;
       oldOperation.check();
       final credential = await store.readGuestCredential();
@@ -1452,6 +1854,15 @@ extension GuestAccountsController on VpnAppController {
       try {
         result = await api.createGuestSession(guestCredential: credential);
       } on ApiFailure catch (error) {
+        oldOperation.check();
+        // A 401 is authoritative even when the device clock lags behind.
+        // A preventive renewal alone cannot retire a still usable access.
+        if (_guestLoginRequired(error) &&
+            !deletingOwnGuest &&
+            profile?.isGuest == true &&
+            (attempt.accessRefused || _guestExpiresWithin(Duration.zero))) {
+          return await _requireGuestLogin(oldOperation);
+        }
         attempt.credentialRefused = const {
           401,
           403,
@@ -1461,8 +1872,11 @@ extension GuestAccountsController on VpnAppController {
         rethrow;
       }
       oldOperation.check();
-      final doubt = _currentDeletionDoubt;
-      final next = await _api.me(result.session.accessToken);
+      if (!result.isGuest) throw const ApiProtocolException();
+      final next = await _withDeletionProof(
+        () => _api.me(result.session.accessToken),
+        stillCurrent: () => result.userId == before?.userId,
+      );
       oldOperation.check();
       // The server owns the expiry of the session it just delivered.
       if (!next.isGuest ||
@@ -1470,7 +1884,6 @@ extension GuestAccountsController on VpnAppController {
           result.userId != before.userId) {
         throw const ApiProtocolException();
       }
-      _liftDeletionDoubt(doubt);
       final migration = locationMigration;
       // Retire old authorizations before committing the new token. Late 401
       // responses and old writes can no longer end this renewed session. The
@@ -1494,9 +1907,7 @@ extension GuestAccountsController on VpnAppController {
         ),
       );
       operation.check();
-      _issuedSession = result.session;
-      _session = result.session;
-      _forgetGuestRecoveryFailure();
+      _publishGuestSession(result.session);
       profile = next;
       if (retiringOwner != null && identical(retiringOwner, _connectionOwner)) {
         _releaseConnectionWork();
@@ -1522,19 +1933,31 @@ extension GuestAccountsController on VpnAppController {
     } on SessionOperationCancelled {
       return _GuestRecovery.refused;
     } catch (error) {
-      final Future<String?>? network = _guestNetworkMessage(error);
+      final Future<String?>? network = _guestNetworkMessage(
+        error,
+        renewal: attempt,
+      );
       final String? networkMessage = network == null ? null : await network;
-      if (_disposed ||
-          !_sessionOperation.isCurrent ||
-          !identical(oldOperation.lineage, _sessionOperation.lineage)) {
+      if (!_liveGuestLineage(oldOperation.lineage)) {
         return _GuestRecovery.refused;
       }
       // The deletion in progress draws this conclusion itself.
       if (attempt.credentialRefused &&
           !deletingOwnGuest &&
-          oldOperation.isCurrent &&
-          _endGuestProbablyDeleted(before!.userId)) {
-        return _GuestRecovery.refused;
+          oldOperation.isCurrent) {
+        if (_endGuestProbablyDeleted(before!.userId)) {
+          return _GuestRecovery.refused;
+        }
+        // A guest cannot sign out from Home. Once both ways back have
+        // failed, offer admission again without stopping a live tunnel.
+        if (error is ApiException &&
+            _guestCredentialRefused(error) &&
+            profile?.isGuest == true &&
+            _guestExpiresWithin(Duration.zero) &&
+            _guestMayEnd) {
+          await _terminateSession(expired: true);
+          return _GuestRecovery.refused;
+        }
       }
       _guestFailure(
         error,
@@ -1549,7 +1972,7 @@ extension GuestAccountsController on VpnAppController {
       }
       // Before the commit point nothing changed: a temporary failure keeps
       // the session, which a later request renews.
-      return oldOperation.isCurrent && _isTransientFailure(error)
+      return oldOperation.isCurrent && _canRetryGuestRecovery(error)
           ? _GuestRecovery.deferred
           : _GuestRecovery.refused;
     } finally {
@@ -1562,13 +1985,9 @@ extension GuestAccountsController on VpnAppController {
     required String email,
     required String password,
     VoidCallback? onCredentialsAccepted,
+    Future<String> Function()? confirmChallenge,
   }) async {
-    if (_disposed ||
-        isAuthenticating ||
-        isGuestActionBusy ||
-        sessionTermination != null ||
-        isIdentityBusy ||
-        isConnecting) {
+    if (_guestActionBlocked || sessionTermination != null || isIdentityBusy) {
       return false;
     }
     final operation = _sessionOperation;
@@ -1576,17 +1995,19 @@ extension GuestAccountsController on VpnAppController {
     notice = null;
     notifyListeners();
     try {
-      final candidate = await _api.login(email: email, password: password);
+      final candidate = await _emailLogin(
+        email: email,
+        password: password,
+        confirm: confirmChallenge,
+        owner: owner,
+        operation: operation,
+      );
       operation.check();
-      if (!_ownsAuthentication(owner)) return false;
+      if (candidate == null || !_ownsAuthentication(owner)) return false;
       final candidateProfile = await _api.me(candidate.accessToken);
       operation.check();
       if (!_ownsAuthentication(owner)) return false;
-      if (candidateProfile.isGuest ||
-          candidateProfile.profileRedacted ||
-          !candidateProfile.canManageAccount) {
-        throw const ApiProtocolException();
-      }
+      if (!_isPersonal(candidateProfile)) throw const ApiProtocolException();
       // Accepted: the form offers these credentials while it is still shown.
       // Ending the guest session below replaces the whole screen, the form
       // with it, long before this returns.
@@ -1600,15 +2021,16 @@ extension GuestAccountsController on VpnAppController {
       _sessionOperation.invalidate();
       _openSessionScope();
       final admissionOperation = _sessionOperation;
+      bool admissionCurrent() =>
+          _ownsAuthentication(owner) &&
+          _guestOperationCurrent(admissionOperation);
       try {
         final restored = await _setSession(
           candidate,
           verificationNeeded: false,
           authorizationCurrent: () => _ownsAuthentication(owner),
         );
-        if (!_ownsAuthentication(owner) ||
-            !admissionOperation.isCurrent ||
-            !identical(admissionOperation, _sessionOperation)) {
+        if (!admissionCurrent()) {
           return false;
         }
         notifyListeners();
@@ -1616,9 +2038,7 @@ extension GuestAccountsController on VpnAppController {
       } on NativeVpnException catch (error) {
         // An interrupted first write can leave candidate material in native
         // storage. Clean it only while this admission still owns the session.
-        if (_ownsAuthentication(owner) &&
-            admissionOperation.isCurrent &&
-            identical(admissionOperation, _sessionOperation)) {
+        if (admissionCurrent()) {
           await _handleInitialSessionWriteFailure(error);
         }
         return false;
@@ -1636,10 +2056,7 @@ extension GuestAccountsController on VpnAppController {
       }
       return false;
     } finally {
-      if (_ownsAuthentication(owner)) {
-        _finishAuthentication(owner);
-        notifyListeners();
-      }
+      _finishAuthentication(owner, notify: true);
     }
   }
 }

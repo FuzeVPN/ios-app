@@ -20,20 +20,6 @@ const (
 	codeExhausted     int32 = -10 // the handle counter reached INT32_MAX
 )
 
-// Diagnostic names of the return codes (the Windows helper strings).
-var codeNames = map[int32]string{
-	codeInvalidConfig: "invalid_config",
-	codeEngineConfig:  "engine_config",
-	codeTun:           "adapter_create",
-	codeEngineStart:   "engine_start",
-	codeEngineStopped: "engine_stopped",
-	codeEngineStats:   "engine_stats",
-	codeNetwork:       "network",
-	codeBusy:          "busy",
-	codeUnknownHandle: "unknown_handle",
-	codeExhausted:     "exhausted",
-}
-
 // Log levels passed to the log sink (FUZE_LOG_* in the header).
 const (
 	logDebug int32 = 0

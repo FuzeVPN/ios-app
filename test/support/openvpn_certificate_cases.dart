@@ -43,6 +43,59 @@ Future<_RestoredHarness> _certificateHarness({
   },
 );
 
+Future<_RestoredHarness> _renewalHarness({
+  required Future<void> Function(Duration) delay,
+  bool connected = true,
+  bool creation = false,
+}) async {
+  debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+  addTearDown(() => debugDefaultTargetPlatformOverride = null);
+  final h = await _certificateHarness(
+    migrationDelay: delay,
+    prepare: (api, store, tunnel) {
+      api.deviceConfiguration = _wireGuardConfigurationFor('device-current');
+      api.deviceListResult = _devices(
+        'device-current',
+        location: _listed(_frankfurt),
+        openVpn: !creation,
+      );
+      api.openVpnActivation = _openVpnActivation('device-current');
+      tunnel.openVpnCertificateStatus = creation
+          ? _noCertificate
+          : _certificate(
+              OpenVpnCertificatePhase.expiring,
+              DateTime.now().toUtc().add(const Duration(hours: 2)),
+            );
+    },
+  );
+  addTearDown(h.close);
+  await h.controller.selectProtocol(VpnProtocol.openVpn);
+  if (connected) h.tunnel.emitConnected(VpnProtocol.openVpn);
+  await pumpEventQueue();
+  expect(h.controller.selectedProtocol, VpnProtocol.openVpn);
+  expect(h.controller.isConnected, connected);
+  h.tunnel.hooks['connectOpenVpn'] = () async {
+    h.tunnel.emitState(const VpnRuntimeState(phase: VpnRuntimePhase.idle));
+    h.tunnel.openVpnCertificateStatus = _certificate(
+      OpenVpnCertificatePhase.valid,
+      DateTime.now().toUtc().add(const Duration(days: 90)),
+    );
+    h.tunnel.emitConnected(VpnProtocol.openVpn);
+  };
+  return h;
+}
+
+Future<void> _resumeRenewal(_RestoredHarness h) async {
+  h.controller.onAppPaused();
+  await h.controller.onAppResumed();
+  await pumpEventQueue();
+  for (var i = 0; i < 200 && h.controller.isConnecting; i++) {
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+  }
+  await pumpEventQueue();
+  expect(h.controller.isConnecting, isFalse);
+}
+
 /// OpenVPN certificates last 90 days. Connections and the native reconnections
 /// renew one that is due: the connection options name no certificate and ask
 /// nothing of the user.
@@ -52,6 +105,81 @@ void openVpnCertificateTests() {
   final DateTime renewed = DateTime.utc(2027, 2, 13, 12);
 
   group('OpenVPN certificate lifetime', () {
+    for (final matchingCsr in [true, false]) {
+      test(
+        matchingCsr
+            ? 'audit7 first issuance lost until the server certificate expires'
+            : 'audit7 first issuance cannot replace an unrelated profile',
+        () async {
+          final h = await _certificateHarness();
+          addTearDown(h.close);
+          h.api.deviceConfiguration = _wireGuardConfigurationFor(
+            'device-current',
+          );
+          h.api.openVpnActivation = _openVpnActivation('device-current');
+          h.tunnel.openVpnCertificateStatus = _noCertificate;
+          await h.controller.selectProtocol(VpnProtocol.openVpn);
+          // The first creation was committed, but its response never arrived.
+          // The original CSR still exists, with no pending renewal on this phone.
+          h.api.createOpenVpnFailure = const ApiNetworkException(stage: 'http');
+          await h.controller.connect();
+          expect(h.api.createOpenVpnCalls, isNotEmpty);
+          expect(h.tunnel.openVpnConnections, isEmpty);
+          final original = h.api.createOpenVpnCalls.first.csrPem;
+          h.api.csrRequests.clear();
+          // The next connection after expiry still sees an active profile.
+          // Its date alone does not establish that it belongs to our CSR.
+          h.api.deviceListResult = DeviceList(
+            limit: 2,
+            devices: [
+              VpnDevice(
+                deviceId: 'device-current',
+                name: 'FuzeVPN',
+                location: _listed(_frankfurt),
+                createdAt: null,
+                profiles: [
+                  const VpnProfile(
+                    protocol: VpnProtocol.wireGuard,
+                    status: 'active',
+                  ),
+                  VpnProfile(
+                    protocol: VpnProtocol.openVpn,
+                    status: 'active',
+                    expiresAt: DateTime.now().toUtc().subtract(
+                      const Duration(days: 1),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          );
+          // The server can request a new CSR only after matching the stored
+          // issuance and verifying expiry against the certificate itself.
+          h.api.createOpenVpnFailure = ApiException(
+            statusCode: 409,
+            errorCode: matchingCsr
+                ? 'openvpn_renewal_expired'
+                : 'openvpn_profile_exists',
+          );
+          await h.controller.connect();
+          if (!matchingCsr) {
+            expect(h.api.csrRequests, [('createOpenVpnProfile', original)]);
+            expect(h.tunnel.openVpnConnections, isEmpty);
+            expect(h.tunnel.clearedOpenVpnIdentities, isEmpty);
+            expect(h.tunnel.openVpnCsr, original);
+            return;
+          }
+          expect(h.api.csrRequests, [
+            ('createOpenVpnProfile', original),
+            ('renewOpenVpnProfile', 'new-key-1-csr'),
+          ]);
+          expect(h.tunnel.openVpnCsrCalls.last.replacePending, isTrue);
+          expect(h.tunnel.openVpnConnections, hasLength(1));
+          expect(h.tunnel.openVpnConnections.single.renewal, isTrue);
+        },
+      );
+    }
+
     test('a restored account publishes its stored certificate, and nothing '
         'without one', () async {
       final h = await _certificateHarness(

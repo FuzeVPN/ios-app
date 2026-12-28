@@ -64,6 +64,11 @@ var newTunnelBind = conn.NewStdNetBind
 // session. Tests shorten it.
 var probeWindow = 25 * time.Second
 
+// Leave time in the one-second startup budget for opening and configuring
+// the device. A retry in the background has a wider window.
+const initialLookupBudget = 500 * time.Millisecond
+const pathLookupBudget = 2 * time.Second
+
 // wallNow reads the wall clock without its monotonic part, which iOS stops
 // while the phone sleeps. Tests replace it.
 var wallNow = func() time.Time { return time.Now().Round(0) }
@@ -99,7 +104,8 @@ type tunnel struct {
 	addresses []netip.Prefix
 	resolvers []netip.Addr
 
-	probeCancel context.CancelFunc
+	lifetime    context.Context
+	cancel      context.CancelFunc
 	probeDone   chan struct{}
 	probePassed atomic.Bool
 
@@ -113,7 +119,12 @@ type tunnel struct {
 	lastExpiry time.Time // wall clock, guarded by expiryMu
 
 	pathPending atomic.Bool
+	pathWake    chan struct{} // one pending change, also interrupts backoff
+	pathDone    chan struct{}
+	events      <-chan tun.Event
+	mtuEvents   chan tun.Event
 	pathMu      sync.Mutex
+	retryAfter  func(time.Duration) <-chan time.Time // time.After, controlled by tests
 	// Guarded by pathMu once the tunnel runs: the profile's IPv4 address
 	// (invalid when never re-resolved) and the address the peer uses.
 	bind     *endpointBind
@@ -123,55 +134,75 @@ type tunnel struct {
 
 // openTunnel runs steps 2 to 7 of the start sequence for a validated
 // profile: utun, bind, configured device, Up, AmneziaWG probe, watcher.
-func openTunnel(config *tunnelConfig, fd int32, relay *stealthInstance) (*tunnel, int32) {
+func openTunnel(ctx context.Context, config *tunnelConfig, fd int32, relay *stealthInstance) (*tunnel, int32) {
+	// No descriptor is held across a slow lookup. A late answer cannot
+	// continue the start or change the address of a subsequent tunnel.
+	endpoint, resolved := resolveTransport(ctx.Done(), initialLookupBudget, config.origin, config.endpoint)
+	if ctx.Err() != nil {
+		return nil, codeEngineStopped
+	}
+	config.endpoint = endpoint
 	adapter, ifIndex, err := openTunnelDevice(fd)
 	if err != nil {
 		logCode(logError, logTunOpenFailed)
 		return nil, codeTun
 	}
-	// An IPv4 endpoint goes through the NAT64 synthesis of the current path.
-	config.endpoint = nat64Transport(config.origin, config.endpoint)
+	if ctx.Err() != nil {
+		closeTunnelAdapter(adapter)
+		return nil, codeEngineStopped
+	}
 	bind := &endpointBind{Bind: newTunnelBind(), endpoint: config.endpoint.String(), relay: relay}
 	uapi := config.uapi()
 	data := &dataCounters{}
-	dev, err := newConfiguredDevice(&countingTUN{Device: adapter, routes: config.allowedIPs, data: data}, bind, uapi, data.logger())
+	mtuEvents := make(chan tun.Event, 1)
+	counted := &countingTUN{Device: adapter, routes: config.allowedIPs, data: data, mtuEvents: mtuEvents}
+	dev, err := newConfiguredDevice(counted, bind, uapi, data.logger())
 	clear(uapi)
-	if err != nil {
-		dev.Close()
-		return nil, codeEngineConfig
+	failure := codeEngineConfig
+	if err == nil && ctx.Err() == nil {
+		failure = codeEngineStart
+		err = dev.Up()
 	}
-	if err := dev.Up(); err != nil {
+	if err != nil || ctx.Err() != nil {
+		close(mtuEvents)
 		dev.Close()
-		return nil, codeEngineStart
+		if ctx.Err() != nil {
+			return nil, codeEngineStopped
+		}
+		return nil, failure
 	}
+	lifetime, cancel := context.WithCancel(context.Background())
 	t := &tunnel{
+		lifetime: lifetime, cancel: cancel,
 		kind: config.kind, dev: dev, data: data, peerKey: config.peerHex(), ifIndex: ifIndex,
 		addresses: config.addresses, resolvers: config.resolvers,
 		bind: bind, origin: config.origin, endpoint: config.endpoint,
+		pathWake: make(chan struct{}, 1), retryAfter: time.After,
+		pathDone: make(chan struct{}), events: adapter.Events(), mtuEvents: mtuEvents,
 	}
 	if config.kind == kindAmneziaWG {
 		// The tunnel's IPv4 host and resolvers: a profile always carries
 		// that family, and the resolvers are IPv4 in both shapes. The check
 		// ends at its first success, at stop, or after probeWindow.
-		ctx, cancel := context.WithTimeout(context.Background(), probeWindow)
-		t.probeCancel, t.probeDone = cancel, make(chan struct{})
+		ctx, cancel := context.WithTimeout(lifetime, probeWindow)
+		t.probeDone = make(chan struct{})
 		addresses, resolvers := config.ipv4Addresses(), config.ipv4Resolvers()
 		go func() {
 			defer close(t.probeDone)
+			defer cancel()
 			if runProbe(ctx, ifIndex, addresses, resolvers) {
 				t.probePassed.Store(true)
 				logCode(logInfo, logProbePassed)
 			}
 		}()
 	}
+	go t.watchPaths(resolved)
 	go func() {
 		<-dev.Wait()
 		if !t.stopping.Load() {
 			// The device closes itself when its utun fails.
+			t.cancel()
 			t.selfStopped.Store(true)
-			if t.probeCancel != nil {
-				t.probeCancel()
-			}
 		}
 	}()
 	return t, codeOK
@@ -195,6 +226,7 @@ func newConfiguredDevice(adapter tun.Device, bind conn.Bind, uapi []byte, logger
 // a keepalive at least: only messages sent and never answered tell a blocked
 // tunnel from an idle one.
 type dataCounters struct {
+	logs           deviceLog
 	received, sent atomic.Uint64
 	initiation     atomic.Pointer[time.Time] // last one sent, or due after an expiry
 }
@@ -207,7 +239,7 @@ const (
 )
 
 func (c *dataCounters) logger() *device.Logger {
-	logger := newDeviceLogger()
+	logger := c.logs.logger()
 	logger.Verbosef = func(format string, _ ...any) {
 		switch format {
 		case keepaliveFormat:
@@ -225,8 +257,34 @@ func (c *dataCounters) logger() *device.Logger {
 // answer and does not count.
 type countingTUN struct {
 	tun.Device
-	routes []netip.Prefix
-	data   *dataCounters
+	routes    []netip.Prefix
+	data      *dataCounters
+	mtuEvents <-chan tun.Event
+}
+
+// The module's event reader ignores an error from Up. Let watchPaths
+// serialize Up and Down with socket retries, and forward MTU changes only.
+func (adapter *countingTUN) Events() <-chan tun.Event { return adapter.mtuEvents }
+
+func (adapter *countingTUN) Close() error { return closeTunnelAdapter(adapter.Device) }
+
+// Darwin's route listener closes the event channel itself. When Close
+// shuts its socket, it may still be sending the last Up/Down and MTU
+// notifications to a full queue. Make room even if watchPaths never ran.
+func closeTunnelAdapter(adapter tun.Device) error {
+	events := adapter.Events()
+	err := adapter.Close()
+	for range cap(events) {
+		select {
+		case _, ok := <-events:
+			if !ok {
+				return err
+			}
+		default:
+			return err
+		}
+	}
+	return err
 }
 
 func (adapter *countingTUN) Read(buffers [][]byte, sizes []int, offset int) (int, error) {
@@ -323,6 +381,12 @@ func (bind *endpointBind) Close() error {
 	return bind.Bind.Close()
 }
 
+func (bind *endpointBind) isOpen() bool {
+	bind.mu.RLock()
+	defer bind.mu.RUnlock()
+	return bind.opened
+}
+
 // setEndpoint authorizes the peer's new address in place of the old one.
 func (bind *endpointBind) setEndpoint(endpoint string) {
 	bind.mu.Lock()
@@ -379,9 +443,9 @@ func (t *tunnel) status() (tunnelStatus, int32) {
 }
 
 func (t *tunnel) solicit() {
-	if !t.stopping.Load() && !t.selfStopped.Load() {
+	if t.lifetime.Err() == nil {
 		t.renewStaleSession(expiryInterval)
-		solicit(t.ifIndex, t.addresses, t.resolvers)
+		solicit(t.lifetime, t.ifIndex, t.addresses, t.resolvers)
 	}
 }
 
@@ -406,7 +470,7 @@ func (t *tunnel) sessionStale() bool {
 func (t *tunnel) expireStaleSession(interval time.Duration) time.Duration {
 	t.expiryMu.Lock()
 	defer t.expiryMu.Unlock()
-	if !t.sessionStale() {
+	if !t.sessionStale() || t.lifetime.Err() != nil {
 		return 0
 	}
 	now := wallNow()
@@ -445,61 +509,161 @@ func (t *tunnel) renewStaleSession(interval time.Duration) {
 		if wait <= 0 {
 			return
 		}
-		time.Sleep(wait)
+		select {
+		case <-t.lifetime.Done():
+			return
+		case <-time.After(wait):
+		}
 	}
 }
 
-// pathChanged re-resolves an IPv4 endpoint for the new path, rebinds the
-// UDP sockets and sends keepalives with the current keypair (withReresolvedIP
-// and wgBumpSockets of WireGuardKit), in the background. A stale session is
-// expired first: its keepalive then starts a new handshake on the new path. A
-// burst of changes collapses into one pending update.
+// Coalesce a burst of path changes. Only the worker clears pathPending,
+// after consuming the wakeup, so sending to the one-slot channel never blocks.
 func (t *tunnel) pathChanged() {
-	if t.pathPending.Swap(true) {
-		return
+	if !t.pathPending.Swap(true) {
+		t.pathWake <- struct{}{}
 	}
-	go func() {
-		t.pathMu.Lock()
-		defer t.pathMu.Unlock()
-		t.pathPending.Store(false)
-		t.refreshEndpoint()
-		for attempt := 0; attempt < 10; attempt++ {
-			if t.stopping.Load() || t.selfStopped.Load() {
-				return
+}
+
+func bindRetryDelay(failures int) time.Duration {
+	if failures < 10 {
+		return 500 * time.Millisecond
+	}
+	return min(30*time.Second, time.Second<<min(failures-10, 5))
+}
+
+// BindUpdate reports success without opening anything on a down device.
+// Up retries the whole activation and starts the peer after a failed Up.
+// The path worker calls this only while the interface is supposed to be up.
+func (t *tunnel) ensureBound() bool {
+	if t.bind.isOpen() {
+		return true
+	}
+	return !t.stopping.Load() && t.dev.Up() == nil && t.bind.isOpen()
+}
+
+// BindUpdate closes the old sockets even if opening their replacements
+// fails. Keep retrying for this tunnel's lifetime, without holding pathMu
+// between attempts. A new path immediately restarts resolution and backoff.
+func (t *tunnel) watchPaths(resolved bool) {
+	defer close(t.pathDone)
+	defer close(t.mtuEvents)
+	var retry <-chan time.Time
+	failures := 0
+	needsBind := false
+	down := false
+	if !resolved {
+		failures = 1
+		retry = time.After(bindRetryDelay(failures))
+	}
+	for {
+		wake := false
+		select {
+		case <-t.dev.Wait():
+			return
+		case event, ok := <-t.events:
+			if !ok {
+				t.events = nil
+				continue
 			}
-			if t.dev.BindUpdate() == nil {
+			if event&tun.EventMTUUpdate != 0 {
+				// The module reads the current MTU, one queued signal is enough.
+				select {
+				case t.mtuEvents <- tun.EventMTUUpdate:
+				default:
+				}
+			}
+			if event&tun.EventDown != 0 {
+				down = true
+				retry = nil
+				t.dev.Down()
+				continue
+			}
+			if event&tun.EventUp == 0 || !down {
+				continue
+			}
+			down = false
+			needsBind = true
+			failures = 0
+		case <-t.pathWake:
+			wake = true
+			needsBind = true
+			failures = 0
+		case <-retry:
+			if t.pathPending.Load() {
+				continue
+			}
+		}
+		t.pathMu.Lock()
+		if wake {
+			t.pathPending.Store(false)
+		}
+		if down {
+			t.pathMu.Unlock()
+			continue
+		}
+		// NAT64 synthesis may be unavailable until the network finishes
+		// coming up, without a second change notification from iOS.
+		previous := t.endpoint
+		resolved = t.refreshEndpoint()
+		if t.stopping.Load() || t.selfStopped.Load() {
+			t.pathMu.Unlock()
+			return
+		}
+		if t.pathPending.Load() {
+			t.pathMu.Unlock()
+			continue
+		}
+		// If only the lookup failed, keep working sockets while the answer
+		// is unavailable and when it confirms the current address.
+		if !needsBind && previous != t.endpoint {
+			needsBind = true
+			failures = 0
+		}
+		if needsBind {
+			if t.dev.BindUpdate() == nil && t.ensureBound() {
 				// The answer to a handshake started on the closed sockets
 				// is lost: renew whatever the last expiry.
 				t.renewStaleSession(0)
-				t.dev.SendKeepalivesToPeersWithCurrentKeypair()
-				return
+				if t.lifetime.Err() == nil {
+					t.dev.SendKeepalivesToPeersWithCurrentKeypair()
+				}
+				needsBind = false
+				failures = 0
+			} else {
+				t.data.logs.report(logWarn, logWGBind)
 			}
-			if attempt == 0 {
-				logCode(logWarn, logWGBind)
-			}
-			time.Sleep(500 * time.Millisecond)
 		}
-	}()
+		retry = nil
+		if needsBind || !resolved {
+			failures++
+			retry = t.retryAfter(bindRetryDelay(failures))
+		}
+		t.pathMu.Unlock()
+	}
 }
 
 // refreshEndpoint moves the peer to the address the current path gives for
 // the profile's IPv4 endpoint (pathMu held). A refused update keeps the
-// previous address.
-func (t *tunnel) refreshEndpoint() {
+// previous address and leaves resolution pending.
+func (t *tunnel) refreshEndpoint() bool {
 	if !t.origin.IsValid() || t.stopping.Load() || t.selfStopped.Load() {
-		return
+		return true
 	}
-	next := nat64Transport(t.origin, t.endpoint)
-	if next == t.endpoint {
-		return
+	next, resolved := resolveTransport(t.dev.Wait(), pathLookupBudget, t.origin, t.endpoint)
+	// Only this worker clears pathPending. Another wake during resolution
+	// supersedes the answer, even when the new path cannot resolve yet.
+	if next == t.endpoint || t.pathPending.Load() || t.stopping.Load() || t.selfStopped.Load() {
+		return resolved
 	}
 	t.bind.setEndpoint(next.String())
 	update := "public_key=" + t.peerKey + "\nupdate_only=true\nendpoint=" + next.String() + "\n"
 	if t.dev.IpcSet(update) != nil {
 		t.bind.setEndpoint(t.endpoint.String())
-		return
+		return false
 	}
 	t.endpoint = next
+	return true
 }
 
 // stop is idempotent: cancel the probe, close the device (which closes the
@@ -508,10 +672,9 @@ func (t *tunnel) stop() {
 	if !t.stopping.CompareAndSwap(false, true) {
 		return
 	}
-	if t.probeCancel != nil {
-		t.probeCancel()
-	}
+	t.cancel()
 	t.dev.Close()
+	<-t.pathDone
 	if t.probeDone != nil {
 		timer := time.NewTimer(2 * time.Second)
 		select {

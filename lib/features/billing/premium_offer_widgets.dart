@@ -10,7 +10,7 @@ import '../../l10n/app_copy.dart';
 import '../../l10n/app_formats.dart';
 import '../../widgets/fuze_brand.dart';
 import '../../widgets/fuze_design.dart';
-import '../auth/guest_claim_page.dart';
+import '../../widgets/onboarding.dart';
 
 /// Identity and purchase details share one scrollable column on small screens.
 /// A larger font also keeps this reading order, even on a wide display.
@@ -315,7 +315,12 @@ class PremiumPlanOption extends StatelessWidget {
                 const SizedBox(height: 14),
                 Text(
                   plan.formattedPrice,
-                  key: ValueKey('subscription-price-${plan.basePlanId}'),
+                  key:
+                      selected &&
+                          PlatformFeatures.isIos &&
+                          plan.freeTrialDays == null
+                      ? null
+                      : ValueKey('subscription-price-${plan.basePlanId}'),
                   style: theme.textTheme.headlineSmall,
                 ),
                 Text(
@@ -435,6 +440,31 @@ class _PremiumCheckoutSummaryState extends State<PremiumCheckoutSummary>
     super.dispose();
   }
 
+  Widget _billedPrice(BuildContext context, PlaySubscriptionPlan plan) {
+    final theme = Theme.of(context);
+    return Wrap(
+      spacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(
+          plan.formattedPrice,
+          key: plan.freeTrialDays == null
+              ? ValueKey('subscription-price-${plan.basePlanId}')
+              : const ValueKey('subscription-billed-price'),
+          style: theme.textTheme.headlineSmall,
+        ),
+        Text(
+          context.copy(
+            plan.basePlanId == 'yearly'
+                ? 'billing.priceYearly'
+                : 'billing.priceMonthly',
+          ),
+          style: theme.textTheme.bodyMedium,
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final selection = widget.plan;
@@ -462,25 +492,7 @@ class _PremiumCheckoutSummaryState extends State<PremiumCheckoutSummary>
               children: [
                 // App Store: the billed price first, larger than the trial.
                 if (PlatformFeatures.isIos) ...[
-                  Wrap(
-                    spacing: 8,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(
-                        selection.formattedPrice,
-                        key: const ValueKey('subscription-billed-price'),
-                        style: theme.textTheme.headlineSmall,
-                      ),
-                      Text(
-                        context.copy(
-                          selection.basePlanId == 'yearly'
-                              ? 'billing.priceYearly'
-                              : 'billing.priceMonthly',
-                        ),
-                        style: theme.textTheme.bodyMedium,
-                      ),
-                    ],
-                  ),
+                  _billedPrice(context, selection),
                   const SizedBox(height: 12),
                 ],
                 Text(
@@ -529,6 +541,10 @@ class _PremiumCheckoutSummaryState extends State<PremiumCheckoutSummary>
           const SizedBox(height: 8),
           Text(context.copy('billing.trialConfirmation'), style: muted),
         ] else ...[
+          if (PlatformFeatures.isIos) ...[
+            _billedPrice(context, selection),
+            const SizedBox(height: 8),
+          ],
           Text(
             context.copy(
               selection.basePlanId == 'yearly'

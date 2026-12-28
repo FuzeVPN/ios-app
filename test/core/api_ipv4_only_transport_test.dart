@@ -44,8 +44,9 @@ const Map<String, Object?> _dnsFilter = <String, Object?>{
 class _Api {
   _Api(this.server) {
     server.listen((HttpRequest request) async {
-      requests.add('${request.method} ${request.uri.path}');
-      await request.drain<void>();
+      final line = '${request.method} ${request.uri}';
+      requests.add(line);
+      bodies[line] = await utf8.decoder.bind(request).join();
       request.response
         ..headers.set('cache-control', 'no-store')
         ..headers.contentType = ContentType.json
@@ -60,6 +61,7 @@ class _Api {
 
   final HttpServer server;
   final List<String> requests = <String>[];
+  final Map<String, String> bodies = <String, String>{};
 
   static Future<_Api> bind(InternetAddress address, int port) async {
     final context = SecurityContext()
@@ -124,17 +126,29 @@ void main() {
         // kept alive and must not carry the SmartDNS requests.
         await api.dnsFilter('token');
         await api.smartDns('token');
-        await api.authorizeSmartDnsIp('token');
+        await api.authorizeSmartDnsIp(
+          'token',
+          expectedSourceIp: '81.2.69.160',
+          expectedIp: '81.2.69.161',
+        );
         await api.chooseSmartDnsNode(token: 'token', node: 'default');
-        await api.removeSmartDnsIp('token');
+        await api.removeSmartDnsIp('token', expectedIp: '81.2.69.160');
         await api.dnsFilter('token');
       });
       const smartDnsRequests = <String>[
         'GET /v1/me/smartdns',
         'PUT /v1/me/smartdns/ip',
         'PUT /v1/me/smartdns/node',
-        'DELETE /v1/me/smartdns/ip',
+        'DELETE /v1/me/smartdns/ip?conditional=1',
       ];
+      expect(jsonDecode(ipv4.bodies[smartDnsRequests[1]]!), {
+        'confirm': true,
+        'expected_source_ip': '81.2.69.160',
+        'expected_ip': '81.2.69.161',
+      });
+      expect(jsonDecode(ipv4.bodies[smartDnsRequests.last]!), {
+        'expected_ip': '81.2.69.160',
+      });
       expect(
         ipv4.requests.where((String line) => line.contains('smartdns')),
         smartDnsRequests,

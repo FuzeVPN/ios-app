@@ -1,10 +1,22 @@
 import 'excluded_apps.dart';
 import 'models.dart';
 import 'openvpn_revocation.dart';
+import 'platform_features.dart';
 import 'session_lifecycle.dart';
 
 export 'openvpn_revocation.dart';
 export 'session_lifecycle.dart';
+
+/// An interactive e-mail challenge supplies a fresh proof for one request.
+abstract interface class EmailChallengeRepository {
+  Future<AuthSession> login({
+    required String email,
+    required String password,
+    String? turnstileToken,
+  });
+
+  Future<void> requestPasswordReset(String email, {String? turnstileToken});
+}
 
 /// Requests permanent deletion of the account identified by this session.
 abstract interface class AccountDeletionRepository {
@@ -234,9 +246,14 @@ abstract interface class SessionRenewalStore {
   /// Called before the session is cleared, with the access Dart holds. True:
   /// native code wrote the logout durably (the refresh token of a renewable
   /// session, otherwise that access) and sends it until the server answers,
-  /// also after a restart. False: nothing was written; the caller keeps its
-  /// own access-token logout.
-  Future<bool> logoutSession({String? userId, String? accessToken});
+  /// also after a restart. A false result means no remote logout was confirmed
+  /// as queued. The caller still tries its own access-token logout.
+  /// [deletion] preserves the scope to erase if a restart interrupts the stop.
+  Future<bool> logoutSession({
+    String? userId,
+    String? accessToken,
+    SessionEndCause? deletion,
+  });
 }
 
 /// The stored access session, as native code returns it.
@@ -304,9 +321,9 @@ abstract interface class VpnTunnelGateway {
     bool replacePending = false,
   });
 
-  /// Gives native code the API's `Retry-After` of a refused OpenVPN profile
-  /// creation or renewal (`429 rate_limited`): neither Flutter nor the native
-  /// renewals send one for this device before it. Read back through
+  /// Stores the API's `Retry-After` for OpenVPN profile creation or renewal
+  /// on this device, including a pending operation or a quota refusal.
+  /// The deadline survives a cancelled command. Read back through
   /// [OpenVpnCertificateStatus.retryAfterSeconds].
   Future<void> deferOpenVpnProfileRequests({
     required String accountId,
@@ -339,11 +356,18 @@ abstract interface class VpnTunnelGateway {
 
   Future<void> disconnect();
 
-  /// Removes the revoked OpenVPN key, CSR and activation for one logical
-  /// device without touching its WireGuard identity or account session.
-  Future<void> clearOpenVpnIdentity({
+  /// Persist the identity targeted by a profile DELETE before sending it.
+  /// The marker also covers a CSR whose first certificate never arrived.
+  Future<String> markOpenVpnRelease({
     required String accountId,
     required String deviceId,
+  });
+
+  /// Never stop a tunnel or remove keys belonging to a later generation.
+  Future<void> clearReleasedOpenVpnIdentity({
+    required String accountId,
+    required String deviceId,
+    required String releaseId,
   });
 
   Future<OpenVpnRevocationResult?> getOpenVpnRevocation({
@@ -447,14 +471,19 @@ class OpenVpnCertificateStatus {
     required this.renewalPending,
     this.notAfter,
     this.retryAfterSeconds,
+    this.pendingRelease,
   });
 
   final OpenVpnCertificatePhase phase;
   final DateTime? notAfter;
   final bool renewalPending;
 
+  /// A DELETE may have succeeded. Confirm absence in the device list before
+  /// using this identifier to retire the local identity.
+  final String? pendingRelease;
+
   /// Seconds before the API accepts a creation or renewal for this device
-  /// again, after its `429`; null when one may be sent now.
+  /// again, after a quota refusal or pending operation.
   final int? retryAfterSeconds;
 
   bool get requiresRenewal =>
@@ -507,6 +536,7 @@ class VpnRuntimeState {
     this.transport = VpnTransport.direct,
     this.messageCode,
     this.connectedAt,
+    this.observedAt,
     this.locationId,
     this.locationName,
     this.receivedBytes,
@@ -533,6 +563,9 @@ class VpnRuntimeState {
   final VpnTransport transport;
   final String? messageCode;
   final DateTime? connectedAt;
+
+  /// iOS: when the provider was queried, independent of cache republication.
+  final DateTime? observedAt;
   final String? locationId;
   final String? locationName;
   final int? receivedBytes;
@@ -685,11 +718,18 @@ class VpnRuntimeState {
               value['transport'] == VpnTransport.stealth.wireValue
           ? VpnTransport.stealth
           : VpnTransport.direct,
-      // Native code names a tunnel's location and start only while that
-      // tunnel is still its active one (publishState): an error without
-      // them was published once the tunnel was released, or had none.
+      // iOS may have withdrawn the pending marker before the app was
+      // interrupted. A failed stop then has neither a place nor a start.
       noTunnelLeft:
           rawPhase == 'error' &&
+          value['stop_unconfirmed'] != true &&
+          !(PlatformFeatures.isIos &&
+              const {
+                'wireguard_stop_timeout',
+                'openvpn_stop_timeout',
+                'tunnel_stop_timeout',
+                'tunnel_stop_failed',
+              }.contains(messageCode)) &&
           value['location_id'] == null &&
           value['location_name'] == null &&
           value['connected_at'] == null,
@@ -712,6 +752,7 @@ class VpnRuntimeState {
           : OpenVpnRevocationResult.fromWire(value['openvpn_revocation']),
       messageCode: messageCode,
       connectedAt: timestamp('connected_at'),
+      observedAt: timestamp('observed_at'),
       locationId: safeText('location_id', identifier: true),
       locationName: safeText('location_name'),
       receivedBytes: bytes('received_bytes'),
@@ -740,6 +781,7 @@ class VpnRuntimeState {
         transport: transport,
         messageCode: messageCode,
         connectedAt: connectedAt,
+        observedAt: observedAt,
         locationId: locationId,
         locationName: locationName,
         receivedBytes: receivedBytes,

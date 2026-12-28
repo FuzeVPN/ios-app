@@ -38,6 +38,17 @@ BillingSubscription subscriptionOf(
 );
 
 class PurchaseServer extends AccountsServer {
+  Completer<void>? deletionGate;
+
+  @override
+  Future<void> deleteAccount(
+    String token, {
+    required String currentPassword,
+  }) async {
+    if (deletionGate != null) await deletionGate!.future;
+    await super.deleteAccount(token, currentPassword: currentPassword);
+  }
+
   /// The answer of the purchase context for an account without access.
   bool purchaseAllowed = true;
 
@@ -156,6 +167,7 @@ class PurchaseShop extends LaunchCheckGateway {
   Completer<void>? catalogueGate, syncGate;
   List<PlayPurchase> unfinished = <PlayPurchase>[];
   bool unfinishedUnreadable = false;
+  bool unfinishedIncomplete = false;
 
   /// Preparations dropped in native code.
   int invalidations = 0;
@@ -179,6 +191,9 @@ class PurchaseShop extends LaunchCheckGateway {
   @override
   Future<List<PlayPurchase>> queryUnfinishedPurchases() async {
     if (unfinishedUnreadable) throw const PlayBillingException('unavailable');
+    if (unfinishedIncomplete) {
+      throw IncompleteStoreKitInventory(List.of(unfinished));
+    }
     return List.of(unfinished);
   }
 

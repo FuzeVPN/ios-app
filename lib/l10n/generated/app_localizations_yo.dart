@@ -300,7 +300,7 @@ class AppLocalizationsYo extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'A dámọ̀ràn rẹ̀. FuzeVPN máa ń lo ìsopọ̀ tó yára jù lọ, ó sì máa ń yí ìlànà padà kìkì tí nẹ́tíwọ́ọ̀kì yín bá dí i. Ẹ kò nílò láti ṣètò ohunkóhun.';
+      'A dámọ̀ràn rẹ̀. Bí ìsopọ̀ bá kùnà tàbí tí kò dáhùn mọ́, FuzeVPN lè dán ìlànà mìíràn wò. Ẹ kò nílò láti ṣètò ohunkóhun.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -394,6 +394,9 @@ class AppLocalizationsYo extends AppLocalizations {
 
   @override
   String get verification_resend => 'Tún ímẹ́lì ránṣẹ́';
+
+  @override
+  String get verification_requestReceived => 'A ti gba ìbéèrè yín.';
 
   @override
   String get migration_title => 'Yíyí ibi padà';
@@ -584,7 +587,7 @@ class AppLocalizationsYo extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'VPN máa ń wà lórí nígbà tí ẹ bá fi ohun èlò náà sílẹ̀. Láti dá a dúró, ẹ lo Gé àsopọ̀ nínú táàbù Àsopọ̀.';
+      'VPN lè máa ṣiṣẹ́ lẹ́yìn tí ẹ bá fi ohun èlò náà sílẹ̀. Nígbà títún ìwé ẹ̀rí OpenVPN ṣe, àsopọ̀ lè já, ó sì lè pẹ́ díẹ̀ kí ó tó tún padà. Láti dá a dúró, ẹ lo Gé àsopọ̀ nínú táàbù Àsopọ̀.';
 
   @override
   String get theme_system => 'Ti ẹ̀rọ';
@@ -901,6 +904,7 @@ class AppLocalizationsYo extends AppLocalizations {
       'network_captive_portal': 'Ẹ gbọ́dọ̀ wọlé sí nẹ́tíwọ̀ọ̀kì',
       'network_unvalidated': 'Nẹ́tíwọ̀ọ̀kì láìsí Íńtánẹ́ẹ̀tì',
       'api_unreachable': 'FuzeVPN kò dáhùn',
+      'guest_checkout_pending': 'Ìsanwó ń lọ lọ́wọ́',
       'guest_claim_pending': 'Rírà tí ẹ ní láti parí',
       'other': 'Iṣẹ́ kò sí',
     });
@@ -976,8 +980,10 @@ class AppLocalizationsYo extends AppLocalizations {
           'Ó dàbí pé nẹ́tíwọ̀ọ̀kì yìí kò fúnni ní ààyè sí Íńtánẹ́ẹ̀tì. Ẹ gbìyànjú nẹ́tíwọ̀ọ̀kì míì.',
       'api_unreachable':
           'FuzeVPN kò dáhùn láti inú nẹ́tíwọ̀ọ̀kì yìí. Ẹ tún gbìyànjú nígbà míì tàbí ẹ lo nẹ́tíwọ̀ọ̀kì míì.',
+      'guest_checkout_pending':
+          'Ìsanwó kan ń lọ lọ́wọ́ lórí ojú òpó náà fún àdírẹ́sì yìí. Ẹ tún gbìyànjú nígbà tí ó bá parí.',
       'guest_claim_pending':
-          'Rírà kan tí a ṣe lórí ojú òpó náà ń dúró de ìparí fún àdírẹ́sì yìí. Ẹ ṣí ímẹ́lì tí a ṣẹ̀ṣẹ̀ fi ránṣẹ́ sí yín.',
+          'Rírà kan tí a ṣe lórí ojú òpó náà ń dúró de ìparí fún àdírẹ́sì yìí. Ẹ ṣí ìjápọ̀ tí ẹ gbà nínú ímẹ́lì tàbí kí ẹ kàn sí ẹgbẹ́ ìrànlọ́wọ́.',
       'other': 'Àṣìṣe kan wáyé lórí olùpín. Ẹ tún gbìyànjú lẹ́yìn ìgbà díẹ̀.',
     });
     return '$_temp0';
@@ -1049,9 +1055,9 @@ class AppLocalizationsYo extends AppLocalizations {
       'wireguard_identity_in_use': 'Ìdánimọ̀ WireGuard ti wà ní lílò',
       'wireguard_configuration_invalid': 'Ìṣètò WireGuard kò tọ́',
       'wireguard_operation_pending': 'Iṣẹ́ WireGuard ṣì ń ṣiṣẹ́',
-      'wireguard_start_failed': 'A kọ̀ ìbẹ̀rẹ̀ WireGuard',
+      'wireguard_start_failed': 'A kọ̀ ìbẹ̀rẹ̀ $protocol',
       'wireguard_stop_timeout': 'A kò jẹ́rìí sí ìdúró WireGuard',
-      'wireguard_handshake_timeout': 'WireGuard kò dáhùn',
+      'wireguard_handshake_timeout': '$protocol kò dáhùn',
       'openvpn_connection_timeout': 'OpenVPN kò dáhùn',
       'openvpn_core_unavailable': 'Ẹ́ńjìnnì OpenVPN kò sí',
       'openvpn_operation_pending': 'Ìgbà ìwọlé OpenVPN ṣì ń ṣiṣẹ́',
@@ -1193,7 +1199,7 @@ class AppLocalizationsYo extends AppLocalizations {
       'wireguard_operation_pending':
           'Iṣẹ́ WireGuard tó ṣáájú kò tíì tú iṣẹ́ ẹ̀rọ rẹ̀ sílẹ̀.',
       'wireguard_start_failed':
-          'Ẹ́ńjìnnì WireGuard kọ̀ láti mú ìṣètò náà ṣiṣẹ́.',
+          'Ẹ́ńjìnnì $protocol kọ̀ láti mú ìṣètò náà ṣiṣẹ́.',
       'wireguard_stop_timeout':
           'Iṣẹ́ WireGuard kò jẹ́rìí sí ìtúsílẹ̀ atọ́kun VPN láàárín àkókò tí a fi lélẹ̀.',
       'wireguard_handshake_timeout':
@@ -1274,8 +1280,7 @@ class AppLocalizationsYo extends AppLocalizations {
           'Ìpè JNI sí OpenVPN Core kọjá àkókò tó pọ̀ jùlọ rẹ̀.',
       'openvpn_start_failed':
           'Iṣẹ́ Android ti ṣetán, ṣùgbọ́n OpenVPN Core kò gbà pé kí a bẹ̀rẹ̀ pírófáìlì náà.',
-      'openvpn_connection_failed':
-          'OpenVPN Core dúró kí ó tó fi ìṣẹ̀lẹ̀ CONNECTED hàn.',
+      'openvpn_connection_failed': 'Ẹ bẹ̀rẹ̀ àsopọ̀ tuntun nínú ohun èlò náà.',
       'openvpn_core_status_error':
           'Lúùpù OpenVPN ti ẹ̀rọ parí pẹ̀lú àṣìṣe, láìsí ìṣẹ̀lẹ̀ ìparí tó péye jù.',
       'openvpn_stopped_before_connected':
@@ -2255,6 +2260,10 @@ class AppLocalizationsYo extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'A ti ṣẹ̀dá àkántì yín. Ìforúkọsílẹ̀ yín àti àǹfààní VPN yín ṣì wà.';
+
+  @override
+  String get guest_claimRecovered =>
+      'A ti gba àkọọ́lẹ̀ tí o dá tẹ́lẹ̀ padà. A kò fi àdírẹ́sì ímeèlì àti ọ̀rọ̀ aṣínà tí o ṣẹ̀ṣẹ̀ tẹ̀ sílẹ̀ pamọ́.';
 
   @override
   String get guest_emailExists =>

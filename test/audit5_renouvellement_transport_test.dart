@@ -173,6 +173,35 @@ void main() {
     });
   });
 
+  test(
+    'closing after entry and exit ends a request from before entry',
+    () async {
+      await scenario(false, (server, transport, get) async {
+        final held = server.holding = Completer<void>();
+        final flying = get('/before-entry');
+        final ended = expectLater(flying, throwsA(isA<ApiNetworkException>()));
+        try {
+          await until(() => server.requests.isNotEmpty);
+          server.holding = null;
+          transport.dropIdleConnections();
+          expect(await get('/vpn'), 200);
+          transport.dropIdleConnections();
+          expect(await get('/after-exit'), 200);
+          expect(server.requests, [
+            '1 /before-entry',
+            '2 /vpn',
+            '3 /after-exit',
+          ]);
+          transport.close();
+          await ended.timeout(const Duration(seconds: 1));
+        } finally {
+          server.silent.add(1);
+          held.complete();
+        }
+      });
+    },
+  );
+
   test('closing the transport also ends a request left on a replaced '
       'connection', () async {
     await scenario(false, (server, transport, get) async {

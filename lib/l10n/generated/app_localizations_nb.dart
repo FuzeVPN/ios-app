@@ -300,7 +300,7 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Anbefalt. FuzeVPN bruker den raskeste tilkoblingen og bytter bare protokoll hvis nettverket ditt blokkerer den. Du trenger ikke å stille inn noe.';
+      'Anbefalt. Hvis tilkoblingen mislykkes eller slutter å svare, kan FuzeVPN prøve en annen protokoll. Du trenger ikke å stille inn noe.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -393,6 +393,9 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get verification_resend => 'Send e-post på nytt';
+
+  @override
+  String get verification_requestReceived => 'Forespørselen din er mottatt.';
 
   @override
   String get migration_title => 'Endring av lokasjon';
@@ -585,7 +588,7 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'VPN forblir på når du forlater appen. Bruk Koble fra på fanen Tilkobling for å stoppe den.';
+      'VPN kan kjøre i bakgrunnen. Når OpenVPN-sertifikatet fornyes, kan forbindelsen bli brutt, og det kan ta tid å koble til igjen. Bruk Koble fra på fanen Tilkobling for å stoppe den.';
 
   @override
   String get theme_system => 'System';
@@ -906,6 +909,7 @@ class AppLocalizationsNb extends AppLocalizations {
       'network_captive_portal': 'Pålogging på nettverket kreves',
       'network_unvalidated': 'Nettverk uten internett',
       'api_unreachable': 'FuzeVPN svarer ikke',
+      'guest_checkout_pending': 'Betaling pågår',
       'guest_claim_pending': 'Kjøpet er ikke fullført',
       'other': 'Tjenesten er utilgjengelig',
     });
@@ -980,8 +984,10 @@ class AppLocalizationsNb extends AppLocalizations {
           'Dette nettverket ser ikke ut til å gi tilgang til internett. Prøv et annet nettverk.',
       'api_unreachable':
           'FuzeVPN svarer ikke fra dette nettverket. Prøv igjen senere, eller bruk et annet nettverk.',
+      'guest_checkout_pending':
+          'En betaling pågår på nettstedet for denne adressen. Prøv igjen når den er ferdig.',
       'guest_claim_pending':
-          'Et kjøp gjort på nettstedet venter på å bli fullført for denne adressen. Åpne e-posten vi nettopp sendte deg.',
+          'Et kjøp gjort på nettstedet venter på å bli fullført for denne adressen. Åpne lenken du har fått på e-post, eller kontakt kundestøtte.',
       'other': 'Det oppstod en serverfeil. Prøv igjen senere.',
     });
     return '$_temp0';
@@ -1060,9 +1066,9 @@ class AppLocalizationsNb extends AppLocalizations {
       'wireguard_identity_in_use': 'WireGuard-identiteten er allerede i bruk',
       'wireguard_configuration_invalid': 'Ugyldig WireGuard-konfigurasjon',
       'wireguard_operation_pending': 'WireGuard-operasjonen er fortsatt aktiv',
-      'wireguard_start_failed': 'WireGuard-start ble avvist',
+      'wireguard_start_failed': '$protocol-start ble avvist',
       'wireguard_stop_timeout': 'WireGuard-stoppet er ikke bekreftet',
-      'wireguard_handshake_timeout': 'WireGuard svarte ikke',
+      'wireguard_handshake_timeout': '$protocol svarte ikke',
       'openvpn_connection_timeout': 'OpenVPN svarte ikke',
       'openvpn_core_unavailable': 'OpenVPN-motoren er utilgjengelig',
       'openvpn_operation_pending': 'OpenVPN-økten er fortsatt aktiv',
@@ -1211,7 +1217,7 @@ class AppLocalizationsNb extends AppLocalizations {
       'wireguard_operation_pending':
           'Den forrige WireGuard-operasjonen har ennå ikke frigitt den opprinnelige tjenesten.',
       'wireguard_start_failed':
-          'WireGuard-motoren avviste aktiveringen av konfigurasjonen.',
+          '$protocol-motoren avviste aktiveringen av konfigurasjonen.',
       'wireguard_stop_timeout':
           'WireGuard-tjenesten bekreftet ikke frigjøringen av VPN-grensesnittet innen tidsfristen.',
       'wireguard_handshake_timeout':
@@ -1295,8 +1301,7 @@ class AppLocalizationsNb extends AppLocalizations {
           'Et JNI-kall til OpenVPN Core overskred maksimal varighet.',
       'openvpn_start_failed':
           'Android-tjenesten er klar, men OpenVPN Core godtok ikke å starte profilen.',
-      'openvpn_connection_failed':
-          'OpenVPN Core stoppet før CONNECTED-hendelsen ble sendt.',
+      'openvpn_connection_failed': 'Start en ny tilkobling i appen.',
       'openvpn_core_status_error':
           'Den opprinnelige OpenVPN-løkken avsluttet med en feil uten en mer spesifikk slutthendelse.',
       'openvpn_stopped_before_connected':
@@ -2285,6 +2290,10 @@ class AppLocalizationsNb extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'Kontoen din er opprettet. Abonnementet og VPN-tilgangen din er beholdt.';
+
+  @override
+  String get guest_claimRecovered =>
+      'Den eksisterende kontoen din er gjenopprettet. E-postadressen og passordet du nettopp skrev inn, ble ikke lagret.';
 
   @override
   String get guest_emailExists =>

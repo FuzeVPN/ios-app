@@ -296,7 +296,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'แนะนำ FuzeVPN จะใช้การเชื่อมต่อที่เร็วที่สุด และจะเปลี่ยนโปรโตคอลก็ต่อเมื่อเครือข่ายของคุณบล็อกการเชื่อมต่อนั้นเท่านั้น คุณไม่ต้องตั้งค่าใดๆ เลย';
+      'แนะนำ หากเชื่อมต่อไม่สำเร็จหรือการเชื่อมต่อหยุดตอบสนอง FuzeVPN อาจลองใช้โปรโตคอลอื่น คุณไม่ต้องตั้งค่าใดๆ เลย';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -391,6 +391,9 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get verification_resend => 'ส่งอีเมลอีกครั้ง';
+
+  @override
+  String get verification_requestReceived => 'ได้รับคำขอของคุณแล้ว';
 
   @override
   String get migration_title => 'การเปลี่ยนตำแหน่ง';
@@ -582,7 +585,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'VPN จะยังทำงานเมื่อคุณออกจากแอป หากต้องการหยุด ให้เลือกตัดการเชื่อมต่อในแท็บการเชื่อมต่อ';
+      'VPN ทำงานในเบื้องหลังได้ ขณะต่ออายุใบรับรอง OpenVPN การเชื่อมต่ออาจขาดและอาจใช้เวลาเชื่อมต่อใหม่ จะยังทำงานเมื่อคุณออกจากแอป หากต้องการหยุด ให้เลือกตัดการเชื่อมต่อในแท็บการเชื่อมต่อ';
 
   @override
   String get theme_system => 'ตามระบบ';
@@ -900,6 +903,7 @@ class AppLocalizationsTh extends AppLocalizations {
       'network_captive_portal': 'ต้องลงชื่อเข้าใช้เครือข่าย',
       'network_unvalidated': 'เครือข่ายที่ไม่มีอินเทอร์เน็ต',
       'api_unreachable': 'FuzeVPN ไม่ตอบสนอง',
+      'guest_checkout_pending': 'กำลังดำเนินการชำระเงิน',
       'guest_claim_pending': 'การซื้อยังไม่เสร็จสมบูรณ์',
       'other': 'บริการไม่พร้อมใช้งาน',
     });
@@ -967,8 +971,10 @@ class AppLocalizationsTh extends AppLocalizations {
           'ดูเหมือนว่าเครือข่ายนี้ไม่ให้การเข้าถึงอินเทอร์เน็ต ลองใช้เครือข่ายอื่น',
       'api_unreachable':
           'FuzeVPN ไม่ตอบสนองจากเครือข่ายนี้ ลองอีกครั้งภายหลังหรือใช้เครือข่ายอื่น',
+      'guest_checkout_pending':
+          'มีการชำระเงินสำหรับที่อยู่อีเมลนี้ที่กำลังดำเนินการอยู่บนเว็บไซต์ โปรดลองอีกครั้งเมื่อเสร็จสิ้น',
       'guest_claim_pending':
-          'มีการซื้อบนเว็บไซต์ที่รอดำเนินการให้เสร็จสำหรับที่อยู่อีเมลนี้ เปิดอีเมลที่เราเพิ่งส่งให้คุณ',
+          'มีการซื้อบนเว็บไซต์ที่รอดำเนินการให้เสร็จสำหรับที่อยู่อีเมลนี้ เปิดลิงก์ที่ได้รับทางอีเมลหรือติดต่อฝ่ายสนับสนุน',
       'other': 'เกิดข้อผิดพลาดที่เซิร์ฟเวอร์ ลองใหม่ภายหลัง',
     });
     return '$_temp0';
@@ -1048,9 +1054,9 @@ class AppLocalizationsTh extends AppLocalizations {
           'ข้อมูลระบุตัวตน WireGuard ถูกใช้งานอยู่แล้ว',
       'wireguard_configuration_invalid': 'การกำหนดค่า WireGuard ไม่ถูกต้อง',
       'wireguard_operation_pending': 'การดำเนินการ WireGuard ยังทำงานอยู่',
-      'wireguard_start_failed': 'การเริ่ม WireGuard ถูกปฏิเสธ',
+      'wireguard_start_failed': 'การเริ่ม $protocol ถูกปฏิเสธ',
       'wireguard_stop_timeout': 'ยังยืนยันการหยุด WireGuard ไม่ได้',
-      'wireguard_handshake_timeout': 'WireGuard ไม่ตอบสนอง',
+      'wireguard_handshake_timeout': '$protocol ไม่ตอบสนอง',
       'openvpn_connection_timeout': 'OpenVPN ไม่ตอบสนอง',
       'openvpn_core_unavailable': 'เอ็นจิน OpenVPN ไม่พร้อมใช้งาน',
       'openvpn_operation_pending': 'เซสชัน OpenVPN ยังทำงานอยู่',
@@ -1195,7 +1201,7 @@ class AppLocalizationsTh extends AppLocalizations {
       'wireguard_operation_pending':
           'การดำเนินการ WireGuard ก่อนหน้ายังไม่ปล่อยบริการภายในเครื่อง',
       'wireguard_start_failed':
-          'เอ็นจิน WireGuard ปฏิเสธการเปิดใช้งานการกำหนดค่า',
+          'เอ็นจิน $protocol ปฏิเสธการเปิดใช้งานการกำหนดค่า',
       'wireguard_stop_timeout':
           'บริการ WireGuard ไม่ยืนยันการปล่อยอินเทอร์เฟซ VPN ภายในเวลาที่กำหนด',
       'wireguard_handshake_timeout':
@@ -1278,8 +1284,7 @@ class AppLocalizationsTh extends AppLocalizations {
           'การเรียก JNI ไปยัง OpenVPN Core ใช้เวลานานเกินกำหนด',
       'openvpn_start_failed':
           'บริการ Android พร้อมแล้ว แต่ OpenVPN Core ไม่ยอมรับการเริ่มโปรไฟล์',
-      'openvpn_connection_failed':
-          'OpenVPN Core หยุดก่อนส่งเหตุการณ์ CONNECTED',
+      'openvpn_connection_failed': 'เริ่มการเชื่อมต่อใหม่ในแอป',
       'openvpn_core_status_error':
           'ลูป OpenVPN ภายในเครื่องจบลงพร้อมข้อผิดพลาดและไม่มีเหตุการณ์สิ้นสุดที่เฉพาะเจาะจงกว่านี้',
       'openvpn_stopped_before_connected':
@@ -2257,6 +2262,10 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'สร้างบัญชีของคุณแล้ว การสมัครสมาชิกและสิทธิ์ใช้ VPN ยังคงเดิม';
+
+  @override
+  String get guest_claimRecovered =>
+      'กู้คืนบัญชีที่คุณสร้างไว้ก่อนหน้านี้แล้ว ระบบไม่ได้นำอีเมลและรหัสผ่านที่เพิ่งกรอกมาใช้';
 
   @override
   String get guest_emailExists =>

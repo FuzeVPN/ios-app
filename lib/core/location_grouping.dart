@@ -1,6 +1,7 @@
 import 'country_data.dart';
 import 'location_presentation.dart';
 import 'models.dart';
+import 'unicode_nfd.dart';
 
 /// A view of the current catalogue. Groups never invent or retain servers.
 class LocationCountryGroup {
@@ -34,8 +35,8 @@ class LocationCityGroup {
 }
 
 /// Countries use bundled names in the UI language; city names come from the API.
-/// Case, accents and repeated spaces do not create duplicate city groups within
-/// a country. The same city name in different countries always stays separate.
+/// Canonically equivalent spellings share a city key, as do variants in case,
+/// Latin or Greek accents and spacing. Countries always stay separate.
 List<LocationCountryGroup> groupLocations(
   Iterable<Location> locations, {
   required String languageCode,
@@ -103,9 +104,14 @@ List<T> sortedByLocalizedLabel<T>(
   int Function(T a, T b)? tieBreak,
 }) {
   final language = languageCode.split(RegExp('[-_]')).first.toLowerCase();
+  final han = language == 'zh'
+      ? (RegExp(r'[-_](hant|tw|hk|mo)\b', caseSensitive: false).hasMatch(languageCode)
+            ? _hanStrokeOrder
+            : _hanPinyinOrder)
+      : null;
   final keyed = [
     for (final item in items)
-      (item: item, label: label(item), key: _sortKey(label(item), language)),
+      (item: item, label: label(item), key: _sortKey(label(item), language, han)),
   ];
   keyed.sort((a, b) {
     var order = _compareKeys(a.key, b.key);
@@ -572,7 +578,27 @@ const _latinLast = {
 };
 final _latinLetter = RegExp('[a-z]');
 
-String _sortKey(String value, String language) {
+// Unique Han characters in the bundled country names, sorted by ICU 78.3
+// (Intl.Collator for zh-Hans and zh-Hant, base sensitivity). Keep the
+// ranks in a Han range so the ordinary punctuation and Latin rules apply.
+const _hanPinyinOrder =
+    '阿埃爱安昂奥澳巴白百拜班保堡北贝本比边别宾冰波玻伯博不布埔部朝城赤茨达大代丹旦诞岛道得德地登'
+    '迪帝蒂典甸丁东都度敦顿多俄厄恩尔耳伐法梵非菲斐芬夫佛福富干冈刚港戈哥格各根共古瓜关圭国果哈海'
+    '韩汗合和荷赫黑洪基及吉极几济加柬疆角捷金津京喀卡开凯科克肯库拉腊来莱兰朗劳老勒黎里力立利联列'
+    '林陵领留隆卢鲁路律伦罗洛马买麦曼毛梅美门盟蒙孟米秘密缅摩莫墨慕拿那纳南瑙内嫩尼宁纽努挪诺欧帕'
+    '蓬皮坡泊珀葡浦普其奇乔求酋区群日瑞撒萨塞桑色森沙山绍舌圣时士属双斯松苏所索他塔台泰坦汤唐陶萄'
+    '特提廷突图土托脱陀瓦外湾宛汪旺危威韦维伪委未文汶挝沃乌西希鲜香向小新行匈休叙牙亚延扬洋也伊以'
+    '意音印英屿元远约越赞泽乍寨长政支知直治智中重洲兹';
+const _hanStrokeOrder =
+    '丁三千土士大子小山干不中丹元內公厄及夫巴戈支文方日比牙他以加北卡古台史外尼布旦未本札瓜瓦甘白'
+    '皮立伊伐休共冰列匈印各合吉吐向圭地多字安托汗百米耳色行衣西伯克別利宏希廷杜汶沃沙甸角貝赤辛那'
+    '里亞京來其典和坡坦垂奇奈委孟宛尚岡岸帛延拉旺明東松林果治泊法波直知肯芬金門阿陀非俄保南哈城威'
+    '帝度律拜政查柬洋洛洲玻珀科突約美英茅迦迪重音香倫剛哥哲唐埃埔夏島席庫拿挪時朗根格桑泰浦海烏特'
+    '班琉留秘納紐索茲馬偽勒區國基密捷敘曼梅梵符紹脫荷莫都陵陶麥凱勞喀喬堡富幾彭揚敦斐斯普智森港然'
+    '登菲萄萊象買越開隆塔塞奧愛新極獅瑞瑟盟萬群義聖葉葛葡蒂號路道達頓圖嫩寨爾福維與蒙蒲蓋賓赫遠領'
+    '寮德慕摩撒模歐緬誕魯黎墨澤澳盧諾賴嶼濟聯韓薩雙羅臘邊關蘇屬蘭露灣';
+
+String _sortKey(String value, String language, String? han) {
   var text = value;
   // Turkish and Azerbaijani keep dotless and dotted I distinct.
   if (language == 'tr' || language == 'az') {
@@ -612,6 +638,11 @@ String _sortKey(String value, String language) {
   final buffer = StringBuffer();
   for (final rune in text.runes) {
     final char = String.fromCharCode(rune);
+    final rank = han?.indexOf(char) ?? -1;
+    if (rank >= 0) {
+      buffer.writeCharCode(0x3400 + rank);
+      continue;
+    }
     buffer.write(
       tailoring[char] ??
           _scriptOrder[char] ??
@@ -634,8 +665,9 @@ String _sortKey(String value, String language) {
 /// Selects only from the supplied current group. This is a deterministic choice,
 /// not a latency/load ranking, and makes no network requests.
 ///
-/// Supply [activeProtocol] only while a tunnel is active, so country/city choices
-/// retain the running tunnel's actual protocol. [accepts], when given, narrows
+/// Supply [activeProtocol] only for a request that explicitly retains the
+/// current engine. The picker uses [selectedProtocol] for the next start
+/// even while another tunnel runs. [accepts], when given, narrows
 /// the compatible servers further (Stealth serves only some of the WireGuard
 /// locations). A compatible active server wins, followed by a compatible saved
 /// selection, then the first readable label.
@@ -674,11 +706,13 @@ int _compareServers(Location a, Location b) {
 }
 
 int _compareCitySpellings(String a, String b) {
-  bool accented(String value) => value.toLowerCase().runes.any(
-    (rune) =>
-        normalizeLocationSearch(String.fromCharCode(rune)) !=
-        String.fromCharCode(rune).trim(),
-  );
+  // Recognize an accent in either spelling, even in a hyphenated label.
+  bool accented(String value) =>
+      _combiningMarks.hasMatch(unicodeNfd(value)) ||
+      value.toLowerCase().runes.any(
+        (rune) =>
+            latinSearchReplacements.containsKey(String.fromCharCode(rune)),
+      );
   final byAccents = (accented(a) ? 0 : 1).compareTo(accented(b) ? 0 : 1);
   if (byAccents != 0) return byAccents;
   bool mixedCase(String value) =>

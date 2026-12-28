@@ -756,7 +756,13 @@ void main() {
     },
   );
 
-  for (final code in ['cancelled', 'unavailable', 'provider_error']) {
+  for (final (code, message) in [
+    ('cancelled', 'google.challengeCancelled'),
+    ('interrupted', 'google.challengeCancelled'),
+    ('expired', 'google.challengeExpired'),
+    ('unavailable', 'google.challengeBlocked'),
+    ('provider_error', 'google.challengeFailed'),
+  ]) {
     test('security $code keeps the same intent without submitting', () async {
       final h = await _challengeHarness();
       addTearDown(h.close);
@@ -768,6 +774,7 @@ void main() {
         cancelLabel: 'Cancel',
       );
       expect(h.controller.state.block, GoogleAuthBlock.securityChallenge);
+      expect(h.controller.state.messageKey, message);
       expect(h.controller.state.challengeExpiresAt, isNull);
       expect(h.store.payload, saved);
       expect(h.api.challengeTokens, [null]);

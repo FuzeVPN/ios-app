@@ -8,6 +8,12 @@ final class DeviceBridge {
     init(messenger: FlutterBinaryMessenger) {
         channel = FlutterMethodChannel(name: "com.fuzevpn/device", binaryMessenger: messenger)
         channel.setMethodCallHandler { call, result in
+            #if DEBUG
+            if call.method == "debugApiOrigin", call.arguments == nil {
+                result(APIOrigin.current?.base)
+                return
+            }
+            #endif
             guard call.method == "getProfile", call.arguments == nil else {
                 result(FlutterMethodNotImplemented)
                 return

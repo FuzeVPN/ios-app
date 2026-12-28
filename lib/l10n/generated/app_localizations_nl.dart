@@ -302,7 +302,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Aanbevolen. FuzeVPN gebruikt de snelste verbinding en wisselt alleen van protocol als je netwerk die blokkeert. Je hoeft niets in te stellen.';
+      'Aanbevolen. Als de verbinding mislukt of niet meer reageert, kan FuzeVPN een ander protocol proberen. Je hoeft niets in te stellen.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -395,6 +395,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get verification_resend => 'E-mail opnieuw verzenden';
+
+  @override
+  String get verification_requestReceived => 'Je aanvraag is ontvangen.';
 
   @override
   String get migration_title => 'Locatie wijzigen';
@@ -588,7 +591,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'De VPN blijft actief wanneer je de app verlaat. Gebruik Verbinding verbreken op het tabblad Verbinding om de VPN te stoppen.';
+      'De VPN kan op de achtergrond werken. Bij het vernieuwen van het OpenVPN-certificaat kan de verbinding wegvallen en kan het even duren voordat deze is hersteld. Gebruik Verbinding verbreken op het tabblad Verbinding om de VPN te stoppen.';
 
   @override
   String get theme_system => 'Systeem';
@@ -914,6 +917,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'network_captive_portal': 'Aanmelden bij netwerk vereist',
       'network_unvalidated': 'Netwerk zonder internet',
       'api_unreachable': 'FuzeVPN reageert niet',
+      'guest_checkout_pending': 'Betaling wordt verwerkt',
       'guest_claim_pending': 'Aankoop nog niet afgerond',
       'other': 'Service niet beschikbaar',
     });
@@ -994,8 +998,10 @@ class AppLocalizationsNl extends AppLocalizations {
           'Dit netwerk lijkt geen toegang tot internet te geven. Probeer een ander netwerk.',
       'api_unreachable':
           'FuzeVPN reageert niet vanaf dit netwerk. Probeer het later opnieuw of gebruik een ander netwerk.',
+      'guest_checkout_pending':
+          'Op de website wordt een betaling voor dit e-mailadres verwerkt. Probeer het opnieuw zodra die is afgerond.',
       'guest_claim_pending':
-          'Een aankoop op de website moet voor dit adres nog worden afgerond. Open de e-mail die we je zojuist hebben gestuurd.',
+          'Een aankoop op de website moet voor dit adres nog worden afgerond. Open de link die je per e-mail hebt ontvangen of neem contact op met de klantenservice.',
       'other': 'Er is een serverfout opgetreden. Probeer het later opnieuw.',
     });
     return '$_temp0';
@@ -1075,9 +1081,9 @@ class AppLocalizationsNl extends AppLocalizations {
       'wireguard_identity_in_use': 'WireGuard-identiteit al in gebruik',
       'wireguard_configuration_invalid': 'Ongeldige WireGuard-configuratie',
       'wireguard_operation_pending': 'WireGuard-bewerking nog actief',
-      'wireguard_start_failed': 'Start van WireGuard geweigerd',
+      'wireguard_start_failed': 'Start van $protocol geweigerd',
       'wireguard_stop_timeout': 'Stoppen van WireGuard niet bevestigd',
-      'wireguard_handshake_timeout': 'WireGuard reageerde niet',
+      'wireguard_handshake_timeout': '$protocol reageerde niet',
       'openvpn_connection_timeout': 'OpenVPN reageerde niet',
       'openvpn_core_unavailable': 'OpenVPN-engine niet beschikbaar',
       'openvpn_operation_pending': 'OpenVPN-sessie nog actief',
@@ -1229,7 +1235,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'wireguard_operation_pending':
           'De vorige WireGuard-bewerking heeft de native service nog niet vrijgegeven.',
       'wireguard_start_failed':
-          'De WireGuard-engine heeft activering van de configuratie geweigerd.',
+          'De $protocol-engine heeft activering van de configuratie geweigerd.',
       'wireguard_stop_timeout':
           'De WireGuard-service heeft niet binnen de tijdslimiet bevestigd dat de VPN-interface is vrijgegeven.',
       'wireguard_handshake_timeout':
@@ -1315,8 +1321,7 @@ class AppLocalizationsNl extends AppLocalizations {
           'Een JNI-aanroep naar OpenVPN Core overschreed de maximale duur.',
       'openvpn_start_failed':
           'De Android-service is klaar, maar OpenVPN Core accepteerde het starten van het profiel niet.',
-      'openvpn_connection_failed':
-          'OpenVPN Core is gestopt voordat de gebeurtenis CONNECTED werd uitgegeven.',
+      'openvpn_connection_failed': 'Start een nieuwe verbinding in de app.',
       'openvpn_core_status_error':
           'De native OpenVPN-lus eindigde met een fout zonder specifiekere eindgebeurtenis.',
       'openvpn_stopped_before_connected':
@@ -2308,6 +2313,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'Je account is aangemaakt. Je abonnement en VPN-toegang blijven behouden.';
+
+  @override
+  String get guest_claimRecovered =>
+      'Je bestaande account is hersteld. Het e-mailadres en wachtwoord die je net hebt ingevoerd, zijn niet overgenomen.';
 
   @override
   String get guest_emailExists =>

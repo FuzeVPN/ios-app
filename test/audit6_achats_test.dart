@@ -5,6 +5,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fuzevpn_ios/app_controller.dart';
 import 'package:fuzevpn_ios/app_theme.dart';
 import 'package:fuzevpn_ios/billing_controller.dart';
 import 'package:fuzevpn_ios/core/api_exception.dart';
@@ -17,6 +18,7 @@ import 'package:fuzevpn_ios/features/billing/subscription_card.dart';
 import 'package:fuzevpn_ios/l10n/app_copy.dart';
 import 'package:fuzevpn_ios/l10n/app_languages.dart';
 import 'package:fuzevpn_ios/l10n/app_localization_delegates.dart';
+import 'package:fuzevpn_ios/widgets/account_deletion_dialog.dart';
 import 'package:fuzevpn_ios/widgets/notice_card.dart';
 
 import 'support/audit5_comptes_harness.dart';
@@ -35,6 +37,198 @@ void main() {
     await h.start();
     return h;
   }
+
+  for (final temporaryFirst in [false, true]) {
+    test(
+      'audit7 restore after final refusal, prior503=$temporaryFirst',
+      () async {
+        final h = await started(PurchaseHarness());
+        await h.leaveCheckout();
+        h.shop.unfinished = [
+          const PlayPurchase(
+            productId: 'premium',
+            purchaseToken: 'jws-old',
+            storeKitTransactionId: '5',
+            state: 'purchased',
+            obfuscatedAccountId: storeOwner,
+            acknowledged: false,
+            unfinishedOnly: true,
+          ),
+        ];
+        if (temporaryFirst) {
+          h.server.down['verify'] = refusal(503, 'app_store_unavailable');
+          expect(await h.controller.restoreGuestPurchases(), isFalse);
+          await pumpEventQueue();
+          expect(h.userId, 'guest-1');
+          expect(h.server.count('guest-restore'), 0);
+        }
+        h.server.down['verify'] = refusal(409, 'app_store_account_mismatch');
+        await h.controller.restoreGuestPurchases();
+        await pumpEventQueue();
+        if (h.userId != 'guest-paid') {
+          await h.controller.restoreGuestPurchases();
+          await pumpEventQueue();
+        }
+        expect(
+          [h.userId, h.server.count('guest-restore') > 0],
+          ['guest-paid', true],
+        );
+      },
+    );
+  }
+
+  test('a guest can switch after a partial queue becomes complete', () async {
+    final h = await started(PurchaseHarness());
+    await h.leaveCheckout();
+    h.shop.unfinished = [
+      const PlayPurchase(
+        productId: 'premium',
+        purchaseToken: 'jws-earlier',
+        storeKitTransactionId: '49',
+        state: 'purchased',
+        obfuscatedAccountId: storeOwner,
+        acknowledged: false,
+        unfinishedOnly: true,
+      ),
+    ];
+    h.server.down['verify'] = refusal(503, 'app_store_unavailable');
+    await h.away();
+    expect(h.server.count('verify'), 1);
+    h.shop.unfinished.clear();
+    h.shop.unfinishedIncomplete = true;
+    await h.controller.restoreGuestPurchases();
+    await pumpEventQueue();
+    expect(h.userId, 'guest-1');
+    expect(h.server.count('guest-restore'), 0);
+    expect(h.store.causes, isEmpty);
+    h.shop.unfinishedIncomplete = false;
+    await h.controller.restoreGuestPurchases();
+    await pumpEventQueue();
+    expect(h.userId, 'guest-paid');
+    expect(h.server.count('guest-restore'), 2);
+    expect(h.store.causes, hasLength(1));
+  });
+
+  test('audit7 renewing the same guest keeps its pending approval', () async {
+    final h = await started(PurchaseHarness());
+    h.shop.sheetAnswer = 'pending';
+    await h.controller.beginGuestPurchase(storePlan('monthly'));
+    await pumpEventQueue();
+    final billing = h.controller.billing;
+    final token = h.store.session!.accessToken;
+    expect(billing.hasUnsettledPurchase, isTrue);
+    expect(billing.approvalAsked, isTrue);
+    h.server.once['me'] = [unauthorized];
+    await h.away();
+    expect(h.userId, 'guest-1');
+    expect(h.store.session!.accessToken, isNot(token));
+    final pending = billing.hasUnsettledPurchase;
+    final asked = billing.approvalAsked;
+    h.shop.owned = [paidReceipt];
+    await h.controller.restoreGuestPurchases();
+    await pumpEventQueue();
+    await h.controller.restoreGuestPurchases();
+    await pumpEventQueue();
+    expect(
+      [pending, asked, h.userId, h.server.count('guest-restore')],
+      [true, true, 'guest-1', 0],
+    );
+  });
+
+  test('audit7 B1 guest renewal between sheet and Ask to Buy', () async {
+    final h = await started(PurchaseHarness());
+    await h.controller.beginGuestPurchase(storePlan('monthly'));
+    await pumpEventQueue();
+    final billing = h.controller.billing;
+    final token = h.store.session!.accessToken;
+    expect(billing.awaitingPaymentDecision, isTrue);
+    h.server.once['me'] = [unauthorized];
+    await h.away();
+    expect(h.userId, 'guest-1');
+    expect(h.store.session!.accessToken, isNot(token));
+    h.shop.answer('pending');
+    await pumpEventQueue();
+    expect(billing.hasUnsettledPurchase, isTrue);
+    expect(billing.approvalAsked, isTrue);
+    expect(billing.awaitingPaymentDecision, isTrue);
+    h.shop.owned = [paidReceipt];
+    await h.controller.restoreGuestPurchases();
+    await pumpEventQueue();
+    expect(h.userId, 'guest-1');
+    expect(h.server.count('guest-restore'), 0);
+  });
+
+  test('audit7 B2 unrelated same-owner update during checkout', () async {
+    final h = await started(PurchaseHarness.registered());
+    final billing = h.controller.billing;
+    await billing.loadPlans();
+    await billing.purchase(billing.plans.first);
+    expect(billing.awaitingPaymentDecision, isTrue);
+    h.shop.emit(
+      PlayBillingEvent(
+        type: 'purchases',
+        purchases: [storePurchase('101', acknowledged: false)],
+      ),
+    );
+    await pumpEventQueue();
+    expect(h.server.count('verify'), 1);
+    expect(billing.awaitingPaymentDecision, isTrue);
+    h.shop.answer('pending');
+    await pumpEventQueue();
+    expect(billing.awaitingPaymentDecision, isTrue);
+    expect(billing.approvalAsked, isTrue);
+    final error = await h.controller.requestAccountDeletion(
+      h.controller.sessionIdentity!,
+      password: 'password',
+    );
+    expect(h.server.count('deletion'), 0);
+    expect(error?.messageKey, 'account.deletionPaymentPending');
+  });
+
+  test('a refused deletion cancels the old preparation but permits a new '
+      'checkout', () async {
+    final h = await started(PurchaseHarness.registered());
+    final billing = h.controller.billing;
+    await billing.loadPlans();
+    final plan = billing.plans.first;
+    final invalidations = h.shop.invalidations;
+    final before = billing.purchase(plan);
+    final hold = h.server.deletionGate = Completer<void>();
+    h.server.down['deletion'] = refusal(401, 'invalid_current_password');
+    final deletion = h.controller.requestAccountDeletion(
+      h.controller.sessionIdentity!,
+      password: 'bad-password',
+    );
+    await before;
+    expect(h.shop.invalidations, greaterThan(invalidations));
+    expect(billing.deletingAccount, isTrue);
+    expect(billing.purchaseAllowed, isFalse);
+    await billing.purchase(plan);
+    expect(h.shop.launches, 0);
+    hold.complete();
+    expect((await deletion)?.messageKey, 'account.deletionWrongPassword');
+    expect(billing.deletingAccount, isFalse);
+    expect(billing.purchaseAllowed, isTrue);
+    h.shop.sheetAnswer = 'cancelled';
+    await billing.purchase(plan);
+    await pumpEventQueue();
+    expect(h.shop.launches, 1);
+    expect(billing.isBusy, isFalse);
+  });
+
+  test('changing accounts drops the previous approval', () async {
+    final h = await started(PurchaseHarness.registered());
+    final billing = h.controller.billing;
+    await billing.loadPlans();
+    h.shop.sheetAnswer = 'pending';
+    await billing.purchase(billing.plans.first);
+    await pumpEventQueue();
+    expect(billing.approvalAsked, isTrue);
+    await h.controller.signOut();
+    await pumpEventQueue();
+    expect(billing.approvalAsked, isFalse);
+    expect(billing.awaitingPaymentDecision, isFalse);
+  });
 
   group('a checkout left on this iPhone', () {
     Future<PurchaseHarness> left() async {
@@ -96,6 +290,26 @@ void main() {
       expect(h.controller.canManageUnlinkedGuestReceipt, isTrue);
       await h.controller.openUnlinkedGuestReceiptManagement();
       expect(h.shop.managementOpened, 1);
+    });
+
+    test('a removed foreign receipt retires the guest warning only after '
+        'a successful read', () async {
+      final h = await left();
+      h.server.down['guest-restore'] = refusal(
+        409,
+        'app_store_account_mismatch',
+      );
+      expect(await h.controller.restoreGuestPurchases(), isFalse);
+      expect(h.controller.guestMessageKey, _unlinked);
+      h.shop.owned = [];
+      h.shop.readFailure = const PlayBillingException('network');
+      await h.away();
+      expect(h.controller.guestMessageKey, _unlinked);
+      h.shop.readFailure = null;
+      await h.away();
+      expect(h.controller.billing.purchaseAllowed, isTrue);
+      expect(h.controller.guestMessageKey, isNull);
+      expect(h.controller.billing.messageKey, isNull);
     });
 
     final guards = <String, void Function(PurchaseHarness)>{
@@ -288,7 +502,7 @@ void main() {
     for (final (code, message) in [
       ('unavailable', 'billing.restoreError'),
       ('network', 'billing.restoreError'),
-      ('cancelled', 'billing.cancelled'),
+      ('cancelled', null),
     ]) {
       test('($code) is told when the iPhone holds no receipt', () async {
         final h = await started(PurchaseHarness.registered());
@@ -308,7 +522,7 @@ void main() {
       ('unavailable', NetworkReachability.online, 'guest.restoreError'),
       ('unavailable', NetworkReachability.unknown, 'guest.restoreError'),
       ('cancelled', NetworkReachability.offline, 'guest.networkOffline'),
-      ('cancelled', NetworkReachability.online, 'billing.cancelled'),
+      ('cancelled', NetworkReachability.online, null),
     ]) {
       test('($code, ${network.name}) blames the network only when it is '
           'missing', () async {
@@ -707,10 +921,7 @@ void main() {
         SubscriptionPaywallPage(controller: h.controller);
     Widget card(PurchaseHarness h) => Scaffold(
       body: SingleChildScrollView(
-        child: SubscriptionCard(
-          controller: h.controller.billing,
-          appController: h.controller,
-        ),
+        child: SubscriptionCard(appController: h.controller),
       ),
     );
 
@@ -724,6 +935,172 @@ void main() {
 
     bool enabled(WidgetTester tester, String key) =>
         tester.widget<ButtonStyleButton>(_key(key)).enabled;
+
+    for (final onCard in [true, false]) {
+      testWidgets(
+        'audit7 a store update permits retrying access while the sheet '
+        'is unanswered (card=$onCard)',
+        (tester) async {
+          final h = PurchaseHarness.registered();
+          await show(tester, h, onCard ? card : paywall);
+          final billing = h.controller.billing;
+          if (onCard) await billing.loadPlans();
+          await billing.purchase(billing.plans.first);
+          expect(billing.canRefreshSubscription, isFalse);
+          h.server.down['me'] = networkDown;
+          h.shop.emit(
+            PlayBillingEvent(
+              type: 'purchases',
+              purchases: [storePurchase('101', acknowledged: false)],
+            ),
+          );
+          await tester.pumpAndSettle();
+          final key = onCard
+              ? 'subscription-refresh'
+              : 'subscription-access-refresh';
+          expect(enabled(tester, key), isTrue);
+          expect(h.controller.profile?.canUseVpn, isFalse);
+          expect(billing.awaitingPaymentDecision, isTrue);
+          if (onCard) expect(enabled(tester, 'subscription-restore'), isFalse);
+          h.server.down.remove('me');
+          h.server.allowVpn(true);
+          await tap(tester, key);
+          expect(h.controller.profile?.canUseVpn, isTrue);
+          expect(billing.awaitingPaymentDecision, isTrue);
+          if (!onCard) expect(enabled(tester, 'subscription-use-vpn'), isTrue);
+          expect(h.shop.launches, 1);
+          h.shop.answer('cancelled');
+          await tester.pumpAndSettle();
+          expect(billing.isBusy, isFalse);
+          expect(billing.subscription?.hasAccess, isTrue);
+        },
+        variant: ios,
+      );
+    }
+
+    testWidgets('audit7 verified StoreKit revocations update the open card '
+        'and the account profile', (tester) async {
+      final h = PurchaseHarness.registered(subscription: activeSubscription);
+      await show(tester, h, card);
+      expect(find.text(text(tester, 'billing.active')), findsOneWidget);
+      expect(h.controller.profile?.canUseVpn, isTrue);
+      final reads = h.server.count('me');
+      h.server
+        ..subscription = noSubscription
+        ..allowVpn(false);
+      h.shop.answer('revoked');
+      await tester.pumpAndSettle();
+      expect(find.text(text(tester, 'billing.active')), findsNothing);
+      expect(_key('subscription-open'), findsOneWidget);
+      expect(h.controller.profile?.canUseVpn, isFalse);
+      expect(h.server.count('me'), reads + 1);
+      expect(h.server.count('verify'), 0);
+    }, variant: ios);
+
+    testWidgets('audit7 dismissing Restore does not cancel Ask to Buy', (
+      tester,
+    ) async {
+      final h = PurchaseHarness();
+      await show(tester, h, welcome);
+      await tap(tester, 'welcome-start');
+      await tap(tester, 'subscription-plan-monthly');
+      await tester.tap(_key('subscription-continue'));
+      await tester.pump();
+      h.shop.answer('pending');
+      await tester.pumpAndSettle();
+      expect(h.controller.billing.hasUnsettledPurchase, isTrue);
+      h.shop.syncFailure = 'cancelled';
+      await tap(tester, 'subscription-selection-restore');
+      expect(h.controller.billing.hasUnsettledPurchase, isTrue);
+      String shown() => ['billing.pending', 'billing.cancelled']
+          .where((key) => find.text(text(tester, key)).evaluate().isNotEmpty)
+          .join(',');
+      final onPaywall = shown();
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(_key('welcome-restore'), findsOne);
+      final onWelcome = shown();
+      final paid = h.payGuest();
+      h.shop.answer('purchases', [paid]);
+      await tester.pumpAndSettle();
+      expect(h.controller.profile?.canUseVpn, isTrue);
+      expect([onPaywall, onWelcome], ['billing.pending', 'billing.pending']);
+    }, variant: ios);
+
+    testWidgets('audit7 account being deleted cannot open a new payment', (
+      tester,
+    ) async {
+      final h = PurchaseHarness.registered();
+      await show(tester, h, card);
+      h.shop.sheetAnswer = 'cancelled';
+      final hold = h.server.deletionGate = Completer<void>();
+      final deleting = h.controller.requestAccountDeletion(
+        h.controller.sessionIdentity!,
+        password: 'account-password',
+      );
+      await tester.pumpAndSettle();
+      expect(h.controller.deletingAccount, isTrue);
+      for (final key in [
+        'subscription-open',
+        'subscription-plan-monthly',
+        'subscription-continue',
+      ]) {
+        if (_key(key).evaluate().isNotEmpty) await tap(tester, key);
+      }
+      final launches = h.shop.launches;
+      expect(h.controller.deletingAccount, isTrue);
+      hold.complete();
+      await deleting;
+      await tester.pumpAndSettle();
+      expect(h.server.count('deletion'), 1);
+      expect(h.controller.isSignedIn, isFalse);
+      expect(
+        launches,
+        0,
+        reason: 'Payment opened before account deletion finished',
+      );
+    }, variant: ios);
+
+    testWidgets('a declined Ask to Buy can be checked before confirming '
+        'deletion again', (tester) async {
+      final h = PurchaseHarness.registered();
+      await show(tester, h, card);
+      final billing = h.controller.billing;
+      await billing.loadPlans();
+      h.shop.sheetAnswer = 'pending';
+      await billing.purchase(billing.plans.first);
+      await tester.pumpAndSettle();
+      expect(billing.awaitingPaymentDecision, isTrue);
+      final dialog = showAccountDeletionRequest(
+        tester.element(find.byType(Scaffold)),
+        h.controller,
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(_key('delete-account-password'), 'password');
+      await tap(tester, 'delete-account-continue');
+      final failure = _key('delete-account-failure');
+      expect(failure, findsOne);
+      expect(h.server.count('deletion'), 0);
+      h.shop.reads.clear();
+      await tester.tap(
+        find.descendant(
+          of: failure,
+          matching: find.text(text(tester, 'billing.restore')),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await dialog;
+      expect(h.shop.reads, ['sync', 'owned']);
+      expect(billing.awaitingPaymentDecision, isFalse);
+      expect(h.server.count('deletion'), 0);
+      await h.controller.requestAccountDeletion(
+        h.controller.sessionIdentity!,
+        password: 'password',
+      );
+      await tester.pumpAndSettle();
+      expect(h.server.count('deletion'), 1);
+      expect(h.controller.isSignedIn, isFalse);
+    }, variant: ios);
 
     testWidgets('Restore on the offers finds the subscription paid on another '
         'device', (tester) async {
@@ -750,7 +1127,8 @@ void main() {
       // The Apple password prompt of the restore is closed.
       h.shop.syncFailure = 'cancelled';
       await tap(tester, 'subscription-selection-restore');
-      expect(find.text(text(tester, 'billing.cancelled')), findsOne);
+      expect(find.text(text(tester, 'billing.pending')), findsOne);
+      expect(find.text(text(tester, 'billing.cancelled')), findsNothing);
 
       final paid = h.payGuest();
       h.shop.answer('purchases', [paid]);
@@ -1454,6 +1832,50 @@ void main() {
         await tester.pumpAndSettle();
         expect(billing.messageKey, isNull);
         expect(find.text(text(tester, 'billing.pending')), findsOne);
+      }, variant: ios);
+    }
+
+    for (final provider in ['paypal', 'google_play', 'app_store', 'sumup']) {
+      testWidgets('audit7 single Premium status for $provider', (tester) async {
+        final h = PurchaseHarness.registered(
+          subscription: subscriptionOf(provider, 'active', hasAccess: true),
+        );
+        await show(tester, h, card);
+        await h.controller.billing.refreshSubscription();
+        await tester.pumpAndSettle();
+        expect(find.text(text(tester, 'billing.active')), findsOne);
+      }, variant: ios);
+    }
+
+    for (final (provider, store) in [
+      ('paypal', 'PayPal'),
+      ('google_play', 'Google Play'),
+      ('app_store', 'App Store'),
+      ('sumup', 'site FuzeVPN'),
+      ('unknown', null),
+    ]) {
+      testWidgets('the active card names the correct store for $provider', (
+        tester,
+      ) async {
+        final h = PurchaseHarness.registered(
+          subscription: subscriptionOf(provider, 'active', hasAccess: true),
+        );
+        await show(tester, h, card);
+        await h.controller.billing.refreshSubscription();
+        await tester.pumpAndSettle();
+        expect(find.text(text(tester, 'billing.active')), findsOne);
+        if (store != null) expect(find.textContaining(store), findsOne);
+        if (provider == 'google_play') {
+          expect(find.textContaining('App Store'), findsNothing);
+        }
+        // The account can also become active during the last checkout read.
+        final billing = h.controller.billing;
+        await billing.loadPlans();
+        await billing.purchase(billing.plans.first);
+        await tester.pumpAndSettle();
+        expect(h.shop.launches, 0);
+        expect(find.text(text(tester, 'billing.active')), findsOne);
+        if (store != null) expect(find.textContaining(store), findsOne);
       }, variant: ios);
     }
 

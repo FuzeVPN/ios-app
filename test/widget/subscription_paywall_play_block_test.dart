@@ -7,12 +7,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fuzevpn_ios/app_controller.dart';
 import 'package:fuzevpn_ios/billing_controller.dart';
-import 'package:fuzevpn_ios/core/models.dart';
 import 'package:fuzevpn_ios/core/play_billing.dart';
 import 'package:fuzevpn_ios/features/billing/subscription_card.dart';
 import 'package:fuzevpn_ios/l10n/app_copy.dart';
 import 'package:fuzevpn_ios/l10n/app_languages.dart';
 import 'package:fuzevpn_ios/l10n/app_localization_delegates.dart';
+
+import '../support/billing_ui_controller.dart';
 
 const _owner = 'opaque-owner';
 const _plan = PlaySubscriptionPlan(
@@ -61,7 +62,7 @@ void main() {
         api: _Api(server),
         currentAccount: () => _account,
       );
-      final app = _PaywallController(billing);
+      final app = BillingUiController(billing);
       addTearDown(app.dispose);
       await tester.pumpWidget(_page(app));
       await tester.pumpAndSettle();
@@ -113,7 +114,7 @@ void main() {
       api: api,
       currentAccount: () => _account,
     );
-    final app = _PaywallController(billing);
+    final app = BillingUiController(billing);
     addTearDown(app.dispose);
     await tester.pumpWidget(_page(app));
     await tester.pumpAndSettle();
@@ -156,7 +157,7 @@ void main() {
       ),
       currentAccount: () => _account,
     );
-    final app = _PaywallController(billing);
+    final app = BillingUiController(billing);
     addTearDown(app.dispose);
     await tester.pumpWidget(_page(app));
     await tester.pumpAndSettle();
@@ -190,46 +191,6 @@ Widget _page(VpnAppController controller) => MaterialApp(
   localizationsDelegates: AppLocalizationDelegates.all,
   home: SubscriptionPaywallPage(controller: controller),
 );
-
-class _PaywallController extends ChangeNotifier implements VpnAppController {
-  @override
-  bool get canManageUnlinkedGuestReceipt => false;
-
-  _PaywallController(this.billing);
-
-  @override
-  final BillingController billing;
-  @override
-  UserProfile? profile = UserProfile(
-    userId: 'registered-fixture',
-    identityKind: 'registered',
-    profileRedacted: false,
-    canManageAccount: true,
-    canClaimAccount: false,
-    canUseVpn: false,
-    email: 'registered@example.invalid',
-    firstName: 'Fixture',
-  );
-  @override
-  bool isGuestActionBusy = false;
-  @override
-  String? guestMessageKey;
-  @override
-  bool get isSignedIn => true;
-  @override
-  bool get mayNeedEmailVerification => false;
-
-  void notify() => notifyListeners();
-
-  @override
-  void dispose() {
-    billing.dispose();
-    super.dispose();
-  }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
 
 class _Api implements BillingApiRepository {
   _Api(this.server);

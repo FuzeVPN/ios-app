@@ -5,7 +5,7 @@ import UIKit
 final class TunnelModule: VpnMethodModule, VpnStatePublisher, TunnelSessionHooks {
     let queue = DispatchQueue(label: "com.fuzevpn.ios.tunnel.operations", qos: .userInitiated)
     let store: SecureStore
-    let session: SessionModule
+    let session: SessionAccess
     let wireProfiles: WireProfiles
     let openvpn: OpenVpnProfiles
     let manager = TunnelManager()
@@ -19,13 +19,17 @@ final class TunnelModule: VpnMethodModule, VpnStatePublisher, TunnelSessionHooks
     var routes = AutomaticRoutes()
     var lastSample: DispatchTime?
     var nextCheckScheduled = false
+    var retryUnseenEnd = false
+    var deferredEnd: DeferredTunnelEnd?
     var pendingStealthRefresh: DispatchTime?
 
-    init(store: SecureStore, session: SessionModule) {
+    init(store: SecureStore, session: SessionAccess) {
         self.store = store
         self.session = session
         self.wireProfiles = WireProfiles(store: store, session: session)
         self.openvpn = OpenVpnProfiles(store: store, session: session)
+        // A slow first preferences read cannot establish that the VPN is off.
+        publish(.checking, sample: nil)
         queue.async { [weak self] in self?.refresh(reload: true) }
         paths.start { [weak self] in self?.scheduleRefresh() }
         let center = NotificationCenter.default
@@ -67,12 +71,15 @@ final class TunnelModule: VpnMethodModule, VpnStatePublisher, TunnelSessionHooks
         return result
     }
 
-    var onChange: (([String: Any]) -> Void)? {
-        get { snapshots.onChange }
-        set { snapshots.onChange = newValue }
+    func subscribe(_ notify: (([String: Any]) -> Void)?) -> [String: Any] {
+        snapshots.subscribe(notify)
     }
 
     func currentStateMap() -> [String: Any] { snapshots.value }
+
+    var needsStop: Bool {
+        manager.running || state.active != nil || state.pending != nil || state.stopUnconfirmed
+    }
 
     func publish(_ status: String, _ message: String? = nil, owner: TunnelOwner? = nil) {
         state.update(status, message, owner: owner)
@@ -147,7 +154,7 @@ final class TunnelModule: VpnMethodModule, VpnStatePublisher, TunnelSessionHooks
                 guard !cancelled() else { throw BridgeError.cancelled }
                 if allowed {
                     if !accepted { try self.store.write(StoreKeys.vpnDisclosureVersion, "1") }
-                    if self.state.active == nil, self.state.pending == nil { self.publish("idle") }
+                    if !self.needsStop { self.publish("idle") }
                 } else {
                     self.publish("error", "vpn_permission_denied")
                 }
@@ -193,8 +200,8 @@ final class TunnelModule: VpnMethodModule, VpnStatePublisher, TunnelSessionHooks
             self.state.termination = result
             self.state.revocation = nil
             guard let result else {
-                if self.state.active == nil, self.state.pending == nil { self.publish("idle") }
-                else { self.snapshots.publish(self.state) }
+                if self.needsStop { self.snapshots.publish(self.state) }
+                else { self.publish("idle") }
                 return
             }
             if result["in_progress"] as? Bool == true {
@@ -214,7 +221,7 @@ final class TunnelModule: VpnMethodModule, VpnStatePublisher, TunnelSessionHooks
         // a relaunch must never adopt a tunnel the person asked to stop.
         // An attempt still shown keeps its location until the stop is
         // confirmed, as a proven record does.
-        ActiveTunnel.clearPending(in: store)
+        state.pendingWithdrawal = !ActiveTunnel.clearPending(in: store)
         if let result = session.lifecycle.termination, result.inProgress {
             state.termination = result.map
             state.revocation = nil
@@ -227,6 +234,13 @@ final class TunnelModule: VpnMethodModule, VpnStatePublisher, TunnelSessionHooks
         do {
             try manager.stop(owner: owner, interrupt: interrupt)
         } catch {
+            // The serial queue still owns this attempt. Retry a failed
+            // withdrawal before a relaunch could adopt the cancelled start.
+            if state.pendingWithdrawal {
+                state.pendingWithdrawal = !ActiveTunnel.clearPending(in: store)
+            }
+            state.stopUnconfirmed = true
+            scheduleCheck()
             publish("error", (error as? BridgeError)?.code ?? "tunnel_stop_failed", owner: owner)
             throw error
         }
@@ -234,10 +248,14 @@ final class TunnelModule: VpnMethodModule, VpnStatePublisher, TunnelSessionHooks
         if !ending { publish("idle") }
     }
 
-    func clearActive() {
-        state.clearTunnel(in: store)
+    @discardableResult
+    func clearActive() -> Bool {
+        routes.endAttempt()
         lastSample = nil
         pendingStealthRefresh = nil
+        deferredEnd = nil
+        retryUnseenEnd = false
+        return state.clearTunnel(in: store)
     }
 }
 

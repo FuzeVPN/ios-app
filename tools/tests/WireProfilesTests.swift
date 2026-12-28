@@ -113,12 +113,54 @@ struct WireProfilesTests {
         let savedAWG = try invoke("getOrCreateAmneziaPublicKey", account) as? String
         precondition(savedWG == wg, "WireGuard identity changed after reload")
         precondition(savedAWG == awg, "AmneziaWG identity changed after reload")
+        try firstRegistration(wg: wg, awg: awg)
         try profiles(wg: wg, awg: awg)
+        try expiryDuringProof()
         try stealth()
         try connections()
         try replacedDevice(awg: awg)
         try rotate(wg: wg, awg: awg)
         print("WireGuard, AmneziaWG, automatic routes and stealth checks passed")
+    }
+
+    static func firstRegistration(wg: String, awg: String) throws {
+        let account = ["account_id": "account"]
+        var request = ["account_id": "account", "public_key": wg, "location_id": "node-a",
+                       "location_name": "Paris A", "city": "Paris", "country_code": "FR"]
+        try expect("session_operation_cancelled") { try invoke("rememberWireGuardRegistration", request) }
+        try store.commit { $0.remove(StoreKeys.currentDevice("account")) }
+        request["public_key"] = awg
+        try expect("session_operation_cancelled") { try invoke("rememberWireGuardRegistration", request) }
+        request["public_key"] = wg
+        try invoke("rememberWireGuardRegistration", request)
+        let raw = try store.snapshot { $0.read(StoreKeys.wireGuardRegistration("account")) }
+        precondition(raw?.contains(wg) == false)
+        try store.commit {
+            $0.clearSessionMaterial()
+            $0.write(StoreKeys.activeUser, "other")
+            $0.write(StoreKeys.accountSession("other"), "other-session")
+        }
+        let other = try invoke("readWireGuardRegistration", ["account_id": "other"])
+        precondition(other == nil)
+        try expect("session_operation_cancelled") { try invoke("readWireGuardRegistration", account) }
+        try store.commit {
+            $0.clearSessionMaterial()
+            $0.write(StoreKeys.activeUser, "account")
+            $0.write(StoreKeys.accountSession("account"), "test-session")
+        }
+        let restored = try invoke("readWireGuardRegistration", account) as? [String: String]
+        precondition(restored?["location_id"] == "node-a" && restored?.count == 4)
+        let slot = StoreKeys.wireGuardPrivateKey("account")
+        let previous = try store.snapshot { $0.read(slot) }
+        let replacement = try WireIdentity()
+        try store.commit { $0.write(slot, replacement.encoded) }
+        let stale = try invoke("readWireGuardRegistration", account)
+        precondition(stale == nil)
+        guard let previous else { preconditionFailure("Missing previous key") }
+        try store.commit {
+            $0.write(slot, previous)
+            $0.write(StoreKeys.currentDevice("account"), "device")
+        }
     }
 
     static func profiles(wg: String, awg: String) throws {
@@ -180,6 +222,43 @@ struct WireProfilesTests {
         }
     }
 
+    static func expiryDuringProof() throws {
+        let saved = MemoryStore.data
+        defer { MemoryStore.data = saved }
+        var request: [String: Any] = target
+        request["destination"] = endpoint
+        request["payload"] = payload.replacingOccurrences(of: "2035-", with: "2019-")
+                                    .replacingOccurrences(of: "2099-", with: "2020-")
+        try invoke("storageImportStealthEntries", request)
+        let expiry = ISO8601DateFormatter().date(from: "2020-12-31T23:59:59Z")!
+        for preference in ["stealth", "automatic"] {
+            var args = target
+            args["preference"] = preference
+            let call = BridgeCall(method: "connectPreparedProfile", arguments: args)
+            let start = try module.stages(for: call, at: expiry.addingTimeInterval(-1))
+            let relay = start.first { $0.owner == .stealth }!
+            // The very same entries have already expired at proof time.
+            try module.didConnect(relay, call: call)
+            let later = expiry.addingTimeInterval(1)
+            if preference == "stealth" {
+                try expect("stealth_entries_unavailable") { _ = try module.stages(for: call, at: later) }
+            } else {
+                let retry = try module.stages(for: call, at: later)
+                precondition(retry.map(\.owner) == [.wireguard, .amneziawg])
+            }
+            // A stale admission must not prove a different server or key.
+            let other = changed(relay, field: "endpoint", to: "192.0.2.9:51820")
+            try expect("session_operation_cancelled") { try module.didConnect(other, call: call) }
+            let unchanged = MemoryStore.data
+            let replacement = try WireIdentity()
+            try store.commit { $0.write(StoreKeys.wireGuardPrivateKey("account"), replacement.encoded) }
+            try expect(preference == "stealth" ? "cached_profile_unavailable" : "session_operation_cancelled") {
+                try module.didConnect(relay, call: call)
+            }
+            MemoryStore.data = unchanged
+        }
+    }
+
     static func connections() throws {
         var requested = target
         requested["preference"] = "automatic"
@@ -197,6 +276,8 @@ struct WireProfilesTests {
         precondition(ipv4[2].connect.args?["stealth"]?["type"]?.stringValue == "vless-reality-raw")
         precondition(ipv4[3].connect.args?["stealth"]?["type"]?.stringValue == "vless-reality-xhttp")
         precondition(ipv4[3].connect.secret?["stealthCandidates"]?.arrayValue?.count == 4)
+        try changesDuringConnect(call: call, dual: plan, ipv4: ipv4)
+        recoveredFallback(plan)
         let path = TunnelPaths.Snapshot(generation: 1, online: true)
         var routes = AutomaticRoutes()
         routes.observe(plan[0], success: false, before: path, after: path)
@@ -207,12 +288,47 @@ struct WireProfilesTests {
 
         // The extension gets what follows a direct stage of Automatic. The
         // stage itself, compared again after the proof, stays the same.
-        let request = plan[0].connect.handingOver(plan.dropFirst().map { $0.connect })
+        let request = plan[0].request(automatic: true, pending: Array(plan.dropFirst()), plan: plan)
         let handed = try TunnelRequest.decode(request.encoded()).automaticStages
         precondition(handed.map { $0.method } == ["wireguard.connectAmneziaWg", "wireguard.connectStealth"])
         precondition(handed[0].args == plan[1].connect.args && handed[0].secret == plan[1].connect.secret)
         precondition(handed[1].secret?["stealthCandidates"]?.arrayValue?.count == 4)
         precondition(plan[0].connect.secret?["automaticStages"] == nil)
+        precondition(!request.hasRoamingStage)
+        // The app tried WireGuard first, or had already marked it blocked
+        // on this network. In both cases the filtered queue is now the same.
+        var filtered = AutomaticRoutes()
+        filtered.observe(plan[0], success: false, before: path, after: path)
+        for queue in [Array(plan.dropFirst()), filtered.plan(plan, path: path)] {
+            let stage = queue[0]
+            precondition(stage.owner == .amneziawg)
+            let attempt = stage.request(automatic: true, pending: Array(queue.dropFirst()), plan: plan)
+            let sent = try TunnelRequest.decode(attempt.encoded())
+            precondition(sent.hasRoamingStage && sent.args == stage.connect.args)
+            precondition(sent.automaticStages.map { $0.method } == ["wireguard.connectStealth"])
+            let roamed = sent.afterRoaming()!
+            precondition(!roamed.hasRoamingStage && roamed.afterRoaming() == nil)
+            precondition(roamed.automaticStages.map { $0.method } == ["wireguard.connect", "wireguard.connectStealth"])
+            precondition(roamed.automaticStages[0].secret == plan[0].connect.secret)
+        }
+        let pair = Array(plan.prefix(2))
+        let directOnly = pair[1].request(automatic: true, pending: [], plan: pair)
+        precondition(directOnly.automaticStages.isEmpty && directOnly.hasRoamingStage)
+        precondition(directOnly.afterRoaming()?.automaticStages.first?.args == plan[0].connect.args)
+        precondition(!pair[1].request(automatic: false, pending: [], plan: pair).hasRoamingStage)
+        let elsewhere = changed(pair[0], field: "endpoint", to: "192.0.2.9:51820")
+        precondition(!pair[1].request(automatic: true, pending: [], plan: [elsewhere]).hasRoamingStage)
+        // Even when both direct stages have failed on A, an Automatic
+        // Stealth connect keeps the pair for recovery after entry expiry.
+        let relay = plan[2].request(automatic: true, pending: Array(plan.dropFirst(3)), plan: plan)
+        var stored = try TunnelRequest.decode(relay.encoded())
+        precondition(stored.automaticStages.isEmpty && !stored.hasRoamingStage)
+        stored.method = "wireguard.connect"
+        precondition(stored.automaticStages.map { $0.method } == [pair[1].connect.method])
+        precondition(stored.automaticStages[0].secret == pair[1].connect.secret)
+        let otherNode = changed(pair[1], field: "endpoint", to: "192.0.2.9:51821")
+        precondition(plan[2].request(automatic: true, pending: [], plan: [otherNode]).secret == plan[2].connect.secret)
+        precondition(plan[2].request(automatic: false, pending: [], plan: plan).secret == plan[2].connect.secret)
 
         // Protocols it reports as frozen are skipped by the next connection
         // of this location on this network only.
@@ -235,6 +351,29 @@ struct WireProfilesTests {
         precondition(routes.plan(plan, path: moved).map(\.owner) == [.stealth, .stealth, .stealth, .stealth])
         precondition(routes.plan([plan[0]], path: moved).count == 1)
         let relocated = changed(plan[0], field: "endpoint", to: "192.0.2.2:51820")
+        // A successful manual run unblocks only its own server. A later
+        // sample can prove it when the initial reply arrived in recovery.
+        var manual = AutomaticRoutes()
+        manual.observe(plan[0], success: false, before: moved, after: moved)
+        manual.observe(plan[1], success: true, before: moved, after: moved)
+        manual.observe(relocated, success: true, before: moved, after: moved)
+        precondition(manual.plan(plan, path: moved).first?.owner == .amneziawg)
+        manual.observe(plan[0], success: true, before: moved, after: moved)
+        precondition(manual.plan(plan, path: moved).first?.owner == .wireguard)
+        manual.observe(plan[0], success: false, before: moved, after: moved)
+        var recovering = sample(.wireguard, frozen: nil)
+        recovering.recovering = true
+        manual.begin(recovering, manual: plan[0])
+        func manualSample(_ status: TunnelSessionStatus, location: String) {
+            manual.follow(status, accountId: plan[0].accountId, deviceId: plan[0].deviceId,
+                          locationId: location, before: moved, after: moved, automatic: false)
+        }
+        manualSample(recovering, location: plan[0].locationId)
+        manualSample(sample(.wireguard, frozen: nil), location: "elsewhere")
+        precondition(manual.plan(plan, path: moved).first?.owner == .amneziawg)
+        manual.begin(recovering, manual: plan[0])
+        manualSample(sample(.wireguard, frozen: [.amneziawg]), location: plan[0].locationId)
+        precondition(manual.plan(plan, path: moved).map(\.owner) == plan.map(\.owner))
         precondition(routes.plan([relocated] + Array(plan.dropFirst()), path: moved).first?.owner == .wireguard)
         // A relaunch lost the plan of the tunnel: any server then counts.
         var relaunched = AutomaticRoutes()
@@ -296,6 +435,46 @@ struct WireProfilesTests {
         precondition(reopened(changes: 5, frozen: [.wireguard]) == .amneziawg)
         precondition(reopened(changes: 5) == .amneziawg)
 
+        // The extension can change networks between standby and proof.
+        roamed.beginAttempt()
+        precondition(!roamed.countNetworks(proof))
+        proof.networkChanges = 2
+        precondition(roamed.countNetworks(proof))
+        precondition(roamed.plan(plan, path: moved).first?.owner == .wireguard)
+        precondition(!roamed.countNetworks(proof))
+
+        // One clock per protocol. A report of the same freeze, even when
+        // repeated by an old extension, cannot extend the day.
+        let start = ContinuousClock().now
+        var instant = start
+        var aged = AutomaticRoutes(now: { instant })
+        let direct = Array(plan.prefix(2))
+        let fallbackStages = Array(plan.prefix(3))
+        aged.observe(plan[0], success: false, before: path, after: path)
+        instant = start.advanced(by: .seconds(86_399))
+        aged.observe(plan[1], success: false, before: path, after: path)
+        precondition(aged.plan(fallbackStages, path: path).first?.owner == .stealth)
+        instant = start.advanced(by: .seconds(86_400))
+        precondition(aged.plan(fallbackStages, path: path).map(\.owner) == [.wireguard, .stealth])
+        for age in [nil, 86_399, 86_400] as [Int?] {
+            instant = start
+            var timed = AutomaticRoutes(now: { instant })
+            _ = timed.plan(direct, path: path)
+            var report = sample(.amneziawg, frozen: [.wireguard])
+            if let age { report.blockedAgeSeconds = ["wireguard": age] }
+            func follow() {
+                timed.follow(report, accountId: plan[0].accountId, deviceId: plan[0].deviceId,
+                             locationId: plan[0].locationId, before: path, after: path)
+            }
+            follow()
+            let first: TunnelOwner = age == 86_400 ? .wireguard : .amneziawg
+            precondition(timed.plan(direct, path: path).first?.owner == first)
+            instant = start.advanced(by: age == nil ? .seconds(86_400) : .milliseconds(500))
+            if age != nil { report.blockedAgeSeconds = ["wireguard": 86_400] }
+            follow()
+            precondition(timed.plan(direct, path: path).first?.owner == .wireguard)
+        }
+
         // On the same path, a server that changed its address or its key was
         // never tried. The other protocol keeps its own result.
         precondition(plan[0].connect.args?["endpoint"]?.stringValue == endpoint)
@@ -341,6 +520,108 @@ struct WireProfilesTests {
         try module.didConnect(plan[0], call: call)
         // rotate checks that a new key forgets the entries: bring them back.
         try stealth()
+    }
+
+    static func changesDuringConnect(call: BridgeCall, dual: [TunnelStage], ipv4: [TunnelStage]) throws {
+        let path = TunnelPaths.Snapshot(generation: 1, online: true)
+        let moved = TunnelPaths.Snapshot(generation: 2, online: true)
+        let offline = TunnelPaths.Snapshot(generation: 2, online: false)
+        var attempts = TunnelAttempts()
+        attempts.sent(ipv4[0])
+        attempts.sent(ipv4[2])
+        // A new plan with new request IDs keeps the exact relay order.
+        // One IPv4 address can still serve two different transports.
+        let rebuilt = try module.stages(for: call, ipv6: true)
+        precondition(rebuilt[2].connect.id != ipv4[2].connect.id)
+        precondition(attempts.remainingRelays(rebuilt).map { $0.connect.args } ==
+            dual.dropFirst(3).map { $0.connect.args })
+        attempts.sent(rebuilt[3])
+        precondition(attempts.remainingRelays(ipv4).map { $0.connect.args } == [ipv4[3].connect.args])
+        attempts.sent(ipv4[3])
+        precondition(attempts.remainingRelays(ipv4).isEmpty)
+        precondition(attempts.remainingRelays(dual).map { $0.connect.args } == [dual[5].connect.args])
+        // The relay expired. Only the previously skipped direct option remains.
+        precondition(attempts.remainingDirect(dual).map(\.owner) == [.amneziawg])
+        attempts.sent(dual[1])
+        precondition(attempts.remainingDirect(dual).isEmpty)
+        precondition(!attempts.restartIfMoved(before: path, after: path, providerMoved: false))
+        precondition(!attempts.restartIfMoved(before: path, after: offline, providerMoved: true))
+        // Either observer can establish the move, but never start two new rounds.
+        var runnerFirst = attempts
+        precondition(attempts.restartIfMoved(before: path, after: path, providerMoved: true))
+        precondition(!attempts.restartIfMoved(before: path, after: moved, providerMoved: false))
+        precondition(runnerFirst.restartIfMoved(before: path, after: moved, providerMoved: false))
+        precondition(!runnerFirst.restartIfMoved(before: moved, after: moved, providerMoved: true))
+        for reset in [attempts, runnerFirst] {
+            precondition(reset.remainingDirect(dual).map(\.owner) == [.wireguard, .amneziawg])
+            precondition(reset.remainingRelays(dual).count == 4)
+        }
+    }
+
+    static func recoveredFallback(_ plan: [TunnelStage]) {
+        let path = TunnelPaths.Snapshot(generation: 1, online: true)
+        let moved = TunnelPaths.Snapshot(generation: 2, online: true)
+        var proof = TunnelSessionStatus(owner: .amneziawg, phase: .tunnel, killSwitch: false, ipv4Only: false,
+                                        engineRunning: true, peerHealthy: false, connectInFlight: false,
+                                        relayPort: nil, recovering: true, networkChanges: 0)
+        var instant = ContinuousClock().now
+        var routes = AutomaticRoutes(now: { instant })
+        routes.beginAttempt()
+        _ = routes.plan(plan, path: path)
+        routes.begin(proof)
+        routes.awaitFallback(for: plan[0], before: path, after: path)
+        func next(_ routes: AutomaticRoutes, _ sample: TunnelSessionStatus,
+                  on network: TunnelPaths.Snapshot, location: String? = nil) -> [TunnelOwner] {
+            var tested = routes
+            tested.countNetworks(sample)
+            tested.follow(sample, accountId: plan[0].accountId, deviceId: plan[0].deviceId,
+                          locationId: location ?? plan[0].locationId, before: network, after: network)
+            return tested.plan(plan, path: network).map(\.owner)
+        }
+        let all = plan.map(\.owner)
+        let withoutFirst = Array(all.dropFirst())
+        precondition(next(routes, proof, on: path) == all)
+        proof.recovering = false
+        precondition(next(routes, proof, on: path) == all)
+        proof.peerHealthy = true
+        proof.connectInFlight = true
+        precondition(next(routes, proof, on: path) == all)
+        proof.connectInFlight = false
+        precondition(next(routes, proof, on: path) == withoutFirst)
+        precondition(next(routes, proof, on: path, location: "elsewhere") == all)
+        precondition(next(routes, proof, on: moved) == all)
+        proof.networkChanges = 2
+        precondition(next(routes, proof, on: path) == all)
+        proof.networkChanges = 0
+        proof.owner = .wireguard
+        precondition(next(routes, proof, on: path) == all)
+        proof.owner = .stealth
+        precondition(next(routes, proof, on: path) == withoutFirst)
+        // The first healthy fallback starts the clock. Reading its status
+        // again must not buy another day for the initial direct failure.
+        var confirmed = routes
+        instant = instant.advanced(by: .seconds(90))
+        func healthySample() {
+            confirmed.follow(proof, accountId: plan[0].accountId, deviceId: plan[0].deviceId,
+                             locationId: plan[0].locationId, before: path, after: path)
+        }
+        healthySample()
+        instant = instant.advanced(by: .seconds(86_399))
+        healthySample()
+        precondition(confirmed.plan(plan, path: path).map(\.owner) == withoutFirst)
+        instant = instant.advanced(by: .seconds(1))
+        healthySample()
+        precondition(confirmed.plan(plan, path: path).map(\.owner) == all)
+        var rebound = routes
+        rebound.follow(proof, accountId: plan[0].accountId, deviceId: "another-device",
+                       locationId: plan[0].locationId, before: path, after: path)
+        precondition(next(rebound, proof, on: path) == all)
+        var stopped = routes
+        stopped.endAttempt()
+        precondition(next(stopped, proof, on: path) == all)
+        routes.beginAttempt()
+        _ = routes.plan(plan, path: path)
+        precondition(next(routes, proof, on: path) == all)
     }
 
     /// The memory of Automatic lives as long as the network it was made on.

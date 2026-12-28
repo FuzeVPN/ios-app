@@ -302,7 +302,7 @@ class AppLocalizationsSq extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Rekomandohet. FuzeVPN përdor lidhjen më të shpejtë dhe ndryshon protokollin vetëm nëse rrjeti juaj e bllokon atë. Nuk keni nevojë të rregulloni asgjë.';
+      'Rekomandohet. Nëse lidhja dështon ose nuk përgjigjet më, FuzeVPN mund të provojë një protokoll tjetër. Nuk keni nevojë të rregulloni asgjë.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -396,6 +396,9 @@ class AppLocalizationsSq extends AppLocalizations {
 
   @override
   String get verification_resend => 'Ridërgo emailin';
+
+  @override
+  String get verification_requestReceived => 'Kërkesa juaj u pranua.';
 
   @override
   String get migration_title => 'Ndryshimi i vendndodhjes';
@@ -589,7 +592,7 @@ class AppLocalizationsSq extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'VPN-ja mbetet aktive kur largoheni nga aplikacioni. Për ta ndaluar, përdorni «Shkëputu» te skeda Lidhja.';
+      'VPN-ja mund të funksionojë në sfond. Gjatë rinovimit të certifikatës OpenVPN, lidhja mund të ndërpritet dhe rilidhja mund të vonohet. Për ta ndaluar, përdorni «Shkëputu» te skeda Lidhja.';
 
   @override
   String get theme_system => 'Sistemi';
@@ -917,6 +920,7 @@ class AppLocalizationsSq extends AppLocalizations {
       'network_captive_portal': 'Kërkohet hyrja në rrjet',
       'network_unvalidated': 'Rrjet pa internet',
       'api_unreachable': 'FuzeVPN nuk përgjigjet',
+      'guest_checkout_pending': 'Pagesa po përpunohet',
       'guest_claim_pending': 'Blerje për t’u përfunduar',
       'other': 'Shërbimi nuk disponohet',
     });
@@ -997,8 +1001,10 @@ class AppLocalizationsSq extends AppLocalizations {
           'Ky rrjet nuk duket se jep qasje në internet. Provoni një rrjet tjetër.',
       'api_unreachable':
           'FuzeVPN nuk përgjigjet nga ky rrjet. Provoni më vonë ose përdorni një rrjet tjetër.',
+      'guest_checkout_pending':
+          'Në faqen e internetit po përpunohet një pagesë për këtë adresë. Provoni përsëri kur të përfundojë.',
       'guest_claim_pending':
-          'Një blerje e bërë në faqen e internetit pret të përfundohet për këtë adresë. Hapni emailin që sapo ju dërguam.',
+          'Një blerje e bërë në faqen e internetit pret të përfundohet për këtë adresë. Hapni lidhjen që morët me email ose kontaktoni ekipin e mbështetjes.',
       'other': 'Ndodhi një gabim i serverit. Provoni përsëri më vonë.',
     });
     return '$_temp0';
@@ -1078,9 +1084,9 @@ class AppLocalizationsSq extends AppLocalizations {
       'wireguard_configuration_invalid':
           'Konfigurimi WireGuard është i pavlefshëm',
       'wireguard_operation_pending': 'Veprimi WireGuard është ende aktiv',
-      'wireguard_start_failed': 'Nisja e WireGuard u refuzua',
+      'wireguard_start_failed': 'Nisja e $protocol u refuzua',
       'wireguard_stop_timeout': 'Ndalimi i WireGuard nuk u konfirmua',
-      'wireguard_handshake_timeout': 'WireGuard nuk u përgjigj',
+      'wireguard_handshake_timeout': '$protocol nuk u përgjigj',
       'openvpn_connection_timeout': 'OpenVPN nuk u përgjigj',
       'openvpn_core_unavailable': 'Motori OpenVPN nuk disponohet',
       'openvpn_operation_pending': 'Sesioni OpenVPN është ende aktiv',
@@ -1230,7 +1236,7 @@ class AppLocalizationsSq extends AppLocalizations {
       'wireguard_operation_pending':
           'Veprimi i mëparshëm WireGuard nuk e ka liruar ende shërbimin e tij nativ.',
       'wireguard_start_failed':
-          'Motori WireGuard refuzoi aktivizimin e konfigurimit.',
+          'Motori $protocol refuzoi aktivizimin e konfigurimit.',
       'wireguard_stop_timeout':
           'Shërbimi WireGuard nuk konfirmoi lirimin e ndërfaqes VPN brenda kohës së caktuar.',
       'wireguard_handshake_timeout':
@@ -1313,8 +1319,7 @@ class AppLocalizationsSq extends AppLocalizations {
           'Një thirrje JNI te OpenVPN Core e kaloi kohëzgjatjen maksimale.',
       'openvpn_start_failed':
           'Shërbimi Android është gati, por OpenVPN Core nuk pranoi nisjen e profilit.',
-      'openvpn_connection_failed':
-          'OpenVPN Core u ndal përpara se të emetonte ngjarjen CONNECTED.',
+      'openvpn_connection_failed': 'Nisni një lidhje të re në aplikacion.',
       'openvpn_core_status_error':
           'Cikli nativ i OpenVPN përfundoi me gabim, pa një ngjarje përfundimtare më specifike.',
       'openvpn_stopped_before_connected':
@@ -2306,6 +2311,10 @@ class AppLocalizationsSq extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'Llogaria juaj u krijua. Abonimi dhe qasja juaj në VPN u ruajtën.';
+
+  @override
+  String get guest_claimRecovered =>
+      'Llogaria që krijuat më parë u rikthye. Adresa e emailit dhe fjalëkalimi që sapo futët nuk u ruajtën.';
 
   @override
   String get guest_emailExists =>

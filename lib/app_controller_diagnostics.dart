@@ -20,16 +20,17 @@ extension VpnDiagnostics on VpnAppController {
       _diagnostics?.status ?? DiagnosticStatus.idle;
   DiagnosticReceipt? get diagnosticReceipt => _diagnostics?.lastReceipt;
   bool get diagnosticCanRetry => _diagnostics?.canRetry ?? false;
+  DiagnosticPlatformGateway? get _diagnosticPlatform {
+    final Object tunnel = _tunnel;
+    return tunnel is DiagnosticPlatformGateway ? tunnel : null;
+  }
+
   bool get canExportDiagnosticReport =>
-      diagnosticReport != null && _tunnel is DiagnosticPlatformGateway;
+      diagnosticReport != null && _diagnosticPlatform != null;
 
   /// The native picker accepts one export at a time; a second request is
   /// ignored until the first one has completed.
-  bool get diagnosticExporting => _diagnosticExports[this] != null;
-
-  void _diagnosticsChanged() {
-    if (!_disposed) _notifyDiagnosticListeners();
-  }
+  bool get diagnosticExporting => _diagnosticExportEpoch != null;
 
   void _syncDiagnosticSession() {
     // The server owns the expiry of a session it delivered here: a device
@@ -38,8 +39,13 @@ extension VpnDiagnostics on VpnAppController {
         ? _session
         : null;
     final bool valid = session != null && _sessionLive(session);
+    final owner = valid ? profile!.userId : null;
+    if (owner != _diagnosticOwner) {
+      _diagnosticOwner = owner;
+      _resetDiagnosticCollection();
+    }
     _diagnostics?.setSession(
-      accountId: valid ? profile!.userId : null,
+      accountId: owner,
       token: valid ? token : null,
       // That clock cannot judge a session it already places in the past,
       // nor a renewable one, whose access is renewed before each send.
@@ -62,20 +68,28 @@ extension VpnDiagnostics on VpnAppController {
     }
   }
 
+  bool _ownsDiagnosticPreference(
+    int epoch,
+    SessionOperation operation,
+    String? account,
+  ) =>
+      !_disposed &&
+      epoch == _diagnosticPreferenceEpoch &&
+      operation.isCurrent &&
+      isSignedIn &&
+      profile?.userId == account;
+
   Future<void> _restoreAutomaticDiagnostics(String userId) async {
     final epoch = ++_diagnosticPreferenceEpoch;
     final operation = _sessionOperation;
-    final preferences = _preferences;
+    final Object preferences = _preferences;
     if (preferences is! DiagnosticPreferenceStore) return;
     try {
-      final enabled = await (preferences as DiagnosticPreferenceStore)
+      final enabled = await preferences
           .readAutomaticDiagnostics(userId: userId)
           .timeout(const Duration(seconds: 2));
-      if (!_disposed &&
-          epoch == _diagnosticPreferenceEpoch &&
-          operation.isCurrent &&
-          canSendDiagnosticReport &&
-          profile?.userId == userId) {
+      if (_ownsDiagnosticPreference(epoch, operation, userId) &&
+          canSendDiagnosticReport) {
         _diagnostics?.setAutomaticConsent(enabled);
       }
     } catch (_) {
@@ -93,11 +107,11 @@ extension VpnDiagnostics on VpnAppController {
   }
 
   Future<void> _loadDiagnosticMetadata() async {
-    final platform = _tunnel;
-    if (platform is! DiagnosticPlatformGateway) return;
-    final metadata = await (platform as DiagnosticPlatformGateway)
-        .diagnosticMetadata()
-        .timeout(const Duration(seconds: 3));
+    final platform = _diagnosticPlatform;
+    if (platform == null) return;
+    final metadata = await platform.diagnosticMetadata().timeout(
+      const Duration(seconds: 3),
+    );
     if (!_disposed) _diagnostics?.setMetadata(metadata);
   }
 
@@ -105,13 +119,11 @@ extension VpnDiagnostics on VpnAppController {
   /// diagnostic metadata (versionName, versionCode): `<version> (<build>)`, the
   /// version alone, or null when it is unknown. Never throws.
   Future<String?> installedVersionLabel() async {
-    final platform = _tunnel;
-    if (platform is! DiagnosticPlatformGateway) return null;
+    final platform = _diagnosticPlatform;
+    if (platform == null) return null;
     try {
       final metadata = DiagnosticMetadata.fromJson(
-        await (platform as DiagnosticPlatformGateway)
-            .diagnosticMetadata()
-            .timeout(const Duration(seconds: 2)),
+        await platform.diagnosticMetadata().timeout(const Duration(seconds: 2)),
       );
       final version = metadata.appVersion;
       if (version == null) return null;
@@ -138,26 +150,12 @@ extension VpnDiagnostics on VpnAppController {
     if (!enabled) _diagnostics.setAutomaticConsent(false);
     notifyListeners();
     try {
-      final preferences = _preferences;
+      final Object preferences = _preferences;
       if (preferences is! DiagnosticPreferenceStore) {
         throw StateError('diagnostics_preference_unavailable');
       }
-      // A timeout cannot cancel a native write. Keep their actual completion
-      // order so a late enable can never undo a more recent revocation.
-      final write = _diagnosticPreferenceWrites.then(
-        (_) => (preferences as DiagnosticPreferenceStore)
-            .writeAutomaticDiagnostics(enabled ? userId : null),
-      );
-      _diagnosticPreferenceWrites = write.then<void>(
-        (_) {},
-        onError: (Object _) {},
-      );
-      await write;
-      if (!_disposed &&
-          epoch == _diagnosticPreferenceEpoch &&
-          operation.isCurrent &&
-          isSignedIn &&
-          profile?.userId == userId) {
+      await _writeDiagnosticConsent(preferences, enabled ? userId : null);
+      if (_ownsDiagnosticPreference(epoch, operation, userId)) {
         _diagnostics.setAutomaticConsent(enabled);
       }
     } catch (_) {
@@ -183,17 +181,70 @@ extension VpnDiagnostics on VpnAppController {
     _diagnosticsPreferenceSaving = false;
     diagnosticsPreferenceFailed = false;
     service.setAutomaticConsent(false);
-    final preferences = _preferences;
+    final Object preferences = _preferences;
     if (preferences is! DiagnosticPreferenceStore) return;
-    // After any earlier write, so that a late enable cannot outlive it.
+    unawaited(_writeDiagnosticConsent(preferences, null));
+  }
+
+  // Keep the native writes ordered even after a failure. Only the caller
+  // awaiting this specific change needs to report its error.
+  Future<void> _writeDiagnosticConsent(
+    DiagnosticPreferenceStore store,
+    String? userId,
+  ) {
     final write = _diagnosticPreferenceWrites.then(
-      (_) => (preferences as DiagnosticPreferenceStore)
-          .writeAutomaticDiagnostics(null),
+      (_) => store.writeAutomaticDiagnostics(userId),
     );
     _diagnosticPreferenceWrites = write.then<void>(
       (_) {},
       onError: (Object _) {},
     );
+    return write;
+  }
+
+  /// Untimed initial states can be displayed, never used as measurements.
+  /// After resume even the display needs a new, timed observation.
+  bool _freshTunnelSample(
+    DateTime? measured,
+    DateTime now, {
+    bool display = false,
+  }) {
+    final resumed = _diagnosticResumeAt;
+    if (measured == null) return display && resumed == null;
+    final age = now.difference(measured);
+    return !age.isNegative &&
+        age <= const Duration(seconds: 3) &&
+        (resumed == null || measured.isAfter(resumed));
+  }
+
+  /// Suspend the claim of connection without stopping the native session.
+  bool _updateTunnelPresentation() {
+    final checking =
+        PlatformFeatures.isIos &&
+        tunnelState.isConnected &&
+        (_diagnosticReconciliation != null ||
+            !_freshTunnelSample(
+              tunnelState.observedAt,
+              DateTime.now(),
+              display: true,
+            ));
+    if (checking == _checkingTunnelSample) return false;
+    _checkingTunnelSample = checking;
+    return true;
+  }
+
+  /// Check ownership after an asynchronous metadata read. Guest renewal
+  /// replaces the access operation within the same visit. Logout cancels an
+  /// existing read but still permits a new signed-out report.
+  bool Function() captureDiagnosticOwner() {
+    final lineage = _sessionOperation.lineage;
+    final termination = _terminationGeneration;
+    final account = profile?.userId;
+    return () =>
+        !_disposed &&
+        termination == _terminationGeneration &&
+        identical(lineage, _sessionOperation.lineage) &&
+        profile?.userId == account;
   }
 
   Future<void> runDiagnostics({required bool sendReport}) async {
@@ -202,13 +253,10 @@ extension VpnDiagnostics on VpnAppController {
     _syncDiagnosticSession();
     final epoch = ++_diagnosticCollectionEpoch;
     final consentEpoch = ++_diagnosticManualConsentEpoch;
-    final operation = _sessionOperation;
-    final account = profile?.userId;
-    bool current() =>
-        !_disposed &&
-        epoch == _diagnosticCollectionEpoch &&
-        identical(operation, _sessionOperation) &&
-        profile?.userId == account;
+    final sameOwner = captureDiagnosticOwner();
+    final revision = _tunnelStateRevision;
+    final before = tunnelState;
+    bool current() => epoch == _diagnosticCollectionEpoch && sameOwner();
     _diagnosticsCollecting = true;
     diagnosticsPreparationFailed = false;
     diagnosticExportFailed = false;
@@ -217,84 +265,94 @@ extension VpnDiagnostics on VpnAppController {
       await _loadDiagnosticMetadata();
       if (!current()) return;
       VpnRuntimeState? observed;
-      try {
-        if (_tunnel is DiagnosticPlatformGateway) {
-          observed = await (_tunnel as DiagnosticPlatformGateway)
-              .diagnosticSnapshot()
-              .timeout(const Duration(seconds: 3));
-        }
-      } catch (_) {
-        /* An unobserved state remains unknown. */
-      }
-      if (!current()) return;
-      final sample = observed ?? tunnelState;
-      SystemVpnProtection protection =
-          observed?.systemProtection ?? const SystemVpnProtection();
-      if (_tunnel is VpnSystemProtectionGateway) {
+      const timeout = Duration(seconds: 3);
+      if (_diagnosticPlatform case final platform?) {
         try {
-          protection = await (_tunnel as VpnSystemProtectionGateway)
-              .getSystemVpnProtection()
-              .timeout(const Duration(seconds: 3));
+          observed = await platform.diagnosticSnapshot().timeout(timeout);
         } catch (_) {
-          /* Preserve only independently observed fields. */
+          // A missing observation stays unknown.
+        }
+        if (!current()) return;
+      }
+      SystemVpnProtection? settings;
+      final Object tunnel = _tunnel;
+      if (tunnel is VpnSystemProtectionGateway) {
+        try {
+          settings = await tunnel.getSystemVpnProtection().timeout(timeout);
+        } catch (_) {
+          // Retain independently observed settings.
+        }
+        if (!current()) return;
+      }
+      // iOS can publish a newer observation while either channel is awaited.
+      // Use that entire sample (including a simple counter update) or report
+      // uncertainty if a local transition superseded the native observation.
+      final changed =
+          revision != _tunnelStateRevision || !identical(before, tunnelState);
+      if (PlatformFeatures.isIos && (changed || _stoppingTunnel)) {
+        final latest = _tunnelSamples.value;
+        observed = sessionTermination == null && identical(latest, tunnelState)
+            ? latest
+            : null;
+        settings = null;
+      }
+      final protection =
+          settings ?? observed?.systemProtection ?? const SystemVpnProtection();
+      final now = DateTime.now();
+      final measured = observed?.observedAt;
+      if (PlatformFeatures.isIos && observed != null) {
+        // The iOS bridge reads a passive cache. Even getState can hand back
+        // that cache on timeout. A connected provider normally reports every
+        // second. Allow three seconds, but never cross a foreground boundary.
+        if (_appInBackground ||
+            _diagnosticReconciliation != null ||
+            observed.isTunnelStatusUnknown ||
+            (observed.isConnected && !_freshTunnelSample(measured, now))) {
+          observed = null;
         }
       }
-      if (!current()) return;
-      final protocol = sample.protocol ?? selectedProtocol;
-      // Business certificate/storage reads may clean corrupt records. A
-      // diagnostic must not invoke them merely to populate an optional field.
-      if (!current()) return;
-      final now = DateTime.now();
+      // Only a live iOS connection owns its counters. A failed stop may
+      // retain the preceding connection's traffic, but still reports its error.
+      final connection = observed?.isConnected == true ? observed : null;
+      final metrics = PlatformFeatures.isIos ? connection : observed;
+      final (phase, state, result) = _diagnosticReading(observed);
+      final termination = sessionTermination;
       final snapshot = <String, Object?>{
-        'phase': observed == null ? 'unknown' : _diagnosticPhase(sample.phase),
-        if (observed != null && sample.ipFamilies.isNotEmpty)
-          'ip_families': sample.ipFamilies,
-        // Android settings: the bridge of iOS answers false for both.
-        if (PlatformFeatures.supportsSystemProtection) ...{
-          if (protection.alwaysOn != null) 'always_on': protection.alwaysOn,
-          if (protection.lockdown != null) 'lockdown': protection.lockdown,
+        'phase': phase,
+        if (measured != null && !measured.isAfter(now))
+          'freshness_ms': now.difference(measured).inMilliseconds,
+        if (metrics != null) ...{
+          if (metrics.ipFamilies.isNotEmpty) 'ip_families': metrics.ipFamilies,
+          if (metrics.latestHandshake case final time?)
+            'handshake_age_ms': now.difference(time).inMilliseconds,
+          'bytes_sent': ?metrics.sentBytes,
+          'bytes_received': ?metrics.receivedBytes,
         },
-        if (observed != null &&
-            sample.isConnected &&
-            sample.connectedAt != null)
-          'connection_duration_ms': now
-              .difference(sample.connectedAt!)
-              .inMilliseconds,
-        if (observed != null && sample.latestHandshake != null)
-          'handshake_age_ms': now
-              .difference(sample.latestHandshake!)
-              .inMilliseconds,
-        if (observed != null && sample.sentBytes != null)
-          'bytes_sent': sample.sentBytes,
-        if (observed != null && sample.receivedBytes != null)
-          'bytes_received': sample.receivedBytes,
+        if (PlatformFeatures.supportsSystemProtection) ...{
+          'always_on': ?protection.alwaysOn,
+          'lockdown': ?protection.lockdown,
+        },
+        if (connection?.connectedAt case final started?)
+          'connection_duration_ms': now.difference(started).inMilliseconds,
         'recovery_state': switch (protection.resumeState) {
           SystemProtectionResumeState.waitingNetwork => 'pending',
           SystemProtectionResumeState.restoring => 'retrying',
           SystemProtectionResumeState.blocked => 'failed',
           _ => 'unknown',
         },
-        if (sessionTermination != null)
-          'cleanup_state': sessionTermination!.isComplete
+        if (termination != null)
+          'cleanup_state': termination.isComplete
               ? 'completed'
-              : sessionTermination!.inProgress
+              : termination.inProgress
               ? 'pending'
               : 'failed',
       };
       final checks = <Map<String, Object?>>[
         {
           'id': 'tunnel_connection',
-          'result': observed == null
-              ? 'unknown'
-              : sample.isConnected
-              ? 'passed'
-              : sample.phase == VpnRuntimePhase.error
-              ? 'failed'
-              : 'skipped',
-          if (observed != null &&
-              sample.phase == VpnRuntimePhase.error &&
-              sample.messageCode != null)
-            'code': sample.messageCode,
+          'result': result,
+          if (observed?.phase == VpnRuntimePhase.error)
+            'code': ?observed!.messageCode,
         },
         {'id': 'handshake', 'result': 'unknown'},
         {'id': 'certificate', 'result': 'skipped'},
@@ -307,8 +365,9 @@ extension VpnDiagnostics on VpnAppController {
       final report = service.prepareFull(
         snapshot: snapshot,
         checks: checks,
-        state: observed == null ? 'unknown' : _diagnosticState(sample),
-        protocol: protocol.apiValue,
+        state: state,
+        protocol:
+            ((observed ?? tunnelState).protocol ?? selectedProtocol).apiValue,
       );
       // Signed out, the service answers that an account is required.
       if (sendReport &&
@@ -333,48 +392,49 @@ extension VpnDiagnostics on VpnAppController {
     await _diagnostics?.retryManual();
   }
 
-  Future<void> exportDiagnosticReport() async {
+  Future<void> exportDiagnosticReport({DiagnosticReport? displayed}) async {
     final report = diagnosticReport;
-    final platform = _tunnel;
+    final platform = _diagnosticPlatform;
     if (_disposed ||
         report == null ||
-        platform is! DiagnosticPlatformGateway ||
+        (displayed != null && !identical(displayed, report)) ||
+        platform == null ||
         diagnosticExporting) {
       return;
     }
-    final export = _DiagnosticExport(_diagnosticCollectionEpoch);
-    _diagnosticExports[this] = export;
+    final epoch = _diagnosticCollectionEpoch;
+    _diagnosticExportEpoch = epoch;
     diagnosticExportFailed = false;
     notifyListeners();
     var failed = false;
     try {
-      await (platform as DiagnosticPlatformGateway).exportDiagnosticReport(
-        report.json,
-      );
+      await platform.exportDiagnosticReport(report.json);
     } on NativeVpnException catch (error) {
       // Another export still owns the picker: this request did not fail.
       failed = error.code != 'diagnostic_export_in_progress';
     } catch (_) {
       failed = true;
     } finally {
-      if (identical(_diagnosticExports[this], export)) {
-        _diagnosticExports[this] = null;
-      }
+      _diagnosticExportEpoch = null;
     }
     if (_disposed) return;
     // A new run or a cleared report supersedes the outcome of this export.
-    if (failed && export.collectionEpoch == _diagnosticCollectionEpoch) {
+    if (failed && epoch == _diagnosticCollectionEpoch) {
       diagnosticExportFailed = true;
     }
     notifyListeners();
   }
 
-  void clearDiagnosticReport() {
+  void _resetDiagnosticCollection() {
     _diagnosticManualConsentEpoch++;
     _diagnosticCollectionEpoch++;
     _diagnosticsCollecting = false;
     diagnosticsPreparationFailed = false;
     diagnosticExportFailed = false;
+  }
+
+  void clearDiagnosticReport() {
+    _resetDiagnosticCollection();
     _diagnostics?.clearPrepared();
     if (!_disposed) notifyListeners();
   }
@@ -393,20 +453,12 @@ extension VpnDiagnostics on VpnAppController {
     if (_disposed || _diagnostics == null) return;
     try {
       _syncDiagnosticSession();
-      final stage = _diagnosticErrorStage(code, domain);
+      final (stage, operation) = _diagnosticError(code, domain);
       _diagnostics.recordError(
         code,
         domain: domain,
         stage: stage,
-        operation: stage == 'disconnect' || stage == 'cleanup'
-            ? 'disconnect'
-            : stage == 'recovery'
-            ? 'restore'
-            : stage == 'certificate_renewal'
-            ? 'renew'
-            : domain == 'api'
-            ? 'refresh'
-            : 'connect',
+        operation: operation,
         protocol:
             (protocol ?? tunnelState.protocol ?? selectedProtocol).apiValue,
         state: 'error',
@@ -424,15 +476,16 @@ extension VpnDiagnostics on VpnAppController {
     }
     try {
       _syncDiagnosticSession();
+      final (stage, _, _) = _diagnosticReading(state);
+      final failed = state.phase == VpnRuntimePhase.error;
+      final code = failed ? state.messageCode : null;
       _diagnostics?.recordEvent(
         source: 'native',
-        stage: _diagnosticPhase(state.phase),
-        event: state.phase == VpnRuntimePhase.error ? 'error' : 'info',
-        code: state.phase == VpnRuntimePhase.error ? state.messageCode : null,
+        stage: stage,
+        event: failed ? 'error' : 'info',
+        code: code,
       );
-      if (state.phase == VpnRuntimePhase.error && state.messageCode != null) {
-        _recordDiagnosticError(state.messageCode!, protocol: state.protocol);
-      }
+      if (code != null) _recordDiagnosticError(code, protocol: state.protocol);
     } catch (_) {
       /* Observation must not influence state handling. */
     }
@@ -456,66 +509,71 @@ extension VpnDiagnostics on VpnAppController {
   }
 }
 
-/// In-flight export per controller. An extension cannot declare fields, so the
-/// state is attached here without widening the controller's own declaration.
-final Expando<_DiagnosticExport> _diagnosticExports =
-    Expando<_DiagnosticExport>('diagnosticExport');
-
-final class _DiagnosticExport {
-  _DiagnosticExport(this.collectionEpoch);
-
-  final int collectionEpoch;
-}
-
-String _diagnosticState(VpnRuntimeState state) => state.isReconnecting
-    ? 'recovering'
-    : switch (state.phase) {
-        VpnRuntimePhase.idle => 'disconnected',
-        VpnRuntimePhase.authorizing ||
-        VpnRuntimePhase.preparing ||
-        VpnRuntimePhase.connecting => 'connecting',
-        _ => state.phase.name,
-      };
-
-String _diagnosticPhase(VpnRuntimePhase phase) => switch (phase) {
-  VpnRuntimePhase.idle || VpnRuntimePhase.connected => 'completed',
-  VpnRuntimePhase.authorizing => 'authentication',
-  VpnRuntimePhase.preparing => 'enrollment',
-  VpnRuntimePhase.connecting => 'handshake',
-  VpnRuntimePhase.disconnecting => 'disconnect',
-  VpnRuntimePhase.error => 'unknown',
+// The event, snapshot and connection check use the same phase projection.
+(String, String, String) _diagnosticReading(
+  VpnRuntimeState? sample,
+) => switch (sample?.phase) {
+  null => ('unknown', 'unknown', 'unknown'),
+  VpnRuntimePhase.idle => ('completed', 'disconnected', 'skipped'),
+  VpnRuntimePhase.authorizing => ('authentication', 'connecting', 'skipped'),
+  VpnRuntimePhase.preparing => ('enrollment', 'connecting', 'skipped'),
+  VpnRuntimePhase.connecting => (
+    'handshake',
+    sample!.isReconnecting ? 'recovering' : 'connecting',
+    'skipped',
+  ),
+  VpnRuntimePhase.connected => ('completed', 'connected', 'passed'),
+  VpnRuntimePhase.disconnecting => ('disconnect', 'disconnecting', 'skipped'),
+  VpnRuntimePhase.error => ('unknown', 'error', 'failed'),
 };
 
-String _diagnosticErrorStage(String code, String domain) {
-  if (code.contains('storage')) return 'storage';
-  if (code.contains('stop') || code.contains('disconnect')) return 'disconnect';
+// Keep the first matching stage and its operation together. An API error
+// uses 'refresh' unless it names a more specific interrupted operation.
+(String, String) _diagnosticError(String code, String domain) {
+  final api = domain == 'api';
+  final fallback = api ? 'refresh' : 'connect';
+  if (code.contains('storage')) return ('storage', fallback);
+  if (_marksDisconnect(code)) return ('disconnect', 'disconnect');
   if (code.contains('cleanup') || code.contains('clear_failed')) {
-    return 'cleanup';
+    return ('cleanup', 'disconnect');
   }
-  if (code.contains('resume') || code.contains('recovery')) return 'recovery';
-  if (code.contains('renew')) return 'certificate_renewal';
-  if (code.startsWith('tls_') || code.contains('handshake')) return 'handshake';
-  if (code.contains('certificate')) return 'certificate';
-  if (code.startsWith('tun_')) return 'adapter_create';
-  if (code.contains('service')) return 'service_start';
-  if (domain == 'api') return 'api_response';
-  return 'tunnel_start';
+  if (code.contains('resume') || code.contains('recovery')) {
+    return ('recovery', 'restore');
+  }
+  if (code.contains('renew')) return ('certificate_renewal', 'renew');
+  if (code.startsWith('tls_') || code.contains('handshake')) {
+    return ('handshake', fallback);
+  }
+  if (code.contains('certificate')) return ('certificate', fallback);
+  if (code.startsWith('tun_')) return ('adapter_create', fallback);
+  if (code.contains('service')) return ('service_start', fallback);
+  return (api ? 'api_response' : 'tunnel_start', fallback);
 }
 
+bool _marksDisconnect(String value) =>
+    value.contains('disconnect') || value.contains('stop');
+
 String _diagnosticTimingStage(String stage) {
+  const storage = {
+    'rpc.cacheWireGuardProfile',
+    'rpc.cacheAmneziaProfile',
+    'rpc.discardPreparedProfile',
+    'rpc.readPreparedTarget',
+    'rpc.hasCachedProfile',
+  };
   if (stage.startsWith('storage.') ||
-      stage == 'rpc.cacheWireGuardProfile' ||
-      stage == 'rpc.cacheAmneziaProfile' ||
-      stage == 'rpc.discardPreparedProfile' ||
-      stage == 'rpc.readPreparedTarget' ||
-      stage == 'rpc.hasCachedProfile') {
+      stage.startsWith('rpc.storage') ||
+      storage.contains(stage)) {
     return 'storage';
+  }
+  if (stage == 'rpc.renewRevokedWireGuardKey') return 'enrollment';
+  if (stage == 'rpc.getOpenVpnCertificateStatus' ||
+      stage == 'rpc.getOrCreateOpenVpnCsr') {
+    return 'certificate';
   }
   if (stage == 'http.open') return 'api_request';
   if (stage.startsWith('http.')) return 'api_response';
-  if (stage.contains('disconnect') || stage.contains('stop')) {
-    return 'disconnect';
-  }
+  if (_marksDisconnect(stage)) return 'disconnect';
   if (stage.contains('renew')) return 'certificate_renewal';
   if (stage.contains('revoke')) return 'profile_revoke';
   if (stage.contains('csr') || stage.contains('certificate')) {

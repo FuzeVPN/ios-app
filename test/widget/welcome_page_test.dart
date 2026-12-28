@@ -356,6 +356,53 @@ void main() {
     },
   );
 
+  testWidgets('guest claim keeps both fields when correcting a long email', (
+    tester,
+  ) async {
+    _screen(tester, const Size(320, 640), scale: 2);
+    final controller = WelcomeUiController()
+      ..profile = guestUiProfile(canUseVpn: true);
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      welcomeUiTestApp(controller, GuestClaimPage(controller: controller)),
+    );
+    final copy = AppLocalizations.of(
+      tester.element(find.byType(GuestClaimPage)),
+    );
+    final email = find.byKey(const ValueKey('guest-claim-email'));
+    final password = find.byKey(const ValueKey('guest-claim-password'));
+    final submit = find.byKey(const ValueKey('guest-claim-submit'));
+    final longAddress = '${'é' * 126}@a.test';
+    await _reveal(tester, email);
+    await tester.enterText(email, 'first');
+    await tester.pumpAndSettle();
+    expect(find.text(copy.validation_email), findsNothing);
+    await tester.enterText(email, longAddress);
+    await tester.pumpAndSettle();
+    expect(find.text(copy.validation_email), findsOneWidget);
+    await _reveal(tester, password);
+    await tester.enterText(password, 'fixture-password');
+    await _reveal(tester, submit);
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+    expect(controller.claims, 0);
+    expect(find.text(copy.validation_email).hitTestable(), findsOneWidget);
+    expect(tester.widget<TextFormField>(email).controller?.text, longAddress);
+    expect(
+      tester.widget<TextFormField>(password).controller?.text,
+      'fixture-password',
+    );
+    await _reveal(tester, email);
+    await tester.enterText(email, 'new@example.test');
+    await tester.pumpAndSettle();
+    expect(find.text(copy.validation_email), findsNothing);
+    expect(controller.claims, 0);
+    await _reveal(tester, submit);
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+    expect(controller.claims, 1);
+  });
+
   testWidgets('the claim password, hidden or shown, is never corrected nor '
       'learned', (tester) async {
     final controller = WelcomeUiController()
@@ -565,8 +612,15 @@ void main() {
     await _fillClaim(tester);
     final submit = find.byKey(const ValueKey('guest-claim-submit'));
     await _reveal(tester, submit);
+    final skip = tester.widget<TextButton>(
+      find.byKey(const ValueKey('guest-claim-skip')),
+    );
     tester.testTextInput.log.clear();
     await tester.tap(submit);
+    // Both actions still have their idle callbacks until the first frame.
+    skip.onPressed!();
+    await tester.binding.handlePopRoute();
+    expect(ModalRoute.of(tester.element(submit))!.isCurrent, isTrue);
     await tester.pump();
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();

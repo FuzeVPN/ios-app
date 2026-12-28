@@ -9,12 +9,20 @@ import (
 	"net"
 	"net/netip"
 	"runtime"
+	"sync"
+	"sync/atomic"
 	"syscall"
 	"testing"
 	"time"
 
 	xnet "github.com/xtls/xray-core/common/net"
 )
+
+func (t *stealthTarget) openConnections() int {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	return len(t.conns)
+}
 
 func TestStealthDialerRejectsInvalidTargetsAndLimits(t *testing.T) {
 	for _, target := range []string{
@@ -120,6 +128,113 @@ func TestStealthDialerBindFailureReleasesTheSlot(t *testing.T) {
 	}
 	if codes := logs.all(); len(codes) != 1 {
 		t.Fatalf("bind failures must be rate limited, got %v", codes)
+	}
+}
+
+// Hold the first TCP open across a path change. A raw session passes on its
+// cancellation, while XHTTP can detach the request from the session. Model
+// both at the dialer boundary, without opening a socket or waiting for TCP.
+func TestStealthRebindDuringTCPDial(t *testing.T) {
+	for _, mode := range []string{"raw", "xhttp"} {
+		t.Run(mode, func(t *testing.T) {
+			target := newTarget(netipEntry, 1, 0)
+			defer target.close()
+			session, cancel := context.WithCancel(t.Context())
+			defer cancel()
+			guard := &stealthGuard{source: 51821, cancel: cancel}
+			bind := &endpointBind{Bind: newDiscardBind(), opened: true,
+				relay: &stealthInstance{guard: guard, target: target}}
+			if mode == "xhttp" {
+				session = context.WithoutCancel(session)
+			}
+			started := make(chan context.Context, 1)
+			held := make(chan struct{})
+			release := sync.OnceFunc(func() { close(held) })
+			defer release()
+			var first atomic.Bool
+			stale, peer := net.Pipe()
+			defer peer.Close()
+			defer stale.Close()
+			fresh, other := net.Pipe()
+			defer other.Close()
+			defer fresh.Close()
+			target.openTCP = func(ctx context.Context, _, _ string) (net.Conn, error) {
+				if first.CompareAndSwap(false, true) {
+					started <- ctx
+					<-held
+					// A successful open can race cancellation.
+					return stale, nil
+				}
+				return fresh, nil
+			}
+			dest := entryDestination(netipEntry)
+			done := make(chan error, 1)
+			go func() {
+				_, err := target.dial(session, dest)
+				done <- err
+			}()
+			var opening context.Context
+			select {
+			case opening = <-started:
+			case <-time.After(5 * time.Second):
+				t.Fatal("first TCP open did not start")
+			}
+			if _, err := target.dial(t.Context(), dest); !errors.Is(err, errConnectionLimit) {
+				t.Fatal("an outstanding dial must count against the limit")
+			}
+			if err := bind.Close(); err != nil {
+				t.Fatal(err)
+			}
+			if opening.Err() == nil {
+				t.Error("old TCP open was not cancelled")
+			}
+			if _, _, err := bind.Open(0); err != nil {
+				t.Fatal(err)
+			}
+			defer bind.Close()
+			c, err := target.dial(t.Context(), dest)
+			if err != nil {
+				t.Fatalf("new path was blocked by the old TCP open: %v", err)
+			}
+			defer c.Close()
+			release()
+			select {
+			case err := <-done:
+				if !errors.Is(err, errEntryClosed) {
+					t.Fatalf("late socket was admitted: %v", err)
+				}
+			case <-time.After(5 * time.Second):
+				t.Fatal("late TCP open did not return")
+			}
+			peer.SetReadDeadline(time.Now().Add(time.Second))
+			if _, err := peer.Read(make([]byte, 1)); err != io.EOF {
+				t.Fatal("retired socket was left open")
+			}
+			if _, err := target.dial(t.Context(), dest); !errors.Is(err, errConnectionLimit) {
+				t.Fatal("late completion returned the new path's slot")
+			}
+			if err := c.Close(); err != nil || len(target.slots) != 0 || target.openConnections() != 0 {
+				t.Fatal("new path did not release its own slot")
+			}
+		})
+	}
+}
+
+func TestStealthStopDuringTCPDial(t *testing.T) {
+	target := newTarget(netipEntry, 1, 0)
+	target.openTCP = func(ctx context.Context, _, _ string) (net.Conn, error) {
+		target.close()
+		if ctx.Err() == nil || len(target.slots) != 0 {
+			t.Fatal("stop left the dial or its reservation active")
+		}
+		return nil, ctx.Err()
+	}
+	dest := entryDestination(netipEntry)
+	if _, err := target.dial(t.Context(), dest); !errors.Is(err, context.Canceled) {
+		t.Fatalf("unexpected result after stop: %v", err)
+	}
+	if _, err := target.dial(t.Context(), dest); !errors.Is(err, errEntryClosed) {
+		t.Fatal("stop admitted a later dial")
 	}
 }
 

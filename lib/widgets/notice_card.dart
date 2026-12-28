@@ -7,10 +7,32 @@ import '../l10n/app_copy.dart';
 import 'copy_outcome.dart';
 
 class NoticeCard extends StatelessWidget {
-  const NoticeCard({super.key, required this.notice, required this.onDismiss});
+  const NoticeCard({
+    super.key,
+    required this.notice,
+    required this.onDismiss,
+    this.textAnchor,
+  });
+
+  /// A second tap can reach the same button before its replacement is
+  /// painted. Only retire the notice that supplied this button.
+  factory NoticeCard.fromController(
+    VpnAppController controller, {
+    Key? key,
+    Key? textAnchor,
+  }) {
+    final shown = controller.notice;
+    return NoticeCard(
+      key: key,
+      textAnchor: textAnchor,
+      notice: shown,
+      onDismiss: () => controller.retireNotice(shown),
+    );
+  }
 
   final AppNotice? notice;
   final VoidCallback onDismiss;
+  final Key? textAnchor;
 
   @override
   Widget build(BuildContext context) {
@@ -21,6 +43,7 @@ class NoticeCard extends StatelessWidget {
         const {
           'account.deletionAccepted',
           'guest.claimSuccess',
+          'verification.requestReceived',
         }.contains(current.messageKey) ||
         current.titleKey == 'notice.controller.title' &&
             current.messageKey == 'notice.controller.message' &&
@@ -69,6 +92,7 @@ class NoticeCard extends StatelessWidget {
         current.arguments['code'] == 'stealth_update_required' &&
         !DeviceProfile.of(context).updatesViaStore;
     final message = Column(
+      key: textAnchor,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         // A live region announces its own node's text only: the buttons of
@@ -103,25 +127,7 @@ class NoticeCard extends StatelessWidget {
         ),
         if (current.supportReference case final String reference) ...<Widget>[
           const SizedBox(height: 10),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-            decoration: BoxDecoration(
-              color: foreground.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: SelectableText(
-              context.copy(
-                'notice.diagnosticCode',
-                arguments: <String, Object?>{'code': reference},
-              ),
-              style: FuzeVpnTheme.mono(fontSize: 12, color: foreground),
-            ),
-          ),
-          _CopyReference(
-            key: ValueKey<String>(reference),
-            reference: reference,
-            color: foreground,
-          ),
+          SupportReference(reference: reference, color: foreground),
         ],
       ],
     );
@@ -179,6 +185,44 @@ class NoticeCard extends StatelessWidget {
           },
         ),
       ),
+    );
+  }
+}
+
+/// The same selectable, copyable reference in a card or a modal dialog.
+class SupportReference extends StatelessWidget {
+  const SupportReference({super.key, required this.reference, this.color});
+
+  final String reference;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final foreground = color ?? Theme.of(context).colorScheme.onSurface;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          decoration: BoxDecoration(
+            color: foreground.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: SelectableText(
+            context.copy(
+              'notice.diagnosticCode',
+              arguments: <String, Object?>{'code': reference},
+            ),
+            style: FuzeVpnTheme.mono(fontSize: 12, color: foreground),
+          ),
+        ),
+        _CopyReference(
+          key: ValueKey<String>(reference),
+          reference: reference,
+          color: foreground,
+        ),
+      ],
     );
   }
 }

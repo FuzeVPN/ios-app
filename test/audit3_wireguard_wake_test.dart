@@ -132,10 +132,13 @@ void main() {
   test('the AmneziaWG check of the Go engine ends with the startup window', () {
     final tunnel = _source('ios/engine/tunnel.go');
     expect(tunnel, contains('var probeWindow = 25 * time.Second'));
-    expect(
-      tunnel,
-      contains('context.WithTimeout(context.Background(), probeWindow)'),
+    final probe = tunnel.substring(
+      tunnel.indexOf('if config.kind == kindAmneziaWG {'),
+      tunnel.indexOf('go t.watchPaths(resolved)'),
     );
-    expect(tunnel, isNot(contains('context.WithCancel(context.Background())')));
+    expect(probe, contains('context.WithTimeout(lifetime, probeWindow)'));
+    expect(probe, contains('defer cancel()'));
+    expect(probe, contains('runProbe(ctx, ifIndex, addresses, resolvers)'));
+    expect(probe, isNot(contains('context.WithCancel(')));
   });
 }

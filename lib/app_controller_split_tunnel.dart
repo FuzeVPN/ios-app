@@ -6,16 +6,16 @@ part of 'app_controller.dart';
 /// which [reconnectToApplyExcludedApps] offers.
 extension VpnSplitTunnel on VpnAppController {
   SplitTunnelGateway? get _splitTunnelGateway =>
-      PlatformFeatures.supportsSplitTunnel && _tunnel is SplitTunnelGateway
-          ? _tunnel as SplitTunnelGateway
-          : null;
+      PlatformFeatures.supportsSplitTunnel
+      ? _capability<SplitTunnelGateway>(_tunnel)
+      : null;
 
   bool get supportsSplitTunneling => _splitTunnelGateway != null;
 
   /// The apps saved as excluded; empty until read.
-  Set<String> get excludedApps => _excludedApps;
-  bool get excludedAppsLoaded => _excludedAppsLoaded;
-  bool get excludedAppsSaving => _excludedAppWritesPending > 0;
+  Set<String> get excludedApps => _exclusions.value;
+  bool get excludedAppsLoaded => _exclusions.loaded;
+  bool get excludedAppsSaving => _exclusions.saving;
 
   /// Only a connected tunnel with a native snapshot can say which apps it
   /// excludes. Losing a launcher icon does not change an existing interface.
@@ -35,18 +35,18 @@ extension VpnSplitTunnel on VpnAppController {
   bool get excludedAppsMatchTunnel {
     final applied = appliedExcludedApps;
     return applied != null &&
-        _excludedAppsLoaded &&
-        applied.length == _excludedApps.length &&
-        _excludedApps.containsAll(applied);
+        excludedAppsLoaded &&
+        applied.length == excludedApps.length &&
+        excludedApps.containsAll(applied);
   }
 
   /// Ignore a saved package skipped at startup until the launcher offers it
   /// again. Never filter the applied list through the current launcher.
   bool get excludedAppsAwaitReconnect {
     final List<String>? applied = appliedExcludedApps;
-    if (!_excludedAppsLoaded || applied == null) return false;
+    if (!excludedAppsLoaded || applied == null) return false;
     final Set<String> skipped = tunnelState.skippedExclusions.toSet();
-    final requested = _excludedApps.where(
+    final requested = excludedApps.where(
       (app) => !skipped.contains(app) || _launcherApps?.contains(app) == true,
     );
     return !setEquals(applied.toSet(), requested.toSet());
@@ -60,100 +60,21 @@ extension VpnSplitTunnel on VpnAppController {
       appliedExcludedApps?.isNotEmpty == true &&
       systemProtection.lockdown == true;
 
-  Future<void> _initializeExcludedApps() => loadExcludedApps();
-
-  /// Reads the saved list once; a failed read can be retried.
   Future<void> loadExcludedApps() async {
-    final SplitTunnelGateway? gateway = _splitTunnelGateway;
-    if (_disposed || _excludedAppsLoaded || gateway == null) return;
-    final Future<void> read = _excludedAppsRead ??= Future<void>.microtask(
-      () => _readExcludedApps(gateway),
-    );
-    excludedAppsLoadFailed = false;
-    notifyListeners();
-    await read.timeout(
-      const Duration(seconds: 4),
-      onTimeout: () {
-        if (!_disposed && !_excludedAppsLoaded) {
-          excludedAppsLoadFailed = true;
-          notifyListeners();
-        }
-      },
-    );
+    final gateway = _splitTunnelGateway;
+    if (gateway != null) await _exclusions.load(gateway.readExcludedApps);
   }
 
-  Future<void> _readExcludedApps(SplitTunnelGateway gateway) async {
-    final int epoch = _excludedAppsEpoch;
-    try {
-      final Set<String> saved = ExcludedApps.checked(
-        await gateway.readExcludedApps(),
-      );
-      if (_disposed || epoch != _excludedAppsEpoch) return;
-      _excludedApps = saved;
-      _savedExcludedApps = saved;
-      _excludedAppsLoaded = true;
-      excludedAppsLoadFailed = false;
-    } catch (_) {
-      if (!_disposed && epoch == _excludedAppsEpoch) {
-        excludedAppsLoadFailed = true;
-      }
-    } finally {
-      _excludedAppsRead = null;
-      if (!_disposed) notifyListeners();
-    }
-  }
-
-  /// Optimistic, with ordered durable writes: a failure restores the last
-  /// saved list, and a late result never overwrites a newer choice.
   Future<void> setAppExcluded(String packageName, bool excluded) async {
-    final SplitTunnelGateway? gateway = _splitTunnelGateway;
-    if (_disposed || !_excludedAppsLoaded || gateway == null) return;
-    final Set<String> next;
-    try {
-      final Set<String> updated = Set<String>.of(_excludedApps);
-      if (excluded) {
-        updated.add(packageName);
-      } else {
-        updated.remove(packageName);
-      }
-      next = ExcludedApps.checked(updated);
-    } catch (_) {
-      excludedAppsSaveFailed = true;
-      notifyListeners();
-      return;
+    final gateway = _splitTunnelGateway;
+    if (gateway == null || !_exclusions.canEdit) return;
+    final next = Set.of(excludedApps);
+    if (excluded) {
+      next.add(packageName);
+    } else {
+      next.remove(packageName);
     }
-    if (setEquals(next, _excludedApps)) return;
-    await _saveExcludedApps(gateway, next);
-  }
-
-  Future<void> _saveExcludedApps(
-    SplitTunnelGateway gateway,
-    Set<String> next,
-  ) async {
-    final int epoch = ++_excludedAppsEpoch;
-    _excludedApps = next;
-    _excludedAppWritesPending++;
-    excludedAppsSaveFailed = false;
-    notifyListeners();
-    final Future<void> write = _excludedAppWrites.then((_) async {
-      try {
-        await gateway.writeExcludedApps(next);
-        _savedExcludedApps = next;
-        if (!_disposed && epoch == _excludedAppsEpoch) {
-          excludedAppsSaveFailed = false;
-        }
-      } catch (_) {
-        if (!_disposed && epoch == _excludedAppsEpoch) {
-          _excludedApps = _savedExcludedApps;
-          excludedAppsSaveFailed = true;
-        }
-      } finally {
-        _excludedAppWritesPending--;
-        if (!_disposed) notifyListeners();
-      }
-    });
-    _excludedAppWrites = write;
-    await write;
+    await _exclusions.update(next, gateway.writeExcludedApps);
   }
 
   /// The apps the screen offers: those with an icon in the launcher. The
@@ -184,17 +105,15 @@ extension VpnSplitTunnel on VpnAppController {
       if (!_disposed) notifyListeners();
     }
     await loadExcludedApps();
-    if (_disposed || !_excludedAppsLoaded) return;
-    final Set<String> next = _excludedApps.where(installed.contains).toSet();
-    if (next.length == _excludedApps.length) return;
-    await _saveExcludedApps(gateway, next);
+    await _exclusions.update(
+      excludedApps.intersection(installed),
+      gateway.writeExcludedApps,
+    );
   }
 
   Future<Uint8List?> appIcon(String packageName, int sizePx) async {
-    final SplitTunnelGateway? gateway = _splitTunnelGateway;
-    if (gateway == null) return null;
     try {
-      return await gateway.appIcon(packageName, sizePx);
+      return await _splitTunnelGateway?.appIcon(packageName, sizePx);
     } catch (_) {
       return null;
     }

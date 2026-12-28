@@ -2,7 +2,10 @@
 
 package main
 
-import "net/netip"
+import (
+	"net/netip"
+	"time"
+)
 
 // On an IPv6-only network with NAT64 (the App Store review network), an
 // IPv4 endpoint is reachable only through the IPv6 address the system
@@ -40,18 +43,50 @@ func nat64Origin(addr netip.Addr) (netip.Addr, bool) {
 	return origin, true
 }
 
-// nat64Transport returns the address that reaches origin on the current
-// path: the first system address that is origin itself or an IPv6 address
-// carrying it, on the port of current. Any other answer is ignored and
-// current is kept, as it is for an origin that is not a global IPv4 address.
-func nat64Transport(origin netip.Addr, current netip.AddrPort) netip.AddrPort {
+// A synchronous getaddrinfo cannot be cancelled. Bound the number of late
+// calls across restarts. A worker owns only the address and its reply, never
+// a device, profile or startup reservation. A missed answer is retried by
+// watchPaths, just like an empty response while the network is coming up.
+var pendingLiterals = make(chan struct{}, 4)
+
+func resolveTransport(stop <-chan struct{}, budget time.Duration, origin netip.Addr, current netip.AddrPort) (netip.AddrPort, bool) {
 	if !usableIPv4(origin) {
-		return current
+		return current, true
 	}
-	for _, candidate := range lookupIPv4Literal(origin) {
+	select {
+	case <-stop:
+		return current, false
+	default:
+	}
+	select {
+	case pendingLiterals <- struct{}{}:
+	default:
+		return current, false
+	}
+	reply := make(chan []netip.Addr, 1)
+	lookup := lookupIPv4Literal
+	go func() {
+		answers := lookup(origin)
+		<-pendingLiterals
+		reply <- answers
+	}()
+	timeout := time.NewTimer(budget)
+	defer timeout.Stop()
+	select {
+	case <-stop:
+	case <-timeout.C:
+	case answers := <-reply:
+		return transportAnswer(origin, current, answers)
+	}
+	return current, false
+}
+
+// Only the original address or its synthesis may replace the endpoint.
+func transportAnswer(origin netip.Addr, current netip.AddrPort, answers []netip.Addr) (netip.AddrPort, bool) {
+	for _, candidate := range answers {
 		if embedded, ok := nat64Origin(candidate); ok && embedded == origin {
-			return netip.AddrPortFrom(candidate, current.Port())
+			return netip.AddrPortFrom(candidate, current.Port()), true
 		}
 	}
-	return current
+	return current, false
 }

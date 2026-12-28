@@ -10,10 +10,25 @@ class _ProfilePreparation {
   final String locationId;
   final scope = SessionOperation();
   final binding = Completer<void>();
+  final amnezia = Completer<void>();
+  final stealth = Completer<void>();
   late final Future<void> done;
   bool firstWireGuard;
+  bool ipv4Fallback = false;
+  bool amneziaDualStack = false;
   String? boundId;
   int? boundEpoch;
+  Exception? bindingFailure;
+
+  // Completion means the cache or the refusal can now be checked. Only
+  // Automatic needs to wait for both optional profiles.
+  Future<void> completedFor(ProtocolPreference preference) =>
+      switch (preference) {
+        ProtocolPreference.amneziaWg => amnezia.future,
+        ProtocolPreference.stealth => stealth.future,
+        ProtocolPreference.automatic => done,
+        _ => binding.future,
+      };
 }
 
 bool _activeWireGuard(VpnDevice? device) =>
@@ -21,12 +36,78 @@ bool _activeWireGuard(VpnDevice? device) =>
       (profile) =>
           profile.protocol == VpnProtocol.wireGuard &&
           profile.status == 'active',
-    ) ??
-    false;
+    ) ==
+    true;
+
+/// A confirmed device DELETE is final. A failed local write may be retried
+/// without sending another DELETE or erasing an identity that replaced it.
+class _DeviceCleanup {
+  _DeviceCleanup(this.lineage, this.deviceId);
+
+  static const notice = AppNotice(
+    titleKey: 'notice.controller.title',
+    messageKey: 'session.retryCleanup',
+    arguments: {'code': 'device_revoked'},
+    diagnosticCode: 'APP-DEVICE · cleanup_pending',
+  );
+
+  final Object lineage;
+  final String deviceId;
+  bool identityCleared = false;
+  bool migrationCleared = false;
+
+  /// Runs in the same queue as the original binding write. That write may
+  /// have failed before committing, or only lost its acknowledgement.
+  Future<void> clear({
+    required String userId,
+    required SecureSessionStore store,
+    required VpnTunnelGateway tunnel,
+    required _IdentityOperation binding,
+  }) async {
+    Future<String?> readBinding() async {
+      final stored = await store.readCurrentDeviceId(userId: userId);
+      binding.check();
+      if (stored != null && stored != deviceId) {
+        throw const NativeVpnException('session_operation_cancelled');
+      }
+      return stored;
+    }
+
+    if (!identityCleared) {
+      final expected = await readBinding();
+      binding.check();
+      // Native code compares this exact value (including null) again at
+      // commit. A replacement must never become the target of the purge.
+      await tunnel.clearAccountIdentity(
+        accountId: userId,
+        expectedDeviceId: expected,
+      );
+      binding.check();
+      identityCleared = true;
+    }
+    if (!migrationCleared) {
+      await store.clearLocationMigration(userId: userId, deviceId: deviceId);
+      binding.check();
+      migrationCleared = true;
+    }
+    // On retry the final clear may already have succeeded. Do not clear a
+    // newer binding installed while local cleanup was pending.
+    final stored = await readBinding();
+    binding.check();
+    if (stored != null) await store.clearCurrentDeviceId(userId: userId);
+  }
+}
 
 extension _PreparedProfiles on VpnAppController {
+  _ProfilePreparation? _preparationFor(Location location) {
+    final job = _profilePreparation;
+    return job?.session == _sessionOperation && job?.locationId == location.id
+        ? job
+        : null;
+  }
+
   PreparedVpnGateway? get _preparedGateway =>
-      _tunnel is PreparedVpnGateway ? _tunnel as PreparedVpnGateway : null;
+      _capability<PreparedVpnGateway>(_tunnel);
 
   void _cancelProfilePreparation() {
     _profilePreparation?.scope.invalidate();
@@ -43,22 +124,23 @@ extension _PreparedProfiles on VpnAppController {
   void _doubtDevices() {
     if (_disposed || currentDeviceId == null) return;
     _devicesDoubtful = true;
-    _devicesRefreshGeneration++;
-    isLoadingDevices = false;
+    _invalidateDeviceRead();
+  }
+
+  /// Retain the last rows for reference, but hide the count until a fresh
+  /// read. A list already requested can predate the change.
+  void _markDeviceListOutdated() {
+    _invalidateDeviceRead();
+    deviceListMayBeOutdated = true;
   }
 
   /// The API removed [deviceId]: the list drops it at once, and one already
   /// asked for, which may still hold it, is not used.
   void _removeFromDevices(String deviceId) {
-    _devicesRefreshGeneration++;
-    isLoadingDevices = false;
-    deviceList = DeviceList(
-      limit: deviceList.limit,
-      devices: List<VpnDevice>.unmodifiable([
-        for (final device in deviceList.devices)
-          if (device.deviceId != deviceId) device,
-      ]),
-    );
+    _applyDeviceChange([
+      for (final device in deviceList.devices)
+        if (device.deviceId != deviceId) device,
+    ]);
   }
 
   /// The account's list, read again, no longer holds this device: it was
@@ -72,10 +154,13 @@ extension _PreparedProfiles on VpnAppController {
   /// Tells once that this device was removed elsewhere, in place of the
   /// failure of the prepared start it explains. Any other message keeps its
   /// place and work under way says its own: the next list may then tell it.
-  void _tellDeviceRemoved() {
-    if (!_deviceGone || isIdentityBusy) return;
+  void _tellDeviceRemoved({bool cancelledStart = false}) {
+    if (!_deviceGone || (isIdentityBusy && !cancelledStart)) return;
     final guest = profile?.isGuest == true;
     if (guest) _noteGuestRefusal('guest.deviceRemoved');
+    if (deviceSignInRequired) {
+      _noteGuestRefusal('guest.profileUnavailable');
+    }
     if (_removedDeviceTold == _deviceEpoch) return;
     final shown = notice;
     if (shown != null &&
@@ -88,6 +173,8 @@ extension _PreparedProfiles on VpnAppController {
       titleKey: 'notice.controller.title',
       messageKey: guest
           ? 'guest.deviceRemoved'
+          : deviceSignInRequired
+          ? 'guest.profileUnavailable'
           : isTunnelActive
           ? 'devices.removedVpnOn'
           : 'devices.removed',
@@ -111,29 +198,35 @@ extension _PreparedProfiles on VpnAppController {
   /// foreground return. It never requests VPN permission or moves a device.
   /// At a location the catalogue leaves out, a device kept there is checked as
   /// elsewhere, and only a profile that met no answer is asked for again.
-  void _prepareProfilesInBackground({bool afterRegistration = false}) {
+  void _prepareProfilesInBackground({
+    bool afterRegistration = false,
+    bool ipv4Fallback = false,
+  }) {
     final gateway = _preparedGateway;
     final operation = _sessionOperation;
-    final account = profile;
+    bool eligible() =>
+        !_disposed &&
+        operation.isCurrent &&
+        !isDisconnecting &&
+        !isLocationMigrationLocked &&
+        profile?.canUseVpn == true;
     final listed = _listed(selectedLocation?.id);
     final location = listed ?? (_keepsLocation ? selectedLocation : null);
-    if (gateway == null ||
+    if (_connectionChoicesPending ||
+        _pendingMove != null ||
+        _enrollment.unreadable ||
+        gateway == null ||
         _api is! AmneziaApiRepository ||
-        _disposed ||
-        !operation.isCurrent ||
+        !eligible() ||
         _preparationRetryRequired ||
         !isSignedIn ||
-        account == null ||
-        !account.canUseVpn ||
-        _unconfirmedAddress(account) ||
+        _unconfirmedAddress(profile!) ||
         !_sessionLive(_session!) ||
         !_deviceListKnown ||
         location == null ||
-        !(listed?.supports(VpnProtocol.wireGuard) ?? true) ||
+        listed?.supports(VpnProtocol.wireGuard) == false ||
         identical(_deviceRemovedIn, operation.lineage) ||
-        (!afterRegistration && (isIdentityBusy || isChangingLocation)) ||
-        isDisconnecting ||
-        isLocationMigrationLocked ||
+        (!afterRegistration && !_identityWorkIdle) ||
         openVpnRevocation != null ||
         (isTunnelActive && tunnelState.locationId != location.id)) {
       return;
@@ -149,39 +242,41 @@ extension _PreparedProfiles on VpnAppController {
             _silentProfile != (currentDeviceId, location.id))) {
       return;
     }
-    final running = _profilePreparation;
-    if (running?.session == operation && running?.locationId == location.id) {
-      return;
+    // Even a newer manual selection only authorizes its own connection.
+    // Recheck after waiting for an earlier enrolment of the same key.
+    bool keepsRegistration() {
+      final pending = _firstRegistration;
+      return pending == null || pending.at.id == location.id;
     }
+
+    if (!keepsRegistration() || _preparationFor(location) != null) return;
     _cancelProfilePreparation();
     final device = currentDevice;
     if (currentDeviceId == null &&
         deviceList.devices.length >= deviceList.limit) {
       return;
     }
-    final job = _ProfilePreparation(operation, location.id, afterRegistration);
+    final account = profile!;
+    final job = _ProfilePreparation(operation, location.id, afterRegistration)
+      ..ipv4Fallback = ipv4Fallback;
     _profilePreparation = job;
     final identity = _identityOf(_session);
     final attempt = IpActivationAttempt(
       deviceId: currentDeviceId,
       deviceEpoch: _deviceEpoch,
       matches: (attempt) =>
-          !_disposed &&
-          operation.isCurrent &&
-          job.scope.isCurrent &&
+          eligible() &&
           identical(job, _profilePreparation) &&
           _identityMutation == null &&
-          !isDisconnecting &&
-          !isLocationMigrationLocked &&
           selectedLocation?.id == location.id &&
-          profile?.canUseVpn == true &&
+          keepsRegistration() &&
           _identityIs(
             account.userId,
             identity,
             attempt.deviceId,
             attempt.deviceEpoch,
           ),
-    )..requestIpv6 = location.supportsIpv6;
+    )..requestIpv6 = location.supportsIpv6 && !ipv4Fallback;
 
     job.done = ConnectionTiming.unobserved(() async {
       try {
@@ -200,15 +295,45 @@ extension _PreparedProfiles on VpnAppController {
           attempt.check();
           await _handleSessionFailure(error, operation);
           attempt.check();
-          _schedulePreparationRetry(error);
+          final capacity = _capacityRefused(error);
+          if (capacity) {
+            await _refreshAfterCapacityFailure(
+              error,
+              location.id,
+              check: attempt.check,
+            );
+          } else {
+            _schedulePreparationRetry(error);
+          }
+          if (!job.binding.isCompleted &&
+              attempt.deviceId == null &&
+              (capacity || error is _EnrollmentRefusal)) {
+            // A tap already waiting for this binding shares its refusal.
+            job.bindingFailure = error;
+          }
         } on SessionOperationCancelled {
           // A replacement session owns its own preparation.
         }
-      } catch (_) {
-        // A locked Keystore or a partial response leaves the existing cache
-        // intact. The next foreground event can safely retry.
+      } catch (error) {
+        // The first binding changes the local device epoch before the
+        // native writes finish. A joined tap needs that epoch to report a
+        // failed write without mistaking it for a change of identity.
+        if (!job.binding.isCompleted &&
+            device == null &&
+            attempt.deviceId != null &&
+            attempt.matches(attempt)) {
+          job.boundId = attempt.deviceId;
+          job.boundEpoch = attempt.deviceEpoch;
+          job.bindingFailure = error is NativeVpnException
+              ? error
+              : const NativeVpnException('secure_storage_write_failed');
+        }
       } finally {
         if (!job.binding.isCompleted) job.binding.complete();
+        job.amnezia.complete();
+        // A failure before binding starts neither optional request.
+        if (!job.stealth.isCompleted) job.stealth.complete();
+        await job.stealth.future;
         if (identical(_profilePreparation, job)) {
           _profilePreparation = null;
           if (!_disposed && operation.isCurrent) notifyListeners();
@@ -222,27 +347,23 @@ extension _PreparedProfiles on VpnAppController {
     if (_preparedGateway == null ||
         _disposed ||
         !_sessionOperation.isCurrent ||
-        (!unsubscribed &&
-            failure is! ApiNetworkException &&
-            failure.statusCode != 429 &&
-            (failure.statusCode ?? 0) < 500)) {
+        (!unsubscribed && !_isTransientFailure(failure))) {
       return;
     }
     // The right this profile shows ended since: the profile is read again.
     // Should it still show that right, the next preparation waits for the
     // delay below rather than be refused at once.
     if (unsubscribed) unawaited(refreshGuestAccount());
-    final mandatory =
-        unsubscribed ||
-        failure.retryAfterSeconds != null ||
-        failure.statusCode == 429;
+    final limited = unsubscribed || failure.statusCode == 429;
+    final mandatory = limited || failure.retryAfterSeconds != null;
     if (_preparationRetryRequired && !mandatory) return;
-    final seconds =
-        failure.retryAfterSeconds ??
-        (unsubscribed || failure.statusCode == 429 ? 60 : 30);
+    final seconds = failure.retryAfterSeconds ?? (limited ? 60 : 30);
     _preparationRetry?.cancel();
     _preparationRetryRequired = mandatory;
-    _preparationRetry = Timer(Duration(seconds: max(1, seconds)), () {
+    final wait = failure is _EnrollmentRefusal
+        ? failure.remaining
+        : Duration(seconds: max(1, seconds));
+    _preparationRetry = Timer(wait, () {
       _preparationRetry = null;
       _preparationRetryRequired = false;
       if (!_appInBackground) _prepareProfilesInBackground();
@@ -259,54 +380,48 @@ extension _PreparedProfiles on VpnAppController {
   ) async {
     attempt.check();
     final bound = currentDeviceId;
+    Future<void> discard(bool amnezia) => gateway.discardPreparedProfile(
+      accountId: account.userId,
+      deviceId: bound!,
+      locationId: location.id,
+      amnezia: amnezia,
+    );
+    void forgetStealth() {
+      _stealth?.target = null;
+      _stealth?.cache = null;
+    }
+
     if (bound != null && device?.location?.id != location.id) {
       // A confirmed removal invalidates both slots. A different selected
       // location has to go through the explicit migration path.
       if (device == null) {
-        for (final amnezia in [false, true]) {
-          attempt.check();
-          await gateway.discardPreparedProfile(
-            accountId: account.userId,
-            deviceId: bound,
-            locationId: location.id,
-            amnezia: amnezia,
-          );
-        }
+        await discard(false);
         attempt.check();
-        _stealth?.target = null;
-        _stealth?.cache = null;
+        await discard(true);
+        attempt.check();
+        forgetStealth();
       }
       return;
     }
 
     Future<bool> cached(bool amnezia) async {
-      final id = currentDeviceId;
-      if (id == null) return false;
+      if (bound == null) return false;
       final found = await gateway.hasCachedProfile(
         accountId: account.userId,
-        deviceId: id,
+        deviceId: bound,
         locationId: location.id,
         amnezia: amnezia,
       );
       attempt.check();
       if (!found) return false;
-      final active = amnezia
-          ? _hasAmnezia(currentDevice) &&
-                amneziaProposable &&
-                !_amneziaKeyRevoked
-          : _activeWireGuard(currentDevice);
-      if (active) return true;
-      await gateway.discardPreparedProfile(
-        accountId: account.userId,
-        deviceId: id,
-        locationId: location.id,
-        amnezia: amnezia,
-      );
-      attempt.check();
-      if (!amnezia) {
-        _stealth?.target = null;
-        _stealth?.cache = null;
+      if (amnezia
+          ? hasAmneziaProfile && _canAttachAmnezia
+          : _activeWireGuard(currentDevice)) {
+        return true;
       }
+      await discard(amnezia);
+      attempt.check();
+      if (!amnezia) forgetStealth();
       return false;
     }
 
@@ -329,12 +444,10 @@ extension _PreparedProfiles on VpnAppController {
     }
     final previous = _stealth?.target;
     final previousMatches =
-        previous != null &&
-        previous.deviceId == bound &&
-        previous.locationId == location.id;
+        previous?.locationId == location.id && previous?.deviceId == bound;
     // Asked for again after it found no peer: the node may have another
     // address or key. It is replaced only by an answer of the API.
-    final silent = bound != null && _silentProfile == (bound, location.id);
+    final silent = _silentProfile == (bound, location.id);
     if (!hasWireGuard || !previousMatches || silent) {
       final key = await _tunnel.getOrCreateWireGuardPublicKey(
         accountId: account.userId,
@@ -361,6 +474,8 @@ extension _PreparedProfiles on VpnAppController {
         networkAttempt: attempt,
       );
       attempt.check();
+      job.ipv4Fallback =
+          attempt.fellBack && !registration.configuration.network.dualStack;
     }
     job.boundId = attempt.deviceId;
     job.boundEpoch = attempt.deviceEpoch;
@@ -370,50 +485,36 @@ extension _PreparedProfiles on VpnAppController {
 
     // The two attachments are independent once WireGuard is active. The
     // stealth POST does not wait behind an AmneziaWG 202 and its polls.
-    final entries = _prepareStealthEntries(attempt);
-    try {
-      // At a location left out of the catalogue, only a profile that this
-      // device already has is asked for again.
-      if ((hasAmnezia ? silent : _listed(location.id) != null) &&
-          amneziaProposable &&
-          !_amneziaKeyRevoked &&
-          _removedAmneziaAt != (job.session.lineage, location.id)) {
-        _checkAmneziaRetry();
-        attempt.requestIpv6 = location.supportsAmneziaIpv6;
-        try {
-          await _activateAmnezia(
-            account,
-            attempt,
-            null,
-            missingDevice: false,
-            preparation: job.scope,
+    job.stealth.complete(_prepareStealthEntries(attempt));
+    // At a location left out of the catalogue, only a profile that this
+    // device already has is asked for again.
+    if ((hasAmnezia ? silent : _listed(location.id) != null) &&
+        _canAttachAmnezia &&
+        _removedAmneziaAt != (job.session.lineage, location.id)) {
+      _checkAmneziaRetry();
+      attempt.requestIpv6 = location.supportsAmneziaIpv6 && !job.ipv4Fallback;
+      try {
+        await _activateAmnezia(
+          account,
+          attempt,
+          null,
+          missingDevice: false,
+          job: job,
+        );
+      } on ApiFailure catch (error) {
+        attempt.check();
+        if (error.code == 'device_identity_revoked') {
+          await _noteAmneziaKeyRevoked(
+            job.session,
+            account.userId,
+            networkAttempt: attempt,
           );
-        } on ApiFailure catch (error) {
-          attempt.check();
-          if (error.code == 'device_identity_revoked') {
-            await _noteAmneziaKeyRevoked(
-              job.session,
-              account.userId,
-              networkAttempt: attempt,
-            );
-          }
-          if ((error.statusCode == 429 || error.statusCode == 503) &&
-              error.retryAfterSeconds != null) {
-            _amneziaRetry = (
-              lineage: job.session.lineage,
-              deadline: DateTime.now().add(
-                Duration(seconds: error.retryAfterSeconds!),
-              ),
-              error: error,
-            );
-          }
-          rethrow;
         }
+        _recordAmneziaRetry(error, preparation: job.session);
+        rethrow;
       }
-      if (silent) _silentProfile = null;
-    } finally {
-      await entries;
     }
+    if (silent) _silentProfile = null;
   }
 
   Future<void> _prepareStealthEntries(IpActivationAttempt attempt) async {
@@ -452,41 +553,67 @@ extension _PreparedProfiles on VpnAppController {
     IpActivationAttempt attempt,
     Location location,
   ) async {
-    final job = _profilePreparation;
-    if (job == null ||
-        job.session != _sessionOperation ||
-        job.locationId != location.id) {
-      return;
-    }
+    final job = _preparationFor(location);
+    if (job == null) return;
     // Existing caches have priority over a blocked API. The initial
     // registration owns the only slot and must be shared, including by
     // an OpenVPN tap.
     final preference = protocolPreference;
+    final tap = _connectionOwner!;
+    Future<void> wait(Future<void> pending) async {
+      tap.check();
+      job.session.check();
+      try {
+        await tap.wait(job.session.wait(job.scope.wait(pending)));
+      } on SessionOperationCancelled {
+        // A fresh device list can retire the background job while this tap
+        // still owns the button. Explain that change to the waiting user.
+        tap.check();
+        job.session.check();
+        attempt.check();
+        if (!job.scope.isCurrent && job.boundId != null && _deviceListKnown) {
+          if (_deviceGone) {
+            _tellDeviceRemoved(cancelledStart: true);
+          } else if (currentDevice?.location?.id != location.id ||
+              (preference == ProtocolPreference.amneziaWg &&
+                  !hasAmneziaProfile)) {
+            throw const _ControllerFailure('location_migration_device_changed');
+          }
+        }
+        rethrow;
+      }
+    }
+
     if (attempt.deviceId != null &&
         await _preparedProfileAvailable(
           profile!.userId,
           location,
           preference,
-        )) {
+        ) &&
+        !job.ipv4Fallback) {
       attempt.check();
-      if (!job.firstWireGuard ||
-          preference == ProtocolPreference.wireGuard ||
-          preference == ProtocolPreference.amneziaWg ||
-          (preference == ProtocolPreference.stealth &&
-              await _stealthCacheProposable()) ||
-          (preference == ProtocolPreference.automatic &&
-              (!amneziaProposable ||
-                  await _preparedProfileAvailable(
-                    profile!.userId,
-                    location,
-                    ProtocolPreference.amneziaWg,
-                  )))) {
+      // Only a first WireGuard profile can still lack a sibling.
+      if (!job.firstWireGuard) return;
+      final ready = switch (preference) {
+        ProtocolPreference.stealth => await _stealthCacheProposable(),
+        // A pre-existing AmneziaWG slot can start during a blocked
+        // registration. A new binding waits for both optional preparations.
+        ProtocolPreference.automatic =>
+          !job.binding.isCompleted &&
+              await _preparedProfileAvailable(
+                profile!.userId,
+                location,
+                ProtocolPreference.amneziaWg,
+              ),
+        _ => true,
+      };
+      if (ready) {
         attempt.check();
         return;
       }
     }
     if (attempt.deviceId == null || !job.binding.isCompleted) {
-      await job.session.wait(job.scope.wait(job.binding.future));
+      await wait(job.binding.future);
       if (attempt.deviceId == null &&
           job.boundId != null &&
           job.boundId == currentDeviceId &&
@@ -494,28 +621,36 @@ extension _PreparedProfiles on VpnAppController {
         attempt.deviceId = job.boundId;
         attempt.deviceEpoch = _deviceEpoch;
       }
+    }
+    attempt.check();
+    final failure = job.bindingFailure;
+    if (failure != null &&
+        (failure is! _EnrollmentRefusal || failure.remaining > Duration.zero)) {
+      throw failure;
+    }
+    if (preference != ProtocolPreference.openVpn &&
+        preference != ProtocolPreference.wireGuard) {
+      final duration = preference == ProtocolPreference.amneziaWg
+          ? const Duration(seconds: 30)
+          : const Duration(seconds: 10);
+      await wait(job.completedFor(preference)).timeout(
+        duration,
+        onTimeout: () {
+          if (preference == ProtocolPreference.amneziaWg) {
+            throw const _ControllerFailure('amneziawg_activating');
+          }
+        },
+      );
       attempt.check();
     }
-    if (preference == ProtocolPreference.openVpn ||
-        preference == ProtocolPreference.wireGuard) {
-      return;
+    // The attachment may have returned an existing dual-stack profile.
+    if (job.ipv4Fallback &&
+        job.boundId == attempt.deviceId &&
+        job.boundEpoch == attempt.deviceEpoch &&
+        !(preference == ProtocolPreference.amneziaWg && job.amneziaDualStack)) {
+      attempt.fellBack = true;
+      attempt.requestIpv6 = false;
     }
-    final duration = preference == ProtocolPreference.amneziaWg
-        ? const Duration(seconds: 30)
-        : const Duration(seconds: 10);
-    await job.session.wait(
-      job.scope.wait(
-        job.done.timeout(
-          duration,
-          onTimeout: () {
-            if (preference == ProtocolPreference.amneziaWg) {
-              throw const _ControllerFailure('amneziawg_activating');
-            }
-          },
-        ),
-      ),
-    );
-    attempt.check();
   }
 
   Future<bool> _preparedProfileAvailable(
@@ -533,7 +668,11 @@ extension _PreparedProfiles on VpnAppController {
       return false;
     }
     Future<bool> has(bool amnezia) async {
-      if (amnezia && (!amneziaProposable || _amneziaKeyRevoked)) return false;
+      if (amnezia &&
+          (!_canUseAmneziaAt(_listed(location.id) ?? location) ||
+              _amneziaKeyRevoked)) {
+        return false;
+      }
       if (_deviceListKnown &&
           !(amnezia ? hasAmneziaProfile : _activeWireGuard(currentDevice))) {
         return false;
@@ -577,12 +716,29 @@ extension _PreparedProfiles on VpnAppController {
       if (_silentProfile == (device, location.id)) {
         // Allowed beside this connection, as after its own registration.
         _prepareProfilesInBackground(afterRegistration: true);
-        await _profilePreparation?.done;
+        await _profilePreparation?.completedFor(protocolPreference);
       }
     }
 
     await settle().timeout(_settleWait, onTimeout: () {});
     attempt.check();
+  }
+
+  // A read during permission, binding or preparation can supersede the
+  // original device row. Recheck just before a start, without a new request.
+  VpnDevice? _checkStartTarget(Location location) {
+    _checkLocationChoice();
+    _checkVpnAccess();
+    if (!_deviceListKnown) return null;
+    final row = currentDevice;
+    if (row == null) {
+      _tellDeviceRemoved(cancelledStart: true);
+      throw const SessionOperationCancelled();
+    }
+    if (row.location?.id != location.id) {
+      throw const _ControllerFailure('location_migration_device_changed');
+    }
+    return row;
   }
 
   /// A valid prepared start does not depend on the API. Only missing or
@@ -596,6 +752,7 @@ extension _PreparedProfiles on VpnAppController {
     final preference = protocolPreference;
     Future<bool> available() =>
         _preparedProfileAvailable(account.userId, location, preference);
+    final initialDevice = currentDevice;
     var ready = await available();
     attempt.check();
     if (!ready) return false;
@@ -626,20 +783,20 @@ extension _PreparedProfiles on VpnAppController {
           await _discardBlockedEntries(state);
           attempt.check();
         }
-        final cachedTarget = _cachedStealthTarget(
-          account.userId,
-          device,
-          location.id,
-        );
         if (state.target?.locationId != location.id ||
             state.target?.deviceId != device) {
-          state.target = cachedTarget;
+          state.target = _cachedStealthTarget(
+            account.userId,
+            device,
+            location.id,
+          );
         }
         final target = state.target;
         if (preference == ProtocolPreference.automatic &&
             target != null &&
             !_stealthCacheServes(state, target) &&
-            state.availability?.available == true) {
+            !stealthRefused &&
+            (state.availabilityAnswered || !_preparationRetryRequired)) {
           // A connection is the next allowed occasion after a 409. Bound
           // the wait for new entries if the API is currently blocked.
           state.unavailableDevices.remove(device);
@@ -653,10 +810,10 @@ extension _PreparedProfiles on VpnAppController {
         final target = state?.target;
         if (state == null ||
             target == null ||
-            target.locationId != location.id ||
-            !_stealthCacheServes(state, target) ||
-            !stealthProposable) {
-          if (target == null || target.locationId != location.id) return false;
+            target.locationId != location.id) {
+          return false;
+        }
+        if (!_stealthCacheServes(state, target) || !stealthProposable) {
           await _stealthTransport(target: target, check: attempt.check);
           attempt.check();
         }
@@ -664,12 +821,30 @@ extension _PreparedProfiles on VpnAppController {
     }
     await _stopActiveTunnelBeforeChange();
     attempt.check();
-    final granted = await ConnectionTiming.measure(
-      'permission.android',
-      _tunnel.requestVpnPermission,
-    );
+    await _requestVpnPermission(attempt.check);
     attempt.check();
-    if (!granted) throw _ControllerFailure(await _vpnPermissionRefusal());
+    if (_discardWithdrawnAmnezia(account.userId, device, location)
+        case final discard?) {
+      await discard;
+      attempt.check();
+    }
+    final row = _checkStartTarget(location);
+    if (row != null) {
+      final wireGuard = _activeWireGuard(row);
+      final amnezia = _hasAmnezia(row) && _canAttachAmnezia;
+      final compatible = switch (preference) {
+        ProtocolPreference.amneziaWg => amnezia,
+        ProtocolPreference.automatic =>
+          (wireGuard || amnezia) &&
+              (!_activeWireGuard(initialDevice) || wireGuard) &&
+              (!_hasAmnezia(initialDevice) || _hasAmnezia(row)),
+        _ => wireGuard,
+      };
+      if (!compatible) {
+        throw const _ControllerFailure('location_migration_device_changed');
+      }
+    }
+    _showIpv4Fallback(attempt, dualStack: false);
     try {
       await _preparedGateway!.connectPreparedProfile(
         accountId: account.userId,
@@ -691,5 +866,24 @@ extension _PreparedProfiles on VpnAppController {
     attempt.check();
     _silentProfile = null;
     return true;
+  }
+
+  // The native automatic plan also reads the secondary cache. Retire only
+  // an explicitly incompatible slot, keeping off-catalogue profiles usable.
+  Future<void>? _discardWithdrawnAmnezia(
+    String accountId,
+    String deviceId,
+    Location location,
+  ) {
+    if (protocolPreference == ProtocolPreference.automatic &&
+        _listed(location.id)?.supports(VpnProtocol.amneziaWg) == false) {
+      return _preparedGateway!.discardPreparedProfile(
+        accountId: accountId,
+        deviceId: deviceId,
+        locationId: location.id,
+        amnezia: true,
+      );
+    }
+    return null;
   }
 }

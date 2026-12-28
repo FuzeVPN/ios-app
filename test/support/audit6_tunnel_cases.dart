@@ -121,6 +121,49 @@ void audit6TunnelTests() {
     });
   });
 
+  test('audit7 old DELETE cannot erase a CSR waiting for signing', () async {
+    final api = _MoveApi();
+    final h = await _moveHarness(
+      api,
+      profiles: {VpnProtocol.wireGuard, VpnProtocol.openVpn},
+      preference: ProtocolPreference.wireGuard,
+    );
+    final removed = Completer<void>();
+    final reply = Completer<void>();
+    api.hooks['revokeOpenVpnProfile'] = () async {
+      api.profiles.remove(VpnProtocol.openVpn);
+      api.updateDevices();
+      removed.complete();
+      await reply.future;
+    };
+    final c = h.controller;
+    final oldKey = h.tunnel.openVpnCsr;
+    final cancelled = c.connect();
+    await removed.future.timeout(const Duration(seconds: 5));
+    await c.cancelConnectionAttempt();
+    await c.selectProtocolPreference(ProtocolPreference.openVpn);
+    final signing = Completer<void>();
+    final signed = Completer<void>();
+    api.hooks['createOpenVpnProfile'] = () async {
+      signing.complete();
+      await signed.future;
+    };
+    final resuming = c.changeLocationAndConnect(_frankfurt02);
+    await signing.future.timeout(const Duration(seconds: 5));
+    final newKey = h.tunnel.openVpnCsr;
+    expect(newKey, isNot(oldKey));
+    expect(h.tunnel.openVpnConnections, isEmpty);
+    reply.complete();
+    await cancelled;
+    await pumpEventQueue();
+    final retainedWhileSigning = h.tunnel.openVpnCsr;
+    signed.complete();
+    await resuming;
+    expect(api._csr, newKey);
+    expect(retainedWhileSigning, newKey);
+    expect(h.tunnel.openVpnCsr, newKey);
+  });
+
   test(
     'a late answer to the OpenVPN removal leaves the next connection alone',
     () async {

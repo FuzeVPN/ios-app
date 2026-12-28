@@ -303,7 +303,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'பரிந்துரைக்கப்படுகிறது. FuzeVPN மிக வேகமான இணைப்பைப் பயன்படுத்துகிறது, உங்கள் நெட்வொர்க் அதைத் தடுத்தால் மட்டுமே நெறிமுறையை மாற்றுகிறது. நீங்கள் எதையும் அமைக்க வேண்டியதில்லை.';
+      'பரிந்துரைக்கப்படுகிறது. இணைப்பு தோல்வியடைந்தால் அல்லது பதிலளிக்காவிட்டால் FuzeVPN வேறொரு நெறிமுறையை முயற்சிக்கலாம். நீங்கள் எதையும் அமைக்க வேண்டியதில்லை.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -398,6 +398,9 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get verification_resend => 'மின்னஞ்சலை மீண்டும் அனுப்பவும்';
+
+  @override
+  String get verification_requestReceived => 'உங்கள் கோரிக்கை பெறப்பட்டது.';
 
   @override
   String get migration_title => 'இட மாற்றம்';
@@ -593,7 +596,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'பயன்பாட்டை விட்டு வெளியேறும்போதும் VPN இயக்கத்தில் இருக்கும். அதை நிறுத்த, இணைப்புத் தாவலில் உள்ள “துண்டிக்கவும்” என்பதைத் தட்டவும்.';
+      'VPN பின்னணியில் இயங்கலாம். OpenVPN சான்றிதழைப் புதுப்பிக்கும்போது இணைப்பு துண்டிக்கப்படலாம், மீண்டும் இணைவதில் தாமதம் ஏற்படலாம். அதை நிறுத்த, இணைப்புத் தாவலில் உள்ள “துண்டிக்கவும்” என்பதைத் தட்டவும்.';
 
   @override
   String get theme_system => 'சிஸ்டம்';
@@ -915,6 +918,7 @@ class AppLocalizationsTa extends AppLocalizations {
       'network_captive_portal': 'நெட்வொர்க்கில் உள்நுழைவு தேவை',
       'network_unvalidated': 'இணையம் இல்லாத நெட்வொர்க்',
       'api_unreachable': 'FuzeVPN பதிலளிக்கவில்லை',
+      'guest_checkout_pending': 'பணம் செலுத்தும் செயல்முறை நடைபெறுகிறது',
       'guest_claim_pending': 'நிறைவு செய்ய வேண்டிய வாங்குதல்',
       'other': 'சேவை கிடைக்கவில்லை',
     });
@@ -995,8 +999,10 @@ class AppLocalizationsTa extends AppLocalizations {
           'இந்த நெட்வொர்க் இணைய அணுகலை வழங்கவில்லை போல் தெரிகிறது. வேறொரு நெட்வொர்க்கை முயற்சிக்கவும்.',
       'api_unreachable':
           'இந்த நெட்வொர்க்கிலிருந்து FuzeVPN பதிலளிக்கவில்லை. பிறகு மீண்டும் முயற்சிக்கவும் அல்லது வேறொரு நெட்வொர்க்கைப் பயன்படுத்தவும்.',
+      'guest_checkout_pending':
+          'இந்த முகவரிக்கான பணம் செலுத்தும் செயல்முறை இணையதளத்தில் நடைபெறுகிறது. அது முடிந்ததும் மீண்டும் முயற்சிக்கவும்.',
       'guest_claim_pending':
-          'இணையதளத்தில் செய்த ஒரு வாங்குதல் இந்த முகவரிக்கு இன்னும் நிறைவு செய்யப்படவில்லை. நாங்கள் இப்போது உங்களுக்கு அனுப்பிய மின்னஞ்சலைத் திறக்கவும்.',
+          'இணையதளத்தில் செய்த ஒரு வாங்குதல் இந்த முகவரிக்கு இன்னும் நிறைவு செய்யப்படவில்லை. மின்னஞ்சலில் பெற்ற இணைப்பைத் திறக்கவும் அல்லது உதவிக் குழுவைத் தொடர்புகொள்ளவும்.',
       'other': 'சர்வர் பிழை ஏற்பட்டது. பின்னர் மீண்டும் முயற்சிக்கவும்.',
     });
     return '$_temp0';
@@ -1075,9 +1081,9 @@ class AppLocalizationsTa extends AppLocalizations {
       'wireguard_configuration_invalid': 'தவறான WireGuard உள்ளமைவு',
       'wireguard_operation_pending':
           'WireGuard செயல்பாடு இன்னும் இயக்கத்தில் உள்ளது',
-      'wireguard_start_failed': 'WireGuard தொடக்கம் நிராகரிக்கப்பட்டது',
+      'wireguard_start_failed': '$protocol தொடக்கம் நிராகரிக்கப்பட்டது',
       'wireguard_stop_timeout': 'WireGuard நிறுத்தம் உறுதிப்படுத்தப்படவில்லை',
-      'wireguard_handshake_timeout': 'WireGuard பதிலளிக்கவில்லை',
+      'wireguard_handshake_timeout': '$protocol பதிலளிக்கவில்லை',
       'openvpn_connection_timeout': 'OpenVPN பதிலளிக்கவில்லை',
       'openvpn_core_unavailable': 'OpenVPN என்ஜின் கிடைக்கவில்லை',
       'openvpn_operation_pending': 'OpenVPN அமர்வு இன்னும் இயக்கத்தில் உள்ளது',
@@ -1229,7 +1235,7 @@ class AppLocalizationsTa extends AppLocalizations {
       'wireguard_operation_pending':
           'முந்தைய WireGuard செயல்பாடு அதன் நேட்டிவ் சேவையை இன்னும் விடுவிக்கவில்லை.',
       'wireguard_start_failed':
-          'WireGuard என்ஜின் உள்ளமைவைச் செயல்படுத்துவதை நிராகரித்தது.',
+          '$protocol என்ஜின் உள்ளமைவைச் செயல்படுத்துவதை நிராகரித்தது.',
       'wireguard_stop_timeout':
           'WireGuard சேவை நேர வரம்பிற்குள் VPN இடைமுகத்தின் விடுவிப்பை உறுதிப்படுத்தவில்லை.',
       'wireguard_handshake_timeout':
@@ -1315,8 +1321,7 @@ class AppLocalizationsTa extends AppLocalizations {
           'OpenVPN மையக்கூறுக்கான JNI அழைப்பு அதன் அதிகபட்ச கால அளவை மீறியது.',
       'openvpn_start_failed':
           'Android சேவை தயாராக உள்ளது, ஆனால் சுயவிவரத்தைத் தொடங்குவதை OpenVPN மையக்கூறு ஏற்கவில்லை.',
-      'openvpn_connection_failed':
-          'CONNECTED நிகழ்வு வெளியிடப்படுவதற்கு முன்பே OpenVPN மையக்கூறு நின்றுவிட்டது.',
+      'openvpn_connection_failed': 'பயன்பாட்டில் புதிய இணைப்பைத் தொடங்கவும்.',
       'openvpn_core_status_error':
           'நேட்டிவ் OpenVPN லூப் பிழையுடன் முடிந்தது; இதற்கான இன்னும் குறிப்பிட்ட இறுதி நிகழ்வு எதுவும் இல்லை.',
       'openvpn_stopped_before_connected':
@@ -2313,6 +2318,10 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'உங்கள் கணக்கு உருவாக்கப்பட்டது. உங்கள் சந்தாவும் VPN அணுகலும் தக்கவைக்கப்பட்டுள்ளன.';
+
+  @override
+  String get guest_claimRecovered =>
+      'முன்பு உருவாக்கிய கணக்கு மீட்கப்பட்டது. இப்போது உள்ளிட்ட மின்னஞ்சல் முகவரியும் கடவுச்சொல்லும் சேமிக்கப்படவில்லை.';
 
   @override
   String get guest_emailExists =>

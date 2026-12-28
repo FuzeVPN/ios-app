@@ -265,6 +265,96 @@ void main() {
       }, variant: iosOnly);
     }
 
+    for (final reset in [false, true]) {
+      testWidgets(
+        'audit7 keep support reference in deletion dialog reset=$reset',
+        (tester) async {
+          final h = await registered(tester, hasPassword: !reset);
+          await _open(tester, h);
+          final problem = ApiException.fromResponse(
+            statusCode: 500,
+            body: '{"error":"server_error","request_id":"R7A"}',
+          );
+          expect(problem.requestId, 'R7A');
+          if (reset) {
+            h.api.onReset = () async => throw problem;
+            await _tapSeen(
+              tester,
+              find.byKey(const ValueKey('delete-account-forgot-password')),
+            );
+          } else {
+            h.api.deletionFailure = problem;
+            await confirmDeletion(tester);
+            expect(h.api.deletions, 1);
+          }
+          expect(h.controller.isSignedIn, isTrue);
+          expect(find.textContaining('R7A', findRichText: true), findsWidgets);
+        },
+        variant: iosOnly,
+      );
+    }
+
+    for (final reset in [false, true]) {
+      testWidgets('copies only the active support reference (reset=$reset)', (
+        tester,
+      ) async {
+        final h = await registered(tester, hasPassword: !reset);
+        await _open(tester, h);
+        final problem = ApiException.fromResponse(
+          statusCode: 500,
+          body: '{"error":"server_error","request_id":"R7A","extra":"private"}',
+        );
+        final forgot = find.byKey(
+          const ValueKey('delete-account-forgot-password'),
+        );
+        if (reset) {
+          h.api.onReset = () async => throw problem;
+          await _tapSeen(tester, forgot);
+        } else {
+          h.api.deletionFailure = problem;
+          await confirmDeletion(tester, password: 'private');
+        }
+
+        final messenger = tester.binding.defaultBinaryMessenger;
+        final copied = <String>[];
+        messenger.setMockMethodCallHandler(SystemChannels.platform, (
+          call,
+        ) async {
+          if (call.method == 'Clipboard.setData') {
+            copied.add((call.arguments as Map)['text'] as String);
+          }
+          return null;
+        });
+        addTearDown(
+          () =>
+              messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+        );
+        const reference = 'API-HTTP-500 \u00b7 server_error \u00b7 R7A';
+        final dialog = find.byType(AlertDialog);
+        expect(
+          find.descendant(of: dialog, matching: find.textContaining(reference)),
+          findsOneWidget,
+        );
+        final copy = find.descendant(
+          of: dialog,
+          matching: find.byKey(const ValueKey('notice-copy-reference')),
+        );
+        await _tapSeen(tester, copy);
+        expect(copied, [reference]);
+        if (reset) {
+          h.api.onReset = null;
+          await _tapSeen(tester, forgot);
+        } else {
+          h.api.deletionFailure = null;
+          await _tapSeen(tester, _retry);
+          await confirmDeletion(tester);
+        }
+        expect(find.textContaining('R7A'), findsNothing);
+        expect(copy, findsNothing);
+        expect(tester.takeException(), isNull);
+      }, variant: iosOnly);
+    }
+
     testWidgets('signed out while the server answers sees nothing more', (
       tester,
     ) async {
@@ -282,6 +372,40 @@ void main() {
       expect(find.byType(AlertDialog), findsNothing);
       expect(h.controller.notice, isNull);
     }, variant: iosOnly);
+
+    for (final presses in [1, 2]) {
+      testWidgets('reset keeps deletion disabled after $presses taps', (
+        tester,
+      ) async {
+        final h = await registered(tester, phone: phone15);
+        final gate = Completer<void>();
+        h.api.onReset = () => gate.future;
+        await _open(tester, h);
+        final send = find.byKey(
+          const ValueKey('delete-account-forgot-password'),
+        );
+        final confirm = find.byKey(const ValueKey('delete-account-continue'));
+        await tester.ensureVisible(send);
+        await tester.pumpAndSettle();
+        // Both taps can reach the same button before its next build.
+        for (var i = 0; i < presses; i++) {
+          await tester.tap(send);
+        }
+        await tester.pumpAndSettle();
+        expect(h.api.resetCalls, 1);
+        expect(h.controller.isAuthenticating, isTrue);
+        expect(tester.widget<TextButton>(send).enabled, isFalse);
+        expect(tester.widget<FilledButton>(confirm).enabled, isFalse);
+        expect(_support, findsNothing);
+        gate.complete();
+        await tester.pumpAndSettle();
+        expect(tester.widget<TextButton>(send).enabled, isTrue);
+        expect(tester.widget<FilledButton>(confirm).enabled, isTrue);
+        expect(_support, findsNothing);
+        expect(h.api.deletions, 0);
+        expect(tester.takeException(), isNull);
+      }, variant: iosOnly);
+    }
 
     testWidgets('without a password is sent the link to choose one', (
       tester,

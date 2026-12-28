@@ -211,10 +211,9 @@ class _SplitTunnelPageState extends State<SplitTunnelPage> {
         const SizedBox(height: 12),
       ],
       if (controller.notice != null) ...[
-        NoticeCard(
+        NoticeCard.fromController(
+          controller,
           key: const ValueKey('split-tunnel-notice'),
-          notice: controller.notice,
-          onDismiss: controller.clearNotice,
         ),
         const SizedBox(height: 12),
       ],

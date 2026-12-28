@@ -296,7 +296,7 @@ class AppLocalizationsKm extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'ណែនាំ។ FuzeVPN ប្រើការតភ្ជាប់ដែលលឿនបំផុត ហើយប្ដូរប្រូតូកូលតែនៅពេលបណ្ដាញរបស់អ្នករារាំងការតភ្ជាប់នោះប៉ុណ្ណោះ។ អ្នកមិនចាំបាច់កំណត់អ្វីទេ។';
+      'ណែនាំ។ បើការតភ្ជាប់បរាជ័យ ឬលែងឆ្លើយតប FuzeVPN អាចសាកល្បងប្រូតូកូលផ្សេង។ អ្នកមិនចាំបាច់កំណត់អ្វីទេ។';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -390,6 +390,9 @@ class AppLocalizationsKm extends AppLocalizations {
 
   @override
   String get verification_resend => 'ផ្ញើអ៊ីមែលឡើងវិញ';
+
+  @override
+  String get verification_requestReceived => 'សំណើរបស់អ្នកត្រូវបានទទួលហើយ។';
 
   @override
   String get migration_title => 'ការប្តូរទីតាំង';
@@ -583,7 +586,7 @@ class AppLocalizationsKm extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'VPN នៅតែដំណើរការនៅពេលអ្នកចាកចេញពីកម្មវិធី។ ដើម្បីបញ្ឈប់ សូមចុច ផ្តាច់ នៅក្នុងផ្ទាំងការតភ្ជាប់។';
+      'VPN អាចដំណើរការនៅផ្ទៃខាងក្រោយ។ នៅពេលបន្តសុពលភាពវិញ្ញាបនបត្រ OpenVPN ការតភ្ជាប់អាចដាច់ ហើយការតភ្ជាប់ឡើងវិញអាចយឺត។ ដើម្បីបញ្ឈប់ សូមចុច ផ្តាច់ នៅក្នុងផ្ទាំងការតភ្ជាប់។';
 
   @override
   String get theme_system => 'តាមប្រព័ន្ធ';
@@ -902,6 +905,7 @@ class AppLocalizationsKm extends AppLocalizations {
       'network_captive_portal': 'ត្រូវចូលបណ្ដាញ',
       'network_unvalidated': 'បណ្ដាញគ្មានអ៊ីនធឺណិត',
       'api_unreachable': 'FuzeVPN មិនឆ្លើយតប',
+      'guest_checkout_pending': 'កំពុងដំណើរការការទូទាត់',
       'guest_claim_pending': 'ការទិញមិនទាន់បានបញ្ចប់',
       'other': 'សេវាមិនអាចប្រើបាន',
     });
@@ -974,8 +978,10 @@ class AppLocalizationsKm extends AppLocalizations {
           'បណ្ដាញនេះហាក់ដូចជាមិនផ្ដល់ការចូលប្រើអ៊ីនធឺណិតទេ។ សូមសាកល្បងបណ្ដាញផ្សេង។',
       'api_unreachable':
           'FuzeVPN មិនឆ្លើយតបពីបណ្ដាញនេះទេ។ សូមព្យាយាមម្តងទៀតពេលក្រោយ ឬប្រើបណ្ដាញផ្សេង។',
+      'guest_checkout_pending':
+          'ការទូទាត់សម្រាប់អាសយដ្ឋាននេះកំពុងដំណើរការនៅលើគេហទំព័រ។ សូមព្យាយាមម្តងទៀតនៅពេលវាបញ្ចប់។',
       'guest_claim_pending':
-          'ការទិញដែលបានធ្វើនៅលើគេហទំព័រ កំពុងរង់ចាំការបញ្ចប់សម្រាប់អាសយដ្ឋាននេះ។ សូមបើកអ៊ីមែលដែលយើងទើបតែផ្ញើជូនអ្នក។',
+          'ការទិញដែលបានធ្វើនៅលើគេហទំព័រ កំពុងរង់ចាំការបញ្ចប់សម្រាប់អាសយដ្ឋាននេះ។ សូមបើកតំណដែលអ្នកបានទទួលតាមអ៊ីមែល ឬទាក់ទងផ្នែកជំនួយ។',
       'other': 'មានកំហុសម៉ាស៊ីនមេកើតឡើង។ សូមព្យាយាមម្តងទៀតនៅពេលក្រោយ។',
     });
     return '$_temp0';
@@ -1046,9 +1052,9 @@ class AppLocalizationsKm extends AppLocalizations {
       'wireguard_identity_in_use': 'អត្តសញ្ញាណ WireGuard កំពុងប្រើរួចហើយ',
       'wireguard_configuration_invalid': 'ការកំណត់ WireGuard មិនត្រឹមត្រូវ',
       'wireguard_operation_pending': 'ប្រតិបត្តិការ WireGuard នៅតែដំណើរការ',
-      'wireguard_start_failed': 'ការចាប់ផ្តើម WireGuard ត្រូវបានបដិសេធ',
+      'wireguard_start_failed': 'ការចាប់ផ្តើម $protocol ត្រូវបានបដិសេធ',
       'wireguard_stop_timeout': 'មិនបានបញ្ជាក់ការបញ្ឈប់ WireGuard',
-      'wireguard_handshake_timeout': 'WireGuard មិនឆ្លើយតប',
+      'wireguard_handshake_timeout': '$protocol មិនឆ្លើយតប',
       'openvpn_connection_timeout': 'OpenVPN មិនឆ្លើយតប',
       'openvpn_core_unavailable': 'ម៉ាស៊ីន OpenVPN មិនអាចប្រើបាន',
       'openvpn_operation_pending': 'វគ្គ OpenVPN នៅតែដំណើរការ',
@@ -1199,7 +1205,7 @@ class AppLocalizationsKm extends AppLocalizations {
       'wireguard_operation_pending':
           'ប្រតិបត្តិការ WireGuard មុនមិនទាន់បានដោះលែងសេវាដើមរបស់វានៅឡើយទេ។',
       'wireguard_start_failed':
-          'ម៉ាស៊ីន WireGuard បានបដិសេធការបើកដំណើរការការកំណត់នេះ។',
+          'ម៉ាស៊ីន $protocol បានបដិសេធការបើកដំណើរការការកំណត់នេះ។',
       'wireguard_stop_timeout':
           'សេវា WireGuard មិនបានបញ្ជាក់ការដោះលែងចំណុចប្រទាក់ VPN ក្នុងរយៈពេលកំណត់ឡើយ។',
       'wireguard_handshake_timeout':
@@ -1283,8 +1289,7 @@ class AppLocalizationsKm extends AppLocalizations {
           'ការហៅ JNI ទៅស្នូល OpenVPN បានលើសរយៈពេលអតិបរមារបស់វា។',
       'openvpn_start_failed':
           'សេវា Android ត្រៀមរួចរាល់ ប៉ុន្តែ ស្នូល OpenVPN មិនបានទទួលយកការចាប់ផ្តើមប្រវត្តិរូបទេ។',
-      'openvpn_connection_failed':
-          'ស្នូល OpenVPN បានឈប់មុនពេលបញ្ចេញព្រឹត្តិការណ៍ CONNECTED។',
+      'openvpn_connection_failed': 'សូមចាប់ផ្តើមការតភ្ជាប់ថ្មីនៅក្នុងកម្មវិធី។',
       'openvpn_core_status_error':
           'រង្វិលជុំ OpenVPN ដើមបានបញ្ចប់ដោយកំហុស ដោយគ្មានព្រឹត្តិការណ៍បញ្ចប់ណាដែលជាក់លាក់ជាងនេះ។',
       'openvpn_stopped_before_connected':
@@ -2267,6 +2272,10 @@ class AppLocalizationsKm extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'គណនីរបស់អ្នកត្រូវបានបង្កើតហើយ។ ការជាវ និងការចូលប្រើ VPN របស់អ្នកត្រូវបានរក្សាទុក។';
+
+  @override
+  String get guest_claimRecovered =>
+      'គណនីដែលអ្នកបានបង្កើតពីមុនត្រូវបានស្ដារឡើងវិញ។ អាសយដ្ឋានអ៊ីមែល និងពាក្យសម្ងាត់ដែលអ្នកទើបតែបញ្ចូលមិនត្រូវបានរក្សាទុកទេ។';
 
   @override
   String get guest_emailExists =>

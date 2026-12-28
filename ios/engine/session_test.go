@@ -120,6 +120,11 @@ func generateKey(t *testing.T) (private, public wireKey) {
 
 func openTestSession(t *testing.T, kind tunnelKind) *testSession {
 	t.Helper()
+	return openTestSessionWithBind(t, kind, conn.NewStdNetBind())
+}
+
+func openTestSessionWithBind(t *testing.T, kind tunnelKind, bind conn.Bind) *testSession {
+	t.Helper()
 	clientKey, clientPublic := generateKey(t)
 	serverKey, serverPublic := generateKey(t)
 	headerKey, _ := generateKey(t)
@@ -163,9 +168,9 @@ func openTestSession(t *testing.T, kind tunnelKind) *testSession {
 	s.client = newTestTUN()
 	// No interface index: solicit() sends no DNS question of its own.
 	openTunnelDevice = func(int32) (tun.Device, uint32, error) { return s.client, 0, nil }
-	newTunnelBind = conn.NewStdNetBind
+	newTunnelBind = func() conn.Bind { return bind }
 	runProbe = func(context.Context, uint32, []netip.Addr, []netip.Addr) bool { return true }
-	opened, code := openTunnel(&config, 3, nil)
+	opened, code := openTunnel(t.Context(), &config, 3, nil)
 	if code != codeOK {
 		t.Fatalf("could not open the tunnel: %d", code)
 	}

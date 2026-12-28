@@ -1,73 +1,5 @@
 part of 'home_shell.dart';
 
-class VerificationBanner extends StatelessWidget {
-  const VerificationBanner({
-    super.key,
-    required this.controller,
-    this.onResend,
-  });
-
-  final VpnAppController controller;
-
-  /// For a page that shows itself what the resend answers.
-  final VoidCallback? onResend;
-
-  @override
-  Widget build(BuildContext context) {
-    final ColorScheme scheme = Theme.of(context).colorScheme;
-    return Card(
-      color: scheme.secondaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Row(
-              children: <Widget>[
-                Container(
-                  width: 36,
-                  height: 36,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: scheme.surface.withValues(alpha: 0.55),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Icon(
-                    Icons.mark_email_unread_outlined,
-                    color: scheme.onSecondaryContainer,
-                    size: 20,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    context.copy('verification.title'),
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: scheme.onSecondaryContainer,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              context.copy('verification.message'),
-              style: TextStyle(color: scheme.onSecondaryContainer),
-            ),
-            const SizedBox(height: 12),
-            TextButton.icon(
-              onPressed: onResend ?? controller.resendVerification,
-              icon: const Icon(Icons.send_outlined),
-              label: Text(context.copy('verification.resend')),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class TunnelHero extends StatelessWidget {
   const TunnelHero({
     super.key,
@@ -82,6 +14,14 @@ class TunnelHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool compact = _compactConnectionLayout(context);
     final VpnRuntimePhase phase = controller.presentedTunnelPhase;
+    final readFailure = !controller.canRetryConnectionChoices
+        ? null
+        : controller.waitingForChoiceCatalogue
+        ? context.copy('connection.location')
+        : context.copy(
+            'notice.native.title',
+            arguments: const {'code': 'secure_storage_read_failed'},
+          );
     final _StatusPresentation presentation = _statusPresentation(
       context,
       controller.tunnelState,
@@ -188,6 +128,19 @@ class TunnelHero extends StatelessWidget {
                       ),
                     ),
                   SizedBox(height: compact ? 16 : 22),
+                  if (readFailure != null)
+                    TextButton.icon(
+                      key: const ValueKey('retry-connection-choices'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: FuzeVpnTheme.paper,
+                      ),
+                      onPressed: controller.retryConnectionChoices,
+                      icon: const Icon(Icons.refresh),
+                      label: Text(
+                        '$readFailure · ${context.copy('action.retry')}',
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
                   PrimaryVpnAction(controller: controller),
                 ],
               ),
@@ -348,6 +301,18 @@ class ConnectionLocationSelector extends StatelessWidget {
               ? controller.selectedLocation
               : null,
         );
+    final tunnel = controller.tunnelState;
+    final activeName =
+        controller.isTunnelActive &&
+            currentId != null &&
+            currentId == tunnel.locationId
+        ? tunnel.locationName?.trim()
+        : null;
+    final name =
+        location?.city ??
+        (activeName?.isNotEmpty == true
+            ? activeName!
+            : context.copy('connection.chooseLocation'));
     final bool locked = !controller.canChangeLocation;
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final String country = location == null
@@ -361,9 +326,7 @@ class ConnectionLocationSelector extends StatelessWidget {
       button: true,
       enabled: !locked,
       label: context.copy('connection.location'),
-      value: location == null
-          ? context.copy('connection.chooseLocation')
-          : '${location.city}, $country',
+      value: location == null ? name : '$name, $country',
       child: InkWell(
         onTap: locked ? null : onPressed,
         child: ConstrainedBox(
@@ -420,9 +383,7 @@ class ConnectionLocationSelector extends StatelessWidget {
                     ExcludeSemantics(
                       child: WholeWords(
                         child: Text(
-                          location == null
-                              ? context.copy('connection.chooseLocation')
-                              : location.city,
+                          name,
                           style: Theme.of(context).textTheme.titleLarge,
                         ),
                       ),
@@ -519,6 +480,7 @@ class TunnelMetricsCard extends StatelessWidget {
     clipBehavior: Clip.antiAlias,
     child: ExpansionTile(
       key: const PageStorageKey<String>('connection-details'),
+      internalAddSemanticForOnTap: true,
       leading: const _ConnectionOptionIcon(icon: Icons.insights_outlined),
       title: WholeWords(child: Text(context.copy('connection.details'))),
       subtitle: Text(
@@ -965,6 +927,7 @@ class ProtocolOptions extends StatelessWidget {
           showAlternatives ? 'connection-options-failed' : 'connection-options',
         ),
         initiallyExpanded: showAlternatives,
+        internalAddSemanticForOnTap: true,
         leading: const _ConnectionOptionIcon(icon: Icons.tune_outlined),
         title: WholeWords(
           child: Text(context.copy('connection.advancedOptions')),
@@ -1036,7 +999,10 @@ class ProtocolOptions extends StatelessWidget {
     final bool available = preference == ProtocolPreference.amneziaWg
         ? _amneziaAvailable
         : location != null &&
-              _locationServesPreference(controller, location, preference);
+              controller.locationServesPreference(
+                location,
+                preference: preference,
+              );
     final String label = _protocolPreferenceLabel(context, preference);
     return ProtocolOptionTile(
       key: ValueKey<String>('protocol-option-${preference.storageValue}'),
@@ -1057,7 +1023,8 @@ class ProtocolOptions extends StatelessWidget {
       onSelected: !controller.canSelectProtocol || !available
           ? null
           : () {
-              if (controller.protocolPreference != preference) {
+              if (controller.protocolPreference != preference ||
+                  controller.protocolSaveFailed) {
                 controller.selectProtocolPreference(preference);
               }
             },
@@ -1185,7 +1152,7 @@ class _StealthUpdate extends StatelessWidget {
   );
 }
 
-Future<void> _openAppUpdate(BuildContext context) => openExternalLink(
+Future<void> _openAppUpdate(BuildContext context) => _openHomeLink(
   context,
   PublicLinks.appUpdate(
     DeviceProfile.of(context),
@@ -1379,6 +1346,17 @@ class PrimaryVpnAction extends StatelessWidget {
       case _PrimaryVpnMode.connecting:
       case _PrimaryVpnMode.connect:
         final bool busy = mode != _PrimaryVpnMode.connect;
+        // A second tap can reach the old button before the restored choices
+        // have been painted. Only accept the values shown by this build.
+        final location = controller.selectedLocation?.id;
+        final protocol = controller.protocolPreference;
+        Future<void> connectShown() async {
+          if (controller.selectedLocation?.id == location &&
+              controller.protocolPreference == protocol) {
+            await controller.connect();
+          }
+        }
+
         final Widget connect = FilledButton.icon(
           style: actionStyle,
           autofocus: autofocus,
@@ -1390,7 +1368,7 @@ class PrimaryVpnAction extends StatelessWidget {
               : controller.selectedProtocol == VpnProtocol.amneziaWg &&
                     controller.amneziaRenewalRequired
               ? () => _confirmAmneziaRenewal(context, controller)
-              : controller.connect,
+              : connectShown,
           icon: busy
               ? const SizedBox(
                   width: 18,

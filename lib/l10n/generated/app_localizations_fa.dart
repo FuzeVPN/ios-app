@@ -302,7 +302,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'پیشنهادی. FuzeVPN از سریع‌ترین اتصال استفاده می‌کند و فقط وقتی شبکهٔ شما آن را مسدود کند، پروتکل را تغییر می‌دهد. نیازی به تنظیم چیزی ندارید.';
+      'پیشنهادی. اگر اتصال برقرار نشود یا دیگر پاسخ ندهد، FuzeVPN می‌تواند پروتکل دیگری را امتحان کند. نیازی به تنظیم چیزی ندارید.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -395,6 +395,9 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get verification_resend => 'ارسال دوباره ایمیل';
+
+  @override
+  String get verification_requestReceived => 'درخواست شما دریافت شد.';
 
   @override
   String get migration_title => 'تغییر مکان';
@@ -587,7 +590,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'وقتی برنامه را ترک می‌کنید، وی‌پی‌ان روشن می‌ماند. برای توقف آن، در زبانه اتصال گزینه «قطع اتصال» را بزنید.';
+      'وی‌پی‌ان می‌تواند در پس‌زمینه کار کند. هنگام تمدید گواهی OpenVPN ممکن است اتصال قطع شود و برقراری دوبارهٔ آن به تأخیر بیفتد. برای توقف آن، در زبانه اتصال گزینه «قطع اتصال» را بزنید.';
 
   @override
   String get theme_system => 'سیستم';
@@ -902,6 +905,7 @@ class AppLocalizationsFa extends AppLocalizations {
       'network_captive_portal': 'ورود به شبکه لازم است',
       'network_unvalidated': 'شبکه بدون اینترنت',
       'api_unreachable': 'FuzeVPN پاسخ نمی‌دهد',
+      'guest_checkout_pending': 'پرداخت در حال انجام است',
       'guest_claim_pending': 'خرید تکمیل نشده است',
       'other': 'سرویس در دسترس نیست',
     });
@@ -971,8 +975,10 @@ class AppLocalizationsFa extends AppLocalizations {
           'به نظر می‌رسد این شبکه دسترسی به اینترنت نمی‌دهد. شبکه دیگری را امتحان کنید.',
       'api_unreachable':
           'FuzeVPN از این شبکه پاسخ نمی‌دهد. بعداً دوباره تلاش کنید یا از شبکه دیگری استفاده کنید.',
+      'guest_checkout_pending':
+          'یک پرداخت برای این نشانی در وب‌سایت در حال انجام است. پس از پایان آن دوباره تلاش کنید.',
       'guest_claim_pending':
-          'خریدی که در وب‌سایت انجام شده، برای این نشانی در انتظار تکمیل است. ایمیلی را که همین حالا برایتان فرستادیم باز کنید.',
+          'خریدی که در وب‌سایت انجام شده، برای این نشانی در انتظار تکمیل است. پیوندی را که از طریق ایمیل دریافت کردید باز کنید یا با پشتیبانی تماس بگیرید.',
       'other': 'خطایی در سرور رخ داد. بعداً دوباره تلاش کنید.',
     });
     return '$_temp0';
@@ -1046,9 +1052,9 @@ class AppLocalizationsFa extends AppLocalizations {
       'wireguard_identity_in_use': 'هویت WireGuard از قبل در حال استفاده است',
       'wireguard_configuration_invalid': 'پیکربندی WireGuard نامعتبر است',
       'wireguard_operation_pending': 'عملیات WireGuard همچنان فعال است',
-      'wireguard_start_failed': 'شروع WireGuard رد شد',
+      'wireguard_start_failed': 'شروع $protocol رد شد',
       'wireguard_stop_timeout': 'توقف WireGuard تأیید نشد',
-      'wireguard_handshake_timeout': 'WireGuard پاسخ نداد',
+      'wireguard_handshake_timeout': '$protocol پاسخ نداد',
       'openvpn_connection_timeout': 'OpenVPN پاسخ نداد',
       'openvpn_core_unavailable': 'موتور OpenVPN در دسترس نیست',
       'openvpn_operation_pending': 'نشست OpenVPN همچنان فعال است',
@@ -1193,7 +1199,7 @@ class AppLocalizationsFa extends AppLocalizations {
           'نشانی WireGuard، DNS، کلید سرور یا مسیرهای دریافت‌شده نامعتبرند.',
       'wireguard_operation_pending':
           'عملیات قبلی WireGuard هنوز سرویس محلی خود را آزاد نکرده است.',
-      'wireguard_start_failed': 'موتور WireGuard فعال‌سازی پیکربندی را رد کرد.',
+      'wireguard_start_failed': 'موتور $protocol فعال‌سازی پیکربندی را رد کرد.',
       'wireguard_stop_timeout':
           'سرویس WireGuard آزادسازی رابط وی‌پی‌ان را در مهلت مقرر تأیید نکرد.',
       'wireguard_handshake_timeout':
@@ -1274,8 +1280,7 @@ class AppLocalizationsFa extends AppLocalizations {
           'فراخوانی JNI به هسته OpenVPN از حداکثر زمان مجاز فراتر رفت.',
       'openvpn_start_failed':
           'سرویس Android آماده است، اما هسته OpenVPN شروع نمایه را نپذیرفت.',
-      'openvpn_connection_failed':
-          'هسته OpenVPN پیش از انتشار رویداد CONNECTED متوقف شد.',
+      'openvpn_connection_failed': 'اتصال جدیدی در برنامه آغاز کنید.',
       'openvpn_core_status_error':
           'حلقه محلی OpenVPN با خطا و بدون رویداد پایانی مشخص‌تری پایان یافت.',
       'openvpn_stopped_before_connected':
@@ -2247,6 +2252,10 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'حساب شما ساخته شد. اشتراک و دسترسی شما به VPN حفظ شده است.';
+
+  @override
+  String get guest_claimRecovered =>
+      'حسابی که قبلاً ساخته بودید بازیابی شد. نشانی ایمیل و گذرواژه‌ای که همین حالا وارد کردید اعمال نشدند.';
 
   @override
   String get guest_emailExists =>

@@ -3,17 +3,19 @@ import 'package:flutter/services.dart';
 
 import '../../app_controller.dart';
 import '../../core/device_profile.dart';
+import '../../core/guest_accounts.dart';
 import '../../core/password_policy.dart';
 import '../../core/public_links.dart';
 import '../../google_auth_controller.dart';
 import '../../l10n/app_copy.dart';
 import '../../widgets/external_link.dart';
+import '../../widgets/form_pop_scope.dart';
 import '../../widgets/fuze_brand.dart';
 import '../../widgets/fuze_design.dart';
 import '../../widgets/google_sign_in_button.dart';
 import '../../widgets/notice_card.dart';
+import '../../widgets/onboarding.dart';
 import '../../widgets/validation_error.dart';
-import '../../widgets/whole_words.dart';
 import 'auth_page.dart';
 import 'google_auth_page.dart';
 
@@ -26,17 +28,24 @@ class GuestClaimPage extends StatefulWidget {
   State<GuestClaimPage> createState() => _GuestClaimPageState();
 }
 
-class _GuestClaimPageState extends State<GuestClaimPage> {
+class _GuestClaimPageState extends State<GuestClaimPage>
+    with LocalizedFormValidation {
+  static const _paidOrder = 'guest.webClaimPending';
   final _form = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
+  final _scroll = ScrollController();
   bool _obscure = true;
+  bool _emailTooLong = false;
   // While a claim runs its form stays, even once another refresh shows the
   // claimed account: the credentials are offered before the form goes away.
-  bool _claiming = false;
+  final _claimPending = ValueNotifier(false);
+  bool get _claiming => _claimPending.value;
 
   @override
   void dispose() {
+    _claimPending.dispose();
+    _scroll.dispose();
     _email.clear();
     _password.clear();
     _email.dispose();
@@ -44,13 +53,17 @@ class _GuestClaimPageState extends State<GuestClaimPage> {
     super.dispose();
   }
 
+  bool get _canStart =>
+      mounted &&
+      !_claiming &&
+      !widget.controller.isGuestActionBusy &&
+      FormPopScope.canSubmit(context);
+
   Future<void> _submit() async {
-    if (widget.controller.isGuestActionBusy ||
-        _form.currentState?.validate() != true) {
-      return;
-    }
+    if (!_canStart || !validateForm(_form)) return;
     FocusScope.of(context).unfocus();
-    setState(() => _claiming = true);
+    setState(() => _claimPending.value = true);
+    final session = widget.controller.sessionIdentity;
     final bool claimed;
     try {
       claimed = await widget.controller.claimGuestAccount(
@@ -59,9 +72,34 @@ class _GuestClaimPageState extends State<GuestClaimPage> {
         onCredentialsAccepted: _offerToPasswordManager,
       );
     } finally {
-      if (mounted) setState(() => _claiming = false);
+      if (mounted) setState(() => _claimPending.value = false);
     }
-    if (!mounted || !claimed) return;
+    if (!mounted) return;
+    // A prior submission may already have converted this very session. Close
+    // its obsolete form without offering the newly refused credentials.
+    final profile = widget.controller.profile;
+    final recovered =
+        session != null &&
+        identical(session, widget.controller.sessionIdentity) &&
+        profile != null &&
+        !profile.isGuest &&
+        profile.canManageAccount &&
+        !profile.profileRedacted;
+    if (!claimed && !recovered) {
+      if (widget.controller.guestMessageKey != null) {
+        // Bring the first item back into the lazy list. Layout can then
+        // correct the offset when the new notice exceeds the viewport.
+        if (_scroll.hasClients) _scroll.jumpTo(0);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted &&
+              _scroll.hasClients &&
+              widget.controller.guestMessageKey != null) {
+            _scroll.jumpTo(_scroll.position.minScrollExtent);
+          }
+        });
+      }
+      return;
+    }
     Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
@@ -71,15 +109,27 @@ class _GuestClaimPageState extends State<GuestClaimPage> {
     if (mounted) TextInput.finishAutofillContext();
   }
 
+  void _skip() {
+    if (!_canStart) return;
+    Navigator.of(context).popUntil((route) => route.isFirst);
+  }
+
+  void _openGoogle() {
+    if (!_canStart) return;
+    openGoogleAuthentication(
+      context,
+      widget.controller,
+      GoogleAuthPurpose.claim,
+    );
+  }
+
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: widget.controller,
     builder: (context, _) {
       final busy = widget.controller.isGuestActionBusy;
-      final canClaim =
-          _claiming ||
-          (widget.controller.profile?.isGuest == true &&
-              widget.controller.profile?.canClaimAccount == true);
+      final canClaim = _claiming || widget.controller.canSubmitGuestClaim;
+      final message = widget.controller.guestMessageKey;
       final Widget page = Scaffold(
         key: const ValueKey('guest-claim-page'),
         appBar: AppBar(
@@ -100,43 +150,45 @@ class _GuestClaimPageState extends State<GuestClaimPage> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 560),
               child: ListView(
+                controller: _scroll,
                 padding: const EdgeInsets.all(24),
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 children: [
+                  if (message != null) ...[
+                    Semantics(
+                      liveRegion: true,
+                      child: FuzePanel(child: Text(context.copy(message))),
+                    ),
+                    if (message == _paidOrder)
+                      OutlinedButton(
+                        key: const ValueKey('guest-claim-contact-support'),
+                        onPressed: busy
+                            ? null
+                            : () => openExternalLink(
+                                context,
+                                PublicLinks.support,
+                              ),
+                        child: Text(
+                          context.copy('settings.contactSupport'),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    const SizedBox(height: 16),
+                  ],
                   FuzePageHeader(
                     title: context.copy('guest.claimTitle'),
                     description: context.copy('guest.claimDescription'),
                   ),
                   if (widget.controller.notice != null) ...[
-                    NoticeCard(
-                      notice: widget.controller.notice,
-                      onDismiss: widget.controller.clearNotice,
-                    ),
-                    const SizedBox(height: 16),
-                  ],
-                  if (widget.controller.guestMessageKey != null) ...[
-                    Semantics(
-                      liveRegion: true,
-                      child: FuzePanel(
-                        child: Text(
-                          context.copy(widget.controller.guestMessageKey!),
-                        ),
-                      ),
-                    ),
+                    NoticeCard.fromController(widget.controller),
                     const SizedBox(height: 16),
                   ],
                   if (canClaim) ...[
                     if (DeviceProfile.of(context).supportsGoogleSignIn) ...[
                       GoogleSignInButton(
                         key: const ValueKey('guest-claim-google'),
-                        onPressed: busy
-                            ? null
-                            : () => openGoogleAuthentication(
-                                context,
-                                widget.controller,
-                                GoogleAuthPurpose.claim,
-                              ),
+                        onPressed: busy ? null : _openGoogle,
                       ),
                       const GoogleAuthMethodsDivider(),
                     ],
@@ -158,6 +210,7 @@ class _GuestClaimPageState extends State<GuestClaimPage> {
                               controller: _email,
                               enabled: !busy,
                               keyboardType: TextInputType.emailAddress,
+                              textDirection: TextDirection.ltr,
                               textInputAction: TextInputAction.next,
                               autofillHints: const [
                                 AutofillHints.email,
@@ -166,10 +219,18 @@ class _GuestClaimPageState extends State<GuestClaimPage> {
                               decoration: InputDecoration(
                                 labelText: context.copy('form.email'),
                               ),
-                              validator: (value) =>
-                                  RegExp(
-                                    r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
-                                  ).hasMatch(value?.trim() ?? '')
+                              // Flag overflow immediately without marking a
+                              // partially typed address invalid on first use.
+                              onChanged: (value) {
+                                final long = guestClaimEmailTooLong(value);
+                                if (long != _emailTooLong) {
+                                  setState(() => _emailTooLong = long);
+                                }
+                              },
+                              autovalidateMode: _emailTooLong
+                                  ? AutovalidateMode.onUserInteraction
+                                  : AutovalidateMode.onUserInteractionIfError,
+                              validator: (value) => validGuestClaimEmail(value)
                                   ? null
                                   : context.copy('validation.email'),
                               errorBuilder: buildValidationError,
@@ -262,14 +323,7 @@ class _GuestClaimPageState extends State<GuestClaimPage> {
                       key: const ValueKey('guest-claim-sign-in'),
                       onPressed: busy
                           ? null
-                          : () => Navigator.of(context).push<void>(
-                              MaterialPageRoute<void>(
-                                builder: (_) => AuthenticationPage(
-                                  controller: widget.controller,
-                                  loginOnly: true,
-                                ),
-                              ),
-                            ),
+                          : () => openFuzeSignIn(context, widget.controller),
                       child: Text(
                         context.copy('action.login'),
                         textAlign: TextAlign.center,
@@ -279,11 +333,7 @@ class _GuestClaimPageState extends State<GuestClaimPage> {
                   const SizedBox(height: 8),
                   TextButton(
                     key: const ValueKey('guest-claim-skip'),
-                    onPressed: busy
-                        ? null
-                        : () => Navigator.of(
-                            context,
-                          ).popUntil((route) => route.isFirst),
+                    onPressed: busy ? null : _skip,
                     child: Text(
                       context.copy('guest.skip'),
                       textAlign: TextAlign.center,
@@ -297,59 +347,14 @@ class _GuestClaimPageState extends State<GuestClaimPage> {
       );
       // Leaving while the claim runs would drop the credentials the account
       // is about to hold: Back waits for the answer, as for the login.
-      return PopScope(
-        canPop: !_claiming,
+      return FormPopScope(
+        changes: _claimPending,
+        canPop: () => !_claiming,
         onPopInvokedWithResult: (didPop, _) {
           if (didPop) widget.controller.leaveGuestClaim();
         },
         child: page,
       );
     },
-  );
-}
-
-/// Both documents are independent links, reachable by touch and TalkBack.
-class OnboardingLegalLinks extends StatelessWidget {
-  const OnboardingLegalLinks({
-    super.key,
-    this.showAcceptance = true,
-    this.centered = false,
-  });
-
-  final bool showAcceptance;
-  final bool centered;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      if (showAcceptance)
-        Text(
-          context.copy('billing.acceptance'),
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-      Wrap(
-        alignment: centered ? WrapAlignment.center : WrapAlignment.start,
-        spacing: 12,
-        children: [
-          TextButton(
-            key: const ValueKey('onboarding-terms'),
-            onPressed: () => openExternalLink(
-              context,
-              PublicLinks.terms(Localizations.localeOf(context)),
-            ),
-            child: WholeWords(child: Text(context.copy('auth.termsLink'))),
-          ),
-          TextButton(
-            key: const ValueKey('onboarding-privacy'),
-            onPressed: () => openExternalLink(
-              context,
-              PublicLinks.privacy(Localizations.localeOf(context)),
-            ),
-            child: WholeWords(child: Text(context.copy('auth.privacyLink'))),
-          ),
-        ],
-      ),
-    ],
   );
 }

@@ -13,12 +13,14 @@ import 'package:fuzevpn_ios/core/api_exception.dart';
 import 'package:fuzevpn_ios/core/models.dart';
 import 'package:fuzevpn_ios/core/repositories.dart';
 import 'package:fuzevpn_ios/features/auth/auth_page.dart';
+import 'package:fuzevpn_ios/features/auth/welcome_page.dart';
 import 'package:fuzevpn_ios/l10n/app_languages.dart';
 import 'package:fuzevpn_ios/l10n/app_localization_delegates.dart';
 import 'package:fuzevpn_ios/native_vpn_bridge.dart';
 import 'package:fuzevpn_ios/widgets/google_sign_in_button.dart';
 import 'package:fuzevpn_ios/widgets/notice_card.dart';
 
+import '../support/interface_harness.dart' as ui;
 import 'support/session_harness.dart';
 
 void _tallView(WidgetTester tester) {
@@ -43,6 +45,57 @@ ButtonStyleButton _button(WidgetTester tester, String key) =>
     tester.widget<ButtonStyleButton>(find.byKey(ValueKey(key)));
 
 void main() {
+  testWidgets('audit7 scrolling up to a refused login keeps both fields', (
+    tester,
+  ) async {
+    await ui.loadAppFonts();
+    ui.usePhone(tester, ui.phoneSe, textScale: 3.12);
+    final h = SessionHarness();
+    addTearDown(h.close);
+    await h.controller.initialize();
+    h.api.loginFailure = const ApiException(
+      statusCode: 401,
+      errorCode: 'invalid_credentials',
+    );
+    await tester.pumpWidget(
+      ui.interfaceApp(
+        h.controller,
+        home: () => WelcomePage(controller: h.controller),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final signIn = find.byKey(const ValueKey('welcome-sign-in'));
+    await tester.ensureVisible(signIn);
+    await tester.pumpAndSettle();
+    await tester.tap(signIn);
+    await tester.pumpAndSettle();
+    final list = find.byType(Scrollable).first;
+    final email = find.byKey(const ValueKey('auth-login-email'));
+    final password = find.byKey(const ValueKey('auth-login-password'));
+    await tester.scrollUntilVisible(email, 150, scrollable: list);
+    await _enterLogin(tester);
+    final submit = find.byKey(const ValueKey('auth-login-submit'));
+    await tester.ensureVisible(submit);
+    await tester.pumpAndSettle();
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+    expect(h.controller.notice?.arguments['code'], 'invalid_credentials');
+    await tester.drag(list, const Offset(0, 2400));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(email, 150, scrollable: list);
+    await tester.pumpAndSettle();
+    final typedEmail = tester.widget<TextFormField>(email).controller!.text;
+    final typedPassword = tester.widget<TextFormField>(password).controller!.text;
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(signIn, findsOne);
+    expect(
+      [typedEmail, typedPassword, h.controller.notice?.arguments['code']],
+      ['b@example.test', 'fixture password', null],
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
   testWidgets('A01-auth-04 an accepted login with a failed restoration '
       'reveals the restoration page', (tester) async {
     _tallView(tester);
@@ -326,6 +379,42 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await h.close();
   });
+
+  testWidgets('audit7 separate login can outlive the guest dialog', (
+    tester,
+  ) async {
+    _tallView(tester);
+    final h = SessionHarness.guest(
+      session('guest-token'),
+      tunnel: const VpnRuntimeState(phase: VpnRuntimePhase.idle),
+    );
+    addTearDown(h.close);
+    await h.controller.initialize();
+    expect(h.controller.profile?.isGuest, isTrue);
+    await tester.pumpWidget(
+      FuzeVpnApp(controller: h.controller, autoInitialize: false),
+    );
+    await tester.pumpAndSettle();
+    unawaited(showDialog<void>(
+      context: tester.element(find.byType(Scaffold).first),
+      barrierDismissible: false,
+      builder: (_) => AuthenticationDialog(controller: h.controller),
+    ));
+    await tester.pumpAndSettle();
+    await _enterLogin(tester);
+    final hold = Completer<void>();
+    h.store.onClear = () => hold.future;
+    await tester.tap(find.byKey(const ValueKey('auth-login-submit')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(h.controller.sessionTermination?.inProgress, isTrue);
+    expect(find.byType(AuthenticationDialog), findsNothing);
+    hold.complete();
+    await tester.pumpAndSettle();
+    expect(h.controller.profile?.userId, 'registered-b');
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   // Audit of 9/12/2026, B9: a guest's separate login ends the guest session
   // before it returns, and that end replaces the whole application, the

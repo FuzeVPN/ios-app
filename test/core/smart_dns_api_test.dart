@@ -149,6 +149,8 @@ void main() {
       'contract, in IPv4', () async {
     final SmartDnsStatus status = await client.authorizeSmartDnsIp(
       'session-token',
+      expectedSourceIp: '81.2.69.160',
+      expectedIp: null,
     );
 
     expect(status.ip, '81.2.69.160');
@@ -157,7 +159,11 @@ void main() {
     expect(request.uri.path, '/v1/me/smartdns/ip');
     expect(request.uri.query, isEmpty);
     expect(request.headers['authorization'], 'Bearer session-token');
-    expect(jsonDecode(request.body!), <String, Object?>{'confirm': true});
+    expect(jsonDecode(request.body!), <String, Object?>{
+      'confirm': true,
+      'expected_source_ip': '81.2.69.160',
+      'expected_ip': '',
+    });
     expect(request.ipv4Only, isTrue);
   });
 
@@ -249,7 +255,7 @@ void main() {
     expect(transport.requests, isEmpty);
   });
 
-  test('withdraws the authorized address without a body', () async {
+  test('withdraws only the authorized address the user confirmed', () async {
     transport.response = _answer(const <String, Object?>{
       'ip': null,
       'ip_registered_at': null,
@@ -257,15 +263,18 @@ void main() {
 
     final SmartDnsStatus status = await client.removeSmartDnsIp(
       'session-token',
+      expectedIp: '81.2.69.160',
     );
 
     expect(status.ip, isNull);
     final ApiHttpRequest request = transport.requests.single;
     expect(request.method, 'DELETE');
     expect(request.uri.path, '/v1/me/smartdns/ip');
-    expect(request.uri.query, isEmpty);
+    expect(request.uri.query, 'conditional=1');
     expect(request.headers['authorization'], 'Bearer session-token');
-    expect(request.body, isNull);
+    expect(jsonDecode(request.body!), <String, Object?>{
+      'expected_ip': '81.2.69.160',
+    });
     expect(request.ipv4Only, isTrue);
   });
 
@@ -336,8 +345,15 @@ void main() {
     for (final Future<SmartDnsStatus> Function() request
         in <Future<SmartDnsStatus> Function()>[
           () => client.smartDns('session-token'),
-          () => client.authorizeSmartDnsIp('session-token'),
-          () => client.removeSmartDnsIp('session-token'),
+          () => client.authorizeSmartDnsIp(
+            'session-token',
+            expectedSourceIp: '81.2.69.160',
+            expectedIp: null,
+          ),
+          () => client.removeSmartDnsIp(
+            'session-token',
+            expectedIp: '81.2.69.160',
+          ),
           () => client.chooseSmartDnsNode(
             token: 'session-token',
             node: 'default',
@@ -354,6 +370,7 @@ void main() {
       (409, 'smartdns_ip_not_public'),
       (409, 'smartdns_ip_is_vpn'),
       (409, 'smartdns_ip_taken'),
+      (409, 'smartdns_ip_changed'),
       (409, 'smartdns_unavailable'),
       (409, 'smartdns_node_unavailable'),
       (409, 'account_login_required'),
@@ -365,10 +382,18 @@ void main() {
         ..response = <String, Object?>{'error': code};
 
       await expectLater(
-        client.authorizeSmartDnsIp('session-token'),
+        client.authorizeSmartDnsIp(
+          'session-token',
+          expectedSourceIp: '81.2.69.160',
+          expectedIp: null,
+        ),
         throwsA(
           isA<ApiException>()
-              .having((ApiException e) => e.statusCode, 'statusCode', statusCode)
+              .having(
+                (ApiException e) => e.statusCode,
+                'statusCode',
+                statusCode,
+              )
               .having((ApiException e) => e.code, 'code', code),
         ),
       );
@@ -389,7 +414,11 @@ void main() {
         ..response = <String, Object?>{'error': code};
 
       await expectLater(
-        client.authorizeSmartDnsIp('session-token'),
+        client.authorizeSmartDnsIp(
+          'session-token',
+          expectedSourceIp: '81.2.69.160',
+          expectedIp: null,
+        ),
         throwsA(
           isA<ApiFailure>()
               .having((ApiFailure e) => e.statusCode, 'statusCode', 429)

@@ -139,8 +139,9 @@ typedef uint32_t (^FZOpenVPNInterfaceIndexProvider)(void);
 /// Core reconnect(0) of a connected session (network change, wake).
 - (void)reconnectTransport;
 
-/// Detect a blocked Core worker, sampled every second after connection.
-- (void)checkLiveness;
+/// Sampled every second after connection. Returns the generation of a
+/// blocked Core worker awaiting shutdown, or zero otherwise.
+- (uint64_t)checkLiveness;
 
 /// Re-applies the settings of the established tunnel through the settings
 /// handler (split-tunnel domains learned new addresses).

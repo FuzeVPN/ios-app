@@ -251,6 +251,23 @@ class _RenewableSessionStore extends _HeldRenewalSessionStore {
       SessionRenewal(renewable: true, session: storedSession!);
 }
 
+/// The service already removed the old profile, but its DELETE reply is late.
+class _DelayedReleaseApi extends _MoveApi {
+  _DelayedReleaseApi({super.openVpnExpiresAt});
+  final removed = Completer<void>();
+  final reply = Completer<void>();
+
+  @override
+  Future<void> revokeOpenVpnProfile({
+    required String token,
+    required String deviceId,
+  }) async {
+    await super.revokeOpenVpnProfile(token: token, deviceId: deviceId);
+    removed.complete();
+    await reply.future;
+  }
+}
+
 void audit6OpenVpnLieuxTests() => group('OpenVPN and location moves', () {
   const openVpn = VpnProtocol.openVpn;
   const wireGuard = VpnProtocol.wireGuard;
@@ -261,6 +278,58 @@ void audit6OpenVpnLieuxTests() => group('OpenVPN and location moves', () {
       preference == ProtocolPreference.amneziaWg
       ? h.tunnel.amneziaConnections.length
       : h.tunnel.openVpnConnections.length;
+
+  test(
+    'audit7 late DELETE cannot erase a newly activated OpenVPN key',
+    () async {
+      final api = _DelayedReleaseApi();
+      final h = await _moveHarness(
+        api,
+        profiles: {wireGuard, openVpn},
+        preference: ProtocolPreference.wireGuard,
+      );
+      final c = h.controller;
+      final oldKey = h.tunnel.openVpnCsr;
+      final cancelled = c.connect();
+      await api.removed.future.timeout(const Duration(seconds: 5));
+      await c.cancelConnectionAttempt();
+      await c.selectProtocolPreference(ProtocolPreference.openVpn);
+      await c.changeLocationAndConnect(_frankfurt02);
+      expect(h.tunnel.openVpnConnections, hasLength(1));
+      expect(api.profiles, contains(openVpn));
+      final newKey = h.tunnel.openVpnCsr;
+      expect(newKey, isNot(oldKey));
+      expect(api._csr, newKey);
+      api.reply.complete();
+      await cancelled;
+      await pumpEventQueue();
+      expect(h.tunnel.openVpnCsr, newKey);
+      expect(h.tunnel.clearedOpenVpnIdentities, hasLength(1));
+    },
+  );
+
+  test(
+    'audit7 cancelled expiring certificate move still clears obsolete key',
+    () async {
+      final api = _DelayedReleaseApi(
+        openVpnExpiresAt: DateTime.now().add(const Duration(minutes: 8)),
+      );
+      final h = await _moveHarness(
+        api,
+        profiles: {wireGuard, openVpn},
+        preference: ProtocolPreference.openVpn,
+      );
+      final cancelled = h.controller.connect();
+      await api.removed.future.timeout(const Duration(seconds: 5));
+      await h.controller.cancelConnectionAttempt();
+      api.reply.complete();
+      await cancelled;
+      await pumpEventQueue();
+      expect(api.profiles, isNot(contains(openVpn)));
+      expect(h.tunnel.openVpnConnections, isEmpty);
+      expect(h.tunnel.clearedOpenVpnIdentities, ['user-a/device-current']);
+    },
+  );
 
   group('a certificate too old for a move', () {
     for (final preference in [
@@ -613,6 +682,25 @@ void audit6OpenVpnLieuxTests() => group('OpenVPN and location moves', () {
         expect(connection.renewal, isFalse);
       });
     }
+
+    test(
+      'audit7 missing certificate after an unacknowledged revocation',
+      () async {
+        final h = await released(const [timeout]);
+        expect(h.api.revokeOpenVpnProfileIds, hasLength(1));
+        expect(h.tunnel.clearedOpenVpnIdentities, isEmpty);
+        await h.controller.connect();
+        expect(h.tunnel.wireGuardConnections, hasLength(1));
+        await h.controller.disconnect();
+        await h.controller.selectProtocol(openVpn);
+        h.tunnel.openVpnCertificateStatus = _noCertificate;
+        await h.controller.connect();
+        expect(h.controller.notice, isNull);
+        expect(h.tunnel.clearedOpenVpnIdentities, ['user-a/device-current']);
+        expect(h.api.createOpenVpnCalls.single.csrPem, 'openvpn-csr-1');
+        expect(h.tunnel.openVpnConnections.single.renewal, isFalse);
+      },
+    );
 
     test('the key of a listed profile stays', () async {
       final api = _MoveApi(

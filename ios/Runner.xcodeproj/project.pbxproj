@@ -92,6 +92,7 @@
 		C377CBF5347419BAFBEE978D /* WireGuardController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D324A394C55BC1BB2C76344E /* WireGuardController.swift */; };
 		C7E4B5F5657E7C2C480A2692 /* FZOpenVPNClient.mm in Sources */ = {isa = PBXBuildFile; fileRef = 185E95708413B0963D8AF574 /* FZOpenVPNClient.mm */; };
 		C80E549B3E8EC828757912DD /* SecureStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8184708B4980C1B376207DD9 /* SecureStore.swift */; };
+		C82FC06442EBE639F159D3B2 /* APIOrigin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13FFDA875284E24CE1DB04F0 /* APIOrigin.swift */; };
 		CEF79117216AD4D194DD306E /* TunnelState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24CF476A500712DA15CD9FB6 /* TunnelState.swift */; };
 		D08D0F2E0E2B98C03ED4EBAD /* PlatformModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 171E64456693D2230CC276EF /* PlatformModule.swift */; };
 		D4526C4B3E5DBA73CAB5199A /* BootstrapDNS.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31935A5A006CC1080C4B8FBE /* BootstrapDNS.swift */; };
@@ -156,6 +157,7 @@
 		07C9CC745A8896658EE24669 /* StorageModule.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = StorageModule.swift; sourceTree = "<group>"; };
 		08C4CF5AEB00EEF72448FC0A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		0ABBA81DC5AE71C51A52E5BF /* AuthenticationServices.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AuthenticationServices.framework; path = System/Library/Frameworks/AuthenticationServices.framework; sourceTree = SDKROOT; };
+		13FFDA875284E24CE1DB04F0 /* APIOrigin.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = APIOrigin.swift; sourceTree = "<group>"; };
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
 		167751C09C130125B35383BC /* TunnelStage.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TunnelStage.swift; sourceTree = "<group>"; };
@@ -373,6 +375,7 @@
 		56DBCFDF2B846722B088C390 /* Session */ = {
 			isa = PBXGroup;
 			children = (
+				13FFDA875284E24CE1DB04F0 /* APIOrigin.swift */,
 				AA9D90AF848ADCBD230F9A96 /* LogoutQueue.swift */,
 				7A7939D6635D52E4CC98EF80 /* SessionLifecycle.swift */,
 				CD620CB7CAD092B4B8F14EBA /* SessionModule.swift */,
@@ -760,7 +763,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" build";
+			shellScript = "set -e\nif [ \"$ACTION\" = install ] && [ \"$PLATFORM_NAME\" = iphoneos ]; then\n  /usr/bin/python3 -I \"$PROJECT_DIR/../tools/xcode/validate_project.py\" --flutter-archive\nfi\n/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" build";
 		};
 		F6F3AD6160C6A0FC23BFA1F0 /* Build native engines */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -844,6 +847,7 @@
 				241F091687EA125D7B4ADEC0 /* TurnstileDocument.swift in Sources */,
 				27B3C9D15DE57B0D4B143216 /* TurnstilePolicy.swift in Sources */,
 				7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */,
+				C82FC06442EBE639F159D3B2 /* APIOrigin.swift in Sources */,
 				3E218B3D64813E4840970A19 /* LogoutQueue.swift in Sources */,
 				9AF5D592884DCACAC64E06D6 /* SessionLifecycle.swift in Sources */,
 				3CB9887C6BECC9AE93EC1CEC /* SessionModule.swift in Sources */,
@@ -959,6 +963,7 @@
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = PROFILE;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				TARGETED_DEVICE_FAMILY = "1,2";

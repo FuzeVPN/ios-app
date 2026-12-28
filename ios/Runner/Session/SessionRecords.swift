@@ -146,6 +146,8 @@ struct PendingRenewal {
     let route: Route
     let token: String
     let requestID: String
+    // Local scheduling metadata. Only requestID is sent in the request body.
+    var retryNotBefore: Date?
 
     private static func base64URL(_ bytes: Data) -> String {
         bytes.base64EncodedString()
@@ -166,7 +168,7 @@ struct PendingRenewal {
 
     init?(stored: String) {
         guard let fields = try? JSONSerialization.jsonObject(with: Data(stored.utf8)) as? [String: String],
-              fields.count == 3,
+              fields.count == (fields["retry_not_before"] == nil ? 3 : 4),
               let label = fields["route"], let route = Route(rawValue: label),
               let token = fields["presented_token"], SessionGrant.validToken(token),
               let id = fields["request_id"], id.utf8.count == 43 else { return nil }
@@ -177,6 +179,11 @@ struct PendingRenewal {
         self.route = route
         self.token = token
         requestID = id
+        if let value = fields["retry_not_before"] {
+            guard let seconds = TimeInterval(value), seconds.isFinite,
+                  seconds >= 0, seconds <= Date.distantFuture.timeIntervalSince1970 else { return nil }
+            retryNotBefore = Date(timeIntervalSince1970: seconds)
+        }
     }
 
     func matches(access: SessionGrant, refresh: SessionGrant?) -> Bool {
@@ -187,7 +194,11 @@ struct PendingRenewal {
     }
 
     var encoded: String {
-        sessionJSON(("route", route.rawValue), ("presented_token", token), ("request_id", requestID))
+        if let retryNotBefore {
+            return sessionJSON(("route", route.rawValue), ("presented_token", token), ("request_id", requestID),
+                               ("retry_not_before", String(retryNotBefore.timeIntervalSince1970)))
+        }
+        return sessionJSON(("route", route.rawValue), ("presented_token", token), ("request_id", requestID))
     }
 
     var requestBody: Data { Data(sessionJSON(("request_id", requestID)).utf8) }

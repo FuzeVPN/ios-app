@@ -294,7 +294,7 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'የሚመከር። FuzeVPN በጣም ፈጣኑን ግንኙነት ይጠቀማል፤ ፕሮቶኮሉን የሚቀይረው አውታረ መረብዎ ካገደው ብቻ ነው። ምንም ማስተካከል አያስፈልግዎትም።';
+      'የሚመከር። ግንኙነቱ ካልተሳካ ወይም ምላሽ መስጠት ካቆመ FuzeVPN ሌላ ፕሮቶኮል ሊሞክር ይችላል። ምንም ማስተካከል አያስፈልግዎትም።';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -386,6 +386,9 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get verification_resend => 'ኢሜይሉን እንደገና ይላኩ';
+
+  @override
+  String get verification_requestReceived => 'ጥያቄዎ ደርሷል።';
 
   @override
   String get migration_title => 'የአካባቢ ለውጥ';
@@ -570,7 +573,7 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'መተግበሪያውን ሲለቁ VPN በርቶ ይቆያል። ለማቆም በ“ግንኙነት” ትር ላይ “ግንኙነት ያቋርጡ” የሚለውን ይጠቀሙ።';
+      'VPN በስተጀርባ ሊሠራ ይችላል። የOpenVPN የምስክር ወረቀት ሲታደስ ግንኙነቱ ሊቋረጥና ዳግም መገናኘት ሊዘገይ ይችላል። ለማቆም በ“ግንኙነት” ትር ላይ “ግንኙነት ያቋርጡ” የሚለውን ይጠቀሙ።';
 
   @override
   String get theme_system => 'ስርዓት';
@@ -876,6 +879,7 @@ class AppLocalizationsAm extends AppLocalizations {
       'network_captive_portal': 'ወደ አውታረ መረቡ መግባት ያስፈልጋል',
       'network_unvalidated': 'ኢንተርኔት የሌለው አውታረ መረብ',
       'api_unreachable': 'FuzeVPN ምላሽ አይሰጥም',
+      'guest_checkout_pending': 'ክፍያ በመካሄድ ላይ ነው',
       'guest_claim_pending': 'መጠናቀቅ ያለበት ግዢ',
       'other': 'አገልግሎቱ አይገኝም',
     });
@@ -934,8 +938,10 @@ class AppLocalizationsAm extends AppLocalizations {
           'ይህ አውታረ መረብ የኢንተርኔት መዳረሻ የማይሰጥ ይመስላል። ሌላ አውታረ መረብ ይሞክሩ።',
       'api_unreachable':
           'FuzeVPN ከዚህ አውታረ መረብ ምላሽ አይሰጥም። ቆይተው እንደገና ይሞክሩ ወይም ሌላ አውታረ መረብ ይጠቀሙ።',
+      'guest_checkout_pending':
+          'ለዚህ አድራሻ በድረ-ገጹ ላይ የክፍያ ሂደት በመካሄድ ላይ ነው። ሲጠናቀቅ እንደገና ይሞክሩ።',
       'guest_claim_pending':
-          'በድረ-ገጹ ላይ የተደረገ ግዢ ለዚህ አድራሻ መጠናቀቅ ይጠብቃል። አሁን የላክንልዎትን ኢሜይል ይክፈቱ።',
+          'በድረ-ገጹ ላይ የተደረገ ግዢ ለዚህ አድራሻ መጠናቀቅ ይጠብቃል። በኢሜይል የደረሰዎትን አገናኝ ይክፈቱ ወይም የድጋፍ ቡድኑን ያነጋግሩ።',
       'other': 'የአገልጋይ ስህተት ተከስቷል። ቆይተው እንደገና ይሞክሩ።',
     });
     return '$_temp0';
@@ -1007,9 +1013,9 @@ class AppLocalizationsAm extends AppLocalizations {
       'wireguard_identity_in_use': 'የWireGuard ማንነት አስቀድሞ በጥቅም ላይ ነው',
       'wireguard_configuration_invalid': 'የWireGuard ውቅር ልክ አይደለም',
       'wireguard_operation_pending': 'የWireGuard ስራ አሁንም በሂደት ላይ ነው',
-      'wireguard_start_failed': 'የWireGuard መጀመር ውድቅ ተደርጓል',
+      'wireguard_start_failed': 'የ$protocol መጀመር ውድቅ ተደርጓል',
       'wireguard_stop_timeout': 'የWireGuard ማቆም አልተረጋገጠም',
-      'wireguard_handshake_timeout': 'WireGuard ምላሽ አልሰጠም',
+      'wireguard_handshake_timeout': '$protocol ምላሽ አልሰጠም',
       'openvpn_connection_timeout': 'OpenVPN ምላሽ አልሰጠም',
       'openvpn_core_unavailable': 'የOpenVPN ሞተር አይገኝም',
       'openvpn_operation_pending': 'የOpenVPN ክፍለ ጊዜ አሁንም ንቁ ነው',
@@ -1150,7 +1156,7 @@ class AppLocalizationsAm extends AppLocalizations {
           'የተቀበሉት የWireGuard አድራሻ፣ DNS፣ የአገልጋይ ቁልፍ ወይም መስመሮች ልክ አይደሉም።',
       'wireguard_operation_pending':
           'ቀዳሚው የWireGuard ስራ ቤተኛ አገልግሎቱን ገና አልለቀቀም።',
-      'wireguard_start_failed': 'የWireGuard ሞተር የውቅሩን ማንቃት ውድቅ አድርጓል።',
+      'wireguard_start_failed': 'የ$protocol ሞተር የውቅሩን ማንቃት ውድቅ አድርጓል።',
       'wireguard_stop_timeout':
           'የWireGuard አገልግሎት በተቀመጠው ጊዜ ውስጥ የVPN በይነገጹን መልቀቅ አላረጋገጠም።',
       'wireguard_handshake_timeout':
@@ -1226,8 +1232,7 @@ class AppLocalizationsAm extends AppLocalizations {
           'ወደ OpenVPN ሞተር የተደረገ የJNI ጥሪ ከፍተኛውን ጊዜ አልፏል።',
       'openvpn_start_failed':
           'የAndroid አገልግሎቱ ዝግጁ ነው፣ ነገር ግን የOpenVPN ሞተር መገለጫውን ለማስጀመር አልተቀበለም።',
-      'openvpn_connection_failed':
-          'የOpenVPN ሞተር የCONNECTED ክስተቱን ከማሳየቱ በፊት ቆሟል።',
+      'openvpn_connection_failed': 'በመተግበሪያው ውስጥ አዲስ ግንኙነት ይጀምሩ።',
       'openvpn_core_status_error':
           'ቤተኛው የOpenVPN ዑደት በስህተት ተጠናቅቋል፤ የበለጠ ግልጽ የመጨረሻ ክስተት አልነበረም።',
       'openvpn_stopped_before_connected':
@@ -2172,6 +2177,10 @@ class AppLocalizationsAm extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'መለያዎ ተፈጥሯል። የደንበኝነት ምዝገባዎ እና የVPN መዳረሻዎ ተጠብቀው ይቆያሉ።';
+
+  @override
+  String get guest_claimRecovered =>
+      'ቀድሞ የፈጠሩት መለያ ተመልሷል። አሁን ያስገቡት ኢሜይል እና የይለፍ ቃል አልተቀመጡም።';
 
   @override
   String get guest_emailExists =>

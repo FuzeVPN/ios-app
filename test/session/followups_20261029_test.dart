@@ -100,7 +100,7 @@ void main() {
     });
 
     test('a pending B that expires behind a failing opt-out keeps the guest '
-        'away for this process', () async {
+        'away across launches', () async {
       final expiry = DateTime.now().add(const Duration(seconds: 1));
       final h = _pendingRegisteredB(session('token-b', expiry));
       addTearDown(h.close);
@@ -111,16 +111,41 @@ void main() {
       while (!DateTime.now().isAfter(expiry)) {
         await Future<void>.delayed(const Duration(milliseconds: 20));
       }
-      // An expiry, unlike a sign-out, does not revoke recovery: the marker
-      // the opt-out could not clear is still there.
+      // An expiry alone does not revoke recovery. Keep the pending admission
+      // on disk until the marker can be cleared, even after a restart.
       await h.controller.retryAccountRestoration();
       await pumpEventQueue();
-      expect(h.store.causes, [SessionEndCause.expired], reason: observe(h));
+      expect(h.store.causes, isEmpty, reason: observe(h));
+      expect(h.store.pending?.accessToken, 'token-b');
+      expect(h.controller.hasPendingAccountRestoration, isTrue);
       expect(h.store.autoResume, isTrue);
       expect(h.controller.sessionTermination, isNull);
       await h.controller.onAppResumed();
       expect(h.api.createdCredentials, isEmpty, reason: observe(h));
       expect(h.controller.profile, isNull);
+
+      final retry = h.nextProcess();
+      addTearDown(retry.close);
+      retry.store.autoResumeWriteFailure = _writeFailure;
+      await retry.controller.initialize();
+      expect(retry.controller.hasPendingAccountRestoration, isTrue);
+      expect(retry.store.causes, isEmpty);
+      expect(retry.store.credential, guestCredential);
+      retry.store.autoResumeWriteFailure = null;
+      await retry.controller.retryAccountRestoration();
+      expect(retry.store.causes, [SessionEndCause.expired]);
+      expect(retry.store.pending, isNull);
+      expect(retry.store.autoResume, isFalse);
+      expect(retry.store.credential, guestCredential);
+      expect(retry.api.createdCredentials, isEmpty);
+
+      final next = retry.nextProcess();
+      addTearDown(next.close);
+      await next.controller.initialize();
+      await next.controller.onAppResumed();
+      expect(next.api.createdCredentials, isEmpty);
+      expect(next.controller.profile, isNull);
+      expect(next.store.credential, guestCredential);
     });
 
     test('control: a guest alone still resumes normally', () async {

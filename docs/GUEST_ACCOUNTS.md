@@ -1,5 +1,9 @@
 # Accueil et abonnements avec compte invité
 
+> Cette page décrit le parcours Android avec Google Play. Pour iOS, voir la
+> [connexion](IOS.md#google-et-turnstile), la [restauration d’un achat](APP_STORE.md#récupération-dun-invité)
+> et la [suppression du compte invité](ACCOUNT_DELETION.md#compte-invité).
+
 Audit de qualification du 14 octobre 2026 : [Q020](VALIDATION.md#q020), [Q022](VALIDATION.md#q022), [Q024](VALIDATION.md#q024), [Q025](VALIDATION.md#q025), [Q029](VALIDATION.md#q029).
 
 

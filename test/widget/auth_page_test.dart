@@ -59,6 +59,31 @@ void main() {
       },
     );
   }
+  testWidgets('login does not impose the guest claim email limit', (
+    tester,
+  ) async {
+    final api = _RejectedLoginApi();
+    final controller = _controller(api: api);
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(_testApp(controller));
+    // A 64-byte local part and 191 bytes from the @ through the domain.
+    final email = '${'é' * 32}@${'b' * 60}.${'c' * 60}.${'d' * 63}.test';
+    await tester.enterText(
+      find.byKey(const ValueKey('auth-login-email')),
+      email,
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('auth-login-password')),
+      'fixture password',
+    );
+    final submit = find.byKey(const ValueKey('auth-login-submit'));
+    await tester.ensureVisible(submit);
+    await tester.pumpAndSettle();
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+    expect(api.emails, [email]);
+  });
+
   final passwordCases = <(String, String, PasswordLengthIssue?)>[
     ('ASCII 7 bytes', 'a' * 7, PasswordLengthIssue.tooShort),
     ('ASCII 8 bytes', 'a' * 8, null),
@@ -566,14 +591,16 @@ class _RecordingRegistrationApi extends _UnusedApi {
 }
 
 class _RejectedLoginApi extends _UnusedApi {
+  final emails = <String>[];
+
   @override
   Future<AuthSession> login({
     required String email,
     required String password,
-  }) async => throw const ApiException(
-    statusCode: 401,
-    errorCode: 'invalid_credentials',
-  );
+  }) async {
+    emails.add(email);
+    throw const ApiException(statusCode: 401, errorCode: 'invalid_credentials');
+  }
 }
 
 class _UnusedStore implements SecureSessionStore {

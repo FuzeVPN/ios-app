@@ -301,7 +301,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'ಶಿಫಾರಸು ಮಾಡಲಾಗಿದೆ. FuzeVPN ಅತ್ಯಂತ ವೇಗದ ಸಂಪರ್ಕವನ್ನು ಬಳಸುತ್ತದೆ ಮತ್ತು ನಿಮ್ಮ ನೆಟ್‌ವರ್ಕ್ ಅದನ್ನು ನಿರ್ಬಂಧಿಸಿದರೆ ಮಾತ್ರ ಪ್ರೋಟೋಕಾಲ್ ಬದಲಾಯಿಸುತ್ತದೆ. ನೀವು ಏನನ್ನೂ ಹೊಂದಿಸಬೇಕಾಗಿಲ್ಲ.';
+      'ಶಿಫಾರಸು ಮಾಡಲಾಗಿದೆ. ಸಂಪರ್ಕ ವಿಫಲವಾದರೆ ಅಥವಾ ಪ್ರತಿಕ್ರಿಯಿಸುವುದನ್ನು ನಿಲ್ಲಿಸಿದರೆ, FuzeVPN ಬೇರೆ ಪ್ರೋಟೋಕಾಲ್ ಪ್ರಯತ್ನಿಸಬಹುದು. ನೀವು ಏನನ್ನೂ ಹೊಂದಿಸಬೇಕಾಗಿಲ್ಲ.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -394,6 +394,9 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get verification_resend => 'ಇಮೇಲ್ ಮತ್ತೆ ಕಳುಹಿಸಿ';
+
+  @override
+  String get verification_requestReceived => 'ನಿಮ್ಮ ವಿನಂತಿ ಸ್ವೀಕರಿಸಲಾಗಿದೆ.';
 
   @override
   String get migration_title => 'ಸ್ಥಳ ಬದಲಾವಣೆ';
@@ -586,7 +589,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'ನೀವು ಆ್ಯಪ್‌ನಿಂದ ಹೊರಬಂದಾಗಲೂ VPN ಸಕ್ರಿಯವಾಗಿರುತ್ತದೆ. ಅದನ್ನು ನಿಲ್ಲಿಸಲು, ಸಂಪರ್ಕ ಟ್ಯಾಬ್‌ನಲ್ಲಿರುವ ‘ಸಂಪರ್ಕ ಕಡಿತಗೊಳಿಸಿ’ ಬಳಸಿ.';
+      'VPN ಹಿನ್ನೆಲೆಯಲ್ಲಿ ಕಾರ್ಯನಿರ್ವಹಿಸಬಹುದು. OpenVPN ಪ್ರಮಾಣಪತ್ರವನ್ನು ನವೀಕರಿಸುವಾಗ ಸಂಪರ್ಕ ಕಡಿತವಾಗಬಹುದು ಮತ್ತು ಮರುಸಂಪರ್ಕ ವಿಳಂಬವಾಗಬಹುದು. ಅದನ್ನು ನಿಲ್ಲಿಸಲು, ಸಂಪರ್ಕ ಟ್ಯಾಬ್‌ನಲ್ಲಿರುವ ‘ಸಂಪರ್ಕ ಕಡಿತಗೊಳಿಸಿ’ ಬಳಸಿ.';
 
   @override
   String get theme_system => 'ಸಿಸ್ಟಮ್';
@@ -905,6 +908,7 @@ class AppLocalizationsKn extends AppLocalizations {
       'network_captive_portal': 'ನೆಟ್‌ವರ್ಕ್‌ಗೆ ಸೈನ್ ಇನ್ ಅಗತ್ಯವಿದೆ',
       'network_unvalidated': 'ಇಂಟರ್ನೆಟ್ ಇಲ್ಲದ ನೆಟ್‌ವರ್ಕ್',
       'api_unreachable': 'FuzeVPN ಪ್ರತಿಕ್ರಿಯಿಸುತ್ತಿಲ್ಲ',
+      'guest_checkout_pending': 'ಪಾವತಿ ಪ್ರಕ್ರಿಯೆ ನಡೆಯುತ್ತಿದೆ',
       'guest_claim_pending': 'ಪೂರ್ಣಗೊಳಿಸಬೇಕಾದ ಖರೀದಿ',
       'other': 'ಸೇವೆ ಲಭ್ಯವಿಲ್ಲ',
     });
@@ -976,8 +980,10 @@ class AppLocalizationsKn extends AppLocalizations {
           'ಈ ನೆಟ್‌ವರ್ಕ್ ಇಂಟರ್ನೆಟ್ ಪ್ರವೇಶ ನೀಡುತ್ತಿಲ್ಲವೆಂದು ತೋರುತ್ತದೆ. ಬೇರೆ ನೆಟ್‌ವರ್ಕ್ ಪ್ರಯತ್ನಿಸಿ.',
       'api_unreachable':
           'ಈ ನೆಟ್‌ವರ್ಕ್‌ನಿಂದ FuzeVPN ಪ್ರತಿಕ್ರಿಯಿಸುತ್ತಿಲ್ಲ. ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಬೇರೆ ನೆಟ್‌ವರ್ಕ್ ಬಳಸಿ.',
+      'guest_checkout_pending':
+          'ಈ ವಿಳಾಸಕ್ಕಾಗಿ ವೆಬ್‌ಸೈಟ್‌ನಲ್ಲಿ ಪಾವತಿ ಪ್ರಕ್ರಿಯೆ ನಡೆಯುತ್ತಿದೆ. ಅದು ಮುಗಿದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
       'guest_claim_pending':
-          'ವೆಬ್‌ಸೈಟ್‌ನಲ್ಲಿ ಮಾಡಿದ ಖರೀದಿಯೊಂದು ಈ ವಿಳಾಸಕ್ಕಾಗಿ ಪೂರ್ಣಗೊಳ್ಳಲು ಬಾಕಿ ಇದೆ. ನಾವು ಈಗಷ್ಟೇ ನಿಮಗೆ ಕಳುಹಿಸಿದ ಇಮೇಲ್ ತೆರೆಯಿರಿ.',
+          'ವೆಬ್‌ಸೈಟ್‌ನಲ್ಲಿ ಮಾಡಿದ ಖರೀದಿಯೊಂದು ಈ ವಿಳಾಸಕ್ಕಾಗಿ ಪೂರ್ಣಗೊಳ್ಳಲು ಬಾಕಿ ಇದೆ. ಇಮೇಲ್‌ನಲ್ಲಿ ಸ್ವೀಕರಿಸಿದ ಲಿಂಕ್ ತೆರೆಯಿರಿ ಅಥವಾ ಬೆಂಬಲ ತಂಡವನ್ನು ಸಂಪರ್ಕಿಸಿ.',
       'other': 'ಸರ್ವರ್ ದೋಷ ಸಂಭವಿಸಿದೆ. ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
     });
     return '$_temp0';
@@ -1052,9 +1058,9 @@ class AppLocalizationsKn extends AppLocalizations {
       'wireguard_identity_in_use': 'WireGuard ಗುರುತು ಈಗಾಗಲೇ ಬಳಕೆಯಲ್ಲಿದೆ',
       'wireguard_configuration_invalid': 'ಅಮಾನ್ಯ WireGuard ಸಂರಚನೆ',
       'wireguard_operation_pending': 'WireGuard ಕಾರ್ಯಾಚರಣೆ ಇನ್ನೂ ಸಕ್ರಿಯವಾಗಿದೆ',
-      'wireguard_start_failed': 'WireGuard ಪ್ರಾರಂಭ ತಿರಸ್ಕರಿಸಲಾಗಿದೆ',
+      'wireguard_start_failed': '$protocol ಪ್ರಾರಂಭ ತಿರಸ್ಕರಿಸಲಾಗಿದೆ',
       'wireguard_stop_timeout': 'WireGuard ನಿಲುಗಡೆ ದೃಢೀಕರಿಸಲಾಗಿಲ್ಲ',
-      'wireguard_handshake_timeout': 'WireGuard ಪ್ರತಿಕ್ರಿಯಿಸಲಿಲ್ಲ',
+      'wireguard_handshake_timeout': '$protocol ಪ್ರತಿಕ್ರಿಯಿಸಲಿಲ್ಲ',
       'openvpn_connection_timeout': 'OpenVPN ಪ್ರತಿಕ್ರಿಯಿಸಲಿಲ್ಲ',
       'openvpn_core_unavailable': 'OpenVPN ಎಂಜಿನ್ ಲಭ್ಯವಿಲ್ಲ',
       'openvpn_operation_pending': 'OpenVPN ಸೆಷನ್ ಇನ್ನೂ ಸಕ್ರಿಯವಾಗಿದೆ',
@@ -1198,7 +1204,7 @@ class AppLocalizationsKn extends AppLocalizations {
       'wireguard_operation_pending':
           'ಹಿಂದಿನ WireGuard ಕಾರ್ಯಾಚರಣೆ ಇನ್ನೂ ತನ್ನ ನೇಟಿವ್ ಸೇವೆಯನ್ನು ಬಿಡುಗಡೆ ಮಾಡಿಲ್ಲ.',
       'wireguard_start_failed':
-          'WireGuard ಎಂಜಿನ್ ಈ ಸಂರಚನೆಯ ಸಕ್ರಿಯಗೊಳಿಸುವಿಕೆಯನ್ನು ತಿರಸ್ಕರಿಸಿದೆ.',
+          '$protocol ಎಂಜಿನ್ ಈ ಸಂರಚನೆಯ ಸಕ್ರಿಯಗೊಳಿಸುವಿಕೆಯನ್ನು ತಿರಸ್ಕರಿಸಿದೆ.',
       'wireguard_stop_timeout':
           'ನಿಗದಿತ ಸಮಯದೊಳಗೆ VPN ಇಂಟರ್ಫೇಸ್ ಬಿಡುಗಡೆಯನ್ನು WireGuard ಸೇವೆ ದೃಢೀಕರಿಸಲಿಲ್ಲ.',
       'wireguard_handshake_timeout':
@@ -1282,8 +1288,7 @@ class AppLocalizationsKn extends AppLocalizations {
           'OpenVPN ಕೋರ್‌ಗೆ JNI ಕರೆ ತನ್ನ ಗರಿಷ್ಠ ಅವಧಿಯನ್ನು ಮೀರಿದೆ.',
       'openvpn_start_failed':
           'Android ಸೇವೆ ಸಿದ್ಧವಾಗಿದೆ, ಆದರೆ ಪ್ರೊಫೈಲ್ ಪ್ರಾರಂಭಿಸುವುದನ್ನು OpenVPN ಕೋರ್ ಒಪ್ಪಿಕೊಳ್ಳಲಿಲ್ಲ.',
-      'openvpn_connection_failed':
-          'CONNECTED ಈವೆಂಟ್ ಅನ್ನು ಕಳುಹಿಸುವ ಮೊದಲೇ OpenVPN ಕೋರ್ ನಿಂತಿದೆ.',
+      'openvpn_connection_failed': 'ಆ್ಯಪ್‌ನಲ್ಲಿ ಹೊಸ ಸಂಪರ್ಕವನ್ನು ಪ್ರಾರಂಭಿಸಿ.',
       'openvpn_core_status_error':
           'ನೇಟಿವ್ OpenVPN ಲೂಪ್ ದೋಷದಿಂದ ಕೊನೆಗೊಂಡಿದೆ, ಹೆಚ್ಚು ನಿರ್ದಿಷ್ಟ ಅಂತಿಮ ಈವೆಂಟ್ ಇಲ್ಲದೆ.',
       'openvpn_stopped_before_connected':
@@ -2276,6 +2281,10 @@ class AppLocalizationsKn extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'ನಿಮ್ಮ ಖಾತೆ ರಚಿಸಲಾಗಿದೆ. ನಿಮ್ಮ ಚಂದಾದಾರಿಕೆ ಮತ್ತು VPN ಪ್ರವೇಶ ಹಾಗೆಯೇ ಉಳಿದಿವೆ.';
+
+  @override
+  String get guest_claimRecovered =>
+      'ನೀವು ಹಿಂದೆ ರಚಿಸಿದ ಖಾತೆಯನ್ನು ಮರುಪಡೆಯಲಾಗಿದೆ. ಈಗ ನಮೂದಿಸಿದ ಇಮೇಲ್ ವಿಳಾಸ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್ ಅನ್ನು ಉಳಿಸಲಾಗಿಲ್ಲ.';
 
   @override
   String get guest_emailExists =>

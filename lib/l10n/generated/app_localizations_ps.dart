@@ -299,7 +299,7 @@ class AppLocalizationsPs extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'سپارښتل شوی. FuzeVPN تر ټولو چټک اتصال کاروي او پروتوکول یوازې هغه وخت بدلوي چې ستاسو شبکه یې بند کړي. تاسو ته د هېڅ شي د تنظیمولو اړتیا نشته.';
+      'سپارښتل شوی. که اتصال ناکام شي یا ځواب ورکول ودروي، FuzeVPN بل پروتوکول ازمویلی شي. تاسو ته د هېڅ شي د تنظیمولو اړتیا نشته.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -392,6 +392,9 @@ class AppLocalizationsPs extends AppLocalizations {
 
   @override
   String get verification_resend => 'برېښنالیک بیا ولېږئ';
+
+  @override
+  String get verification_requestReceived => 'ستاسو غوښتنه ترلاسه شوه.';
 
   @override
   String get migration_title => 'د ځای بدلون';
@@ -582,7 +585,7 @@ class AppLocalizationsPs extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'کله چې اپلیکیشن پرېږدئ، VPN فعال پاتې کېږي. د بندولو لپاره د اتصال په ټب کې «قطع کړئ» وکاروئ.';
+      'VPN په شالید کې کار کولی شي. د OpenVPN د سند د نوي کولو پر مهال ښايي اتصال پرې شي او بیا نښلېدل وځنډېږي. د بندولو لپاره د اتصال په ټب کې «قطع کړئ» وکاروئ.';
 
   @override
   String get theme_system => 'سیسټم';
@@ -896,6 +899,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'network_captive_portal': 'شبکې ته ننوتل اړین دي',
       'network_unvalidated': 'له انټرنېټ پرته شبکه',
       'api_unreachable': 'FuzeVPN ځواب نه ورکوي',
+      'guest_checkout_pending': 'تادیه روانه ده',
       'guest_claim_pending': 'د بشپړولو په تمه پیرود',
       'other': 'خدمت شتون نلري',
     });
@@ -962,8 +966,10 @@ class AppLocalizationsPs extends AppLocalizations {
           'داسې ښکاري چې دا شبکه انټرنېټ ته لاسرسی نه ورکوي. بله شبکه وازمویئ.',
       'api_unreachable':
           'FuzeVPN له دې شبکې ځواب نه ورکوي. وروسته بیا هڅه وکړئ یا بله شبکه وکاروئ.',
+      'guest_checkout_pending':
+          'په وېب پاڼه کې د دې پتې لپاره تادیه روانه ده. کله چې پای ته ورسېږي، بیا هڅه وکړئ.',
       'guest_claim_pending':
-          'په وېب پاڼه کې شوی یو پیرود د دې پتې لپاره د بشپړولو په تمه دی. هغه برېښنالیک خلاص کړئ چې همدا اوس مو درولېږه.',
+          'په وېب پاڼه کې شوی یو پیرود د دې پتې لپاره د بشپړولو په تمه دی. هغه لینک خلاص کړئ چې په برېښنالیک کې مو ترلاسه کړی یا د ملاتړ له ډلې سره اړیکه ونیسئ.',
       'other': 'د سرور تېروتنه رامنځته شوه. وروسته بیا هڅه وکړئ.',
     });
     return '$_temp0';
@@ -1035,9 +1041,9 @@ class AppLocalizationsPs extends AppLocalizations {
       'wireguard_identity_in_use': 'د WireGuard هویت لا دمخه کارول کېږي',
       'wireguard_configuration_invalid': 'د WireGuard تنظیمات ناسم دي',
       'wireguard_operation_pending': 'د WireGuard عملیه لا فعاله ده',
-      'wireguard_start_failed': 'د WireGuard پیل رد شو',
+      'wireguard_start_failed': 'د $protocol پیل رد شو',
       'wireguard_stop_timeout': 'د WireGuard ودرېدل تایید نشو',
-      'wireguard_handshake_timeout': 'WireGuard ځواب ورنکړ',
+      'wireguard_handshake_timeout': '$protocol ځواب ورنکړ',
       'openvpn_connection_timeout': 'OpenVPN ځواب ورنکړ',
       'openvpn_core_unavailable': 'د OpenVPN انجن شتون نلري',
       'openvpn_operation_pending': 'د OpenVPN ناسته لا فعاله ده',
@@ -1181,7 +1187,7 @@ class AppLocalizationsPs extends AppLocalizations {
           'ترلاسه شوې WireGuard پته، DNS، د سرور کلیډ یا لارې ناسمې دي.',
       'wireguard_operation_pending':
           'د WireGuard پخوانۍ عملیې خپل بومي خدمت لا نه دی خوشې کړی.',
-      'wireguard_start_failed': 'د WireGuard انجن د تنظیماتو فعالول رد کړل.',
+      'wireguard_start_failed': 'د $protocol انجن د تنظیماتو فعالول رد کړل.',
       'wireguard_stop_timeout':
           'د WireGuard خدمت په ټاکلې موده کې د VPN د انټرفېس خوشې کېدل تایید نه کړ.',
       'wireguard_handshake_timeout':
@@ -1261,8 +1267,7 @@ class AppLocalizationsPs extends AppLocalizations {
           'OpenVPN انجن ته د JNI غوښتنې خپله اعظمي موده تېره کړه.',
       'openvpn_start_failed':
           'د Android خدمت چمتو دی، خو OpenVPN انجن د پروفایل پیلول ونه منل.',
-      'openvpn_connection_failed':
-          'OpenVPN انجن د CONNECTED پېښې له خپرولو مخکې ودرېد.',
+      'openvpn_connection_failed': 'په اپلیکیشن کې نوی اتصال پیل کړئ.',
       'openvpn_core_status_error':
           'بومي OpenVPN لوپ په تېروتنه پای ته ورسېد او بله دقیقه پای پېښه نه وه.',
       'openvpn_stopped_before_connected':
@@ -2235,6 +2240,10 @@ class AppLocalizationsPs extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'ستاسو حساب جوړ شو. ستاسو ګډون او VPN ته لاسرسی ساتل شوي دي.';
+
+  @override
+  String get guest_claimRecovered =>
+      'ستاسو پخوانی حساب بېرته ترلاسه شو. هغه برېښنالیک او پټنوم چې همدا اوس مو ولیکل خوندي نه شول.';
 
   @override
   String get guest_emailExists =>

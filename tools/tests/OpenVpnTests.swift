@@ -16,6 +16,7 @@ struct OpenVpnTests {
         precondition(OpenVpnIdentity.validDigest(OpenVpnIdentity.digest(csr)))
         let initial = try identity.status(transaction)
         precondition(initial["status"] as? String == "missing")
+        try releases(transaction)
         let key = try privateKey(transaction, .a)
         let fields = try activationFields(key)
         try validate(fields)
@@ -37,6 +38,43 @@ struct OpenVpnTests {
         }
         try renewal(activation, previous: csr, in: &transaction)
         print("OpenVPN identity checks passed")
+    }
+
+    /// A release survives a lost answer, including before the first
+    /// certificate is received. A late reply cannot erase a new key even
+    /// when the very same slot was reused.
+    private static func releases(_ original: Transaction) throws {
+        var tx = original
+        let release = try identity.markRelease(in: &tx)
+        let same = try identity.markRelease(in: &tx)
+        precondition(release == same && OpenVpnIdentity.validDigest(release))
+        let key = SymmetricKey(size: .bits256)
+        let data = try tx.sealed(using: key)
+        tx = try Transaction(opening: data, using: key)
+        let status = try identity.status(tx)
+        precondition(status["status"] as? String == "missing")
+        precondition(status["pending_release"] as? String == release)
+        let old = BridgeCall(method: "clearOpenVpnIdentity", arguments: ["release_id": release])
+        let allowed = try identity.permitsRelease(old, in: tx)
+        precondition(allowed)
+        try expect("invalid_arguments") {
+            _ = try identity.permitsRelease(BridgeCall(method: old.method, arguments: [:]), in: tx)
+        }
+
+        tx.removeAccountKeys(identity.account, prefix: identity.prefix)
+        _ = try identity.csr(renewal: false, replace: false, in: &tx)
+        let newRelease = try identity.markRelease(in: &tx)
+        let stale = try identity.permitsRelease(old, in: tx)
+        precondition(!stale && newRelease != release)
+        let newer = BridgeCall(method: old.method, arguments: ["release_id": newRelease])
+        _ = try identity.csr(renewal: true, replace: false, in: &tx)
+        let beforeRenewal = try identity.permitsRelease(newer, in: tx)
+        precondition(!beforeRenewal)
+        let renewing = try identity.markRelease(in: &tx)
+        _ = try identity.csr(renewal: true, replace: true, in: &tx)
+        let pending = try identity.pendingRelease(in: tx)
+        let replacement = try identity.markRelease(in: &tx)
+        precondition(pending == nil && replacement != renewing)
     }
 
     private static func renewal(_ active: OpenVpnActivation, previous: String,
@@ -70,7 +108,11 @@ struct OpenVpnTests {
 
         var fields = try activationFields(privateKey(transaction, .b))
         fields["renewal"] = true
+        let release = try identity.markRelease(in: &transaction)
         let stage = try identity.activate(decode(fields), in: &transaction)
+        let delayed = BridgeCall(method: "clearOpenVpnIdentity", arguments: ["release_id": release])
+        let staleRelease = try identity.permitsRelease(delayed, in: transaction)
+        precondition(!staleRelease && transaction.read(identity.slot("release_pending")) == nil)
         let generations = try identity.generations(transaction)
         precondition(generations.active == .b && generations.pending == nil)
         precondition(transaction.read(identity.slot("csr", .a)) == previous)

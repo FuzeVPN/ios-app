@@ -303,7 +303,7 @@ class AppLocalizationsOr extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'ସୁପାରିଶ କରାଯାଇଛି। FuzeVPN ସବୁଠାରୁ ଦ୍ରୁତ ସଂଯୋଗ ବ୍ୟବହାର କରେ ଏବଂ କେବଳ ଆପଣଙ୍କ ନେଟୱାର୍କ ତାହାକୁ ଅବରୋଧ କଲେ ହିଁ ପ୍ରୋଟୋକଲ ବଦଳାଏ। ଆପଣଙ୍କୁ କିଛି ସେଟ୍ କରିବାକୁ ପଡ଼ିବ ନାହିଁ।';
+      'ସୁପାରିଶ କରାଯାଇଛି। ସଂଯୋଗ ବିଫଳ ହେଲେ କିମ୍ବା ଆଉ ପ୍ରତିକ୍ରିୟା ନ ଦେଲେ FuzeVPN ଅନ୍ୟ ଏକ ପ୍ରୋଟୋକଲ ଚେଷ୍ଟା କରିପାରିବ। ଆପଣଙ୍କୁ କିଛି ସେଟ୍ କରିବାକୁ ପଡ଼ିବ ନାହିଁ।';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -396,6 +396,9 @@ class AppLocalizationsOr extends AppLocalizations {
 
   @override
   String get verification_resend => 'ଇମେଲ ପୁଣି ପଠାନ୍ତୁ';
+
+  @override
+  String get verification_requestReceived => 'ଆପଣଙ୍କ ଅନୁରୋଧ ପ୍ରାପ୍ତ ହୋଇଛି।';
 
   @override
   String get migration_title => 'ଅବସ୍ଥାନ ପରିବର୍ତ୍ତନ';
@@ -588,7 +591,7 @@ class AppLocalizationsOr extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'ଆପ୍ ଛାଡ଼ିଲେ ମଧ୍ୟ VPN ଚାଲୁ ରହେ। ଏହାକୁ ବନ୍ଦ କରିବାକୁ “ସଂଯୋଗ” ଟ୍ୟାବ୍‌ରେ “ସଂଯୋଗ ବିଚ୍ଛିନ୍ନ କରନ୍ତୁ” ଦବାନ୍ତୁ।';
+      'VPN ପୃଷ୍ଠଭୂମିରେ ଚାଲିପାରେ। OpenVPN ପ୍ରମାଣପତ୍ର ନବୀକରଣ ସମୟରେ ସଂଯୋଗ ବିଚ୍ଛିନ୍ନ ହୋଇପାରେ ଏବଂ ପୁଣି ସଂଯୋଗ ହେବାରେ ବିଳମ୍ବ ହୋଇପାରେ। ଏହାକୁ ବନ୍ଦ କରିବାକୁ “ସଂଯୋଗ” ଟ୍ୟାବ୍‌ରେ “ସଂଯୋଗ ବିଚ୍ଛିନ୍ନ କରନ୍ତୁ” ଦବାନ୍ତୁ।';
 
   @override
   String get theme_system => 'ସିଷ୍ଟମ୍';
@@ -909,6 +912,7 @@ class AppLocalizationsOr extends AppLocalizations {
       'network_captive_portal': 'ନେଟୱାର୍କରେ ସାଇନ୍ ଇନ୍ ଆବଶ୍ୟକ',
       'network_unvalidated': 'ଇଣ୍ଟରନେଟ୍ ବିନା ନେଟୱାର୍କ',
       'api_unreachable': 'FuzeVPN ଉତ୍ତର ଦେଉନାହିଁ',
+      'guest_checkout_pending': 'ଦେୟ ପ୍ରକ୍ରିୟା ଚାଲିଛି',
       'guest_claim_pending': 'ସମ୍ପୂର୍ଣ୍ଣ କରିବାକୁ ଥିବା କ୍ରୟ',
       'other': 'ସେବା ଉପଲବ୍ଧ ନାହିଁ',
     });
@@ -984,8 +988,10 @@ class AppLocalizationsOr extends AppLocalizations {
           'ଏହି ନେଟୱାର୍କ ଇଣ୍ଟରନେଟ୍ ଆକ୍ସେସ୍ ଦେଉନଥିବା ପରି ଲାଗୁଛି। ଅନ୍ୟ ଏକ ନେଟୱାର୍କ ଚେଷ୍ଟା କରନ୍ତୁ।',
       'api_unreachable':
           'ଏହି ନେଟୱାର୍କରୁ FuzeVPN ଉତ୍ତର ଦେଉନାହିଁ। ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ କିମ୍ବା ଅନ୍ୟ ନେଟୱାର୍କ ବ୍ୟବହାର କରନ୍ତୁ।',
+      'guest_checkout_pending':
+          'ଏହି ଠିକଣା ପାଇଁ ୱେବସାଇଟ୍‌ରେ ଏକ ଦେୟ ପ୍ରକ୍ରିୟା ଚାଲିଛି। ଏହା ଶେଷ ହେବା ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।',
       'guest_claim_pending':
-          'ୱେବସାଇଟ୍‌ରେ କରାଯାଇଥିବା ଏକ କ୍ରୟ ଏହି ଠିକଣା ପାଇଁ ସମ୍ପୂର୍ଣ୍ଣ ହେବାକୁ ବାକି ଅଛି। ଆମେ ଏଇମାତ୍ର ଆପଣଙ୍କୁ ପଠାଇଥିବା ଇମେଲ ଖୋଲନ୍ତୁ।',
+          'ୱେବସାଇଟ୍‌ରେ କରାଯାଇଥିବା ଏକ କ୍ରୟ ଏହି ଠିକଣା ପାଇଁ ସମ୍ପୂର୍ଣ୍ଣ ହେବାକୁ ବାକି ଅଛି। ଇମେଲରେ ପାଇଥିବା ଲିଙ୍କ ଖୋଲନ୍ତୁ କିମ୍ବା ସହାୟତା ଦଳ ସହ ଯୋଗାଯୋଗ କରନ୍ତୁ।',
       'other': 'ସର୍ଭରରେ ଏକ ତ୍ରୁଟି ଘଟିଛି। ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।',
     });
     return '$_temp0';
@@ -1059,9 +1065,9 @@ class AppLocalizationsOr extends AppLocalizations {
       'wireguard_identity_in_use': 'WireGuard ପରିଚୟ ପୂର୍ବରୁ ବ୍ୟବହୃତ ହେଉଛି',
       'wireguard_configuration_invalid': 'ଅବୈଧ WireGuard ବିନ୍ୟାସ',
       'wireguard_operation_pending': 'WireGuard କାର୍ଯ୍ୟ ଏବେ ବି ସକ୍ରିୟ ଅଛି',
-      'wireguard_start_failed': 'WireGuard ଆରମ୍ଭ ପ୍ରତ୍ୟାଖ୍ୟାନ ହୋଇଛି',
+      'wireguard_start_failed': '$protocol ଆରମ୍ଭ ପ୍ରତ୍ୟାଖ୍ୟାନ ହୋଇଛି',
       'wireguard_stop_timeout': 'WireGuard ବନ୍ଦ ନିଶ୍ଚିତ ହୋଇନାହିଁ',
-      'wireguard_handshake_timeout': 'WireGuard ସାଡ଼ା ଦେଉନାହିଁ',
+      'wireguard_handshake_timeout': '$protocol ସାଡ଼ା ଦେଉନାହିଁ',
       'openvpn_connection_timeout': 'OpenVPN ସାଡ଼ା ଦେଉନାହିଁ',
       'openvpn_core_unavailable': 'OpenVPN ଇଞ୍ଜିନ୍ ଉପଲବ୍ଧ ନାହିଁ',
       'openvpn_operation_pending': 'OpenVPN ସେସନ୍ ଏବେ ବି ସକ୍ରିୟ ଅଛି',
@@ -1211,7 +1217,7 @@ class AppLocalizationsOr extends AppLocalizations {
       'wireguard_operation_pending':
           'ପୂର୍ବ WireGuard କାର୍ଯ୍ୟ ଏପର୍ଯ୍ୟନ୍ତ ନିଜର ନେଟିଭ୍ ସେବା ମୁକ୍ତ କରିନାହିଁ।',
       'wireguard_start_failed':
-          'WireGuard ଇଞ୍ଜିନ୍ ବିନ୍ୟାସ ସକ୍ରିୟ କରିବାକୁ ପ୍ରତ୍ୟାଖ୍ୟାନ କରିଛି।',
+          '$protocol ଇଞ୍ଜିନ୍ ବିନ୍ୟାସ ସକ୍ରିୟ କରିବାକୁ ପ୍ରତ୍ୟାଖ୍ୟାନ କରିଛି।',
       'wireguard_stop_timeout':
           'ନିର୍ଦ୍ଧାରିତ ସମୟ ସୀମା ମଧ୍ୟରେ WireGuard ସେବା VPN ଇଣ୍ଟରଫେସ୍ ମୁକ୍ତ ହୋଇଥିବା ନିଶ୍ଚିତ କରିନାହିଁ।',
       'wireguard_handshake_timeout':
@@ -1294,8 +1300,7 @@ class AppLocalizationsOr extends AppLocalizations {
           'OpenVPN ଇଞ୍ଜିନ୍ ପ୍ରତି ଏକ JNI କଲ୍ ନିର୍ଦ୍ଧାରିତ ସର୍ବାଧିକ ସମୟ ଅତିକ୍ରମ କରିଛି।',
       'openvpn_start_failed':
           'Android ସେବା ପ୍ରସ୍ତୁତ, କିନ୍ତୁ OpenVPN ଇଞ୍ଜିନ୍ ପ୍ରୋଫାଇଲ୍ ଆରମ୍ଭ ଗ୍ରହଣ କରିନାହିଁ।',
-      'openvpn_connection_failed':
-          'CONNECTED ଇଭେଣ୍ଟ ପଠାଇବା ପୂର୍ବରୁ OpenVPN ଇଞ୍ଜିନ୍ ବନ୍ଦ ହୋଇଗଲା।',
+      'openvpn_connection_failed': 'ଆପ୍‌ରେ ଏକ ନୂଆ ସଂଯୋଗ ଆରମ୍ଭ କରନ୍ତୁ।',
       'openvpn_core_status_error':
           'ନେଟିଭ୍ OpenVPN ଲୁପ୍ ଏକ ତ୍ରୁଟି ସହ ଶେଷ ହୋଇଛି, ଏବଂ ଅଧିକ ନିର୍ଦ୍ଦିଷ୍ଟ ଶେଷ ଇଭେଣ୍ଟ ନାହିଁ।',
       'openvpn_stopped_before_connected':
@@ -2289,6 +2294,10 @@ class AppLocalizationsOr extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'ଆପଣଙ୍କ ଆକାଉଣ୍ଟ ତିଆରି ହୋଇଛି। ଆପଣଙ୍କ ସଦସ୍ୟତା ଏବଂ VPN ପ୍ରବେଶାଧିକାର ଅକ୍ଷୁଣ୍ଣ ରହିଛି।';
+
+  @override
+  String get guest_claimRecovered =>
+      'ଆପଣ ପୂର୍ବରୁ ତିଆରି କରିଥିବା ଖାତା ପୁଣି ମିଳିଛି। ଏବେ ଦେଇଥିବା ଇମେଲ୍ ଠିକଣା ଓ ପାସୱାର୍ଡ ସେଭ୍ ହୋଇନାହିଁ।';
 
   @override
   String get guest_emailExists =>

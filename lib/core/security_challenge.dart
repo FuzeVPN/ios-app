@@ -2,6 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 
+enum EmailChallengeAction {
+  login('login'),
+  passwordReset('password_reset');
+
+  const EmailChallengeAction(this.value);
+  final String value;
+}
+
 abstract interface class SecurityChallengeGateway {
   Future<SecurityChallengeResult> solve({
     required String requestId,
@@ -22,12 +30,21 @@ class SecurityChallengeResult {
 class SecurityChallengeException implements Exception {
   SecurityChallengeException(String code) : code = _safeCode(code);
   final String code;
+
+  String get messageKey => switch (code) {
+    'cancelled' || 'interrupted' => 'google.challengeCancelled',
+    'expired' => 'google.challengeExpired',
+    'unavailable' => 'google.challengeBlocked',
+    _ => 'google.challengeFailed',
+  };
+
   @override
   String toString() => 'SecurityChallengeException($code)';
 }
 
 const _safeCodes = {
   'cancelled',
+  'expired',
   'interrupted',
   'unavailable',
   'busy',
@@ -44,6 +61,7 @@ final _tokenPattern = RegExp(r'^[\x21-\x7e]{1,2048}$');
 class NativeSecurityChallengeGateway implements SecurityChallengeGateway {
   NativeSecurityChallengeGateway({
     MethodChannel? channel,
+    this.action,
     this.solveTimeout = defaultSolveTimeout,
   }) : _channel =
            channel ?? const MethodChannel('com.fuzevpn/security_challenge');
@@ -54,6 +72,7 @@ class NativeSecurityChallengeGateway implements SecurityChallengeGateway {
   static const defaultSolveTimeout = Duration(minutes: 4, seconds: 20);
 
   final MethodChannel _channel;
+  final EmailChallengeAction? action;
   final Duration solveTimeout;
 
   /// The one request in flight. A cancelled or finished request is no longer
@@ -78,6 +97,7 @@ class NativeSecurityChallengeGateway implements SecurityChallengeGateway {
       final raw = await Future.any<Object?>([
         _invoke('solve', {
           'requestId': requestId,
+          if (action != null) 'action': action!.value,
           'title': title,
           'cancelLabel': cancelLabel,
         }),

@@ -133,6 +133,29 @@ void main() {
     expect(calls[1].arguments, isEmpty);
   });
 
+  for (final deletion in [
+    SessionEndCause.deletedAccount,
+    SessionEndCause.deletedGuest,
+  ]) {
+    test('sessionLogout records ${deletion.name} with the account', () async {
+      handler = (_) async => <String, Object?>{'logout': 'queued'};
+      expect(
+        await store.logoutSession(
+          userId: 'account-1',
+          accessToken: 'synthetic-access-2',
+          deletion: deletion,
+        ),
+        isTrue,
+      );
+      expect(calls.single.method, 'sessionLogout');
+      expect(calls.single.arguments, {
+        'account_id': 'account-1',
+        'access_token': 'synthetic-access-2',
+        'reason': deletion.name,
+      });
+    });
+  }
+
   for (final entry in <String, SessionRenewalError>{
     'session_unauthorized': SessionRenewalError.unauthorized,
     'session_renewal_unavailable': SessionRenewalError.unavailable,

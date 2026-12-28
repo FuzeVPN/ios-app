@@ -336,7 +336,8 @@ class InterfaceBilling implements BillingApiRepository {
 }
 
 class InterfaceHarness {
-  InterfaceHarness._() {
+  InterfaceHarness._({InterfaceTunnel? withTunnel})
+    : tunnel = withTunnel ?? InterfaceTunnel() {
     store = SessionStore(tunnel, nativeModel: true);
     controller = VpnAppController(
       api: api,
@@ -356,7 +357,7 @@ class InterfaceHarness {
 
   final api = InterfaceApi();
   final billing = InterfaceBilling();
-  final tunnel = InterfaceTunnel();
+  final InterfaceTunnel tunnel;
   late final SessionStore store;
   late final VpnAppController controller;
 
@@ -364,8 +365,9 @@ class InterfaceHarness {
   static Future<InterfaceHarness> account({
     bool canUseVpn = true,
     bool? hasPassword,
+    InterfaceTunnel? withTunnel,
   }) async {
-    final h = InterfaceHarness._();
+    final h = InterfaceHarness._(withTunnel: withTunnel);
     h.store.activeUser = 'registered-b';
     h.store.accountSessions['registered-b'] = session('token-b');
     // No device yet: the app says that one the API does not list was removed.
@@ -390,8 +392,10 @@ class InterfaceHarness {
   }
 
   /// The app without an account.
-  static Future<InterfaceHarness> signedOut() async {
-    final h = InterfaceHarness._();
+  static Future<InterfaceHarness> signedOut({
+    InterfaceTunnel? withTunnel,
+  }) async {
+    final h = InterfaceHarness._(withTunnel: withTunnel);
     await h.controller.initialize();
     expect(h.controller.isSignedIn, isFalse);
     return h;

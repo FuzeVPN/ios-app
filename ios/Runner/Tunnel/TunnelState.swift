@@ -87,7 +87,10 @@ struct ActiveTunnel: Codable {
 
     func persist(in store: SecureStore) throws {
         let data = try JSONEncoder().encode(self)
-        try store.write(StoreKeys.activeTunnel, String(decoding: data, as: UTF8.self))
+        try store.commit { transaction in
+            transaction.write(StoreKeys.activeTunnel, String(decoding: data, as: UTF8.self))
+            transaction.remove(StoreKeys.pendingTunnel)
+        }
     }
 
     // MARK: Unproven connection marker
@@ -101,7 +104,13 @@ struct ActiveTunnel: Codable {
         marker.connectedAt = nil
         marker.pendingSince = time
         let data = try JSONEncoder().encode(marker)
-        try store.write(StoreKeys.pendingTunnel, String(decoding: data, as: UTF8.self))
+        // The previous provider has stopped. Its record may have survived a
+        // failed cleanup. A relaunch must see this attempt alone or neither
+        // change, never the older proof alongside the new attempt.
+        try store.commit { transaction in
+            transaction.remove(StoreKeys.activeTunnel)
+            transaction.write(StoreKeys.pendingTunnel, String(decoding: data, as: UTF8.self))
+        }
     }
 
     /// A malformed marker is treated as absent: the provider is then stopped
@@ -113,8 +122,12 @@ struct ActiveTunnel: Codable {
         return marker
     }
 
-    static func clearPending(in store: SecureStore) {
-        try? store.remove(StoreKeys.pendingTunnel)
+    @discardableResult
+    static func clearPending(in store: SecureStore) -> Bool {
+        do {
+            try store.remove(StoreKeys.pendingTunnel)
+            return true
+        } catch { return false }
     }
 
     /// The marker belongs to the account and device still bound here.
@@ -239,9 +252,19 @@ struct TunnelState {
     /// The unproven marker a relaunch is still waiting for. Never saved as
     /// the active record: it only lets Flutter show and stop that attempt.
     var pending: ActiveTunnel?
+    // A relaunch can find a running provider after the marker was withdrawn.
+    // The failed stop still requires confirmation, even without a location.
+    var stopUnconfirmed = false
+    var pendingWithdrawal = false
+    // The engine can stop just before NetworkExtension delivers the reason.
+    // Bound the wait so an orphan provider is still stopped.
+    private var waitingForEndUntil: DispatchTime?
     var termination: [String: Any]?
     var revocation: [String: Any]?
     var statistics: TunnelSessionStatus?
+    // A cached state can be republished for a storage or session change.
+    // Keep the time of the provider query independent of that publication.
+    var sampledAt: Int?
 
     var map: [String: Any] {
         var result: [String: Any] = [
@@ -252,6 +275,7 @@ struct TunnelState {
             if owner == .stealth { result["transport"] = "stealth" }
         }
         if let message { result["message_code"] = message }
+        if stopUnconfirmed { result["stop_unconfirmed"] = true }
         if let termination { result["session_termination"] = termination }
         if let revocation { result["openvpn_revocation"] = revocation }
         if let active {
@@ -259,6 +283,7 @@ struct TunnelState {
             result["location_name"] = active.locationName
             if let time = active.connectedAt { result["connected_at"] = time }
             if status == "connected" {
+                if statistics != nil, let sampledAt { result["observed_at"] = sampledAt }
                 result["ip_families"] = active.ipFamilies
                 result["excluded_apps"] = [String]()
             }
@@ -276,6 +301,32 @@ struct TunnelState {
     }
 
     static var now: Int { Int(Date().timeIntervalSince1970 * 1000) }
+
+    /// There is a system provider but its account and device are not yet
+    /// known. No location, protocol or successful connection is inferred.
+    var awaitingAssociation: Bool {
+        active == nil && pending == nil && !stopUnconfirmed &&
+            (status == "disconnecting" ||
+             (status == "connecting" && message == TunnelObservation.checking.rawValue))
+    }
+
+    /// Wait for a terminal status only for an engine that belonged to this
+    /// tunnel. Standby, recovery and an unrelated owner are handled normally.
+    mutating func waitingForEnd(of record: ActiveTunnel, sample: TunnelSessionStatus?,
+                                now: DispatchTime = .now()) -> Bool {
+        guard let sample else { return false }
+        guard sample.phase == .tunnel, !sample.engineRunning,
+              !sample.connectInFlight, sample.recovering != true,
+              sample.owner == record.owner ||
+                (record.automatic == true && sample.replacedOwner == record.owner &&
+                 sample.owner.isWireGuardFamily && record.owner.isWireGuardFamily) else {
+            waitingForEndUntil = nil
+            return false
+        }
+        let deadline = waitingForEndUntil ?? now + 2
+        waitingForEndUntil = deadline
+        return now < deadline
+    }
 
     /// A relaunch found a provider still running an unproven attempt of
     /// this account and device. Until the extension proves or ends it, show
@@ -319,18 +370,29 @@ struct TunnelState {
     /// for, waits for the next stop or for the provider's own end instead of
     /// being repeated on every observation.
     var awaitsNextStop: Bool {
-        (active != nil || pending != nil) && status == "error" && message?.contains("stop_") == true
+        stopUnconfirmed ||
+            ((active != nil || pending != nil) && status == "error" && message?.contains("stop_") == true)
     }
 
     /// The provider is gone, after a confirmed stop or on its own: neither
     /// the proven record nor the attempt still waited for is kept, here or
     /// in the store.
-    mutating func clearTunnel(in store: SecureStore) {
+    @discardableResult
+    mutating func clearTunnel(in store: SecureStore) -> Bool {
         active = nil
         pending = nil
+        stopUnconfirmed = false
+        pendingWithdrawal = false
+        waitingForEndUntil = nil
         statistics = nil
-        try? store.remove(StoreKeys.activeTunnel)
-        ActiveTunnel.clearPending(in: store)
+        sampledAt = nil
+        do {
+            try store.commit { transaction in
+                transaction.remove(StoreKeys.activeTunnel)
+                transaction.remove(StoreKeys.pendingTunnel)
+            }
+            return true
+        } catch { return false }
     }
 
     /// The provider ended without a stop from this process: from Settings,
@@ -404,9 +466,12 @@ final class TunnelSnapshots {
     private var latest = TunnelState().map
     private var callback: (([String: Any]) -> Void)?
 
-    var onChange: (([String: Any]) -> Void)? {
-        get { lock.lock(); defer { lock.unlock() }; return callback }
-        set { lock.lock(); defer { lock.unlock() }; callback = newValue }
+    /// A publication belongs either to the initial snapshot or to the stream.
+    func subscribe(_ notify: (([String: Any]) -> Void)?) -> [String: Any] {
+        lock.lock()
+        defer { lock.unlock() }
+        callback = notify
+        return latest
     }
 
     var value: [String: Any] {

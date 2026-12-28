@@ -301,7 +301,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Recomendado. FuzeVPN usa la conexión más rápida y solo cambia de protocolo si tu red la bloquea. No tienes que configurar nada.';
+      'Recomendado. Si la conexión falla o deja de responder, FuzeVPN puede probar otro protocolo. No tienes que configurar nada.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -395,6 +395,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get verification_resend => 'Reenviar correo';
+
+  @override
+  String get verification_requestReceived => 'Hemos recibido tu solicitud.';
 
   @override
   String get migration_title => 'Cambio de ubicación';
@@ -587,7 +590,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'La VPN sigue activa al salir de la aplicación. Para detenerla, pulsa Desconectar en la pestaña Conexión.';
+      'La VPN puede funcionar en segundo plano. Al renovar el certificado de OpenVPN, la conexión puede interrumpirse y tardar en restablecerse. Para detenerla, pulsa Desconectar en la pestaña Conexión.';
 
   @override
   String get theme_system => 'Sistema';
@@ -911,6 +914,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'network_captive_portal': 'Inicio de sesión en la red necesario',
       'network_unvalidated': 'Red sin Internet',
       'api_unreachable': 'FuzeVPN no responde',
+      'guest_checkout_pending': 'Pago en curso',
       'guest_claim_pending': 'Compra pendiente de finalizar',
       'other': 'Servicio no disponible',
     });
@@ -988,8 +992,10 @@ class AppLocalizationsEs extends AppLocalizations {
           'Esta red no parece dar acceso a Internet. Prueba otra red.',
       'api_unreachable':
           'FuzeVPN no responde desde esta red. Inténtalo más tarde o usa otra red.',
+      'guest_checkout_pending':
+          'Hay un pago en curso en el sitio web para esta dirección. Vuelve a intentarlo cuando termine.',
       'guest_claim_pending':
-          'Una compra hecha en el sitio web está pendiente de finalizar para esta dirección. Abre el correo que te acabamos de enviar.',
+          'Una compra hecha en el sitio web está pendiente de finalizar para esta dirección. Abre el enlace que recibiste por correo electrónico o contacta con el equipo de soporte.',
       'other': 'Se produjo un error del servidor. Inténtalo más tarde.',
     });
     return '$_temp0';
@@ -1068,9 +1074,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'wireguard_identity_in_use': 'Identidad WireGuard ya utilizada',
       'wireguard_configuration_invalid': 'Configuración WireGuard no válida',
       'wireguard_operation_pending': 'Operación WireGuard todavía activa',
-      'wireguard_start_failed': 'Inicio de WireGuard rechazado',
+      'wireguard_start_failed': 'Inicio de $protocol rechazado',
       'wireguard_stop_timeout': 'Detención de WireGuard no confirmada',
-      'wireguard_handshake_timeout': 'WireGuard no responde',
+      'wireguard_handshake_timeout': '$protocol no responde',
       'openvpn_connection_timeout': 'OpenVPN no responde',
       'openvpn_core_unavailable': 'Motor OpenVPN no disponible',
       'openvpn_operation_pending': 'Sesión OpenVPN todavía activa',
@@ -1218,7 +1224,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'wireguard_operation_pending':
           'La operación WireGuard anterior todavía no ha liberado su servicio nativo.',
       'wireguard_start_failed':
-          'El motor WireGuard rechazó la activación de la configuración.',
+          'El motor $protocol rechazó la activación de la configuración.',
       'wireguard_stop_timeout':
           'El servicio WireGuard no confirmó la liberación de la interfaz VPN dentro del plazo.',
       'wireguard_handshake_timeout':
@@ -1306,7 +1312,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'openvpn_start_failed':
           'El servicio Android está listo, pero OpenVPN Core no aceptó iniciar el perfil.',
       'openvpn_connection_failed':
-          'OpenVPN Core se detuvo antes de emitir el evento CONNECTED.',
+          'Inicia una nueva conexión en la aplicación.',
       'openvpn_core_status_error':
           'El bucle nativo OpenVPN terminó con un error sin un evento terminal más preciso.',
       'openvpn_stopped_before_connected':
@@ -2299,6 +2305,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'Tu cuenta se ha creado. Tu suscripción y tu acceso al VPN se conservan.';
+
+  @override
+  String get guest_claimRecovered =>
+      'Se recuperó la cuenta que creaste antes. No se aplicaron el correo y la contraseña que acabas de introducir.';
 
   @override
   String get guest_emailExists =>

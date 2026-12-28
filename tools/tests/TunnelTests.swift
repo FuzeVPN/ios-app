@@ -7,11 +7,30 @@ enum StoreKeys {
 }
 
 final class SecureStore {
-    private var slots = [String: String]()
+    struct Transaction {
+        var slots = [String: String]()
+        mutating func write(_ key: String, _ value: String) { slots[key] = value }
+        mutating func remove(_ key: String) { slots[key] = nil }
+    }
 
-    func read(_ key: String) throws -> String? { slots[key] }
-    func write(_ key: String, _ value: String) throws { slots[key] = value }
-    func remove(_ key: String) throws { slots[key] = nil }
+    private var saved = Transaction()
+    var failNextCommit = false
+    private(set) var commits = 0
+
+    func commit(_ body: (inout Transaction) throws -> Void) throws {
+        var next = saved
+        try body(&next)
+        if failNextCommit {
+            failNextCommit = false
+            throw BridgeError("secure_storage_write_failed")
+        }
+        saved = next
+        commits += 1
+    }
+
+    func read(_ key: String) throws -> String? { saved.slots[key] }
+    func write(_ key: String, _ value: String) throws { try commit { $0.write(key, value) } }
+    func remove(_ key: String) throws { try commit { $0.remove(key) } }
 }
 
 @main
@@ -27,10 +46,12 @@ struct TunnelTests {
         permissionWait()
         connectCompletion()
         try automaticMoves()
+        try interruptedRecordChanges()
         try relaunchAdoption()
         try relaunchWait()
         try automaticFallback()
         try relaunchShowsPending()
+        uncertainProviderAndDelayedEnd()
         identityActions()
     }
 
@@ -225,6 +246,110 @@ struct TunnelTests {
         precondition(!record.follow(sample) && record.owner == .wireguard)
     }
 
+    /// Simulate process death at each durable boundary. Even if clearing
+    /// the stopped engine failed, the very next attempt stands alone.
+    private static func interruptedRecordChanges() throws {
+        let store = SecureStore()
+        var previous = ActiveTunnel(stage(.wireguard))
+        previous.connectedAt = 100
+        try previous.persist(in: store)
+        var state = TunnelState()
+        state.recover(previous)
+        store.failNextCommit = true
+        precondition(!state.clearTunnel(in: store), "The durable trace still owns the terminal notice")
+        let stale = try ActiveTunnel.read(from: store)
+        precondition(state.active == nil && stale?.owner == .wireguard && store.commits == 1)
+
+        let attempt = ActiveTunnel(stage(.openvpn))
+        store.failNextCommit = true
+        do {
+            try attempt.persistPending(in: store, at: 200)
+            preconditionFailure("An unrecorded attempt was allowed to start")
+        } catch let failure as BridgeError {
+            precondition(failure.code == "secure_storage_write_failed")
+        }
+        let retained = try ActiveTunnel.read(from: store)
+        let absent = try ActiveTunnel.readPending(from: store)
+        precondition(retained?.owner == .wireguard && absent == nil && store.commits == 1)
+
+        try attempt.persistPending(in: store, at: 201)
+        let gone = try ActiveTunnel.read(from: store)
+        let pending = try ActiveTunnel.readPending(from: store)
+        precondition(gone == nil && pending?.owner == .openvpn && store.commits == 2)
+        guard let adopted = pending?.adopted(by: proven(.openvpn), at: 300) else {
+            preconditionFailure("The new provider was not adopted")
+        }
+        store.failNextCommit = true
+        do {
+            try adopted.persist(in: store)
+            preconditionFailure("Failed proof was reported as durable")
+        } catch let failure as BridgeError {
+            precondition(failure.code == "secure_storage_write_failed")
+        }
+        let notYetProven = try ActiveTunnel.read(from: store)
+        let surviving = try ActiveTunnel.readPending(from: store)
+        precondition(notYetProven == nil && surviving?.pendingSince == 201 && store.commits == 2)
+
+        try adopted.persist(in: store)
+        let active = try ActiveTunnel.read(from: store)
+        let cleared = try ActiveTunnel.readPending(from: store)
+        precondition(active?.owner == .openvpn && cleared == nil && store.commits == 3)
+        precondition(state.clearTunnel(in: store))
+        let stopped = try ActiveTunnel.read(from: store)
+        precondition(stopped == nil && store.commits == 4)
+    }
+
+    /// Before reading a binding, a live provider offers a stop but gives no
+    /// account, location, protocol or IP family to the UI. A dying engine
+    /// gets a bounded wait for the corresponding system notification.
+    private static func uncertainProviderAndDelayedEnd() {
+        var state = TunnelState()
+        let store = SecureStore()
+        state.update("connecting", TunnelObservation.checking.rawValue, owner: nil)
+        precondition(state.awaitingAssociation && !state.awaitsNextStop)
+        precondition(state.map["location_id"] == nil && state.map["protocol"] == nil)
+        precondition(state.map["ip_families"] == nil && state.map["observed_at"] == nil)
+        state.update("disconnecting", nil, owner: nil)
+        precondition(state.awaitingAssociation)
+        state.stopUnconfirmed = true
+        precondition(!state.awaitingAssociation && state.awaitsNextStop)
+        precondition(state.clearTunnel(in: store))
+        state.update("idle", nil, owner: nil)
+        precondition(!state.awaitingAssociation)
+
+        let record = ActiveTunnel(stage(.openvpn))
+        precondition(state.showPending(record) && !state.awaitingAssociation)
+        let t = DispatchTime.now()
+        var stopped = proven(.openvpn)
+        stopped.engineRunning = false
+        stopped.peerHealthy = nil
+        precondition(state.waitingForEnd(of: record, sample: stopped, now: t))
+        precondition(state.waitingForEnd(of: record, sample: stopped, now: t + 1))
+        precondition(!state.waitingForEnd(of: record, sample: stopped, now: t + 2))
+        precondition(!state.waitingForEnd(of: record, sample: stopped, now: t + 3))
+        precondition(!state.waitingForEnd(of: record, sample: proven(.openvpn), now: t + 4))
+        precondition(state.waitingForEnd(of: record, sample: stopped, now: t + 5))
+        precondition(!state.waitingForEnd(of: ActiveTunnel(stage(.wireguard)), sample: stopped))
+        stopped.connectInFlight = true
+        precondition(!state.waitingForEnd(of: record, sample: stopped))
+        stopped.connectInFlight = false
+        stopped.recovering = true
+        precondition(!state.waitingForEnd(of: record, sample: stopped))
+        stopped.recovering = nil
+        stopped.phase = .standby
+        precondition(!state.waitingForEnd(of: record, sample: stopped))
+
+        var moved = ActiveTunnel(stage(.wireguard))
+        stopped.phase = .tunnel
+        stopped.owner = .amneziawg
+        stopped.replacedOwner = .wireguard
+        precondition(!state.waitingForEnd(of: moved, sample: stopped))
+        moved.automatic = true
+        precondition(state.waitingForEnd(of: moved, sample: stopped, now: t + 6))
+        precondition(state.clearTunnel(in: store))
+        precondition(state.waitingForEnd(of: moved, sample: stopped, now: t + 10))
+    }
+
     /// A relaunch adopts a running provider only from its own unproven
     /// marker, for the account and device still bound, once proven.
     private static func relaunchAdoption() throws {
@@ -273,7 +398,6 @@ struct TunnelTests {
         precondition(record.connectedAt == 1_755_123_456_789 && record.automatic == true)
         precondition(record.pendingSince == nil)
         try record.persist(in: store)
-        ActiveTunnel.clearPending(in: store)
         let saved = try ActiveTunnel.read(from: store)
         precondition(saved?.connectedAt == 1_755_123_456_789 && saved?.accountId == "account")
         let cleared = try ActiveTunnel.readPending(from: store)
@@ -548,7 +672,11 @@ struct TunnelTests {
 
         // stop withdraws the marker first, then addresses the attempt's
         // engine; a timed-out stop keeps the attempt shown.
-        ActiveTunnel.clearPending(in: store)
+        store.failNextCommit = true
+        precondition(!ActiveTunnel.clearPending(in: store))
+        let keptAfterFailure = try ActiveTunnel.readPending(from: store)
+        precondition(keptAfterFailure?.pendingSince == marker.pendingSince)
+        precondition(ActiveTunnel.clearPending(in: store))
         let withdrawn = try ActiveTunnel.readPending(from: store)
         precondition(withdrawn == nil)
         let owner = state.stopOwner
@@ -575,6 +703,15 @@ struct TunnelTests {
         // A provider this process knows nothing of is stopped again.
         state.update("error", "tunnel_stop_failed", owner: .wireguard)
         precondition(!state.awaitsNextStop)
+        // A stop issued by a new process after withdrawal has no location.
+        // Keep the retry visible until the system confirms disconnection.
+        state.stopUnconfirmed = true
+        state.pendingWithdrawal = true
+        precondition(state.awaitsNextStop && state.map["location_id"] == nil)
+        precondition(state.map["stop_unconfirmed"] as? Bool == true)
+        state.clearTunnel(in: store)
+        precondition(!state.awaitsNextStop && !state.pendingWithdrawal)
+        precondition(state.map["stop_unconfirmed"] == nil)
 
         // A stealth attempt keeps its transport; a later attempt is shown anew.
         try ActiveTunnel(stage(.stealth)).persistPending(in: store, at: started + 1)
@@ -811,7 +948,21 @@ struct TunnelTests {
             engineRunning: true, peerHealthy: true, connectInFlight: false,
             relayPort: nil, received: 5_000_000_000, sent: 9, latestHandshake: 1_755_123_456_799
         )
+        state.sampledAt = 1_755_123_456_800
         let map = state.map
+        precondition(map["observed_at"] as? Int == 1_755_123_456_800)
+        let snapshots = TunnelSnapshots()
+        snapshots.publish(state)
+        var notices = 0
+        let initial = snapshots.subscribe { _ in notices += 1 }
+        precondition(initial["observed_at"] as? Int == 1_755_123_456_800 && notices == 0)
+        state.revocation = ["stale": true]
+        snapshots.publish(state)
+        precondition(notices == 1 && initial["openvpn_revocation"] == nil)
+        _ = snapshots.subscribe(nil)
+        snapshots.publish(state)
+        precondition(notices == 1)
+        precondition(snapshots.value["observed_at"] as? Int == 1_755_123_456_800)
         precondition(map["protocol"] as? String == "wireguard")
         precondition(map["transport"] as? String == "stealth")
         precondition(map["ip_families"] as? [String] == ["ipv4", "ipv6"])
@@ -831,6 +982,7 @@ struct TunnelTests {
         precondition(reconnecting.map["openvpn_interface_held"] as? Bool == true)
         reconnecting.message = TunnelObservation.checking.rawValue
         reconnecting.statistics = nil
+        precondition(reconnecting.map["observed_at"] == nil)
         precondition(reconnecting.map["openvpn_interface_held"] == nil)
         precondition(reconnecting.map["ip_families"] == nil)
         state.status = "error"
@@ -843,6 +995,14 @@ struct TunnelTests {
     }
 
     private static func ipc() throws {
+        var aged = proven(.amneziawg)
+        aged.blockedOwners = [.wireguard]
+        for ages in [nil, ["wireguard": 86_399]] as [[String: Int]?] {
+            aged.blockedAgeSeconds = ages
+            let data = try JSONEncoder().encode(aged)
+            let copied = try JSONDecoder().decode(TunnelSessionStatus.self, from: data)
+            precondition(copied == aged)
+        }
         var prepare = TunnelRequest(method: "wireguard.prepareConnection", args: .object([
             "killSwitch": .bool(false), "dnsProtection": .bool(true),
             "webRtcProtection": .bool(false), "ipv4Only": .bool(true)

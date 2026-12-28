@@ -48,6 +48,15 @@
     "version": "v1.11.0",
     "comment": "Used by tools/govulncheck-engine.sh only, never linked. go install checks every downloaded module against sum.golang.org."
   },
+  "amneziawg": {
+    "module": "github.com/amnezia-vpn/amneziawg-go/v3",
+    "version": "v3.1.20260814",
+    "patch": "ios/engine/amneziawg-ios.patch",
+    "patched_files_sha256": {
+      "conn/bind_std.go": "d78bbc180c69a9b6c21448c6a1696f6cf72077470169496714177bf2dfbe3935",
+      "device/timers.go": "893a58bad35d7193e5215a462018e12bae941ef3e6575ccd8f0174ca6a3692d1"
+    }
+  },
   "xray": {
     "module": "github.com/xtls/xray-core",
     "version": "v1.260327.1-0.20261109052709-676eaf66f8f0",

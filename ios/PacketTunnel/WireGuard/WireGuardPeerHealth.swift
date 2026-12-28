@@ -11,11 +11,35 @@ struct WireGuardPeerStats: Equatable {
     var tx: UInt64 = 0
     var rx: UInt64 = 0
     var handshake: UInt64 = 0
+    /// Packets routed to the peer, including unsuccessful UDP writes.
+    var sentPackets: UInt64 = 0
+    /// An engine that stopped itself still returns its last counters.
+    var stoppedCode: Int32 = 0
 
-    init(tx: UInt64 = 0, rx: UInt64 = 0, handshake: UInt64 = 0) {
+    init(tx: UInt64 = 0, rx: UInt64 = 0, handshake: UInt64 = 0, sentPackets: UInt64 = 0,
+         stoppedCode: Int32 = 0) {
         self.tx = tx
         self.rx = rx
         self.handshake = handshake
+        self.sentPackets = sentPackets
+        self.stoppedCode = stoppedCode
+    }
+
+    var hasHandshake: Bool { stoppedCode == 0 && handshake != 0 }
+
+    func receivedTraffic(since first: WireGuardPeerStats) -> Bool {
+        first.hasHandshake && hasHandshake && handshake == first.handshake && rx > first.rx
+    }
+
+    /// One generation owns all three cumulative counters. The utun reader
+    /// counts a packet before the UDP write, so concurrent observations can
+    /// have equal packet counts and still arrive in reverse byte order.
+    func precedes(_ previous: WireGuardPeerStats) -> Bool {
+        sentPackets < previous.sentPackets || tx < previous.tx || rx < previous.rx
+    }
+
+    func attemptedSend(since baseline: WireGuardPeerStats) -> Bool {
+        tx > baseline.tx || sentPackets > baseline.sentPackets
     }
 }
 
@@ -26,33 +50,47 @@ struct WireGuardPeerHealth {
     private var previous = WireGuardPeerStats()
     private var pendingSince: UInt64 = 0
     private var lastSend: UInt64 = 0
+    private var lastWrite: UInt64 = 0
     private var initialized = false
     private var pending = false
     private var stalled = false
+    private(set) var needsRebind = false
 
     /// One observation; false when the peer is considered unresponsive.
     mutating func observe(_ current: WireGuardPeerStats, nowMs: UInt64) -> Bool {
-        if current.handshake == 0 { return false }
-        if !initialized || current.handshake != previous.handshake ||
-            current.rx != previous.rx || current.tx < previous.tx {
+        guard current.hasHandshake else { return false }
+        guard !current.precedes(previous) else { return !stalled }
+        if !initialized || current.handshake != previous.handshake || current.rx > previous.rx {
             pending = false
             stalled = false
-        } else if !stalled {
-            // Two 25 s keepalive intervals plus sampling jitter. A longer
-            // pause ends this run of traffic, even if the next sample has new TX.
-            if pending && nowMs &- lastSend > WireGuardPeerHealth.pendingGapMs { pending = false }
-            if current.tx > previous.tx {
+            startWriteWindow(nowMs: nowMs)
+        } else if current.attemptedSend(since: previous) {
+            if current.tx > previous.tx { startWriteWindow(nowMs: nowMs) }
+            if !stalled {
+                // Two 25 s keepalive intervals plus sampling jitter. A longer
+                // pause ends this run of traffic, even if the next sample has new TX.
+                if pending && nowMs &- lastSend > WireGuardPeerHealth.pendingGapMs { pending = false }
                 if !pending { pendingSince = nowMs }
                 pending = true
                 lastSend = nowMs
-                // Only a new transmission can establish a stall. It is reported
+                // Only a new attempt can establish a stall. It is reported
                 // until there is evidence of recovery, even if traffic then stops.
                 stalled = nowMs &- pendingSince >= WireGuardPeerHealth.stallMs
             }
+            // A remote silence can become a local write failure during
+            // recovery. Reassess on new attempts, never on an idle sample.
+            needsRebind = stalled && nowMs &- lastWrite >= WireGuardPeerHealth.pendingGapMs
         }
         previous = current
         initialized = true
         return !stalled
+    }
+
+    /// Old write failures say nothing about a new socket. Only an answer
+    /// may clear the silence of the peer itself.
+    mutating func startWriteWindow(nowMs: UInt64) {
+        lastWrite = nowMs
+        needsRebind = false
     }
 
     mutating func reset() {
@@ -64,23 +102,42 @@ struct WireGuardPeerHealth {
 struct WireGuardActivePeer {
     private(set) var publicKey = ""
     private var health = WireGuardPeerHealth()
+    private var rebindIssued = false
 
     var isActive: Bool { !publicKey.isEmpty }
+    var needsRebind: Bool { isActive && health.needsRebind }
 
     mutating func activate(publicKey: String, stats: WireGuardPeerStats, nowMs: UInt64) {
         self.publicKey = publicKey
         health.reset()
+        rebindIssued = false
         _ = health.observe(stats, nowMs: nowMs)
     }
 
     mutating func stopped() {
         publicKey = ""
         health.reset()
+        rebindIssued = false
     }
 
     mutating func observe(_ stats: WireGuardPeerStats, nowMs: UInt64) -> Bool {
         if publicKey.isEmpty { return false }
-        return health.observe(stats, nowMs: nowMs)
+        let healthy = health.observe(stats, nowMs: nowMs)
+        if healthy { rebindIssued = false }
+        return healthy
+    }
+
+    mutating func socketsReopened(nowMs: UInt64) {
+        health.startWriteWindow(nowMs: nowMs)
+        rebindIssued = false
+    }
+
+    /// Status reads and the runtime share the same episode. The runtime
+    /// issues the command once per silent peer on a given path.
+    mutating func takeRebind() -> Bool {
+        guard needsRebind, !rebindIssued else { return false }
+        rebindIssued = true
+        return true
     }
 }
 
@@ -299,6 +356,6 @@ struct WireGuardWakeCheck {
         }
         guard nowMs >= deadline else { return .waiting }
         cancel()
-        return stats.tx > baseline.tx ? .unanswered : .idle
+        return stats.attemptedSend(since: baseline) ? .unanswered : .idle
     }
 }

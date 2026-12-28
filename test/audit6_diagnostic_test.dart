@@ -331,7 +331,7 @@ void _noticeTests() {
 void _pendingClaimTests() {
   final message = french.notice_api_message('guest_claim_pending');
 
-  testWidgets('Google registration says to open the e-mail just sent', (
+  testWidgets('Google registration explains how to finish a web purchase', (
     tester,
   ) async {
     usePhone(tester, phone15);
@@ -376,13 +376,23 @@ void _pendingClaimTests() {
     expect(server.registrations, 1);
     expect(find.text(message), findsOneWidget);
     expect(find.text(french.google_error), findsNothing);
-    // The form stays, for after the link of the e-mail.
+    // The form stays so the customer can try again after resolving the order.
     expect(auth.state.step, GoogleAuthStep.registrationRequired);
     expect(find.byKey(const ValueKey('google-profile-submit')), findsOneWidget);
     await register();
     await tester.pumpAndSettle();
     expect(server.registrations, 2);
     expect(find.text(message), findsOneWidget);
+    server.paymentError = 'guest_checkout_pending';
+    await register();
+    await tester.pumpAndSettle();
+    expect(server.registrations, 3);
+    expect(find.text(message), findsNothing);
+    expect(
+      find.text(french.notice_api_message('guest_checkout_pending')),
+      findsOneWidget,
+    );
+    expect(auth.state.step, GoogleAuthStep.registrationRequired);
     expect(tester.takeException(), isNull);
   }, variant: iosOnly);
 
@@ -578,6 +588,7 @@ class _ReportHarness {
 /// The Google routes for an address with a purchase waiting for its e-mail.
 class _GoogleServer extends ApiHttpTransport {
   int registrations = 0;
+  String paymentError = 'guest_claim_pending';
 
   @override
   Future<ApiHttpResponse> send(ApiHttpRequest request) async {
@@ -617,7 +628,7 @@ class _GoogleServer extends ApiHttpTransport {
           'expires_at': expiry,
         },
       ),
-      '/v1/auth/google/register' => (409, {'error': 'guest_claim_pending'}),
+      '/v1/auth/google/register' => (409, {'error': paymentError}),
       final path => throw StateError(path),
     };
     if (request.uri.path.endsWith('/register')) registrations++;

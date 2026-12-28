@@ -300,7 +300,7 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Priporočeno. FuzeVPN uporablja najhitrejšo povezavo in protokol zamenja le, če jo vaše omrežje blokira. Ničesar vam ni treba nastavljati.';
+      'Priporočeno. Če povezava ne uspe ali se preneha odzivati, lahko FuzeVPN poskusi z drugim protokolom. Ničesar vam ni treba nastavljati.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -394,6 +394,9 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get verification_resend => 'Pošlji e-pošto znova';
+
+  @override
+  String get verification_requestReceived => 'Vašo zahtevo smo prejeli.';
 
   @override
   String get migration_title => 'Sprememba lokacije';
@@ -585,7 +588,7 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'VPN ostane vklopljen, ko zapustite aplikacijo. Če ga želite ustaviti, na zavihku Povezava uporabite možnost Prekini povezavo.';
+      'VPN lahko deluje v ozadju. Med obnovitvijo potrdila OpenVPN se lahko povezava prekine in ponovna vzpostavitev lahko traja nekaj časa. Če ga želite ustaviti, na zavihku Povezava uporabite možnost Prekini povezavo.';
 
   @override
   String get theme_system => 'Sistemska';
@@ -905,6 +908,7 @@ class AppLocalizationsSl extends AppLocalizations {
       'network_captive_portal': 'Potrebna je prijava v omrežje',
       'network_unvalidated': 'Omrežje brez interneta',
       'api_unreachable': 'FuzeVPN se ne odziva',
+      'guest_checkout_pending': 'Plačilo je v teku',
       'guest_claim_pending': 'Nakup čaka na dokončanje',
       'other': 'Storitev ni na voljo',
     });
@@ -977,8 +981,10 @@ class AppLocalizationsSl extends AppLocalizations {
           'Zdi se, da to omrežje ne omogoča dostopa do interneta. Poskusite drugo omrežje.',
       'api_unreachable':
           'FuzeVPN se v tem omrežju ne odziva. Poskusite pozneje ali uporabite drugo omrežje.',
+      'guest_checkout_pending':
+          'Na spletnem mestu poteka plačilo za ta naslov. Poskusite znova, ko bo končano.',
       'guest_claim_pending':
-          'Nakup, opravljen na spletnem mestu, čaka na dokončanje za ta naslov. Odprite e-poštno sporočilo, ki smo vam ga pravkar poslali.',
+          'Nakup, opravljen na spletnem mestu, čaka na dokončanje za ta naslov. Odprite povezavo, ki ste jo prejeli po e-pošti, ali se obrnite na podporo.',
       'other': 'Prišlo je do napake strežnika. Poskusite znova pozneje.',
     });
     return '$_temp0';
@@ -1063,9 +1069,9 @@ class AppLocalizationsSl extends AppLocalizations {
       'wireguard_identity_in_use': 'Identiteta WireGuard je že v uporabi',
       'wireguard_configuration_invalid': 'Neveljavna konfiguracija WireGuard',
       'wireguard_operation_pending': 'Operacija WireGuard je še vedno aktivna',
-      'wireguard_start_failed': 'Zagon WireGuard je zavrnjen',
+      'wireguard_start_failed': 'Zagon $protocol je zavrnjen',
       'wireguard_stop_timeout': 'Ustavitev WireGuard ni potrjena',
-      'wireguard_handshake_timeout': 'WireGuard se ni odzval',
+      'wireguard_handshake_timeout': '$protocol se ni odzval',
       'openvpn_connection_timeout': 'OpenVPN se ni odzval',
       'openvpn_core_unavailable': 'Pogon OpenVPN ni na voljo',
       'openvpn_operation_pending': 'Seja OpenVPN je še vedno aktivna',
@@ -1217,7 +1223,7 @@ class AppLocalizationsSl extends AppLocalizations {
       'wireguard_operation_pending':
           'Prejšnja operacija WireGuard še ni sprostila svoje nativne storitve.',
       'wireguard_start_failed':
-          'Pogon WireGuard je zavrnil aktivacijo konfiguracije.',
+          'Pogon $protocol je zavrnil aktivacijo konfiguracije.',
       'wireguard_stop_timeout':
           'Storitev WireGuard v dovoljenem času ni potrdila sprostitve vmesnika VPN.',
       'wireguard_handshake_timeout':
@@ -1301,8 +1307,7 @@ class AppLocalizationsSl extends AppLocalizations {
           'Klic JNI za OpenVPN Core je presegel največje dovoljeno trajanje.',
       'openvpn_start_failed':
           'Storitev Androida je pripravljena, vendar OpenVPN Core ni sprejel zagona profila.',
-      'openvpn_connection_failed':
-          'OpenVPN Core se je ustavil, preden je sprožil dogodek CONNECTED.',
+      'openvpn_connection_failed': 'V aplikaciji vzpostavite novo povezavo.',
       'openvpn_core_status_error':
           'Nativna zanka OpenVPN se je končala z napako, brez natančnejšega končnega dogodka.',
       'openvpn_stopped_before_connected':
@@ -2300,6 +2305,10 @@ class AppLocalizationsSl extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'Vaš račun je bil ustvarjen. Vaša naročnina in dostop do VPN-ja sta ohranjena.';
+
+  @override
+  String get guest_claimRecovered =>
+      'Vaš že ustvarjeni račun je obnovljen. Pravkar vnesena e-poštni naslov in geslo se nista shranila.';
 
   @override
   String get guest_emailExists =>

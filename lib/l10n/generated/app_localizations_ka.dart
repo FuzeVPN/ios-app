@@ -301,7 +301,7 @@ class AppLocalizationsKa extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'რეკომენდებულია. FuzeVPN იყენებს ყველაზე სწრაფ კავშირს და პროტოკოლს მხოლოდ მაშინ ცვლის, თუ თქვენი ქსელი მას ბლოკავს. არაფრის დაყენება არ გჭირდებათ.';
+      'რეკომენდებულია. თუ კავშირი ვერ დამყარდა ან აღარ პასუხობს, FuzeVPN-ს შეუძლია სხვა პროტოკოლი სცადოს. არაფრის დაყენება არ გჭირდებათ.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -394,6 +394,9 @@ class AppLocalizationsKa extends AppLocalizations {
 
   @override
   String get verification_resend => 'ელფოსტის ხელახლა გაგზავნა';
+
+  @override
+  String get verification_requestReceived => 'თქვენი მოთხოვნა მიღებულია.';
 
   @override
   String get migration_title => 'მდებარეობის შეცვლა';
@@ -586,7 +589,7 @@ class AppLocalizationsKa extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'VPN ჩართული რჩება, როცა აპიდან გახვალთ. მის გასათიშად გამოიყენეთ „გათიშვა“ ჩანართში „კავშირი“.';
+      'VPN-ს შეუძლია ფონურ რეჟიმში მუშაობა. OpenVPN-ის სერტიფიკატის განახლებისას კავშირი შეიძლება გაწყდეს და ხელახლა დაკავშირება დაგვიანდეს. მის გასათიშად გამოიყენეთ „გათიშვა“ ჩანართში „კავშირი“.';
 
   @override
   String get theme_system => 'სისტემური';
@@ -904,6 +907,7 @@ class AppLocalizationsKa extends AppLocalizations {
       'network_captive_portal': 'საჭიროა ქსელში შესვლა',
       'network_unvalidated': 'ქსელი ინტერნეტის გარეშე',
       'api_unreachable': 'FuzeVPN არ პასუხობს',
+      'guest_checkout_pending': 'გადახდა მიმდინარეობს',
       'guest_claim_pending': 'დასასრულებელი შესყიდვა',
       'other': 'სერვისი მიუწვდომელია',
     });
@@ -977,8 +981,10 @@ class AppLocalizationsKa extends AppLocalizations {
           'როგორც ჩანს, ეს ქსელი ინტერნეტზე წვდომას არ იძლევა. სცადეთ სხვა ქსელი.',
       'api_unreachable':
           'FuzeVPN ამ ქსელიდან არ პასუხობს. სცადეთ მოგვიანებით ან გამოიყენეთ სხვა ქსელი.',
+      'guest_checkout_pending':
+          'ვებსაიტზე ამ მისამართისთვის გადახდის ოპერაცია მიმდინარეობს. ხელახლა სცადეთ მისი დასრულების შემდეგ.',
       'guest_claim_pending':
-          'ვებსაიტზე გაკეთებული შესყიდვა ამ მისამართისთვის დასრულებას ელოდება. გახსენით ელფოსტა, რომელიც ახლახან გამოგიგზავნეთ.',
+          'ვებსაიტზე გაკეთებული შესყიდვა ამ მისამართისთვის დასრულებას ელოდება. გახსენით ელფოსტით მიღებული ბმული ან დაუკავშირდით მხარდაჭერის გუნდს.',
       'other': 'მოხდა სერვერის შეცდომა. სცადეთ მოგვიანებით.',
     });
     return '$_temp0';
@@ -1055,9 +1061,9 @@ class AppLocalizationsKa extends AppLocalizations {
       'wireguard_identity_in_use': 'WireGuard-ის იდენტობა უკვე გამოიყენება',
       'wireguard_configuration_invalid': 'WireGuard-ის კონფიგურაცია არასწორია',
       'wireguard_operation_pending': 'WireGuard-ის ოპერაცია ჯერ კიდევ აქტიურია',
-      'wireguard_start_failed': 'WireGuard-ის გაშვება უარყოფილია',
+      'wireguard_start_failed': '$protocol-ის გაშვება უარყოფილია',
       'wireguard_stop_timeout': 'WireGuard-ის გათიშვა არ დადასტურდა',
-      'wireguard_handshake_timeout': 'WireGuard არ უპასუხა',
+      'wireguard_handshake_timeout': '$protocol არ უპასუხა',
       'openvpn_connection_timeout': 'OpenVPN არ უპასუხა',
       'openvpn_core_unavailable': 'OpenVPN-ის ძრავა მიუწვდომელია',
       'openvpn_operation_pending': 'OpenVPN-ის სესია ჯერ კიდევ აქტიურია',
@@ -1212,7 +1218,7 @@ class AppLocalizationsKa extends AppLocalizations {
       'wireguard_operation_pending':
           'წინა WireGuard ოპერაციას თავისი ნატიური სერვისი ჯერ არ გაუთავისუფლებია.',
       'wireguard_start_failed':
-          'WireGuard-ის ძრავამ კონფიგურაციის გააქტიურებაზე უარი თქვა.',
+          '$protocol-ის ძრავამ კონფიგურაციის გააქტიურებაზე უარი თქვა.',
       'wireguard_stop_timeout':
           'WireGuard-ის სერვისმა დადგენილ დროში ვერ დაადასტურა VPN ინტერფეისის გათავისუფლება.',
       'wireguard_handshake_timeout':
@@ -1298,8 +1304,7 @@ class AppLocalizationsKa extends AppLocalizations {
           'OpenVPN Core-ის JNI გამოძახებამ დასაშვები დრო გადააჭარბა.',
       'openvpn_start_failed':
           'Android-ის სერვისი მზადაა, მაგრამ OpenVPN Core-მა პროფილის გაშვებაზე უარი თქვა.',
-      'openvpn_connection_failed':
-          'OpenVPN Core შეჩერდა CONNECTED მოვლენის გაგზავნამდე.',
+      'openvpn_connection_failed': 'აპში დაამყარეთ ახალი კავშირი.',
       'openvpn_core_status_error':
           'ნატიური OpenVPN-ის ციკლი შეცდომით დასრულდა და უფრო კონკრეტული საბოლოო მოვლენა არ ყოფილა.',
       'openvpn_stopped_before_connected':
@@ -2286,6 +2291,10 @@ class AppLocalizationsKa extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'თქვენი ანგარიში შეიქმნა. თქვენი გამოწერა და VPN-ზე წვდომა შენარჩუნებულია.';
+
+  @override
+  String get guest_claimRecovered =>
+      'ადრე შექმნილი ანგარიში აღდგენილია. ახლახან შეყვანილი ელფოსტა და პაროლი არ შენახულა.';
 
   @override
   String get guest_emailExists =>

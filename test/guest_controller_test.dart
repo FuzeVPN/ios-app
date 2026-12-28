@@ -98,6 +98,60 @@ const _separateAccount = UserProfile(
 );
 
 void main() {
+  test('audit7 refused guest renewal disregards old online probe', () async {
+    final startsAfterRefusal = <int>[];
+    for (final previousDnsFailure in [false, true]) {
+      final tunnel = _Audit7GuestCache();
+      final h = _Harness(tunnel: tunnel);
+      addTearDown(h.close);
+      h.store
+        ..credential = _credential
+        ..autoResume = true
+        ..storedSession = AuthSession(
+          accessToken: 'guest-token',
+          expiresAt: DateTime.now().add(const Duration(seconds: 90)),
+        )
+        ..deviceIds['guest-fixture'] = _device.deviceId;
+      h.api.onDevices = (_) async => const DeviceList(
+        limit: 1,
+        devices: [
+          VpnDevice(
+            deviceId: 'device-fixture',
+            name: 'FuzeVPN iOS',
+            location: _location,
+            createdAt: null,
+            profiles: [
+              VpnProfile(protocol: VpnProtocol.wireGuard, status: 'active'),
+            ],
+          ),
+        ],
+      );
+      await h.controller.initialize();
+      await pumpEventQueue();
+      expect(h.api.createdCredentials, isEmpty);
+      expect(h.controller.currentDeviceId, _device.deviceId);
+      if (previousDnsFailure) {
+        h.api.onCreate = (_) async =>
+            throw const ApiNetworkException(stage: 'dns');
+        await h.controller.connect();
+        await pumpEventQueue();
+        expect(tunnel.probes, 1);
+        expect(tunnel.starts, 1);
+        await h.controller.disconnect();
+        await pumpEventQueue();
+      }
+      final before = tunnel.starts;
+      h.api.onCreate = (_) async =>
+          throw const ApiException(statusCode: 401, errorCode: 'unauthorized');
+      await h.controller.connect();
+      await pumpEventQueue();
+      expect(h.api.createdCredentials, hasLength(previousDnsFailure ? 2 : 1));
+      expect(tunnel.probes, previousDnsFailure ? 1 : 0);
+      startsAfterRefusal.add(tunnel.starts - before);
+    }
+    expect(startsAfterRefusal, [0, 0]);
+  });
+
   _guestAdmissionCorrectionTests();
   _reauditFinalGuestTests();
   test(
@@ -236,6 +290,66 @@ void main() {
   );
 
   test(
+    'guest claim measures the normalized email but sends the typed case',
+    () async {
+      final h = await _signedInGuest();
+      addTearDown(h.close);
+      final domain = '@${'b' * 60}.${'c' * 60}.${'d' * 63}.test';
+      // U+023A lowercases from two bytes to three. U+212A becomes ASCII.
+      final tooLong = '\u023A${'a' * 61}$domain';
+      final fits = '\u212A${'a' * 62}$domain';
+      expect(utf8.encode(tooLong), hasLength(254));
+      expect(utf8.encode(tooLong.toLowerCase()), hasLength(255));
+      expect(utf8.encode(fits.toLowerCase()), hasLength(254));
+      final submitted = <String>[];
+      h.api.onClaim = (_, address, _) async {
+        submitted.add(address);
+        throw const ApiException(statusCode: 409, errorCode: 'email_exists');
+      };
+      Future<bool> claim(String address) => h.controller.claimGuestAccount(
+        email: address,
+        password: 'fixture-password',
+      );
+      expect(await claim('first\x00last@example.test'), isFalse);
+      expect(h.controller.guestMessageKey, 'validation.email');
+      expect(await claim(tooLong), isFalse);
+      expect(h.controller.guestMessageKey, 'validation.email');
+      expect(h.api.claimCalls, 0);
+      expect(await claim('  $fits  '), isFalse);
+      expect(submitted, [fits]);
+      expect(h.controller.guestMessageKey, 'guest.emailExists');
+    },
+  );
+
+  for (final profileUnavailable in [false, true]) {
+    test('invalid guest claim asks for corrected input '
+        '(profile unavailable: $profileUnavailable)', () async {
+      final h = await _signedInGuest();
+      addTearDown(h.close);
+      h.api.onClaim = (_, _, _) async => throw const ApiException(
+        statusCode: 400,
+        errorCode: 'invalid_guest_claim',
+      );
+      if (profileUnavailable) {
+        h.api.onMe = (_) async => throw const ApiNetworkException();
+      }
+      expect(
+        await h.controller.claimGuestAccount(
+          email: 'new@example.test',
+          password: 'fixture-password',
+        ),
+        isFalse,
+      );
+      expect(h.api.claimCalls, 1);
+      expect(h.controller.guestMessageKey, 'notice.invalidCredentials.message');
+      expect(h.controller.guestRetryAfter, isNull);
+      expect(h.controller.canSubmitGuestClaim, isTrue);
+      expect(h.controller.profile?.isGuest, isTrue);
+      expect(h.tunnel.disconnectCalls, 0);
+    });
+  }
+
+  test(
     'claim success adopts personal permissions without changing the token or native session',
     () async {
       final h = await _signedInGuest();
@@ -299,13 +413,16 @@ void main() {
         throw const ApiNetworkException();
       };
       final beforeMe = h.api.meTokens.length;
+      var offered = false;
       expect(
         await h.controller.claimGuestAccount(
           email: 'new@example.test',
           password: 'fixture-password',
+          onCredentialsAccepted: () => offered = true,
         ),
         isTrue,
       );
+      expect(offered, isFalse);
       expect(h.api.claimCalls, 1);
       expect(h.api.meTokens.length, greaterThan(beforeMe));
       expect(h.controller.profile?.isGuest, isFalse);
@@ -1614,6 +1731,9 @@ void main() {
       expect(h.tunnel.disconnectCalls, 0);
       expect(h.api.migrationPolls, 0);
       expect(h.controller.locationMigration, same(pending));
+      // Storage recovered by the time the poll returns ready. This state
+      // must be written before the final device read, too.
+      h.store.migrationWriteFailure = null;
       h.api.migrationPoll = _readyMigration;
       h.api.onDevices = (_) async => _devicesAtTarget;
       _renewRefusedGuestToken(h);
@@ -1623,6 +1743,7 @@ void main() {
       expect(h.store.replacements, <String>['renewed-token']);
       expect(h.tunnel.disconnectCalls, 1);
       expect(h.api.migrationPolls, 1);
+      expect(h.store.migrationWrites, 2);
       expect(h.controller.locationMigration, isNull);
       expect(h.store.migration, isNull);
       expect(h.controller.currentDevice?.location?.id, _target.id);
@@ -1982,6 +2103,17 @@ void main() {
       await h.controller.openUnlinkedGuestReceiptManagement();
       expect(h.gateway.managementOpenings, 2);
       expect(h.controller.guestMessageKey, 'billing.managementError');
+      expect(h.controller.canManageUnlinkedGuestReceipt, isTrue);
+      h.gateway.managementFailure = false;
+      await h.controller.openUnlinkedGuestReceiptManagement();
+      expect(h.gateway.managementOpenings, 3);
+      expect(
+        h.controller.guestMessageKey,
+        BillingController.playExistingReceiptMessageKey,
+      );
+      h.gateway.owned = const [];
+      expect(await h.controller.restoreGuestPurchases(), isFalse);
+      expect(h.controller.guestMessageKey, 'billing.restoreEmpty');
       expect(h.controller.canManageUnlinkedGuestReceipt, isFalse);
     });
   }
@@ -2718,7 +2850,40 @@ class _ReachabilityTunnel extends _Tunnel implements NetworkReachabilityProbe {
   }
 }
 
+class _Audit7GuestCache extends _ReachabilityTunnel
+    implements PreparedVpnGateway {
+  _Audit7GuestCache() : super(NetworkReachability.online);
+  int starts = 0;
+
+  @override
+  Future<bool> hasCachedProfile({
+    required String accountId,
+    required String deviceId,
+    required String locationId,
+    required bool amnezia,
+  }) async => !amnezia &&
+      accountId == 'guest-fixture' &&
+      locationId == _location.id &&
+      deviceId == _device.deviceId;
+
+  @override
+  Future<void> connectPreparedProfile({
+    required String accountId,
+    required String deviceId,
+    required String locationId,
+    required ProtocolPreference preference,
+  }) async {
+    starts++;
+    emit(const VpnRuntimeState(
+      phase: VpnRuntimePhase.connected,
+      protocol: VpnProtocol.wireGuard,
+    ));
+  }
+}
+
 class _Preferences extends Fake implements AppPreferenceStore {
+  String selectedLocation = _location.id;
+
   @override
   Future<String?> readThemeMode() async => null;
   @override
@@ -2726,7 +2891,12 @@ class _Preferences extends Fake implements AppPreferenceStore {
   @override
   Future<String?> readSelectedProtocol() async => 'wireguard';
   @override
-  Future<String?> readSelectedLocation() async => _location.id;
+  Future<String?> readSelectedLocation() async => selectedLocation;
+  @override
+  Future<void> writeSelectedLocation(String value) async {
+    selectedLocation = value;
+  }
+
   @override
   Future<bool?> readVerificationNeeded({required String userId}) async => false;
   @override

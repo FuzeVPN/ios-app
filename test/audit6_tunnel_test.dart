@@ -40,6 +40,8 @@ void main() {
     }
     final profiles = _source('tools/tests/WireProfilesTests.swift');
     expect(profiles, contains('        physicalNetwork()\n'));
+    expect(profiles, contains('        try changesDuringConnect('));
+    expect(profiles, contains('        recoveredFallback(plan)\n'));
     expect(profiles, contains('down.forget(plan[2])'));
     expect(
       profiles,
@@ -56,7 +58,7 @@ void main() {
   test('only a missing Stealth access stalls a recovery', () {
     expect('stalled:'.allMatches(recovery), hasLength(1));
     _inOrder(_body(recovery, 'private func retry('), [
-      'guard let attempt = replay?.request(index: candidate, ipv6: ipv6) else {',
+      'guard let attempt = replay?.request(at: candidate, ipv6: path.supportsIPv6) else {',
       'provider.setRecovery(owner: owner, stalled: true)',
       'return',
       'provider.route(attempt.request)',
@@ -76,15 +78,14 @@ void main() {
       // Nothing follows a protocol the user chose.
       'let next = replay?.following(ipv6: ipv6), next.count > 1 else { return }',
       'leaving = true',
-      'candidate = next.index',
+      'candidate = .afterCurrent',
       'nextAttempt = 0',
     ]);
     _inOrder(_body(recovery, 'private func observe('), [
-      'finishObservation(provider)',
-      'return',
+      'if resumed(provider, counters: counters) { return }',
       'leaveIfUnanswered(counters, ipv6: path.supportsIPv6)',
       'if (owner == .stealth || leaving) &&',
-      'retry(provider, ipv6: path.supportsIPv6)',
+      'retry(provider)',
     ]);
     expect(
       _body(controller, 'func trafficStatistics() -> JSONValue {'),
@@ -102,11 +103,11 @@ void main() {
     // other branch, a wake on the same network, only goes on sooner.
     _inOrder(_body(recovery, 'private func restart('), [
       'if running || network?.sameAttachment(as: path) != true {',
-      'candidate = 0',
+      'candidate = silent ? .afterCurrent : .first',
       'if running { leaving = false }',
       'nextAttempt = now + 5_000',
       'if leaving {',
-      'candidate = StealthReplay.last\n',
+      'candidate = .last\n',
       'nextAttempt = now\n',
       '} else {',
       'nextAttempt = min(nextAttempt, now + 5_000)',
@@ -115,14 +116,21 @@ void main() {
     // number of attempts: IPv6 may come up after the network.
     final replay = _source('$extension/WireGuard/StealthReplay.swift');
     expect(replay, contains('static let last = -1\n'));
-    _inOrder(_body(replay, 'func request('), [
+    _inOrder(_body(replay, 'func request(index:'), [
       'guard index >= StealthReplay.last, !attempts.isEmpty else { return nil }',
       'attempts[(index + attempts.count) % attempts.count]',
     ]);
     expect(
       _body(recovery, 'private func retry('),
-      contains('candidate = (candidate + 1) % attempt.count'),
+      contains('candidate = .following(attempt.request)'),
     );
+    _inOrder(_body(replay, 'func request(at cursor:'), [
+      'case .last: return request(index: StealthReplay.last, ipv6: ipv6)',
+      'case .afterCurrent: previous = open()',
+      'case .afterFailure(let saved): previous = saved.open()',
+      'let attempts = self.attempts(ipv6: ipv6)',
+      'successor(of: previous, in: attempts)',
+    ]);
   });
 
   test('a protocol is blocked once another one connects where it froze', () {
@@ -147,7 +155,7 @@ void main() {
   });
 
   test('data is watched again after a recovery and early handshakes', () {
-    _inOrder(_body(recovery, 'private func observe('), [
+    _inOrder(_body(recovery, 'private func resumed('), [
       'if rx > previous || (renewed && !needsData) {',
       // A freeze is ignored while a recovery is in progress.
       'finishObservation(provider)',
@@ -193,12 +201,14 @@ void main() {
       _body(recovery, 'func pathChanged('),
       contains('restart(provider, silent: false)'),
     );
-    _inOrder(_body(recovery, 'private func restart('), [
-      'candidate = 0',
-      'if silent, let next = replay?.following(ipv6: path.supportsIPv6) '
-          '{ candidate = next.index }',
-      'if !silent { provider.forgetBlockedOwners() }',
-    ]);
+    expect(
+      _body(recovery, 'private func restart('),
+      contains('candidate = silent ? .afterCurrent : .first'),
+    );
+    // Restarting on the same network preserves prior freezes and their age.
+    final restart = _body(recovery, 'private func restart(');
+    expect(restart, isNot(contains('provider.forget')));
+    expect(restart, isNot(contains('provider.unblockOwner')));
   });
 
   test('a general failure leaves no protocol skipped', () {
@@ -208,13 +218,40 @@ void main() {
     );
     expect('success: false'.allMatches(attempt), hasLength(1));
     _inOrder(attempt, [
+      'if automatic, stage.owner != .stealth {',
       'failures.append((stage, before))',
       'guard !pending.isEmpty else {',
       'if automatic { routes.forget(stage) }',
       'throw error',
-      'if automatic, observation == .connected {',
+      'if observation == .connected {',
       'routes.observe(failure.stage, success: false, before: failure.path, after: after)',
       'routes.observe(proven, success: true, before: before, after: after)',
+      '} else if automatic {',
+      'routes.awaitFallback(for: failure.stage, before: failure.path, after: after)',
+    ]);
+  });
+
+  test('an IPv6 change keeps the selected mode and past attempts', () {
+    final attempt = _body(
+      _source('$runner/TunnelConnection.swift'),
+      'private func attempt(',
+    );
+    _inOrder(attempt, [
+      'guard relayIPv6 != path.ipv6',
+      'stages = try wireProfiles.stages(for: call, ipv6: relayIPv6)',
+      'pending += attempts.remainingRelays(stages)',
+      'try manager.prepare(stage.prepare, cancelled: cancelled)',
+      'if stage.owner == .stealth, try refreshRelays(on: paths.current)',
+      'attempts.sent(stage)',
+      'issued = true',
+      'try client.send(request',
+      'automatic && stage.owner == .stealth && error.code == "stealth_entries_unavailable"',
+      'status.phase == .standby, !status.connectInFlight',
+      'status.recovering != true',
+      'pending = attempts.remainingDirect(stages)',
+      '} else if issued {',
+      'try refreshRelays(on: after)',
+      'guard !pending.isEmpty else {',
     ]);
   });
 
@@ -260,10 +297,19 @@ void main() {
     // The new count never goes with the blockages of the previous network.
     _inOrder(_body(provider, 'private func countNetworkChange() {'), [
       'stateLock.lock()',
-      'networkChanges &+= 1',
-      'blockedOwners = []',
+      'blockages.networkChanged()',
       'stateLock.unlock()',
     ]);
+    final host = _source('$extension/Core/TunnelHost.swift');
+    _inOrder(_body(host, 'mutating func networkChanged() {'), [
+      'changes &+= 1',
+      'clear()',
+    ]);
+    expect(host, contains('mutating func clear() { entries.removeAll() }'));
+    expect(
+      _source('tools/tests/PacketTunnelTests.swift'),
+      contains('        networkBlockages()\n'),
+    );
     _inOrder(
       _body(
         _source('$extension/Core/PacketTunnelProvider+Messages.swift'),
@@ -271,13 +317,17 @@ void main() {
       ),
       [
         'stateLock.lock()',
-        'let blocked = blockedOwners',
-        'let changes = networkChanges',
+        'let blocked = blockages',
         'stateLock.unlock()',
-        // Zero too: the app has to tell it from an extension without a count.
-        '\n        status.networkChanges = changes\n',
+        'blocked.report(to: &status)',
       ],
     );
+    // Zero too: the app has to tell it from an extension without a count.
+    _inOrder(_body(host, 'func report(to status: inout TunnelSessionStatus'), [
+      '\n        status.networkChanges = changes\n',
+      'status.blockedOwners = entries.isEmpty ? nil',
+      'status.blockedAgeSeconds = entries.isEmpty ? nil',
+    ]);
     // An extension started before an update of the app does not send it.
     expect(
       _source('ios/Shared/TunnelIPC.swift'),
@@ -288,8 +338,17 @@ void main() {
     _inOrder(
       _body(_source('$runner/TunnelConnection.swift'), 'private func attempt('),
       [
-        '\n            routes.begin(proof)\n',
-        'if automatic, observation == .connected {',
+        'routes.beginAttempt()',
+        'status.phase == .standby, !status.connectInFlight',
+        'let providerMoved = routes.countNetworks(status)',
+        'if providerMoved || before.generation != after.generation { failures.removeAll() }',
+        'if automatic, attempts.restartIfMoved(before: before, after: after, providerMoved: providerMoved)',
+        'pending = routes.plan(stages, path: after)',
+        'guard !pending.isEmpty else {',
+        'if routes.countNetworks(proof) { failures.removeAll() }',
+        'routes.begin(proof, manual: automatic ? nil : proven)',
+        'if observation == .connected {',
+        'routes.follow(proof, accountId: proven.accountId',
       ],
     );
     _inOrder(_source('$runner/TunnelMonitoring.swift'), [
@@ -303,8 +362,11 @@ void main() {
         'mutating func countNetworks(',
       ),
       [
-        'guard let count = sample.networkChanges else { return }',
-        'if let known = networkChanges, known != count { blocked.removeAll() }',
+        'guard let count = sample.networkChanges else { return false }',
+        'let changed = networkChanges.map { \$0 != count } ?? false',
+        'if changed {',
+        'blocked.removeAll()',
+        'reportedFrozen = nil',
         'networkChanges = count',
       ],
     );
@@ -332,19 +394,15 @@ void main() {
         'where error.code == "start_requires_app": return ("idle", error.code)',
       ),
     );
-    final monitoring = _source('$runner/TunnelMonitoring.swift');
-    for (final record in ['ended', 'record']) {
-      expect(
-        monitoring,
-        contains('owner: end.status == "error" ? $record.owner : nil)'),
-      );
-    }
-
+    // TunnelMonitoringTests.startFromSettings checks both native paths,
+    // the absence of an owner, and exactly one notice across relaunches.
     final state = VpnRuntimeState.fromWire(const {
       'status': 'idle',
       'message_code': 'start_requires_app',
     });
     expect(state.isStartLeftToApp, isTrue);
+    expect(state.protocol, isNull);
+    expect(state.isReconnecting, isFalse);
     expect(
       const VpnRuntimeState(phase: VpnRuntimePhase.idle).isStartLeftToApp,
       isFalse,

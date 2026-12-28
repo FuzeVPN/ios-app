@@ -353,8 +353,19 @@ class SessionApi extends Fake
   }
 
   @override
-  Future<SmartDnsStatus> authorizeSmartDnsIp(String token) async {
+  Future<SmartDnsStatus> authorizeSmartDnsIp(
+    String token, {
+    required String expectedSourceIp,
+    required String? expectedIp,
+  }) async {
     smartDnsCalls.add(('PUT ip', token));
+    if (smartDnsCallerIp != expectedSourceIp ||
+        smartDnsStatus.ip != expectedIp) {
+      throw const ApiException(
+        statusCode: 409,
+        errorCode: 'smartdns_ip_changed',
+      );
+    }
     if (onAuthorizeSmartDnsIp != null) return onAuthorizeSmartDnsIp!(token);
     return smartDnsStatus = smartDnsWith(
       ip: smartDnsCallerIp,
@@ -373,8 +384,17 @@ class SessionApi extends Fake
   }
 
   @override
-  Future<SmartDnsStatus> removeSmartDnsIp(String token) async {
+  Future<SmartDnsStatus> removeSmartDnsIp(
+    String token, {
+    required String expectedIp,
+  }) async {
     smartDnsCalls.add(('DELETE', token));
+    if (smartDnsStatus.ip != null && smartDnsStatus.ip != expectedIp) {
+      throw const ApiException(
+        statusCode: 409,
+        errorCode: 'smartdns_ip_changed',
+      );
+    }
     if (onRemoveSmartDnsIp != null) return onRemoveSmartDnsIp!(token);
     return smartDnsStatus = smartDnsWith(keepIp: false);
   }

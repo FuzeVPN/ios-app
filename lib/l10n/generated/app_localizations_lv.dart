@@ -301,7 +301,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Ieteicams. FuzeVPN izmanto ātrāko savienojumu un maina protokolu tikai tad, ja jūsu tīkls šo savienojumu bloķē. Jums nekas nav jāiestata.';
+      'Ieteicams. Ja savienojumu neizdodas izveidot vai tas vairs neatbild, FuzeVPN var izmēģināt citu protokolu. Jums nekas nav jāiestata.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -395,6 +395,9 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get verification_resend => 'Nosūtīt e-pastu vēlreiz';
+
+  @override
+  String get verification_requestReceived => 'Jūsu pieprasījums ir saņemts.';
 
   @override
   String get migration_title => 'Atrašanās vietas maiņa';
@@ -590,7 +593,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'VPN paliek ieslēgts, kad aizverat lietotni. Lai to apturētu, izmantojiet pogu Atvienot cilnē Savienojums.';
+      'VPN var darboties fonā. Atjaunojot OpenVPN sertifikātu, savienojums var pārtrūkt un atkārtota savienojuma izveide var aizkavēties. Lai to apturētu, izmantojiet pogu Atvienot cilnē Savienojums.';
 
   @override
   String get theme_system => 'Sistēma';
@@ -910,6 +913,7 @@ class AppLocalizationsLv extends AppLocalizations {
       'network_captive_portal': 'Nepieciešama pieteikšanās tīklā',
       'network_unvalidated': 'Tīkls bez interneta',
       'api_unreachable': 'FuzeVPN neatbild',
+      'guest_checkout_pending': 'Maksājums tiek apstrādāts',
       'guest_claim_pending': 'Nepabeigts pirkums',
       'other': 'Pakalpojums nav pieejams',
     });
@@ -986,8 +990,10 @@ class AppLocalizationsLv extends AppLocalizations {
           'Šķiet, ka šis tīkls nenodrošina piekļuvi internetam. Izmēģiniet citu tīklu.',
       'api_unreachable':
           'FuzeVPN neatbild no šī tīkla. Mēģiniet vēlāk vai izmantojiet citu tīklu.',
+      'guest_checkout_pending':
+          'Vietnē notiek ar šo adresi saistīta maksājuma apstrāde. Mēģiniet vēlreiz, kad tā būs pabeigta.',
       'guest_claim_pending':
-          'Vietnē veikts pirkums šai adresei vēl nav pabeigts. Atveriet e-pastu, ko jums tikko nosūtījām.',
+          'Vietnē veikts pirkums šai adresei vēl nav pabeigts. Atveriet e-pastā saņemto saiti vai sazinieties ar atbalsta dienestu.',
       'other': 'Radās servera kļūda. Mēģiniet vēlāk.',
     });
     return '$_temp0';
@@ -1061,9 +1067,9 @@ class AppLocalizationsLv extends AppLocalizations {
       'wireguard_identity_in_use': 'WireGuard identitāte jau tiek izmantota',
       'wireguard_configuration_invalid': 'Nederīga WireGuard konfigurācija',
       'wireguard_operation_pending': 'WireGuard darbība joprojām aktīva',
-      'wireguard_start_failed': 'WireGuard palaišana noraidīta',
+      'wireguard_start_failed': '$protocol palaišana noraidīta',
       'wireguard_stop_timeout': 'WireGuard apturēšana nav apstiprināta',
-      'wireguard_handshake_timeout': 'WireGuard neatbild',
+      'wireguard_handshake_timeout': '$protocol neatbild',
       'openvpn_connection_timeout': 'OpenVPN neatbild',
       'openvpn_core_unavailable': 'OpenVPN dzinējs nav pieejams',
       'openvpn_operation_pending': 'OpenVPN sesija joprojām aktīva',
@@ -1212,7 +1218,7 @@ class AppLocalizationsLv extends AppLocalizations {
       'wireguard_operation_pending':
           'Iepriekšējā WireGuard darbība vēl nav atbrīvojusi savu natīvo pakalpojumu.',
       'wireguard_start_failed':
-          'WireGuard dzinējs noraidīja konfigurācijas aktivizēšanu.',
+          '$protocol dzinējs noraidīja konfigurācijas aktivizēšanu.',
       'wireguard_stop_timeout':
           'WireGuard pakalpojums noteiktajā laikā neapstiprināja VPN saskarnes atbrīvošanu.',
       'wireguard_handshake_timeout':
@@ -1297,8 +1303,7 @@ class AppLocalizationsLv extends AppLocalizations {
           'JNI izsaukums OpenVPN Core pārsniedza maksimāli pieļaujamo ilgumu.',
       'openvpn_start_failed':
           'Android pakalpojums ir gatavs, taču OpenVPN Core nepieņēma profila palaišanu.',
-      'openvpn_connection_failed':
-          'OpenVPN Core apturēja darbību, pirms nosūtīja notikumu CONNECTED.',
+      'openvpn_connection_failed': 'Lietotnē sāciet jaunu savienojumu.',
       'openvpn_core_status_error':
           'Natīvais OpenVPN cikls beidzās ar kļūdu, bez konkrētāka noslēguma notikuma.',
       'openvpn_stopped_before_connected':
@@ -2288,6 +2293,10 @@ class AppLocalizationsLv extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'Jūsu konts ir izveidots. Jūsu abonements un VPN piekļuve ir saglabāti.';
+
+  @override
+  String get guest_claimRecovered =>
+      'Jūsu iepriekš izveidotais konts ir atjaunots. Tikko ievadītā e-pasta adrese un parole netika saglabātas.';
 
   @override
   String get guest_emailExists =>

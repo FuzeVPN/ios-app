@@ -52,6 +52,26 @@ void main() {
     expect(read.lastRequestAt!.isUtc, isTrue);
   });
 
+  test('audit7 the same proof is counted once across requests and launches', () {
+    final legacy = ReviewPromptState.decode(
+      '{"v":1,"connections":4,"requests":0,"last_request_at":null}',
+    );
+    final replay = legacy.withConnection(connectedAt: now, restoring: true);
+    expect(replay.connections, 4);
+    expect(replay.lastConnectionAt, now);
+    expect(replay.withConnection(connectedAt: now).connections, 4);
+    final current = legacy.withConnection(connectedAt: now).requested(now);
+    final restored = ReviewPromptState.decode(current.encode());
+    expect(restored.lastConnectionAt, now);
+    expect(restored.requests, 1);
+    expect(restored.withConnection(connectedAt: now.toLocal()).connections, 5);
+    expect(
+      restored.withConnection(connectedAt: now.add(const Duration(seconds: 1)))
+          .connections,
+      6,
+    );
+  });
+
   test('no record is a fresh start; a malformed one never asks', () {
     expect(ReviewPromptState.decode(null).isDue(now), isFalse);
     expect(ReviewPromptState.decode(null).connections, 0);
@@ -64,6 +84,8 @@ void main() {
       '{"v":1,"connections":9,"requests":-1}',
       '{"v":1,"connections":9,"requests":1}',
       '{"v":1,"connections":9,"requests":1,"last_request_at":"yesterday"}',
+      '{"v":1,"connections":9,"requests":0,"last_connection_at":"yesterday"}',
+      '{"v":1,"connections":9,"requests":0,"last_connection_at":1234}',
     ]) {
       final ReviewPromptState state = ReviewPromptState.decode(raw);
       expect(state.isDue(now.add(const Duration(days: 3650))), isFalse,

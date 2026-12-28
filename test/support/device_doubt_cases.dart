@@ -254,6 +254,8 @@ class _Handset {
   String? wireGuardKey;
   String? amneziaKey;
   bool releasePending = false;
+  final firstRegistrations = <String, (String, Location)>{};
+  bool failRegistrationWrite = false;
   // Delays the end of the write of the current device.
   Future<void>? binding;
   // Device, location, key and node of each prepared profile.
@@ -270,6 +272,7 @@ class _Handset {
   /// StorageModule.commitDevice.
   void bind(String? next, {String? enrolled}) {
     if (next != null && next == device) return;
+    firstRegistrations.removeWhere((_, record) => record.$1 == wireGuardKey);
     prepared.clear();
     if ((device != null || next == null) &&
         (enrolled == null || enrolled != amneziaKey)) {
@@ -320,7 +323,10 @@ class _HandsetStore extends _FakeSessionStore implements AmneziaIdentityStore {
 }
 
 class _HandsetTunnel extends _StealthTunnel
-    implements PreparedVpnGateway, AmneziaNativeGateway {
+    implements
+        PreparedVpnGateway,
+        AmneziaNativeGateway,
+        WireGuardRegistrationGateway {
   _HandsetTunnel(this.handset, this.cloud);
 
   final _Handset handset;
@@ -337,6 +343,38 @@ class _HandsetTunnel extends _StealthTunnel
   Future<String> getOrCreateWireGuardPublicKey({
     required String accountId,
   }) async => handset.wireGuardKey ??= handset.newKey('wireguard');
+
+  @override
+  Future<Location?> readWireGuardRegistration({
+    required String accountId,
+  }) async {
+    final pending = handset.firstRegistrations[accountId];
+    if (pending == null || pending.$1 != handset.wireGuardKey) return null;
+    return pending.$2;
+  }
+
+  @override
+  Future<void> rememberWireGuardRegistration({
+    required String accountId,
+    required String publicKey,
+    required Location location,
+  }) async {
+    _requireDevice(null);
+    if (handset.failRegistrationWrite) {
+      throw const NativeVpnException('secure_storage_write_failed');
+    }
+    expect(publicKey, handset.wireGuardKey);
+    handset.firstRegistrations[accountId] = (
+      publicKey,
+      Location(
+        id: location.id,
+        city: location.city,
+        countryCode: location.countryCode,
+        displayName: location.displayName,
+        supportedProtocols: const {VpnProtocol.wireGuard},
+      ),
+    );
+  }
 
   @override
   Future<String> getOrCreateAmneziaPublicKey({

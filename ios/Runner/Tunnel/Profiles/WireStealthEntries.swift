@@ -117,9 +117,13 @@ struct WireStealthEntries {
         return result
     }
 
-    func usable(for profile: WireProfile) -> Bool {
+    func matches(_ profile: WireProfile) -> Bool {
         !profile.amnezia && deviceId == profile.deviceId && locationId == profile.locationId &&
-            destination == profile.endpoint && Date() < validUntil
+            destination == profile.endpoint
+    }
+
+    func usable(for profile: WireProfile, at now: Date = Date()) -> Bool {
+        matches(profile) && now < validUntil
     }
 
     func candidates(ipv6: Bool) -> [JSONValue] {

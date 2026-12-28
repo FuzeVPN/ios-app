@@ -1,11 +1,19 @@
 // Copy to Signing.local.xcconfig. Never include a key, certificate or token.
 DEVELOPMENT_TEAM = ABCDE12345
 
+// Optional Debug-only API host used by both Runner and Dart.
+// For a staging build, set the same expected host for tools/build-ios.sh --staging.
+// FUZE_STAGING_API_HOST = staging.example.test
+
 // Optional manual signing. Set the profile names for the selected build.
 // CODE_SIGN_STYLE = Manual
 // CODE_SIGN_IDENTITY[sdk=iphoneos*] = Apple Development
 // FUZE_APP_PROVISIONING_PROFILE = FuzeVPN iOS Development
 // FUZE_TUNNEL_PROVISIONING_PROFILE = FuzeVPN PacketTunnel Development
+
+// For manual App Store signing, use Apple Distribution and both distribution
+// profiles here. Copy ExportOptions.plist.example to ExportOptions.plist and
+// set the same team and distribution profiles for tools/xcode/export_ipa.py.
 
 // Configure both public identifiers of the same iOS OAuth client together.
 // FUZE_GOOGLE_IOS_CLIENT_ID = 123456789-abc.apps.googleusercontent.com

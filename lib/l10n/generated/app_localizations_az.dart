@@ -300,7 +300,7 @@ class AppLocalizationsAz extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Tövsiyə olunur. FuzeVPN ən sürətli bağlantıdan istifadə edir və protokolu yalnız şəbəkəniz onu bloklayarsa dəyişir. Heç nəyi tənzimləməyinizə ehtiyac yoxdur.';
+      'Tövsiyə olunur. Bağlantı qurulmasa və ya cavab verməsə, FuzeVPN başqa protokolu sınaya bilər. Heç nəyi tənzimləməyinizə ehtiyac yoxdur.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -393,6 +393,9 @@ class AppLocalizationsAz extends AppLocalizations {
 
   @override
   String get verification_resend => 'E-poçtu yenidən göndərin';
+
+  @override
+  String get verification_requestReceived => 'Sorğunuz alındı.';
 
   @override
   String get migration_title => 'Məkan dəyişikliyi';
@@ -584,7 +587,7 @@ class AppLocalizationsAz extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'Tətbiqdən çıxdıqda VPN aktiv qalır. Onu dayandırmaq üçün Bağlantı sekməsindəki Bağlantını kəsin düyməsindən istifadə edin.';
+      'VPN arxa planda işləyə bilər. OpenVPN sertifikatı yenilənərkən bağlantı kəsilə və yenidən qoşulma gecikə bilər. Onu dayandırmaq üçün Bağlantı sekməsindəki Bağlantını kəsin düyməsindən istifadə edin.';
 
   @override
   String get theme_system => 'Sistem';
@@ -902,6 +905,7 @@ class AppLocalizationsAz extends AppLocalizations {
       'network_captive_portal': 'Şəbəkəyə daxil olmaq lazımdır',
       'network_unvalidated': 'İnternetsiz şəbəkə',
       'api_unreachable': 'FuzeVPN cavab vermir',
+      'guest_checkout_pending': 'Ödəniş davam edir',
       'guest_claim_pending': 'Tamamlanmalı alış',
       'other': 'Xidmət əlçatan deyil',
     });
@@ -978,8 +982,10 @@ class AppLocalizationsAz extends AppLocalizations {
           'Görünür, bu şəbəkə internetə çıxış vermir. Başqa şəbəkə sınayın.',
       'api_unreachable':
           'FuzeVPN bu şəbəkədən cavab vermir. Sonra yenidən cəhd edin və ya başqa şəbəkədən istifadə edin.',
+      'guest_checkout_pending':
+          'Bu ünvan üçün veb-saytda ödəniş əməliyyatı davam edir. O başa çatdıqdan sonra yenidən cəhd edin.',
       'guest_claim_pending':
-          'Veb-saytda edilmiş alış bu ünvan üçün hələ tamamlanmayıb. İndicə sizə göndərdiyimiz e-poçtu açın.',
+          'Veb-saytda edilmiş alış bu ünvan üçün hələ tamamlanmayıb. E-poçtla aldığınız keçidi açın və ya dəstək xidməti ilə əlaqə saxlayın.',
       'other': 'Server xətası baş verdi. Daha sonra yenidən cəhd edin.',
     });
     return '$_temp0';
@@ -1059,9 +1065,9 @@ class AppLocalizationsAz extends AppLocalizations {
       'wireguard_identity_in_use': 'WireGuard kimliyi artıq istifadə olunur',
       'wireguard_configuration_invalid': 'Etibarsız WireGuard konfiqurasiyası',
       'wireguard_operation_pending': 'WireGuard əməliyyatı hələ aktivdir',
-      'wireguard_start_failed': 'WireGuard-ın işə salınması rədd edildi',
+      'wireguard_start_failed': '$protocol-ın işə salınması rədd edildi',
       'wireguard_stop_timeout': 'WireGuard-ın dayandırılması təsdiqlənmədi',
-      'wireguard_handshake_timeout': 'WireGuard cavab vermədi',
+      'wireguard_handshake_timeout': '$protocol cavab vermədi',
       'openvpn_connection_timeout': 'OpenVPN cavab vermədi',
       'openvpn_core_unavailable': 'OpenVPN mühərriki əlçatan deyil',
       'openvpn_operation_pending': 'OpenVPN sessiyası hələ aktivdir',
@@ -1213,7 +1219,7 @@ class AppLocalizationsAz extends AppLocalizations {
       'wireguard_operation_pending':
           'Əvvəlki WireGuard əməliyyatı daxili xidməti hələ azad etməyib.',
       'wireguard_start_failed':
-          'WireGuard mühərriki konfiqurasiyanın aktivləşdirilməsini rədd etdi.',
+          '$protocol mühərriki konfiqurasiyanın aktivləşdirilməsini rədd etdi.',
       'wireguard_stop_timeout':
           'WireGuard xidməti VPN interfeysinin azad edilməsini vaxt limitində təsdiqləmədi.',
       'wireguard_handshake_timeout':
@@ -1300,8 +1306,7 @@ class AppLocalizationsAz extends AppLocalizations {
           'OpenVPN Core-a JNI çağırışı icazə verilən maksimum müddəti aşdı.',
       'openvpn_start_failed':
           'Android xidməti hazırdır, lakin OpenVPN Core profilin işə salınmasını qəbul etmədi.',
-      'openvpn_connection_failed':
-          'OpenVPN Core CONNECTED hadisəsi göndərilməzdən əvvəl dayandı.',
+      'openvpn_connection_failed': 'Tətbiqdə yeni bağlantı başladın.',
       'openvpn_core_status_error':
           'Daxili OpenVPN dövrü daha dəqiq yekun hadisə olmadan xəta ilə başa çatdı.',
       'openvpn_stopped_before_connected':
@@ -2294,6 +2299,10 @@ class AppLocalizationsAz extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'Hesabınız yaradıldı. Abunəliyiniz və VPN girişiniz saxlanılıb.';
+
+  @override
+  String get guest_claimRecovered =>
+      'Əvvəl yaratdığınız hesab bərpa olundu. İndicə daxil etdiyiniz e-poçt ünvanı və parol yadda saxlanmadı.';
 
   @override
   String get guest_emailExists =>

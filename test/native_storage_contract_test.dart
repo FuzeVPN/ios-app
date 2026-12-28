@@ -41,17 +41,17 @@ void main() {
   test(
     'favorites persist with typed IDs and no arbitrary storage keys',
     () async {
-      expect(await store.readFavoriteLocations(), isEmpty);
+      expect(await bridge.readFavoriteLocations(), isEmpty);
       responses['storageReadFavoriteLocations'] = ['fr-01', 'de-02', 'fr-01'];
-      expect(await store.readFavoriteLocations(), {'fr-01', 'de-02'});
-      await store.writeFavoriteLocations({'fr-01', 'de-02'});
+      expect(await bridge.readFavoriteLocations(), {'fr-01', 'de-02'});
+      await bridge.writeFavoriteLocations({'fr-01', 'de-02'});
       expect(calls.last.method, 'storageWriteFavoriteLocations');
       expect(calls.last.arguments, {
         'value': ['de-02', 'fr-01'],
       });
       responses['storageReadFavoriteLocations'] = ['../invalid'];
       await expectLater(
-        store.readFavoriteLocations(),
+        bridge.readFavoriteLocations(),
         throwsA(isA<NativeVpnException>()),
       );
     },
@@ -164,13 +164,13 @@ void main() {
   test(
     'diagnostic consent is a typed encrypted preference, disabled by default',
     () async {
-      expect(await store.readAutomaticDiagnostics(userId: 'owner'), isFalse);
+      expect(await bridge.readAutomaticDiagnostics(userId: 'owner'), isFalse);
       responses['storageReadAutomaticDiagnostics'] = true;
-      expect(await store.readAutomaticDiagnostics(userId: 'owner'), isTrue);
+      expect(await bridge.readAutomaticDiagnostics(userId: 'owner'), isTrue);
       responses['storageReadAutomaticDiagnostics'] = false;
-      expect(await store.readAutomaticDiagnostics(userId: 'other'), isFalse);
-      await store.writeAutomaticDiagnostics('owner');
-      await store.writeAutomaticDiagnostics(null);
+      expect(await bridge.readAutomaticDiagnostics(userId: 'other'), isFalse);
+      await bridge.writeAutomaticDiagnostics('owner');
+      await bridge.writeAutomaticDiagnostics(null);
       expect(calls.map((call) => call.method), [
         'storageReadAutomaticDiagnostics',
         'storageReadAutomaticDiagnostics',
@@ -190,7 +190,7 @@ void main() {
     () async {
       responses['storageReadAutomaticDiagnostics'] = 'true';
       await expectLater(
-        store.readAutomaticDiagnostics(userId: 'owner'),
+        bridge.readAutomaticDiagnostics(userId: 'owner'),
         throwsA(
           isA<NativeVpnException>().having(
             (error) => error.code,
@@ -234,12 +234,14 @@ void main() {
       responses['getDiagnosticSnapshot'] = <String, Object?>{
         'status': 'connected',
         'protocol': 'wireguard',
+        'observed_at': 1755123456800,
         'sent_bytes': 0,
         'received_bytes': 31,
         'system_protection': {'always_on': false},
       };
       final state = await bridge.diagnosticSnapshot();
       expect(state.phase, VpnRuntimePhase.connected);
+      expect(state.observedAt?.millisecondsSinceEpoch, 1755123456800);
       expect(state.sentBytes, 0);
       expect(state.receivedBytes, 31);
       expect(state.systemProtection.alwaysOn, isFalse);
@@ -420,6 +422,39 @@ void main() {
     _expectNoFreeStorageKeys(calls);
   });
 
+  test('first WireGuard registration is scoped to the account and key', () async {
+    const location = Location(
+      id: 'node-a',
+      city: 'Paris',
+      displayName: 'Paris A',
+      countryCode: 'FR',
+    );
+    await bridge.rememberWireGuardRegistration(
+      accountId: 'user-a',
+      publicKey: 'enrolment-key',
+      location: location,
+    );
+    final descriptor = {
+      'location_id': 'node-a',
+      'location_name': 'Paris A',
+      'country_code': 'FR',
+      'city': 'Paris',
+    };
+    responses['readWireGuardRegistration'] = descriptor;
+    final result = await bridge.readWireGuardRegistration(accountId: 'user-a');
+    expect(result?.id, 'node-a');
+    expect(result?.displayName, 'Paris A');
+    expect(result?.supportedProtocols, {VpnProtocol.wireGuard});
+    expect(calls.first.method, 'rememberWireGuardRegistration');
+    expect(calls.first.arguments, {
+      'account_id': 'user-a',
+      'public_key': 'enrolment-key',
+      ...descriptor,
+    });
+    expect(calls.last.arguments, {'account_id': 'user-a'});
+    _expectNoFreeStorageKeys(calls);
+  });
+
   test('AmneziaWG enrolment and release cross the channel', () async {
     expect(await store.readAmneziaRelease(userId: 'user-a'), isFalse);
     responses['storageReadAmneziaRelease'] = true;
@@ -450,16 +485,17 @@ void main() {
   });
 
   test('application preferences are compile-time operations', () async {
+    final AppPreferenceStore preferences = bridge;
     responses['storageReadThemeMode'] = 'dark';
     responses['storageReadVerificationNeeded'] = true;
 
-    expect(await store.readThemeMode(), 'dark');
-    await store.writeLocale('de');
-    await store.writeLocale(null);
-    await store.writeSelectedProtocol('openvpn');
-    await store.writeSelectedLocation('frankfurt-02');
-    expect(await store.readVerificationNeeded(userId: 'user-a'), isTrue);
-    await store.writeVerificationNeeded(userId: 'user-a', value: false);
+    expect(await preferences.readThemeMode(), 'dark');
+    await preferences.writeLocale('de');
+    await preferences.writeLocale(null);
+    await preferences.writeSelectedProtocol('openvpn');
+    await preferences.writeSelectedLocation('frankfurt-02');
+    expect(await preferences.readVerificationNeeded(userId: 'user-a'), isTrue);
+    await preferences.writeVerificationNeeded(userId: 'user-a', value: false);
 
     expect(calls.map((MethodCall call) => call.method), <String>[
       'storageReadThemeMode',
@@ -470,6 +506,34 @@ void main() {
       'storageReadVerificationNeeded',
       'storageWriteVerificationNeeded',
     ]);
+    expect(calls.map((call) => call.arguments), [
+      null,
+      {'value': 'de'},
+      <String, Object?>{},
+      {'value': 'openvpn'},
+      {'value': 'frankfurt-02'},
+      {'account_id': 'user-a'},
+      {'account_id': 'user-a', 'value': false},
+    ]);
+    _expectNoFreeStorageKeys(calls);
+  });
+
+  test('the bridge reads stored choices and writes the theme once', () async {
+    final AppPreferenceStore preferences = bridge;
+    responses['storageReadLocale'] = 'fr';
+    responses['storageReadProtocol'] = 'openvpn';
+    responses['storageReadLocation'] = 'paris-01';
+    expect(await preferences.readLocale(), 'fr');
+    expect(await preferences.readSelectedProtocol(), 'openvpn');
+    expect(await preferences.readSelectedLocation(), 'paris-01');
+    await preferences.writeThemeMode('light');
+    expect(calls.map((call) => call.method), [
+      'storageReadLocale',
+      'storageReadProtocol',
+      'storageReadLocation',
+      'storageWriteThemeMode',
+    ]);
+    expect(calls.last.arguments, {'value': 'light'});
     _expectNoFreeStorageKeys(calls);
   });
 

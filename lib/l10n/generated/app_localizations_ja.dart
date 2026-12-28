@@ -290,7 +290,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      '推奨。FuzeVPN が最も高速な接続を使用し、お使いのネットワークでその接続がブロックされている場合にのみプロトコルを切り替えます。設定は不要です。';
+      '推奨。接続に失敗した場合や応答がなくなった場合、FuzeVPN は別のプロトコルを試すことがあります。設定は不要です。';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -382,6 +382,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get verification_resend => 'メールを再送信';
+
+  @override
+  String get verification_requestReceived => 'リクエストを受け付けました。';
 
   @override
   String get migration_title => '場所の変更';
@@ -564,7 +567,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'アプリを離れてもVPNはオンのままです。停止するには「接続」タブの「切断」を使用してください。';
+      'VPNはバックグラウンドで動作できます。OpenVPN証明書の更新時に接続が切れ、再接続に時間がかかることがあります。停止するには「接続」タブの「切断」を使用してください。';
 
   @override
   String get theme_system => 'システム設定';
@@ -867,6 +870,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'network_captive_portal': 'ネットワークへのログインが必要です',
       'network_unvalidated': 'インターネットに接続できないネットワーク',
       'api_unreachable': 'FuzeVPN が応答しません',
+      'guest_checkout_pending': 'お支払いの処理中',
       'guest_claim_pending': '購入が完了していません',
       'other': 'サービスを利用できません',
     });
@@ -921,8 +925,10 @@ class AppLocalizationsJa extends AppLocalizations {
       'network_unvalidated': 'このネットワークはインターネットに接続できないようです。別のネットワークをお試しください。',
       'api_unreachable':
           'このネットワークから FuzeVPN が応答しません。しばらくしてからもう一度お試しいただくか、別のネットワークをご利用ください。',
+      'guest_checkout_pending':
+          'このメールアドレスでウェブサイト上のお支払いを処理しています。完了してからもう一度お試しください。',
       'guest_claim_pending':
-          'ウェブサイトでの購入が、このメールアドレスで完了待ちになっています。先ほどお送りしたメールを開いてください。',
+          'ウェブサイトでの購入が、このメールアドレスで完了待ちになっています。メールに記載されたリンクを開くか、サポートにお問い合わせください。',
       'other': 'サーバーエラーが発生しました。後でもう一度試してください。',
     });
     return '$_temp0';
@@ -994,9 +1000,9 @@ class AppLocalizationsJa extends AppLocalizations {
       'wireguard_identity_in_use': 'WireGuard IDはすでに使用されています',
       'wireguard_configuration_invalid': 'WireGuard設定が無効です',
       'wireguard_operation_pending': 'WireGuard操作がまだアクティブです',
-      'wireguard_start_failed': 'WireGuardの起動が拒否されました',
+      'wireguard_start_failed': '$protocolの起動が拒否されました',
       'wireguard_stop_timeout': 'WireGuardの停止を確認できません',
-      'wireguard_handshake_timeout': 'WireGuardが応答しません',
+      'wireguard_handshake_timeout': '$protocolが応答しません',
       'openvpn_connection_timeout': 'OpenVPNが応答しません',
       'openvpn_core_unavailable': 'OpenVPNエンジンを利用できません',
       'openvpn_operation_pending': 'OpenVPNセッションがまだアクティブです',
@@ -1126,7 +1132,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'wireguard_configuration_invalid':
           '受信したWireGuardアドレス、DNS、サーバーキー、またはルートが無効です。',
       'wireguard_operation_pending': '前回のWireGuard操作はまだネイティブサービスを解放していません。',
-      'wireguard_start_failed': 'WireGuardエンジンが設定の有効化を拒否しました。',
+      'wireguard_start_failed': '$protocolエンジンが設定の有効化を拒否しました。',
       'wireguard_stop_timeout': 'WireGuardサービスは制限時間内にVPNインターフェースの解放を確認しませんでした。',
       'wireguard_handshake_timeout': 'サーバーが時間内に応答しませんでした。別のプロトコルまたは場所をお試しください。',
       'openvpn_connection_timeout': 'OpenVPNは制限時間内にサーバーへの接続を確認しませんでした。',
@@ -1189,7 +1195,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'openvpn_operation_timeout': 'OpenVPN CoreへのJNI呼び出しが最大実行時間を超えました。',
       'openvpn_start_failed':
           'Androidサービスの準備はできていますが、OpenVPN Coreはプロファイルの開始を受け付けませんでした。',
-      'openvpn_connection_failed': 'CONNECTEDイベントを発生させる前にOpenVPN Coreが停止しました。',
+      'openvpn_connection_failed': 'アプリで新しい接続を開始してください。',
       'openvpn_core_status_error':
           'ネイティブOpenVPNループがエラーで終了し、より具体的な終了イベントはありませんでした。',
       'openvpn_stopped_before_connected':
@@ -2107,6 +2113,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get guest_claimSuccess => 'アカウントを作成しました。サブスクリプションとVPNへのアクセスは維持されます。';
+
+  @override
+  String get guest_claimRecovered =>
+      '以前作成したアカウントを復元しました。今回入力したメールアドレスとパスワードは反映されていません。';
 
   @override
   String get guest_emailExists =>

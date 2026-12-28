@@ -305,7 +305,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Συνιστάται. Το FuzeVPN χρησιμοποιεί την ταχύτερη σύνδεση και αλλάζει πρωτόκολλο μόνο αν το δίκτυό σας την μπλοκάρει. Δεν χρειάζεται να ρυθμίσετε τίποτα.';
+      'Συνιστάται. Αν η σύνδεση αποτύχει ή σταματήσει να ανταποκρίνεται, το FuzeVPN μπορεί να δοκιμάσει άλλο πρωτόκολλο. Δεν χρειάζεται να ρυθμίσετε τίποτα.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -401,6 +401,9 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get verification_resend =>
       'Νέα αποστολή μηνύματος ηλεκτρονικού ταχυδρομείου';
+
+  @override
+  String get verification_requestReceived => 'Το αίτημά σας ελήφθη.';
 
   @override
   String get migration_title => 'Αλλαγή τοποθεσίας';
@@ -597,7 +600,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'Το VPN παραμένει ενεργό όταν φεύγετε από την εφαρμογή. Για να το σταματήσετε, χρησιμοποιήστε την επιλογή Αποσύνδεση στην καρτέλα Σύνδεση.';
+      'Το VPN μπορεί να λειτουργεί στο παρασκήνιο. Κατά την ανανέωση του πιστοποιητικού OpenVPN, η σύνδεση ενδέχεται να διακοπεί και η επανασύνδεση να καθυστερήσει. Για να το σταματήσετε, χρησιμοποιήστε την επιλογή Αποσύνδεση στην καρτέλα Σύνδεση.';
 
   @override
   String get theme_system => 'Σύστημα';
@@ -927,6 +930,7 @@ class AppLocalizationsEl extends AppLocalizations {
       'network_captive_portal': 'Απαιτείται σύνδεση στο δίκτυο',
       'network_unvalidated': 'Δίκτυο χωρίς διαδίκτυο',
       'api_unreachable': 'Το FuzeVPN δεν αποκρίνεται',
+      'guest_checkout_pending': 'Πληρωμή σε εξέλιξη',
       'guest_claim_pending': 'Αγορά προς ολοκλήρωση',
       'other': 'Η υπηρεσία δεν είναι διαθέσιμη',
     });
@@ -1010,8 +1014,10 @@ class AppLocalizationsEl extends AppLocalizations {
           'Αυτό το δίκτυο δεν φαίνεται να δίνει πρόσβαση στο διαδίκτυο. Δοκιμάστε άλλο δίκτυο.',
       'api_unreachable':
           'Το FuzeVPN δεν αποκρίνεται από αυτό το δίκτυο. Δοκιμάστε αργότερα ή χρησιμοποιήστε άλλο δίκτυο.',
+      'guest_checkout_pending':
+          'Μια πληρωμή βρίσκεται σε εξέλιξη στον ιστότοπο για αυτή τη διεύθυνση. Δοκιμάστε ξανά μόλις ολοκληρωθεί.',
       'guest_claim_pending':
-          'Μια αγορά που έγινε στον ιστότοπο περιμένει να ολοκληρωθεί για αυτή τη διεύθυνση. Ανοίξτε το email που μόλις σας στείλαμε.',
+          'Μια αγορά που έγινε στον ιστότοπο περιμένει να ολοκληρωθεί για αυτή τη διεύθυνση. Ανοίξτε τον σύνδεσμο που λάβατε μέσω email ή επικοινωνήστε με την υποστήριξη.',
       'other': 'Παρουσιάστηκε σφάλμα διακομιστή. Δοκιμάστε ξανά αργότερα.',
     });
     return '$_temp0';
@@ -1089,9 +1095,9 @@ class AppLocalizationsEl extends AppLocalizations {
       'wireguard_identity_in_use': 'Η ταυτότητα WireGuard χρησιμοποιείται ήδη',
       'wireguard_configuration_invalid': 'Μη έγκυρη διαμόρφωση WireGuard',
       'wireguard_operation_pending': 'Η λειτουργία WireGuard παραμένει ενεργή',
-      'wireguard_start_failed': 'Η εκκίνηση του WireGuard απορρίφθηκε',
+      'wireguard_start_failed': 'Η εκκίνηση του $protocol απορρίφθηκε',
       'wireguard_stop_timeout': 'Ο τερματισμός του WireGuard δεν επιβεβαιώθηκε',
-      'wireguard_handshake_timeout': 'Το WireGuard δεν ανταποκρίθηκε',
+      'wireguard_handshake_timeout': 'Το $protocol δεν ανταποκρίθηκε',
       'openvpn_connection_timeout': 'Το OpenVPN δεν ανταποκρίθηκε',
       'openvpn_core_unavailable': 'Η μηχανή OpenVPN δεν είναι διαθέσιμη',
       'openvpn_operation_pending': 'Η συνεδρία OpenVPN παραμένει ενεργή',
@@ -1254,7 +1260,7 @@ class AppLocalizationsEl extends AppLocalizations {
       'wireguard_operation_pending':
           'Η προηγούμενη λειτουργία WireGuard δεν έχει ακόμη απελευθερώσει την εγγενή υπηρεσία.',
       'wireguard_start_failed':
-          'Η μηχανή WireGuard απέρριψε την ενεργοποίηση της διαμόρφωσης.',
+          'Η μηχανή $protocol απέρριψε την ενεργοποίηση της διαμόρφωσης.',
       'wireguard_stop_timeout':
           'Η υπηρεσία WireGuard δεν επιβεβαίωσε την απελευθέρωση της διεπαφής VPN εντός του χρονικού ορίου.',
       'wireguard_handshake_timeout':
@@ -1340,8 +1346,7 @@ class AppLocalizationsEl extends AppLocalizations {
           'Μια κλήση JNI στο OpenVPN Core ξεπέρασε τη μέγιστη διάρκειά της.',
       'openvpn_start_failed':
           'Η υπηρεσία Android είναι έτοιμη, αλλά το OpenVPN Core δεν αποδέχτηκε την εκκίνηση του προφίλ.',
-      'openvpn_connection_failed':
-          'Το OpenVPN Core σταμάτησε πριν εκπέμψει το συμβάν CONNECTED.',
+      'openvpn_connection_failed': 'Ξεκινήστε νέα σύνδεση στην εφαρμογή.',
       'openvpn_core_status_error':
           'Ο εγγενής βρόχος OpenVPN τερματίστηκε με σφάλμα και χωρίς πιο συγκεκριμένο τελικό συμβάν.',
       'openvpn_stopped_before_connected':
@@ -2337,6 +2342,10 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'Ο λογαριασμός σου δημιουργήθηκε. Η συνδρομή και η πρόσβαση στο VPN διατηρούνται.';
+
+  @override
+  String get guest_claimRecovered =>
+      'Ανακτήθηκε ο λογαριασμός που δημιουργήσατε νωρίτερα. Το email και ο κωδικός πρόσβασης που μόλις εισαγάγατε δεν αποθηκεύτηκαν.';
 
   @override
   String get guest_emailExists =>

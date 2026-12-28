@@ -185,33 +185,6 @@ enum OpenVpnReply {
     }
 }
 
-/// Bounded wait for an asynchronous completion.
-private final class OpenVpnWaitSlot<Value> {
-    private let semaphore = DispatchSemaphore(value: 0)
-    private let lock = NSLock()
-    private var value: Value?
-    private var filled = false
-
-    func fill(_ newValue: Value) {
-        lock.lock()
-        let first = !filled
-        if first {
-            filled = true
-            value = newValue
-        }
-        lock.unlock()
-        if first { semaphore.signal() }
-    }
-
-    /// The value, or nil after `timeout` seconds.
-    func wait(timeout: TimeInterval) -> Value?? {
-        guard semaphore.wait(timeout: .now() + timeout) == .success else { return nil }
-        lock.lock()
-        defer { lock.unlock() }
-        return .some(value)
-    }
-}
-
 // MARK: - Controller
 
 final class OpenVpnController: EngineController {
@@ -260,8 +233,8 @@ final class OpenVpnController: EngineController {
     private var transportReconnect: DispatchWorkItem?
     private var clientStorage: FZOpenVPNClient?
     private var watchdog: DispatchSourceTimer?
-    /// Physical path when Core opened its last transport socket, which is
-    /// bound to its interface (index 0: not bound).
+    /// Physical attachment of the last transport socket (index 0: not
+    /// bound). An outage invalidates it until Core opens a new socket.
     private var transportPath: PathObserver.State?
     /// Physical path of the last reconnect decision.
     private var observedPath: PathObserver.State?
@@ -309,10 +282,8 @@ final class OpenVpnController: EngineController {
             reply(importAndConnect(request))
         case "reconnect":
             reply(reconnect(request))
-        case "disconnect":
-            reply(disconnect(request))
-        case "suspendForMigration":
-            reply(suspendForMigration(request))
+        case "disconnect", "suspendForMigration":
+            reply(enterStandby(request, migrating: name == "suspendForMigration"))
         case "deleteProfile":
             reply(deleteProfile(request))
         case "cancelConnect":
@@ -361,8 +332,8 @@ final class OpenVpnController: EngineController {
         // socket bound to the current interface keeps the session unless the
         // interface or the network behind it changed. An offline path waits
         // for the observer's next change.
-        let path = currentPath
         lock.lock()
+        let path = currentPath
         let bound = transportPath?.interfaceIndex ?? 0
         let moved = path.requiresWakeReconnect(observed: observedPath, boundIndex: bound)
         // The observed path moves only with a reconnect: a change the
@@ -373,10 +344,12 @@ final class OpenVpnController: EngineController {
     }
 
     func defaultPathDidChange() {
-        let path = currentPath
         lock.lock()
+        let path = currentPath
         let previous = observedPath
         observedPath = path
+        // The same interface and gateway can return with a new address.
+        if !path.satisfied { transportPath?.satisfied = false }
         lock.unlock()
         // A change of IPv6 support alone keeps the network and the socket.
         if let previous = previous, previous.sameAttachment(as: path) { return }
@@ -393,8 +366,8 @@ final class OpenVpnController: EngineController {
     /// remembered so that a wake, or the commit of the session, reconnects
     /// only after a change of network.
     private func transportInterfaceIndex() -> UInt32 {
-        let path = currentPath
         lock.lock()
+        let path = currentPath
         transportPath = path
         lock.unlock()
         return path.interfaceIndex
@@ -526,9 +499,9 @@ final class OpenVpnController: EngineController {
 
     // MARK: disconnect, suspendForMigration, deleteProfile
 
-    /// OpenVpnCoreDisconnect: drop the cache, stop Core, release the session
-    /// to an unowned standby. The application then stops the tunnel.
-    private func disconnect(_ request: TunnelRequest) -> TunnelReply {
+    /// Both commands stop the engine and clear cached profiles. Only a
+    /// migration keeps ownership while the session is in standby.
+    private func enterStandby(_ request: TunnelRequest, migrating: Bool) -> TunnelReply {
         lock.lock()
         reconnectCache = nil
         lock.unlock()
@@ -539,27 +512,8 @@ final class OpenVpnController: EngineController {
         guard owned else { return .success(request.id) }
         domainRoutes?.clear()
         host.updatePeerHealth(nil)
-        host.updateSession(owner: .none, phase: .standby, engineRunning: false)
-        if let error = enterStandbyAndWait() {
-            return .failure(request.id, OpenVpnReply.error(error, message: OpenVpnReply.shutdownUnconfirmed))
-        }
-        return .success(request.id)
-    }
-
-    /// OpenVpnCoreSuspendForMigration: drop the cache and stop Core; the
-    /// session and its standby protection stay, whatever the kill switch.
-    private func suspendForMigration(_ request: TunnelRequest) -> TunnelReply {
-        lock.lock()
-        reconnectCache = nil
-        lock.unlock()
-        let owned = ownsSession
-        if let code = stopCore() {
-            return .failure(request.id, OpenVpnReply.error(code, message: OpenVpnReply.shutdownUnconfirmed))
-        }
-        guard owned else { return .success(request.id) }
-        domainRoutes?.clear()
-        host.updatePeerHealth(nil)
-        host.updateSession(owner: .openvpn, phase: .standby, engineRunning: false)
+        host.updateSession(owner: migrating ? .openvpn : .none,
+                           phase: .standby, engineRunning: false)
         if let error = enterStandbyAndWait() {
             return .failure(request.id, OpenVpnReply.error(error, message: OpenVpnReply.shutdownUnconfirmed))
         }
@@ -594,14 +548,10 @@ final class OpenVpnController: EngineController {
     /// Re-applies the standby settings of the current options and waits.
     private func enterStandbyAndWait() -> TunnelError? {
         if let provider = provider { return provider.enterStandbyAndWait() }
-        let slot = OpenVpnWaitSlot<TunnelError?>()
-        host.enterStandby { error in
-            slot.fill(error)
-        }
-        guard let result = slot.wait(timeout: OpenVpnController.settingsTimeout) else {
+        guard let result = OneShotReply<TunnelError?>.wait(timeout: Self.settingsTimeout, start: host.enterStandby) else {
             return TunnelError.stage("network_protection_failed", "network_settings", osError: Int(ETIMEDOUT))
         }
-        return result ?? nil
+        return result
     }
 
     /// Stops Core; nil when confirmed, else the failure code.
@@ -627,29 +577,47 @@ final class OpenVpnController: EngineController {
         watchdog?.cancel()
         let timer = DispatchSource.makeTimerSource(queue: .global(qos: .utility))
         timer.schedule(deadline: .now() + 1, repeating: 1, leeway: .milliseconds(100))
-        timer.setEventHandler { [weak client] in client?.checkLiveness() }
+        timer.setEventHandler { [weak self, weak client] in
+            guard let generation = client?.checkLiveness(), generation != 0 else { return }
+            self?.coreStalled(generation)
+        }
         watchdog = timer
         timer.resume()
     }
 
+    /// Keep ownership until engineEnded or an explicit stop. An asynchronous
+    /// stop request is not a confirmation that the packet bridge is free.
+    private func coreStalled(_ generation: UInt64) {
+        lock.lock()
+        defer { lock.unlock() }
+        guard committedGeneration == generation else { return }
+        watchdog?.cancel()
+        watchdog = nil
+        transportReconnect?.cancel()
+        transportReconnect = nil
+        diagnosticPhase = "cleanup"
+        host.updatePeerHealth(nil)
+    }
+
     private func scheduleTransportReconnect() {
+        lock.lock()
+        defer { lock.unlock() }
+        guard let generation = committedGeneration else { return }
+        transportReconnect?.cancel()
+        let target = currentPath
         let work = DispatchWorkItem { [weak self] in
             guard let self = self else { return }
             self.lock.lock()
-            let committed = self.committedGeneration != nil
-            let client = self.clientStorage
-            self.lock.unlock()
-            if committed, let client = client, client.isConnected {
-                client.reconnectTransport()
-            }
+            defer { self.lock.unlock() }
+            // Core can reopen on the new attachment before the timer fires.
+            // Serialize the last comparison and async post with socket opens.
+            guard self.committedGeneration == generation,
+                  target.sameAttachment(as: self.currentPath),
+                  target.requiresReconnect(socketPath: self.transportPath),
+                  let client = self.clientStorage, client.isConnected else { return }
+            client.reconnectTransport()
         }
-        lock.lock()
-        let previous = transportReconnect
         transportReconnect = work
-        let active = committedGeneration != nil
-        lock.unlock()
-        previous?.cancel()
-        guard active else { return }
         DispatchQueue.global(qos: .utility).asyncAfter(
             deadline: .now() + OpenVpnController.transportReconnectDelay, execute: work)
     }
@@ -738,7 +706,6 @@ final class OpenVpnController: EngineController {
             // The session state first: an end reported after the commit
             // below then finds the tunnel phase to leave.
             host.updateSession(owner: .openvpn, phase: .tunnel, engineRunning: true)
-            host.updatePeerHealth(true)
             lock.lock()
             var endedCode: String?
             var moved = false
@@ -747,6 +714,11 @@ final class OpenVpnController: EngineController {
             if endedCode == nil {
                 attempt?.committed = true
                 committedGeneration = generation
+                // Core may already be reconnecting. Sample under the lock
+                // shared with healthChanged so a newer event always wins.
+                let healthy = client.isConnected
+                host.updatePeerHealth(healthy)
+                if !healthy { reconnectCount = min(reconnectCount + 1, 1_000_000) }
                 // A change of network during the negotiation found no session
                 // to reconnect. The path is read under this lock: a later
                 // change finds the session committed.
@@ -754,7 +726,7 @@ final class OpenVpnController: EngineController {
                 moved = path.requiresReconnect(socketPath: transportPath)
                 observedPath = path
                 connectedAt = MonotonicClock.nowMs()
-                diagnosticPhase = "connected"
+                diagnosticPhase = healthy ? "connected" : "handshake"
                 startWatchdog(client)
             }
             lock.unlock()
@@ -852,13 +824,21 @@ final class OpenVpnController: EngineController {
 
     private func healthChanged(_ healthy: Bool) {
         lock.lock()
-        let current = committedGeneration != nil
-        if current {
-            if !healthy { reconnectCount = min(reconnectCount + 1, 1_000_000) }
-            diagnosticPhase = healthy ? "connected" : "handshake"
+        guard committedGeneration != nil, diagnosticPhase != "cleanup" else {
+            lock.unlock()
+            return
         }
+        if !healthy && diagnosticPhase != "handshake" {
+            reconnectCount = min(reconnectCount + 1, 1_000_000)
+        }
+        diagnosticPhase = healthy ? "connected" : "handshake"
+        host.updatePeerHealth(healthy)
+        // A path notification during a second negotiation may have run its
+        // delayed check while Core was disconnected. Compare the socket of
+        // every successful negotiation with the current path.
+        let moved = healthy && currentPath.requiresReconnect(socketPath: transportPath)
         lock.unlock()
-        if current { host.updatePeerHealth(healthy) }
+        if moved { scheduleTransportReconnect() }
     }
 
     /// Settings of an established Core session (called on a Core thread,

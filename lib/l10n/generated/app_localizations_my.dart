@@ -302,7 +302,7 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'အကြံပြုထားသည်။ FuzeVPN သည် အမြန်ဆုံး ချိတ်ဆက်မှုကို အသုံးပြုပြီး သင့်ကွန်ရက်က ၎င်းကို ပိတ်ဆို့မှသာ ပရိုတိုကောကို ပြောင်းပါသည်။ သင် ဘာမျှ ချိန်ညှိရန် မလိုပါ။';
+      'အကြံပြုထားသည်။ ချိတ်ဆက်မှု မအောင်မြင်ပါက သို့မဟုတ် တုံ့ပြန်မှု မရှိတော့ပါက FuzeVPN သည် အခြားပရိုတိုကောတစ်ခုကို စမ်းသုံးနိုင်ပါသည်။ သင် ဘာမျှ ချိန်ညှိရန် မလိုပါ။';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -396,6 +396,9 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String get verification_resend => 'အီးမေးလ် ပြန်ပို့ရန်';
+
+  @override
+  String get verification_requestReceived => 'တောင်းဆိုမှု လက်ခံရရှိပါပြီ။';
 
   @override
   String get migration_title => 'တည်နေရာ ပြောင်းခြင်း';
@@ -591,7 +594,7 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'အက်ပ်မှ ထွက်သွားသည့်တိုင် VPN ဆက်ဖွင့်ထားပါမည်။ ရပ်ရန် ချိတ်ဆက်မှု တက်ဘ်ရှိ “ချိတ်ဆက်မှု ဖြတ်ရန်” ကို အသုံးပြုပါ။';
+      'VPN သည် နောက်ခံတွင် အလုပ်လုပ်နိုင်သည်။ OpenVPN အသိအမှတ်ပြုလက်မှတ်ကို သက်တမ်းတိုးချိန်တွင် ချိတ်ဆက်မှု ပြတ်တောက်နိုင်ပြီး ပြန်လည်ချိတ်ဆက်ရန် ကြန့်ကြာနိုင်သည်။ ရပ်ရန် ချိတ်ဆက်မှု တက်ဘ်ရှိ “ချိတ်ဆက်မှု ဖြတ်ရန်” ကို အသုံးပြုပါ။';
 
   @override
   String get theme_system => 'စနစ်အတိုင်း';
@@ -917,6 +920,7 @@ class AppLocalizationsMy extends AppLocalizations {
       'network_captive_portal': 'ကွန်ရက်သို့ ဝင်ရောက်ရန် လိုအပ်သည်',
       'network_unvalidated': 'အင်တာနက်မရှိသော ကွန်ရက်',
       'api_unreachable': 'FuzeVPN တုံ့ပြန်မှု မရှိပါ',
+      'guest_checkout_pending': 'ငွေပေးချေမှု လုပ်ဆောင်နေသည်',
       'guest_claim_pending': 'ဝယ်ယူမှု မပြီးဆုံးသေးပါ',
       'other': 'ဝန်ဆောင်မှု မရရှိနိုင်ပါ',
     });
@@ -997,8 +1001,10 @@ class AppLocalizationsMy extends AppLocalizations {
           'ဤကွန်ရက်သည် အင်တာနက်ကို အသုံးပြုခွင့် မပေးပုံရသည်။ အခြားကွန်ရက်ကို စမ်းကြည့်ပါ။',
       'api_unreachable':
           'ဤကွန်ရက်မှ FuzeVPN တုံ့ပြန်မှု မရှိပါ။ နောက်မှ ထပ်ကြိုးစားပါ သို့မဟုတ် အခြားကွန်ရက်ကို သုံးပါ။',
+      'guest_checkout_pending':
+          'ဤလိပ်စာအတွက် ဝက်ဘ်ဆိုဒ်တွင် ငွေပေးချေမှု လုပ်ဆောင်နေဆဲ ဖြစ်ပါသည်။ ပြီးဆုံးသွားသည်နှင့် ထပ်ကြိုးစားပါ။',
       'guest_claim_pending':
-          'ဝက်ဘ်ဆိုဒ်တွင် ပြုလုပ်ထားသော ဝယ်ယူမှုတစ်ခုကို ဤလိပ်စာအတွက် အပြီးသတ်ရန် ကျန်ပါသည်။ ကျွန်ုပ်တို့ ယခုလေးတင် ပို့လိုက်သော အီးမေးလ်ကို ဖွင့်ပါ။',
+          'ဝက်ဘ်ဆိုဒ်တွင် ပြုလုပ်ထားသော ဝယ်ယူမှုတစ်ခုကို ဤလိပ်စာအတွက် အပြီးသတ်ရန် ကျန်ပါသည်။ အီးမေးလ်မှ ရရှိထားသော လင့်ခ်ကို ဖွင့်ပါ သို့မဟုတ် အကူအညီပေးရေးအဖွဲ့ကို ဆက်သွယ်ပါ။',
       'other': 'ဆာဗာ အမှား ဖြစ်ပွားခဲ့သည်။ နောက်မှ ထပ်ကြိုးစားပါ။',
     });
     return '$_temp0';
@@ -1072,9 +1078,9 @@ class AppLocalizationsMy extends AppLocalizations {
       'wireguard_configuration_invalid': 'WireGuard ဖွဲ့စည်းပုံ မမှန်ကန်ပါ',
       'wireguard_operation_pending':
           'WireGuard လုပ်ဆောင်ချက် ဆက်လက်အလုပ်လုပ်နေဆဲ',
-      'wireguard_start_failed': 'WireGuard စတင်မှု ပယ်ချခံရသည်',
+      'wireguard_start_failed': '$protocol စတင်မှု ပယ်ချခံရသည်',
       'wireguard_stop_timeout': 'WireGuard ရပ်တန့်မှု အတည်မပြုရပါ',
-      'wireguard_handshake_timeout': 'WireGuard တုံ့ပြန်မှု မရှိပါ',
+      'wireguard_handshake_timeout': '$protocol တုံ့ပြန်မှု မရှိပါ',
       'openvpn_connection_timeout': 'OpenVPN တုံ့ပြန်မှု မရှိပါ',
       'openvpn_core_unavailable': 'OpenVPN အင်ဂျင် မရနိုင်ပါ',
       'openvpn_operation_pending': 'OpenVPN ဆက်ရှင် ဆက်လက်အသုံးပြုနေဆဲ',
@@ -1225,7 +1231,7 @@ class AppLocalizationsMy extends AppLocalizations {
       'wireguard_operation_pending':
           'ယခင် WireGuard လုပ်ဆောင်ချက်က အတွင်းပိုင်း ဝန်ဆောင်မှုကို မလွှတ်ပေးရသေးပါ။',
       'wireguard_start_failed':
-          'WireGuard အင်ဂျင်က ဖွဲ့စည်းပုံကို အသက်သွင်းခြင်းကို ပယ်ချလိုက်ပါသည်။',
+          '$protocol အင်ဂျင်က ဖွဲ့စည်းပုံကို အသက်သွင်းခြင်းကို ပယ်ချလိုက်ပါသည်။',
       'wireguard_stop_timeout':
           'WireGuard ဝန်ဆောင်မှုက သတ်မှတ်ချိန်အတွင်း VPN အင်တာဖေ့စ် လွှတ်ပေးခြင်းကို အတည်မပြုနိုင်ပါ။',
       'wireguard_handshake_timeout':
@@ -1310,8 +1316,7 @@ class AppLocalizationsMy extends AppLocalizations {
           'OpenVPN အင်ဂျင် သို့ JNI ခေါ်ဆိုမှုသည် အမြင့်ဆုံး ကြာချိန်ကို ကျော်လွန်သွားပါသည်။',
       'openvpn_start_failed':
           'Android ဝန်ဆောင်မှု အဆင်သင့်ဖြစ်သော်လည်း OpenVPN အင်ဂျင် က ပရိုဖိုင် စတင်ခြင်းကို လက်မခံပါ။',
-      'openvpn_connection_failed':
-          'OpenVPN အင်ဂျင် သည် CONNECTED ဖြစ်ရပ်ကို ထုတ်ပြန်မီ ရပ်တန့်သွားပါသည်။',
+      'openvpn_connection_failed': 'အက်ပ်တွင် ချိတ်ဆက်မှုအသစ် စတင်ပါ။',
       'openvpn_core_status_error':
           'အတွင်းပိုင်း OpenVPN လုပ်ဆောင်ချက်ကွင်းသည် အမှားဖြင့် ပြီးဆုံးသွားပြီး ပိုမိုတိကျသော အဆုံးသတ်ဖြစ်ရပ် မရှိပါ။',
       'openvpn_stopped_before_connected':
@@ -2297,6 +2302,10 @@ class AppLocalizationsMy extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'သင့်အကောင့် ဖန်တီးပြီးပါပြီ။ သင့်စာရင်းသွင်းမှုနှင့် VPN အသုံးပြုခွင့်များကို ထိန်းသိမ်းထားပါသည်။';
+
+  @override
+  String get guest_claimRecovered =>
+      'ယခင်က ဖန်တီးထားသော အကောင့်ကို ပြန်လည်ရယူပြီးပါပြီ။ ယခုထည့်သွင်းလိုက်သော အီးမေးလ်လိပ်စာနှင့် စကားဝှက်ကို မသိမ်းဆည်းထားပါ။';
 
   @override
   String get guest_emailExists =>

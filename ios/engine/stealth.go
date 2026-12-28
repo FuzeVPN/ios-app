@@ -80,6 +80,11 @@ type dialerScope interface {
 	Close()
 }
 
+// A source port can be reused after a rebind. Keep a distinct marker for
+// each lifetime. XHTTP strips cancellation but keeps context values.
+type stealthSourceEpochKey struct{}
+type stealthSourceEpoch struct{ retired atomic.Bool }
+
 // stealthGuard replaces the entry outbound in the manager. Every session
 // dispatches with the relay's own XHTTP pool, a newer session cancels the
 // previous one, and retiring the guard cancels the session in progress.
@@ -90,8 +95,21 @@ type stealthGuard struct {
 	mu      sync.Mutex
 	closed  bool
 	source  uint16
+	path    *stealthSourceEpoch
 	session uint64
 	cancel  context.CancelFunc
+}
+
+// Called with g.mu held, before the target releases its reservations.
+func (g *stealthGuard) retirePath() {
+	if g.path != nil {
+		g.path.retired.Store(true)
+		g.path = nil
+	}
+	if g.cancel != nil {
+		g.cancel()
+		g.cancel = nil
+	}
 }
 
 func dropLink(link *transport.Link) {
@@ -109,10 +127,7 @@ func (g *stealthGuard) setSource(port uint16) bool {
 		return false
 	}
 	if g.source != 0 && g.source != port {
-		if g.cancel != nil {
-			g.cancel()
-			g.cancel = nil
-		}
+		g.retirePath()
 		if g.scope != nil {
 			g.scope.Close()
 			g.scope = newDialerScope()
@@ -143,6 +158,10 @@ func (g *stealthGuard) Dispatch(ctx context.Context, link *transport.Link) {
 	g.session++
 	current := g.session
 	g.cancel = cancel
+	if g.path == nil {
+		g.path = new(stealthSourceEpoch)
+	}
+	path := g.path
 	scope := g.scope
 	g.mu.Unlock()
 	defer func() {
@@ -155,7 +174,7 @@ func (g *stealthGuard) Dispatch(ctx context.Context, link *transport.Link) {
 	if scope != nil {
 		ctx = scope.WithContext(ctx)
 	}
-	g.Handler.Dispatch(ctx, link)
+	g.Handler.Dispatch(context.WithValue(ctx, stealthSourceEpochKey{}, path), link)
 }
 
 // retire cancels the session in progress and releases the XHTTP pool.
@@ -166,10 +185,7 @@ func (g *stealthGuard) retire() {
 		return
 	}
 	g.closed = true
-	if g.cancel != nil {
-		g.cancel()
-		g.cancel = nil
-	}
+	g.retirePath()
 	if g.scope != nil {
 		g.scope.Close()
 	}

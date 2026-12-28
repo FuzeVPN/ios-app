@@ -12,6 +12,8 @@ import 'package:fuzevpn_ios/l10n/generated/app_localizations.dart';
 import 'package:fuzevpn_ios/native_vpn_bridge.dart';
 import 'package:intl/intl.dart';
 
+import '../support/interface_harness.dart' show InterfaceHarness;
+
 const Location _deviceLocation = Location(
   id: 'frankfurt-01',
   city: 'Frankfurt',
@@ -189,22 +191,21 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      final VpnAppController controller =
-          VpnAppController(
-              api: _UnusedApi(),
-              sessionStore: _UnusedStore(),
-              preferences: _UnusedPreferences(),
-              tunnel: _IdleTunnel(),
-            )
-            ..currentDeviceId = 'current-device'
-            ..deviceList = DeviceList(
-              limit: 3,
-              devices: <VpnDevice>[
-                _device('current-device', 'FuzeVPN — Android'),
-                _device('other-device', 'Ordinateur du salon'),
-              ],
-            );
-      addTearDown(controller.dispose);
+      // Exercise a confirmed, complete list. A default or redacted list
+      // cannot supply the account's total device count.
+      final h = await InterfaceHarness.account();
+      addTearDown(h.close);
+      final controller = h.controller..currentDeviceId = 'current-device';
+      h.api.onDevices = (_) async => DeviceList(
+        limit: 3,
+        devices: <VpnDevice>[
+          _device('current-device', 'FuzeVPN — Android'),
+          _device('other-device', 'Ordinateur du salon'),
+        ],
+      );
+      await controller.refreshDevices();
+      expect(controller.knownDeviceUsage, 2);
+      expect(controller.knownDeviceLimit, 3);
       await tester.pumpWidget(
         MaterialApp(
           locale: const Locale('fr'),

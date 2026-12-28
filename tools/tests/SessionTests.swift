@@ -5,6 +5,13 @@ import Foundation
 extension SecureStore {
     private static let lock = NSLock()
     private static var data = Transaction()
+    private static var failures = 0
+
+    func failCommits(_ count: Int) {
+        Self.lock.lock()
+        defer { Self.lock.unlock() }
+        Self.failures = count
+    }
 
     func value(_ slot: Slot) -> String? {
         Self.lock.lock()
@@ -19,6 +26,10 @@ extension SecureStore {
         defer { Self.lock.unlock() }
         var staging = Self.data
         try action(&staging)
+        if Self.failures > 0 {
+            Self.failures -= 1
+            throw BridgeError("secure_storage_write_failed")
+        }
         Self.data = staging
     }
 
@@ -40,15 +51,76 @@ struct SessionTests {
 
     static func main() async throws {
         try checkFence()
+        try await checkBusyStore()
         try checkGuestDeletion()
         try checkAccountDeletion()
         try checkStorageReset()
         try checkRecords()
         try checkGuestAdmissionClock()
         try await checkReplayAndLogout()
+        try await checkInterruptedLogout()
+        try await checkLogoutWriteRecovery()
+        try await checkRenewalAcrossExpiry()
+        try await checkRetryDeadline()
+        try await checkRetryOwnership()
         try await checkRefusals()
         try await checkUpgradeWithoutRoute()
         print("Session checks passed")
+    }
+
+    static func checkBusyStore() async throws {
+        for switching in [false, true] {
+            let store = try setup()
+            let lifecycle = SessionLifecycle()
+            let first = lifecycle.ticket()
+            let ticket = try switching ? lifecycle.beginSwitch(first) : first
+            let entered = DispatchSemaphore(value: 0)
+            let release = DispatchSemaphore(value: 0)
+            let finished = DispatchSemaphore(value: 0)
+            DispatchQueue.global().async {
+                defer { finished.signal() }
+                do {
+                    let bind = {
+                        try store.commit {
+                            entered.signal()
+                            precondition(release.wait(timeout: .now() + 5) == .success)
+                            $0.write(StoreKeys.activeUser, "replacement")
+                        }
+                    }
+                    if switching { try lifecycle.finishSwitch(ticket, bind) }
+                    else { try lifecycle.activate(ticket, bind) }
+                    preconditionFailure("An old commit reopened a closed session")
+                } catch {
+                    precondition((error as? BridgeError)?.code == "session_operation_cancelled")
+                }
+            }
+            precondition(entered.wait(timeout: .now() + 5) == .success)
+            // Both the channel handler and the following main-queue marker
+            // have to run before the in-flight write is allowed to complete.
+            await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+                DispatchQueue.main.async {
+                    precondition(lifecycle.ticket() == ticket)
+                    precondition(lifecycle.beginEnd(.voluntary) != ticket)
+                    precondition(!lifecycle.isCurrent(ticket))
+                    DispatchQueue.main.async {
+                        release.signal()
+                        done.resume()
+                    }
+                }
+            }
+            try lifecycle.purgeSession(lifecycle.termination!, in: store, stopped: true)
+            precondition(finished.wait(timeout: .now() + 5) == .success)
+            precondition(lifecycle.finish(stopError: nil, storageError: nil).complete)
+            precondition(store.value(StoreKeys.activeUser) == nil)
+            do {
+                try lifecycle.mutate(first) { preconditionFailure("Replayed an old mutation") }
+            } catch let error as BridgeError {
+                precondition(error.code == "session_operation_cancelled")
+            }
+            let fresh = lifecycle.ticket()
+            try lifecycle.activate(fresh) {}
+            precondition(lifecycle.isCurrent(fresh))
+        }
     }
 
     static func checkFence() throws {
@@ -259,6 +331,10 @@ struct SessionTests {
         let request = try PendingRenewal(grant)
         let replay = PendingRenewal(stored: request.encoded)
         precondition(request.requestID.count == 43 && replay?.requestBody == request.requestBody)
+        precondition(replay?.retryNotBefore == nil)
+        for field in [#""retry_not_before":"nan""#, #""retry_not_before":"-1""#, #""unknown":"0""#] {
+            precondition(PendingRenewal(stored: String(request.encoded.dropLast()) + "," + field + "}") == nil)
+        }
         precondition(replay?.matches(access: grant, refresh: nil) == true)
         precondition(!SessionGrant.validToken("a\r\nb"))
         precondition(SessionGrant(.refresh, stored: raw) == nil)
@@ -342,7 +418,9 @@ struct SessionTests {
         let store = try setup()
         let lifecycle = SessionLifecycle()
         let history = SessionHistory()
-        let first = SessionRenewal(store: store, lifecycle: lifecycle, history: history) { request, active in
+        let date = Date()
+        let first = SessionRenewal(store: store, lifecycle: lifecycle, history: history,
+                                   retryClock: { (date, ContinuousClock().now) }) { request, active in
             precondition(active() && request.route == .upgrade && store.value(pending) == request.encoded)
             return reply(200, json: issued, cache: "private")
         }
@@ -355,7 +433,8 @@ struct SessionTests {
         }
         let saved = store.value(pending)
         precondition(saved != nil && store.value(current) == original)
-        let next = SessionRenewal(store: store, lifecycle: lifecycle, history: history) { request, _ in
+        let next = SessionRenewal(store: store, lifecycle: lifecycle, history: history,
+                                  retryClock: { (date.addingTimeInterval(46), ContinuousClock().now) }) { request, _ in
             precondition(request.encoded == saved)
             return reply(200, json: issued)
         }
@@ -387,6 +466,320 @@ struct SessionTests {
             preconditionFailure("An outdated logout was enqueued")
         } catch let error as BridgeError {
             precondition(error.code == "session_operation_cancelled")
+        }
+    }
+
+    private actor LogoutServer {
+        private var reply: CheckedContinuation<Int?, Never>?
+        private var acknowledged = false
+
+        func receive() async -> Int? {
+            if acknowledged { return 204 }
+            return await withCheckedContinuation { reply = $0 }
+        }
+
+        func acknowledge() {
+            acknowledged = true
+            reply?.resume(returning: 204)
+            reply = nil
+        }
+    }
+
+    /// Simulate a process restart after queuing the remote logout but before
+    /// the local stop completed. The server may already have answered.
+    static func checkInterruptedLogout() async throws {
+        func waitForAck(_ store: SecureStore) async throws {
+            for _ in 0..<100 {
+                if store.value(StoreKeys.sessionLogoutPending) == nil { return }
+                try await Task.sleep(for: .milliseconds(10))
+            }
+            preconditionFailure("Remote logout not acknowledged")
+        }
+
+        let variants: [(String, SessionEndCause)] = [
+            ("original", .voluntary), ("grant", .voluntary), ("pending", .voluntary),
+            ("original", .deletedGuest), ("grant", .deletedAccount),
+        ]
+        for (token, cause) in variants {
+            for acknowledged in [true, false] {
+                let store = try setup()
+                let migration = StoreKeys.locationMigration(account, deviceId: "older")
+                let other = StoreKeys.currentDevice("other")
+                let deleting = cause != .voluntary
+                try store.commit { tx in
+                    tx.write(StoreKeys.guestCredential, "credential")
+                    tx.write(StoreKeys.pendingGuestCredential, "pending-credential")
+                    tx.write(StoreKeys.guestAutoResume, "true")
+                    tx.write(migration, "migration")
+                    tx.write(other, "another-device")
+                    if token == "grant" {
+                        tx.write(refresh, #"{"refresh_token":"grant","refresh_expires_at":"2036-09-10T12:00:00Z"}"#)
+                    } else if token == "pending" {
+                        tx.remove(StoreKeys.activeUser)
+                        tx.remove(current)
+                        tx.write(StoreKeys.pendingSession,
+                                 #"{"access_token":"pending","expires_at":"2035-09-10T12:00:00Z","admission":"registered"}"#)
+                    }
+                }
+                let server = LogoutServer()
+                let logouts = LogoutQueue(store: store, history: SessionHistory()) { sent in
+                    precondition(sent == token)
+                    return await server.receive()
+                }
+                // A deletion binds the account. A voluntary end can follow
+                // a failed read of both the token and the account.
+                let queued = try await logouts.enqueue(deleting ? account : nil, accessToken: nil,
+                                                       ticket: 0, lifecycle: SessionLifecycle(), cause: cause)
+                precondition(queued)
+                if acknowledged {
+                    await server.acknowledge()
+                    try await waitForAck(store)
+                }
+                precondition(store.value(StoreKeys.guestAutoResume) == nil)
+                precondition(store.value(StoreKeys.signOutInProgress) == cause.rawValue)
+                precondition(store.value(token == "pending" ? StoreKeys.pendingSession : current) != nil)
+                do {
+                    try store.commit { try $0.checkRestoration() }
+                    preconditionFailure("Restored an interrupted logout")
+                } catch let error as BridgeError {
+                    precondition(error.code == "session_logout_pending")
+                }
+                if deleting && !acknowledged {
+                    // A first recovery purges the session but cannot confirm
+                    // the stop. Restart again with no active-user pointer.
+                    let interrupted = SessionLifecycle()
+                    interrupted.beginEnd(.voluntary)
+                    try interrupted.purgeSession(interrupted.termination!, in: store, stopped: false)
+                    precondition(store.value(StoreKeys.activeUser) == nil)
+                    precondition(store.value(StoreKeys.deletionAwaitingStop) == account)
+                    precondition(store.value(StoreKeys.signOutInProgress) == cause.rawValue)
+                    precondition(store.value(migration) != nil)
+                }
+                let next = SessionLifecycle()
+                next.beginEnd(.voluntary)
+                try next.purgeSession(next.termination!, in: store, stopped: true)
+                precondition(next.finish(stopError: nil, storageError: nil).complete)
+                try store.commit { tx in
+                    try tx.checkRestoration()
+                    precondition(tx.read(current) == nil && tx.read(refresh) == nil)
+                    precondition(tx.read(StoreKeys.pendingSession) == nil)
+                    precondition(tx.read(StoreKeys.deletionAwaitingStop) == nil)
+                    precondition((tx.read(migration) == nil) == deleting)
+                    precondition(tx.read(other) == "another-device")
+                    precondition((tx.read(StoreKeys.guestCredential) == nil) == (cause == .deletedGuest))
+                    precondition((tx.read(StoreKeys.pendingGuestCredential) == nil) == (cause == .deletedGuest))
+                    precondition(tx.read(StoreKeys.guestAutoResume) == nil)
+                    precondition((tx.read(StoreKeys.sessionLogoutPending) == nil) == acknowledged)
+                }
+                await server.acknowledge()
+                try await waitForAck(store)
+            }
+        }
+    }
+
+    static func checkLogoutWriteRecovery() async throws {
+        for failures in [1, 2] {
+            for cause: SessionEndCause in [.voluntary, .deletedGuest] {
+                let store = try setup()
+                try store.commit { $0.write(StoreKeys.guestAutoResume, "true") }
+                let lifecycle = SessionLifecycle()
+                let server = LogoutServer()
+                let queue = LogoutQueue(store: store, history: SessionHistory()) { token in
+                    precondition(token == "original")
+                    return await server.receive()
+                }
+                store.failCommits(failures)
+                let queued = try await queue.enqueue(cause == .voluntary ? nil : account,
+                                                     accessToken: nil, ticket: 0,
+                                                     lifecycle: lifecycle, cause: cause)
+                precondition(queued == (failures == 1))
+                if queued {
+                    precondition(store.value(StoreKeys.sessionLogoutPending) != nil)
+                    precondition(store.value(StoreKeys.signOutInProgress) == cause.rawValue)
+                    precondition(store.value(StoreKeys.guestAutoResume) == nil)
+                } else {
+                    // A queued restoration, even a no-op, cannot erase the
+                    // only remaining record of the user's logout.
+                    do {
+                        try lifecycle.activate(0) {}
+                        preconditionFailure("Rebound the admission awaiting purge")
+                    } catch let error as BridgeError {
+                        precondition(error.code == "session_logout_pending")
+                    }
+                    do {
+                        _ = try lifecycle.beginSwitch(0)
+                        preconditionFailure("Switched accounts while awaiting purge")
+                    } catch let error as BridgeError {
+                        precondition(error.code == "session_logout_pending")
+                    }
+                }
+                lifecycle.beginEnd(cause)
+                let recovered = try lifecycle.purgeSession(lifecycle.termination!, in: store, stopped: true)
+                precondition(recovered == !queued)
+                precondition(store.value(StoreKeys.sessionLogoutPending) != nil)
+                precondition(store.value(current) == nil && store.value(StoreKeys.guestAutoResume) == nil)
+                precondition(lifecycle.finish(stopError: nil, storageError: nil).complete)
+                // Reopen the same account with a different grant before the
+                // server acknowledges the original logout.
+                let replacement = original.replacingOccurrences(of: "original", with: "replacement")
+                try lifecycle.activate(lifecycle.ticket()) {
+                    try store.commit {
+                        $0.write(StoreKeys.activeUser, account)
+                        $0.write(current, replacement)
+                    }
+                }
+                if recovered { await queue.resume() }
+                await server.acknowledge()
+                for _ in 0..<100 {
+                    if store.value(StoreKeys.sessionLogoutPending) == nil { break }
+                    try await Task.sleep(for: .milliseconds(10))
+                }
+                precondition(store.value(StoreKeys.sessionLogoutPending) == nil)
+                precondition(store.value(StoreKeys.signOutInProgress) == nil)
+                precondition(store.value(current) == replacement)
+                lifecycle.beginEnd(.expired)
+                let repeated = try lifecycle.purgeSession(lifecycle.termination!, in: store, stopped: true)
+                precondition(!repeated && store.value(StoreKeys.sessionLogoutPending) == nil)
+            }
+        }
+    }
+
+    static func checkRenewalAcrossExpiry() async throws {
+        let grant = SessionGrant(.refresh, stored: #"{"refresh_token":"old","refresh_expires_at":"2020-01-01T12:00:00Z"}"#)!
+        for status in [0, 200, 401, 503] {
+            let store = try setup()
+            let request = try PendingRenewal(grant)
+            try store.commit {
+                $0.write(refresh, grant.encoded)
+                if status != 0 { $0.write(pending, request.encoded) }
+            }
+            var calls = 0
+            let renewal = SessionRenewal(store: store, lifecycle: SessionLifecycle(),
+                                         history: SessionHistory()) { saved, _ in
+                calls += 1
+                precondition(status != 0 && saved.encoded == request.encoded)
+                return reply(status, json: issued)
+            }
+            do {
+                let answer = try await renewal.renew(account, ticket: 0, upgrade: false, force: false, refused: nil)
+                precondition(status == 200 && answer["state"] as? String == "renewable")
+                precondition(SessionGrant(.refresh, stored: store.value(refresh))?.token == "grant")
+            } catch let error as BridgeError {
+                let expected = [0: "session_refresh_expired", 401: "session_unauthorized", 503: "session_renewal_unavailable"]
+                precondition(error.code == expected[status])
+            }
+            precondition(calls == (status == 0 ? 0 : 1))
+            if status == 503 { checkDelayed(request, in: store) }
+            else { precondition(store.value(pending) == nil) }
+        }
+    }
+
+    static func checkRetryDeadline() async throws {
+        let old = #"{"refresh_token":"old","refresh_expires_at":"2035-09-10T12:00:00Z"}"#
+        for header in ["60", "Sun, 01 Jan 2023 00:01:00 GMT"] {
+            for restart in [false, true] {
+                let store = try setup()
+                let request = try PendingRenewal(SessionGrant(.refresh, stored: old)!)
+                // Pre-update records have exactly the three request fields.
+                try store.commit {
+                    $0.write(refresh, old)
+                    $0.write(pending, request.encoded)
+                }
+                let date = Date(timeIntervalSince1970: 1_800_000_000.25)
+                let start = ContinuousClock().now
+                var elapsed = 0
+                var sends = 0
+                func makeClient() -> SessionRenewal {
+                    SessionRenewal(store: store, lifecycle: SessionLifecycle(), history: SessionHistory(),
+                                   retryClock: {
+                        (date.addingTimeInterval(TimeInterval(elapsed)), start.advanced(by: .seconds(elapsed)))
+                    }) { replay, active in
+                        precondition(active() && replay.requestBody == request.requestBody)
+                        precondition(replay.route == request.route && replay.token == request.token)
+                        sends += 1
+                        return sends == 1 ? reply(429, retry: header) : reply(200, json: issued)
+                    }
+                }
+                var client = makeClient()
+                for second in [0, 59, 60] {
+                    elapsed = second
+                    if restart && second > 0 { client = makeClient() }
+                    do {
+                        let result = try await client.renew(account, ticket: 0, upgrade: false,
+                                                            force: true, refused: nil)
+                        precondition(second == 60 && result["state"] as? String == "renewable")
+                        precondition(sends == 2 && store.value(pending) == nil)
+                    } catch let error as BridgeError {
+                        precondition(second < 60 && sends == 1)
+                        precondition(error.code == "session_renewal_unavailable")
+                        precondition(error.details?["retry_after_seconds"] as? Int == 60 - second)
+                        let owed = PendingRenewal(stored: store.value(pending)!)!
+                        precondition(owed.retryNotBefore == date.addingTimeInterval(60))
+                        checkDelayed(request, in: store)
+                    }
+                }
+            }
+        }
+    }
+
+    static func checkRetryOwnership() async throws {
+        let store = try setup()
+        let lifecycle = SessionLifecycle()
+        var sends = 0
+        let replacement = original.replacingOccurrences(of: "original", with: "replacement")
+        let client = SessionRenewal(store: store, lifecycle: lifecycle, history: SessionHistory()) { request, _ in
+            sends += 1
+            precondition(store.value(pending) == request.encoded)
+            if sends == 1 { return reply(503, retry: "60") }
+            precondition(request.token == "replacement")
+            return sends == 2 ? reply(429, retry: "1") : reply(200, json: issued)
+        }
+        do {
+            _ = try await client.renew(account, ticket: 0, upgrade: true, force: false, refused: nil)
+            preconditionFailure("Ignored a 503 delay")
+        } catch let error as BridgeError {
+            precondition(error.code == "session_renewal_unavailable" && sends == 1)
+        }
+        try store.commit {
+            $0.remove(pending)
+            $0.write(current, replacement)
+        }
+        // A new login on the same account has its own gate. A short wait
+        // followed by an automatic retry still commits against the saved request.
+        let result = try await client.renew(account, ticket: 0, upgrade: true, force: false, refused: nil)
+        precondition(result["state"] as? String == "renewable" && sends == 3 && store.value(pending) == nil)
+
+        let stale = SessionRenewal(store: store, lifecycle: lifecycle, history: SessionHistory()) { _, _ in
+            try! store.commit {
+                $0.remove(pending)
+                $0.remove(refresh)
+                $0.write(current, original)
+            }
+            return reply(429, retry: "60")
+        }
+        do {
+            _ = try await stale.renew(account, ticket: 0, upgrade: false, force: true, refused: nil)
+            preconditionFailure("Restored another login's delayed request")
+        } catch let error as BridgeError {
+            precondition(error.code == "session_operation_cancelled")
+            precondition(store.value(pending) == nil && store.value(current) == original)
+        }
+
+        var retries = 0
+        let interrupted = SessionRenewal(store: store, lifecycle: lifecycle, history: SessionHistory()) { _, _ in
+            retries += 1
+            try! store.commit {
+                $0.remove(pending)
+                $0.write(current, replacement)
+            }
+            return nil
+        }
+        do {
+            _ = try await interrupted.renew(account, ticket: 0, upgrade: true, force: false, refused: nil)
+            preconditionFailure("Resent a request retired by a new login")
+        } catch let error as BridgeError {
+            precondition(retries == 1 && error.code == "session_operation_cancelled")
+            precondition(store.value(pending) == nil && store.value(current) == replacement)
         }
     }
 
@@ -457,7 +850,15 @@ struct SessionTests {
             _ = try await missing.renew(account, ticket: 0, upgrade: false, force: false, refused: nil)
             preconditionFailure("Dropped a renewal on 404")
         } catch let error as BridgeError {
-            precondition(error.code == "session_renewal_unavailable" && store.value(pending) == renewal.encoded)
+            precondition(error.code == "session_renewal_unavailable")
+            checkDelayed(renewal, in: store)
         }
+    }
+
+    static func checkDelayed(_ request: PendingRenewal, in store: SecureStore) {
+        var saved = PendingRenewal(stored: store.value(pending)!)!
+        precondition(saved.retryNotBefore != nil)
+        saved.retryNotBefore = nil
+        precondition(saved.encoded == request.encoded)
     }
 }

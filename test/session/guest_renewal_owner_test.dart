@@ -311,15 +311,19 @@ void main() {
       expect(h.controller.canChangeLocation, isTrue);
       expect(h.controller.canSelectProtocol, isTrue);
 
-      await h.controller.connect();
+      // The second tap is accepted immediately. A request already in
+      // flight for the same key must settle before another can move it.
+      final retry = h.controller.connect();
       await pumpEventQueue();
-      expect(h.api.registered, hasLength(2));
-      expect(h.tunnel.connections, [paris.id]);
+      expect(h.controller.isConnecting, isTrue);
+      expect(h.api.registered, hasLength(1));
+      expect(h.tunnel.connections, isEmpty);
 
-      // The abandoned request returns late: it changes nothing.
       release.complete(deviceConfiguration);
       await changing;
+      await retry;
       await pumpEventQueue();
+      expect(h.api.registered, hasLength(2));
       expect(h.tunnel.connections, [paris.id]);
       expect(h.controller.isChangingLocation, isFalse);
     });

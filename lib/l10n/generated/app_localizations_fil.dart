@@ -304,7 +304,7 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Inirerekomenda. Ginagamit ng FuzeVPN ang pinakamabilis na koneksyon at nagpapalit lang ito ng protocol kapag hinaharangan ito ng iyong network. Wala kang kailangang ayusin.';
+      'Inirerekomenda. Kung hindi makakonekta o hindi na tumutugon ang koneksyon, puwedeng sumubok ang FuzeVPN ng ibang protocol. Wala kang kailangang ayusin.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -398,6 +398,9 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get verification_resend => 'Ipadala muli ang email';
+
+  @override
+  String get verification_requestReceived => 'Natanggap ang iyong kahilingan.';
 
   @override
   String get migration_title => 'Pagbabago ng lokasyon';
@@ -593,7 +596,7 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'Mananatiling naka-on ang VPN kapag umalis ka sa app. Para ihinto ito, gamitin ang Idiskonekta sa tab na Koneksyon.';
+      'Maaaring gumana ang VPN sa background. Kapag nire-renew ang sertipiko ng OpenVPN, maaaring maputol ang koneksyon at matagalan ang muling pagkonekta. Para ihinto ito, gamitin ang Idiskonekta sa tab na Koneksyon.';
 
   @override
   String get theme_system => 'System';
@@ -926,6 +929,7 @@ class AppLocalizationsFil extends AppLocalizations {
       'network_captive_portal': 'Kailangang mag-sign in sa network',
       'network_unvalidated': 'Network na walang internet',
       'api_unreachable': 'Hindi tumutugon ang FuzeVPN',
+      'guest_checkout_pending': 'Pinoproseso ang pagbabayad',
       'guest_claim_pending': 'Hindi pa kumpleto ang pagbili',
       'other': 'Hindi magagamit ang serbisyo',
     });
@@ -1005,8 +1009,10 @@ class AppLocalizationsFil extends AppLocalizations {
           'Mukhang hindi nagbibigay ng access sa internet ang network na ito. Sumubok ng ibang network.',
       'api_unreachable':
           'Hindi tumutugon ang FuzeVPN mula sa network na ito. Subukan muli mamaya o gumamit ng ibang network.',
+      'guest_checkout_pending':
+          'May pinoprosesong pagbabayad sa website para sa address na ito. Subukang muli kapag tapos na ito.',
       'guest_claim_pending':
-          'May pagbiling ginawa sa website na hinihintay pang makumpleto para sa address na ito. Buksan ang email na kakapadala lang namin sa iyo.',
+          'May pagbiling ginawa sa website na hinihintay pang makumpleto para sa address na ito. Buksan ang link na natanggap mo sa email o makipag-ugnayan sa support team.',
       'other': 'May naganap na error sa server. Subukan muli mamaya.',
     });
     return '$_temp0';
@@ -1090,9 +1096,9 @@ class AppLocalizationsFil extends AppLocalizations {
       'wireguard_configuration_invalid':
           'Hindi wastong configuration ng WireGuard',
       'wireguard_operation_pending': 'Aktibo pa rin ang operasyon ng WireGuard',
-      'wireguard_start_failed': 'Tinanggihan ang pagsisimula ng WireGuard',
+      'wireguard_start_failed': 'Tinanggihan ang pagsisimula ng $protocol',
       'wireguard_stop_timeout': 'Hindi nakumpirma ang paghinto ng WireGuard',
-      'wireguard_handshake_timeout': 'Hindi tumugon ang WireGuard',
+      'wireguard_handshake_timeout': 'Hindi tumugon ang $protocol',
       'openvpn_connection_timeout': 'Hindi tumugon ang OpenVPN',
       'openvpn_core_unavailable': 'Hindi magagamit ang OpenVPN engine',
       'openvpn_operation_pending': 'Aktibo pa rin ang session ng OpenVPN',
@@ -1254,7 +1260,7 @@ class AppLocalizationsFil extends AppLocalizations {
       'wireguard_operation_pending':
           'Hindi pa nailalabas ng nakaraang operasyon ng WireGuard ang native service nito.',
       'wireguard_start_failed':
-          'Tinanggihan ng WireGuard engine ang pag-activate ng configuration.',
+          'Tinanggihan ng $protocol engine ang pag-activate ng configuration.',
       'wireguard_stop_timeout':
           'Hindi nakumpirma ng serbisyo ng WireGuard ang pag-release ng interface ng VPN sa itinakdang oras.',
       'wireguard_handshake_timeout':
@@ -1341,8 +1347,7 @@ class AppLocalizationsFil extends AppLocalizations {
           'Lumampas sa maximum na tagal ang JNI call sa OpenVPN Core.',
       'openvpn_start_failed':
           'Handa na ang serbisyo ng Android, ngunit hindi tinanggap ng OpenVPN Core ang pagsisimula ng profile.',
-      'openvpn_connection_failed':
-          'Nahinto ang OpenVPN Core bago ilabas ang CONNECTED event.',
+      'openvpn_connection_failed': 'Magsimula ng bagong koneksyon sa app.',
       'openvpn_core_status_error':
           'Nagtapos ang native OpenVPN loop nang may error at walang mas tiyak na terminal event.',
       'openvpn_stopped_before_connected':
@@ -2339,6 +2344,10 @@ class AppLocalizationsFil extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'Nagawa na ang iyong account. Napanatili ang iyong subscription at access sa VPN.';
+
+  @override
+  String get guest_claimRecovered =>
+      'Naibalik ang dati mong account. Hindi ginamit ang email address at password na inilagay mo ngayon.';
 
   @override
   String get guest_emailExists =>

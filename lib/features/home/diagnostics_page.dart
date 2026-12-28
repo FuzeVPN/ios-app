@@ -1,15 +1,24 @@
-part of 'home_shell.dart';
+import 'package:flutter/material.dart';
 
-class _DiagnosticsSettingsCard extends StatefulWidget {
-  const _DiagnosticsSettingsCard({required this.controller});
+import '../../app_controller.dart';
+import '../../app_theme.dart';
+import '../../core/diagnostics.dart';
+import '../../core/platform_features.dart';
+import '../../l10n/app_copy.dart';
+import '../../l10n/app_formats.dart';
+import '../../widgets/fuze_design.dart';
+import '../../widgets/page_body.dart';
+
+class DiagnosticsSettingsCard extends StatefulWidget {
+  const DiagnosticsSettingsCard({super.key, required this.controller});
   final VpnAppController controller;
 
   @override
-  State<_DiagnosticsSettingsCard> createState() =>
+  State<DiagnosticsSettingsCard> createState() =>
       _DiagnosticsSettingsCardState();
 }
 
-class _DiagnosticsSettingsCardState extends State<_DiagnosticsSettingsCard> {
+class _DiagnosticsSettingsCardState extends State<DiagnosticsSettingsCard> {
   bool _saving = false;
 
   Future<void> _setAutomatic(bool enabled) async {
@@ -31,7 +40,7 @@ class _DiagnosticsSettingsCardState extends State<_DiagnosticsSettingsCard> {
         children: [
           Row(
             children: [
-              const _AccountIcon(icon: Icons.health_and_safety_outlined),
+              const AccountIcon(icon: Icons.health_and_safety_outlined),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
@@ -98,6 +107,8 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
   // Automatic error sharing never grants consent for this manual report.
   bool _sendReport = false;
   String? _consentAccount;
+  int _runAttempt = 0;
+  int _exportAttempt = 0;
 
   @override
   void initState() {
@@ -109,10 +120,20 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
   }
 
   Future<void> _run() async {
+    // The old button remains enabled until the next frame. Clearing the
+    // report would also invalidate the collection already in flight.
+    if (widget.controller.diagnosticsBusy) return;
+    _runAttempt++;
     widget.controller.clearDiagnosticReport();
     await widget.controller.runDiagnostics(
       sendReport: _sendReport && widget.controller.canSendDiagnosticReport,
     );
+  }
+
+  Future<void> _export(DiagnosticReport report) async {
+    if (widget.controller.diagnosticExporting) return;
+    _exportAttempt++;
+    await widget.controller.exportDiagnosticReport(displayed: report);
   }
 
   @override
@@ -134,7 +155,7 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
         appBar: AppBar(title: Text(context.copy('diagnostics.title'))),
         body: SafeArea(
           top: false,
-          child: _PageBody(
+          child: PageBody(
             children: [
               FuzePageHeader(
                 title: context.copy('diagnostics.heading'),
@@ -199,21 +220,28 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
                 ),
               ),
               const SizedBox(height: 20),
-              if (busy ||
-                  status != DiagnosticStatus.idle ||
-                  controller.diagnosticsPreparationFailed)
-                _DiagnosticMessage(
-                  key: const ValueKey('diagnostics-status'),
-                  text: context.copy(
-                    controller.diagnosticsPreparationFailed
-                        ? 'diagnostics.preparationFailed'
-                        : _diagnosticStatusKey(status, busy),
-                  ),
-                  error:
-                      controller.diagnosticsPreparationFailed ||
-                      status == DiagnosticStatus.failed ||
-                      status == DiagnosticStatus.authenticationRequired,
-                ),
+              RevealOnChange(
+                value: controller.diagnosticsPreparationFailed
+                    ? _runAttempt
+                    : null,
+                child:
+                    busy ||
+                        status != DiagnosticStatus.idle ||
+                        controller.diagnosticsPreparationFailed
+                    ? _DiagnosticMessage(
+                        key: const ValueKey('diagnostics-status'),
+                        text: context.copy(
+                          controller.diagnosticsPreparationFailed
+                              ? 'diagnostics.preparationFailed'
+                              : _diagnosticStatusKey(status, busy),
+                        ),
+                        error:
+                            controller.diagnosticsPreparationFailed ||
+                            status == DiagnosticStatus.failed ||
+                            status == DiagnosticStatus.authenticationRequired,
+                      )
+                    : const SizedBox.shrink(),
+              ),
               if (controller.diagnosticReceipt case final receipt?) ...[
                 const SizedBox(height: 12),
                 Card(
@@ -225,7 +253,7 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const _AccountIcon(
+                            const AccountIcon(
                               icon: Icons.mark_email_read_outlined,
                             ),
                             const SizedBox(width: 12),
@@ -252,7 +280,10 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
                           context.copy(
                             'diagnostics.received',
                             arguments: {
-                              'date': _formatDate(context, receipt.receivedAt),
+                              'date': AppFormats.date(
+                                context,
+                                receipt.receivedAt,
+                              ),
                             },
                           ),
                         ),
@@ -260,7 +291,10 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
                           context.copy(
                             'diagnostics.expires',
                             arguments: {
-                              'date': _formatDate(context, receipt.expiresAt),
+                              'date': AppFormats.date(
+                                context,
+                                receipt.expiresAt,
+                              ),
                             },
                           ),
                         ),
@@ -298,16 +332,19 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
                           controller.diagnosticExporting ||
                           !controller.canExportDiagnosticReport
                       ? null
-                      : controller.exportDiagnosticReport,
+                      : () => _export(report),
                   icon: const Icon(Icons.save_alt),
                   label: Text(context.copy('diagnostics.export')),
                 ),
-                _RevealOnChange(
-                  value: controller.diagnosticExportFailed ? true : null,
+                RevealOnChange(
+                  value: controller.diagnosticExportFailed
+                      ? _exportAttempt
+                      : null,
                   child: controller.diagnosticExportFailed
                       ? Padding(
                           padding: const EdgeInsets.only(top: 12),
                           child: _DiagnosticMessage(
+                            key: ValueKey(_exportAttempt),
                             text: context.copy('diagnostics.exportFailed'),
                             error: true,
                           ),
@@ -379,6 +416,7 @@ class _DiagnosticMessage extends StatelessWidget {
   final bool error;
   @override
   Widget build(BuildContext context) => Semantics(
+    container: true,
     liveRegion: true,
     child: Container(
       padding: const EdgeInsets.all(16),
@@ -437,7 +475,7 @@ class _DiagnosticPreview extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const _AccountIcon(icon: Icons.fact_check_outlined),
+                const AccountIcon(icon: Icons.fact_check_outlined),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
@@ -463,6 +501,7 @@ class _DiagnosticPreview extends StatelessWidget {
                 ),
             ExpansionTile(
               key: const ValueKey('diagnostic-technical-details'),
+              internalAddSemanticForOnTap: true,
               tilePadding: EdgeInsets.zero,
               leading: const Icon(Icons.code, size: 20),
               title: Text(context.copy('diagnostics.technical')),

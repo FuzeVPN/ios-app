@@ -7,7 +7,9 @@ class _OfflineStart {
   _OfflineStart(this.identity, this.preference);
 
   final _SessionIdentity identity;
-  final ProtocolPreference preference;
+  // A preference unreadable at startup is resolved before any target lookup.
+  ProtocolPreference preference;
+  String? accountId;
   PreparedTarget? target;
 }
 
@@ -18,7 +20,8 @@ extension OfflineTunnel on VpnAppController {
     if (!identical(session, _registeredSession) &&
         _tunnel is OfflinePreparedGateway &&
         _preparedGateway != null &&
-        protocolPreference != ProtocolPreference.openVpn) {
+        (_protocolReadPending ||
+            protocolPreference != ProtocolPreference.openVpn)) {
       _offlineStart = _OfflineStart(_identityOf(session)!, protocolPreference);
     }
   }
@@ -33,6 +36,8 @@ extension OfflineTunnel on VpnAppController {
         identical(_identityOf(session), start.identity) &&
         (session.expiresAt.isAfter(DateTime.now()) ||
             _mayOutliveItsAccess(start.identity)) &&
+        !_connectionChoicesPending &&
+        protocolPreference != ProtocolPreference.openVpn &&
         protocolPreference == start.preference &&
         profile == null;
   }
@@ -63,21 +68,29 @@ extension OfflineTunnel on VpnAppController {
   Future<UserProfile> _restoreProfileOrFindTunnel(void Function() check) async {
     final start = _offlineStart;
     if (start == null) return _authorized(_api.me);
-    final expectedAccount = start.target?.accountId;
+    final expectedAccount = start.accountId;
     start.target = null;
-    final result = await _authorized((token) async {
+    // A 401 can reject only the old access. If native code renews it, the
+    // second /me decides. A failed renewal alone never undoes a refusal.
+    bool refused = false;
+    Future<UserProfile> read(String token) async {
       try {
         return await _api.me(token);
       } on ApiFailure catch (error) {
         check();
-        if (_refusesOfflineStart(error)) {
-          _offlineStart = null;
-        } else {
-          await _findOfflineTarget(start);
-        }
+        refused = _refusesOfflineStart(error);
+        if (!refused) await _findOfflineTarget(start);
         rethrow;
       }
-    });
+    }
+
+    final UserProfile result;
+    try {
+      result = await _authorized(read, check: check);
+    } on ApiFailure {
+      if (refused && identical(start, _offlineStart)) _offlineStart = null;
+      rethrow;
+    }
     check();
     _offlineStart = null;
     if (expectedAccount != null && result.userId != expectedAccount) {
@@ -88,13 +101,10 @@ extension OfflineTunnel on VpnAppController {
 
   /// The service answered this request and refused it. A limit, an outage or
   /// an answer that is not the API's says nothing of the account.
-  static bool _refusesOfflineStart(ApiFailure failure) {
-    final int? status = failure.statusCode;
+  bool _refusesOfflineStart(ApiFailure failure) {
     return failure is ApiException &&
-        status != null &&
-        status >= 400 &&
-        status < 500 &&
-        status != 429;
+        (failure.statusCode ?? 0) >= 400 &&
+        !_isTransientFailure(failure);
   }
 
   /// The same when /me could not even be asked: the access expired and its
@@ -109,14 +119,14 @@ extension OfflineTunnel on VpnAppController {
   /// wait is bounded to keep the retry and disconnect actions reachable.
   Future<void> _findOfflineTarget(_OfflineStart start) async {
     if (!_ownsOfflineStart(start)) return;
-    start.target = await _readOfflineTarget(
-      start,
-    ).timeout(const Duration(seconds: 3), onTimeout: () => null);
+    start.target = await _readOfflineTarget(start)
+        .timeout(const Duration(seconds: 3), onTimeout: () => null);
+    start.accountId ??= start.target?.accountId;
   }
 
   Future<PreparedTarget?> _readOfflineTarget(_OfflineStart start) async {
-    final session = _session;
-    if (!_ownsOfflineStart(start) || session == null) return null;
+    // Both callers check ownership synchronously before entering.
+    final session = _session!;
     try {
       final target = await (_tunnel as OfflinePreparedGateway)
           .readPreparedTarget(
@@ -124,6 +134,7 @@ extension OfflineTunnel on VpnAppController {
             locationId: _preferredLocationId,
           );
       if (target == null ||
+          (start.accountId != null && target.accountId != start.accountId) ||
           (_preferredLocationId != null &&
               target.locationId != _preferredLocationId) ||
           !_ownsOfflineStart(start)) {
@@ -135,6 +146,7 @@ extension OfflineTunnel on VpnAppController {
       if (stored == null ||
           stored.accessToken != session.accessToken ||
           !stored.expiresAt.isAtSameMomentAs(session.expiresAt) ||
+          await _storedSessionIsRegistered() != false ||
           await _sessionStore.readCurrentDeviceId(userId: account) != device ||
           await _sessionStore.readLocationMigration(
                 userId: account,
@@ -161,8 +173,7 @@ extension OfflineTunnel on VpnAppController {
     () async {
       final start = _offlineStart;
       final target = offlinePreparedTarget;
-      final gateway = _preparedGateway;
-      if (start == null || target == null || gateway == null) return;
+      if (start == null || target == null) return;
 
       final owner = _beginConnectionWork();
       _tunnelAttemptOwner = owner;
@@ -172,57 +183,36 @@ extension OfflineTunnel on VpnAppController {
           identical(owner, _connectionOwner) &&
           _ownsOfflineStart(start) &&
           !isRestoringAccount;
+      void check() {
+        if (!current()) throw const SessionOperationCancelled();
+      }
+
       try {
-        if (!current()) return;
+        check();
         await _prepareTunnelRequest(target.accountId);
-        if (!current()) return;
-        final granted = await ConnectionTiming.measure(
-          'permission.android',
-          _tunnel.requestVpnPermission,
-        );
-        if (!current()) return;
-        if (!granted) throw _ControllerFailure(await _vpnPermissionRefusal());
+        check();
+        await _requestVpnPermission(check);
+        check();
         // The settings dialog can outlive a session change or a user stop.
         final now = await _readOfflineTarget(start);
-        if (!current()) return;
+        check();
         if (isConnected || tunnelState.isReconnecting) return;
-        if (now == null ||
-            now.accountId != target.accountId ||
-            now.deviceId != target.deviceId ||
-            now.locationId != target.locationId) {
+        if (now?.accountId != target.accountId ||
+            now?.deviceId != target.deviceId ||
+            now?.locationId != target.locationId) {
           start.target = null;
           throw const NativeVpnException('cached_profile_unavailable');
         }
-        await gateway.connectPreparedProfile(
+        await _preparedGateway!.connectPreparedProfile(
           accountId: target.accountId,
           deviceId: target.deviceId,
           locationId: target.locationId,
           preference: start.preference,
         );
-        if (!current()) return;
-      } on VpnDisclosureCancelled {
-        return;
-      } on SessionOperationCancelled {
-        return;
-      } on _ControllerFailure catch (failure) {
+        check();
+      } catch (failure) {
         if (current()) {
-          _publishStartFailure(failure.code, _controllerFailureNotice(failure));
-        }
-        return;
-      } on NativeVpnException catch (error) {
-        if (current() && !_startStoppedOutside(error.code)) {
-          _publishStartFailure(
-            error.code,
-            _startFailureNotice(error.code, start.preference.engine),
-          );
-        }
-        return;
-      } catch (_) {
-        if (current()) {
-          _publishStartFailure(
-            'tunnel_start_failed',
-            _controllerNotice('tunnel_start_unexpected'),
-          );
+          _reportStartFailure(failure, start.preference.engine, offline: true);
         }
         return;
       } finally {

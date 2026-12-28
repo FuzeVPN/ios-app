@@ -7,11 +7,37 @@ class _OfflineStore extends _FakeSessionStore implements PendingAdmissionStore {
   Future<bool> readStoredSessionIsPendingAdmission() async => pending;
 }
 
+class _OfflineRetryPreferences extends _FakePreferences {
+  bool failLocation = false;
+  bool failProtocol = true;
+  int locationReads = 0;
+  int protocolReads = 0;
+  Completer<void>? gate;
+
+  @override
+  Future<String?> readSelectedProtocol() async {
+    protocolReads++;
+    await gate?.future;
+    if (failProtocol) {
+      throw const NativeVpnException('secure_storage_read_failed');
+    }
+    return selectedProtocol;
+  }
+
+  @override
+  Future<String?> readSelectedLocation() async {
+    locationReads++;
+    if (failLocation) throw TimeoutException('location');
+    return selectedLocation;
+  }
+}
+
 /// The bridge of a renewable session: [failure] answers its renewals.
 class _RenewableOfflineStore extends _OfflineStore
     implements SessionRenewalStore {
   SessionRenewalError failure = SessionRenewalError.unavailable;
   int asked = 0;
+  AuthSession? replay;
 
   /// Held until completed, like a request on a silent network.
   Completer<void>? gate;
@@ -23,6 +49,10 @@ class _RenewableOfflineStore extends _OfflineStore
     String? refusedAccessToken,
   }) async {
     asked++;
+    if (force && refusedAccessToken == 'session-a' && replay != null) {
+      storedSession = replay;
+      return SessionRenewal(renewable: true, session: storedSession!);
+    }
     await gate?.future;
     throw SessionRenewalFailure(failure);
   }
@@ -32,8 +62,11 @@ class _RenewableOfflineStore extends _OfflineStore
       SessionRenewal(renewable: true, session: storedSession!);
 
   @override
-  Future<bool> logoutSession({String? userId, String? accessToken}) async =>
-      true;
+  Future<bool> logoutSession({
+    String? userId,
+    String? accessToken,
+    SessionEndCause? deletion,
+  }) async => true;
 }
 
 class _OfflineTunnel extends _PreparedTunnel implements OfflinePreparedGateway {
@@ -69,6 +102,7 @@ void offlineRestoreTests() {
     ApiFailure failure = offline,
     void Function(_OfflineStore)? prepare,
     _OfflineStore? store,
+    _FakePreferences? preferences,
   }) async {
     tunnel
       ..keepEntries(device)
@@ -86,9 +120,11 @@ void offlineRestoreTests() {
       events: [],
       withTunnel: tunnel,
       withStore: offlineStore,
-      preferences: _FakePreferences()
-        ..selectedLocation = selected
-        ..selectedProtocol = preference?.storageValue,
+      preferences:
+          preferences ??
+          (_FakePreferences()
+            ..selectedLocation = selected
+            ..selectedProtocol = preference?.storageValue),
       prepare: (api, _, _) {
         api.hooks['me'] = () async => throw failure;
         api.locationsFailure = offline;
@@ -100,6 +136,148 @@ void offlineRestoreTests() {
   }
 
   group('Cold offline restoration', () {
+    for (final mode in ['immediate', 'delayed', 'retry', 'manual']) {
+      test('a recovered choice waits for its catalogue, $mode', () async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+        final preferences = _OfflineRetryPreferences()
+          ..selectedLocation = _frankfurt02.id
+          ..selectedProtocol = 'wireguard'
+          ..failProtocol = false
+          ..failLocation = true;
+        final h = await _restoredHarness(
+          events: [],
+          preferences: preferences,
+          prepare: (api, store, _) {
+            store.deviceIds.clear();
+            api.deviceListResult = const DeviceList(limit: 2, devices: []);
+            api.locationsResult = [_frankfurt, _frankfurt02];
+            api.locationsFailure = offline;
+          },
+        );
+        addTearDown(h.close);
+        await pumpEventQueue();
+        expect(h.controller.selectedLocation, isNull);
+        preferences.failLocation = false;
+        if (mode != 'immediate') {
+          await h.controller.connect();
+          expect(h.controller.selectedLocation, isNull);
+          expect(h.api.registerDeviceCalls, isEmpty);
+          expect(h.controller.waitingForChoiceCatalogue, isTrue);
+        }
+        h.api.locationsFailure = null;
+        if (mode == 'manual') {
+          await h.controller.selectLocation(_frankfurt);
+          await h.controller.refreshLocations();
+        } else if (mode == 'retry') {
+          await h.controller.retryConnectionChoices();
+        } else {
+          await h.controller.connect();
+        }
+        final expected = mode == 'manual' ? _frankfurt.id : _frankfurt02.id;
+        expect(h.controller.selectedLocation?.id, expected);
+        expect(h.controller.waitingForChoiceCatalogue, isFalse);
+        expect(preferences.locationReads, 2);
+        expect(h.api.registerDeviceCalls, isEmpty);
+        expect(h.tunnel.wireGuardConnections, isEmpty);
+        await h.controller.connect();
+        expect(h.api.registerDeviceCalls.single.locationId, expected);
+        expect(h.tunnel.wireGuardConnections, hasLength(1));
+      });
+    }
+
+    for (final status in [401, 403]) {
+      test(
+        'a $status on the renewed access still forbids offline use',
+        () async {
+          final tunnel = _OfflineTunnel()..keepEntries(device);
+          final store = _RenewableOfflineStore()
+            ..replay = AuthSession(
+              accessToken: 'rotated',
+              expiresAt: DateTime.now().toUtc().add(const Duration(hours: 1)),
+            );
+          int sent = 0;
+          final h = await _restoredHarness(
+            events: [],
+            withTunnel: tunnel,
+            withStore: store,
+            preferences: _FakePreferences()..selectedLocation = location,
+            prepare: (api, _, _) {
+              api.locationsFailure = offline;
+              api.hooks['me'] = () async {
+                if (++sent == 1) {
+                  throw const ApiException(
+                    statusCode: 401,
+                    errorCode: 'unauthorized',
+                  );
+                }
+                if (sent == 2) {
+                  throw ApiException(statusCode: status, errorCode: 'refused');
+                }
+                throw offline;
+              };
+            },
+          );
+          addTearDown(h.close);
+          expect(sent, 2);
+          expect(store.asked, 1);
+          expect(h.controller.offlinePreparedTarget, isNull);
+          await h.controller.retryAccountRestoration();
+          expect(h.controller.offlinePreparedTarget, isNull);
+          await h.controller.connectOfflinePrepared();
+          expect(tunnel.starts, isEmpty);
+        },
+      );
+    }
+
+    test(
+      'audit7 offline profile after 401, conversion replay and 503',
+      () async {
+        final tunnel = _OfflineTunnel()..keepEntries(device);
+        final store = _RenewableOfflineStore()
+          ..replay = AuthSession(
+            accessToken: 'rotated',
+            expiresAt: DateTime.now().toUtc().add(const Duration(hours: 1)),
+          );
+        var sent = 0;
+        final h = await _restoredHarness(
+          events: [],
+          withTunnel: tunnel,
+          withStore: store,
+          preferences: _FakePreferences()..selectedLocation = location,
+          prepare: (api, _, _) {
+            api.locationsFailure = offline;
+            api.hooks['me'] = () async {
+              if (++sent == 1) {
+                throw const ApiException(
+                  statusCode: 401,
+                  errorCode: 'unauthorized',
+                );
+              }
+              throw const ApiException(
+                statusCode: 503,
+                errorCode: 'unavailable',
+              );
+            };
+          },
+        );
+        addTearDown(h.close);
+        expect(sent, 2);
+        expect(store.asked, 1);
+        expect(h.controller.token, 'rotated');
+        expect(h.controller.hasPendingAccountRestoration, isTrue);
+        final offered = h.controller.offlinePreparedTarget != null;
+        await h.controller.retryAccountRestoration();
+        expect(sent, 3);
+        expect(h.controller.token, 'rotated');
+        expect(h.controller.hasPendingAccountRestoration, isTrue);
+        expect(
+          [offered, h.controller.offlinePreparedTarget != null],
+          [true, true],
+        );
+      },
+    );
+
     for (final preference in [
       ProtocolPreference.automatic,
       ProtocolPreference.wireGuard,
@@ -318,6 +496,136 @@ void offlineRestoreTests() {
       accessToken: 'session-a',
       expiresAt: DateTime.now().toUtc().subtract(const Duration(minutes: 30)),
     );
+
+    test(
+      'a renewable session recovers only missing choices before starting',
+      () async {
+        final tunnel = _OfflineTunnel();
+        final preferences = _OfflineRetryPreferences()
+          ..selectedLocation = location
+          ..selectedProtocol = 'wireguard'
+          ..failLocation = true;
+        final h = await restore(
+          tunnel,
+          store: _RenewableOfflineStore(),
+          prepare: expire,
+          preference: ProtocolPreference.wireGuard,
+          preferences: preferences,
+        );
+        preferences.failLocation = false;
+        await h.controller.retryAccountRestoration();
+        expect(tunnel.reads, isEmpty);
+        expect(h.controller.offlinePreparedTarget, isNull);
+        preferences.failProtocol = false;
+        await h.controller.retryAccountRestoration();
+        expect(preferences.locationReads, 2);
+        expect(preferences.protocolReads, 3);
+        expect(tunnel.reads, [(ProtocolPreference.wireGuard, location)]);
+        await h.controller.connectOfflinePrepared();
+        expect(tunnel.starts, [
+          (account, device, location, ProtocolPreference.wireGuard),
+        ]);
+        expect(h.controller.isSignedIn, isFalse);
+        expect(h.api.meTokens, isEmpty);
+      },
+    );
+
+    for (final reason in [
+      'refusal',
+      'migration',
+      'OpenVPN',
+      'pending',
+      'replacement',
+    ]) {
+      test('recovering storage cannot bypass $reason', () async {
+        final tunnel = _OfflineTunnel();
+        final store = _OfflineStore();
+        final preferences = _OfflineRetryPreferences()
+          ..selectedLocation = location
+          ..selectedProtocol = reason == 'OpenVPN' ? 'openvpn' : 'wireguard';
+        final h = await restore(
+          tunnel,
+          store: store,
+          preferences: preferences,
+          failure: reason == 'refusal'
+              ? const ApiException(statusCode: 403, errorCode: 'forbidden')
+              : offline,
+        );
+        expect(tunnel.reads, isEmpty);
+        h.api.hooks['me'] = () async => throw offline;
+        if (reason == 'migration') {
+          store.migrations['$account/$device'] = _locationMigration(
+            status: LocationMigrationStatus.draining,
+          );
+        }
+        if (reason == 'pending') store.pending = true;
+        if (reason == 'replacement') {
+          store.storedSession = _session('session-b');
+        }
+        preferences.failProtocol = false;
+        await h.controller.retryAccountRestoration();
+        await h.controller.retryAccountRestoration();
+        if (reason == 'OpenVPN' || reason == 'refusal') {
+          expect(tunnel.reads, isEmpty);
+        }
+        expect(h.controller.offlinePreparedTarget, isNull);
+        await h.controller.connectOfflinePrepared();
+        expect(tunnel.starts, isEmpty);
+      });
+    }
+
+    test(
+      'sign-out cancels a held choice retry and a second tap cannot race it',
+      () async {
+        final tunnel = _OfflineTunnel();
+        final preferences = _OfflineRetryPreferences()
+          ..selectedLocation = location;
+        final h = await restore(tunnel, preferences: preferences);
+        preferences
+          ..failProtocol = false
+          ..gate = Completer<void>();
+        final retry = h.controller.retryAccountRestoration();
+        await pumpEventQueue();
+        expect(h.controller.isRestoringAccount, isTrue);
+        await h.controller.retryAccountRestoration();
+        expect(preferences.protocolReads, 2);
+        final leaving = h.controller.signOut();
+        preferences.gate!.complete();
+        await Future.wait([retry, leaving]);
+        expect(tunnel.reads, isEmpty);
+        expect(h.controller.hasPendingAccountRestoration, isFalse);
+        expect(h.controller.offlinePreparedTarget, isNull);
+      },
+    );
+
+    test('a failed device read keeps the account confirmed by /me', () async {
+      final tunnel = _OfflineTunnel()..keepEntries(device);
+      final h = await _restoredHarness(
+        events: [],
+        withTunnel: tunnel,
+        withStore: _OfflineStore(),
+        prepare: (api, store, _) {
+          store.hooks['readCurrentDevice'] = () async =>
+              throw TimeoutException('device');
+        },
+      );
+      addTearDown(h.close);
+      h.store.hooks.remove('readCurrentDevice');
+      h.api.hooks['me'] = () async => throw offline;
+      final original = tunnel.target;
+      h.store.deviceIds['user-b'] = device;
+      tunnel.target = const PreparedTarget(
+        accountId: 'user-b',
+        deviceId: device,
+        locationId: location,
+        locationName: 'Frankfurt 1',
+      );
+      await h.controller.retryAccountRestoration();
+      expect(h.controller.offlinePreparedTarget, isNull);
+      tunnel.target = original;
+      await h.controller.retryAccountRestoration();
+      expect(h.controller.offlinePreparedTarget?.accountId, account);
+    });
 
     test('an access expired while the API is out of reach still offers the '
         'prepared node, at launch and after each retry', () async {

@@ -4,18 +4,41 @@ part of 'app_controller.dart';
 /// its answer (timeout, connection lost after sending). Compared by identity:
 /// each such request raises its own doubt.
 class _DeletionDoubt {
-  const _DeletionDoubt(this.userId, {required this.guest});
+  _DeletionDoubt(UserProfile account)
+    : userId = account.userId,
+      guest = account.isGuest;
   final String userId;
   final bool guest;
 
-  bool concerns(String userId, {required bool guest}) =>
-      this.userId == userId && this.guest == guest;
+  bool concerns(UserProfile? user) =>
+      user?.userId == userId && user?.isGuest == guest;
 }
 
-/// The server accepted the session and refused the password. Not an
-/// [ApiFailure]: that 401 must neither renew the session nor end it.
-class _DeletionPasswordRefused implements Exception {
-  const _DeletionPasswordRefused();
+/// A registered account can lose its session on the server before the
+/// deletion response arrives. Keep the local binding for that response.
+class _RegisteredDeletion {
+  _RegisteredDeletion(this.identity);
+
+  final Object identity;
+  Completer<void>? expiry;
+}
+
+/// One server outcome for the entire local cleanup, including its retries.
+/// A pending cleanup restored on a later launch has no such confirmation.
+class _DeletedAccount {
+  _DeletedAccount({required this.guest, required bool probable})
+    : notice = AppNotice(
+        titleKey: 'settings.deleteAccount',
+        messageKey: probable
+            ? 'account.deletionProbablyProcessed'
+            : 'account.deletionAccepted',
+      );
+
+  final bool guest;
+  final AppNotice notice;
+
+  SessionEndCause get cause =>
+      guest ? SessionEndCause.deletedGuest : SessionEndCause.deletedAccount;
 }
 
 /// Per controller, the doubt still open.
@@ -27,30 +50,91 @@ extension AccountDeletionController on VpnAppController {
     final user = profile;
     return PlatformFeatures.isIos &&
         isSignedIn &&
+        !awaitingClaimedProfile &&
         user != null &&
-        (user.isGuest || (user.canManageAccount && !user.profileRedacted));
+        (user.isGuest || GuestAccountsController._isPersonal(user));
   }
 
   bool get deletingAccount =>
       _deletionOwner != null && _ownsAuthentication(_deletionOwner!);
 
-  bool _deletionInDoubt(String userId, {required bool guest}) =>
-      _ambiguousAccountDeletions[this]?.concerns(userId, guest: guest) == true;
+  /// A guest renewal can replace the token while keeping this dialog valid.
+  /// A new sign-in, even for the same account, cannot inherit its retry.
+  Object? get deletionDialogScope =>
+      _sessionOperation.isCurrent ? _sessionOperation.lineage : null;
+
+  AppNotice? get deletionCleanupNotice =>
+      sessionTermination == null ? null : _terminationDeletion?.notice;
+
+  /// During the HTTP request only. Expiry before the first send (including
+  /// refusal of a required renewal) must remain possible.
+  Future<void>? _deferExpiryDuringDeletion() {
+    final request = _registeredDeletion;
+    if (request == null || !identical(sessionIdentity, request.identity)) {
+      return null;
+    }
+    return (request.expiry ??= Completer<void>()).future;
+  }
+
+  /// The account has already ended, by deletion or by an explicit logout.
+  /// The operations waiting on that account are invalidated with it.
+  void _releaseDeletionWaiters() {
+    final request = _registeredDeletion;
+    _registeredDeletion = null;
+    request?.expiry?.complete();
+  }
 
   /// The doubt that a request of the current account, sent from now on, lifts
   /// by succeeding: a deleted account no longer answers. A request already in
   /// flight when the doubt was raised proves nothing.
   _DeletionDoubt? get _currentDeletionDoubt {
-    final UserProfile? user = profile;
-    return user != null && _deletionInDoubt(user.userId, guest: user.isGuest)
-        ? _ambiguousAccountDeletions[this]
-        : null;
+    final pending = _ambiguousAccountDeletions[this];
+    return pending?.concerns(profile) == true ? pending : null;
   }
 
-  void _liftDeletionDoubt(_DeletionDoubt? doubt) {
-    if (doubt != null && identical(_ambiguousAccountDeletions[this], doubt)) {
+  /// Bind a successful authenticated answer to the doubt that existed when
+  /// its request was sent. The IO guard runs again after any asynchronous
+  /// preparation, immediately before add/close. For an in-memory repository
+  /// the call itself is the only observable send.
+  Future<T> _withDeletionProof<T>(
+    Future<T> Function() request, {
+    bool Function()? stillCurrent,
+  }) async {
+    final operation = _sessionOperation;
+    final identity = sessionIdentity;
+    final account = profile;
+    var pending = _ambiguousAccountDeletions[this];
+    final answer = await ApiRequestDeadline.guarded(
+      request,
+      beforeWrite: () => pending = _ambiguousAccountDeletions[this],
+    );
+    final doubt = pending;
+    // At restoration /me is the first evidence of the account. Otherwise a
+    // returned profile must also agree with the session that sent the request.
+    final proven = answer is UserProfile ? answer : account;
+    if (doubt != null &&
+        identical(_ambiguousAccountDeletions[this], doubt) &&
+        !_disposed &&
+        operation.isCurrent &&
+        identity != null &&
+        identical(identity, sessionIdentity) &&
+        doubt.concerns(proven) &&
+        (account == null || doubt.concerns(account)) &&
+        (stillCurrent?.call() ?? true)) {
       _ambiguousAccountDeletions[this] = null;
     }
+    return answer;
+  }
+
+  /// Native code can return a cached rotation. Confirm the new access with
+  /// the server, without publishing the profile or starting another renewal.
+  Future<void> _confirmAccountAfterRotation(AuthSession session) async {
+    await _safe<UserProfile>(
+      _withDeletionProof(
+        () => _api.me(session.accessToken),
+        stillCurrent: () => identical(session, _session),
+      ),
+    );
   }
 
   /// Whether the server may have received a request that failed this way:
@@ -58,6 +142,7 @@ extension AccountDeletionController on VpnAppController {
   /// before sending (opening, client defect, unclassified) is not.
   static bool _deliveryUnknown(Object error) {
     if (error is ApiNetworkException) {
+      if (error.definitelyNotSent) return false;
       return error.stage == 'http' || error.code == 'network_timeout';
     }
     if (error is ApiFailure) {
@@ -67,7 +152,10 @@ extension AccountDeletionController on VpnAppController {
     return error is TimeoutException;
   }
 
-  /// [_authorized] for [request], answering true instead of its 401 when
+  /// As [_authorized] for a registered deletion. Only an explicit session
+  /// refusal permits a retry: a 401 with an unreadable body can also be a
+  /// wrong password, and each attempt counts. Returns true instead of a 401
+  /// after an earlier unanswered deletion of that account when
   /// native code explicitly refused to renew the session by its refresh token
   /// (session refused, refresh token expired). A classic session, a
   /// conversion still owed, a renewal failing for the moment or returning the
@@ -81,51 +169,32 @@ extension AccountDeletionController on VpnAppController {
       await request(session.accessToken);
       return false;
     } on ApiFailure catch (error) {
-      if (error.code != 'unauthorized' && error.statusCode != 401) rethrow;
-      final _SessionIdentity? identity = _identityOf(session);
-      final bool renewable = identity?.renewal == _AccessRenewal.renewable;
+      if (error.code != 'unauthorized' || error.statusCode != 401) rethrow;
+      final renewable =
+          _identityOf(session)?.renewal == _AccessRenewal.renewable;
       final Future<String?> renewing = _accessAfterUnauthorized(session);
       // The renewal it starts or joins is registered before its first await.
-      final _UnauthorizedRenewal? shared = _unauthorizedRenewal;
-      final Future<_Freshness>? outcome =
-          shared != null &&
-              shared.refused == session.accessToken &&
-              identical(shared.identity, identity)
-          ? shared.outcome
-          : null;
+      final outcome = _renewalForRefusedAccess(session);
       final String? renewed = await renewing;
       if (renewed != null) {
         await request(renewed);
         return false;
       }
-      if (renewable && outcome != null && await outcome == _Freshness.refused) {
+      if (renewable &&
+          outcome != null &&
+          await outcome == _Freshness.refused &&
+          _currentDeletionDoubt != null) {
         return true;
       }
       rethrow;
     }
   }
 
-  /// Purges the local scope of an account the server deleted (or most likely
-  /// deleted): its WireGuard, AmneziaWG and OpenVPN identities and prepared
-  /// profiles, then its current device and that device's pending location
-  /// migration. Native code accepts these only while the account's session
-  /// is stored, and stops this account's tunnel, with confirmation, before
-  /// deleting its keys. The purge is therefore queued just before the end of
-  /// the session, which drains queued writes before clearing it, with the
-  /// account and device captured before the end resets them. That end then
-  /// carries [SessionEndCause.deletedAccount]: native code erases whatever
-  /// remains of the account's scope (location migrations of its other
-  /// devices, a guest onboarding marker, anything this purge failed to
-  /// remove) in the transaction that clears the session.
-  ///
-  /// Every step is attempted even when an earlier one fails. A refused
-  /// identity purge (another binding stored natively, a tunnel the identity
-  /// path could not stop) is retried once the device binding is cleared:
-  /// that clear stops the tunnel through the session-end path, and the retry
-  /// then expects no device. A failure never holds the end or replaces the
-  /// deletion notice: the end bounds its wait for queued writes, and native
-  /// code refuses the purge once the end has begun. It is not reported: the
-  /// session, and with it the account of any diagnostic, is already gone.
+  /// Queue the purge before logout invalidates this binding. Native code
+  /// stops the tunnel before erasing the identity. If the device differs,
+  /// clear its binding before retrying and discard both migration records.
+  /// Every cleanup is best effort. Session end bounds the wait, sweeps
+  /// the remaining account data and preserves the deletion notice.
   void _queueDeletedAccountPurge(String userId, String? deviceId) {
     Future<bool> attempt(Future<void> Function() step) async {
       try {
@@ -136,15 +205,15 @@ extension AccountDeletionController on VpnAppController {
       }
     }
 
+    Future<bool> clearIdentity(String? expected) => attempt(
+      () => _tunnel.clearAccountIdentity(
+        accountId: userId,
+        expectedDeviceId: expected,
+      ),
+    );
+
     Future<void> purge() async {
-      // The captured device guards against a binding replaced meanwhile,
-      // as in the device revocations.
-      final bool identityCleared = await attempt(
-        () => _tunnel.clearAccountIdentity(
-          accountId: userId,
-          expectedDeviceId: deviceId,
-        ),
-      );
+      final identityCleared = await clearIdentity(deviceId);
       final Set<String> devices = <String>{if (deviceId != null) deviceId};
       if (!identityCleared) {
         // The binding stored natively may differ from the captured one: its
@@ -161,14 +230,7 @@ extension AccountDeletionController on VpnAppController {
       final bool deviceCleared = await attempt(
         () => _sessionStore.clearCurrentDeviceId(userId: userId),
       );
-      if (!identityCleared && deviceCleared) {
-        await attempt(
-          () => _tunnel.clearAccountIdentity(
-            accountId: userId,
-            expectedDeviceId: null,
-          ),
-        );
-      }
+      if (!identityCleared && deviceCleared) await clearIdentity(null);
       for (final String device in devices) {
         await attempt(
           () => _sessionStore.clearLocationMigration(
@@ -187,13 +249,14 @@ extension AccountDeletionController on VpnAppController {
   /// would have: credentials purged, with the probable outcome shown. True
   /// when this end started; the renewal then reports a refusal.
   bool _endGuestProbablyDeleted(String userId) {
-    if (!_deletionInDoubt(userId, guest: true) ||
-        profile?.userId != userId ||
-        profile?.isGuest != true ||
+    final pending = _currentDeletionDoubt;
+    if (pending == null ||
+        !pending.guest ||
+        pending.userId != userId ||
         sessionTermination != null) {
       return false;
     }
-    unawaited(_endProbablyDeleted(userId, guest: true));
+    unawaited(_endDeletedAccount(pending, probable: true));
     return true;
   }
 
@@ -206,38 +269,29 @@ extension AccountDeletionController on VpnAppController {
   /// moment) is no such evidence. Returns the end when it started; null
   /// leaves the caller's expiry.
   Future<void>? _endRegisteredProbablyDeleted() {
-    final UserProfile? user = profile;
-    if (user == null ||
-        user.isGuest ||
+    final pending = _currentDeletionDoubt;
+    if (pending == null ||
+        pending.guest ||
         _identityOf(_session)?.refused != true ||
-        !_deletionInDoubt(user.userId, guest: false) ||
         sessionTermination != null) {
       return null;
     }
-    return _endProbablyDeleted(user.userId, guest: false);
+    return _endDeletedAccount(pending, probable: true);
   }
 
-  /// Ends the session of [userId] as an accepted deletion would: purge of
-  /// the account's scope, then an end with the deletion causes, and the
-  /// probable outcome once it is complete.
-  Future<void> _endProbablyDeleted(String userId, {required bool guest}) {
+  /// Fence the pending writes before any competing expiry. Native logout
+  /// sweeps the entire account even if an individual purge step fails.
+  Future<void> _endDeletedAccount(
+    _DeletionDoubt account, {
+    required bool probable,
+    Object? owner,
+  }) {
     _ambiguousAccountDeletions[this] = null;
-    _queueDeletedAccountPurge(userId, currentDeviceId);
-    // Started synchronously: the session operation is invalidated before the
-    // caller of the renewal could end the session as an expiry.
-    final Future<void> ending = _signOut(
-      deletedGuest: guest,
-      deletedAccount: true,
+    _queueDeletedAccountPurge(account.userId, currentDeviceId);
+    return _signOut(
+      authenticationOwner: owner,
+      deletion: _DeletedAccount(guest: account.guest, probable: probable),
     );
-    return () async {
-      await ending;
-      if (_disposed || sessionIdentity != null) return;
-      notice = const AppNotice(
-        titleKey: 'settings.deleteAccount',
-        messageKey: 'account.deletionProbablyProcessed',
-      );
-      notifyListeners();
-    }();
   }
 
   /// What a request the server did not accept tells the user.
@@ -259,10 +313,17 @@ extension AccountDeletionController on VpnAppController {
       ) => ('account.deletionUnavailable', const {}),
       _ => ('account.deletionFailed', const {}),
     };
+    // Keep the deletion-specific wording. Only the screen receives the
+    // validated support reference, with the same code as other API errors.
+    final reference = error is ApiException && error.statusCode == 500
+        ? ApiErrorMessages.fromFailure(error)
+        : null;
     return AppNotice(
       titleKey: 'settings.deleteAccount',
       messageKey: messageKey,
       arguments: arguments,
+      diagnosticCode: reference?.diagnosticCode,
+      requestId: reference?.requestId,
     );
   }
 
@@ -276,136 +337,115 @@ extension AccountDeletionController on VpnAppController {
     Object expectedSession, {
     String? password,
   }) async {
-    if (_disposed ||
+    if (_authenticationBlocked ||
         !canRequestAccountDeletion ||
-        !identical(sessionIdentity, expectedSession) ||
-        isAuthenticating ||
-        isGuestActionBusy ||
-        deletingAccount) {
+        !identical(sessionIdentity, expectedSession)) {
       return null;
+    }
+    // A sheet may already have opened. Invalidating preparation cannot close
+    // it or withdraw an Ask to Buy request sent to a parent.
+    if (_billing.awaitingPaymentDecision) {
+      _billing.cancelPurchasePreparation();
+      return const AppNotice(
+        titleKey: 'settings.deleteAccount',
+        messageKey: 'account.deletionPaymentPending',
+      );
     }
     final owner = _beginAuthentication();
     final lineage = _sessionOperation.lineage;
-    final account = profile!;
-    // An earlier request of this account may have reached the server without
-    // its answer.
-    final repeated = _deletionInDoubt(account.userId, guest: account.isGuest);
+    final account = _DeletionDoubt(profile!);
     Object? requestFailure;
     _deletionOwner = owner;
     notice = null;
     notifyListeners();
     bool current() =>
         _ownsAuthentication(owner) &&
-        identical(_sessionOperation.lineage, lineage) &&
-        _sessionOperation.isCurrent &&
-        profile?.userId == account.userId &&
-        profile?.isGuest == account.isGuest;
+        identical(deletionDialogScope, lineage) &&
+        account.concerns(profile);
     try {
       final api = _api;
       if (api is! AccountDeletionRepository) {
         throw StateError('Account deletion unavailable');
       }
       if (!current()) return null;
-      // After an unanswered request, a refusal to renew this account's access
-      // means the server has most likely deleted it already.
-      var probable = false;
-      if (_accessDueForRenewal) {
-        if (!repeated) {
-          if (!await _renewAccessForOperation()) return null;
-        } else {
-          final identity = _identityOf(_session)!;
-          final outcome = await _refreshAccess(identity);
-          if (!current() || !identical(_identityOf(_session), identity)) {
-            return null;
-          }
-          probable = outcome == _Freshness.refused;
-        }
+      if (_accessDueForRenewal && !await _renewAccessForOperation()) {
+        return null;
       }
       if (!current()) return null;
-      if (!probable) {
-        final deletion = api as AccountDeletionRepository;
-        Future<void> request(String access) async {
-          try {
-            await (account.isGuest
+      final deletion = api as AccountDeletionRepository;
+      void check() {
+        if (!current()) throw const SessionOperationCancelled();
+      }
+
+      Future<void> request(String access) async {
+        check();
+        try {
+          await ApiRequestDeadline.guarded(
+            () => account.guest
                 ? deletion.requestAccountDeletion(access)
-                : deletion.deleteAccount(access, currentPassword: password!));
-          } catch (error) {
-            if (error is ApiFailure &&
-                error.code == 'invalid_current_password') {
-              throw const _DeletionPasswordRefused();
-            }
-            requestFailure = error;
+                : deletion.deleteAccount(access, currentPassword: password!),
+            beforeWrite: check,
+          );
+        } on ApiProtocolException catch (error) {
+          // Neither deletion route reads a success payload. A malformed body
+          // after the acceptance status does not undo that acceptance.
+          if (error.statusCode == 202 ||
+              (account.guest && error.statusCode == 204)) {
+            return;
+          }
+          requestFailure = error;
+          rethrow;
+        } catch (error) {
+          requestFailure = error;
+          rethrow;
+        }
+      }
+
+      var probable = false;
+      if (!account.guest) {
+        _registeredDeletion = _RegisteredDeletion(expectedSession);
+        probable = await _authorizedReportingRefusal(request);
+      } else {
+        final access = token!;
+        try {
+          await request(access);
+        } on ApiFailure catch (error) {
+          if (!current() || !_accessRefused(error)) {
             rethrow;
           }
-        }
-
-        final access = token!;
-        if (repeated && !account.isGuest) {
-          probable = await _authorizedReportingRefusal(request);
+          // Guest renewal verifies /me and replaces the token only for the
+          // same guest. Never repeat an ambiguous request after a timeout.
+          final (result, credentialRefused) =
+              await _renewGuestSessionReportingRefusal(owner: owner);
           if (!current()) return null;
-        } else {
-          try {
-            await _authorized(request);
-          } on ApiFailure catch (error) {
-            if (!current() ||
-                !account.isGuest ||
-                (error.statusCode != 401 && error.code != 'unauthorized')) {
-              rethrow;
-            }
-            // Guest renewal verifies /me and replaces the token only for the
-            // same guest. Never repeat an ambiguous request after a timeout.
-            final (result, credentialRefused) =
-                await _renewGuestSessionReportingRefusal(owner: owner);
-            if (repeated && credentialRefused && current()) {
-              probable = true;
-            } else if (result != _GuestRecovery.admitted ||
-                !current() ||
-                token == access) {
-              rethrow;
-            } else {
-              await request(token!);
-            }
+          if (credentialRefused && _currentDeletionDoubt != null) {
+            probable = true;
+          } else if (result != _GuestRecovery.admitted || token == access) {
+            rethrow;
+          } else {
+            await request(token!);
           }
         }
       }
       if (!current()) return null;
-      _ambiguousAccountDeletions[this] = null;
-      _queueDeletedAccountPurge(account.userId, currentDeviceId);
-      // The voluntary end also fences pending session writes, stops the
-      // tunnel and revokes automatic recovery of this guest on restart. Its
-      // deletion cause makes native code erase the account's whole local
-      // scope with the session, even if the purge queued above failed.
-      await _signOut(
-        authenticationOwner: owner,
-        deletedGuest: account.isGuest,
-        deletedAccount: true,
-      );
-      if (_ownsAuthentication(owner) && sessionIdentity == null) {
-        notice = AppNotice(
-          titleKey: 'settings.deleteAccount',
-          messageKey: probable
-              ? 'account.deletionProbablyProcessed'
-              : 'account.deletionAccepted',
-        );
-      }
+      await _endDeletedAccount(account, probable: probable, owner: owner);
       return null;
     } catch (error) {
-      final bool passwordRefused = error is _DeletionPasswordRefused;
-      if (identical(error, requestFailure) && _deliveryUnknown(error)) {
-        _ambiguousAccountDeletions[this] = _DeletionDoubt(
-          account.userId,
-          guest: account.isGuest,
-        );
+      if (!current()) return null;
+      final bool passwordRefused =
+          error is ApiFailure && error.code == 'invalid_current_password';
+      final fromRequest = identical(error, requestFailure);
+      if (fromRequest && _deliveryUnknown(error)) {
+        _ambiguousAccountDeletions[this] = account;
       } else if ((passwordRefused ||
               error is ApiFailure &&
                   error.statusCode != null &&
                   error.statusCode != 401 &&
                   !_isTransientFailure(error)) &&
-          _deletionInDoubt(account.userId, guest: account.isGuest)) {
+          _currentDeletionDoubt != null) {
         // The server answered for this account: it still exists.
         _ambiguousAccountDeletions[this] = null;
       }
-      if (!current()) return null;
       // Said where the password is typed again, not over the page.
       if (passwordRefused) {
         return const AppNotice(
@@ -413,11 +453,23 @@ extension AccountDeletionController on VpnAppController {
           messageKey: 'account.deletionWrongPassword',
         );
       }
-      return notice = _deletionFailureNotice(
-        identical(error, requestFailure) ? error : null,
-      );
+      return notice = _deletionFailureNotice(fromRequest ? error : null);
     } finally {
-      if (identical(_deletionOwner, owner)) _deletionOwner = null;
+      if (identical(_deletionOwner, owner)) {
+        _deletionOwner = null;
+        // A 202 or voluntary logout already released the other requests.
+        // After a failure apply any deferred expiry exactly once, with the
+        // deletion doubt now settled by this response or timeout.
+        final expiry = _registeredDeletion?.expiry;
+        _registeredDeletion = null;
+        if (expiry != null) {
+          try {
+            if (current()) await _endRefusedSession();
+          } finally {
+            expiry.complete();
+          }
+        }
+      }
       _finishAuthentication(owner);
       if (!_disposed) notifyListeners();
     }

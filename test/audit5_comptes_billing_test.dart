@@ -30,6 +30,7 @@ void main() {
       h.shop.emit(
         PlayBillingEvent(
           type: 'purchases',
+          obfuscatedAccountId: storeOwner,
           purchases: [storePurchase('1', acknowledged: false)],
         ),
       );

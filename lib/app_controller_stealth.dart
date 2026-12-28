@@ -15,10 +15,12 @@ part of 'app_controller.dart';
 /// offer, and WireGuard, connect exactly as before.
 extension VpnStealth on VpnAppController {
   StealthApiRepository? get _stealthApi =>
-      _api is StealthApiRepository ? _api as StealthApiRepository : null;
+      _capability<StealthApiRepository>(_api);
 
   StealthNativeGateway? get _stealthGateway =>
-      _tunnel is StealthNativeGateway ? _tunnel as StealthNativeGateway : null;
+      _capability<StealthNativeGateway>(_tunnel);
+
+  bool get _stealthSupported => _stealthApi != null && _stealthGateway != null;
 
   /// The current session's state, or null when nothing was read for it.
   _StealthState? get _stealth {
@@ -50,10 +52,9 @@ extension VpnStealth on VpnAppController {
     final StealthEngineStatus? status = _stealthEngineStatus;
     final StealthEngineVersion? engine = status?.version;
     final _StealthState? state = _stealth;
-    if (_stealthApi == null ||
-        _stealthGateway == null ||
+    if (!_stealthSupported ||
         (status != null && engine == null) ||
-        (state?.loginRequired ?? false)) {
+        state?.loginRequired == true) {
       return _StealthOffer.refused;
     }
     if (engine == null || state == null) return _StealthOffer.unknown;
@@ -61,13 +62,9 @@ extension VpnStealth on VpnAppController {
     // The API also refuses its entries to a device that was removed: the next
     // connection registers another one, even after one that failed.
     final bool removed = _deviceListKnown && currentDevice == null;
-    if (device != null &&
-        (!removed && state.refusedDevices.contains(device) ||
-            state.outdatedEngines[device] == engine)) {
-      return _StealthOffer.refused;
-    }
-    final StealthEngineVersion? minimum = state.engineMinimum;
-    if (minimum != null && !engine.isAtLeast(minimum)) {
+    if ((!removed && state.refusedDevices.contains(device)) ||
+        state.outdatedEngines[device] == engine ||
+        state.engineTooOld(engine)) {
       return _StealthOffer.refused;
     }
     if (_stealthCacheValid(state, device)) return _StealthOffer.made;
@@ -76,7 +73,7 @@ extension VpnStealth on VpnAppController {
           ? _StealthOffer.refused
           : _StealthOffer.unknown;
     }
-    return device != null && state.unavailableDevices.contains(device)
+    return state.unavailableDevices.contains(device)
         ? _StealthOffer.unknown
         : _StealthOffer.made;
   }
@@ -99,12 +96,8 @@ extension VpnStealth on VpnAppController {
     final StealthEngineVersion? engine = _stealthEngineStatus?.version;
     final _StealthState? state = _stealth;
     if (engine == null || state == null) return false;
-    final String? device = currentDeviceId;
-    if (device != null && state.outdatedEngines[device] == engine) return true;
-    final StealthEngineVersion? minimum = state.engineMinimum;
-    return state.availability?.available == true &&
-        minimum != null &&
-        !engine.isAtLeast(minimum);
+    return state.outdatedEngines[currentDeviceId] == engine ||
+        (state.availability?.available == true && state.engineTooOld(engine));
   }
 
   /// A location Stealth may serve (contract §3.2): it offers WireGuard and is
@@ -115,32 +108,36 @@ extension VpnStealth on VpnAppController {
   /// not given up for what only a connection can tell.
   bool isStealthLocation(Location location) {
     final _StealthOffer offer = _stealthOffer;
+    final protectTunnel = isConnected || tunnelState.isReconnecting;
     if (!location.supports(VpnProtocol.wireGuard) ||
         offer == _StealthOffer.refused ||
-        (offer == _StealthOffer.unknown && isConnected)) {
+        (offer == _StealthOffer.unknown && protectTunnel)) {
       return false;
     }
     final _StealthState? state = _stealth;
-    if (state == null || (!state.availabilityAnswered && !isConnected)) {
+    if (state == null || (!state.availabilityAnswered && !protectTunnel)) {
       return true;
     }
+    // When only a cache offers Stealth, it must serve this location. The
+    // device's current location alone cannot supply new entries then.
+    final availability = state.availability;
     final _StealthCache? cache = state.cache;
-    return (state.availability?.locationIds.contains(location.id) ?? false) ||
-        activeDeviceLocation?.id == location.id ||
-        (cache != null &&
-            _stealthCacheValid(state, currentDeviceId) &&
-            cache.locationId == location.id);
+    return (availability != null &&
+            availability.available &&
+            (availability.locationIds.contains(location.id) ||
+                activeDeviceLocation?.id == location.id)) ||
+        (cache?.locationId == location.id &&
+            _stealthCacheValid(state, currentDeviceId));
   }
 
   /// The engine of this build (a build constant), read once; null without
   /// one, or while it cannot be read.
   Future<StealthEngineVersion?> _stealthEngineVersion() async {
-    final StealthNativeGateway? gateway = _stealthGateway;
-    if (gateway == null || _stealthApi == null) return null;
+    if (!_stealthSupported) return null;
     final StealthEngineStatus? known = _stealthEngineStatus;
     if (known != null) return known.version;
     try {
-      final StealthEngineStatus status = await gateway.stealthEngine();
+      final StealthEngineStatus status = await _stealthGateway!.stealthEngine();
       _stealthEngineStatus = status;
       return status.version;
     } catch (_) {
@@ -149,35 +146,32 @@ extension VpnStealth on VpnAppController {
     }
   }
 
-  bool _stealthCacheValid(_StealthState state, String? device) {
-    final _StealthCache? cache = state.cache;
-    return device != null &&
-        (_preparedGateway == null ||
-            !_deviceListKnown ||
-            _activeWireGuard(currentDevice)) &&
-        cache != null &&
-        cache.deviceId == device &&
-        cache.status.usableAt(DateTime.now());
-  }
+  // A prepared gateway can reject a cache if its WireGuard profile is gone.
+  bool get _canUseWireGuardCache =>
+      _preparedGateway == null ||
+      !_deviceListKnown ||
+      _activeWireGuard(currentDevice);
 
-  /// The cache serves [target]: same device, location and destination, and
-  /// entries still valid (native code checks it again).
-  bool _stealthCacheServes(_StealthState state, _StealthTarget target) {
-    final _StealthCache? cache = state.cache;
-    return _stealthCacheValid(state, target.deviceId) && cache!.matches(target);
-  }
+  bool _stealthCacheValid(_StealthState state, String? device) =>
+      device != null &&
+      state.cache?.deviceId == device &&
+      _canUseWireGuardCache &&
+      state.cache!.status.usableAt(DateTime.now());
+
+  bool _stealthCacheServes(_StealthState state, _StealthTarget target) =>
+      _stealthCacheValid(state, target.deviceId) &&
+      state.cache!.matches(target);
 
   bool _stealthDeviceCurrent(_StealthState state, _StealthTarget target) =>
       !_disposed &&
       identical(_stealth, state) &&
       currentDeviceId == target.deviceId &&
-      profile?.userId == target.accountId;
+      state.accountId == target.accountId;
 
   bool _stealthTargetCurrent(_StealthState state, _StealthTarget target) =>
       _stealthDeviceCurrent(state, target) &&
-      (_preparedGateway == null ||
-          (selectedLocation?.id == target.locationId &&
-              (!_deviceListKnown || _activeWireGuard(currentDevice)))) &&
+      _canUseWireGuardCache &&
+      (_preparedGateway == null || selectedLocation?.id == target.locationId) &&
       _stealthRefreshTarget(state) == target;
 
   // Automatic may load stealth entries directly in the native bridge.
@@ -282,17 +276,15 @@ extension VpnStealth on VpnAppController {
   }) {
     final DateTime now = DateTime.now();
     final String device = target.deviceId;
-    final StealthAvailability? availability = state.availability;
-    final _StealthCache? same = state.sameEntries;
+    final same = state.sameEntries;
     final bool serves = _stealthCacheServes(state, target);
-    if (availability == null ||
-        state.loginRequired ||
-        !availability.acceptsEngine(engine) ||
+    if (state.loginRequired ||
+        state.availability?.acceptsEngine(engine) != true ||
         state.refusedDevices.contains(device) ||
         state.outdatedEngines[device] == engine ||
         state.rejectedRequests.contains('$device/$engine') ||
         (!occasion && state.unavailableDevices.contains(device)) ||
-        (state.notBefore?.isAfter(now) ?? false) ||
+        state.notBefore?.isAfter(now) == true ||
         isLocationMigrationPending ||
         (same != null &&
             serves &&
@@ -317,7 +309,10 @@ extension VpnStealth on VpnAppController {
   }) async {
     final StealthApiRepository api = _stealthApi!;
     final StealthNativeGateway gateway = _stealthGateway!;
-    final _StealthCache? previous = state.cache;
+    bool blocked() =>
+        _preparedGateway != null &&
+        (state.loginRequired || stealthUpdateRequired);
+    final previous = state.cache;
     for (var attempt = 0; ; attempt++) {
       try {
         final StealthEntries entries = await _authorized(
@@ -328,11 +323,7 @@ extension VpnStealth on VpnAppController {
             engineVersion: engine,
           ),
         );
-        if (!_stealthTargetCurrent(state, target) ||
-            (_preparedGateway != null &&
-                (state.loginRequired || stealthUpdateRequired))) {
-          return;
-        }
+        if (!_stealthTargetCurrent(state, target) || blocked()) return;
         final StealthCacheStatus status = await gateway.importStealthEntries(
           accountId: target.accountId,
           locationId: target.locationId,
@@ -340,8 +331,7 @@ extension VpnStealth on VpnAppController {
           entries: entries,
         );
         if (!_stealthTargetCurrent(state, target)) return;
-        if (_preparedGateway != null &&
-            (state.loginRequired || stealthUpdateRequired)) {
+        if (blocked()) {
           await _discardBlockedEntries(state);
           return;
         }
@@ -356,9 +346,8 @@ extension VpnStealth on VpnAppController {
         // cached for this device, location and WireGuard endpoint.
         state.sameEntries =
             afterFailure &&
-                previous != null &&
-                previous.matches(target) &&
-                previous.status.fingerprint == status.fingerprint
+                previous?.matches(target) == true &&
+                previous!.status.fingerprint == status.fingerprint
             ? state.cache
             : null;
         return;
@@ -436,45 +425,49 @@ extension VpnStealth on VpnAppController {
   /// Stealth waits for both, since it needs the entries they allow.
   static const Duration _stealthConnectionWait = Duration(seconds: 2);
 
-  /// A manual request always needs valid entries for this exact target.
-  /// Automatic can still negotiate direct engines when no entries are ready.
+  // Only these two choices can use the native envelope, online or offline.
+  WireGuardTransport? get _requestedEnvelope => const {
+    ProtocolPreference.stealth: WireGuardTransport.stealth,
+    ProtocolPreference.automatic: WireGuardTransport.auto,
+  }[protocolPreference];
+
+  /// Manual Stealth must not downgrade. Automatic may proceed directly.
   Future<WireGuardTransport?> _stealthTransport({
     required _StealthTarget target,
     required void Function() check,
   }) async {
-    final ProtocolPreference preference = protocolPreference;
-    if (preference != ProtocolPreference.automatic &&
-        preference != ProtocolPreference.stealth) {
+    final transport = _requestedEnvelope;
+    if (transport == null) return null;
+    final automatic = transport == WireGuardTransport.auto;
+    WireGuardTransport? missing() {
+      if (!automatic) _refuseStealth();
       return null;
     }
-    if (_stealthApi == null || _stealthGateway == null) {
-      if (preference == ProtocolPreference.stealth) _refuseStealth();
-      return null;
-    }
-    final StealthEngineVersion? engine = await _stealthEngineVersion();
+
+    if (!_stealthSupported) return missing();
+    final engine = await _stealthEngineVersion();
     check();
-    final _StealthState? state = _stealthStateForSession();
-    if (engine == null || state == null) {
-      if (preference == ProtocolPreference.stealth) _refuseStealth();
-      return null;
-    }
+    final state = _stealthStateForSession();
+    if (engine == null || state == null) return missing();
+
+    WireGuardTransport? availableTransport() =>
+        stealthProposable && _stealthCacheServes(state, target)
+        ? transport
+        : missing();
+
     return ConnectionTiming.measure('prepare.stealth', () async {
       // One bound for every wait below, started by the first one.
       Future<void>? bound;
       Future<void> limit() => bound ??= _stealthDelay(_stealthConnectionWait);
-      // Unknown (the read at startup or at the return failed): one read,
-      // shared with a background one under way. Automatic never waits for
-      // it longer than the bound, and its answer, even late, is kept for
-      // the next time. Stealth, which needs the entries this answer allows,
-      // waits for it.
+      // A late shared read can still serve the next connection.
       if (!state.availabilityAnswered && !state.loginRequired) {
         final Future<void> read = _readStealthAvailabilityOnce(state);
-        await (preference == ProtocolPreference.automatic
+        await (automatic
             ? Future.any<void>(<Future<void>>[read, limit()])
             : read);
         check();
       }
-      if (preference == ProtocolPreference.automatic && state.pending > 0) {
+      if (automatic && state.pending > 0) {
         final bool idle = await Future.any<bool>(<Future<bool>>[
           state.idle.then((_) => true),
           limit().then((_) => false),
@@ -483,9 +476,7 @@ extension VpnStealth on VpnAppController {
         if (!idle) {
           // Nothing is read or asked outside the queue: the cache as known
           // decides, and the direct connection is made without it.
-          return stealthProposable && _stealthCacheServes(state, target)
-              ? WireGuardTransport.auto
-              : null;
+          return availableTransport();
         }
       }
       return state.serial(() async {
@@ -498,13 +489,7 @@ extension VpnStealth on VpnAppController {
           await _requestStealthEntries(state, target, engine);
           check();
         }
-        if (!stealthProposable || !_stealthCacheServes(state, target)) {
-          if (preference == ProtocolPreference.stealth) _refuseStealth();
-          return null;
-        }
-        return preference == ProtocolPreference.stealth
-            ? WireGuardTransport.stealth
-            : WireGuardTransport.auto;
+        return availableTransport();
       });
     });
   }
@@ -516,17 +501,8 @@ extension VpnStealth on VpnAppController {
   Never _refuseStealth() =>
       throw const NativeVpnException('stealth_entries_unavailable');
 
-  /// The API cannot be reached while a network is present (online, or
-  /// without Android's validation, which censored networks often block):
-  /// Automatic and Stealth start this device's last validated WireGuard
-  /// profile for [location], without the API, when the mode is offered.
-  /// False when this does not apply or native code holds no such profile
-  /// (cached_profile_unavailable): [failure] is then shown. Stealth asks
-  /// for Stealth whatever location its entries serve: native code decides,
-  /// and its refusal (stealth_entries_unavailable) ends the attempt; the
-  /// profile is never started as Automatic instead. Once started, the
-  /// entries are renewed through the tunnel like after a connection with
-  /// the API.
+  /// Cached fallback needs a reachable network, a known device and a mode
+  /// offered by its cache. A manual Stealth request never becomes Automatic.
   Future<bool> _connectCachedWireGuard({
     required ApiFailure failure,
     required NetworkReachability? reachability,
@@ -536,39 +512,29 @@ extension VpnStealth on VpnAppController {
   }) async {
     final StealthNativeGateway? gateway = _stealthGateway;
     final String? device = currentDeviceId;
-    final ProtocolPreference preference = protocolPreference;
+    final transport = _requestedEnvelope;
     if (failure is! ApiNetworkException ||
         (reachability != NetworkReachability.online &&
             reachability != NetworkReachability.unvalidated) ||
         gateway == null ||
         device == null ||
-        (preference != ProtocolPreference.automatic &&
-            preference != ProtocolPreference.stealth) ||
-        selectedProtocol != VpnProtocol.wireGuard) {
+        transport == null) {
       return false;
     }
     final bool proposable = await _stealthCacheProposable();
     check();
     if (!proposable || _stealth == null) return false;
-    // The mode is offered here, so the screen shows the saved choice.
-    final WireGuardTransport transport =
-        preference == ProtocolPreference.stealth
-        ? WireGuardTransport.stealth
-        : WireGuardTransport.auto;
     return ConnectionTiming.measure('wireguard.cached_connect', () async {
       await _stopActiveTunnelBeforeChange();
       check();
-      final bool granted = await ConnectionTiming.measure(
-        'permission.android',
-        _tunnel.requestVpnPermission,
-      );
+      await _requestVpnPermission(check);
       check();
-      if (!granted) throw _ControllerFailure(await _vpnPermissionRefusal());
       final _StealthTarget? cached = _cachedStealthTarget(
         accountId,
         device,
         location.id,
       );
+      _checkLocationChoice();
       try {
         await gateway.connectCachedWireGuard(
           accountId: accountId,
@@ -593,18 +559,17 @@ extension VpnStealth on VpnAppController {
     });
   }
 
-  /// A start without the API: the entries kept for [device] at [locationId]
-  /// become the target of the next requests, through the tunnel, as POST
-  /// /v1/devices sets it. Their destination is the one native code keeps
-  /// them for; it checks it again at each start.
+  /// Recover the native destination only for the same device and node.
   _StealthTarget? _cachedStealthTarget(
     String accountId,
-    String device,
-    String locationId,
-  ) {
-    final _StealthCache? cache = _stealth?.cache;
+    String? device,
+    String? locationId, {
+    _StealthState? state,
+  }) {
+    final cache = (state ?? _stealth)?.cache;
     final String? destination = cache?.destination;
     if (cache == null ||
+        locationId == null ||
         destination == null ||
         cache.deviceId != device ||
         cache.locationId != locationId) {
@@ -612,7 +577,7 @@ extension VpnStealth on VpnAppController {
     }
     return (
       accountId: accountId,
-      deviceId: device,
+      deviceId: cache.deviceId,
       locationId: locationId,
       destination: destination,
     );
@@ -627,44 +592,42 @@ extension VpnStealth on VpnAppController {
       return false;
     }
     if (await _stealthEngineVersion() == null) return false;
-    final _StealthState? state = _stealthStateForSession();
+    final state = _stealthStateForSession();
     if (state == null) return false;
     await _readStealthCache(state, account, device);
     return stealthProposable && _stealthCacheValid(state, device);
   }
 
-  /// An admitted session (startup included), a return to the foreground, a
-  /// connection proven while the entries are due: the mode is read again,
-  /// and the entries of the last device and location this app connected (or
-  /// of the tunnel running at the cached entries' location) are asked when
-  /// wanted, through the tunnel when it runs. Never during a connection,
-  /// which asks itself, nor during a disconnection.
-  void _refreshStealthInBackground() {
-    if (_disposed ||
-        _stealthApi == null ||
-        _stealthGateway == null ||
-        !isSignedIn) {
-      return;
-    }
+  /// A connection asks for its own entries. Refresh the last target on
+  /// admission, on foregrounding or through its matching active tunnel.
+  void _refreshStealthInBackground({bool resumed = false}) {
+    if (_disposed || !_stealthSupported || !isSignedIn) return;
     final _StealthState? state = _stealthStateForSession();
     // A connection under way asks itself, and its end asks again
     // (_releaseConnectionWork): nothing is queued meanwhile.
-    if (state == null ||
-        state.refreshing ||
-        state.pending > 0 ||
-        isConnecting) {
+    if (state == null || isConnecting) return;
+    if (state.refreshing != null || state.pending > 0) {
+      // The in-flight entries may belong to the offer before suspension.
+      // After they settle, recheck once for the same foreground session.
+      if (resumed && state.pending > 0) {
+        unawaited(
+          (state.refreshing ?? state.idle).then((_) {
+            if (!_appInBackground && identical(_stealth, state)) {
+              _refreshStealthInBackground();
+            }
+          }),
+        );
+      }
       return;
     }
-    state.refreshing = true;
+    bool current() => !isConnecting && identical(_stealth, state);
     Future<void> refresh() async {
       final StealthEngineVersion? engine = await _stealthEngineVersion();
-      if (engine == null || !identical(_stealth, state) || isConnecting) {
-        return;
-      }
+      if (engine == null || !current()) return;
       // Outside the queue: a connection that starts meanwhile never waits
       // behind this read on the network.
       await _readStealthAvailabilityOnce(state);
-      if (!identical(_stealth, state) || isConnecting) return;
+      if (!current()) return;
       await state.serial(() async {
         final String? device = currentDeviceId;
         if (device != null && identical(_stealth, state)) {
@@ -682,18 +645,16 @@ extension VpnStealth on VpnAppController {
       });
     }
 
-    unawaited(
-      refresh()
-          .whenComplete(() => state.refreshing = false)
-          .then<void>(
-            (_) {
-              if (!_disposed) notifyListeners();
-            },
-            onError: (Object _, StackTrace _) {
-              // A background read changes nothing it could not finish.
-            },
-          ),
-    );
+    state.refreshing = refresh()
+        .whenComplete(() => state.refreshing = null)
+        .then<void>(
+          (_) {
+            if (!_disposed) notifyListeners();
+          },
+          onError: (Object _, StackTrace _) {
+            // A background read changes nothing it could not finish.
+          },
+        );
   }
 
   /// The target of a background request: the last one this app connected,
@@ -701,46 +662,32 @@ extension VpnStealth on VpnAppController {
   /// entries (started by native code alone, or before this process), those
   /// entries' own device, location and destination.
   _StealthTarget? _stealthRefreshTarget(_StealthState state) {
-    if (_preparedGateway == null &&
-        protocolPreference == ProtocolPreference.amneziaWg) {
-      return null;
-    }
-    final _StealthTarget? target = state.target;
-    final _StealthCache? cache = state.cache;
-    if (target != null) {
-      // Prepared entries belong to the device, independently of the
-      // selected protocol. An older gateway can only refresh its last cache.
-      if (_preparedGateway == null &&
-          (protocolPreference == ProtocolPreference.wireGuard ||
-              protocolPreference == ProtocolPreference.openVpn) &&
-          cache?.matches(target) != true) {
+    final target = state.target;
+    if (_preparedGateway == null) {
+      if (protocolPreference == ProtocolPreference.amneziaWg) return null;
+      // A legacy gateway without an envelope can only refresh its last cache.
+      if (target != null &&
+          _requestedEnvelope == null &&
+          state.cache?.matches(target) != true) {
         return null;
       }
-      return target;
     }
-    final String? location = cache?.locationId;
-    final String? destination = cache?.destination;
-    if (cache == null ||
-        location == null ||
-        destination == null ||
-        cache.deviceId != currentDeviceId ||
-        !isTunnelActive ||
-        tunnelState.protocol != VpnProtocol.wireGuard ||
-        tunnelState.locationId != location) {
+    if (target != null) return target;
+    if (!isTunnelActive || tunnelState.protocol != VpnProtocol.wireGuard) {
       return null;
     }
-    return (
-      accountId: state.accountId,
-      deviceId: cache.deviceId,
-      locationId: location,
-      destination: destination,
+    return _cachedStealthTarget(
+      state.accountId,
+      currentDeviceId,
+      tunnelState.locationId,
+      state: state,
     );
   }
 
   /// A tunnel is proven: entries past their refresh date are asked again.
   void _refreshStealthAfterConnection() {
-    final _StealthState? state = _stealth;
-    final _StealthCache? cache = state?.cache;
+    final state = _stealth;
+    final cache = state?.cache;
     if (_preparedGateway != null && !isConnecting && !isDisconnecting) {
       // A manual first activation, a completed migration, or a network
       // blocked before the tunnel came up can leave a sibling missing.
@@ -756,8 +703,7 @@ extension VpnStealth on VpnAppController {
         return;
       }
     }
-    if (state != null &&
-        cache != null &&
+    if (cache != null &&
         cache.deviceId == currentDeviceId &&
         cache.status.refreshDueAt(DateTime.now())) {
       _refreshStealthInBackground();
@@ -776,28 +722,18 @@ extension VpnStealth on VpnAppController {
         !_stealthTargetCurrent(state, target)) {
       return;
     }
-    unawaited(
-      state
-          .serial(() async {
-            if (!_stealthTargetCurrent(state, target) ||
-                !_stealthEntriesWanted(
-                  state,
-                  target,
-                  engine,
-                  occasion: true,
-                  afterFailure: true,
-                )) {
-              return;
-            }
-            await _requestStealthEntries(
-              state,
-              target,
-              engine,
-              afterFailure: true,
-            );
-          })
-          .then<void>((_) {}, onError: (Object _, StackTrace _) {}),
-    );
+    state.serial(() async {
+      if (_stealthTargetCurrent(state, target) &&
+          _stealthEntriesWanted(
+            state,
+            target,
+            engine,
+            occasion: true,
+            afterFailure: true,
+          )) {
+        await _requestStealthEntries(state, target, engine, afterFailure: true);
+      }
+    }).ignore();
   }
 }
 
@@ -824,10 +760,13 @@ class _StealthState {
   Future<void>? availabilityRead;
 
   /// A background refresh is under way (its read, then its queued work).
-  bool refreshing = false;
+  Future<void>? refreshing;
 
   /// The engine minimum of the last answer that offered the mode.
   StealthEngineVersion? engineMinimum;
+
+  bool engineTooOld(StealthEngineVersion engine) =>
+      engineMinimum != null && !engine.isAtLeast(engineMinimum!);
 
   /// 409 account_login_required: the mode is not offered to this session.
   bool loginRequired = false;

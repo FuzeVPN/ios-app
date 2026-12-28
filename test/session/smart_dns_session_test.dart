@@ -13,6 +13,7 @@ import 'package:fuzevpn_ios/core/models.dart';
 import 'package:fuzevpn_ios/core/repositories.dart';
 import 'package:fuzevpn_ios/core/smart_dns.dart';
 
+import '../support/http_transport_doubles.dart' show DelayedHttpOpening;
 import 'support/session_harness.dart';
 
 const _idle = VpnRuntimeState(phase: VpnRuntimePhase.idle);
@@ -57,6 +58,67 @@ ApiException _refusal(int statusCode, String code) =>
     ApiException(statusCode: statusCode, errorCode: code);
 
 void main() {
+  for (final action in ['PUT ip', 'DELETE ip', 'PUT node']) {
+    for (final event in ['no change', 'sign out', 'start VPN']) {
+      test('SmartDNS $action pending HTTP opening during $event', () async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+        const home = '81.2.69.160';
+        final h = await _loaded(authorized: action == 'PUT ip' ? null : home);
+        addTearDown(h.close);
+        final client = DelayedHttpOpening();
+        h.api.onAuthorizeSmartDnsIp = (token) => client.sendWith(
+          (api) => api.authorizeSmartDnsIp(
+            token,
+            expectedSourceIp: home,
+            expectedIp: null,
+          ),
+        );
+        h.api.onRemoveSmartDnsIp = (token) => client.sendWith(
+          (api) => api.removeSmartDnsIp(token, expectedIp: home),
+        );
+        h.api.onChooseSmartDnsNode = (token, node) => client.sendWith(
+          (api) => api.chooseSmartDnsNode(token: token, node: node),
+        );
+
+        final change = switch (action) {
+          'PUT ip' => h.controller.authorizeSmartDnsIp(),
+          'DELETE ip' => h.controller.removeSmartDnsIp(),
+          _ => h.controller.chooseSmartDnsNode('philadelphia-01'),
+        };
+        await client.opening.future.timeout(const Duration(seconds: 3));
+        if (event == 'sign out') await h.controller.signOut();
+        if (event == 'start VPN') {
+          h.tunnel.emit(connectedAt(frankfurt));
+          await pumpEventQueue();
+          expect(h.controller.smartDnsThroughVpn, isTrue);
+        }
+        expect(h.controller.isSignedIn, event != 'sign out');
+        expect(client.bytes, 0);
+        expect(client.requestsClosed, 0);
+        client.opened.complete();
+        await change;
+
+        if (event == 'sign out' ||
+            (event == 'start VPN' && action == 'PUT ip')) {
+          expect(client.bytes, 0);
+          expect(client.requestsClosed, 0);
+          expect(client.aborts, greaterThan(0));
+        } else {
+          expect(client.bytes, greaterThan(0));
+          expect(client.requestsClosed, 1);
+        }
+        expect(h.controller.smartDnsBusy, isFalse);
+        if (event == 'start VPN' && action == 'PUT ip') {
+          h.tunnel.emit(_idle);
+          await pumpEventQueue();
+          expect(h.controller.smartDnsCurrentIp, isNull);
+          expect(h.controller.smartDnsNeedsLoad, isTrue);
+        }
+      });
+    }
+  }
+
   test('a guest is not offered SmartDNS and nothing is asked', () async {
     final h = await _signedInGuest();
     addTearDown(h.close);
@@ -278,6 +340,49 @@ void main() {
   });
 
   group('the authorized address', () {
+    test('a server-side replacement needs its own confirmation', () async {
+      final h = await _loaded();
+      addTearDown(h.close);
+      const replacement = '81.2.69.161';
+      h.api.smartDnsStatus = h.api.smartDnsWith(ip: replacement);
+      await h.controller.removeSmartDnsIp(confirmedIp: '81.2.69.160');
+      expect(_requests(h), ['GET', 'DELETE', 'GET']);
+      expect(h.api.smartDnsStatus.ip, replacement);
+      expect(h.controller.smartDns?.ip, replacement);
+      expect(h.controller.smartDnsFailure, SmartDnsFailure.save);
+
+      await h.controller.removeSmartDnsIp(confirmedIp: replacement);
+      expect(_requests(h), ['GET', 'DELETE', 'GET', 'DELETE']);
+      expect(h.controller.smartDns?.ip, isNull);
+      expect(h.controller.smartDnsFailure, isNull);
+    });
+
+    test('an already removed address needs no further change', () async {
+      final h = await _loaded();
+      addTearDown(h.close);
+      h.api.smartDnsStatus = h.api.smartDnsWith(keepIp: false);
+      await h.controller.removeSmartDnsIp();
+      expect(_requests(h), ['GET', 'DELETE']);
+      expect(h.controller.smartDns?.ip, isNull);
+      expect(h.controller.smartDnsFailure, isNull);
+    });
+
+    test('an unreadable conflict clears the stale target until retry', () async {
+      final h = await _loaded();
+      addTearDown(h.close);
+      h.api.smartDnsStatus = h.api.smartDnsWith(ip: '81.2.69.161');
+      h.api.onSmartDns = (_) async => throw _lost;
+      await h.controller.removeSmartDnsIp();
+      expect(h.controller.smartDns, isNull);
+      expect(h.controller.smartDnsLoadFailed, isTrue);
+      await h.controller.removeSmartDnsIp();
+      expect(_requests(h), ['GET', 'DELETE', 'GET']);
+      h.api.onSmartDns = null;
+      await h.controller.loadSmartDns();
+      expect(h.controller.smartDns?.ip, '81.2.69.161');
+      expect(h.controller.smartDnsLoadFailed, isFalse);
+    });
+
     test('is withdrawn and the chosen server kept', () async {
       final h = await _loaded();
       addTearDown(h.close);
@@ -308,6 +413,94 @@ void main() {
   });
 
   group('the address of the home', () {
+    for (final previous in <String?>[null, '81.2.69.161']) {
+      const replacement = '81.2.69.162';
+      test('another device changes $previous before the GET', () async {
+        final h = await _loaded(authorized: previous);
+        addTearDown(h.close);
+        h.api.smartDnsStatus = h.api.smartDnsWith(ip: replacement);
+        await h.controller.authorizeSmartDnsIp();
+        expect(_requests(h), ['GET', 'GET']);
+        expect(h.api.smartDnsStatus.ip, replacement);
+        expect(h.api.smartDnsStatus.changesLeft, 3);
+        expect(h.controller.smartDns?.ip, replacement);
+        expect(h.controller.smartDnsFailure, SmartDnsFailure.save);
+
+        await h.controller.authorizeSmartDnsIp();
+        expect(_requests(h), ['GET', 'GET', 'GET', 'PUT ip']);
+        expect(h.controller.smartDns?.ip, '81.2.69.160');
+        expect(h.controller.smartDns?.changesLeft, 2);
+      });
+
+      test('another device changes $previous after the GET', () async {
+        final h = await _loaded(authorized: previous);
+        addTearDown(h.close);
+        h.api.onSmartDns = (_) async {
+          final before = h.api.smartDnsWith();
+          h.api.onSmartDns = null;
+          h.api.smartDnsStatus = h.api.smartDnsWith(ip: replacement);
+          return before;
+        };
+        await h.controller.authorizeSmartDnsIp();
+        expect(_requests(h), ['GET', 'GET', 'PUT ip', 'GET']);
+        expect(h.api.smartDnsStatus.ip, replacement);
+        expect(h.api.smartDnsStatus.changesLeft, 3);
+        expect(h.controller.smartDns?.ip, replacement);
+        expect(h.controller.smartDnsFailure, SmartDnsFailure.save);
+      });
+    }
+
+    test('a conflict refreshes the source without authorizing it', () async {
+      final h = await _loaded(authorized: null);
+      addTearDown(h.close);
+      h.api.onSmartDns = (_) async {
+        final before = h.api.smartDnsWith();
+        h.api.smartDnsCallerIp = '81.2.69.161';
+        return before;
+      };
+      await h.controller.authorizeSmartDnsIp();
+      expect(_requests(h), ['GET', 'GET', 'PUT ip', 'GET']);
+      expect(h.controller.smartDnsCurrentIp, '81.2.69.161');
+      expect(h.controller.smartDns?.ip, isNull);
+      expect(h.controller.smartDns?.changesLeft, 3);
+      expect(h.controller.smartDnsFailure, SmartDnsFailure.save);
+      h.api.onSmartDns = null;
+      await h.controller.authorizeSmartDnsIp();
+      expect(h.controller.smartDns?.ip, '81.2.69.161');
+      expect(h.controller.smartDns?.changesLeft, 2);
+      expect(h.controller.smartDnsFailure, isNull);
+    });
+
+    test('a lost preflight GET cannot be a lost authorization', () async {
+      final h = await _loaded(authorized: '81.2.69.161');
+      addTearDown(h.close);
+      h.api.onSmartDns = (_) async => throw _lost;
+      await h.controller.authorizeSmartDnsIp();
+      expect(_requests(h), ['GET', 'GET']);
+      expect(h.controller.smartDns?.ip, '81.2.69.161');
+      expect(h.controller.smartDnsFailure, SmartDnsFailure.save);
+      expect(h.controller.smartDnsLoadFailed, isFalse);
+    });
+
+    test('a tunnel cycle invalidates even a matching preflight', () async {
+      final h = await _loaded(authorized: null);
+      addTearDown(h.close);
+      final reply = Completer<SmartDnsStatus>();
+      h.api.onSmartDns = (_) => reply.future;
+      final change = h.controller.authorizeSmartDnsIp();
+      await pumpEventQueue();
+      expect(_requests(h), ['GET', 'GET']);
+      h.tunnel.emit(connectedAt(frankfurt));
+      await pumpEventQueue();
+      h.tunnel.emit(_idle);
+      await pumpEventQueue();
+      reply.complete(h.api.smartDnsWith());
+      await change;
+      expect(_requests(h), ['GET', 'GET']);
+      expect(h.controller.smartDnsCurrentIp, isNull);
+      expect(h.controller.smartDnsNeedsLoad, isTrue);
+    });
+
     test('is authorized as shown, once read again', () async {
       final h = await _loaded(authorized: null);
       addTearDown(h.close);
@@ -562,6 +755,25 @@ void main() {
     h.api.onSmartDns = null;
     await h.controller.loadSmartDns();
     expect(h.controller.smartDnsLoadFailed, isFalse);
+  });
+
+  test('audit7 SmartDNS must not send a new PUT after sign-out', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    final h = await _loaded(authorized: null);
+    addTearDown(h.close);
+    final answer = Completer<SmartDnsStatus>();
+    final current = h.api.smartDnsWith();
+    h.api.onSmartDns = (_) => answer.future;
+    final change = h.controller.authorizeSmartDnsIp();
+    await pumpEventQueue();
+    expect(_requests(h), ['GET', 'GET']);
+    await h.controller.signOut();
+    expect(h.controller.isSignedIn, isFalse);
+    expect(_requests(h), ['GET', 'GET']);
+    answer.complete(current);
+    await change;
+    expect(_requests(h), ['GET', 'GET']);
   });
 
   test('another account session reads its own state', () async {

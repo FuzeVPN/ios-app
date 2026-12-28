@@ -277,9 +277,15 @@ class SmartDnsStatus {
 abstract interface class SmartDnsApiRepository {
   Future<SmartDnsStatus> smartDns(String token);
 
-  /// Authorizes the address this request comes from, the
-  /// [SmartDnsStatus.currentIp] of a state read on the same network.
-  Future<SmartDnsStatus> authorizeSmartDnsIp(String token);
+  /// Both the source and the address to replace must still match the
+  /// displayed state. A null [expectedIp] requires an empty slot. The
+  /// server checks both before consuming a change and always derives the
+  /// new address from the request itself.
+  Future<SmartDnsStatus> authorizeSmartDnsIp(
+    String token, {
+    required String expectedSourceIp,
+    required String? expectedIp,
+  });
 
   /// [node] is [SmartDnsStatus.defaultChoice] or a server identifier.
   Future<SmartDnsStatus> chooseSmartDnsNode({
@@ -287,6 +293,9 @@ abstract interface class SmartDnsApiRepository {
     required String node,
   });
 
-  /// Withdraws the authorized address; the chosen server is kept.
-  Future<SmartDnsStatus> removeSmartDnsIp(String token);
+  /// Withdraws only the address the user confirmed, keeping the server choice.
+  Future<SmartDnsStatus> removeSmartDnsIp(
+    String token, {
+    required String expectedIp,
+  });
 }

@@ -27,8 +27,8 @@ class VpnDisclosureCancelled implements Exception {
   const VpnDisclosureCancelled();
 }
 
-/// Typed Android storage boundary. Flutter can request only these business
-/// operations; arbitrary native storage keys never cross the method channel.
+/// Account, device and migration operations used by [NativeSecureStore].
+/// The bridge implements [AppPreferenceStore] directly for simple preferences.
 abstract interface class NativeStorageGateway {
   Future<String?> readStoredSessionPayload();
   Future<void> writePendingSessionPayload(String payload);
@@ -37,6 +37,7 @@ abstract interface class NativeStorageGateway {
     required String payload,
     DateTime? serverTime,
   });
+
   /// [cause] is sent as "reason"; the expired flag stays for older bridges.
   Future<SessionTerminationResult> clearStoredSession({
     bool expired = false,
@@ -62,20 +63,6 @@ abstract interface class NativeStorageGateway {
   Future<void> clearStoredLocationMigration({
     required String accountId,
     required String deviceId,
-  });
-
-  Future<String?> readStoredThemeMode();
-  Future<void> writeStoredThemeMode(String value);
-  Future<String?> readStoredLocale();
-  Future<void> writeStoredLocale(String? value);
-  Future<String?> readStoredProtocol();
-  Future<void> writeStoredProtocol(String value);
-  Future<String?> readStoredLocation();
-  Future<void> writeStoredLocation(String value);
-  Future<bool?> readStoredVerificationNeeded({required String accountId});
-  Future<void> writeStoredVerificationNeeded({
-    required String accountId,
-    required bool value,
   });
 }
 
@@ -128,7 +115,11 @@ abstract interface class NativeSessionRenewalGateway {
     bool force = false,
     String? refusedAccessToken,
   });
-  Future<Object?> sessionLogout({String? accountId, String? accessToken});
+  Future<Object?> sessionLogout({
+    String? accountId,
+    String? accessToken,
+    SessionEndCause? deletion,
+  });
 }
 
 /// Non-sensitive settings still use the native encrypted store, but are
@@ -161,6 +152,12 @@ abstract interface class DiagnosticPreferenceStore {
 abstract interface class FavoriteLocationStore {
   Future<Set<String>> readFavoriteLocations();
   Future<void> writeFavoriteLocations(Set<String> locationIds);
+}
+
+/// Encrypted, device-local retry deadlines and unsettled changes of node.
+abstract interface class EnrollmentStateStore {
+  Future<String?> readEnrollmentState();
+  Future<void> writeEnrollmentState(String value);
 }
 
 /// Google Play's own review card (In-App Review API) and the state, kept in
@@ -238,6 +235,17 @@ abstract interface class OfflinePreparedGateway {
   Future<PreparedTarget?> readPreparedTarget({
     required ProtocolPreference preference,
     String? locationId,
+  });
+}
+
+/// Until the first device ID is committed, an enrolment whose answer was
+/// lost is identified by its account and the native WireGuard key.
+abstract interface class WireGuardRegistrationGateway {
+  Future<Location?> readWireGuardRegistration({required String accountId});
+  Future<void> rememberWireGuardRegistration({
+    required String accountId,
+    required String publicKey,
+    required Location location,
   });
 }
 
@@ -368,6 +376,8 @@ class NativeVpnBridge
         NativeSessionBindingGateway,
         NativeSessionRenewalGateway,
         GuestOnboardingStore,
+        AppPreferenceStore,
+        EnrollmentStateStore,
         FavoriteLocationStore,
         DiagnosticPreferenceStore,
         DiagnosticPlatformGateway,
@@ -375,6 +385,7 @@ class NativeVpnBridge
         ForeignVpnProbe,
         SplitTunnelGateway,
         AmneziaNativeGateway,
+        WireGuardRegistrationGateway,
         PreparedVpnGateway,
         OfflinePreparedGateway,
         StealthNativeGateway {
@@ -386,6 +397,14 @@ class NativeVpnBridge
        _events = events ?? const EventChannel(_eventsName);
 
   static const String _channelName = 'com.fuzevpn/android_vpn';
+
+  @override
+  Future<String?> readEnrollmentState() =>
+      _invoke<String>('storageReadEnrollmentState');
+
+  @override
+  Future<void> writeEnrollmentState(String value) =>
+      _invoke<void>('storageWriteEnrollmentState', {'value': value});
 
   @override
   Future<Set<String>> readFavoriteLocations() async {
@@ -408,16 +427,18 @@ class NativeVpnBridge
   final MethodChannel _channel;
   final EventChannel _events;
   final Future<bool> Function()? confirmVpnUse;
-  Future<bool>? _permissionRequest;
+  static final _permissionCheck = Object();
+  ({void Function()? check, Future<bool> result})? _permissionRequest;
 
+  static Map<Object?, Object?> _mapOrEmpty(Object? value) => value is Map
+      ? value.cast<Object?, Object?>()
+      : const <Object?, Object?>{};
+
+  // EventChannel already broadcasts. Let the last cancellation reach Runner
+  // so its next onListen sends a fresh snapshot to the new controller.
   late final Stream<VpnRuntimeState> _states = _events
       .receiveBroadcastStream()
-      .map((Object? value) {
-        final Map<Object?, Object?> map = value is Map
-            ? value.cast<Object?, Object?>()
-            : const <Object?, Object?>{};
-        return VpnRuntimeState.fromWire(map);
-      })
+      .map((value) => VpnRuntimeState.fromWire(_mapOrEmpty(value)))
       .transform(
         StreamTransformer<VpnRuntimeState, VpnRuntimeState>.fromHandlers(
           handleError:
@@ -430,8 +451,7 @@ class NativeVpnBridge
                 );
               },
         ),
-      )
-      .asBroadcastStream();
+      );
 
   @override
   Stream<VpnRuntimeState> get states => _states;
@@ -439,19 +459,13 @@ class NativeVpnBridge
   @override
   Future<VpnRuntimeState> getState() async {
     final Object? value = await _invoke<Object?>('getState');
-    final Map<Object?, Object?> map = value is Map
-        ? value.cast<Object?, Object?>()
-        : const <Object?, Object?>{};
-    return VpnRuntimeState.fromWire(map);
+    return VpnRuntimeState.fromWire(_mapOrEmpty(value));
   }
 
   @override
   Future<SystemVpnProtection> getSystemVpnProtection() async {
     final Object? value = await _invoke<Object?>('getSystemVpnProtection');
-    final Map<Object?, Object?> map = value is Map
-        ? value.cast<Object?, Object?>()
-        : const <Object?, Object?>{};
-    return SystemVpnProtection.fromWire(map);
+    return SystemVpnProtection.fromWire(_mapOrEmpty(value));
   }
 
   @override
@@ -508,24 +522,59 @@ class NativeVpnBridge
       });
 
   @override
-  Future<void> disconnectByUser() => _invoke<void>('disconnectByUser');
+  Future<void> disconnectByUser() {
+    _permissionRequest = null;
+    return _invoke<void>('disconnectByUser');
+  }
 
   @override
-  Future<void> prepareTunnelRequest({required String accountId}) =>
-      _invoke<void>('prepareTunnelRequest', {'account_id': accountId});
+  Future<void> prepareTunnelRequest({required String accountId}) {
+    _permissionRequest = null;
+    return _invoke<void>('prepareTunnelRequest', {'account_id': accountId});
+  }
 
   @override
   Future<void> setAppRequest({required bool pending}) =>
       _invoke<void>('setAppRequest', {'pending': pending});
 
-  @override
-  Future<bool> requestVpnPermission() =>
-      _permissionRequest ??= _requestDisclosedVpnPermission().whenComplete(() {
-        _permissionRequest = null;
-      });
+  /// Carry the initiating attempt through gateway adapters. The session can
+  /// end before the stop command reaches the native channel.
+  static Future<bool> requestPermissionForAttempt(
+    VpnTunnelGateway tunnel,
+    void Function() check,
+  ) => runZoned(
+    tunnel.requestVpnPermission,
+    zoneValues: {_permissionCheck: check},
+  );
 
-  Future<bool> _requestDisclosedVpnPermission() async {
+  @override
+  Future<bool> requestVpnPermission() {
+    final check = Zone.current[_permissionCheck] as void Function()?;
+    check?.call();
+    final pending = _permissionRequest;
+    if (pending != null && identical(pending.check, check)) {
+      return pending.result;
+    }
+
+    // Disconnect retires the request synchronously. An old answer or dialog
+    // must neither authorize the next tap nor clear that tap's pending request.
+    late final Future<bool> result;
+    bool current() => identical(_permissionRequest?.result, result);
+    void checkCurrent() {
+      if (!current()) throw const VpnDisclosureCancelled();
+      check?.call();
+    }
+
+    result = _requestDisclosedVpnPermission(checkCurrent).whenComplete(() {
+      if (current()) _permissionRequest = null;
+    });
+    _permissionRequest = (check: check, result: result);
+    return result;
+  }
+
+  Future<bool> _requestDisclosedVpnPermission(void Function() check) async {
     final status = await _invoke<Object?>('getVpnDisclosureStatus');
+    check();
     if (status is! Map ||
         status['accepted'] is! bool ||
         status['android_permission'] is! bool) {
@@ -541,15 +590,57 @@ class NativeVpnBridge
       if (confirm == null || !await confirm()) {
         throw const VpnDisclosureCancelled();
       }
+      check();
     }
     // Android persists the current disclosure only after permission is granted.
     // It rechecks the session and both permissions before starting any engine.
-    return await _invoke<bool>(
-          'requestVpnPermission',
-          needsDisclosure ? const {'disclosure_accepted': true} : null,
-        ) ??
-        false;
+    final granted = await _invoke<bool>(
+      'requestVpnPermission',
+      needsDisclosure ? const {'disclosure_accepted': true} : null,
+    );
+    check();
+    return granted ?? false;
   }
+
+  @override
+  Future<Location?> readWireGuardRegistration({
+    required String accountId,
+  }) async {
+    final value = await _invoke<Object?>('readWireGuardRegistration', {
+      'account_id': accountId,
+    });
+    if (value == null) return null;
+    if (value is Map) {
+      try {
+        return Location.fromJson({
+          'id': value['location_id'],
+          'city': value['city'],
+          'country_code': value['country_code'],
+          'display_name': value['location_name'],
+          'supported_protocols': ['wireguard'],
+        });
+      } on FormatException {
+        throw const NativeVpnException('secure_storage_corrupt');
+      }
+    }
+    throw const NativeVpnException('secure_storage_corrupt');
+  }
+
+  @override
+  Future<void> rememberWireGuardRegistration({
+    required String accountId,
+    required String publicKey,
+    required Location location,
+  }) => _invoke<void>('rememberWireGuardRegistration', {
+    'account_id': accountId,
+    'public_key': publicKey,
+    'location_id': location.id,
+    'location_name': location.displayName,
+    'city': Location.isNativeDisplayName(location.city)
+        ? location.city
+        : location.displayName,
+    'country_code': location.countryCode,
+  });
 
   @override
   Future<String> getOrCreateWireGuardPublicKey({
@@ -677,7 +768,9 @@ class NativeVpnBridge
     };
     final String? notAfterValue = map['not_after'] as String?;
     final Object? retryAfter = map['retry_after_seconds'];
+    final release = map['pending_release'];
     return OpenVpnCertificateStatus(
+      pendingRelease: release == null ? null : _releaseId(release),
       phase: phase,
       notAfter: notAfterValue == null
           ? null
@@ -734,7 +827,6 @@ class NativeVpnBridge
     'dns': configuration.dns,
     'server_public_key': configuration.serverPublicKey,
     'endpoint': configuration.endpoint,
-    'allowed_ips': configuration.allowedIps,
     ...configuration.network.toWire(),
     'location_id': location.id,
     'location_name': location.displayName,
@@ -976,15 +1068,40 @@ class NativeVpnBridge
   });
 
   @override
-  Future<void> disconnect() => _invoke<void>('disconnect');
+  Future<void> disconnect() {
+    _permissionRequest = null;
+    return _invoke<void>('disconnect');
+  }
+
+  static String _releaseId(Object? value) {
+    if (value is! String ||
+        value.length != 64 ||
+        !RegExp(r'^[0-9a-f]{64}$').hasMatch(value)) {
+      throw const NativeVpnException('openvpn_identity_store_failed');
+    }
+    return value;
+  }
 
   @override
-  Future<void> clearOpenVpnIdentity({
+  Future<String> markOpenVpnRelease({
     required String accountId,
     required String deviceId,
+  }) async => _releaseId(
+    await _invoke<Object?>('markOpenVpnRelease', {
+      'account_id': accountId,
+      'device_id': deviceId,
+    }),
+  );
+
+  @override
+  Future<void> clearReleasedOpenVpnIdentity({
+    required String accountId,
+    required String deviceId,
+    required String releaseId,
   }) => _invoke<void>('clearOpenVpnIdentity', <String, Object>{
     'account_id': accountId,
     'device_id': deviceId,
+    'release_id': _releaseId(releaseId),
   });
 
   @override
@@ -1073,14 +1190,21 @@ class NativeVpnBridge
   );
 
   @override
-  Future<Object?> sessionLogout({String? accountId, String? accessToken}) =>
-      _invokeSession(
-        'sessionLogout',
-        accountId,
-        extra: <String, Object>{
-          if (accessToken != null) 'access_token': accessToken,
-        },
-      );
+  Future<Object?> sessionLogout({
+    String? accountId,
+    String? accessToken,
+    SessionEndCause? deletion,
+  }) {
+    _permissionRequest = null;
+    return _invokeSession(
+      'sessionLogout',
+      accountId,
+      extra: <String, Object>{
+        if (accessToken != null) 'access_token': accessToken,
+        if (deletion != null) 'reason': deletion.name,
+      },
+    );
+  }
 
   Future<Object?> _invokeSession(
     String method,
@@ -1215,12 +1339,15 @@ class NativeVpnBridge
   Future<SessionTerminationResult> clearStoredSession({
     bool expired = false,
     SessionEndCause? cause,
-  }) async => SessionTerminationResult.fromWire(
-    await _invoke<Object?>('storageClearSession', <String, Object>{
-      'session_expired': expired,
-      if (cause != null) 'reason': cause.name,
-    }),
-  );
+  }) async {
+    _permissionRequest = null;
+    return SessionTerminationResult.fromWire(
+      await _invoke<Object?>('storageClearSession', <String, Object>{
+        'session_expired': expired,
+        if (cause != null) 'reason': cause.name,
+      }),
+    );
+  }
 
   @override
   bool get supportsCorruptStorageReset => PlatformFeatures.isIos;
@@ -1230,6 +1357,7 @@ class NativeVpnBridge
     if (!supportsCorruptStorageReset) {
       throw const NativeVpnException('native_bridge_unavailable');
     }
+    _permissionRequest = null;
     return SessionTerminationResult.fromWire(
       await _invoke<Object?>('storageResetCorruptStore', <String, Object>{
         'confirmed': true,
@@ -1315,11 +1443,10 @@ class NativeVpnBridge
   });
 
   @override
-  Future<String?> readStoredThemeMode() =>
-      _invoke<String>('storageReadThemeMode');
+  Future<String?> readThemeMode() => _invoke<String>('storageReadThemeMode');
 
   @override
-  Future<void> writeStoredThemeMode(String value) =>
+  Future<void> writeThemeMode(String value) =>
       _invoke<void>('storageWriteThemeMode', <String, Object>{'value': value});
 
   @override
@@ -1379,10 +1506,10 @@ class NativeVpnBridge
   }
 
   @override
-  Future<String?> readStoredLocale() => _invoke<String>('storageReadLocale');
+  Future<String?> readLocale() => _invoke<String>('storageReadLocale');
 
   @override
-  Future<void> writeStoredLocale(String? value) => _invoke<void>(
+  Future<void> writeLocale(String? value) => _invoke<void>(
     'storageWriteLocale',
     value == null
         ? const <String, Object?>{}
@@ -1390,33 +1517,33 @@ class NativeVpnBridge
   );
 
   @override
-  Future<String?> readStoredProtocol() =>
+  Future<String?> readSelectedProtocol() =>
       _invoke<String>('storageReadProtocol');
 
   @override
-  Future<void> writeStoredProtocol(String value) =>
+  Future<void> writeSelectedProtocol(String value) =>
       _invoke<void>('storageWriteProtocol', <String, Object>{'value': value});
 
   @override
-  Future<String?> readStoredLocation() =>
+  Future<String?> readSelectedLocation() =>
       _invoke<String>('storageReadLocation');
 
   @override
-  Future<void> writeStoredLocation(String value) =>
+  Future<void> writeSelectedLocation(String value) =>
       _invoke<void>('storageWriteLocation', <String, Object>{'value': value});
 
   @override
-  Future<bool?> readStoredVerificationNeeded({required String accountId}) =>
+  Future<bool?> readVerificationNeeded({required String userId}) =>
       _invoke<bool>('storageReadVerificationNeeded', <String, Object>{
-        'account_id': accountId,
+        'account_id': userId,
       });
 
   @override
-  Future<void> writeStoredVerificationNeeded({
-    required String accountId,
+  Future<void> writeVerificationNeeded({
+    required String userId,
     required bool value,
   }) => _invoke<void>('storageWriteVerificationNeeded', <String, Object>{
-    'account_id': accountId,
+    'account_id': userId,
     'value': value,
   });
 
@@ -1478,8 +1605,11 @@ class NativeVpnBridge
     'disconnectByUser' ||
     'prepareTunnelRequest' ||
     'setAppRequest' ||
+    'getVpnDisclosureStatus' ||
     'requestVpnPermission' ||
     'getOrCreateWireGuardPublicKey' ||
+    'readWireGuardRegistration' ||
+    'rememberWireGuardRegistration' ||
     'renewRevokedWireGuardKey' ||
     'getOrCreateAmneziaPublicKey' ||
     'connectAmneziaWg' ||
@@ -1497,6 +1627,7 @@ class NativeVpnBridge
     'connectCachedWireGuard' ||
     'connectOpenVpn' ||
     'disconnect' ||
+    'markOpenVpnRelease' ||
     'clearOpenVpnIdentity' ||
     'getOpenVpnRevocation' ||
     'cleanRevokedOpenVpnIdentity' ||
@@ -1531,6 +1662,8 @@ class NativeVpnBridge
     'storageClearLocationMigration' ||
     'storageReadThemeMode' ||
     'storageWriteThemeMode' ||
+    'storageReadEnrollmentState' ||
+    'storageWriteEnrollmentState' ||
     'storageReadReviewPrompt' ||
     'storageWriteReviewPrompt' ||
     'requestInAppReview' ||
@@ -1576,10 +1709,7 @@ class NativeSecureStore
         SessionRenewalStore,
         GuestCredentialStore,
         GuestSessionRenewalStore,
-        GuestOnboardingStore,
-        AppPreferenceStore,
-        FavoriteLocationStore,
-        DiagnosticPreferenceStore {
+        GuestOnboardingStore {
   NativeSecureStore(this._store);
 
   // Marks this version's own unscoped writes for bridges without a binding
@@ -1673,43 +1803,6 @@ class NativeSecureStore
   );
 
   @override
-  Future<Set<String>> readFavoriteLocations() async {
-    final store = _store;
-    if (store is! FavoriteLocationStore) return const <String>{};
-    return (store as FavoriteLocationStore).readFavoriteLocations();
-  }
-
-  @override
-  Future<void> writeFavoriteLocations(Set<String> locationIds) async {
-    final store = _store;
-    if (store is! FavoriteLocationStore) {
-      throw const NativeVpnException('native_bridge_unavailable');
-    }
-    await (store as FavoriteLocationStore).writeFavoriteLocations(locationIds);
-  }
-
-  @override
-  Future<bool> readAutomaticDiagnostics({required String userId}) async {
-    final store = _store;
-    return store is DiagnosticPreferenceStore
-        ? await (store as DiagnosticPreferenceStore).readAutomaticDiagnostics(
-            userId: userId,
-          )
-        : false;
-  }
-
-  @override
-  Future<void> writeAutomaticDiagnostics(String? userId) async {
-    final store = _store;
-    if (store is! DiagnosticPreferenceStore) {
-      throw const NativeVpnException('native_bridge_unavailable');
-    }
-    await (store as DiagnosticPreferenceStore).writeAutomaticDiagnostics(
-      userId,
-    );
-  }
-
-  @override
   Future<AuthSession?> readSession() async {
     final String? raw = await _store.readStoredSessionPayload();
     if (raw == null) return null;
@@ -1778,7 +1871,8 @@ class NativeSecureStore
   @override
   Future<SessionTerminationResult> clearSessionFor(SessionEndCause cause) =>
       _store.clearStoredSession(
-        expired: cause == SessionEndCause.expired ||
+        expired:
+            cause == SessionEndCause.expired ||
             cause == SessionEndCause.abandoned,
         cause: cause,
       );
@@ -1824,10 +1918,15 @@ class NativeSecureStore
   /// `{logout: queued}`: written durably, sent by native code until the
   /// server answers. `{logout: unsent}`: nothing written.
   @override
-  Future<bool> logoutSession({String? userId, String? accessToken}) async {
+  Future<bool> logoutSession({
+    String? userId,
+    String? accessToken,
+    SessionEndCause? deletion,
+  }) async {
     final Object? value = await _renewalGateway.sessionLogout(
       accountId: userId,
       accessToken: accessToken,
+      deletion: deletion,
     );
     return switch (value is Map ? value['logout'] : null) {
       'queued' => true,
@@ -1950,44 +2049,6 @@ class NativeSecureStore
     accountId: userId,
     deviceId: deviceId,
   );
-
-  @override
-  Future<String?> readThemeMode() => _store.readStoredThemeMode();
-
-  @override
-  Future<void> writeThemeMode(String value) =>
-      _store.writeStoredThemeMode(value);
-
-  @override
-  Future<String?> readLocale() => _store.readStoredLocale();
-
-  @override
-  Future<void> writeLocale(String? languageCode) =>
-      _store.writeStoredLocale(languageCode);
-
-  @override
-  Future<String?> readSelectedProtocol() => _store.readStoredProtocol();
-
-  @override
-  Future<void> writeSelectedProtocol(String value) =>
-      _store.writeStoredProtocol(value);
-
-  @override
-  Future<String?> readSelectedLocation() => _store.readStoredLocation();
-
-  @override
-  Future<void> writeSelectedLocation(String value) =>
-      _store.writeStoredLocation(value);
-
-  @override
-  Future<bool?> readVerificationNeeded({required String userId}) =>
-      _store.readStoredVerificationNeeded(accountId: userId);
-
-  @override
-  Future<void> writeVerificationNeeded({
-    required String userId,
-    required bool value,
-  }) => _store.writeStoredVerificationNeeded(accountId: userId, value: value);
 }
 
 void _checkGuestOnboardingUserId(String value) {

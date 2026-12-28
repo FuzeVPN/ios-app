@@ -11,7 +11,7 @@ extension _GoogleAccountOperations on VpnAppController {
     return GoogleIdentitySnapshot(
       userId: profile?.userId,
       accessToken: token,
-      session: _identityOf(_session),
+      session: sessionIdentity,
       scope: _sessionOperation,
       isGuest: profile?.isGuest == true,
       canManageAccount:
@@ -25,45 +25,46 @@ extension _GoogleAccountOperations on VpnAppController {
       identical(before.scope, _sessionOperation) &&
       _sessionOperation.isCurrent &&
       before.userId == profile?.userId &&
-      identical(before.session, _identityOf(_session));
+      identical(before.session, sessionIdentity);
+
+  bool _ownsGoogleIntent(
+    GoogleIdentitySnapshot before,
+    bool Function() current,
+  ) => _googleIdentityMatches(before) && current();
+
+  bool _googleProfile(UserProfile user) =>
+      GuestAccountsController._isPersonal(user) &&
+      user.authMethods?.contains('google') == true;
 
   bool _canBeginGoogle(GoogleAuthPurpose purpose) {
     if (_disposed ||
         _isAuthenticating ||
         sessionTermination != null ||
         isIdentityBusy ||
-        isConnecting ||
-        _guestActionOwner != null ||
-        _guestRenewing ||
-        _guestResuming ||
-        _guestRetryDelay != null) {
+        _guestFlowBusy) {
       return false;
     }
     if (purpose == GoogleAuthPurpose.claim) {
-      return profile?.isGuest == true && profile?.canClaimAccount == true;
+      return canSubmitGuestClaim;
     }
     // Association from the profile is a separate future screen. Authenticate
     // may deliberately replace a guest or restricted Play session after proof.
     return purpose == GoogleAuthPurpose.authenticate &&
-        (_session == null ||
-            profile?.isGuest == true ||
-            profile?.profileRedacted == true);
+        (_session == null || _separateLogin);
   }
 
   void _googleChanged() {
     if (_disposed) return;
-    if (_googleAuth.hasPendingIntent &&
-        profile?.isGuest == true &&
-        _guestActionOwner == null) {
-      _googleGuestOwner = Object();
-      _guestActionOwner = _googleGuestOwner;
-    } else if (!_googleAuth.hasPendingIntent &&
-        identical(_guestActionOwner, _googleGuestOwner)) {
-      _guestActionOwner = null;
-      _googleGuestOwner = null;
+    if (_googleAuth.hasPendingIntent) {
+      if (profile?.isGuest == true && _guestActionOwner == null) {
+        _guestActionOwner = _googleGuestOwner = Object();
+      }
+    } else {
+      if (identical(_guestActionOwner, _googleGuestOwner)) {
+        _guestActionOwner = _googleGuestOwner = null;
+      }
+      _scheduleSessionUpgrade();
     }
-    // A conversion deferred behind the intent runs once it has ended.
-    if (!_googleAuth.hasPendingIntent) _scheduleSessionUpgrade();
     notifyListeners();
   }
 
@@ -72,24 +73,42 @@ extension _GoogleAccountOperations on VpnAppController {
     GoogleIdentitySnapshot before,
     bool Function() isCurrent,
   ) async {
-    if (!_googleIdentityMatches(before) || !isCurrent()) return false;
+    if (!_ownsGoogleIntent(before, isCurrent)) return false;
     // The server owns the expiry of the session it just delivered; /me below
     // proves it valid even if the device clock runs ahead.
     final candidate = result.session;
     final verified = await _api.me(candidate.accessToken);
-    if (!_googleIdentityMatches(before) || !isCurrent()) return false;
-    if (verified.isGuest ||
-        verified.profileRedacted ||
-        !verified.canManageAccount ||
-        verified.authMethods?.contains('google') != true) {
-      throw const ApiProtocolException();
-    }
+    if (!_ownsGoogleIntent(before, isCurrent)) return false;
+    if (!_googleProfile(verified)) throw const ApiProtocolException();
     if (_session != null) {
       // Only the explicit login screen reaches here; the guest is kept until
       // the candidate is proven. No subscription, device or key is transferred.
       final store = _guestStore;
-      if (store != null) await store.writeGuestAutoResume(false);
-      if (!_googleIdentityMatches(before) || !isCurrent()) return false;
+      if (store != null) {
+        final operation = _sessionOperation;
+        var restoreResume = false;
+        try {
+          await _sessionWrite(operation, () async {
+            final enabled = before.isGuest && await store.readGuestAutoResume();
+            if (!_ownsGoogleIntent(before, isCurrent)) return;
+            restoreResume = enabled;
+            await store.writeGuestAutoResume(false);
+          });
+          if (!_ownsGoogleIntent(before, isCurrent)) return false;
+          // No await between this decision and starting the old session's end.
+          restoreResume = false;
+        } finally {
+          // Back or a failed write leaves the guest in place. Serialize the
+          // repair with logout and conversion so neither can be undone.
+          if (restoreResume && operation.isCurrent) {
+            await _sessionWrite(operation, () async {
+              if (_googleIdentityMatches(before) && profile?.isGuest == true) {
+                await store.writeGuestAutoResume(true);
+              }
+            });
+          }
+        }
+      }
       final oldToken = token;
       // Written by native code before the end erases the session, as in
       // _signOut.
@@ -109,23 +128,16 @@ extension _GoogleAccountOperations on VpnAppController {
       final restored = await _setSession(
         candidate,
         verificationNeeded: verified.emailVerified == false,
+        verificationEmailUnsent: result.verificationEmailSent == false,
         authorizationCurrent: isCurrent,
       );
       // The candidate, whatever renewal of its access token is current.
-      final bool candidateKept = identical(
-        _identityOf(_session),
-        _identityOf(candidate),
-      );
+      final candidateKept = identical(sessionIdentity, _identityOf(candidate));
       if (!isCurrent()) {
         if (candidateKept && operation.isCurrent) {
           await _terminateSession();
         }
         return false;
-      }
-      if (restored &&
-          result.verificationEmailSent == false &&
-          verified.emailVerified == false) {
-        notice = _controllerNotice('account_created_email_unavailable');
       }
       // Profile/catalog restoration may need a retry after the candidate was
       // already verified and durably committed. That is an admitted session,
@@ -146,27 +158,28 @@ extension _GoogleAccountOperations on VpnAppController {
     GoogleIdentitySnapshot before,
     bool Function() isCurrent,
   ) async {
-    if (!_googleIdentityMatches(before) ||
-        !isCurrent() ||
+    if (!_ownsGoogleIntent(before, isCurrent) ||
         before.userId == null ||
         before.accessToken == null) {
       return false;
     }
+    final read = _beginGuestProfileRead();
     final next = await _api.me(before.accessToken!);
-    if (!_googleIdentityMatches(before) || !isCurrent()) return false;
+    if (!_ownsGoogleIntent(before, isCurrent)) return false;
     if (next.userId != before.userId) throw const ApiProtocolException();
-    if (next.isGuest ||
-        next.profileRedacted ||
-        !next.canManageAccount ||
-        next.authMethods?.contains('google') != true) {
+    if (!_googleProfile(next)) return false;
+    final resolved = _resolveClaimProfile(read, next);
+    if (resolved == null || resolved.authMethods?.contains('google') != true) {
       return false;
     }
     // Only the initiating session receives personal permissions. Conversion
     // changes profile metadata, never the bearer, logical device or live VPN.
-    _publishClaimedProfile(next, byEmail: false);
+    _publishClaimedProfile(resolved, byEmail: false);
     await _forgetClaimedGuest(_sessionOperation);
     if (!isCurrent() || !_googleIdentityMatches(before)) return false;
-    _announceClaimedAccount();
+    _announceClaimedAccount(
+      emailUnsent: _googleAuth.claimEmailUnsent && mayNeedEmailVerification,
+    );
     return true;
   }
 }

@@ -18,8 +18,8 @@ version x.y.z+build of pubspec.yaml. A build name other than pubspec.yaml's
 fails unless --allow-build-name-override acknowledges it; a build number other
 than pubspec.yaml's is accepted (flutter build ipa --build-number).
 
-With --require-head, the tag must also name the commit being built: the
-tracked files have no uncommitted change, and both the local tag and the
+With --require-head, the tracked files have no uncommitted change, no extra
+Go source or Flutter asset is picked up by the build and both the local tag and the
 tag of the public repository resolve to HEAD. A published tag never moves:
 a second build of the same version gets a new build number, hence a new tag.
 
@@ -86,11 +86,6 @@ def pubspec_version(pubspec):
     return version, None if build is None else build_number(build, "pubspec.yaml build number")
 
 
-def app_version(pubspec):
-    """The x.y.z part of pubspec.yaml's version."""
-    return pubspec_version(pubspec)[0]
-
-
 def ios_repository(notices):
     """The iOS value of sourceCodeRepository."""
     match = REPOSITORY.search(notices)
@@ -139,11 +134,6 @@ def source(root=ROOT, version=None, build=None, allow_override=False):
     return ios_repository(notices), tag_name(version, build)
 
 
-def source_url(root=ROOT, version=None, build=None, allow_override=False):
-    repository, tag = source(root, version, build, allow_override)
-    return "%s/tree/%s" % (repository, tag)
-
-
 def http_status(url, run=subprocess.run):
     """Status of an anonymous GET, without following redirects.
 
@@ -160,7 +150,7 @@ def http_status(url, run=subprocess.run):
     except (OSError, subprocess.TimeoutExpired) as error:
         raise SystemExit("error: could not query %s: %s" % (url, error))
     code = result.stdout.strip()
-    if not re.fullmatch(r"[0-9]{3}", code) or code == "000":
+    if result.returncode or not re.fullmatch(r"[0-9]{3}", code) or code == "000":
         detail = result.stderr.strip() or "curl exit status %d" % result.returncode
         raise SystemExit("error: could not query %s: %s" % (url, detail))
     return int(code)
@@ -211,6 +201,36 @@ def taken(tag, where, commit, head):
         "tag HEAD with its own ios-v<version>-<build> tag." % (tag, where, commit, head))
 
 
+def check_build_inputs(run, root):
+    """Include the AmneziaWG test overlay and Flutter resolution variants.
+
+    The patcher needs the files under testdata even during initialization.
+    With no --exclude-standard, Git also returns files ignored by local rules.
+    -v marks assume-unchanged and skip-worktree entries, which status can miss.
+    Only ordinary tracked files (H) can be checked against the tagged commit.
+    """
+    # Native sources, shared settings, resources and the Xcode project are
+    # tracked too. Check index flags independently of generated local files.
+    records = git(["ls-files", "--cached", "-v", "-z"], run, root)
+    records += git(["ls-files", "--others", "-v", "-z", "--",
+                   ":(glob)ios/engine/**/*.go", "ios/engine/include",
+                   "ios/engine/go.mod", "ios/engine/go.sum", ":(glob)ios/engine/*.patch",
+                   "tools/build-engine.sh", "tools/lib/common.sh",
+                   "tools/dependency-pins.json", "tools/lib/patch_engine_modules.py",
+                   "ios/PacketTunnel/OpenVPN/Overrides", "ios/Runner/Assets.xcassets",
+                   ":(exclude,glob)ios/**/.DS_Store", ":(exclude,glob)assets/**/.DS_Store",
+                   ":(exclude,glob)licenses/**/.DS_Store",
+                   "assets", "licenses", "pubspec.yaml", "pubspec.lock", "l10n.yaml",
+                   ":(glob)lib/**/*.dart", ":(glob)lib/l10n/*.arb"],
+                  run, root)
+    unexpected = [item[2:] for item in records.split("\0") if item and not item.startswith("H ")]
+    if unexpected:
+        raise SystemExit(
+            "error: untracked or hidden build inputs (%s). Check the files and "
+            "their Git index flags before archiving the tagged commit."
+            % ", ".join(unexpected[:5]))
+
+
 def clean_head(tag, run, root):
     """HEAD, once the tracked files are committed and the local tag names it."""
     head = commit_of(git(["rev-parse", "--verify", "HEAD^{commit}"], run, root), "HEAD")
@@ -235,6 +255,7 @@ def clean_head(tag, run, root):
     local = commit_of(local, "tag " + tag)
     if local != head:
         raise taken(tag, "", local, head)
+    check_build_inputs(run, root)
     return head
 
 

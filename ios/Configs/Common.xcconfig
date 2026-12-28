@@ -13,4 +13,5 @@ FUZE_TUNNEL_PROVISIONING_PROFILE =
 // Public identifiers of the iOS OAuth client. An empty ID disables sign-in.
 FUZE_GOOGLE_IOS_CLIENT_ID =
 FUZE_GOOGLE_REVERSED_CLIENT_ID = com.fuzevpn.ios.oauth-disabled
+FUZE_STAGING_API_HOST =
 #include? "Signing.local.xcconfig"

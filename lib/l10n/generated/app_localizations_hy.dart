@@ -301,7 +301,7 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Խորհուրդ է տրվում։ FuzeVPN-ն օգտագործում է ամենաարագ կապը և փոխում է արձանագրությունը միայն այն դեպքում, եթե Ձեր ցանցն այն արգելափակում է։ Դուք ոչինչ կարգավորելու կարիք չունեք։';
+      'Խորհուրդ է տրվում։ Եթե կապը չի հաստատվում կամ դադարում է արձագանքել, FuzeVPN-ը կարող է փորձել մեկ այլ արձանագրություն։ Դուք ոչինչ կարգավորելու կարիք չունեք։';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -395,6 +395,9 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get verification_resend => 'Նորից ուղարկել նամակը';
+
+  @override
+  String get verification_requestReceived => 'Ձեր հարցումը ստացվել է։';
 
   @override
   String get migration_title => 'Վայրի փոփոխություն';
@@ -584,7 +587,7 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'Հավելվածից դուրս գալիս VPN-ը մնում է միացված։ Այն անջատելու համար օգտագործեք «Կապ» ներդիրի «Անջատել» կոճակը։';
+      'VPN-ը կարող է աշխատել հետին պլանում։ OpenVPN-ի վկայագիրը թարմացնելիս կապը կարող է ընդհատվել, իսկ վերամիացումը՝ ուշանալ։ Այն անջատելու համար օգտագործեք «Կապ» ներդիրի «Անջատել» կոճակը։';
 
   @override
   String get theme_system => 'Համակարգային';
@@ -905,6 +908,7 @@ class AppLocalizationsHy extends AppLocalizations {
       'network_captive_portal': 'Անհրաժեշտ է մուտք գործել ցանց',
       'network_unvalidated': 'Ցանց առանց ինտերնետի',
       'api_unreachable': 'FuzeVPN-ը չի պատասխանում',
+      'guest_checkout_pending': 'Վճարումն ընթացքի մեջ է',
       'guest_claim_pending': 'Չավարտված գնում',
       'other': 'Ծառայությունը հասանելի չէ',
     });
@@ -977,8 +981,10 @@ class AppLocalizationsHy extends AppLocalizations {
           'Թվում է՝ այս ցանցը ինտերնետ հասանելիություն չի տալիս։ Փորձեք այլ ցանց։',
       'api_unreachable':
           'FuzeVPN-ը չի պատասխանում այս ցանցից։ Փորձեք ավելի ուշ կամ օգտագործեք այլ ցանց։',
+      'guest_checkout_pending':
+          'Կայքում այս հասցեի համար վճարման գործողություն է ընթանում։ Նորից փորձեք, երբ այն ավարտվի։',
       'guest_claim_pending':
-          'Կայքում կատարված գնումն այս հասցեի համար դեռ ավարտված չէ։ Բացեք նամակը, որը հենց նոր ուղարկեցինք ձեզ։',
+          'Կայքում կատարված գնումն այս հասցեի համար դեռ ավարտված չէ։ Բացեք էլեկտրոնային փոստով ստացած հղումը կամ դիմեք աջակցության ծառայությանը։',
       'other': 'Սերվերում սխալ է տեղի ունեցել։ Նորից փորձեք ավելի ուշ։',
     });
     return '$_temp0';
@@ -1055,9 +1061,9 @@ class AppLocalizationsHy extends AppLocalizations {
           'WireGuard-ի ինքնությունն արդեն օգտագործվում է',
       'wireguard_configuration_invalid': 'Անվավեր WireGuard կազմաձևում',
       'wireguard_operation_pending': 'WireGuard-ի գործողությունը դեռ ակտիվ է',
-      'wireguard_start_failed': 'WireGuard-ի մեկնարկը մերժվել է',
+      'wireguard_start_failed': '$protocol-ի մեկնարկը մերժվել է',
       'wireguard_stop_timeout': 'WireGuard-ի դադարեցումը չի հաստատվել',
-      'wireguard_handshake_timeout': 'WireGuard-ը չի պատասխանում',
+      'wireguard_handshake_timeout': '$protocol-ը չի պատասխանում',
       'openvpn_connection_timeout': 'OpenVPN-ը չի պատասխանում',
       'openvpn_core_unavailable': 'OpenVPN շարժիչը հասանելի չէ',
       'openvpn_operation_pending': 'OpenVPN սեսիան դեռ ակտիվ է',
@@ -1208,7 +1214,7 @@ class AppLocalizationsHy extends AppLocalizations {
       'wireguard_operation_pending':
           'Նախորդ WireGuard գործողությունը դեռ չի ազատել իր համակարգային ծառայությունը։',
       'wireguard_start_failed':
-          'WireGuard շարժիչը մերժել է կազմաձևման ակտիվացումը։',
+          '$protocol շարժիչը մերժել է կազմաձևման ակտիվացումը։',
       'wireguard_stop_timeout':
           'WireGuard ծառայությունը սահմանված ժամանակում չհաստատեց VPN միջերեսի ազատումը։',
       'wireguard_handshake_timeout':
@@ -1293,8 +1299,7 @@ class AppLocalizationsHy extends AppLocalizations {
           'OpenVPN-ի միջուկին ուղղված JNI կանչը գերազանցել է առավելագույն թույլատրելի տևողությունը։',
       'openvpn_start_failed':
           'Android ծառայությունը պատրաստ է, բայց OpenVPN-ի միջուկը չընդունեց պրոֆիլի մեկնարկը։',
-      'openvpn_connection_failed':
-          'OpenVPN-ի միջուկը կանգ առավ՝ նախքան CONNECTED իրադարձության թողարկումը։',
+      'openvpn_connection_failed': 'Հավելվածում սկսեք նոր միացում։',
       'openvpn_core_status_error':
           'OpenVPN-ի համակարգային ցիկլը սխալով ավարտվեց՝ առանց ավելի կոնկրետ վերջնական իրադարձության։',
       'openvpn_stopped_before_connected':
@@ -2284,6 +2289,10 @@ class AppLocalizationsHy extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'Ձեր հաշիվը ստեղծվել է։ Ձեր բաժանորդագրությունը և VPN-ի հասանելիությունը պահպանված են։';
+
+  @override
+  String get guest_claimRecovered =>
+      'Ձեր նախկինում ստեղծած հաշիվը վերականգնվել է։ Հենց նոր մուտքագրած էլփոստի հասցեն և գաղտնաբառը չեն պահպանվել։';
 
   @override
   String get guest_emailExists =>

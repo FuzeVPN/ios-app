@@ -301,7 +301,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'Tavsiya etiladi. FuzeVPN eng tezkor ulanishdan foydalanadi va protokolni faqat tarmog‘ingiz bu ulanishni bloklasa almashtiradi. Hech narsani sozlashingiz shart emas.';
+      'Tavsiya etiladi. Agar ulanish amalga oshmasa yoki javob bermay qolsa, FuzeVPN boshqa protokolni sinab koʻrishi mumkin. Hech narsani sozlashingiz shart emas.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -395,6 +395,9 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get verification_resend => 'Xatni qayta yuborish';
+
+  @override
+  String get verification_requestReceived => 'Soʻrovingiz qabul qilindi.';
 
   @override
   String get migration_title => 'Joylashuvni oʻzgartirish';
@@ -588,7 +591,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'Ilovadan chiqqaningizda ham VPN ishlashda davom etadi. Uni toʻxtatish uchun Ulanish boʻlimidagi Uzish tugmasidan foydalaning.';
+      'VPN fonda ishlashi mumkin. OpenVPN sertifikati yangilanayotganda ulanish uzilishi va qayta ulanish kechikishi mumkin. Uni toʻxtatish uchun Ulanish boʻlimidagi Uzish tugmasidan foydalaning.';
 
   @override
   String get theme_system => 'Tizim';
@@ -913,6 +916,7 @@ class AppLocalizationsUz extends AppLocalizations {
       'network_captive_portal': 'Tarmoqqa kirish talab qilinadi',
       'network_unvalidated': 'Internetsiz tarmoq',
       'api_unreachable': 'FuzeVPN javob bermayapti',
+      'guest_checkout_pending': 'Toʻlov amalga oshirilmoqda',
       'guest_claim_pending': 'Xarid hali yakunlanmagan',
       'other': 'Xizmat mavjud emas',
     });
@@ -992,8 +996,10 @@ class AppLocalizationsUz extends AppLocalizations {
           'Bu tarmoq internetga kirish bermayotganga oʻxshaydi. Boshqa tarmoqni sinab koʻring.',
       'api_unreachable':
           'FuzeVPN bu tarmoqdan javob bermayapti. Keyinroq qayta urinib koʻring yoki boshqa tarmoqdan foydalaning.',
+      'guest_checkout_pending':
+          'Veb-saytda ushbu manzil uchun toʻlov amali bajarilmoqda. Amal tugagach, qayta urinib koʻring.',
       'guest_claim_pending':
-          'Veb-saytda qilingan xarid ushbu manzil uchun yakunlanishini kutmoqda. Hozirgina sizga yuborgan xatimizni oching.',
+          'Veb-saytda qilingan xarid ushbu manzil uchun yakunlanishini kutmoqda. Elektron pochta orqali olgan havolani oching yoki yordam xizmatiga murojaat qiling.',
       'other': 'Serverda xatolik yuz berdi. Keyinroq qayta urinib koʻring.',
     });
     return '$_temp0';
@@ -1073,9 +1079,9 @@ class AppLocalizationsUz extends AppLocalizations {
           'WireGuard identifikatori allaqachon ishlatilmoqda',
       'wireguard_configuration_invalid': 'WireGuard sozlamalari notoʻgʻri',
       'wireguard_operation_pending': 'WireGuard amali hali faol',
-      'wireguard_start_failed': 'WireGuard’ni ishga tushirish rad etildi',
+      'wireguard_start_failed': '$protocol’ni ishga tushirish rad etildi',
       'wireguard_stop_timeout': 'WireGuard toʻxtatilishi tasdiqlanmadi',
-      'wireguard_handshake_timeout': 'WireGuard javob bermadi',
+      'wireguard_handshake_timeout': '$protocol javob bermadi',
       'openvpn_connection_timeout': 'OpenVPN javob bermadi',
       'openvpn_core_unavailable': 'OpenVPN dvigateli mavjud emas',
       'openvpn_operation_pending': 'OpenVPN seansi hali faol',
@@ -1228,7 +1234,7 @@ class AppLocalizationsUz extends AppLocalizations {
       'wireguard_operation_pending':
           'Oldingi WireGuard amali hali ichki xizmatini boʻshatmagan.',
       'wireguard_start_failed':
-          'WireGuard dvigateli sozlamani faollashtirishni rad etdi.',
+          '$protocol dvigateli sozlamani faollashtirishni rad etdi.',
       'wireguard_stop_timeout':
           'WireGuard xizmati belgilangan vaqt ichida VPN interfeysini boʻshatganini tasdiqlamadi.',
       'wireguard_handshake_timeout':
@@ -1311,8 +1317,7 @@ class AppLocalizationsUz extends AppLocalizations {
           'OpenVPN Core’ga JNI chaqiruvi belgilangan maksimal vaqtdan oshib ketdi.',
       'openvpn_start_failed':
           'Android xizmati tayyor, ammo OpenVPN Core profilni ishga tushirishni qabul qilmadi.',
-      'openvpn_connection_failed':
-          'OpenVPN Core CONNECTED hodisasini yuborishdan oldin toʻxtadi.',
+      'openvpn_connection_failed': 'Ilovada yangi ulanishni boshlang.',
       'openvpn_core_status_error':
           'Ichki OpenVPN sikli xato bilan tugadi va aniqroq yakuniy hodisa boʻlmadi.',
       'openvpn_stopped_before_connected':
@@ -2307,6 +2312,10 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'Hisobingiz yaratildi. Obunangiz va VPN’ga kirish huquqingiz saqlanib qoldi.';
+
+  @override
+  String get guest_claimRecovered =>
+      'Avval yaratgan hisobingiz tiklandi. Hozirgina kiritgan elektron pochta manzilingiz va parolingiz saqlanmadi.';
 
   @override
   String get guest_emailExists =>

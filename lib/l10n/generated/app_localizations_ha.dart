@@ -302,7 +302,7 @@ class AppLocalizationsHa extends AppLocalizations {
 
   @override
   String get connection_protocolAutomaticHint =>
-      'An ba da shawara. FuzeVPN yana amfani da haɗi mafi sauri, kuma yana sauya protocol ne kawai idan hanyar sadarwarku ta toshe shi. Ba kwa buƙatar saita komai.';
+      'An ba da shawara. Idan haɗin ya kasa ko ya daina amsawa, FuzeVPN na iya gwada wani protocol. Ba kwa buƙatar saita komai.';
 
   @override
   String get connection_protocolWireGuardHint =>
@@ -395,6 +395,9 @@ class AppLocalizationsHa extends AppLocalizations {
 
   @override
   String get verification_resend => 'Sake aika imel';
+
+  @override
+  String get verification_requestReceived => 'An karɓi buƙatarku.';
 
   @override
   String get migration_title => 'Canjin wuri';
@@ -585,7 +588,7 @@ class AppLocalizationsHa extends AppLocalizations {
 
   @override
   String get settings_background =>
-      'VPN yana ci gaba da aiki idan kun bar manhajar. Don katse shi, ku yi amfani da Katse haɗi a shafin Haɗi.';
+      'VPN na iya aiki a bayan fage. Lokacin sabunta takardar shaidar OpenVPN, haɗi na iya katsewa kuma sake haɗawa na iya ɗaukar lokaci. Don katse shi, ku yi amfani da Katse haɗi a shafin Haɗi.';
 
   @override
   String get theme_system => 'Tsarin na’ura';
@@ -903,6 +906,7 @@ class AppLocalizationsHa extends AppLocalizations {
       'network_captive_portal': 'Ana buƙatar shiga cibiyar sadarwa',
       'network_unvalidated': 'Cibiyar sadarwa ba tare da intanet ba',
       'api_unreachable': 'FuzeVPN ba ta amsawa',
+      'guest_checkout_pending': 'Ana biyan kuɗi',
       'guest_claim_pending': 'Sayayyar da za a kammala',
       'other': 'Sabis ba ya samuwa',
     });
@@ -979,8 +983,10 @@ class AppLocalizationsHa extends AppLocalizations {
           'Da alama wannan cibiyar sadarwa ba ta ba da damar shiga intanet. Ku gwada wata cibiyar sadarwa.',
       'api_unreachable':
           'FuzeVPN ba ta amsawa daga wannan cibiyar sadarwa. Ku sake gwadawa daga baya ko ku yi amfani da wata cibiyar sadarwa.',
+      'guest_checkout_pending':
+          'Ana kan aiwatar da biyan kuɗi a gidan yanar gizon don wannan adireshi. Ku sake gwadawa idan an kammala.',
       'guest_claim_pending':
-          'Wata sayayya da aka yi a gidan yanar gizon tana jiran a kammala ta don wannan adireshi. Ku buɗe imel ɗin da muka aiko muku yanzu.',
+          'Wata sayayya da aka yi a gidan yanar gizon tana jiran a kammala ta don wannan adireshi. Ku buɗe hanyar haɗin da kuka samu ta imel ko ku tuntuɓi ƙungiyar tallafi.',
       'other': 'An samu matsalar sabar. Ku sake gwadawa daga baya.',
     });
     return '$_temp0';
@@ -1059,9 +1065,9 @@ class AppLocalizationsHa extends AppLocalizations {
       'wireguard_identity_in_use': 'Shaidar WireGuard tana cikin amfani',
       'wireguard_configuration_invalid': 'Saitin WireGuard ba shi da inganci',
       'wireguard_operation_pending': 'Aikin WireGuard har yanzu yana gudana',
-      'wireguard_start_failed': 'An ƙi fara WireGuard',
+      'wireguard_start_failed': 'An ƙi fara $protocol',
       'wireguard_stop_timeout': 'Ba a tabbatar da dakatar da WireGuard ba',
-      'wireguard_handshake_timeout': 'WireGuard bai amsa ba',
+      'wireguard_handshake_timeout': '$protocol bai amsa ba',
       'openvpn_connection_timeout': 'OpenVPN bai amsa ba',
       'openvpn_core_unavailable': 'Injin OpenVPN ba ya samuwa',
       'openvpn_operation_pending': 'Zaman OpenVPN har yanzu yana aiki',
@@ -1214,7 +1220,7 @@ class AppLocalizationsHa extends AppLocalizations {
           'Adireshi, DNS, maɓallin sabar, ko hanyoyin WireGuard da aka karɓa ba su da inganci.',
       'wireguard_operation_pending':
           'Aikin WireGuard da ya gabata bai saki sabis ɗinsa na asali ba tukuna.',
-      'wireguard_start_failed': 'Injin WireGuard ya ƙi kunna saitin.',
+      'wireguard_start_failed': 'Injin $protocol ya ƙi kunna saitin.',
       'wireguard_stop_timeout':
           'Sabis ɗin WireGuard bai tabbatar da sakin mahaɗar VPN cikin lokacin da aka ƙayyade ba.',
       'wireguard_handshake_timeout':
@@ -1298,8 +1304,7 @@ class AppLocalizationsHa extends AppLocalizations {
           'Kiran JNI zuwa OpenVPN Core ya wuce matsakaicin lokacinsa.',
       'openvpn_start_failed':
           'Sabis ɗin Android a shirye yake, amma OpenVPN Core bai karɓi fara bayanin martaba ba.',
-      'openvpn_connection_failed':
-          'OpenVPN Core ya tsaya kafin ya aika lamarin CONNECTED.',
+      'openvpn_connection_failed': 'Ku fara sabon haɗi a cikin manhajar.',
       'openvpn_core_status_error':
           'Madauki na OpenVPN na asali ya ƙare da kuskure ba tare da wani takamaiman lamari na ƙarshe ba.',
       'openvpn_stopped_before_connected':
@@ -2285,6 +2290,10 @@ class AppLocalizationsHa extends AppLocalizations {
   @override
   String get guest_claimSuccess =>
       'An ƙirƙiri asusunku. An kiyaye biyan kuɗinku da damar shiga VPN ɗinku.';
+
+  @override
+  String get guest_claimRecovered =>
+      'An dawo da asusun da ka ƙirƙira a baya. Ba a adana imel da kalmar sirri da ka shigar yanzu ba.';
 
   @override
   String get guest_emailExists =>

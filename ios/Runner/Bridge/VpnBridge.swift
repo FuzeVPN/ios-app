@@ -10,7 +10,6 @@ final class VpnBridge: NSObject, FlutterStreamHandler {
     private let modules: [VpnMethodModule]
     private let state: VpnStatePublisher
     private let handlers: [String: VpnMethodHandler]
-    private var sink: FlutterEventSink?
     private var streamEpoch = UInt64(0)
 
     init(messenger: FlutterBinaryMessenger, modules: [VpnMethodModule], state: VpnStatePublisher) {
@@ -39,21 +38,19 @@ final class VpnBridge: NSObject, FlutterStreamHandler {
     func onListen(withArguments arguments: Any?, eventSink events: @escaping FlutterEventSink) -> FlutterError? {
         streamEpoch &+= 1
         let epoch = streamEpoch
-        sink = events
-        state.onChange = { [weak self] snapshot in
+        let initial = state.subscribe { [weak self] snapshot in
             DispatchQueue.main.async {
-                guard let self, self.streamEpoch == epoch else { return }
-                self.sink?(snapshot)
+                guard self?.streamEpoch == epoch else { return }
+                events(snapshot)
             }
         }
-        events(state.currentStateMap())
+        events(initial)
         return nil
     }
 
     func onCancel(withArguments arguments: Any?) -> FlutterError? {
         streamEpoch &+= 1
-        state.onChange = nil
-        sink = nil
+        _ = state.subscribe(nil)
         return nil
     }
 }

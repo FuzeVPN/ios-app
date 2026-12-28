@@ -1,16 +1,26 @@
 # Contrat d’abonnement App Store
 
-Ce document décrit **le contrat attendu par le client iOS**. Les trois routes
-`app-store` restent à déployer sur le service FuzeVPN, et des
-[contrôles communs](#contrôles-communs-à-étendre) doivent être étendus, sans
-quoi un invité qui paie n’a aucun accès. Sans contexte d’achat
-valide, l’application peut afficher les prix mais elle ne lance aucun paiement.
-Elle continue de lire les droits existants sur la route commune. Elle n’envoie
-jamais un justificatif Apple à une route Google Play.
+Le client iOS utilise StoreKit pour l’achat et demande au service FuzeVPN de
+confirmer les droits. Les requêtes suivantes décrivent le contrat attendu.
+Vérifier leur disponibilité sur le service utilisé pour les essais.
 
-La [suppression d’un compte invité](ACCOUNT_DELETION.md#compte-invité) dépend
-aussi d’une route à déployer ; celle d’un compte inscrit utilise une route
-existante. La suppression ne résilie pas un abonnement.
+| Parcours | Requête attendue |
+|---|---|
+| [Contexte avant achat](#contexte-avant-achat) | `GET /v1/billing/providers/app-store/purchase-context` |
+| [Vérification d’une transaction](#vérification-dune-transaction) | `POST /v1/billing/providers/app-store/purchases/verify` |
+| [Récupération d’un invité](#récupération-dun-invité) | `POST /v1/auth/guest/app-store/restore` |
+| [Suppression d’un invité](ACCOUNT_DELETION.md#compte-invité) | `POST /v1/me/deletion-requests` |
+
+Sans contexte valide, l’app peut afficher les prix et lire les droits
+existants, mais elle ne lance aucun paiement. Vérifier aussi les
+[contrôles communs](#contrôles-communs-à-étendre) pour qu’un invité ayant
+payé puisse utiliser le VPN. La suppression du compte ne résilie pas
+l’abonnement.
+
+Certains noms Flutter en `Play` sont hérités du client Android. Sur iOS,
+[`BillingStore.current`](../lib/core/play_billing.dart) sélectionne
+`app-store` et le [pont natif](../ios/Runner/Billing/BillingBridge.swift)
+appelle StoreKit. Aucun reçu Apple n’est envoyé aux routes Google Play.
 
 ## Catalogue à créer dans App Store Connect
 
@@ -121,23 +131,23 @@ champ `subscription` des réponses de vérification et de restauration.
 
 Le client accepte `inactive`, `active`, `past_due`, `expired`, `canceled` et
 `withdrawn`. Le champ `expires_at` contient une date RFC 3339 ou `null`.
-`provider` vaut `app_store` pour Apple, `google_play` pour Google, `sumup` pour
-le Web ou `null` en l’absence de fournisseur. Un incident de paiement Apple
-peut être signalé avec `past_due`. Seul le booléen `has_access` détermine les
-droits d’abonnement. Le profil de compte doit également autoriser le VPN.
+La carte **Compte** identifie le fournisseur connu (`app_store`, `google_play`,
+`sumup` pour le Web ou `paypal`). Si `provider` est inconnu ou nul, elle
+affiche le statut sans répéter le titre Premium. Un incident de paiement
+Apple peut être signalé avec `past_due`. Seul le booléen `has_access`
+détermine les droits d’abonnement. Le profil doit aussi autoriser le VPN.
 
 ### Contrôles communs à étendre
 
-Dans le service actuel, les droits d’un invité viennent uniquement de Google
-Play. Ajouter les trois routes ne suffit donc pas. Un achat `app_store` vérifié
-doit aussi compter :
+Dans la version du serveur examinée, seuls les achats Google Play ouvrent
+des droits aux invités. Pour prendre en charge les achats `app_store`,
+adapter aussi les contrôles communs.
 
-- dans la liste des routes permises à une session invitée, pour
-  `purchase-context` et `purchases/verify` ;
-- dans `can_use_vpn` de `GET /v1/me` ;
-- dans `GET /v1/billing/subscription`, et dans l’objet `subscription` rendu par
-  la vérification et la restauration ;
-- dans le contrôle commun à la création d’un appareil, aux profils WireGuard,
+- Autoriser `purchase-context` et `purchases/verify` pour une session invitée.
+- Tenir compte de l’achat vérifié dans `can_use_vpn` de `GET /v1/me`.
+- Renvoyer les mêmes droits dans `GET /v1/billing/subscription` et dans
+  l’objet `subscription` de la vérification et de la restauration.
+- Appliquer ces droits à la création d’un appareil, aux profils WireGuard,
   AmneziaWG et OpenVPN, à leur renouvellement et aux entrées Furtif.
 
 La même règle vaut après la création du compte, tant que l’adresse e-mail n’est
@@ -230,7 +240,19 @@ de la transaction StoreKit. La preuve reste en mémoire côté Flutter.
 |---|---|---|
 | 200 | `verified` | Applique les droits rendus et demande la finalisation StoreKit de la transaction encore ouverte, y compris si les droits ont expiré. |
 | 200 | `pending` | Conserve le paiement en attente. Une restauration ultérieure peut reprendre la vérification. |
-| 202 | `processing` | Réessaie au premier plan au plus cinq fois. Le délai vient de `Retry-After` entre 1 et 60 secondes, sinon de la série 2, 4, 8, 12 et 16 secondes. |
+| 202 | `processing` | Réessaie au premier plan au plus cinq fois par transaction. Le délai vient de `Retry-After` entre 1 et 60 secondes, sinon de la série 2, 4, 8, 12 et 16 secondes. |
+
+Chaque transaction a son propre décompte et son propre délai de relance.
+Le traitement d’une ancienne transaction inachevée ne consomme donc aucun
+des essais prévus pour un renouvellement.
+
+Pendant ce délai, une restauration ou une notification StoreKit peut révéler
+qu’une transaction de la file donne désormais un droit courant. L’app met à
+jour le justificatif de cette transaction sans avancer la vérification.
+Si le service confirme le retrait du droit Apple (`withdrawn`), la relance
+est annulée lorsque deux lectures complètes du même cycle confirment
+l’absence de la transaction dans les droits courants et la file, et
+qu’aucune notification simultanée ne la signale.
 
 Traiter chaque transaction de façon idempotente. Vérifier côté serveur la
 signature Apple, l’environnement, l’identifiant d’app, le produit et son groupe,
@@ -256,6 +278,13 @@ l’app ne finalise pas la transaction et ne la présente pas comme un paiement
 en attente. Elle affiche ce même message, bloque un nouvel achat et propose
 la gestion de l’abonnement. Une restauration ultérieure renvoie la
 transaction au serveur.
+
+Dans une même session, le refus définitif d’un reçu Apple par le service
+reste valable après l’expiration d’un abonnement Web ou la résolution d’un
+impayé chez un autre fournisseur. Le blocage et le lien de gestion persistent
+jusqu’à ce qu’un inventaire confirme la disparition du reçu ou que le service
+rende une nouvelle décision sur cette transaction. Une panne de vérification
+conserve le refus.
 
 ### Transactions Sandbox et Xcode
 
@@ -308,6 +337,13 @@ une ancienne transaction encore ouverte. Le champ `transactionId` circule
 entre Swift et Flutter sous forme de chaîne décimale. Le justificatif JWS
 reste le seul champ envoyé à la route de vérification.
 
+En cas d’échec de la vérification locale d’une entrée, le canal renvoie
+`{"complete":false,"purchases":[…]}` avec les seuls reçus lisibles et
+vérifiés. Une lecture complète conserve la réponse habituelle en liste.
+L’app peut vérifier les reçus lisibles auprès du service. Elle attend une
+lecture complète des droits et de la file avant de conclure au retrait
+d’une transaction incertaine et de remplacer l’invité.
+
 Pour tester la reprise en sandbox, interrompre l’app après la réponse
 `verified` et avant `finish()`, laisser passer un renouvellement, puis
 relancer l’app sur le même compte. Vérifier la finalisation de l’ancienne
@@ -338,6 +374,14 @@ avec `{"error":"account_login_required"}`. Si le secret invité est déjà lié 
 un autre compte, répondre HTTP 409 avec `{"error":"guest_credential_conflict"}`.
 Le client réessaie une seule fois avec un secret neuf dans ce dernier cas.
 Il n’appelle `finishTransaction` qu’après adoption de la session vérifiée.
+
+Si un achat abandonné a laissé un invité sans droits sur l’écran de
+bienvenue, la restauration peut retrouver l’invité qui a payé. Le service
+doit alors rétablir le compte propriétaire, sans transférer l’abonnement.
+Si la vérification d’une ancienne transaction inachevée échoue en 503,
+l’app conserve le compte courant. Une fois cette incertitude levée, par
+exemple après un refus définitif de cette ancienne transaction, l’utilisateur
+peut relancer la restauration sans redémarrer l’app.
 
 #### Reçu dont le propriétaire a été supprimé
 
@@ -372,29 +416,75 @@ contenir aucune copie du reçu ou du contexte d’achat.
 
 ## Cycle de vie et validation
 
-Le canal `com.fuzevpn/billing` garde les cinq méthodes communes. Sur iOS,
-`syncPurchases` sans argument déclenche `AppStore.sync()` uniquement à la
-demande de l’utilisateur. Si cette synchronisation échoue ou si l’utilisateur
-la ferme, l’app lit quand même les reçus déjà présents sur l’iPhone. Elle
-n’annonce l’échec que si elle n’en trouve aucun. Les lectures automatiques au démarrage ou au retour
-au premier plan restent silencieuses. Le retour au premier plan ne relit les
-achats qu’après un vrai passage en arrière-plan : la feuille de paiement
-StoreKit rend seulement l’app inactive et ne déclenche aucune restauration.
-Une restauration automatique ne remplace pas le message affiché, par exemple
-le résultat d’un achat, et n’annonce ni `billing.restoreEmpty` ni
-`billing.restored`, sauf si l’accès revient. Ces deux messages restent
-réservés à la restauration demandée par l’utilisateur. Si cette lecture
-automatique échoue pour un moment (réseau, 429, 5xx) alors que l’accès est déjà
-connu, l’app ne dit rien : elle garde le message affiché et ne présente pas le
-reçu comme un paiement en attente. Un refus définitif, une perte d’accès et un
-achat encore non réglé sont toujours annoncés. Exception : la lecture du
-lancement publie encore l’un de ces deux messages ; l’onglet Compte et l’écran
-d’abonnement l’effacent à leur ouverture. La méthode `finishTransaction` reçoit
-`{"purchaseToken":"<JWS>"}` après vérification serveur. Si elle échoue, la
-transaction peut être relue lors d’une restauration. Le canal
-`com.fuzevpn/billing/events` accepte aussi `pending` avec
-`obfuscatedAccountId` quand StoreKit attend une autorisation sans avoir émis
-de reçu. Une mise à jour de transaction déclenche alors la vérification.
+### Paiement et autorisation parentale
+
+Sur `com.fuzevpn/billing/events`, la réponse directe de la feuille d’achat
+porte `obfuscatedAccountId` au niveau de l’événement. Une mise à jour
+spontanée de `Transaction.updates` peut déclencher la vérification d’un reçu
+du même compte sans clore cette attente. Le renouvellement du jeton de la
+même session conserve l’attente. Une nouvelle session n’en hérite pas.
+
+L’événement `pending` sans reçu indique une autorisation en attente
+(« Demander l’autorisation d’achat »). Après approbation, une vérification
+réussie ou un refus définitif du reçu courant met fin à cette attente.
+Le champ local `purchaseDateMillis` donne la date d’achat vérifiée par
+StoreKit, en millisecondes depuis l’époque Unix. Une transaction antérieure
+au lancement de la feuille reste indépendante de la demande, même si
+l’app la découvre après coup. Seul le service décide de l’accès.
+Une [suppression de compte](ACCOUNT_DELETION.md#paiement-en-cours) en cours
+empêche le lancement d’un achat.
+
+Si une période expirée arrive pendant la vérification du prix, le pont
+relit les droits et le statut du groupe avant de présenter la feuille.
+Une période de grâce ou de relance du paiement bloque le nouvel achat.
+L’utilisateur peut toujours annuler pendant cette relecture.
+
+**Limite à reproduire en Sandbox.** Si la feuille ne rend jamais sa réponse
+directe, un reçu spontané vérifié peut ouvrir les droits. L’app permet alors
+de relire l’accès, mais bloque encore les nouveaux achats, la restauration
+et la suppression pendant cette session. Tester la fermeture complète de
+l’app et l’arrivée tardive d’une autorisation.
+
+### Restauration et finalisation
+
+Sur `com.fuzevpn/billing`, seul un geste de l’utilisateur déclenche
+`syncPurchases` et donc `AppStore.sync()`. Si la synchronisation échoue ou
+si l’utilisateur ferme l’invite, l’app consulte les reçus présents. Fermer
+l’invite n’annule aucun achat. L’autorisation en attente reste visible.
+Une synchronisation explicite réussie sans reçu du compte peut lever cette
+attente, par exemple après un refus parental sans notification.
+
+Au retour d’arrière-plan, une lecture réussie écarte les reçus disparus et
+les avis devenus sans objet. Une lecture en erreur ne vaut pas inventaire
+vide. Tant que l’accès reste acquis, une panne temporaire ne remplace pas le
+résultat de l’achat. Fermer la feuille StoreKit sans passer en arrière-plan
+ne déclenche aucune restauration.
+
+Après vérification serveur, `finishTransaction` reçoit
+`{"purchaseToken":"<JWS>"}`. Si la file révèle plus tard que le reçu
+du même propriétaire reste ouvert, l’app demande une seule finalisation
+dans ce cycle, même si StoreKit a renouvelé la signature. Une file
+incomplète ne confirme aucune disparition. En cas d’échec, la restauration
+suivante peut reprendre la transaction.
+
+### Révocation et remboursement
+
+Si `Transaction.updates` livre une révocation vérifiée d’un achat Premium
+avec un `appAccountToken`, le canal émet `revoked` avec le seul champ
+`obfuscatedAccountId`. Le reçu révoqué reste exclu des preuves d’achat.
+Pour le compte correspondant, l’app relit `GET /v1/billing/subscription`
+même si la lecture précédente date de moins d’une minute. Si une opération
+empêche cette lecture, l’app la reporte à la fin de l’opération. Seule la
+réponse du service détermine les droits. Si elle annonce leur retrait, l’app
+relit aussi le profil. Vérifier en Sandbox avec l’onglet Compte ouvert, puis
+avec un autre compte FuzeVPN connecté sur le même appareil. Mesurer le délai
+entre le remboursement, l’événement Apple et la mise à jour du service.
+
+### Contrôles avant diffusion
+
+Les [tests de facturation](../test/app_store_billing_test.dart) simulent
+les événements StoreKit. Vérifier les justificatifs réels et la propagation
+des remboursements avec [l’API de recette sur appareil signé](IOS.md#api-de-recette-sur-appareil-signé).
 
 Configurer côté serveur les notifications App Store Server Notifications V2 et
 les accès App Store Server API pour suivre les renouvellements, interruptions
