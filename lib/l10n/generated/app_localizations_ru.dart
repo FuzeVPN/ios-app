@@ -2647,6 +2647,25 @@ class AppLocalizationsRu extends AppLocalizations {
       'Ваша текущая подписка ожидает оплаты. Оплатите её, прежде чем оформлять новую.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'Войдите, чтобы привязать покупку к вашему аккаунту, или продолжите как гость.';
+
+  @override
+  String get guest_credentialRejected =>
+      'Этот гостевой доступ больше не действует. Войдите или создайте новый гостевой аккаунт.';
+
+  @override
+  String get guest_continueAsGuest => 'Продолжить как гость';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'Эта покупка принадлежит другому аккаунту FuzeVPN. Войдите в него или восстановите покупки, чтобы вернуть доступ к гостевому аккаунту.';
+
+  @override
+  String get apple_emailRequired =>
+      'Для создания вашего аккаунта Apple должна предоставить адрес электронной почты.';
+
+  @override
   String get account_deletionPassword =>
       'Введите пароль, чтобы подтвердить удаление аккаунта.';
 

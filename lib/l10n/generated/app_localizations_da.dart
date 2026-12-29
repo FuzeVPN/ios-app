@@ -2628,6 +2628,25 @@ class AppLocalizationsDa extends AppLocalizations {
       'Der mangler en betaling for dit nuværende abonnement. Betal den, før du tegner et nyt.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'Log ind for at knytte dette køb til din konto, eller fortsæt som gæst.';
+
+  @override
+  String get guest_credentialRejected =>
+      'Denne gæsteadgang er ikke længere tilgængelig. Log ind, eller opret en ny gæstekonto.';
+
+  @override
+  String get guest_continueAsGuest => 'Fortsæt som gæst';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'Dette køb tilhører en anden FuzeVPN-konto. Log ind på den konto, eller gendan købene for at få adgang til en gæstekonto igen.';
+
+  @override
+  String get apple_emailRequired =>
+      'Apple skal oplyse en e-mailadresse, før din konto kan oprettes.';
+
+  @override
   String get account_deletionPassword =>
       'Indtast din adgangskode for at bekræfte sletningen af din konto.';
 

@@ -3624,6 +3624,36 @@ abstract class AppLocalizations {
   /// **'Un paiement est en attente pour votre abonnement actuel. Régularisez-le avant d’en prendre un nouveau.'**
   String get billing_otherPaymentDue;
 
+  /// No description provided for @guest_purchaseUnclaimed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connectez-vous pour associer cet achat à votre compte ou choisissez de continuer comme invité.'**
+  String get guest_purchaseUnclaimed;
+
+  /// No description provided for @guest_credentialRejected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cet accès invité n’est plus disponible. Connectez-vous ou créez un nouvel accès invité.'**
+  String get guest_credentialRejected;
+
+  /// No description provided for @guest_continueAsGuest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Continuer comme invité'**
+  String get guest_continueAsGuest;
+
+  /// No description provided for @billing_appleAccountMismatch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cet achat appartient à un autre compte FuzeVPN. Connectez-vous à ce compte ou restaurez les achats pour retrouver un compte invité.'**
+  String get billing_appleAccountMismatch;
+
+  /// No description provided for @apple_emailRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Apple doit fournir une adresse e-mail pour créer votre compte.'**
+  String get apple_emailRequired;
+
   /// No description provided for @account_deletionPassword.
   ///
   /// In fr, this message translates to:

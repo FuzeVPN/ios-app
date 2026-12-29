@@ -2620,6 +2620,25 @@ class AppLocalizationsKn extends AppLocalizations {
       'ನಿಮ್ಮ ಪ್ರಸ್ತುತ ಚಂದಾದಾರಿಕೆಯ ಪಾವತಿ ಬಾಕಿ ಇದೆ. ಹೊಸದನ್ನು ಪಡೆಯುವ ಮೊದಲು ಅದನ್ನು ಪಾವತಿಸಿ.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'ಈ ಖರೀದಿಯನ್ನು ನಿಮ್ಮ ಖಾತೆಗೆ ಲಿಂಕ್ ಮಾಡಲು ಸೈನ್ ಇನ್ ಮಾಡಿ ಅಥವಾ ಅತಿಥಿಯಾಗಿ ಮುಂದುವರಿಯಿರಿ.';
+
+  @override
+  String get guest_credentialRejected =>
+      'ಈ ಅತಿಥಿ ಖಾತೆ ಇನ್ನು ಲಭ್ಯವಿಲ್ಲ. ಸೈನ್ ಇನ್ ಮಾಡಿ ಅಥವಾ ಹೊಸ ಅತಿಥಿ ಖಾತೆ ರಚಿಸಿ.';
+
+  @override
+  String get guest_continueAsGuest => 'ಅತಿಥಿಯಾಗಿ ಮುಂದುವರಿಯಿರಿ';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'ಈ ಖರೀದಿ ಮತ್ತೊಂದು FuzeVPN ಖಾತೆಗೆ ಸೇರಿದೆ. ಆ ಖಾತೆಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ ಅಥವಾ ಅತಿಥಿ ಖಾತೆಯನ್ನು ಮರಳಿ ಪಡೆಯಲು ಖರೀದಿಗಳನ್ನು ಮರುಸ್ಥಾಪಿಸಿ.';
+
+  @override
+  String get apple_emailRequired =>
+      'ನಿಮ್ಮ ಖಾತೆಯನ್ನು ರಚಿಸಲು Apple ಇಮೇಲ್ ವಿಳಾಸವನ್ನು ಒದಗಿಸಬೇಕು.';
+
+  @override
   String get account_deletionPassword =>
       'ನಿಮ್ಮ ಖಾತೆಯನ್ನು ಅಳಿಸುವುದನ್ನು ದೃಢೀಕರಿಸಲು ನಿಮ್ಮ ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ.';
 

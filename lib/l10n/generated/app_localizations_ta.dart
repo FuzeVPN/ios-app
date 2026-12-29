@@ -2661,6 +2661,25 @@ class AppLocalizationsTa extends AppLocalizations {
       'உங்கள் தற்போதைய சந்தாவிற்கான கட்டணம் நிலுவையில் உள்ளது. புதிய சந்தாவைப் பெறுவதற்கு முன் அதைச் செலுத்தவும்.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'இந்தக் கொள்முதலை உங்கள் கணக்குடன் இணைக்க உள்நுழையவும் அல்லது விருந்தினராகத் தொடரவும்.';
+
+  @override
+  String get guest_credentialRejected =>
+      'இந்த விருந்தினர் அணுகல் இனி கிடைக்காது. உள்நுழையவும் அல்லது புதிய விருந்தினர் கணக்கை உருவாக்கவும்.';
+
+  @override
+  String get guest_continueAsGuest => 'விருந்தினராகத் தொடரவும்';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'இந்தக் கொள்முதல் வேறொரு FuzeVPN கணக்கிற்குச் சொந்தமானது. அந்தக் கணக்கில் உள்நுழையவும் அல்லது விருந்தினர் கணக்கை மீட்கக் கொள்முதல்களை மீட்டமைக்கவும்.';
+
+  @override
+  String get apple_emailRequired =>
+      'உங்கள் கணக்கை உருவாக்க Apple மின்னஞ்சல் முகவரியை வழங்க வேண்டும்.';
+
+  @override
   String get account_deletionPassword =>
       'உங்கள் கணக்கை நீக்குவதை உறுதிப்படுத்த உங்கள் கடவுச்சொல்லை உள்ளிடவும்.';
 

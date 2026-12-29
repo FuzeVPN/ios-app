@@ -79,7 +79,7 @@ Modifier le générateur et les fichiers xcconfig pour conserver les changements
 ## Signature et services
 
 Copier `ios/Configs/Signing.local.xcconfig.example` vers
-`ios/Configs/Signing.local.xcconfig`, ignoré par Git. Renseigner `DEVELOPMENT_TEAM`.
+`ios/Configs/Signing.local.xcconfig`, ignoré par Git. L’équipe configurée est `UUC9NTV2XQ`.
 La signature automatique est prévue par défaut. Pour une signature manuelle, préciser
 les deux profils dans les variables du modèle. Conserver certificats et clés dans
 le trousseau du Mac ou dans le service de signature.
@@ -87,11 +87,14 @@ le trousseau du Mac ou dans le service de signature.
 | Réglage | Application | Extension |
 |---|---|---|
 | Cible Xcode | `Runner` | `PacketTunnel` |
-| Identifiant | `com.fuzevpn.ios` | `com.fuzevpn.ios.tunnel` |
+| Description Apple et nom affiché | FuzeVPN | FuzeVPN Tunnel |
+| Bundle ID explicite | `com.fuzevpn.app` | `com.fuzevpn.app.tunnel` |
+| Nom technique (`CFBundleName`) | `macos-app` | `PacketTunnel` |
 | Version minimale | iOS 16 | iOS 16 |
 | Network Extensions | Packet Tunnel | Packet Tunnel |
-| App Group | `group.com.fuzevpn.ios` | `group.com.fuzevpn.ios` |
-| Groupe de trousseau partagé | `$(AppIdentifierPrefix)com.fuzevpn.ios` | Aucun |
+| Sign in with Apple | `Default` | Aucun |
+| App Group | `group.com.fuzevpn.app` | `group.com.fuzevpn.app` |
+| Groupe de trousseau partagé | `$(AppIdentifierPrefix)com.fuzevpn.app` | Aucun |
 
 Enregistrer les deux identifiants chez Apple, activer les capacités indiquées,
 associer le même App Group et vérifier les droits dans chaque profil.
@@ -104,7 +107,8 @@ Runner. La classe principale de l’extension est `FuzeTunnel.PacketTunnelProvid
 Avec `--bundle <chemin.app> --require-signed`, le validateur vérifie les deux
 signatures et lit les droits effectifs de chaque cible, même sans profil
 embarqué. Il exige le bon identifiant, la capacité Packet Tunnel et l’App Group
-commun. Runner doit avoir son groupe de trousseau. Pour PacketTunnel, seul son
+commun. Runner doit avoir son groupe de trousseau et être la seule cible
+avec le droit Sign in with Apple. Pour PacketTunnel, seul son
 propre groupe implicite est admis si Xcode l’ajoute. Les modes `--signed` et
 `--staging` du script de développement et l’export ci-dessous font ce contrôle.
 
@@ -150,12 +154,12 @@ compilation sans le paramètre Dart de recette, par exemple
 
 ### Export local de l’IPA
 
-Sur le Mac préparé pour la compilation, publier d’abord le tag de la build selon
-[Sources MPL](#sources-mpl). Remplacer `1234567890` par l’identifiant numérique
-App Store de FuzeVPN. En signature automatique, exécuter la commande suivante.
+Pour une future archive, suivre [Sources MPL](#sources-mpl). La fiche de
+FuzeVPN porte le numéro `6851749040`. Exemple d’export automatique local
+sur le Mac de compilation.
 
 ```bash
-python3 tools/xcode/export_ipa.py --app-store-id 1234567890
+python3 tools/xcode/export_ipa.py --app-store-id 6851749040
 ```
 
 En signature manuelle, définir `CODE_SIGN_STYLE = Manual`, l’identité
@@ -166,7 +170,7 @@ vers `ios/Configs/ExportOptions.plist`, ignoré par Git. Y renseigner la même
 un par identifiant de bundle. Indiquer ce fichier à l’export manuel.
 
 ```bash
-python3 tools/xcode/export_ipa.py --app-store-id 1234567890 \
+python3 tools/xcode/export_ipa.py --app-store-id 6851749040 \
   --export-options-plist ios/Configs/ExportOptions.plist
 ```
 
@@ -193,16 +197,34 @@ indiqué de `build/ios/failed-exports`. Cette archive reste à vérifier.
 
 ### Google et Turnstile
 
-Créer le client OAuth **iOS** du bundle Runner dans le projet Google associé au
-client Web du serveur. Dans le fichier local, renseigner `FUZE_GOOGLE_IOS_CLIENT_ID`
-et `FUZE_GOOGLE_REVERSED_CLIENT_ID` avec l’identifiant public et son schéma inversé.
-Le retour attendu est `com.googleusercontent.apps.<identifiant>:/oauth2callback`.
-En l’absence de configuration valide, l’interface masque Google. Le flux utilise
-une session de navigateur éphémère, PKCE S256, un état aléatoire et le nonce du serveur.
-Confirmer que le jeton émis porte le client Web dans `aud` et le client iOS dans
-`azp`. Le serveur doit accepter ce dernier et vérifier la signature, les claims et
-le nonce. Vérifier également l’origine autorisée `https://app.fuzevpn.com/` pour
-le widget Turnstile dans WKWebView.
+L’API 073 est en production depuis le 29 décembre 2026. Dans
+[les réglages iOS](../lib/core/ios_services.dart), les trois services
+`appleSignIn`, `googleSignIn` et `appStore` restent à `false`. Ne les ouvrir
+qu’après confirmation du service et validation sur appareil. La configuration
+des identifiants publics ne suffit pas à afficher les boutons.
+
+**Apple** renvoie encore `503 apple_auth_disabled`. Runner seul demande
+la capacité sur `com.fuzevpn.app`. Vérifier l’App ID et renouveler le profil
+de signature avec cette capacité. Aucune clé privée Apple ne va dans l’app.
+Le parcours natif réserve `POST /v1/auth/browser/context` puis demande
+`POST /v1/auth/apple/challenge` avec `client=native` et le but de l’action
+(`authenticate`, `claim` ou `delete`). Les requêtes suivantes reprennent
+`X-Fuze-Browser-Context` et `X-Fuze-Auth-Generation`.
+L’app demande `fullName` et `email` et envoie le nonce inchangé à Apple.
+`POST /v1/auth/apple/verify` reçoit le code, le jeton et le nom s’il est fourni.
+Le nouveau ticket `act_` remplace celui du défi. `context` restitue le nom,
+renvoyé lors de `register` ou `claim` avec les consentements.
+En cas de compte existant, `link` ou `link/email/*` exigent une preuve.
+`GET /v1/me` expose Apple dans `linked_identities`. Un compte Apple seul
+peut ne pas avoir de champ `auth_methods`. La [suppression](ACCOUNT_DELETION.md)
+emploie une preuve `art_` distincte, jamais conservée.
+
+**Google** reste masqué tant que le serveur n’autorise pas le client iOS
+`77017033563-hqfjm8m8hb55048fl0qv8vsag57fjjkb.apps.googleusercontent.com`.
+Son schéma inversé est configuré dans `ios/Configs/Common.xcconfig`.
+Confirmer sur appareil l’audience du client Web, le client iOS dans `azp`,
+le nonce et le retour de la session éphémère avec PKCE. Vérifier également
+l’origine `https://app.fuzevpn.com/` du widget Turnstile dans WKWebView.
 
 Sur iOS, la connexion par adresse e-mail et la demande de réinitialisation
 peuvent aussi ouvrir ce widget, même si Google est masqué. Après un refus
@@ -221,25 +243,18 @@ l’annulation et la reprise avec une nouvelle preuve. Inclure la demande de
 lien depuis la boîte de suppression. Le premier appel sans preuve compte
 dans la limite par adresse IP si le service exige cette vérification.
 
-Avant de proposer Google sur l’App Store, prévoir **Se connecter avec Apple**.
-La [règle 4.8](https://developer.apple.com/app-store/review/guidelines/#login-services)
-demande, sauf exception, une option de connexion équivalente respectant ses critères
-de confidentialité. Ce dépôt n’implémente pas une connexion Apple. Pour une diffusion
-sans Google, laisser les identifiants OAuth vides.
+Prévoir la connexion Apple au moment de proposer Google
+([règle 4.8](https://developer.apple.com/app-store/review/guidelines/#login-services)).
 
 ### Achats, mises à jour et API
 
-Créer les produits mensuel et annuel dans un groupe d’abonnements. Quatre
-parcours restent à valider de bout en bout sur le service de recette.
-Confirmer le contexte d’achat, la vérification de transaction et la
-restauration d’un invité selon le
-[contrat App Store](APP_STORE.md), ainsi que la
-[suppression d’un compte invité](ACCOUNT_DELETION.md). Contrôler aussi les
-[droits communs](APP_STORE.md#contrôles-communs-à-étendre). L’app exige un
-contexte valide pour ouvrir la feuille de paiement et attend la vérification
-serveur avant de finaliser la transaction.
+L’API App Store renvoie encore `503 app_store_unavailable`. L’application
+n’écoute pas les transactions et n’ouvre ni achat ni restauration pendant
+cette fermeture. La consultation de l’abonnement reste indépendante.
+Avant ouverture, valider le [contrat App Store](APP_STORE.md) et les
+[droits communs](APP_STORE.md#droits-communs). L’API accepte la
+[suppression d’un invité](ACCOUNT_DELETION.md).
 
-Déployer et tester les nouvelles réponses de l’API avant de diffuser le client.
 Pour la conversion d’un invité, distinguer la commande Web en cours
 (`409 guest_checkout_pending`) de l’achat payé à réclamer par le lien reçu
 (`409 guest_claim_pending`). Vérifier aussi l’expiration du certificat
@@ -249,16 +264,10 @@ Pour ouvrir la fiche de mise à jour, l’[export local de l’IPA](#export-loca
 transmet `--app-store-id` à `flutter build ipa --dart-define=FUZE_APP_STORE_ID=<id>`
 et ajoute le fichier d’options adapté à la signature.
 
-Pour une archive lancée depuis Xcode, écrire d’abord la configuration avec
-`flutter build ios --config-only --release --dart-define=FUZE_APP_STORE_ID=<id>`,
-sans autre commande Flutter ensuite : chacune réécrit
-`ios/Flutter/Generated.xcconfig`. La variable d’environnement `FUZE_APP_STORE_ID`
-n’est lue que par `tools/build-ios.sh`, qui ne produit pas d’archive. Sans cette
-valeur, le lien lance une recherche FuzeVPN sur l’App Store et l’archive affiche
-l’avertissement « no --dart-define=FUZE_APP_STORE_ID=<id> » dans le journal Xcode.
-Si plusieurs définitions sont présentes, la dernière prévaut, y compris si
-elle est vide ou invalide. Dans ces deux cas, la recherche et l’avertissement
-restent actifs.
+Sans surcharge, le lien ouvre directement `https://apps.apple.com/app/id6851749040`.
+Une valeur `FUZE_APP_STORE_ID` explicite remplace cette valeur par défaut.
+La dernière définition prévaut. Si elle est vide ou invalide, le lien ouvre
+une recherche FuzeVPN et Xcode émet un avertissement.
 
 ### Sources MPL
 
@@ -403,20 +412,29 @@ de filtre publicitaire avant l’envoi.
 
 ### Envoi des diagnostics
 
-Sur iOS, l’utilisateur prépare un rapport local et l’enregistre dans un fichier
-(schéma v1, `platform=ios` et `os_family=ios`). L’envoi à `POST /v1/diagnostics`
-reste désactivé par `PlatformFeatures.supportsDiagnosticUpload` dans
-`lib/core/platform_features.dart`, même après un accord antérieur.
-
-Le rapport iOS omet `always_on` et `lockdown`, réservés à Android. Avant de
-réactiver l’envoi, faire accepter en recette un rapport iOS réel avec un
-compte de test inscrit. Contrôler `platform`, `environment.os_family`,
-`environment.build_mode`, la limite de 1 000 événements et le refus de
-l’envoi pour un invité. Réexaminer les catégories `PerformanceData` et
-`OtherDiagnosticData` dans le manifeste, l’étiquette de l’app et sa politique de
-confidentialité. Adapter aussi les tests du manifeste au contenu envoyé.
+L’API 073 accepte `POST /v1/diagnostics` pour les inscrits. Le rapport
+v1 déclare `platform=ios` et `environment.os_family=ios`, omet `always_on`
+et `lockdown` et comporte au plus 1 000 événements. L’export local reste
+disponible aux invités. L’envoi manuel exige un accord explicite. L’envoi
+automatique exige le consentement versionné du compte courant.
+Contrôler sur iPhone la persistance du choix, la révocation après un changement
+de compte, le partage du fichier et le respect de `Retry-After`.
 
 ## Moteurs et stockage
+
+### Du démarrage à la connexion
+
+Le [contrôleur](../lib/app_controller.dart) possède la session et les opérations
+en cours. Ses extensions privées appartiennent à la même bibliothèque Dart.
+
+| Parcours | Code et règle à préserver |
+|---|---|
+| Préférences | [Démarrage](../lib/app_controller_preferences.dart) et [projection iOS](../ios/Runner/Storage/StoragePolicies.swift). Un instantané contient le thème, la langue, le protocole et la destination. Un champ nul signifie qu’aucun choix n’est enregistré. Une réponse incomplète déclenche les lectures individuelles. |
+| Restauration | [Compte et appareil](../lib/app_controller_restoration.dart). Le catalogue public et la session se chargent en parallèle. Le contrôleur vérifie encore le propriétaire de la session au moment des écritures. |
+| Changement de serveur | [Migration](../lib/app_controller_migration.dart). La liste des appareils confirme la destination. Un choix manuel plus récent reste prioritaire. |
+| Renouvellement | [Certificat OpenVPN](../lib/app_controller_openvpn.dart). Les réémissions partagent un même compteur. Un arrêt demandé en dehors du renouvellement automatique interdit le redémarrage du tunnel. |
+
+### Persistance native
 
 - La préparation demande le consentement à l’utilisateur puis installe la
   configuration NetworkExtension. Les préférences du système ne contiennent que
@@ -1106,6 +1124,13 @@ sans identifiant personnel, jeton, adresse réelle ni profil VPN.
      renouvellement de session. Vérifier qu’un événement spontané ne consomme
      pas la réponse de la feuille et qu’un remboursement provoque une
      relecture des droits du bon compte.
+   - Avant d’activer les achats, provoquer un conflit `app_store_account_mismatch`
+     lors de la vérification d’un achat invité. Depuis les offres puis depuis
+     l’accueil, vérifier que la connexion et la restauration sont accessibles
+     après inventaire complet, sans passage en arrière-plan. Un inventaire
+     incomplet ou un achat en attente ne doit jamais autoriser le changement
+     de compte. La gestion de l’abonnement ne doit apparaître qu’après
+     un [second conflit avec un secret invité neuf](APP_STORE.md#conflit-de-compte-ou-propriétaire-supprimé).
    - En l’absence de réponse de la feuille, vérifier qu’un droit confirmé
      reste utilisable. Un nouvel achat et la suppression peuvent rester
      bloqués pendant cette session. Refaire le contrôle après fermeture
@@ -1144,33 +1169,26 @@ contrôle le tag d’une autre build si le numéro de build a été passé à
 `flutter build ipa --build-number` sans modifier `pubspec.yaml`. Exécuter
 aussi `govulncheck` sur le moteur Go (voir « Vulnérabilités du moteur
 Go »). Suivre la procédure de « Conformité d’export du chiffrement ».
-Dans App Store Connect, ouvrir `com.fuzevpn.premium.monthly` et
+Dans App Store Connect, ouvrir `com.fuzevpn.premium.month` et
 `com.fuzevpn.premium.yearly` et vérifier que les achats multipostes, autorisés
 par défaut, sont refusés (voir [Achats multipostes à
 refuser](APP_STORE.md#achats-multipostes-à-refuser)) et que le partage familial
 est désactivé. Ce dernier réglage est irréversible : ne jamais l’activer, même pour un
-test. Vérifier aussi qu’il n’existe ni code d’offre ni aucune offre autre que
-l’essai gratuit de 14 jours (voir [Partage familial et codes d’offre
-interdits](APP_STORE.md#partage-familial-et-codes-doffre-interdits)).
+test. Les deux produits utilisent leur prix de base seul. Aucun essai gratuit
+ni code d’offre à configurer ([Partage familial et codes d’offre](APP_STORE.md#partage-familial-et-codes-doffre)).
+
 Vérifier ensuite les déclarations de confidentialité des deux produits avec
 les traitements réels. Le manifeste de Runner indique comme données liées au
 compte, sans suivi et pour le fonctionnement de l’app, l’adresse e-mail, le nom,
-les identifiants de compte et d’appareil ainsi que les achats. Faire correspondre
-l’étiquette App Store Connect et la politique de confidentialité aux flux de la
-version livrée. Dans cette version, la génération du diagnostic reste locale et
-l’export ouvre le sélecteur de fichiers d’iOS. Le service ne reçoit aucun rapport
-par ce parcours. Contrôler séparément tout traitement de fichiers que des
-utilisateurs pourraient transmettre au support.
-
-Le nom n’est envoyé que par la connexion Google : le jeton d’identité transmis
-au service peut le contenir (portée `profile`). `Name` reste donc déclaré, car
-la configuration de build peut activer Google (voir [Google et
-Turnstile](#google-et-turnstile)). Dans l’étiquette d’une version sans Google,
-le nom peut être omis.
+les identifiants de compte et d’appareil, les achats et les données de
+diagnostic et de performance. L’export de fichier reste local. Un rapport
+envoyé avec consentement est associé au compte. Faire correspondre l’étiquette
+de confidentialité et la politique aux flux effectivement ouverts. Le nom
+peut être transmis après ouverture de la connexion Apple ou Google.
 
 L’app ne demande ni téléphone ni adresse postale. L’accès invité ne demande
 rien, la conversion d’un invité demande une adresse e-mail et un mot de passe,
-et la conversion ou l’inscription avec Google ajoute le pays. Le formulaire
+et la conversion ou l’inscription avec Apple ou Google ajoute le pays. Le formulaire
 d’inscription complet, partagé avec Android, est encore dans le code mais
 aucune page iOS ne l’ouvre : toutes passent `loginOnly: true`. L’ouvrir
 obligerait à déclarer `PhoneNumber` et `PhysicalAddress` dans le manifeste et

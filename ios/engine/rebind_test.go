@@ -127,7 +127,7 @@ func checkDelayedNAT64(t *testing.T, failures int32) {
 	}
 	live.bind.mu.RLock()
 	defer live.bind.mu.RUnlock()
-	if !live.bind.opened || live.bind.endpoint != want {
+	if !live.bind.opened || live.bind.endpoint.String() != want {
 		t.Fatalf("bind opened=%v for %s", live.bind.opened, live.bind.endpoint)
 	}
 }

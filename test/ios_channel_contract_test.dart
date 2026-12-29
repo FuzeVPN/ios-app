@@ -38,10 +38,11 @@ void main() {
     final calls = RegExp(
       r"_(?:invoke(?:Session|Guest)?(?:<[^>]+>)?|(?:read|write)GuestCredential)\(\s*'(\w+)'",
     ).allMatches(_source('lib/native_vpn_bridge.dart')).map((m) => m[1]!).toSet();
-    expect(calls, hasLength(93));
+    expect(calls, hasLength(94));
     expect(
       calls,
       containsAll([
+        'storageReadStartupPreferences',
         'storageReadEnrollmentState',
         'storageWriteEnrollmentState',
       ]),
@@ -109,6 +110,7 @@ void main() {
       'Bridge/VpnBridge': ['android_vpn', 'android_vpn/events'],
       'Platform/DeviceBridge': ['device'],
       'Platform/GoogleAuthBridge': ['google_auth'],
+      'Platform/AppleAuthBridge': ['apple_auth'],
       'Platform/SecurityChallengeBridge': ['security_challenge'],
       'Billing/BillingBridge': ['billing', 'billing/events'],
     }.entries) {

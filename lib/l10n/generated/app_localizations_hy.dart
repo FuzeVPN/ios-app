@@ -2626,6 +2626,25 @@ class AppLocalizationsHy extends AppLocalizations {
       'Ձեր ընթացիկ բաժանորդագրության համար կա չկատարված վճարում։ Կատարեք այն նախքան նորը սկսելը։';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'Մուտք գործեք՝ այս գնումը ձեր հաշվին կապելու համար, կամ շարունակեք որպես հյուր։';
+
+  @override
+  String get guest_credentialRejected =>
+      'Հյուրի այս հաշիվն այլևս հասանելի չէ։ Մուտք գործեք կամ ստեղծեք հյուրի նոր հաշիվ։';
+
+  @override
+  String get guest_continueAsGuest => 'Շարունակել որպես հյուր';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'Այս գնումը պատկանում է FuzeVPN-ի մեկ այլ հաշվի։ Մուտք գործեք այդ հաշիվ կամ վերականգնեք գնումները՝ հյուրի հաշիվը հետ ստանալու համար։';
+
+  @override
+  String get apple_emailRequired =>
+      'Ձեր հաշիվը ստեղծելու համար Apple-ը պետք է տրամադրի էլփոստի հասցե։';
+
+  @override
   String get account_deletionPassword =>
       'Մուտքագրեք ձեր գաղտնաբառը՝ հաշվի ջնջումը հաստատելու համար։';
 

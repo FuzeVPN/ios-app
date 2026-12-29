@@ -2628,6 +2628,25 @@ class AppLocalizationsMs extends AppLocalizations {
       'Terdapat bayaran tertunggak untuk langganan semasa anda. Jelaskan bayaran itu sebelum memulakan langganan baharu.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'Log masuk untuk memautkan pembelian ini ke akaun anda atau teruskan sebagai tetamu.';
+
+  @override
+  String get guest_credentialRejected =>
+      'Akses tetamu ini tidak lagi tersedia. Log masuk atau cipta akaun tetamu baharu.';
+
+  @override
+  String get guest_continueAsGuest => 'Teruskan sebagai tetamu';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'Pembelian ini milik akaun FuzeVPN lain. Log masuk ke akaun itu atau pulihkan pembelian untuk mendapatkan semula akaun tetamu.';
+
+  @override
+  String get apple_emailRequired =>
+      'Apple perlu memberikan alamat e-mel untuk mencipta akaun anda.';
+
+  @override
   String get account_deletionPassword =>
       'Masukkan kata laluan anda untuk mengesahkan pemadaman akaun.';
 

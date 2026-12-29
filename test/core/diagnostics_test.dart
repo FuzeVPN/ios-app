@@ -343,6 +343,9 @@ void main() {
       final report = _full(service);
       await service.sendManual(report);
       expect(service.status, DiagnosticStatus.queued);
+      expect(transport.requests.single.body, report.json);
+      expect(report.byteLength, utf8.encode(report.json).length);
+      expect(service.pendingBytes, report.byteLength);
       expect(service.lastFailure.toString(), isNot(contains('private')));
       clock.advance(const Duration(minutes: 2));
       transport.respond = (request) => _received(request, duplicate: true);
@@ -483,6 +486,60 @@ void main() {
     expect(transport.requests, hasLength(2));
     expect(service.lastReceipt?.clientReportId, next.reportId);
   });
+
+  test(
+    'the hourly quota counts authenticated attempts and excludes 401',
+    () async {
+      final transport = _Transport()
+        ..respond = (_) => _failure(401, 'unauthorized');
+      final clock = _Clock();
+      final service = _service(transport, clock);
+      await service.sendManual(_full(service));
+      transport.respond = _received;
+      service.setSession(accountId: 'private-account-a', token: 'new-token');
+      await service.retryPending();
+      for (var i = 1; i < 30; i++) {
+        await service.sendManual(_full(service));
+      }
+      expect(transport.requests, hasLength(31));
+      final held = _full(service);
+      await service.sendManual(held);
+      clock.advance(const Duration(minutes: 59, seconds: 59));
+      await service.retryPending();
+      expect(transport.requests, hasLength(31));
+      clock.advance(const Duration(seconds: 1));
+      await service.retryPending();
+      expect(transport.requests, hasLength(32));
+      expect(transport.requests.last.body, held.json);
+    },
+  );
+
+  test(
+    'Retry-After uses the server clock even when the phone is ahead',
+    () async {
+      final transport = _Transport()
+        ..respond = (_) => ApiHttpResponse(
+          statusCode: 503,
+          headers: const {
+            'Date': 'Wed, 23 Sep 2026 00:00:00 GMT',
+            'Retry-After': 'Wed, 23 Sep 2026 00:01:00 GMT',
+          },
+          body: '{"error":"diagnostics_unavailable"}',
+        );
+      final clock = _Clock()..advance(const Duration(minutes: 5));
+      final service = _service(transport, clock);
+      await service.sendManual(_full(service));
+      expect(service.lastFailure?.retryAfterSeconds, 60);
+      clock.advance(const Duration(seconds: 59));
+      await service.retryPending();
+      expect(transport.requests, hasLength(1));
+      clock.advance(const Duration(seconds: 1));
+      transport.respond = _received;
+      await service.retryPending();
+      expect(transport.requests, hasLength(2));
+      expect(transport.requests.last.body, transport.requests.first.body);
+    },
+  );
 
   test('Retry-After is enforced across manual retry clicks', () async {
     final transport = _Transport()
@@ -787,6 +844,7 @@ void main() {
     }
     final first = _full(service);
     expect(first.eventCount, 1000);
+    expect(first.byteLength, utf8.encode(first.json).length);
     expect(first.toJson()['dropped_events'], 5);
     expect(first.toJson()['truncated'], isTrue);
     final events = first.toJson()['events']! as List<dynamic>;

@@ -227,7 +227,15 @@ extension GuestAccountsController on VpnAppController {
   /// A personal profile satisfies this request even while its purchase is
   /// pending. Leave the receipt status and unrelated notices in place.
   void _retireGuestLoginRequest() {
-    if (_guestMessage == 'guest.loginRequired') _guestMessage = null;
+    // The personal session's StoreKit reconciliation verifies its receipts.
+    _unclaimedPurchase = null;
+    _freshRecoveryKey = null;
+    if (_guestMessage == 'guest.loginRequired' ||
+        _guestMessage == 'guest.purchaseUnclaimed' ||
+        _guestMessage == 'guest.credentialRejected' ||
+        _guestMessage == BillingController.appleAccountMismatchMessageKey) {
+      _guestMessage = null;
+    }
     if (_guestRecoveryNotice?.messageKey == 'guest.loginRequired') {
       if (_isShown(_guestRecoveryNotice)) notice = null;
       _guestRecoveryNotice = null;
@@ -267,10 +275,10 @@ extension GuestAccountsController on VpnAppController {
         code: 'app_store_test_purchase_not_allowed',
       ) =>
         'billing.testPurchaseRejected',
-      // The receipt's owner opens no account any more (deleted): no retry
-      // settles it, only the store's management.
       ApiFailure(statusCode: 409, code: 'app_store_account_mismatch') =>
-        BillingController.playExistingReceiptMessageKey,
+        _billing.hasUnlinkedGuestReceipt
+            ? BillingController.playExistingReceiptMessageKey
+            : BillingController.appleAccountMismatchMessageKey,
       ApiFailure(statusCode: 503) => 'guest.serviceUnavailable',
       _ => fallback,
     };
@@ -279,10 +287,15 @@ extension GuestAccountsController on VpnAppController {
         error.statusCode != null &&
         _isTransientFailure(error)) {
       _guestRetryDelay?.timer.cancel();
-      final seconds = (error.retryAfterSeconds ?? 5).clamp(
-        1,
-        ApiRetryAfter.maximumSeconds,
-      );
+      final seconds =
+          error.statusCode == 429 &&
+              BillingStore.current == BillingStore.appStore &&
+              _guestActionOwner is _GuestPurchaseAction
+          ? 60
+          : (error.retryAfterSeconds ?? 5).clamp(
+              1,
+              ApiRetryAfter.maximumSeconds,
+            );
       _guestRetryDelay = _GuestRetryDelay(
         DateTime.now().add(Duration(seconds: seconds)),
         Timer(Duration(seconds: seconds), () {
@@ -334,6 +347,14 @@ extension GuestAccountsController on VpnAppController {
       error.code != 'account_login_required' &&
       const {401, 403, 404, 410}.contains(error.statusCode);
 
+  // Only from POST /auth/guest. A refused access token elsewhere can be
+  // renewable and says nothing about the underlying guest credential.
+  static bool _guestSecretRejected(Object error) =>
+      BillingStore.current == BillingStore.appStore &&
+      error is ApiFailure &&
+      error.statusCode == 401 &&
+      error.code != 'account_login_required';
+
   /// Opens another guest for a purchase, once, after the server refused the
   /// [retained] credential for good. A network filter may answer the same
   /// statuses: the new credential waits in the pending slot, where the next
@@ -377,38 +398,67 @@ extension GuestAccountsController on VpnAppController {
 
   Future<bool> _restoreGuestPurchases() => _guestCheckout(null);
 
+  /// Login remains available until this explicit, consented choice. In
+  /// particular a restore request alone cannot reserve the purchase.
+  Future<bool> continueAsGuest({
+    required bool termsAccepted,
+    required bool privacyAccepted,
+  }) async {
+    if (!needsGuestChoice || !termsAccepted || !privacyAccepted) return false;
+    return _guestCheckout(null, guestChosen: true);
+  }
+
+  Future<bool> restoreWithFreshGuestCredential() async {
+    if (!canRestoreWithFreshGuestCredential) return false;
+    return _guestCheckout(null, freshRestore: true);
+  }
+
   // Only an explicit restore may open the store prompt. Only a purchase
   // is abandoned on leaving the offers page.
-  Future<bool> _guestCheckout(PlaySubscriptionPlan? plan) async {
+  Future<bool> _guestCheckout(
+    PlaySubscriptionPlan? plan, {
+    bool guestChosen = false,
+    bool freshRestore = false,
+  }) async {
     if (_guestActionBlocked ||
         isInitializing ||
         sessionTermination != null ||
-        _billing.isBusy) {
+        _billing.isBusy ||
+        (plan != null &&
+            (needsGuestChoice || canRestoreWithFreshGuestCredential)) ||
+        (freshRestore && isSignedIn && !_canSwitchForRestore)) {
       return false;
     }
     _ensureAnonymousGuestScope();
     final operation = _sessionOperation;
     final restoring = plan == null;
+    final replace = guestChosen && _guestMessage == 'guest.credentialRejected';
+    final unclaimed = guestChosen ? _unclaimedPurchase : null;
     final owner = _GuestPurchaseAction(
       operation,
       preparation: restoring ? null : _billing.purchasePreparation,
     );
     _startGuestAction(owner, restoring ? 'billing.verifying' : null);
     try {
-      if (restoring && isSignedIn) {
+      if (restoring && isSignedIn && !freshRestore) {
         return await _restoreSignedInPurchases(owner, userInitiated: true);
       }
       // Recover existing purchases before creating any new guest. The
       // receipt can recover its original owner, never transfer ownership.
-      final purchases = await _billing.queryRecoveryPurchases(
-        userInitiated: restoring,
-      );
-      _checkGuestAdmission(owner);
-      if (plan == null) return await _recoverGuestPurchase(purchases, owner);
-      if (purchases.isNotEmpty) {
-        return isSignedIn
-            ? await _restoreSignedInPurchases(owner)
-            : await _recoverGuestPurchase(purchases, owner);
+      if (!guestChosen) {
+        final purchases = await _billing.queryRecoveryPurchases(
+          userInitiated: restoring,
+        );
+        _checkGuestAdmission(owner);
+        if (plan == null || purchases.isNotEmpty) {
+          return isSignedIn && !freshRestore
+              ? await _restoreSignedInPurchases(owner)
+              : await _recoverGuestPurchase(
+                  purchases,
+                  owner,
+                  fresh: freshRestore,
+                );
+        }
       }
       if (!isSignedIn) {
         final store = _guestStore;
@@ -419,7 +469,11 @@ extension GuestAccountsController on VpnAppController {
         }
         final retained = await store.readGuestCredential();
         _checkGuestAdmission(owner);
-        final credential = retained ?? _newGuestCredential();
+        final pending = unclaimed == null
+            ? null
+            : await store.readPendingGuestCredential();
+        _checkGuestAdmission(owner);
+        final credential = retained ?? pending ?? _newGuestCredential();
         if (retained == null) {
           await store.writeGuestCredential(credential);
           _checkGuestAdmission(owner);
@@ -445,16 +499,28 @@ extension GuestAccountsController on VpnAppController {
             );
         GuestSessionResult? result;
         try {
-          result = await open(credential);
+          result = replace && retained != null
+              ? await _openReplacementGuest(
+                  retained: retained,
+                  store: store,
+                  open: open,
+                  owner: owner,
+                )
+              : await open(credential);
         } on ApiFailure catch (error) {
-          if (retained == null || !_guestCredentialRefused(error)) rethrow;
-          if (_guestAdmissionWanted(owner)) {
+          if (!_guestCredentialRefused(error)) rethrow;
+          if (_guestSecretRejected(error)) {
+            if (!_guestCurrent(owner, operation)) return false;
+            _guestMessage = 'guest.credentialRejected';
+          } else if (retained != null && _guestAdmissionWanted(owner)) {
             result = await _openReplacementGuest(
               retained: retained,
               store: store,
               open: open,
               owner: owner,
             );
+          } else if (retained == null) {
+            rethrow;
           }
           if (result == null && !resumed && _guestCurrent(owner, operation)) {
             await store.writeGuestAutoResume(false);
@@ -464,6 +530,15 @@ extension GuestAccountsController on VpnAppController {
         if (!await _adoptGuestSession(result, operation)) return false;
       }
       _checkGuestAdmission(owner);
+      if (guestChosen) {
+        _unclaimedPurchase = null;
+        if (unclaimed == null) {
+          _guestMessage = null;
+          return true;
+        }
+        return await _verifyGuestReceipt(unclaimed, owner);
+      }
+      if (plan == null) return false;
       // Adopting an account invalidates the anonymous catalogue. Requery and
       // require exactly the price/offer the user selected before launching.
       await _billing.loadPlans();
@@ -574,6 +649,12 @@ extension GuestAccountsController on VpnAppController {
         return false;
       }
     }
+    if (_billing.storeAccountMismatch) {
+      _guestMessage = _billing.hasUnsettledPurchase
+          ? 'billing.pending'
+          : BillingController.appleAccountMismatchMessageKey;
+      return false;
+    }
     if (_isTechnicalGuest) {
       _checkGuestAdmission(owner);
       final purchases = await _billing.queryRecoveryPurchases();
@@ -587,18 +668,30 @@ extension GuestAccountsController on VpnAppController {
         _billing.subscription?.hasAccess == true;
   }
 
-  /// Ends the technical guest [owner] acts for, now that the server has
-  /// handed over the guest that paid. As an abandoned admission: neither an
-  /// expiry nor a logout, and automatic recovery stays. Null when something
-  /// else owns the session since: a logout, a sign-in, an unconfirmed end. The
-  /// credential still pending then lets the next restoration finish.
-  Future<SessionOperation?> _leaveTechnicalGuest(
+  bool get _canSwitchForRestore =>
+      _guestMayEnd &&
+      !isIdentityBusy &&
+      !_billing.hasUnsettledPurchase &&
+      (canShowHome || profile?.isGuest == false || _isTechnicalGuest);
+
+  /// Never trade a usable session for a failed lookup. Only the explicit
+  /// switch to an identified guest can sign out a real account.
+  Future<SessionOperation?> _leaveSessionForRestore(
     _GuestPurchaseAction owner,
   ) async {
-    await _terminateSession(abandoned: true);
-    if (_guestActionBlocked || _terminationVoluntary || _session != null) {
-      return null;
+    if (_isTechnicalGuest) {
+      await _terminateSession(abandoned: true);
+      if (_terminationVoluntary) return null;
+    } else {
+      final authentication = _beginAuthentication();
+      try {
+        await _signOut(authenticationOwner: authentication);
+        if (!_ownsAuthentication(authentication)) return null;
+      } finally {
+        _finishAuthentication(authentication, notify: true);
+      }
     }
+    if (_guestActionBlocked || _session != null) return null;
     if (sessionTermination != null) {
       _guestMessage = 'guest.restoreError';
       notifyListeners();
@@ -611,12 +704,26 @@ extension GuestAccountsController on VpnAppController {
     return owner.operation = _sessionOperation;
   }
 
-  Future<bool> _recoverGuestPurchase(
-    List<PlayPurchase> purchases,
+  Future<bool> _verifyGuestReceipt(
+    PlayPurchase purchase,
     _GuestPurchaseAction owner,
   ) async {
+    await _billing.submitUnclaimedPurchase(purchase);
+    _checkGuestAction(owner, owner.operation);
+    _guestMessage = _billing.messageKey;
+    return _billing.subscription?.hasAccess == true;
+  }
+
+  Future<bool> _recoverGuestPurchase(
+    List<PlayPurchase> purchases,
+    _GuestPurchaseAction owner, {
+    bool fresh = false,
+  }) async {
     var operation = owner.operation;
     if (purchases.isEmpty) {
+      _freshRecoveryKey = null;
+      _unclaimedPurchase = null;
+      _billing.rememberUnclaimedPurchase(null);
       _guestMessage = 'billing.restoreEmpty';
       return false;
     }
@@ -633,76 +740,90 @@ extension GuestAccountsController on VpnAppController {
       return false;
     }
     final purchase = purchases.single;
-    // A receipt without an account token (an offer code redeemed in the
-    // store) belongs to no guest: the service would refuse it, and asking
-    // for the account used to buy it would mislead. Its management is
-    // offered instead (canManageUnlinkedGuestReceipt).
-    if (purchase.obfuscatedAccountId == null) {
+    // StoreKit offer codes can lack an account token. Only the API can
+    // distinguish an existing guest from a transaction awaiting consent.
+    final apple = BillingStore.current == BillingStore.appStore;
+    if (!apple && purchase.obfuscatedAccountId == null) {
       _billing.rememberUnlinkedGuestReceipt(purchase);
       _guestMessage = BillingController.playExistingReceiptMessageKey;
       return false;
     }
+    final switchingAccount = fresh && !_isTechnicalGuest;
+    bool mayLeave() =>
+        switchingAccount ? _canSwitchForRestore : _isTechnicalGuest;
     void checkReceiptOwner() {
       _checkGuestAdmission(owner);
-      if (isSignedIn && !_isTechnicalGuest) {
+      if (isSignedIn && !mayLeave()) {
         throw const SessionOperationCancelled();
       }
     }
 
-    var pending = await store.readPendingGuestCredential();
+    // A lost response or a temporary refusal retries the same pair. A fresh
+    // recovery never submits the credential of the current account first.
+    final key = purchase.verificationKey;
+    final saved = await store.readPendingGuestCredential();
     checkReceiptOwner();
-    if (pending == null) {
-      // An explicit restore may resume this device's retained credential.
-      // Only the server, after checking the receipt, may confirm its owner.
-      // Keep a separate pending slot so a lost reply retries the same pair.
-      pending = await store.readGuestCredential();
+    String pending;
+    if (saved != null && (!fresh || _freshRecoveryKey == key)) {
+      pending = saved;
+    } else {
+      final retained = fresh ? null : await store.readGuestCredential();
       checkReceiptOwner();
-      pending ??= _newGuestCredential();
+      pending = retained ?? _newGuestCredential();
       await store.writePendingGuestCredential(pending);
       checkReceiptOwner();
+      if (fresh) _freshRecoveryKey = key;
     }
-    Future<GuestRestoreResult> restore(String credential) async {
+
+    GuestRestoreResult result;
+    var retriedConflict = false;
+    while (true) {
       try {
-        return await api.restoreGuestSession(
+        result = await api.restoreGuestSession(
           purchaseToken: purchase.purchaseToken,
-          guestCredential: credential,
+          guestCredential: pending,
         );
+        break;
       } on ApiFailure catch (error) {
-        if (error.statusCode == 409 &&
-            error.code == 'app_store_account_mismatch' &&
-            _guestCurrent(owner, operation)) {
+        if (error.statusCode != 409) rethrow;
+        checkReceiptOwner();
+        if (error.code == 'guest_credential_conflict' && !retriedConflict) {
+          retriedConflict = true;
+          pending = _newGuestCredential();
+          await store.writePendingGuestCredential(pending);
+          checkReceiptOwner();
+          continue;
+        }
+        _freshRecoveryKey = null;
+        if (apple && error.code == 'app_store_purchase_unclaimed') {
+          if (isSignedIn) return _verifyGuestReceipt(purchase, owner);
+          _unclaimedPurchase = purchase;
+          _billing.rememberUnclaimedPurchase(purchase);
+          _guestMessage = 'guest.purchaseUnclaimed';
+          return false;
+        }
+        if (error.code == 'app_store_account_mismatch' && fresh) {
           _billing.rememberUnlinkedGuestReceipt(purchase);
         }
         rethrow;
       }
     }
-
-    GuestRestoreResult result;
-    try {
-      result = await restore(pending);
-    } on ApiFailure catch (error) {
-      if (error.statusCode != 409 ||
-          error.code != 'guest_credential_conflict') {
-        rethrow;
-      }
-      checkReceiptOwner();
-      // A certain owner conflict never reassigns the retained credential.
-      // Persist a fresh recovery credential before the single retry. A 503,
-      // lost reply or registered owner leaves the original pending pair intact.
-      pending = _newGuestCredential();
-      await store.writePendingGuestCredential(pending);
-      checkReceiptOwner();
-      result = await restore(pending);
-    }
     _checkGuestAction(owner, operation);
+    // Resolve the identity with the candidate's access token before ending
+    // a usable account or replacing its retained credential.
+    final verified = await _verifiedGuest(result);
+    _checkGuestAction(owner, operation);
+    _unclaimedPurchase = null;
+    _billing.rememberUnclaimedPurchase(null);
+    _freshRecoveryKey = null;
     if (isSignedIn) {
       // Its own payment or a tunnel may have arrived while the server
       // answered: it is kept, and so is the credential still pending.
-      if (!_isTechnicalGuest) {
+      if (!mayLeave()) {
         _guestMessage = _billing.messageKey;
         return false;
       }
-      final next = await _leaveTechnicalGuest(owner);
+      final next = await _leaveSessionForRestore(owner);
       if (next == null) return false;
       operation = next;
     }
@@ -711,7 +832,9 @@ extension GuestAccountsController on VpnAppController {
     _checkGuestAction(owner, operation);
     await store.writeGuestAutoResume(true);
     _checkGuestAction(owner, operation);
-    if (!await _adoptGuestSession(result, operation)) return false;
+    if (!await _adoptGuestSession(result, operation, verified: verified)) {
+      return false;
+    }
     _checkGuestAction(owner, operation);
     _billing.acceptRecoveredSubscription(
       recovered: result.subscription,
@@ -730,9 +853,19 @@ extension GuestAccountsController on VpnAppController {
         profile?.canUseVpn == true;
   }
 
+  Future<UserProfile> _verifiedGuest(GuestSessionResult result) async {
+    if (!result.isGuest) throw const ApiProtocolException();
+    final verified = await _api.me(result.session.accessToken);
+    if (verified.userId != result.userId || !verified.isGuest) {
+      throw const ApiProtocolException();
+    }
+    return verified;
+  }
+
   Future<bool> _adoptGuestSession(
     GuestSessionResult result,
     SessionOperation operation, {
+    UserProfile? verified,
     bool Function()? authorizationCurrent,
     void Function()? onSessionWriteSubmitted,
     GuestSessionRenewalStore? replacement,
@@ -747,12 +880,8 @@ extension GuestAccountsController on VpnAppController {
     check();
     // The server owns the expiry of the session it just delivered: a device
     // clock running ahead must not reject it (its later 401s still count).
-    if (!result.isGuest) throw const ApiProtocolException();
-    final verified = await _api.me(result.session.accessToken);
+    if (verified == null) await _verifiedGuest(result);
     check();
-    if (verified.userId != result.userId || !verified.isGuest) {
-      throw const ApiProtocolException();
-    }
     // A replacement keeps the current diagnostic consent and reminder.
     if (replacement == null) _withdrawAutomaticDiagnostics();
     await _sessionWrite(operation, () {
@@ -1064,7 +1193,11 @@ extension GuestAccountsController on VpnAppController {
 
   /// A new action of the offers page replaces the outcome of the last one.
   void _dismissGuestOutcome() {
-    if (_disposed || _guestMessage == null || _guestMessageSource != null) {
+    if (_disposed ||
+        _guestMessage == null ||
+        _guestMessageSource != null ||
+        needsGuestChoice ||
+        canRestoreWithFreshGuestCredential) {
       return;
     }
     _guestMessage = null;
@@ -1251,6 +1384,7 @@ extension GuestAccountsController on VpnAppController {
       _liftGuestLimits();
       if (!next.isGuest || !next.canClaimAccount) {
         _guestMessage = 'guest.loginRequired';
+        _guestMessageSource = _GuestMessageSource.claim;
       } else {
         // The API has just answered: its message stays, without a probe.
         _guestFailure(
@@ -1634,6 +1768,11 @@ extension GuestAccountsController on VpnAppController {
         await reconcileSubmittedWrite();
         return _GuestRecovery.refused;
       }
+      if (candidate == null && _guestSecretRejected(error)) {
+        _guestMessage = 'guest.credentialRejected';
+        _guestMessageSource = _GuestMessageSource.recovery;
+        return _GuestRecovery.refused;
+      }
       if (previous == null && candidate == null && _opensNoGuest(error)) {
         // Nobody to bring back, and the service works: nothing is announced.
         // The credential stays for the next purchase, and so does automatic
@@ -1953,8 +2092,13 @@ extension GuestAccountsController on VpnAppController {
         if (error is ApiException &&
             _guestCredentialRefused(error) &&
             profile?.isGuest == true &&
-            _guestExpiresWithin(Duration.zero) &&
+            (_guestExpiresWithin(Duration.zero) ||
+                (attempt.accessRefused && _guestSecretRejected(error))) &&
             _guestMayEnd) {
+          if (_guestSecretRejected(error)) {
+            _guestMessage = 'guest.credentialRejected';
+            _guestMessageSource = _GuestMessageSource.recovery;
+          }
           await _terminateSession(expired: true);
           return _GuestRecovery.refused;
         }

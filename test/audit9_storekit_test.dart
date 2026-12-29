@@ -17,7 +17,7 @@ const owner = '724b2228-6ac6-4b6c-8e98-5f34b941e6fd';
 const monthly = {
   'productId': 'premium',
   'basePlanId': 'monthly',
-  'offerToken': 'com.fuzevpn.premium.monthly',
+  'offerToken': 'com.fuzevpn.premium.month',
   'formattedPrice': '4,99 €',
   'priceAmountMicros': 4990000,
   'currencyCode': 'EUR',
@@ -118,7 +118,7 @@ class _Channel {
       ),
     );
     billing = BillingController(
-      gateway: NativePlayBillingGateway(),
+      gateway: NativePlayBillingGateway(appStoreEnabled: true),
       api: api,
       currentAccount: () => account,
       autoRestore: true,

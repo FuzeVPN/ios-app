@@ -11,7 +11,10 @@ private extension BillingFailure {
 
 /// Flutter dispatches this channel on its default platform (main) thread.
 private final class BillingEvents: NSObject, FlutterStreamHandler {
-    private(set) var sink: FlutterEventSink?
+    var listeningChanged: ((Bool) -> Void)?
+    private(set) var sink: FlutterEventSink? {
+        didSet { listeningChanged?(sink != nil) }
+    }
 
     func onListen(withArguments arguments: Any?, eventSink events: @escaping FlutterEventSink) -> FlutterError? {
         sink = events
@@ -37,6 +40,7 @@ final class BillingBridge {
     private let events = BillingEvents()
     private let receipts = ReceiptConfirmation()
     private var updates: Task<Void, Never>?
+    private var intents: Task<Void, Never>?
     private var operations: [UUID: Operation] = [:]
     private var preparing: (id: UUID, buyer: UUID)?
     private var expiredUpdate: Transaction?
@@ -45,6 +49,7 @@ final class BillingBridge {
     init(messenger: FlutterBinaryMessenger) {
         methods = FlutterMethodChannel(name: "com.fuzevpn/billing", binaryMessenger: messenger)
         eventChannel = FlutterEventChannel(name: "com.fuzevpn/billing/events", binaryMessenger: messenger)
+        events.listeningChanged = { [weak self] in self?.listen($0) }
         eventChannel.setStreamHandler(events)
         methods.setMethodCallHandler { [weak self] call, result in
             guard let self else {
@@ -53,16 +58,29 @@ final class BillingBridge {
             }
             self.handle(call, result: result)
         }
+    }
+
+    // The disabled store never subscribes. An intent is only a request for
+    // the plan: Flutter waits for a selected session and a fresh, allowed
+    // purchase context before invoking the same checkout as the paywall.
+    private func listen(_ enabled: Bool) {
+        updates?.cancel()
+        intents?.cancel()
+        guard enabled else { return }
+        if #available(iOS 16.4, *) {
+            intents = Task { [weak self] in
+                for await intent in PurchaseIntent.intents {
+                    guard !Task.isCancelled else { return }
+                    guard let plan = PremiumDuration.allCases.first(where: { $0.matches(intent.product) }) else {
+                        continue
+                    }
+                    self?.events.sink?(plan.purchaseIntent)
+                }
+            }
+        }
         updates = Task { [weak self] in
             for await result in Transaction.updates {
                 guard !Task.isCancelled else { return }
-                // A family member's shared subscription belongs to no account
-                // here and is never published. Finishing it stops StoreKit from
-                // delivering it again at every launch.
-                if case .verified(let transaction) = result, StoreReceipt.isFamilyShared(transaction) {
-                    await transaction.finish()
-                    continue
-                }
                 if case .verified(let transaction) = result,
                    let event = StoreReceipt.revocationEvent(transaction) {
                     self?.events.sink?(event)
@@ -72,11 +90,11 @@ final class BillingBridge {
                     self?.cancel(id, reason: .unavailable)
                     continue
                 }
-                guard let receipt = StoreReceipt(result) else { continue }
+                guard let receipt = StoreReceipt(result, includeUpgraded: true) else { continue }
                 // An approval on another device can arrive after the ownership
                 // read but before a newly selected price has been revalidated.
                 if let (id, buyer) = self?.preparing {
-                    if let expiry = receipt.transaction.expirationDate, expiry <= Date() {
+                    if receipt.transaction.isUpgraded || receipt.transaction.expirationDate.map({ $0 <= Date() }) == true {
                         // Expiration alone proves neither ownership nor its absence.
                         // Recheck the group for grace or billing retry before launch.
                         self?.expiredUpdate = receipt.transaction
@@ -92,7 +110,10 @@ final class BillingBridge {
         }
     }
 
-    deinit { updates?.cancel() }
+    deinit {
+        updates?.cancel()
+        intents?.cancel()
+    }
 
     private var activeScene: UIWindowScene? {
         UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
@@ -305,7 +326,7 @@ final class BillingBridge {
     private func publish(_ receipt: StoreReceipt, launchingOwner: String? = nil) {
         guard let sink = events.sink else { return }
         var event: [String: Any] = ["type": "purchases", "purchases": [receipts.project(receipt)]]
-        // The signed receipt's account token is authoritative, even if absent.
+        // Keep the initiating sheet separate from the optional receipt token.
         if let owner = launchingOwner { event["obfuscatedAccountId"] = owner }
         sink(event)
     }

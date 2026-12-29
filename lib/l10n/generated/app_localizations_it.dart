@@ -2651,6 +2651,25 @@ class AppLocalizationsIt extends AppLocalizations {
       'C’è un pagamento in sospeso per il tuo abbonamento attuale. Regolarizzalo prima di attivarne uno nuovo.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'Accedi per associare questo acquisto al tuo account oppure continua come ospite.';
+
+  @override
+  String get guest_credentialRejected =>
+      'Questo accesso come ospite non è più disponibile. Accedi o crea un nuovo account ospite.';
+
+  @override
+  String get guest_continueAsGuest => 'Continua come ospite';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'Questo acquisto appartiene a un altro account FuzeVPN. Accedi a quell’account o ripristina gli acquisti per recuperare un account ospite.';
+
+  @override
+  String get apple_emailRequired =>
+      'Per creare il tuo account, Apple deve fornire un indirizzo email.';
+
+  @override
   String get account_deletionPassword =>
       'Inserisci la password per confermare l’eliminazione del tuo account.';
 

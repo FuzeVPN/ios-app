@@ -31,7 +31,7 @@ if [[ "$xcode_archive" == 1 ]]; then
   # compiled in: Flutter passes each --dart-define to Xcode base64-encoded in
   # DART_DEFINES, and ignores the FUZE_APP_STORE_ID environment variable that
   # tools/build-ios.sh reads (docs/IOS.md).
-  app_store_id=""
+  app_store_id="6851749040"
   IFS=, read -r -a dart_defines <<< "${DART_DEFINES:-}"
   for define in ${dart_defines[@]+"${dart_defines[@]}"}; do
     # Keep trailing newlines, which invalidate an otherwise numeric value.

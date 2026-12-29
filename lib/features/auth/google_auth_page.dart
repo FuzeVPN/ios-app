@@ -16,11 +16,15 @@ import '../../widgets/validation_error.dart';
 Future<void> openGoogleAuthentication(
   BuildContext context,
   VpnAppController controller,
-  GoogleAuthPurpose purpose,
-) => Navigator.of(context).push<void>(
+  GoogleAuthPurpose purpose, {
+  bool apple = false,
+}) => Navigator.of(context).push<void>(
   MaterialPageRoute<void>(
-    builder: (_) =>
-        GoogleAuthenticationPage(controller: controller, purpose: purpose),
+    builder: (_) => GoogleAuthenticationPage(
+      controller: controller,
+      purpose: purpose,
+      apple: apple,
+    ),
   ),
 );
 
@@ -31,9 +35,11 @@ class GoogleAuthenticationPage extends StatefulWidget {
     super.key,
     required this.controller,
     required this.purpose,
+    this.apple = false,
   });
   final VpnAppController controller;
   final GoogleAuthPurpose purpose;
+  final bool apple;
 
   @override
   State<GoogleAuthenticationPage> createState() =>
@@ -94,7 +100,16 @@ class _GoogleAuthenticationPageState extends State<GoogleAuthenticationPage>
   String? _countryOrderLocale;
   List<String>? _countryOrder;
 
-  GoogleAuthController get _auth => widget.controller.googleAuth;
+  GoogleAuthController get _auth => widget.apple
+      ? widget.controller.appleAuth!
+      : widget.controller.googleAuth;
+
+  String _copy(String key, {Map<String, Object?> arguments = const {}}) {
+    final label = context.copy(key, arguments: arguments);
+    return widget.apple && key.startsWith('google.')
+        ? label.replaceAll('Google', 'Apple')
+        : label;
+  }
 
   bool get _busy => _exit.closing || _auth.isBusy;
   bool get _canFinalize => !_busy && _auth.state.canFinalizeAt(_auth.now);
@@ -279,8 +294,8 @@ class _GoogleAuthenticationPageState extends State<GoogleAuthenticationPage>
   Future<void> _solveSecurityChallenge() async {
     FocusScope.of(context).unfocus();
     await _auth.solveSecurityChallenge(
-      title: context.copy('google.challengeTitle'),
-      cancelLabel: context.copy('action.cancel'),
+      title: _copy('google.challengeTitle'),
+      cancelLabel: _copy('action.cancel'),
     );
   }
 
@@ -375,7 +390,7 @@ class _GoogleAuthenticationPageState extends State<GoogleAuthenticationPage>
                     compact:
                         MediaQuery.sizeOf(context).width < 360 ||
                         MediaQuery.textScalerOf(context).scale(1) > 1.5,
-                    title: context.copy(
+                    title: _copy(
                       profileStep
                           ? 'google.settingUp'
                           : state.step == GoogleAuthStep.linkRequired
@@ -383,13 +398,13 @@ class _GoogleAuthenticationPageState extends State<GoogleAuthenticationPage>
                           : 'google.title',
                     ),
                     description: profileStep
-                        ? context.copy(
+                        ? _copy(
                             widget.purpose == GoogleAuthPurpose.claim
                                 ? 'google.claimDescription'
                                 : 'google.profileDescription',
                           )
                         : state.step == GoogleAuthStep.linkRequired
-                        ? context.copy('google.linkDescription')
+                        ? _copy('google.linkDescription')
                         : null,
                   ),
                   if (state.context?.email case final String email
@@ -417,7 +432,7 @@ class _GoogleAuthenticationPageState extends State<GoogleAuthenticationPage>
                               container: true,
                               liveRegion: true,
                               child: Text(
-                                context.copy(
+                                _copy(
                                   message,
                                   arguments: state.messageArguments,
                                 ),
@@ -428,7 +443,7 @@ class _GoogleAuthenticationPageState extends State<GoogleAuthenticationPage>
                           // Not a live region: it changes every second.
                           if (retrySeconds != null)
                             Text(
-                              context.copy(
+                              _copy(
                                 'notice.retryAfter',
                                 arguments: {'seconds': retrySeconds},
                               ),
@@ -444,7 +459,7 @@ class _GoogleAuthenticationPageState extends State<GoogleAuthenticationPage>
                       key: const ValueKey('google-solve-challenge'),
                       onPressed: retryPending ? null : _solveSecurityChallenge,
                       child: Text(
-                        context.copy('google.solveChallenge'),
+                        _copy('google.solveChallenge'),
                         textAlign: TextAlign.center,
                       ),
                     ),
@@ -464,7 +479,7 @@ class _GoogleAuthenticationPageState extends State<GoogleAuthenticationPage>
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
-                              context.copy(
+                              _copy(
                                 state.step == GoogleAuthStep.selectingAccount
                                     ? 'google.selecting'
                                     : 'google.verifying',
@@ -486,23 +501,29 @@ class _GoogleAuthenticationPageState extends State<GoogleAuthenticationPage>
                       key: const ValueKey('google-resume'),
                       onPressed: _auth.resume,
                       child: Text(
-                        context.copy('google.resume'),
+                        _copy('google.resume'),
                         textAlign: TextAlign.center,
                       ),
                     ),
                   ] else if (state.step == GoogleAuthStep.failure ||
                       state.step == GoogleAuthStep.idle) ...[
-                    GoogleSignInButton(
-                      key: const ValueKey('google-restart'),
-                      onPressed: _restart,
-                    ),
+                    if (widget.apple)
+                      AppleSignInButton(
+                        key: const ValueKey('apple-restart'),
+                        onPressed: _restart,
+                      )
+                    else
+                      GoogleSignInButton(
+                        key: const ValueKey('google-restart'),
+                        onPressed: _restart,
+                      ),
                   ],
                   const SizedBox(height: 20),
                   TextButton(
                     key: const ValueKey('google-cancel'),
                     onPressed: _exit.closing ? null : _leave,
                     child: Text(
-                      context.copy(
+                      _copy(
                         widget.purpose == GoogleAuthPurpose.claim
                             ? 'guest.skip'
                             : 'action.cancel',
@@ -578,9 +599,7 @@ class _GoogleAuthenticationPageState extends State<GoogleAuthenticationPage>
             isExpanded: true,
             itemHeight: null,
             menuMaxHeight: MediaQuery.sizeOf(context).height * .55,
-            decoration: InputDecoration(
-              labelText: context.copy('google.country'),
-            ),
+            decoration: InputDecoration(labelText: _copy('google.country')),
             items: codes
                 .map(
                   (code) =>
@@ -589,7 +608,7 @@ class _GoogleAuthenticationPageState extends State<GoogleAuthenticationPage>
                 .toList(),
             onChanged: (value) => setState(() => _country = value),
             validator: (value) =>
-                value == null ? context.copy('validation.country') : null,
+                value == null ? _copy('validation.country') : null,
             errorBuilder: buildValidationError,
           ),
           const SizedBox(height: 20),
@@ -600,7 +619,7 @@ class _GoogleAuthenticationPageState extends State<GoogleAuthenticationPage>
             key: const ValueKey('google-profile-submit'),
             onPressed: _canFinalize ? _completeProfile : null,
             child: Text(
-              context.copy('action.createMyAccount'),
+              _copy('action.createMyAccount'),
               textAlign: TextAlign.center,
             ),
           ),
@@ -620,7 +639,7 @@ class _GoogleAuthenticationPageState extends State<GoogleAuthenticationPage>
           ),
           value: terms ? _terms : _privacy,
           semanticLabel:
-              '${context.copy(terms ? 'auth.termsPrefix' : 'auth.privacyPrefix')}${context.copy(terms ? 'auth.termsLink' : 'auth.privacyLink')}',
+              '${_copy(terms ? 'auth.termsPrefix' : 'auth.privacyPrefix')}${_copy(terms ? 'auth.termsLink' : 'auth.privacyLink')}',
           onChanged: (value) => setState(() {
             if (terms) {
               _terms = value ?? false;
@@ -634,9 +653,7 @@ class _GoogleAuthenticationPageState extends State<GoogleAuthenticationPage>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                context.copy(terms ? 'auth.termsPrefix' : 'auth.privacyPrefix'),
-              ),
+              Text(_copy(terms ? 'auth.termsPrefix' : 'auth.privacyPrefix')),
               TextButton(
                 key: ValueKey(
                   terms ? 'google-terms-link' : 'google-privacy-link',
@@ -648,7 +665,7 @@ class _GoogleAuthenticationPageState extends State<GoogleAuthenticationPage>
                       : PublicLinks.privacy(Localizations.localeOf(context)),
                 ),
                 child: Text(
-                  context.copy(terms ? 'auth.termsLink' : 'auth.privacyLink'),
+                  _copy(terms ? 'auth.termsLink' : 'auth.privacyLink'),
                   textAlign: TextAlign.start,
                 ),
               ),
@@ -656,7 +673,7 @@ class _GoogleAuthenticationPageState extends State<GoogleAuthenticationPage>
                 Semantics(
                   liveRegion: true,
                   child: Text(
-                    context.copy('auth.consentRequired'),
+                    _copy('auth.consentRequired'),
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.error,
                     ),
@@ -685,9 +702,9 @@ class _GoogleAuthenticationPageState extends State<GoogleAuthenticationPage>
             keyboardType: _obscure ? null : TextInputType.visiblePassword,
             autofillHints: const [AutofillHints.password],
             decoration: InputDecoration(
-              labelText: context.copy('google.password'),
+              labelText: _copy('google.password'),
               suffixIcon: IconButton(
-                tooltip: context.copy(
+                tooltip: _copy(
                   _obscure ? 'form.showPassword' : 'form.hidePassword',
                 ),
                 onPressed: () => setState(() => _obscure = !_obscure),
@@ -699,7 +716,7 @@ class _GoogleAuthenticationPageState extends State<GoogleAuthenticationPage>
               ),
             ),
             validator: (value) => value == null || value.isEmpty
-                ? context.copy('validation.required')
+                ? _copy('validation.required')
                 : null,
             errorBuilder: buildValidationError,
             textInputAction: TextInputAction.done,
@@ -710,31 +727,25 @@ class _GoogleAuthenticationPageState extends State<GoogleAuthenticationPage>
         FilledButton(
           key: const ValueKey('google-password-confirm'),
           onPressed: _canFinalize ? _provePassword : null,
-          child: Text(
-            context.copy('google.linkAccount'),
-            textAlign: TextAlign.center,
-          ),
+          child: Text(_copy('google.linkAccount'), textAlign: TextAlign.center),
         ),
       ],
       if (_auth.state.emailRequested || _auth.resumedLink) ...[
-        if (_auth.state.emailRequested)
-          Text(context.copy('google.emailInstructions')),
+        if (_auth.state.emailRequested) Text(_copy('google.emailInstructions')),
         const SizedBox(height: 16),
         Form(
           key: _emailForm,
           child: TextFormField(
             key: const ValueKey('google-email-code'),
             controller: _emailCode,
-            decoration: InputDecoration(
-              labelText: context.copy('google.emailCode'),
-            ),
+            decoration: InputDecoration(labelText: _copy('google.emailCode')),
             textDirection: TextDirection.ltr,
             autocorrect: false,
             enableSuggestions: false,
             keyboardType: TextInputType.visiblePassword,
             textCapitalization: TextCapitalization.characters,
             validator: (value) => value == null || value.trim().isEmpty
-                ? context.copy('validation.required')
+                ? _copy('validation.required')
                 : null,
             errorBuilder: buildValidationError,
             textInputAction: TextInputAction.done,
@@ -746,7 +757,7 @@ class _GoogleAuthenticationPageState extends State<GoogleAuthenticationPage>
           key: const ValueKey('google-email-confirm'),
           onPressed: _canFinalize ? _confirmEmail : null,
           child: Text(
-            context.copy('google.confirmEmail'),
+            _copy('google.confirmEmail'),
             textAlign: TextAlign.center,
           ),
         ),
@@ -755,10 +766,7 @@ class _GoogleAuthenticationPageState extends State<GoogleAuthenticationPage>
       OutlinedButton(
         key: const ValueKey('google-email-request'),
         onPressed: _canResend ? _auth.requestEmailLink : null,
-        child: Text(
-          context.copy('google.requestEmail'),
-          textAlign: TextAlign.center,
-        ),
+        child: Text(_copy('google.requestEmail'), textAlign: TextAlign.center),
       ),
     ],
   );

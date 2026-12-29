@@ -2637,6 +2637,25 @@ class AppLocalizationsTe extends AppLocalizations {
       'మీ ప్రస్తుత సబ్‌స్క్రిప్షన్‌కు చెల్లింపు బకాయి ఉంది. కొత్తది తీసుకునే ముందు దాన్ని చెల్లించండి.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'ఈ కొనుగోలును మీ ఖాతాకు లింక్ చేయడానికి సైన్ ఇన్ చేయండి లేదా అతిథిగా కొనసాగండి.';
+
+  @override
+  String get guest_credentialRejected =>
+      'ఈ అతిథి ఖాతా ఇకపై అందుబాటులో లేదు. సైన్ ఇన్ చేయండి లేదా కొత్త అతిథి ఖాతాను సృష్టించండి.';
+
+  @override
+  String get guest_continueAsGuest => 'అతిథిగా కొనసాగండి';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'ఈ కొనుగోలు మరో FuzeVPN ఖాతాకు చెందినది. ఆ ఖాతాలో సైన్ ఇన్ చేయండి లేదా అతిథి ఖాతాను తిరిగి పొందడానికి కొనుగోళ్లను పునరుద్ధరించండి.';
+
+  @override
+  String get apple_emailRequired =>
+      'మీ ఖాతాను సృష్టించడానికి Apple ఇమెయిల్ చిరునామాను అందించాలి.';
+
+  @override
   String get account_deletionPassword =>
       'మీ ఖాతా తొలగింపును నిర్ధారించడానికి మీ పాస్‌వర్డ్‌ను నమోదు చేయండి.';
 

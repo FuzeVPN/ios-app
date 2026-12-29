@@ -2627,6 +2627,25 @@ class AppLocalizationsSi extends AppLocalizations {
       'ඔබේ වත්මන් දායකත්වය සඳහා ගෙවීමක් සිදු කිරීමට ඇත. නව එකක් ලබා ගැනීමට පෙර එය ගෙවන්න.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'මෙම මිලදී ගැනීම ඔබේ ගිණුමට සම්බන්ධ කිරීමට පුරනය වන්න හෝ අමුත්තෙකු ලෙස ඉදිරියට යන්න.';
+
+  @override
+  String get guest_credentialRejected =>
+      'මෙම අමුත්තන්ගේ ගිණුම තවදුරටත් භාවිත කළ නොහැක. පුරනය වන්න හෝ නව අමුත්තන්ගේ ගිණුමක් සාදන්න.';
+
+  @override
+  String get guest_continueAsGuest => 'අමුත්තෙකු ලෙස ඉදිරියට යන්න';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'මෙම මිලදී ගැනීම වෙනත් FuzeVPN ගිණුමකට අයත් වේ. එම ගිණුමට පුරනය වන්න හෝ අමුත්තන්ගේ ගිණුමක් නැවත ලබා ගැනීමට මිලදී ගැනීම් ප්‍රතිසාධනය කරන්න.';
+
+  @override
+  String get apple_emailRequired =>
+      'ඔබේ ගිණුම සෑදීමට Apple විසින් ඊමේල් ලිපිනයක් ලබා දිය යුතුය.';
+
+  @override
   String get account_deletionPassword =>
       'ඔබේ ගිණුම මකා දැමීම තහවුරු කිරීමට ඔබේ මුරපදය ඇතුළු කරන්න.';
 

@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'ios_services.dart';
 import 'platform_features.dart';
 
 /// What kind of device runs the app, read once at startup.
@@ -41,9 +42,7 @@ class DeviceProfile {
   static Future<DeviceProfile> load() async {
     try {
       final Object? raw = await _channel.invokeMethod<Object?>('getProfile');
-      if (raw is Map &&
-          raw['television'] is bool &&
-          raw['amazon'] is bool) {
+      if (raw is Map && raw['television'] is bool && raw['amazon'] is bool) {
         PlatformFeatures.isIpad = switch (raw['ipad']) {
           final bool ipad => ipad,
           _ => null,
@@ -52,7 +51,8 @@ class DeviceProfile {
           television: raw['television'] as bool,
           amazon: raw['amazon'] as bool,
           playInstall: raw['play_install'] == true && raw['amazon'] == false,
-          googleAuthConfigured: raw['google_auth'] == true,
+          googleAuthConfigured:
+              IosServices.googleSignIn && raw['google_auth'] == true,
         );
       }
     } on PlatformException {

@@ -2646,6 +2646,25 @@ class AppLocalizationsPt extends AppLocalizations {
       'Há um pagamento pendente da sua assinatura atual. Regularize-o antes de fazer uma nova.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'Entre para vincular esta compra à sua conta ou continue como convidado.';
+
+  @override
+  String get guest_credentialRejected =>
+      'Este acesso de convidado não está mais disponível. Entre ou crie uma nova conta de convidado.';
+
+  @override
+  String get guest_continueAsGuest => 'Continuar como convidado';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'Esta compra pertence a outra conta FuzeVPN. Entre nessa conta ou restaure as compras para recuperar uma conta de convidado.';
+
+  @override
+  String get apple_emailRequired =>
+      'A Apple precisa fornecer um endereço de e-mail para criar sua conta.';
+
+  @override
   String get account_deletionPassword =>
       'Insira sua senha para confirmar a exclusão da sua conta.';
 

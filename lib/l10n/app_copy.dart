@@ -19,206 +19,144 @@ extension AppCopyContext on BuildContext {
 
 abstract final class AppCopy {
   static String resolve(
-    AppLocalizations localizations,
+    AppLocalizations l10n,
     String key, {
     Map<String, Object?> arguments = const <String, Object?>{},
   }) {
+    // Match the generated parameter types. A missing plural count is zero,
+    // while an Object placeholder may carry a number or a preformatted label.
+    String string(String name) => arguments[name] as String? ?? '';
+    Object value(String name) => arguments[name] ?? '';
+    int count() => arguments['count'] as int? ?? 0;
+
     final text = switch (key) {
-      'google.conflict' ||
-      'google.identityConflict' => localizations.google_conflict,
-      // The captive portal text of a notice, which needs no title.
-      'guest.captivePortal' => localizations.notice_api_message(
-        'network_captive_portal',
-      ),
+      'google.conflict' || 'google.identityConflict' => l10n.google_conflict,
       // What native code sees of the phone's network after an account
       // action failed outside a notice (Google, subscription): the texts of
       // the guest and notice messages, which need no title.
-      'network.offline' => localizations.guest_networkOffline,
-      'network.captivePortal' => localizations.notice_api_message(
-        'network_captive_portal',
-      ),
-      'network.unvalidated' => localizations.notice_api_message(
-        'network_unvalidated',
-      ),
-      'network.apiUnreachable' => localizations.guest_apiUnreachable,
-      'guest.webCheckoutPending' => localizations.notice_api_message(
+      'network.offline' => l10n.guest_networkOffline,
+      'guest.captivePortal' || 'network.captivePortal' =>
+        l10n.notice_api_message('network_captive_portal'),
+      'network.unvalidated' => l10n.notice_api_message('network_unvalidated'),
+      'network.apiUnreachable' => l10n.guest_apiUnreachable,
+      'guest.webCheckoutPending' => l10n.notice_api_message(
         'guest_checkout_pending',
       ),
-      'guest.webClaimPending' => localizations.notice_api_message(
-        'guest_claim_pending',
-      ),
-      'guest.deviceLimit' => localizations.guest_deviceLimit(
-        arguments['limit'] ?? '',
-      ),
-      'billing.trialDays' => localizations.billing_trialDays(
-        arguments['days'] as String? ?? '',
-      ),
-      'billing.trialFirstCharge' => localizations.billing_trialFirstCharge(
-        arguments['date'] as String? ?? '',
+      'guest.webClaimPending' => l10n.notice_api_message('guest_claim_pending'),
+      'guest.deviceLimit' => l10n.guest_deviceLimit(value('limit')),
+      'billing.trialDays' => l10n.billing_trialDays(string('days')),
+      'billing.trialFirstCharge' => l10n.billing_trialFirstCharge(
+        string('date'),
       ),
       'billing.trialTerms' =>
         PlatformFeatures.isIos
-            ? localizations.billing_iosTrialTerms
-            : localizations.billing_trialTerms,
-      'billing.trialThenMonthly' => localizations.billing_trialThenMonthly(
-        arguments['price'] as String? ?? '',
+            ? l10n.billing_iosTrialTerms
+            : l10n.billing_trialTerms,
+      'billing.trialThenMonthly' => l10n.billing_trialThenMonthly(
+        string('price'),
       ),
-      'billing.trialThenYearly' => localizations.billing_trialThenYearly(
-        arguments['price'] as String? ?? '',
+      'billing.trialThenYearly' => l10n.billing_trialThenYearly(
+        string('price'),
       ),
       // App Store terms name the 24-hour cancellation deadline.
       'billing.renewalMonthly' =>
         PlatformFeatures.isIos
-            ? localizations.billing_iosRenewalMonthly
-            : localizations.billing_renewalMonthly,
+            ? l10n.billing_iosRenewalMonthly
+            : l10n.billing_renewalMonthly,
       'billing.renewalYearly' =>
         PlatformFeatures.isIos
-            ? localizations.billing_iosRenewalYearly
-            : localizations.billing_renewalYearly,
-      'billing.accessUntil' => localizations.billing_accessUntil(
-        arguments['date'] as String? ?? '',
+            ? l10n.billing_iosRenewalYearly
+            : l10n.billing_renewalYearly,
+      'billing.accessUntil' => l10n.billing_accessUntil(string('date')),
+      'locations.viewCities' => l10n.locations_viewCities(string('name')),
+      'locations.viewServers' => l10n.locations_viewServers(string('name')),
+      'locations.countryCount' => l10n.locations_countryCount(count()),
+      'locations.cityCount' => l10n.locations_cityCount(count()),
+      'locations.serverCount' => l10n.locations_serverCount(count()),
+      'locations.backToCities' => l10n.locations_backToCities(string('name')),
+      'locations.chooseCountry' => l10n.locations_chooseCountry(string('name')),
+      'locations.chooseCity' => l10n.locations_chooseCity(string('name')),
+      'smartDns.nextChange' => l10n.smartDns_nextChange(string('date')),
+      'locations.changeActive' => l10n.locations_changeActive(string('name')),
+      'locations.changeIdle' => l10n.locations_changeIdle(string('name')),
+      'devices.profileStatus' => l10n.devices_profileStatus(string('status')),
+      'locations.results' => l10n.locations_results(count()),
+      'locations.addFavorite' => l10n.locations_addFavorite(string('name')),
+      'locations.removeFavorite' => l10n.locations_removeFavorite(
+        string('name'),
       ),
-      'locations.viewCities' => localizations.locations_viewCities(
-        arguments['name'] as String? ?? '',
+      'diagnostics.receipt' => l10n.diagnostics_receipt(value('id')),
+      'diagnostics.received' => l10n.diagnostics_received(value('date')),
+      'diagnostics.expires' => l10n.diagnostics_expires(value('date')),
+      'diagnostics.eventCount' => l10n.diagnostics_eventCount(count()),
+      'diagnostics.checkName' => l10n.diagnostics_checkName(string('id')),
+      'diagnostics.checkResult' => l10n.diagnostics_checkResult(
+        string('result'),
       ),
-      'locations.viewServers' => localizations.locations_viewServers(
-        arguments['name'] as String? ?? '',
+      'auth.step.account' => l10n.auth_stepAccount,
+      'auth.step.identity' => l10n.auth_stepIdentity,
+      'auth.step.address' => l10n.auth_stepAddress,
+      'auth.step.progress' => l10n.auth_stepProgress(
+        value('current'),
+        value('total'),
       ),
-      'locations.countryCount' => localizations.locations_countryCount(
-        arguments['count'] as int? ?? 0,
+      'connection.locationUnavailable' => l10n.connection_locationUnavailable(
+        string('name'),
       ),
-      'locations.cityCount' => localizations.locations_cityCount(
-        arguments['count'] as int? ?? 0,
+      'connection.unavailable' => l10n.connection_unavailable(
+        value('protocol'),
       ),
-      'locations.serverCount' => localizations.locations_serverCount(
-        arguments['count'] as int? ?? 0,
+      'connection.handshakeAgo' => l10n.connection_handshakeAgo(
+        value('duration'),
       ),
-      'locations.backToCities' => localizations.locations_backToCities(
-        arguments['name'] as String? ?? '',
+      'migration.retryDelay' => l10n.migration_retryDelay(value('seconds')),
+      'devices.used' => l10n.devices_used(value('count'), value('limit')),
+      'devices.added' => l10n.devices_added(value('date')),
+      'settings.licensesLegalese' => l10n.settings_licensesLegalese(
+        value('url').toString(),
       ),
-      'locations.chooseCountry' => localizations.locations_chooseCountry(
-        arguments['name'] as String? ?? '',
+      'dialog.removeOther' => l10n.dialog_removeOther(value('name')),
+      'notice.diagnosticCode' => l10n.notice_diagnosticCode(value('code')),
+      'notice.controller.title' => l10n.notice_controller_title(
+        value('code').toString(),
       ),
-      'locations.chooseCity' => localizations.locations_chooseCity(
-        arguments['name'] as String? ?? '',
-      ),
-      'smartDns.nextChange' => localizations.smartDns_nextChange(
-        arguments['date'] as String? ?? '',
-      ),
-      'locations.changeActive' => localizations.locations_changeActive(
-        arguments['name'] as String? ?? '',
-      ),
-      'locations.changeIdle' => localizations.locations_changeIdle(
-        arguments['name'] as String? ?? '',
-      ),
-      'devices.profileStatus' => localizations.devices_profileStatus(
-        arguments['status'] as String? ?? '',
-      ),
-      'locations.results' => localizations.locations_results(
-        arguments['count'] as int? ?? 0,
-      ),
-      'locations.addFavorite' => localizations.locations_addFavorite(
-        arguments['name'] as String? ?? '',
-      ),
-      'locations.removeFavorite' => localizations.locations_removeFavorite(
-        arguments['name'] as String? ?? '',
-      ),
-      'diagnostics.receipt' => localizations.diagnostics_receipt(
-        arguments['id'] ?? '',
-      ),
-      'diagnostics.received' => localizations.diagnostics_received(
-        arguments['date'] ?? '',
-      ),
-      'diagnostics.expires' => localizations.diagnostics_expires(
-        arguments['date'] ?? '',
-      ),
-      'diagnostics.eventCount' => localizations.diagnostics_eventCount(
-        arguments['count'] as int? ?? 0,
-      ),
-      'diagnostics.checkName' => localizations.diagnostics_checkName(
-        arguments['id'] as String? ?? '',
-      ),
-      'diagnostics.checkResult' => localizations.diagnostics_checkResult(
-        arguments['result'] as String? ?? '',
-      ),
-      'auth.step.account' => localizations.auth_stepAccount,
-      'auth.step.identity' => localizations.auth_stepIdentity,
-      'auth.step.address' => localizations.auth_stepAddress,
-      'auth.step.progress' => localizations.auth_stepProgress(
-        arguments['current'] ?? '',
-        arguments['total'] ?? '',
-      ),
-      'connection.locationUnavailable' =>
-        localizations.connection_locationUnavailable(
-          arguments['name'] as String? ?? '',
-        ),
-      'connection.unavailable' => localizations.connection_unavailable(
-        arguments['protocol'] ?? '',
-      ),
-      'connection.handshakeAgo' => localizations.connection_handshakeAgo(
-        arguments['duration'] ?? '',
-      ),
-      'migration.retryDelay' => localizations.migration_retryDelay(
-        arguments['seconds'] ?? '',
-      ),
-      'devices.used' => localizations.devices_used(
-        arguments['count'] ?? '',
-        arguments['limit'] ?? '',
-      ),
-      'devices.added' => localizations.devices_added(arguments['date'] ?? ''),
-      'settings.licensesLegalese' => localizations.settings_licensesLegalese(
-        (arguments['url'] ?? '').toString(),
-      ),
-      'dialog.removeOther' => localizations.dialog_removeOther(
-        arguments['name'] ?? '',
-      ),
-      'notice.diagnosticCode' => localizations.notice_diagnosticCode(
-        arguments['code'] ?? '',
-      ),
-      'notice.controller.title' => localizations.notice_controller_title(
-        (arguments['code'] ?? '').toString(),
-      ),
-      'notice.controller.message' => localizations.notice_controller_message(
-        (arguments['code'] ?? '').toString(),
-        (arguments['target'] ?? '').toString(),
+      'notice.controller.message' => l10n.notice_controller_message(
+        value('code').toString(),
+        value('target').toString(),
       ),
       'notice.native.title' => _nativeTitle(
-        localizations,
-        (arguments['code'] ?? '').toString(),
+        l10n,
+        value('code').toString(),
         (arguments['protocol'] ?? 'VPN').toString(),
       ),
       'notice.native.message' => _nativeMessage(
-        localizations,
-        (arguments['code'] ?? '').toString(),
+        l10n,
+        value('code').toString(),
         (arguments['protocol'] ?? 'VPN').toString(),
       ),
-      'notice.api.title' => localizations.notice_api_title(
-        (arguments['code'] ?? '').toString(),
-      ),
-      'notice.api.message' => localizations.notice_api_message(
-        (arguments['code'] ?? '').toString(),
-      ),
+      'notice.api.title' => l10n.notice_api_title(value('code').toString()),
+      'notice.api.message' => l10n.notice_api_message(value('code').toString()),
       'notice.retryAfter' => _retryAfter(
-        localizations,
+        l10n,
         _wholeNumber(arguments['seconds']),
       ),
-      _ => _plainCopy(localizations, key),
+      _ => _plainCopy(l10n, key),
     };
     // These messages contain platform names. Keep interpolated values such
     // as a location, diagnostic reference, or price exactly as supplied.
     if (!PlatformFeatures.isIos || text == key) return text;
     if (key == 'status.otherVpnDetail') {
       return PlatformFeatures.brandText(
-        localizations.status_vpnRevokedDetail,
-        localeName: localizations.localeName,
+        l10n.status_vpnRevokedDetail,
+        localeName: l10n.localeName,
       );
     }
     if ((key == 'notice.native.message' ||
             key == 'notice.controller.message') &&
         arguments['code'] == 'vpn_permission_other_vpn') {
       return PlatformFeatures.brandText(
-        localizations.notice_permissionDenied_message,
-        localeName: localizations.localeName,
+        l10n.notice_permissionDenied_message,
+        localeName: l10n.localeName,
       );
     }
     if (key == 'notice.native.message' &&
@@ -227,7 +165,7 @@ abstract final class AppCopy {
           'openvpn_service_start_failed',
           'openvpn_start_failed',
         }.contains(arguments['code'])) {
-      return localizations.notice_openvpnStart_message;
+      return l10n.notice_openvpnStart_message;
     }
     if (arguments.isEmpty ||
         key == 'notice.native.title' ||
@@ -239,10 +177,7 @@ abstract final class AppCopy {
               'flutter_disconnect_timeout',
               'stealth_update_required',
             }.contains(arguments['code']))) {
-      return PlatformFeatures.brandText(
-        text,
-        localeName: localizations.localeName,
-      );
+      return PlatformFeatures.brandText(text, localeName: l10n.localeName);
     }
     return text;
   }

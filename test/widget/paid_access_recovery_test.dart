@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fuzevpn_ios/app.dart';
+import 'package:fuzevpn_ios/app_controller.dart';
+import 'package:fuzevpn_ios/core/api_exception.dart';
 import 'package:fuzevpn_ios/core/play_billing.dart';
 import 'package:fuzevpn_ios/l10n/app_copy.dart';
 
@@ -174,6 +176,125 @@ void main() {
     }, variant: iosOnly);
   }
 
+  for (final (status, wait) in [(429, 60), (503, 17)]) {
+    testWidgets(
+      'guest recovery after $status waits ${wait}s and reuses the fresh credential',
+      (t) async {
+        final h = AccountsHarness()..shop.owned = [paidReceipt];
+        addTearDown(h.dispose);
+        final c = h.controller;
+        await c.initialize();
+        h.server.down['guest-restore'] = refusal(
+          409,
+          'app_store_account_mismatch',
+        );
+        expect(await c.restoreGuestPurchases(), isFalse);
+        final refused = h.store.pendingCredential;
+        h.server.down['guest-restore'] = ApiException(
+          statusCode: status,
+          errorCode: status == 429 ? 'rate_limited' : 'app_store_unavailable',
+          retryAfterSeconds: 17,
+        );
+        expect(await c.restoreWithFreshGuestCredential(), isFalse);
+        final fresh = h.store.pendingCredential;
+        expect(fresh, isNot(refused));
+        expect(h.server.count('guest-restore'), 2);
+        expect(c.isGuestActionBusy, isTrue);
+        expect(c.canManageUnlinkedGuestReceipt, isFalse);
+        await t.pump(Duration(seconds: wait - 1));
+        expect(await c.restoreWithFreshGuestCredential(), isFalse);
+        expect(h.server.count('guest-restore'), 2);
+        await t.pump(const Duration(seconds: 1));
+        expect(c.isGuestActionBusy, isFalse);
+        h.server.down['guest-restore'] = refusal(
+          409,
+          'app_store_account_mismatch',
+        );
+        expect(await c.restoreWithFreshGuestCredential(), isFalse);
+        expect(h.server.credentials, [refused, fresh, fresh]);
+        expect(c.canManageUnlinkedGuestReceipt, isTrue);
+      },
+      variant: iosOnly,
+    );
+  }
+
+  testWidgets(
+    'unclaimed restore keeps sign-in available before either guest consent',
+    (t) async {
+      usePhone(t, phoneSe);
+      const receipt = PlayPurchase(
+        productId: 'premium',
+        purchaseToken: 'jws-no-account',
+        storeKitTransactionId: '105',
+        state: 'purchased',
+        obfuscatedAccountId: null,
+        acknowledged: false,
+      );
+      final h = AccountsHarness()..shop.owned = [receipt];
+      addTearDown(h.dispose);
+      h.server.down['guest-restore'] = refusal(
+        409,
+        'app_store_purchase_unclaimed',
+      );
+      await h.controller.initialize();
+      await t.pumpWidget(
+        FuzeVpnApp(controller: h.controller, autoInitialize: false),
+      );
+      await t.pumpAndSettle();
+      await _tap(t, 'welcome-restore');
+      expect(_key('welcome-start'), findsNothing);
+      expect(t.widget<OutlinedButton>(_key('welcome-sign-in')).enabled, isTrue);
+      final proceed = _key('guest-recovery-continue');
+      expect(t.widget<FilledButton>(proceed).enabled, isFalse);
+      await _tap(t, 'guest-recovery-terms');
+      expect(t.widget<FilledButton>(proceed).enabled, isFalse);
+      await _tap(t, 'guest-recovery-privacy');
+      expect(t.widget<FilledButton>(proceed).enabled, isTrue);
+      expect(h.server.count('guest'), 0);
+      await _tap(t, 'guest-recovery-continue');
+      expect(h.server.consents, [(true, true)]);
+      expect(h.server.verifications, [
+        (h.controller.token, receipt.purchaseToken),
+      ]);
+    },
+    variant: iosOnly,
+  );
+
+  testWidgets(
+    'the paywall also offers login or guest after an unclaimed restore',
+    (t) async {
+      final h = await _offers(t);
+      h.shop.owned = [
+        const PlayPurchase(
+          productId: 'premium',
+          purchaseToken: 'jws-no-account',
+          storeKitTransactionId: '105',
+          state: 'purchased',
+          obfuscatedAccountId: null,
+          acknowledged: false,
+        ),
+      ];
+      h.server.down['guest-restore'] = refusal(
+        409,
+        'app_store_purchase_unclaimed',
+      );
+      await _tap(t, 'subscription-continue');
+      expect(
+        t.widget<OutlinedButton>(_key('subscription-sign-in')).enabled,
+        isTrue,
+      );
+      expect(h.server.count('guest'), 0);
+      expect(h.shop.launches, 0);
+      await _tap(t, 'guest-recovery-terms');
+      await _tap(t, 'guest-recovery-privacy');
+      await _tap(t, 'guest-recovery-continue');
+      expect(h.server.consents, [(true, true)]);
+      expect(h.server.verifications, [(h.controller.token, 'jws-no-account')]);
+      expect(h.shop.launches, 0);
+    },
+    variant: iosOnly,
+  );
+
   testWidgets('management retries without restore and tracks its receipt', (
     t,
   ) async {
@@ -184,6 +305,8 @@ void main() {
     final c = h.controller;
     await c.initialize();
     expect(await c.restoreGuestPurchases(), isFalse);
+    expect(c.canManageUnlinkedGuestReceipt, isFalse);
+    expect(await c.restoreWithFreshGuestCredential(), isFalse);
     for (final outcome in ['unavailable', 'cancelled', null]) {
       shop.failure = outcome;
       final gate = shop.gate = Completer<void>();
@@ -201,7 +324,7 @@ void main() {
             : 'billing.playReceiptUnlinked',
       );
     }
-    expect(h.server.count('guest-restore'), 1);
+    expect(h.server.count('guest-restore'), 2);
     expect(shop.managementOpened, 3);
     shop.readFailure = const PlayBillingException('network');
     await c.restoreGuestPurchases();
@@ -225,6 +348,8 @@ void main() {
     final c = h.controller;
     await c.initialize();
     expect(await c.restoreGuestPurchases(), isFalse);
+    expect(c.canManageUnlinkedGuestReceipt, isFalse);
+    expect(await c.restoreWithFreshGuestCredential(), isFalse);
     shop.failure = 'unavailable';
     final gate = shop.gate = Completer<void>();
     final opening = c.openUnlinkedGuestReceiptManagement();

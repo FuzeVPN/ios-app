@@ -3,6 +3,18 @@ import Foundation
 enum StoragePolicies {
     static let corrupt = BridgeError("secure_storage_corrupt")
 
+    /// Only device preferences. An explicit null distinguishes an unset
+    /// preference from an incomplete bridge response.
+    static func startupPreferences(_ snapshot: SecureStore.Transaction) -> [String: Any] {
+        func field(_ value: String?) -> Any { value as Any? ?? NSNull() }
+        return [
+            "theme": field(snapshot.read(StoreKeys.themeMode)),
+            "locale": field(canonicalLocale(snapshot.read(StoreKeys.locale))),
+            "protocol": field(snapshot.read(StoreKeys.selectedProtocol)),
+            "location": field(snapshot.read(StoreKeys.selectedLocation)),
+        ]
+    }
+
     static func nonblank(_ value: String) throws -> String {
         guard !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             throw BridgeError.invalidArguments

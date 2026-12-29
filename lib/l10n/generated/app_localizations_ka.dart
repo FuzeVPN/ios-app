@@ -2629,6 +2629,25 @@ class AppLocalizationsKa extends AppLocalizations {
       'თქვენი მიმდინარე გამოწერის საფასური გადასახდელია. გადაიხადეთ ის, სანამ ახალს დაიწყებთ.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'ამ შენაძენის თქვენს ანგარიშთან დასაკავშირებლად შედით სისტემაში ან გააგრძელეთ სტუმრის სტატუსით.';
+
+  @override
+  String get guest_credentialRejected =>
+      'სტუმრის ეს ანგარიში აღარ არის ხელმისაწვდომი. შედით სისტემაში ან შექმენით სტუმრის ახალი ანგარიში.';
+
+  @override
+  String get guest_continueAsGuest => 'სტუმრის სტატუსით გაგრძელება';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'ეს შენაძენი FuzeVPN-ის სხვა ანგარიშს ეკუთვნის. შედით იმ ანგარიშში ან აღადგინეთ შესყიდვები სტუმრის ანგარიშზე წვდომის დასაბრუნებლად.';
+
+  @override
+  String get apple_emailRequired =>
+      'თქვენი ანგარიშის შესაქმნელად Apple-მა უნდა მოგვაწოდოს ელფოსტის მისამართი.';
+
+  @override
   String get account_deletionPassword =>
       'ანგარიშის წაშლის დასადასტურებლად შეიყვანეთ თქვენი პაროლი.';
 

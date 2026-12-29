@@ -11,12 +11,12 @@
     <key>signingStyle</key>
     <string>manual</string>
     <key>teamID</key>
-    <string>ABCDE12345</string>
+    <string>UUC9NTV2XQ</string>
     <key>provisioningProfiles</key>
     <dict>
-        <key>com.fuzevpn.ios</key>
+        <key>com.fuzevpn.app</key>
         <string>FuzeVPN iOS Distribution</string>
-        <key>com.fuzevpn.ios.tunnel</key>
+        <key>com.fuzevpn.app.tunnel</key>
         <string>FuzeVPN PacketTunnel Distribution</string>
     </dict>
 </dict>

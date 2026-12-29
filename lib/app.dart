@@ -7,9 +7,11 @@ import 'package:flutter/services.dart';
 import 'app_controller.dart';
 import 'app_theme.dart';
 import 'core/api_client.dart';
+import 'core/apple_credentials.dart';
 import 'core/device_profile.dart';
 import 'core/diagnostics.dart';
 import 'core/google_credentials.dart';
+import 'core/ios_services.dart';
 import 'core/platform_features.dart';
 import 'core/play_billing.dart';
 import 'features/auth/welcome_page.dart';
@@ -117,7 +119,12 @@ class _FuzeVpnAppState extends State<FuzeVpnApp> with WidgetsBindingObserver {
       final ApiClient api = ApiClient(
         baseUri: kDebugMode ? widget.debugApi : null,
       );
-      final google = NativeGoogleCredentialGateway();
+      final google = !PlatformFeatures.isIos || IosServices.googleSignIn
+          ? NativeGoogleCredentialGateway()
+          : null;
+      final apple = PlatformFeatures.isIos && IosServices.appleSignIn
+          ? NativeAppleCredentialGateway()
+          : null;
       _diagnosticTransport = IoApiHttpTransport();
       _controller = VpnAppController(
         api: api,
@@ -125,11 +132,15 @@ class _FuzeVpnAppState extends State<FuzeVpnApp> with WidgetsBindingObserver {
         preferences: bridge,
         tunnel: bridge,
         // Fire TV has no Google Play: an account subscribed elsewhere signs in.
-        billingGateway: widget.device.amazon
+        billingGateway:
+            widget.device.amazon ||
+                (PlatformFeatures.isIos && !IosServices.appStore)
             ? const UnavailablePlayBillingGateway.otherStore()
             : NativePlayBillingGateway(),
         googleGateway: google,
         googlePendingStore: google,
+        appleGateway: apple,
+        applePendingStore: apple,
         diagnostics: DiagnosticService(
           transport: _diagnosticTransport!,
           baseUri: api.baseUri,
@@ -936,7 +947,8 @@ void _registerBundledLicenses() {
       '${await rootBundle.loadString('assets/licenses/AMNEZIAWG-GO.txt')}',
     );
     final xrayChanges = PlatformFeatures.isIos
-        ? 'FuzeVPN modified app/proxyman/inbound/worker.go (UDP queues), '
+        ? 'FuzeVPN modified app/proxyman/inbound/worker.go '
+              '(UDP queues and socket lifetimes), '
               'transport/pipe/pipe.go and transport/pipe/impl.go '
               '(cap the number of queued buffers), '
               'transport/internet/reality/reality.go (failed handshakes), '

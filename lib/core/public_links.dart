@@ -5,7 +5,10 @@ import 'platform_features.dart';
 
 /// Public FuzeVPN pages, store listings and subscription managers.
 abstract final class PublicLinks {
-  static const _appStoreId = String.fromEnvironment('FUZE_APP_STORE_ID');
+  static const _appStoreId = String.fromEnvironment(
+    'FUZE_APP_STORE_ID',
+    defaultValue: '6851749040',
+  );
 
   static final Uri appStoreListing =
       RegExp(r'^[1-9][0-9]*$').hasMatch(_appStoreId)

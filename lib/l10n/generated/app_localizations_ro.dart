@@ -2659,6 +2659,25 @@ class AppLocalizationsRo extends AppLocalizations {
       'Abonamentul tău actual are o plată restantă. Achit-o înainte de a începe unul nou.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'Conectează-te pentru a asocia această achiziție contului tău sau continuă ca invitat.';
+
+  @override
+  String get guest_credentialRejected =>
+      'Acest acces de invitat nu mai este disponibil. Conectează-te sau creează un cont de invitat nou.';
+
+  @override
+  String get guest_continueAsGuest => 'Continuă ca invitat';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'Această achiziție aparține altui cont FuzeVPN. Conectează-te la acel cont sau restaurează achizițiile pentru a recupera un cont de invitat.';
+
+  @override
+  String get apple_emailRequired =>
+      'Apple trebuie să furnizeze o adresă de e-mail pentru crearea contului tău.';
+
+  @override
   String get account_deletionPassword =>
       'Introdu parola pentru a confirma ștergerea contului tău.';
 

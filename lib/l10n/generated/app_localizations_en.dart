@@ -2608,6 +2608,25 @@ class AppLocalizationsEn extends AppLocalizations {
       'A payment is due for your current subscription. Settle it before starting a new one.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'Sign in to link this purchase to your account, or continue as a guest.';
+
+  @override
+  String get guest_credentialRejected =>
+      'This guest access is no longer available. Sign in or create a new guest account.';
+
+  @override
+  String get guest_continueAsGuest => 'Continue as a guest';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'This purchase belongs to another FuzeVPN account. Sign in to that account or restore purchases to recover a guest account.';
+
+  @override
+  String get apple_emailRequired =>
+      'Apple must provide an email address to create your account.';
+
+  @override
   String get account_deletionPassword =>
       'Enter your password to confirm that you want to delete your account.';
 

@@ -41,10 +41,6 @@ class _DeletedAccount {
       guest ? SessionEndCause.deletedGuest : SessionEndCause.deletedAccount;
 }
 
-/// Per controller, the doubt still open.
-final Expando<_DeletionDoubt> _ambiguousAccountDeletions =
-    Expando<_DeletionDoubt>('ambiguousAccountDeletion');
-
 extension AccountDeletionController on VpnAppController {
   bool get canRequestAccountDeletion {
     final user = profile;
@@ -88,7 +84,7 @@ extension AccountDeletionController on VpnAppController {
   /// by succeeding: a deleted account no longer answers. A request already in
   /// flight when the doubt was raised proves nothing.
   _DeletionDoubt? get _currentDeletionDoubt {
-    final pending = _ambiguousAccountDeletions[this];
+    final pending = _deletionDoubt;
     return pending?.concerns(profile) == true ? pending : null;
   }
 
@@ -103,17 +99,17 @@ extension AccountDeletionController on VpnAppController {
     final operation = _sessionOperation;
     final identity = sessionIdentity;
     final account = profile;
-    var pending = _ambiguousAccountDeletions[this];
+    var pending = _deletionDoubt;
     final answer = await ApiRequestDeadline.guarded(
       request,
-      beforeWrite: () => pending = _ambiguousAccountDeletions[this],
+      beforeWrite: () => pending = _deletionDoubt,
     );
     final doubt = pending;
     // At restoration /me is the first evidence of the account. Otherwise a
     // returned profile must also agree with the session that sent the request.
     final proven = answer is UserProfile ? answer : account;
     if (doubt != null &&
-        identical(_ambiguousAccountDeletions[this], doubt) &&
+        identical(_deletionDoubt, doubt) &&
         !_disposed &&
         operation.isCurrent &&
         identity != null &&
@@ -121,7 +117,7 @@ extension AccountDeletionController on VpnAppController {
         doubt.concerns(proven) &&
         (account == null || doubt.concerns(account)) &&
         (stillCurrent?.call() ?? true)) {
-      _ambiguousAccountDeletions[this] = null;
+      _deletionDoubt = null;
     }
     return answer;
   }
@@ -286,7 +282,7 @@ extension AccountDeletionController on VpnAppController {
     required bool probable,
     Object? owner,
   }) {
-    _ambiguousAccountDeletions[this] = null;
+    _deletionDoubt = null;
     _queueDeletedAccountPurge(account.userId, currentDeviceId);
     return _signOut(
       authenticationOwner: owner,
@@ -330,13 +326,25 @@ extension AccountDeletionController on VpnAppController {
   /// Bind confirmation to the account that opened the dialog. A response
   /// arriving after a logout must never end the next session.
   ///
-  /// A registered account is confirmed by its [password], which goes to that
-  /// one route and is kept nowhere. Answers why the account is still there;
+  /// A registered account requires its password or a fresh Apple proof.
+  /// Neither is persisted. Answers why the account is still there;
   /// null when it is not, when the session changed or when nothing was sent.
   Future<AppNotice?> requestAccountDeletion(
     Object expectedSession, {
     String? password,
+    bool withApple = false,
   }) async {
+    final apple = _appleApi;
+    if (withApple &&
+        (apple == null ||
+            profile?.isGuest != false ||
+            profile?.linkedTo('apple') != true ||
+            password != null)) {
+      return const AppNotice(
+        titleKey: 'settings.deleteAccount',
+        messageKey: 'account.deletionUnavailable',
+      );
+    }
     if (_authenticationBlocked ||
         !canRequestAccountDeletion ||
         !identical(sessionIdentity, expectedSession)) {
@@ -377,12 +385,28 @@ extension AccountDeletionController on VpnAppController {
         if (!current()) throw const SessionOperationCancelled();
       }
 
+      // A cancelled or failed challenge is never an ambiguous deletion.
+      // No automatic fallback to a password or to the guest route.
+      String? proof;
+      if (withApple) {
+        try {
+          proof = await apple!.deletionProof(token!, check: check);
+        } on AppleCredentialException catch (error) {
+          if (error.code == 'cancelled' || error.code == 'interrupted') {
+            return null;
+          }
+          rethrow;
+        }
+        check();
+      }
       Future<void> request(String access) async {
         check();
         try {
           await ApiRequestDeadline.guarded(
             () => account.guest
                 ? deletion.requestAccountDeletion(access)
+                : proof != null
+                ? apple!.deleteAccount(access, proof)
                 : deletion.deleteAccount(access, currentPassword: password!),
             beforeWrite: check,
           );
@@ -436,7 +460,7 @@ extension AccountDeletionController on VpnAppController {
           error is ApiFailure && error.code == 'invalid_current_password';
       final fromRequest = identical(error, requestFailure);
       if (fromRequest && _deliveryUnknown(error)) {
-        _ambiguousAccountDeletions[this] = account;
+        _deletionDoubt = account;
       } else if ((passwordRefused ||
               error is ApiFailure &&
                   error.statusCode != null &&
@@ -444,7 +468,7 @@ extension AccountDeletionController on VpnAppController {
                   !_isTransientFailure(error)) &&
           _currentDeletionDoubt != null) {
         // The server answered for this account: it still exists.
-        _ambiguousAccountDeletions[this] = null;
+        _deletionDoubt = null;
       }
       // Said where the password is typed again, not over the page.
       if (passwordRefused) {

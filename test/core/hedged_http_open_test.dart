@@ -239,6 +239,34 @@ void main() {
     });
   }
 
+  test('the selected opening failure retains its own stack trace', () async {
+    final primary = Completer<String>();
+    final alternate = Completer<String>();
+    final started = Completer<void>();
+    final selected = StateError('alternate');
+    final trace = StackTrace.fromString('alternate trace');
+    final result = const HedgedHttpOpen(hedgeDelay: Duration.zero).open<String>(
+      primary: () => primary.future,
+      alternate: () {
+        started.complete();
+        return alternate.future;
+      },
+      abort: (_) {},
+      timeout: const Duration(seconds: 5),
+      errorRank: (error) => identical(error, selected) ? 2 : 1,
+    );
+    await started.future;
+    alternate.completeError(selected, trace);
+    primary.completeError(StateError('primary'));
+    try {
+      await result;
+      fail('both openings failed');
+    } catch (error, stackTrace) {
+      expect(error, same(selected));
+      expect(stackTrace, same(trace));
+    }
+  });
+
   test('le délai global abandonne les ouvertures qui arrivent tard', () async {
     final Completer<String> primary = Completer<String>();
     final Completer<String> alternate = Completer<String>();

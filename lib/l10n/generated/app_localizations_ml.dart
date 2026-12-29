@@ -2640,6 +2640,25 @@ class AppLocalizationsMl extends AppLocalizations {
       'നിങ്ങളുടെ നിലവിലെ സബ്‌സ്‌ക്രിപ്‌ഷന്റെ പേയ്‌മെന്റ് ബാക്കിയുണ്ട്. പുതിയത് എടുക്കുന്നതിന് മുമ്പ് അത് അടയ്ക്കുക.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'ഈ വാങ്ങൽ നിങ്ങളുടെ അക്കൗണ്ടുമായി ലിങ്ക് ചെയ്യാൻ സൈൻ ഇൻ ചെയ്യുക അല്ലെങ്കിൽ അതിഥിയായി തുടരുക.';
+
+  @override
+  String get guest_credentialRejected =>
+      'ഈ അതിഥി അക്കൗണ്ട് ഇനി ലഭ്യമല്ല. സൈൻ ഇൻ ചെയ്യുക അല്ലെങ്കിൽ പുതിയ അതിഥി അക്കൗണ്ട് സൃഷ്ടിക്കുക.';
+
+  @override
+  String get guest_continueAsGuest => 'അതിഥിയായി തുടരുക';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'ഈ വാങ്ങൽ മറ്റൊരു FuzeVPN അക്കൗണ്ടിന്റേതാണ്. ആ അക്കൗണ്ടിൽ സൈൻ ഇൻ ചെയ്യുക അല്ലെങ്കിൽ അതിഥി അക്കൗണ്ട് വീണ്ടെടുക്കാൻ വാങ്ങലുകൾ പുനഃസ്ഥാപിക്കുക.';
+
+  @override
+  String get apple_emailRequired =>
+      'നിങ്ങളുടെ അക്കൗണ്ട് സൃഷ്ടിക്കാൻ Apple ഒരു ഇമെയിൽ വിലാസം നൽകണം.';
+
+  @override
   String get account_deletionPassword =>
       'നിങ്ങളുടെ അക്കൗണ്ട് ഇല്ലാതാക്കുന്നത് സ്ഥിരീകരിക്കാൻ നിങ്ങളുടെ പാസ്‌വേഡ് നൽകുക.';
 

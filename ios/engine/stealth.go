@@ -80,6 +80,13 @@ type dialerScope interface {
 	Close()
 }
 
+// Xray's inbound retains UDP flows until their outbound returns. A socket
+// lifetime must stay distinct even if the OS reassigns its port immediately.
+type udpFlowScope interface {
+	Reset()
+	Current(context.Context) bool
+}
+
 // A source port can be reused after a rebind. Keep a distinct marker for
 // each lifetime. XHTTP strips cancellation but keeps context values.
 type stealthSourceEpochKey struct{}
@@ -91,6 +98,7 @@ type stealthSourceEpoch struct{ retired atomic.Bool }
 type stealthGuard struct {
 	outbound.Handler
 	scope dialerScope // nil only in builds without the patch (tests)
+	flows udpFlowScope
 
 	mu      sync.Mutex
 	closed  bool
@@ -102,6 +110,9 @@ type stealthGuard struct {
 
 // Called with g.mu held, before the target releases its reservations.
 func (g *stealthGuard) retirePath() {
+	if g.flows != nil {
+		g.flows.Reset()
+	}
 	if g.path != nil {
 		g.path.retired.Store(true)
 		g.path = nil
@@ -126,9 +137,9 @@ func (g *stealthGuard) setSource(port uint16) bool {
 	if g.closed {
 		return false
 	}
-	if g.source != 0 && g.source != port {
+	if g.source != port {
 		g.retirePath()
-		if g.scope != nil {
+		if g.source != 0 && g.scope != nil {
 			g.scope.Close()
 			g.scope = newDialerScope()
 		}
@@ -147,7 +158,8 @@ func (g *stealthGuard) Dispatch(ctx context.Context, link *transport.Link) {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	g.mu.Lock()
-	if g.closed || g.source == 0 || uint16(inbound.Source.Port) != g.source {
+	if g.closed || g.source == 0 || uint16(inbound.Source.Port) != g.source ||
+		(g.flows != nil && !g.flows.Current(ctx)) {
 		g.mu.Unlock()
 		dropLink(link)
 		return
@@ -229,7 +241,8 @@ func startXray(ctx context.Context, cfg *stealthConfig) (*core.Instance, *stealt
 			return nil, nil, 0, err
 		}
 		port := probe.LocalAddr().(*net.UDPAddr).AddrPort().Port()
-		instance, err := core.NewWithContext(ctx, cfg.xray(port))
+		relayCtx, flows := newUDPFlowContext(ctx)
+		instance, err := core.NewWithContext(relayCtx, cfg.xray(port))
 		probe.Close()
 		if err != nil {
 			return nil, nil, 0, err
@@ -239,6 +252,7 @@ func startXray(ctx context.Context, cfg *stealthConfig) (*core.Instance, *stealt
 			instance.Close()
 			return nil, nil, 0, err
 		}
+		guard.flows = flows
 		if err = instance.Start(); err == nil {
 			return instance, guard, port, nil
 		}

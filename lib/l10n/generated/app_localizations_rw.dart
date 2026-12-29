@@ -2654,6 +2654,25 @@ class AppLocalizationsRw extends AppLocalizations {
       'Hari ubwishyu butarishyurwa bw’ifatabuguzi ryanyu mufite ubu. Mubanze mubwishyure mbere yo gufata irindi.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'Mwinjire kugira ngo muhuze iki gicuruzwa mwaguze na konti yanyu cyangwa mukomeze nk’umushyitsi.';
+
+  @override
+  String get guest_credentialRejected =>
+      'Ntimugishobora gukoresha iyi konti y’umushyitsi. Mwinjire cyangwa mukore konti nshya y’umushyitsi.';
+
+  @override
+  String get guest_continueAsGuest => 'Gukomeza nk’umushyitsi';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'Iki gicuruzwa mwaguze ni icy’indi konti ya FuzeVPN. Mwinjire muri iyo konti cyangwa musubizeho ibyaguzwe kugira ngo mwongere kubona konti y’umushyitsi.';
+
+  @override
+  String get apple_emailRequired =>
+      'Apple igomba gutanga aderesi ya imeri kugira ngo konti yanyu ikorwe.';
+
+  @override
   String get account_deletionPassword =>
       'Mwinjize ijambobanga ryanyu kugira ngo mwemeze gusiba konti yanyu.';
 

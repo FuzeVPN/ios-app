@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from generate_project import IOS, OUTPUT, ROOT, SOURCE_SUFFIXES, T, build_project, discover  # noqa: E402
 
 
-APP_ID = "com.fuzevpn.ios"
+APP_ID = "com.fuzevpn.app"
 TUNNEL_ID = APP_ID + ".tunnel"
 EXTENSION_POINT = "com.apple.networkextension.packet-tunnel"
 APP_KEYCHAIN_GROUP = "$(AppIdentifierPrefix)$(FUZE_BUNDLE_ID)"
@@ -125,6 +125,7 @@ def check_source(require_export_compliance=False):
         plist = read_plist(IOS / name / "Info.plist")
         read_plist(IOS / name / "PrivacyInfo.xcprivacy")
         entitlements = read_plist(IOS / name / f"{name}.entitlements")
+        check_apple_signin(entitlements, name == "Runner")
         check(entitlements["com.apple.developer.networking.networkextension"] == ["packet-tunnel-provider"],
               f"missing packet tunnel entitlement in {name}")
         check(entitlements["com.apple.security.application-groups"] == [plist["FuzeAppGroup"]]
@@ -154,6 +155,12 @@ def check_source(require_export_compliance=False):
     print("Source project verified")
 
 
+def check_apple_signin(rights, runner):
+    name = "com.apple.developer.applesignin"
+    check(rights.get(name) == ["Default"] if runner else name not in rights,
+          "Sign in with Apple must be enabled only on Runner")
+
+
 def check_signed_target(folder, identifier, keychain_group):
     """Read the actual signature. Source entitlements alone do not describe an exported app."""
     subprocess.run(["codesign", "--verify", "--strict", folder], check=True)
@@ -169,6 +176,7 @@ def check_signed_target(folder, identifier, keychain_group):
         values = signed.get(key)
         check(isinstance(values, list) and value in values, f"{folder} signature lacks {key} {value}")
 
+    check_apple_signin(signed, identifier == APP_ID)
     app_id = signed.get("application-identifier")
     check(isinstance(app_id, str) and re.fullmatch(r"[A-Za-z0-9]+\." + re.escape(identifier), app_id),
           f"wrong signed application-identifier for {folder}")

@@ -2683,6 +2683,25 @@ class AppLocalizationsFil extends AppLocalizations {
       'May hindi pa nababayaran sa iyong kasalukuyang subscription. Bayaran muna ito bago magsimula ng bago.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'Mag-sign in para iugnay ang pagbiling ito sa iyong account o magpatuloy bilang bisita.';
+
+  @override
+  String get guest_credentialRejected =>
+      'Hindi na magagamit ang access na ito bilang bisita. Mag-sign in o gumawa ng bagong account ng bisita.';
+
+  @override
+  String get guest_continueAsGuest => 'Magpatuloy bilang bisita';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'Para sa ibang FuzeVPN account ang pagbiling ito. Mag-sign in sa account na iyon o i-restore ang mga pagbili para mabawi ang account ng bisita.';
+
+  @override
+  String get apple_emailRequired =>
+      'Kailangang magbigay ang Apple ng email address para magawa ang iyong account.';
+
+  @override
   String get account_deletionPassword =>
       'Ilagay ang iyong password para kumpirmahin ang pagbura sa iyong account.';
 

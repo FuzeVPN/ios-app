@@ -105,13 +105,20 @@ List<T> sortedByLocalizedLabel<T>(
 }) {
   final language = languageCode.split(RegExp('[-_]')).first.toLowerCase();
   final han = language == 'zh'
-      ? (RegExp(r'[-_](hant|tw|hk|mo)\b', caseSensitive: false).hasMatch(languageCode)
+      ? (RegExp(
+              r'[-_](hant|tw|hk|mo)\b',
+              caseSensitive: false,
+            ).hasMatch(languageCode)
             ? _hanStrokeOrder
             : _hanPinyinOrder)
       : null;
   final keyed = [
     for (final item in items)
-      (item: item, label: label(item), key: _sortKey(label(item), language, han)),
+      (
+        item: item,
+        label: label(item),
+        key: _sortKey(label(item), language, han),
+      ),
   ];
   keyed.sort((a, b) {
     var order = _compareKeys(a.key, b.key);
@@ -680,21 +687,24 @@ Location? chooseLocationServer(
   bool Function(Location server)? accepts,
 }) {
   final protocol = activeProtocol ?? selectedProtocol;
-  final candidates =
-      servers
-          .where(
-            (server) =>
-                server.supports(protocol) && (accepts?.call(server) ?? true),
-          )
-          .toList()
-        ..sort(_compareServers);
-  for (final preferred in [activeLocationId, selectedLocationId]) {
-    if (preferred == null) continue;
-    for (final candidate in candidates) {
-      if (candidate.id == preferred) return candidate;
-    }
+  int priority(Location server) {
+    if (server.id == activeLocationId) return 0;
+    if (server.id == selectedLocationId) return 1;
+    return 2;
   }
-  return candidates.firstOrNull;
+
+  int compare(Location a, Location b) {
+    final order = priority(a).compareTo(priority(b));
+    return order != 0 ? order : _compareServers(a, b);
+  }
+
+  // Only the best compatible member is needed, even for an entire country.
+  Location? best;
+  for (final server in servers) {
+    if (!server.supports(protocol) || accepts?.call(server) == false) continue;
+    if (best == null || compare(server, best) < 0) best = server;
+  }
+  return best;
 }
 
 String _cleanLabel(String value) =>

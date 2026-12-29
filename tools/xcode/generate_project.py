@@ -622,6 +622,7 @@ def build_project() -> Project:
                     "SystemCapabilities": {
                         **shared_capabilities,
                         "com.apple.InAppPurchase": {"enabled": 1},
+                        "com.apple.SignInWithApple": {"enabled": 1},
                         "com.apple.Keychain": {"enabled": 1},
                     },
                 },

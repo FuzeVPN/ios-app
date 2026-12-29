@@ -6,13 +6,12 @@ import UIKit
 final class GoogleAuthBridge {
     private let channel: FlutterMethodChannel
     private let messenger: FlutterBinaryMessenger
-    private let store: SecureStore
-    private static let storageQueue = DispatchQueue(label: "com.fuzevpn.ios.google-storage")
+    private let pending: PendingAuthenticationStorage
     private var current: Attempt?
 
     init(messenger: FlutterBinaryMessenger, store: SecureStore) {
         self.messenger = messenger
-        self.store = store
+        pending = PendingAuthenticationStorage(store: store, slot: StoreKeys.googlePendingAuthentication)
         channel = FlutterMethodChannel(name: "com.fuzevpn/google_auth", binaryMessenger: messenger)
         channel.setMethodCallHandler { [weak self] call, result in
             let reply = BridgeReply(result)
@@ -51,46 +50,8 @@ final class GoogleAuthBridge {
             // Each browser is ephemeral. There is no account cache to purge.
             if let current { finish(current, .failure(BridgeError("cancelled"))) }
             reply.success(nil)
-        case "readPendingAuthentication", "clearPendingAuthentication":
-            guard call.arguments == nil else { throw invalid }
-            accessStorage(call.method, payload: nil, reply: reply)
-        case "writePendingAuthentication":
-            guard let fields = call.arguments as? [String: String], fields.count == 1,
-                  let payload = fields["payload"] else { throw invalid }
-            accessStorage(call.method, payload: payload, reply: reply)
         default:
-            reply.success(FlutterMethodNotImplemented)
-        }
-    }
-
-    private func accessStorage(_ method: String, payload: String?, reply: BridgeReply) {
-        Self.storageQueue.async { [store] in
-            let slot = StoreKeys.googlePendingAuthentication
-            do {
-                switch method {
-                case "readPendingAuthentication":
-                    let value = try store.read(slot)
-                    if let value, !GoogleAuthPolicy.validPending(value) {
-                        return reply.failure(BridgeError("secure_storage_corrupt"))
-                    }
-                    reply.success(value)
-                case "writePendingAuthentication":
-                    guard let payload, GoogleAuthPolicy.validPending(payload) else {
-                        return reply.failure(BridgeError("invalid_pending_authentication"))
-                    }
-                    try store.write(slot, payload)
-                    reply.success(nil)
-                case "clearPendingAuthentication":
-                    try store.remove(slot)
-                    reply.success(nil)
-                default:
-                    reply.failure(BridgeError("invalid_request"))
-                }
-            } catch {
-                let corrupt = method == "readPendingAuthentication" &&
-                    (error as? BridgeError)?.code == "secure_storage_corrupt"
-                reply.failure(BridgeError(corrupt ? "secure_storage_corrupt" : "secure_storage_failed"))
-            }
+            pending.handle(call, reply: reply)
         }
     }
 

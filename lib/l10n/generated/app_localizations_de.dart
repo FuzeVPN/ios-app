@@ -2663,6 +2663,25 @@ class AppLocalizationsDe extends AppLocalizations {
       'Für Ihr aktuelles Abonnement steht eine Zahlung aus. Begleichen Sie diese, bevor Sie ein neues abschließen.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'Melde dich an, um diesen Kauf mit deinem Konto zu verknüpfen, oder fahre als Gast fort.';
+
+  @override
+  String get guest_credentialRejected =>
+      'Dieser Gastzugang ist nicht mehr verfügbar. Melde dich an oder erstelle einen neuen Gastzugang.';
+
+  @override
+  String get guest_continueAsGuest => 'Als Gast fortfahren';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'Dieser Kauf gehört zu einem anderen FuzeVPN-Konto. Melde dich dort an oder stelle deine Käufe wieder her, um ein Gastkonto wiederherzustellen.';
+
+  @override
+  String get apple_emailRequired =>
+      'Zum Erstellen deines Kontos muss Apple eine E-Mail-Adresse bereitstellen.';
+
+  @override
   String get account_deletionPassword =>
       'Geben Sie Ihr Passwort ein, um die Löschung Ihres Kontos zu bestätigen.';
 

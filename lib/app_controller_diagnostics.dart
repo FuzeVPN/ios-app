@@ -20,6 +20,8 @@ extension VpnDiagnostics on VpnAppController {
       _diagnostics?.status ?? DiagnosticStatus.idle;
   DiagnosticReceipt? get diagnosticReceipt => _diagnostics?.lastReceipt;
   bool get diagnosticCanRetry => _diagnostics?.canRetry ?? false;
+  bool get diagnosticNeedsSupport =>
+      _diagnostics?.lastFailure?.code == 'diagnostic_content_unavailable';
   DiagnosticPlatformGateway? get _diagnosticPlatform {
     final Object tunnel = _tunnel;
     return tunnel is DiagnosticPlatformGateway ? tunnel : null;

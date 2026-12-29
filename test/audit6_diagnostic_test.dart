@@ -43,49 +43,92 @@ void main() {
 }
 
 void _reportTests() {
-  testWidgets('a report leaves the phone only where the server takes it', (
+  testWidgets('both platforms send consented reports with native fields', (
     tester,
   ) async {
-    final sends = PlatformFeatures.supportsDiagnosticUpload;
-    expect(sends, defaultTargetPlatform == TargetPlatform.android);
+    final android = defaultTargetPlatform == TargetPlatform.android;
+    expect(PlatformFeatures.supportsDiagnosticUpload, isTrue);
     final h = await _ReportHarness.open(tester, _registered);
     addTearDown(h.close);
     // The consent was stored by a version that offered it.
-    expect(h.controller.automaticDiagnostics, sends);
+    expect(h.controller.automaticDiagnostics, isTrue);
     h.tunnel.emit(_failedTunnel);
     await tester.pumpAndSettle();
-    expect(h.server.requests, hasLength(sends ? 1 : 0));
+    final automatic = jsonDecode(h.server.requests.single.body!) as Map;
+    expect(automatic['platform'], android ? 'android' : 'ios');
+    expect(automatic['report_type'], 'simple');
+    expect(automatic['consent'], {
+      'mode': 'automatic_opt_in',
+      'notice_version': 1,
+    });
+    expect(automatic.keys, isNot(contains('events')));
 
     await h.controller.runDiagnostics(sendReport: true);
-    expect(h.server.requests, hasLength(sends ? 2 : 0));
+    expect(h.server.requests, hasLength(2));
     await h.controller.retryDiagnosticReport();
     await h.controller.onAppResumed();
-    expect(h.server.requests, hasLength(sends ? 2 : 0));
+    expect(h.server.requests, hasLength(2));
     expect(h.preferences.owner, _registered);
 
     // The report itself is still prepared, for its file.
     final report = h.controller.diagnosticReport!.toJson();
-    expect(report['platform'], sends ? 'android' : 'ios');
+    expect(report, jsonDecode(h.server.requests.last.body!));
+    expect(report['platform'], android ? 'android' : 'ios');
+    expect(report['report_type'], 'full');
+    expect(report['consent'], {'mode': 'manual', 'notice_version': 1});
     final snapshot = report['snapshot'] as Map;
-    expect(snapshot.containsKey('always_on'), sends);
-    expect(snapshot.containsKey('lockdown'), sends);
+    expect(snapshot.containsKey('always_on'), android);
+    expect(snapshot.containsKey('lockdown'), android);
     await h.controller.exportDiagnosticReport();
     expect(h.tunnel.exported, h.controller.diagnosticReport!.json);
 
-    await h.controller.setAutomaticDiagnostics(true);
-    expect(h.controller.automaticDiagnostics, sends);
+    await h.controller.setAutomaticDiagnostics(false);
+    expect(h.controller.automaticDiagnostics, isFalse);
+    expect(h.preferences.owner, isNull);
   }, variant: _platforms);
 
-  testWidgets('the service itself sends nothing on iOS', (tester) async {
+  testWidgets('iOS ignores another account’s automatic consent', (
+    tester,
+  ) async {
+    final h = _ReportHarness._(_registered);
+    addTearDown(h.close);
+    h.preferences.owner = 'previous-account';
+    await h.controller.initialize();
+    await tester.pump();
+    expect(h.controller.automaticDiagnostics, isFalse);
+    h.tunnel.emit(_failedTunnel);
+    await tester.pumpAndSettle();
+    expect(h.server.requests, isEmpty);
+    await h.controller.setAutomaticDiagnostics(true);
+    expect(h.preferences.owner, _registered);
+    expect(h.controller.automaticDiagnostics, isTrue);
+    expect(h.server.requests, isEmpty);
+  }, variant: iosOnly);
+
+  testWidgets('iOS sends only the manual report without automatic consent', (
+    tester,
+  ) async {
     final server = _ReportServer();
     final service = _service(server);
     addTearDown(service.dispose);
-    service.setMetadata(const <String, Object?>{'app_version': '1.0.0'});
+    service.setMetadata(const <String, Object?>{
+      'app_version': '1.0.0',
+      'environment': {
+        'os_family': 'ios',
+        'android_sdk': 34,
+        'build_mode': 'profile',
+      },
+    });
     service.setSession(accountId: _registered, token: 'token-b');
-    service.setAutomaticConsent(true);
     service.recordError('wireguard_handshake_timeout', domain: 'tunnel');
+    await tester.pump();
+    expect(server.requests, isEmpty);
     final report = service.prepareFull(
-      snapshot: const <String, Object?>{},
+      snapshot: const <String, Object?>{
+        'always_on': true,
+        'lockdown': true,
+        'traffic_blocked': false,
+      },
       checks: const <Map<String, Object?>>[],
       state: 'error',
       protocol: 'wireguard',
@@ -93,12 +136,24 @@ void _reportTests() {
     await service.sendManual(report);
     await service.retryManual();
     await service.retryPending();
-    expect(server.requests, isEmpty);
+    final request = server.requests.single;
+    expect(request.method, 'POST');
+    expect(request.uri.path, '/v1/diagnostics');
+    expect(request.headers['Authorization'], 'Bearer token-b');
+    expect(request.body, report.json);
+    expect(report.toJson()['environment'], {
+      'os_family': 'ios',
+      'build_mode': 'unknown',
+    });
+    expect(report.toJson()['snapshot'], {'traffic_blocked': false});
+    expect(service.lastReceipt?.clientReportId, report.reportId);
     expect(service.pendingCount, 0);
     expect(service.canRetry, isFalse);
   }, variant: iosOnly);
 
-  testWidgets('on iOS the pages offer the file only', (tester) async {
+  testWidgets('on iOS export stays local unless manual sending is chosen', (
+    tester,
+  ) async {
     usePhone(tester, phone15);
     final h = await _ReportHarness.open(tester, _registered);
     addTearDown(h.close);
@@ -115,14 +170,18 @@ void _reportTests() {
     await scrollToSee(tester, open);
     expect(
       find.byKey(const ValueKey('automatic-diagnostics-toggle')),
-      findsNothing,
+      findsOneWidget,
     );
-    expect(find.text(french.diagnostics_privacy), findsNothing);
+    expect(find.text(french.diagnostics_privacy), findsOneWidget);
     await tester.tap(open);
     await tester.pumpAndSettle();
     expect(find.byType(DiagnosticsPage), findsOneWidget);
-    expect(find.byKey(const ValueKey('diagnostics-send-report')), findsNothing);
-    expect(find.text(french.diagnostics_privacy), findsNothing);
+    final box = tester.widget<CheckboxListTile>(
+      find.byKey(const ValueKey('diagnostics-send-report')),
+    );
+    expect(box.value, isFalse);
+    expect(box.onChanged, isNotNull);
+    expect(find.text(french.diagnostics_privacy), findsOneWidget);
     expect(find.text(french.diagnostics_signedOut), findsNothing);
 
     await tapKey(tester, 'run-diagnostics');
@@ -134,10 +193,20 @@ void _reportTests() {
     await tester.pumpAndSettle();
     expect(h.tunnel.exported, isNotNull);
     expect(h.server.requests, isEmpty);
+    await scrollToSee(
+      tester,
+      find.byKey(const ValueKey('diagnostics-send-report')),
+      up: true,
+    );
+    await tapKey(tester, 'diagnostics-send-report');
+    expect(h.server.requests, isEmpty);
+    await scrollToSee(tester, find.byKey(const ValueKey('run-diagnostics')));
+    await tapKey(tester, 'run-diagnostics');
+    expect(h.server.requests.single.body, h.controller.diagnosticReport!.json);
     expect(tester.takeException(), isNull);
   }, variant: iosOnly);
 
-  // Where reports are sent, the server still refuses those of a guest.
+  // The server still refuses the reports of a guest.
   testWidgets('a guest is not offered the sending of a report', (tester) async {
     final h = await _ReportHarness.open(tester, _guest);
     addTearDown(h.close);
@@ -177,7 +246,7 @@ void _reportTests() {
     await h.controller.runDiagnostics(sendReport: true);
     expect(h.controller.diagnosticReport, isNotNull);
     expect(h.server.requests, isEmpty);
-  });
+  }, variant: _platforms);
 
   // No Swift compiler here: the source is read.
   test('a file sheet swiped down answers the export', () {

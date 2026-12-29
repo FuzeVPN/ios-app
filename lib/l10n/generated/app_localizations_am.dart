@@ -2504,6 +2504,24 @@ class AppLocalizationsAm extends AppLocalizations {
       'ለአሁኑ የደንበኝነት ምዝገባዎ ያልተከፈለ ክፍያ አለ። አዲስ ከመጀመርዎ በፊት ክፍያውን ይፈጽሙ።';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'ይህን ግዢ ከመለያዎ ጋር ለማገናኘት ይግቡ ወይም እንደ እንግዳ ይቀጥሉ።';
+
+  @override
+  String get guest_credentialRejected =>
+      'ይህን የእንግዳ መለያ ከአሁን በኋላ መጠቀም አይችሉም። ይግቡ ወይም አዲስ የእንግዳ መለያ ይፍጠሩ።';
+
+  @override
+  String get guest_continueAsGuest => 'እንደ እንግዳ ይቀጥሉ';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'ይህ ግዢ የሌላ FuzeVPN መለያ ነው። ወደዚያ መለያ ይግቡ ወይም የእንግዳ መለያ መልሰው ለማግኘት ግዢዎችን ይመልሱ።';
+
+  @override
+  String get apple_emailRequired => 'መለያዎን ለመፍጠር Apple የኢሜይል አድራሻ ማቅረብ አለበት።';
+
+  @override
   String get account_deletionPassword => 'የመለያዎን መሰረዝ ለማረጋገጥ የይለፍ ቃልዎን ያስገቡ።';
 
   @override

@@ -596,6 +596,17 @@ class ExportComplianceTests(unittest.TestCase):
                 with self.assertRaisesRegex(SystemExit, "must declare ITSAppUsesNonExemptEncryption true"):
                     self.run_check(plist)
 
+    def test_apple_bundle_identity(self):
+        config = read("ios/Configs/Common.xcconfig").splitlines()
+        self.assertIn("FUZE_BUNDLE_ID = com.fuzevpn.app", config)
+        self.assertIn("FUZE_TUNNEL_BUNDLE_ID = $(FUZE_BUNDLE_ID).tunnel", config)
+        self.assertIn("FUZE_APP_GROUP = group.$(FUZE_BUNDLE_ID)", config)
+        runner = validate_project.read_plist(ROOT / "ios/Runner/Info.plist")
+        tunnel = validate_project.read_plist(ROOT / "ios/PacketTunnel/Info.plist")
+        self.assertEqual("macos-app", runner["CFBundleName"])
+        self.assertEqual("FuzeVPN", runner["CFBundleDisplayName"])
+        self.assertEqual("FuzeVPN Tunnel", tunnel["CFBundleDisplayName"])
+
     def test_runner_info_plist(self):
         with (ROOT / self.NAME).open("rb") as stream:
             plist = plistlib.load(stream)
@@ -688,8 +699,10 @@ class ExportComplianceTests(unittest.TestCase):
             bundle = validate_project.APP_ID if own_app else validate_project.TUNNEL_ID
             app_id = "ABCDE12345." + bundle
             rights = {"application-identifier": app_id, "keychain-access-groups": [app_id],
-                      "com.apple.security.application-groups": ["group.com.fuzevpn.ios"],
+                      "com.apple.security.application-groups": ["group.com.fuzevpn.app"],
                       "com.apple.developer.networking.networkextension": ["packet-tunnel-provider"]}
+            if own_app:
+                rights["com.apple.developer.applesignin"] = ["Default"]
             for key, value in ((runner if own_app else tunnel) or {}).items():
                 if value is None:
                     del rights[key]
@@ -713,10 +726,20 @@ class ExportComplianceTests(unittest.TestCase):
             for target in ("runner", "tunnel"):
                 for key in ("com.apple.security.application-groups",
                             "com.apple.developer.networking.networkextension"):
-                    for bad in (None, [], ["other"], "group.com.fuzevpn.ios"):
+                    for bad in (None, [], ["other"], "group.com.fuzevpn.app"):
                         with self.subTest(target=target, key=key, bad=bad), \
                                 self.assertRaisesRegex(SystemExit, "signature lacks"):
                             self.signed_bundle(app, **{target: {key: bad}})
+
+    def test_sign_in_with_apple_is_signed_only_on_runner(self):
+        with tempfile.TemporaryDirectory() as folder:
+            app = self.make_bundle(folder, code="example")
+            key = "com.apple.developer.applesignin"
+            self.signed_bundle(app, require_signed=True)
+            for target, value in (("runner", None), ("runner", []), ("runner", ["Other"]),
+                                  ("tunnel", ["Default"])):
+                with self.subTest(target=target, value=value), self.assertRaisesRegex(SystemExit, "Sign in with Apple"):
+                    self.signed_bundle(app, require_signed=True, **{target: {key: value}})
 
     def test_signed_keychain_matches_each_target_even_without_embedded_profiles(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -727,9 +750,9 @@ class ExportComplianceTests(unittest.TestCase):
             self.signed_bundle(app)
             for target, change in (
                 ("runner", {groups: None}),
-                ("runner", {groups: ["OTHER12345.com.fuzevpn.ios"]}),
-                ("tunnel", {groups: ["ABCDE12345.com.fuzevpn.ios"]}),
-                ("tunnel", {"application-identifier": "ABCDE12345.com.fuzevpn.ios"}),
+                ("runner", {groups: ["OTHER12345.com.fuzevpn.app"]}),
+                ("tunnel", {groups: ["ABCDE12345.com.fuzevpn.app"]}),
+                ("tunnel", {"application-identifier": "ABCDE12345.com.fuzevpn.app"}),
             ):
                 with self.subTest(target=target, change=change), self.assertRaises(SystemExit):
                     self.signed_bundle(app, require_signed=True, **{target: change})

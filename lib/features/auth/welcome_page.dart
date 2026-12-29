@@ -5,11 +5,13 @@ import 'package:flutter/material.dart';
 import '../../app_controller.dart';
 import '../../app_theme.dart';
 import '../../core/device_profile.dart';
+import '../../core/platform_features.dart';
 import '../../google_auth_controller.dart';
 import '../../l10n/app_copy.dart';
 import '../../widgets/account_deletion_dialog.dart';
 import '../../widgets/fuze_brand.dart';
 import '../../widgets/fuze_design.dart';
+import '../../widgets/guest_recovery_choice.dart';
 import '../../widgets/language_settings.dart';
 import '../../widgets/notice_card.dart';
 import '../../widgets/onboarding.dart';
@@ -159,7 +161,8 @@ class WelcomePage extends StatelessWidget {
 
   Widget _description(BuildContext context, {bool wide = false}) => Text(
     context.copy(
-      DeviceProfile.of(context).amazon
+      DeviceProfile.of(context).amazon ||
+              (PlatformFeatures.isIos && !controller.billing.supportsPlay)
           ? 'billing.otherStore'
           : 'welcome.description',
     ),
@@ -186,10 +189,16 @@ class WelcomePage extends StatelessWidget {
   );
 
   Widget _actionList(BuildContext context) {
-    final google = controller.googleAuth;
+    final google = controller.appleAuth?.hasPendingIntent == true
+        ? controller.appleAuth!
+        : controller.googleAuth;
+    final storeAvailable =
+        !PlatformFeatures.isIos || controller.billing.supportsPlay;
     final billing = controller.billing;
     final guestBusy = controller.isGuestActionBusy;
     final busy = guestBusy || google.hasPendingIntent;
+    final choosing = controller.needsGuestChoice;
+    final freshRestore = controller.canRestoreWithFreshGuestCredential;
     final DeviceProfile device = DeviceProfile.of(context);
     final restoreFailed = const {
       'billing.restoreEmpty',
@@ -200,6 +209,7 @@ class WelcomePage extends StatelessWidget {
     // invitation to subscribe instead.
     final manage = subscriptionManagementAction(controller);
     final receiptMessage = switch (billing.messageKey) {
+      'billing.appleAccountMismatch' => billing.messageKey,
       'billing.managementError' when manage != null => billing.messageKey,
       'billing.verificationError' when billing.returnedVerificationError =>
         billing.messageKey,
@@ -224,10 +234,15 @@ class WelcomePage extends StatelessWidget {
                 Semantics(
                   liveRegion: true,
                   child: Text(
-                    context.copy(
-                      google.recoveryMessage ?? 'google.uncertain',
-                      arguments: google.state.messageArguments,
-                    ),
+                    context
+                        .copy(
+                          google.recoveryMessage ?? 'google.uncertain',
+                          arguments: google.state.messageArguments,
+                        )
+                        .replaceAll(
+                          'Google',
+                          google.isApple ? 'Apple' : 'Google',
+                        ),
                   ),
                 ),
                 if (google.canResume) ...[
@@ -240,6 +255,7 @@ class WelcomePage extends StatelessWidget {
                             context,
                             controller,
                             GoogleAuthPurpose.authenticate,
+                            apple: google.isApple,
                           ),
                     child: Text(
                       context.copy('google.resume'),
@@ -294,7 +310,7 @@ class WelcomePage extends StatelessWidget {
           ),
           const SizedBox(height: 12),
         ],
-        if (!device.amazon) ...[
+        if (storeAvailable && !device.amazon && !choosing && !freshRestore) ...[
           FilledButton(
             key: const ValueKey('welcome-start'),
             autofocus: device.television,
@@ -319,20 +335,26 @@ class WelcomePage extends StatelessWidget {
         OutlinedButton(
           key: const ValueKey('welcome-sign-in'),
           autofocus: device.television && device.amazon,
-          onPressed: busy ? null : () => openFuzeSignIn(context, controller),
+          onPressed: busy || !controller.canSwitchForRestore
+              ? null
+              : () => openFuzeSignIn(context, controller),
           child: Text(
             context.copy('action.login'),
             textAlign: TextAlign.center,
           ),
         ),
-        if (!device.amazon) ...[
+        if (choosing)
+          GuestRecoveryChoice(controller: controller)
+        else if (storeAvailable && !device.amazon) ...[
           const SizedBox(height: 4),
           TextButton(
             key: const ValueKey('welcome-restore'),
             // A restoration cannot start while billing works, for example on
             // the plans of a page just left.
-            onPressed: busy || billing.isBusy
+            onPressed: busy || billing.isBusy || !controller.canSwitchForRestore
                 ? null
+                : freshRestore
+                ? controller.restoreWithFreshGuestCredential
                 : controller.restoreGuestPurchases,
             child: Text(
               context.copy(
@@ -342,6 +364,8 @@ class WelcomePage extends StatelessWidget {
                     ? 'billing.verifying'
                     : restoreFailed
                     ? 'action.retry'
+                    : freshRestore
+                    ? 'billing.restore'
                     : 'welcome.alreadyPurchased',
               ),
               textAlign: TextAlign.center,

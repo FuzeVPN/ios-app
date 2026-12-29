@@ -2631,6 +2631,25 @@ class AppLocalizationsBn extends AppLocalizations {
       'আপনার বর্তমান সাবস্ক্রিপশনের একটি পেমেন্ট বকেয়া আছে। নতুন সাবস্ক্রিপশন নেওয়ার আগে সেটি পরিশোধ করুন।';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'এই কেনাকাটা আপনার অ্যাকাউন্টের সঙ্গে যুক্ত করতে সাইন ইন করুন অথবা অতিথি হিসেবে চালিয়ে যান।';
+
+  @override
+  String get guest_credentialRejected =>
+      'এই অতিথি অ্যাকাউন্টটি আর ব্যবহার করা যাবে না। সাইন ইন করুন বা নতুন অতিথি অ্যাকাউন্ট তৈরি করুন।';
+
+  @override
+  String get guest_continueAsGuest => 'অতিথি হিসেবে চালিয়ে যান';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'এই কেনাকাটা অন্য একটি FuzeVPN অ্যাকাউন্টের। সেই অ্যাকাউন্টে সাইন ইন করুন অথবা অতিথি অ্যাকাউন্ট ফিরে পেতে কেনাকাটা পুনরুদ্ধার করুন।';
+
+  @override
+  String get apple_emailRequired =>
+      'আপনার অ্যাকাউন্ট তৈরি করতে Apple-কে একটি ইমেল ঠিকানা দিতে হবে।';
+
+  @override
   String get account_deletionPassword =>
       'আপনার অ্যাকাউন্ট মুছে ফেলা নিশ্চিত করতে আপনার পাসওয়ার্ড লিখুন।';
 

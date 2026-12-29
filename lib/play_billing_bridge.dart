@@ -1,21 +1,36 @@
 import 'package:flutter/services.dart';
+import 'core/ios_services.dart';
 import 'core/play_billing.dart';
 
 class NativePlayBillingGateway
     implements StoreKitGateway, BillingSessionGateway {
+  NativePlayBillingGateway({this.appStoreEnabled = IosServices.appStore});
+
+  final bool appStoreEnabled;
+  bool get _disabled =>
+      BillingStore.current == BillingStore.appStore && !appStoreEnabled;
+
   static const _methods = MethodChannel('com.fuzevpn/billing');
   static const _events = EventChannel('com.fuzevpn/billing/events');
   late final Stream<PlayBillingEvent>
   _stream = _events.receiveBroadcastStream().map((event) {
     if (event is! Map) throw const PlayBillingException('invalid_response');
     final type = event['type'];
+    if (type == 'purchaseIntent' &&
+        BillingStore.current == BillingStore.appStore) {
+      final plan = event['basePlanId'];
+      return PlayBillingEvent(
+        type: 'purchaseIntent',
+        basePlanId: plan is String ? plan : null,
+      );
+    }
     if (type == 'revoked' && BillingStore.current == BillingStore.appStore) {
       // An unrelated update cannot complete a payment sheet, even if its
       // owner is missing or malformed. Never decode a receipt from it.
       final owner = event['obfuscatedAccountId'];
       return PlayBillingEvent(
         type: 'revoked',
-        obfuscatedAccountId: owner is String ? owner : null,
+        obfuscatedAccountId: owner is String? ? owner : '',
       );
     }
     if (!const ['purchases', 'cancelled', 'error'].contains(type) &&
@@ -32,7 +47,8 @@ class NativePlayBillingGateway
     );
   });
   @override
-  Stream<PlayBillingEvent> get events => _stream;
+  Stream<PlayBillingEvent> get events =>
+      _disabled ? const Stream.empty() : _stream;
   @override
   Future<List<PlaySubscriptionPlan>> queryPlans() async {
     final raw = await _invoke('queryPremiumPlans');
@@ -126,6 +142,7 @@ class NativePlayBillingGateway
     String method, [
     Map<String, Object?>? arguments,
   ]) async {
+    if (_disabled) throw const PlayBillingException('unavailable');
     try {
       return await _methods.invokeMethod<dynamic>(method, arguments);
     } on PlatformException catch (error) {

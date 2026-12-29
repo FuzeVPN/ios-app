@@ -58,6 +58,8 @@ jobs:
           & $flutter precache --windows
           & $flutter pub get --enforce-lockfile
           & $flutter test --no-pub --reporter expanded --tags golden
+          # Three additional reference images use the bundled fonts.
+          & $flutter test --no-pub --dart-define=FUZEVPN_REVIEW_FONTS=true --name 'APP10 recovery controls remain reachable|disconnected status keeps its word' test/widget/app_ui_test.dart
 
   swift:
     name: Native Swift tests
@@ -113,6 +115,7 @@ jobs:
           done
           python3 tools/xcode/validate_project.py
           python3 -B tools/generate_translations.py --check
+          python3 -B tools/tests/test_generate_translations.py
           python3 -B tools/tests/test_openvpn_build.py
           python3 -B tools/tests/test_ios_release_checks.py
           python3 -B tools/tests/test_ipa_export.py

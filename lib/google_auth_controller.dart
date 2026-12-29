@@ -4,7 +4,9 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import 'core/api_client.dart' show AppleAuthApi;
 import 'core/api_exception.dart';
+import 'core/apple_credentials.dart';
 import 'core/google_auth.dart';
 import 'core/google_credentials.dart';
 import 'core/security_challenge.dart';
@@ -118,7 +120,7 @@ typedef GoogleNetworkMessage = Future<String?>? Function(Object error);
 /// Google ID tokens only exist while the native result is exchanged with API.
 class GoogleAuthController extends ChangeNotifier {
   GoogleAuthController({
-    GoogleAuthApiRepository? api,
+    IdentityAuthApi? api,
     GoogleCredentialGateway? gateway,
     GooglePendingAuthStore? pendingStore,
     GoogleIdentitySnapshot Function()? identity,
@@ -147,7 +149,19 @@ class GoogleAuthController extends ChangeNotifier {
   static const serverClientId =
       '77017033563-bs6rpo2dro8mi19guaoq4ppdb9khqj6q.apps.googleusercontent.com';
 
-  final GoogleAuthApiRepository? _api;
+  final IdentityAuthApi? _api;
+  AppleAuthApi? get _apple => _api is AppleAuthApi ? _api : null;
+  bool get isApple => _apple != null;
+
+  Future<void> _cancelNative(String requestId) async {
+    final apple = _apple;
+    if (apple != null) {
+      await apple.gateway.cancelSignIn(requestId: requestId);
+    } else {
+      await _gateway?.cancelSignIn(requestId: requestId);
+    }
+  }
+
   final GoogleCredentialGateway? _gateway;
   final GooglePendingAuthStore? _store;
   final GoogleIdentitySnapshot Function() _identity;
@@ -337,7 +351,7 @@ class GoogleAuthController extends ChangeNotifier {
   }
 
   Future<void> begin(GoogleAuthPurpose purpose) => _run((epoch) async {
-    if (_api == null || _gateway == null || _store == null) {
+    if (_api == null || (_gateway == null && !isApple) || _store == null) {
       _emit(
         const GoogleAuthState(
           step: GoogleAuthStep.failure,
@@ -378,9 +392,9 @@ class GoogleAuthController extends ChangeNotifier {
       await _resume(epoch);
       return;
     }
-    final capabilities = await _gateway.getCapabilities();
+    final capabilities = await _gateway?.getCapabilities();
     _check(epoch);
-    if (!capabilities.supported) {
+    if (!isApple && capabilities?.supported != true) {
       _emit(
         const GoogleAuthState(
           step: GoogleAuthStep.failure,
@@ -425,19 +439,41 @@ class GoogleAuthController extends ChangeNotifier {
     await _writePending(_pending!, epoch);
     _check(epoch);
     try {
-      final credential = await _gateway.signIn(
-        requestId: _pending!.requestId,
-        serverClientId: serverClientId,
-        nonce: challenge.nonce,
-      );
-      _check(epoch);
-      _emit(const GoogleAuthState(step: GoogleAuthStep.verifying));
-      final result = await _api.verifyGoogleCredential(
-        browserContext: browser,
-        contextToken: _pending!.ticket,
-        challengeId: challenge.challengeId,
-        credential: credential.idToken,
-      );
+      final apple = _apple;
+      final requestId = _pending!.requestId;
+      final GoogleAuthResult result;
+      if (apple != null) {
+        final AppleCredentialResult credential;
+        try {
+          credential = await apple.gateway.signIn(
+            requestId: requestId,
+            nonce: challenge.nonce,
+          );
+        } on AppleCredentialException catch (error) {
+          throw GoogleCredentialException(error.code);
+        }
+        _check(epoch);
+        _emit(const GoogleAuthState(step: GoogleAuthStep.verifying));
+        result = await apple.verifyAppleCredential(
+          browser,
+          challenge,
+          credential,
+        );
+      } else {
+        final credential = await _gateway!.signIn(
+          requestId: requestId,
+          serverClientId: serverClientId,
+          nonce: challenge.nonce,
+        );
+        _check(epoch);
+        _emit(const GoogleAuthState(step: GoogleAuthStep.verifying));
+        result = await (_api as GoogleAuthApiRepository).verifyGoogleCredential(
+          browserContext: browser,
+          contextToken: _pending!.ticket,
+          challengeId: challenge.challengeId,
+          credential: credential.idToken,
+        );
+      }
       _check(epoch);
       await _accept(result, epoch);
     } on GoogleCredentialException catch (error) {
@@ -620,10 +656,11 @@ class GoogleAuthController extends ChangeNotifier {
     final pending = _pending!;
     // Move the token out before any await: one proof authorizes one attempt.
     final turnstileToken = _consumeSecurityProof();
+    final form = _apple?.withProfile(previous.context!) ?? _api!;
     if (pending.purpose == GoogleAuthPurpose.claim) {
       Object? failure;
       try {
-        final result = await _api!.claimGuestWithGoogle(
+        final result = await form.claimGuestWithGoogle(
           browserContext: pending.browser,
           contextToken: pending.ticket,
           countryCode: countryCode,
@@ -664,7 +701,7 @@ class GoogleAuthController extends ChangeNotifier {
       return;
     }
     try {
-      final result = await _api!.registerGoogleAccount(
+      final result = await form.registerGoogleAccount(
         browserContext: pending.browser,
         contextToken: pending.ticket,
         countryCode: countryCode,
@@ -744,7 +781,8 @@ class GoogleAuthController extends ChangeNotifier {
     } on ApiException catch (error) {
       // On this endpoint only, rendering or sending can fail after the
       // previous code was consumed. A 429 or a generic 503 proves no change.
-      if (error.statusCode != 503 || error.code != 'google_unavailable') {
+      if (error.statusCode != 503 ||
+          error.code != _providerCode('unavailable')) {
         rethrow;
       }
       sent = false;
@@ -795,9 +833,9 @@ class GoogleAuthController extends ChangeNotifier {
         } catch (_) {}
       }
       final pending = _pending;
-      if (pending != null && _gateway != null) {
+      if (pending != null) {
         try {
-          await _gateway.cancelSignIn(requestId: pending.requestId);
+          await _cancelNative(pending.requestId);
         } catch (_) {
           /* Server cancellation remains authoritative. */
         }
@@ -895,10 +933,14 @@ class GoogleAuthController extends ChangeNotifier {
     final String? saved;
     try {
       saved = await _store!.readPendingAuthentication();
-    } on GoogleCredentialException catch (error) {
-      if (error.code != 'secure_storage_corrupt') rethrow;
-      await _dropUnusableTicket();
-      throw const _GooglePublicFailure('google.error');
+    } catch (error) {
+      if (error
+          case GoogleCredentialException(code: 'secure_storage_corrupt') ||
+              AppleCredentialException(code: 'secure_storage_corrupt')) {
+        await _dropUnusableTicket();
+        throw const _GooglePublicFailure('google.error');
+      }
+      rethrow;
     }
     if (saved == null) return null;
     final _PendingGoogleIntent intent;
@@ -942,10 +984,10 @@ class GoogleAuthController extends ChangeNotifier {
         // maintenance more than a day after expiry. Retain all other 401s.
         final purged =
             error.statusCode == 401 &&
-            error.code == 'google_invalid_identity' &&
+            error.code == _providerCode('invalid_identity') &&
             now.difference(pending.expiresAt) > const Duration(days: 1);
-        if (error.code != 'google_context_expired' &&
-            error.code != 'google_context_consumed' &&
+        if (error.code != _providerCode('context_expired') &&
+            error.code != _providerCode('context_consumed') &&
             !purged) {
           return false;
         }
@@ -996,8 +1038,11 @@ class GoogleAuthController extends ChangeNotifier {
     _discardSecurityProof();
   }
 
+  String _providerCode(String suffix) =>
+      isApple ? 'apple_$suffix' : 'google_$suffix';
+
   void _rememberRetryAfter(Object error) {
-    if (error is ApiFailure && error.code == 'google_context_expired') {
+    if (error is ApiFailure && error.code == _providerCode('context_expired')) {
       _contextExpired = true;
     }
     final serverRetry = error is ApiFailure ? error.retryAfterSeconds : null;
@@ -1039,21 +1084,28 @@ class GoogleAuthController extends ChangeNotifier {
         ? 'google.invalidResponse'
         : switch (error) {
             _GooglePublicFailure(:final key) => key,
+            ApiFailure(code: 'apple_identity_conflict') ||
             ApiFailure(code: 'google_identity_conflict') => 'google.conflict',
             ApiFailure(code: 'invalid_current_password') =>
               'google.invalidPassword',
-            ApiFailure(code: 'google_invalid_email_code') =>
-              'google.invalidCode',
+            ApiFailure(code: 'apple_invalid_email_code') ||
+            ApiFailure(
+              code: 'google_invalid_email_code',
+            ) => 'google.invalidCode',
+            ApiFailure(code: 'apple_context_expired') ||
             ApiFailure(code: 'google_context_expired') => 'google.expired',
             ApiFailure(code: 'account_context_changed') =>
               'google.accountChanged',
+            ApiFailure(code: 'apple_email_required') => 'apple.emailRequired',
             ApiFailure(code: 'invalid_registration') =>
               'google.invalidRegistration',
             // A paid web order awaits completion. An unsettled one must wait.
             ApiFailure(code: 'guest_claim_pending') ||
             ApiFailure(code: 'guest_checkout_pending') => 'notice.api.message',
             ApiFailure(code: 'rate_limited') => 'google.rateLimited',
+            ApiFailure(code: 'apple_auth_disabled') ||
             ApiFailure(code: 'google_auth_disabled') => 'google.unavailable',
+            ApiFailure(code: 'apple_unavailable') ||
             ApiFailure(code: 'google_unavailable') => 'google.unavailable',
             ApiFailure(code: 'turnstile_required') ||
             ApiFailure(code: 'turnstile_invalid') => 'google.challengeRequired',
@@ -1285,12 +1337,7 @@ class GoogleAuthController extends ChangeNotifier {
     }
     final pending = _pending;
     if (pending != null) {
-      unawaited(
-        _gateway
-                ?.cancelSignIn(requestId: pending.requestId)
-                .catchError((Object _) {}) ??
-            Future<void>.value(),
-      );
+      unawaited(_cancelNative(pending.requestId).catchError((Object _) {}));
     }
     // Persisted server intent is intentionally retained for explicit recovery.
     super.dispose();

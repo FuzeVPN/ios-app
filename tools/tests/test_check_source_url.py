@@ -633,7 +633,7 @@ class ArchivePhaseTests(unittest.TestCase):
         self.assertNotEqual(0, result.returncode)
         self.assertEqual(2, len(log), log)
 
-    def test_archive_warns_when_the_app_store_id_is_not_compiled_in(self):
+    def test_archive_uses_default_app_store_id_and_warns_on_invalid_override(self):
         warning = "warning: no --dart-define=FUZE_APP_STORE_ID=<id>"
 
         def defines(*values):
@@ -641,12 +641,11 @@ class ArchivePhaseTests(unittest.TestCase):
             return ",".join(base64.b64encode(value.encode()).decode() for value in values)
 
         flutter = "FLUTTER_VERSION=3.47.8"
-        for values in ((), (flutter,), (flutter, "FUZE_APP_STORE_ID="), ("FUZE_APP_STORE_ID=abc",),
+        for values in ((flutter, "FUZE_APP_STORE_ID="), ("FUZE_APP_STORE_ID=abc",),
                        ("FUZE_APP_STORE_ID=123", "FUZE_APP_STORE_ID=abc"),
                        ("FUZE_APP_STORE_ID=123", flutter, "FUZE_APP_STORE_ID="),
                        ("FUZE_APP_STORE_ID=123", "FUZE_APP_STORE_ID=0"),
-                       ("FUZE_APP_STORE_ID=123", "FUZE_APP_STORE_ID=234\n"),
-                       ("OTHER_FUZE_APP_STORE_ID=1234567890",)):
+                       ("FUZE_APP_STORE_ID=123", "FUZE_APP_STORE_ID=234\n")):
             with self.subTest(values=values):
                 # The variable of tools/build-ios.sh does not reach the app.
                 result, log = self.archive(DART_DEFINES=defines(*values), FUZE_APP_STORE_ID="1234567890")
@@ -654,8 +653,9 @@ class ArchivePhaseTests(unittest.TestCase):
                 self.assertIn(warning, result.stderr)
                 self.assertIn("build-engine.sh", " ".join(log))
         result, _ = self.archive()
-        self.assertIn(warning, result.stderr)
-        for values in (("FUZE_APP_STORE_ID=1234567890",),
+        self.assertNotIn(warning, result.stderr)
+        for values in ((), (flutter,), ("OTHER_FUZE_APP_STORE_ID=1234567890",),
+                       ("FUZE_APP_STORE_ID=1234567890",),
                        ("FUZE_APP_STORE_ID=abc", "FUZE_APP_STORE_ID=123"),
                        ("FUZE_APP_STORE_ID=123", "OTHER_FUZE_APP_STORE_ID=abc"),
                        (flutter, "FUZE_APP_STORE_ID=1234567890", "FLUTTER_CHANNEL=stable")):

@@ -237,25 +237,31 @@ void main() {
       final opening = DelayedHttpOpening();
       final marking = Completer<void>();
       final committed = Completer<void>();
-      final request = opening.sendWith((api) => ApiRequestDeadline.guarded(
-        () => ApiRequestDeadline.prepareBeforeWrite(
-          api,
-          () => api.registerDevice(
-            token: 'test',
-            name: 'fixture',
-            publicKey: 'fixture',
-            locationId: 'frankfurt-02',
+      final request = opening.sendWith(
+        (api) => ApiRequestDeadline.guarded(
+          () => ApiRequestDeadline.prepareBeforeWrite(
+            api,
+            () => api.registerDevice(
+              token: 'test',
+              name: 'fixture',
+              publicKey: 'fixture',
+              locationId: 'frankfurt-02',
+            ),
+            prepare: () async {
+              marking.complete();
+              await committed.future;
+            },
           ),
-          prepare: () async {
-            marking.complete();
-            await committed.future;
-          },
+          beforeWrite: operation.check,
         ),
-        beforeWrite: operation.check,
-      ));
+      );
       final finished = expectLater(
         request,
-        throwsA(when == 'sent' ? isA<ApiException>() : isA<SessionOperationCancelled>()),
+        throwsA(
+          when == 'sent'
+              ? isA<ApiException>()
+              : isA<SessionOperationCancelled>(),
+        ),
       );
       await opening.opening.future;
       expect(marking.isCompleted, isFalse);
@@ -461,6 +467,50 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 120));
       expect(outgoing.aborts, 0);
       expect(outgoing.closeCalls, 1);
+    } finally {
+      await response.controller.close();
+      transport.close();
+    }
+  });
+
+  test('a reused byte buffer preserves a split UTF-8 sequence', () async {
+    final response = MemoryHttpResponse();
+    final transport = IoApiHttpTransport(
+      client: MemoryHttpClient(
+        () async => MemoryHttpRequest(() async => response),
+      ),
+    );
+    addTearDown(transport.close);
+    final pending = transport.send(_post());
+    final buffer = utf8.encode('AB');
+    buffer[1] = 0xc3;
+    response.controller.add(buffer);
+    // Let the reader consume the first fragment before reusing its storage.
+    await Future<void>.delayed(Duration.zero);
+    buffer[0] = 0xa9;
+    buffer[1] = 0x42;
+    response.controller.add(buffer);
+    await response.controller.close();
+    expect((await pending).body, 'AéB');
+  });
+
+  test('the byte limit spans chunks and discards a partial refusal', () async {
+    final response = MemoryHttpResponse(statusCode: 429);
+    response.headers.set('Retry-After', '60');
+    response.controller
+      ..add(utf8.encode('{"error":"rate_limited"}'))
+      ..add(List<int>.filled(1024 * 1024, 32));
+    final transport = IoApiHttpTransport(
+      client: MemoryHttpClient(
+        () async => MemoryHttpRequest(() async => response),
+      ),
+    );
+    try {
+      final result = await transport.send(_post());
+      expect(result.statusCode, 429);
+      expect(result.header('retry-after'), '60');
+      expect(result.body, isEmpty);
+      expect(response.cancelled, isTrue);
     } finally {
       await response.controller.close();
       transport.close();

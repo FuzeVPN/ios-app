@@ -2652,6 +2652,25 @@ class AppLocalizationsNl extends AppLocalizations {
       'Er staat nog een betaling open voor je huidige abonnement. Voldoe die voordat je een nieuw abonnement neemt.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'Log in om deze aankoop aan je account te koppelen of ga verder als gast.';
+
+  @override
+  String get guest_credentialRejected =>
+      'Deze gasttoegang is niet meer beschikbaar. Log in of maak een nieuw gastaccount aan.';
+
+  @override
+  String get guest_continueAsGuest => 'Doorgaan als gast';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'Deze aankoop hoort bij een ander FuzeVPN-account. Log in op dat account of herstel je aankopen om weer toegang te krijgen tot een gastaccount.';
+
+  @override
+  String get apple_emailRequired =>
+      'Apple moet een e-mailadres verstrekken om je account aan te maken.';
+
+  @override
   String get account_deletionPassword =>
       'Voer je wachtwoord in om de verwijdering van je account te bevestigen.';
 

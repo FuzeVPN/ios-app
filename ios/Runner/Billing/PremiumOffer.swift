@@ -9,16 +9,11 @@ enum BillingFailure: String, Error {
     case accountMismatch = "account_mismatch"
     case priceChanged = "price_changed"
 
-    /// The refusal of a checkout for `buyer` while the subscriptions whose
-    /// account tokens are `owners` are active. A chain of another FuzeVPN
-    /// account, or of none, cannot be bought again by this one: the server
-    /// keeps an active chain with its owner. A purchase without a token, such
-    /// as an offer code redeemed in the App Store, stays refused. Family-shared
-    /// subscriptions are not the buyer's purchases and never reach `owners`
-    /// (see `StoreReceipt.isEvidence(_:includeUpgraded:)`).
+    /// Avoid a duplicate charge. A tokenless subscription triggers a receipt
+    /// refresh so the server can attach it to the selected session.
     static func checkoutBlock(owners: [UUID?], buyer: UUID) -> BillingFailure? {
         guard !owners.isEmpty else { return nil }
-        return owners.allSatisfy { $0 == buyer } ? .alreadyOwned : .accountMismatch
+        return owners.contains { $0 != nil && $0 != buyer } ? .accountMismatch : .alreadyOwned
     }
 
     static func classify(_ error: Error) -> BillingFailure {
@@ -40,9 +35,18 @@ enum BillingFailure: String, Error {
 enum PremiumDuration: String, CaseIterable {
     case monthly, yearly
 
-    var productID: String { "com.fuzevpn.premium." + rawValue }
+    var productID: String {
+        switch self {
+        case .monthly: return "com.fuzevpn.premium.month"
+        case .yearly: return "com.fuzevpn.premium.yearly"
+        }
+    }
     var period: String { self == .monthly ? "P1M" : "P1Y" }
     static var productIDs: [String] { allCases.map(\.productID) }
+
+    var purchaseIntent: [String: String] {
+        ["type": "purchaseIntent", "basePlanId": rawValue]
+    }
 
     func matches(_ product: Product) -> Bool {
         guard product.type == .autoRenewable, product.id == productID,
@@ -65,7 +69,7 @@ struct PremiumOffer {
             try Task.checkCancellation()
             guard let product = products.first(where: { duration.matches($0) }),
                   let subscription = product.subscription else { continue }
-            let eligible = await subscription.isEligibleForIntroOffer
+            let eligible = subscription.introductoryOffer == nil ? false : await subscription.isEligibleForIntroOffer
             guard let offer = PremiumOffer(product: product, duration: duration, eligible: eligible) else { continue }
             offers.append(offer)
         }
@@ -162,7 +166,9 @@ struct PremiumSelection {
     }
 
     func matches(_ current: [String: Any]) -> Bool {
-        NSDictionary(dictionary: quote).isEqual(to: current)
+        // Compare both sides as Foundation values, including the integer
+        // price from Flutter's codec and StoreKit's native Swift Int64.
+        NSDictionary(dictionary: quote).isEqual(NSDictionary(dictionary: current))
     }
 
     private static func integer(_ value: Any?) -> Int64? {

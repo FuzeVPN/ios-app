@@ -10,8 +10,9 @@ import 'package:flutter/material.dart';
 
 import 'billing_controller.dart';
 import 'core/amneziawg.dart';
-import 'core/api_client.dart' show ApiRequestDeadline;
+import 'core/api_client.dart' show ApiClient, ApiRequestDeadline, AppleAuthApi;
 import 'core/api_exception.dart';
+import 'core/apple_credentials.dart';
 import 'core/connection_timing.dart';
 import 'core/diagnostic_schema.dart' show DiagnosticMetadata;
 import 'core/diagnostics.dart';
@@ -44,9 +45,12 @@ part 'app_controller_favorites.dart';
 part 'app_controller_google.dart';
 part 'app_controller_guest.dart';
 part 'app_controller_location_change.dart';
+part 'app_controller_migration.dart';
 part 'app_controller_offline.dart';
+part 'app_controller_openvpn.dart';
 part 'app_controller_preferences.dart';
 part 'app_controller_preparation.dart';
+part 'app_controller_restoration.dart';
 part 'app_controller_review.dart';
 part 'app_controller_smart_dns.dart';
 part 'app_controller_split_tunnel.dart';
@@ -93,37 +97,43 @@ class VpnAppController extends ChangeNotifier {
     GoogleCredentialGateway? googleGateway,
     GooglePendingAuthStore? googlePendingStore,
     GoogleAuthController? googleAuthOverride,
+    AppleCredentialGateway? appleGateway,
+    GooglePendingAuthStore? applePendingStore,
   }) => VpnAppController._(
     api,
     sessionStore,
     preferences,
     tunnel,
-    migrationDelay ?? ((Duration duration) => Future<void>.delayed(duration)),
-    stealthDelay ?? ((Duration duration) => Future<void>.delayed(duration)),
-    migrationMaxPollAttempts,
-    diagnostics,
-    billingGateway,
-    billingApi,
-    googleGateway,
-    googlePendingStore,
-    googleAuthOverride,
+    migrationDelay: migrationDelay ?? Future<void>.delayed,
+    stealthDelay: stealthDelay ?? Future<void>.delayed,
+    migrationMaxPollAttempts: migrationMaxPollAttempts,
+    diagnostics: diagnostics,
+    billingGateway: billingGateway,
+    billingApi: billingApi,
+    googleGateway: googleGateway,
+    googlePendingStore: googlePendingStore,
+    googleAuthOverride: googleAuthOverride,
+    appleGateway: appleGateway,
+    applePendingStore: applePendingStore,
   );
 
   VpnAppController._(
     this._api,
     this._sessionStore,
     this._preferences,
-    this._tunnel,
-    this._migrationDelay,
-    this._stealthDelay,
-    this._migrationMaxPollAttempts,
+    this._tunnel, {
+    required this._migrationDelay,
+    required this._stealthDelay,
+    required this._migrationMaxPollAttempts,
     this._diagnostics,
     PlayBillingGateway? billingGateway,
     BillingApiRepository? billingApi,
     GoogleCredentialGateway? googleGateway,
     GooglePendingAuthStore? googlePendingStore,
     GoogleAuthController? googleAuthOverride,
-  ) {
+    AppleCredentialGateway? appleGateway,
+    GooglePendingAuthStore? applePendingStore,
+  }) {
     if (_migrationMaxPollAttempts < 1) {
       throw ArgumentError.value(
         _migrationMaxPollAttempts,
@@ -133,9 +143,8 @@ class VpnAppController extends ChangeNotifier {
     }
     final BillingApiRepository billingRequests =
         billingApi ??
-        (_api is BillingApiRepository
-            ? _api as BillingApiRepository
-            : const UnavailableBillingApi());
+        _capability<BillingApiRepository>(_api) ??
+        const UnavailableBillingApi();
     _billing = BillingController(
       autoRestore: billingGateway is BillingSessionGateway,
       gateway: billingGateway ?? const UnavailablePlayBillingGateway(),
@@ -162,12 +171,31 @@ class VpnAppController extends ChangeNotifier {
           pendingStore: googlePendingStore,
           identity: _googleIdentity,
           identityMatches: _googleIdentityMatches,
-          canBegin: _canBeginGoogle,
+          canBegin: (purpose) =>
+              _appleAuth?.hasPendingIntent != true && _canBeginGoogle(purpose),
           admitSession: _admitGoogleSession,
           admitClaim: _admitGoogleClaim,
           networkMessage: _accountNetworkMessage,
         );
     _googleAuth.addListener(_googleChanged);
+    if (appleGateway != null &&
+        applePendingStore != null &&
+        _api is ApiClient) {
+      final apple = _appleApi = AppleAuthApi(_api, appleGateway);
+      _appleAuth = GoogleAuthController(
+        api: apple,
+        pendingStore: applePendingStore,
+        identity: _googleIdentity,
+        identityMatches: _googleIdentityMatches,
+        canBegin: (purpose) =>
+            !_googleAuth.hasPendingIntent && _canBeginGoogle(purpose),
+        admitSession: (result, before, current) =>
+            _admitGoogleSession(result, before, current, apple: true),
+        admitClaim: (before, current) =>
+            _admitGoogleClaim(before, current, apple: true),
+        networkMessage: _accountNetworkMessage,
+      )..addListener(_googleChanged);
+    }
     _tunnelSubscription = _tunnel.states.listen(_onTunnelState);
     _billing.addListener(_guestBillingChanged);
     _diagnostics?.addListener(_notifyDiagnosticListeners);
@@ -197,6 +225,11 @@ class VpnAppController extends ChangeNotifier {
   BillingController get billing => _billing;
   late final GoogleAuthController _googleAuth;
   GoogleAuthController get googleAuth => _googleAuth;
+  AppleAuthApi? _appleApi;
+  GoogleAuthController? _appleAuth;
+  GoogleAuthController? get appleAuth => _appleAuth;
+  bool get _hasPendingProviderIntent =>
+      _googleAuth.hasPendingIntent || _appleAuth?.hasPendingIntent == true;
   Object? _googleGuestOwner;
   final SecureSessionStore _sessionStore;
   final AppPreferenceStore _preferences;
@@ -369,6 +402,8 @@ class VpnAppController extends ChangeNotifier {
   bool? _pendingVerificationNeeded;
   bool _disposed = false;
   Object? _guestActionOwner;
+  PlayPurchase? _unclaimedPurchase;
+  String? _freshRecoveryKey;
   _GuestRetryDelay? _guestRetryDelay;
 
   /// End of the guest Retry-After delay in force, if any.
@@ -424,6 +459,16 @@ class VpnAppController extends ChangeNotifier {
       _guestRetryDelay != null ||
       _guestRenewing ||
       _guestResuming;
+  bool get needsGuestChoice =>
+      !isSignedIn &&
+      (_unclaimedPurchase != null ||
+          _guestMessage == 'guest.credentialRejected');
+  bool get canRestoreWithFreshGuestCredential =>
+      !_billing.hasUnlinkedGuestReceipt &&
+      !_billing.hasUnsettledPurchase &&
+      (_billing.storeAccountMismatch ||
+          _freshRecoveryKey != null ||
+          _guestMessage == BillingController.appleAccountMismatchMessageKey);
   bool get isGuestActionBusy =>
       _guestFlowBusy || _identityOf(_session)?.paidAccessRefreshing == true;
   bool get paidProfileUnavailable =>
@@ -570,7 +615,7 @@ class VpnAppController extends ChangeNotifier {
   bool _needsAccessRotation(AuthSession session) =>
       !session.expiresAt.isAfter(DateTime.now().add(_accessRenewalMargin)) &&
       (!session.expiresAt.isAfter(DateTime.now()) ||
-          !_googleAuth.hasPendingIntent);
+          !_hasPendingProviderIntent);
 
   // Opens the scope of a new admission, without the expiry of a previous end
   // (a guest token renewal continues its lineage instead). The caller first
@@ -699,38 +744,6 @@ class VpnAppController extends ChangeNotifier {
   OpenVpnCertificateStatus? openVpnCertificate;
   int _certificateReads = 0;
 
-  /// Reads the certificate again after anything that can replace it. A failed
-  /// read shows nothing; an answer for a previous account or device is dropped.
-  Future<OpenVpnCertificateStatus?> _refreshOpenVpnCertificate({
-    bool retryRead = false,
-  }) async {
-    final read = ++_certificateReads;
-    bool current() => !_disposed && read == _certificateReads;
-    final String? account = profile?.userId;
-    final String? device = currentDeviceId;
-    OpenVpnCertificateStatus? status;
-    if (account != null && device != null) {
-      try {
-        status = await _tunnel.getOpenVpnCertificateStatus(
-          accountId: account,
-          deviceId: device,
-        );
-      } catch (_) {
-        if (retryRead && current()) return _refreshOpenVpnCertificate();
-      }
-    }
-    if (!current()) return null;
-    if (status?.notAfter == null) status = null;
-    // The delay and release marker are used by the caller, not displayed.
-    (OpenVpnCertificatePhase?, DateTime?, bool?) displayed(
-      OpenVpnCertificateStatus? s,
-    ) => (s?.phase, s?.notAfter, s?.renewalPending);
-    if (displayed(openVpnCertificate) == displayed(status)) return status;
-    openVpnCertificate = status;
-    notifyListeners();
-    return status;
-  }
-
   static bool _settledTunnelPhase(VpnRuntimePhase phase) => const {
     VpnRuntimePhase.idle,
     VpnRuntimePhase.error,
@@ -745,91 +758,11 @@ class VpnAppController extends ChangeNotifier {
       _settledTunnelPhase(tunnelState.phase) &&
       _renewalLocationOffersOpenVpn;
 
-  /// The device list names a device's location without its protocols: only
-  /// the catalogue row tells whether OpenVPN is offered there. A location the
-  /// loaded catalogue does not list is left to the server, which refuses the
-  /// renewal with its own notice.
-  bool get _renewalLocationOffersOpenVpn {
-    final Location? device = activeDeviceLocation;
-    final Location? location = device ?? selectedLocation;
-    if (location == null) return false;
-    return _listed(location.id)?.supports(VpnProtocol.openVpn) ??
-        (device != null || location.supports(VpnProtocol.openVpn));
-  }
-
   // The last automatic renewal: its account and device, the certificate it
   // started from, and when.
   ({String scope, DateTime notAfter, DateTime started})? _automaticRenewal;
   // [_timesHidden] when the app last looked for a certificate due.
   int _renewalChecked = 0;
-
-  /// The extension cannot renew a certificate. On startup and foreground
-  /// return the app checks a connected OpenVPN tunnel for expiry within seven
-  /// days. The API can drop the old session before it answers. A renewal
-  /// interrupted after stopping the tunnel therefore resumes on the next
-  /// return, unless a user choice or another connection superseded it.
-  ///
-  /// Beside a live tunnel, space retries of the same certificate by an hour.
-  /// A new short-lived one may already be due on receipt: wait at least half
-  /// its lifetime since the last attempt, unless it has expired.
-  Future<void> _renewDueOpenVpnCertificate() async {
-    if (_disposed || _appInBackground) return;
-    _renewalChecked = _timesHidden;
-    final interrupted = _interruptedRenewal;
-    bool eligible() => isConnected
-        ? tunnelState.protocol == VpnProtocol.openVpn
-        : interrupted != null &&
-              identical(interrupted, _interruptedRenewal) &&
-              interrupted.locationId == selectedLocation?.id &&
-              interrupted.preference == protocolPreference &&
-              _settledTunnelPhase(tunnelState.phase);
-    if (!eligible()) return;
-    final SessionOperation operation = _sessionOperation;
-    final String? account = profile?.userId;
-    final String? device = currentDeviceId;
-    if (account == null || device == null) return;
-    // Use the same fresh read for the display and the renewal decision.
-    // Retry a transient read failure once, never an obsolete result.
-    final run = _tunnelSession;
-    final certificate = await _refreshOpenVpnCertificate(retryRead: true);
-    if (certificate == null || run != _tunnelSession) return;
-    final notAfter = certificate.notAfter;
-    if (notAfter == null ||
-        _appInBackground ||
-        !operation.isCurrent ||
-        (account, device) != (profile?.userId, currentDeviceId) ||
-        !eligible() ||
-        !isSignedIn ||
-        sessionTermination != null ||
-        !canRenewOpenVpnCertificate ||
-        certificate.retryAfterSeconds != null ||
-        !const {
-          OpenVpnCertificatePhase.expiring,
-          OpenVpnCertificatePhase.expired,
-        }.contains(certificate.phase)) {
-      return;
-    }
-    final String scope = '$account/$device';
-    final DateTime now = DateTime.now();
-    final last = _automaticRenewal;
-    if (isConnected && last != null && last.scope == scope) {
-      if (notAfter == last.notAfter) {
-        if (now.difference(last.started) < const Duration(hours: 1)) return;
-      } else if (certificate.phase != OpenVpnCertificatePhase.expired &&
-          notAfter.difference(now) * 2 > notAfter.difference(last.started)) {
-        return;
-      }
-    }
-    _automaticRenewal = (scope: scope, notAfter: notAfter, started: now);
-    final int hidden = _timesHidden;
-    await _renewOpenVpnProfile(
-      automatic: true,
-      resumed: isConnected ? null : interrupted,
-    );
-    // The app was hidden, then came back while this work kept it from
-    // starting any: that return is served now.
-    if (_renewalChecked > hidden) await _renewDueOpenVpnCertificate();
-  }
 
   /// The API may have acted on a request whose answer never came: the
   /// transport failed, a success could not be read, or a gateway answered in
@@ -853,28 +786,6 @@ class VpnAppController extends ChangeNotifier {
               // after the API already confirmed this operation was pending.
               (error.code == 'api_error' &&
                   (afterPending || (error.retryAfterSeconds ?? 0) > 0))));
-
-  /// No request reached the API, or it was refused before a failed
-  /// access rotation. Neither case could have replaced the certificate.
-  static bool _neverSent(ApiFailure error) =>
-      error is ApiNetworkException &&
-      (error.definitelyNotSent ||
-          const <String>{
-            'dns',
-            'connect',
-            'tls',
-            'client',
-          }.contains(error.stage));
-
-  /// What a renewal waits for an answer through the tunnel whose certificate
-  /// it replaces: the API waits up to 8 s for the node before it answers.
-  static const Duration _renewalAnswerWait = Duration(seconds: 10);
-
-  /// How often a renewal is sent again without its tunnel, and the spacing.
-  static const int _renewalResends = 3;
-  static const Duration _renewalResendPause = Duration(seconds: 2);
-  static const Duration _renewalQueueWait = Duration(seconds: 30);
-  static const Duration _firstQueueRetry = Duration(seconds: 15);
 
   // An automatic renewal that stopped the tunnel and got no answer, until
   // connection work or a tunnel follows it.
@@ -1457,47 +1368,6 @@ class VpnAppController extends ChangeNotifier {
     }
   }
 
-  void _resetMigration() {
-    final _MigrationContext? previous = _migrationContext;
-    previous?.invalidate();
-    _migrationContext = null;
-    _heldMigrationFollow = null;
-    if (previous?.connectionOwner != null &&
-        identical(previous!.connectionOwner, _connectionOwner)) {
-      _releaseConnectionWork();
-    }
-  }
-
-  _MigrationContext _migrationScope() {
-    _sessionOperation.check();
-    final String? userId = profile?.userId;
-    final _SessionIdentity? identity = _identityOf(_session);
-    if (userId == null || identity == null) {
-      throw const SessionOperationCancelled();
-    }
-    final _MigrationContext? existing = _migrationContext;
-    if (existing != null && existing.isCurrent) return existing;
-    _resetMigration();
-    final String? deviceId = currentDeviceId;
-    final int deviceEpoch = _deviceEpoch;
-    final SessionOperation session = _sessionOperation;
-    final locationChange = _locationChangeOperation?.isCurrent == true
-        ? _locationChangeOperation
-        : null;
-    return _migrationContext = _MigrationContext(
-      session: _sessionOperation,
-      userId: userId,
-      identity: identity,
-      deviceId: deviceId,
-      matchesAccount: () =>
-          !_disposed &&
-          identical(session, _sessionOperation) &&
-          _identityIs(userId, identity, deviceId, deviceEpoch),
-      // isCurrent also checks matchesAccount, including the device epoch.
-      matches: () => locationChange?.isCurrent ?? true,
-    );
-  }
-
   AppNotice? notice;
   bool isInitializing = true;
   bool isLoadingLocations = false;
@@ -1506,10 +1376,10 @@ class VpnAppController extends ChangeNotifier {
   Object? _authenticationOwner;
   Object? _deletionOwner;
   _RegisteredDeletion? _registeredDeletion;
+  _DeletionDoubt? _deletionDoubt;
   int _authenticationGeneration = 0;
   bool get _isAuthenticating => _authenticationOwner != null;
-  bool get isAuthenticating =>
-      _isAuthenticating || _googleAuth.hasPendingIntent;
+  bool get isAuthenticating => _isAuthenticating || _hasPendingProviderIntent;
   // For tests: true marks an attempt no request of this controller owns
   // (a real attempt in flight keeps its ownership); false ends any attempt.
   set isAuthenticating(bool value) =>
@@ -1719,16 +1589,19 @@ class VpnAppController extends ChangeNotifier {
     return selected != null &&
         (_keepsLocation ||
             _capacityRejectedLocations.containsKey(selected.id) ||
-            (_catalogueLoaded &&
-                !locations.any((Location item) => item.id == selected.id)));
+            (_catalogueLoaded && _listed(selected.id) == null));
   }
 
-  VpnDevice? get currentDevice => currentDeviceId == null
-      ? null
-      : deviceList.devices.cast<VpnDevice?>().firstWhere(
-          (VpnDevice? device) => device?.deviceId == currentDeviceId,
-          orElse: () => null,
-        );
+  VpnDevice? get currentDevice =>
+      _deviceFromSnapshot(deviceList, currentDeviceId);
+
+  VpnDevice? _deviceFromSnapshot(DeviceList snapshot, String? deviceId) {
+    if (deviceId == null) return null;
+    for (final device in snapshot.devices) {
+      if (device.deviceId == deviceId) return device;
+    }
+    return null;
+  }
 
   /// The notice of the last device list read, while it is shown and that read
   /// failed.
@@ -1746,24 +1619,8 @@ class VpnAppController extends ChangeNotifier {
       operation.check();
       await _enrollment.load();
       operation.check();
-      final savedTheme = await _safe(_preferences.readThemeMode());
+      final savedLocation = await _restoreStartupPreferences(operation);
       operation.check();
-      themeMode = switch (savedTheme) {
-        'light' => ThemeMode.light,
-        'dark' => ThemeMode.dark,
-        _ => ThemeMode.system,
-      };
-      final savedLocale = await _safe(_preferences.readLocale());
-      operation.check();
-      locale = _supportedLocale(savedLocale);
-      await _syncNotificationLocale();
-      operation.check();
-      final savedProtocol = await _readConnectionChoice(protocol: true);
-      operation.check();
-      protocolPreference = ProtocolPreference.fromStorage(savedProtocol);
-      final savedLocation = await _readConnectionChoice(protocol: false);
-      operation.check();
-      _preferredLocationId = savedLocation;
       final revision = _tunnelStateRevision;
       final restoredState = await _safe(_tunnel.getState());
       operation.check();
@@ -1824,172 +1681,6 @@ class VpnAppController extends ChangeNotifier {
         // A tunnel the app finds running may hold a certificate due.
         unawaited(_renewDueOpenVpnCertificate());
       }
-    }
-  }
-
-  /// Reads and restores the stored session, at startup or when a retry follows
-  /// a transient Keystore read. Returns false while it stays unreadable.
-  Future<bool> _restoreStoredSession(SessionOperation operation) async {
-    bool unreadable(String code) {
-      _storedSessionUnreadable = true;
-      notice = _nativeNotice(code);
-      return false;
-    }
-
-    AuthSession? savedSession;
-    try {
-      savedSession = await _sessionStore.readSession();
-    } catch (error) {
-      operation.check();
-      // A deferred logout still owns its cleanup. A transient failure
-      // revokes nothing. Only confirmed corruption abandons the session.
-      if (error is NativeVpnException) {
-        if (error.code == 'session_logout_pending') {
-          await _terminateSession();
-          return true;
-        }
-        if (_isTransientNativeFailure(error)) return unreadable(error.code);
-      }
-      _storedSessionUnreadable = false;
-      await _terminateSession(abandoned: true);
-      return true;
-    }
-    operation.check();
-    _storedSessionUnreadable = false;
-    if (savedSession == null) {
-      await _resumeGuestSession(operation);
-      operation.check();
-      // Stop an orphaned tunnel without revoking guest recovery.
-      if (_session == null && isTunnelActive) {
-        await _terminateSession(abandoned: true);
-      }
-      return true;
-    }
-
-    // Unknown admission cannot authorize a guest or discard a session.
-    final registered = await _storedSessionIsRegistered();
-    operation.check();
-    if (registered == null) return unreadable('secure_storage_read_failed');
-    if (registered) _registeredSession = savedSession;
-
-    // Native renewal can outlive the one-hour access. An unbound admission
-    // has no native owner and must never resume another guest.
-    var renewalRefused = false;
-    if (!identical(savedSession, _registeredSession) &&
-        _renewalStore != null &&
-        _needsAccessRotation(savedSession)) {
-      final _SessionIdentity identity = _identityOf(savedSession)!;
-      final (outcome, renewal) = await _askRenewal(
-        identity,
-        upgrade: false,
-        wanted: () => !_disposed,
-      );
-      operation.check();
-      if (renewal != null) {
-        _sessionIdentities[renewal.session] = identity;
-        savedSession = renewal.session;
-      }
-      if (outcome == _Freshness.unavailable &&
-          !savedSession.expiresAt.isAfter(DateTime.now())) {
-        // A temporary failure keeps the session pending, with a retry.
-        _session = savedSession;
-        _beginOfflineStart(savedSession);
-        await _findTunnelWithoutRenewal();
-        operation.check();
-        _noticeRenewalUnavailable();
-        return true;
-      }
-      renewalRefused = outcome == _Freshness.refused;
-    }
-    // Once native code reported it renewable, the device clock never ends it:
-    // the server's dates prevail (_sessionLive).
-    if (!renewalRefused && _sessionLive(savedSession)) {
-      _session = savedSession;
-      _beginOfflineStart(savedSession);
-      await _restoreAccount(notify: false);
-    } else if (identical(savedSession, _registeredSession)) {
-      // Keep the expired admission until its durable opt-out succeeds.
-      final optedOut = await _confirmGuestOptOut(operation);
-      operation.check();
-      if (optedOut) {
-        await _terminateSession(expired: true);
-      } else {
-        _session = savedSession;
-      }
-    } else {
-      await _recoverPreviousSession(operation, savedSession);
-    }
-    return true;
-  }
-
-  /// Only a refused recovery ends the previous session. A pending
-  /// admission already owns the new session, even before its profile loads.
-  Future<bool> _recoverPreviousSession(
-    SessionOperation operation,
-    AuthSession previous,
-  ) async {
-    final recovery = await _resumeGuestSession(operation, previous: previous);
-    switch (recovery) {
-      case _GuestRecovery.admitted || _GuestRecovery.pending:
-        return recovery == _GuestRecovery.admitted;
-      case _GuestRecovery.deferred:
-        operation.check();
-        _session = previous;
-        _noticeGuestUnavailable();
-      case _GuestRecovery.busy || _GuestRecovery.refused:
-        operation.check();
-        await _terminateSession(expired: true);
-    }
-    return false;
-  }
-
-  // A transient marker read never authorizes guest recovery. For a corrupt
-  // binding err on the side of registration. An unreadable guest flag alone
-  // is never proof of consent to resume.
-  Future<bool?> _readAdmissionFlag(
-    Future<bool> Function() read, {
-    required bool registration,
-  }) async {
-    try {
-      return await read();
-    } on NativeVpnException catch (error) {
-      return _isTransientNativeFailure(error) ? null : registration;
-    } catch (_) {
-      return registration ? null : false;
-    }
-  }
-
-  Future<bool?> _storedSessionIsRegistered() {
-    final store = _sessionStore;
-    if (store is! PendingAdmissionStore) return Future.value(false);
-    return _readAdmissionFlag(
-      (store as PendingAdmissionStore).readStoredSessionIsPendingAdmission,
-      registration: true,
-    );
-  }
-
-  /// Ending a registered session never resumes the guest behind it: a recovery
-  /// still enabled is revoked again first. While that write fails, automatic
-  /// guest admission stays blocked, with a notice, and nothing is purged.
-  Future<bool> _confirmGuestOptOut(SessionOperation operation) async {
-    final guestStore = _guestStore;
-    if (guestStore == null) return true;
-    try {
-      if (await guestStore.readGuestAutoResume()) {
-        operation.check();
-        await _sessionWrite(
-          operation,
-          () => guestStore.writeGuestAutoResume(false),
-        );
-      }
-      operation.check();
-      _guestRecoveryBlocked = false;
-      return true;
-    } on NativeVpnException catch (error) {
-      operation.check();
-      _guestRecoveryBlocked = true;
-      notice = _nativeNotice(error.code);
-      return false;
     }
   }
 
@@ -2133,8 +1824,13 @@ class VpnAppController extends ChangeNotifier {
     }
   }
 
-  Location? _listed(String? id) =>
-      locations.where((Location item) => item.id == id).firstOrNull;
+  Location? _listed(String? id) {
+    if (id == null) return null;
+    for (final location in locations) {
+      if (location.id == id) return location;
+    }
+    return null;
+  }
 
   void _publishLocations(
     List<Location> received, {
@@ -2154,19 +1850,16 @@ class VpnAppController extends ChangeNotifier {
               selectedLocation?.id ??
               _preferredLocationId ??
               registered?.id;
-    selectedLocation = locations.cast<Location?>().firstWhere(
-      (Location? location) => location?.id == preferredId,
-      // A catalogue cannot replace an explicit newer choice or the target of
-      // ongoing connection/migration work. An omitted target is no longer a
-      // selectable row, but that omission does not cancel or restart work.
-      // Nor does it take this device from the location it is registered at:
-      // the next connection would move it, unasked, to another country.
-      orElse: () => selectionChanged || keepSelection
-          ? selectedLocation
-          : registered != null
-          ? _listed(registered.id) ?? _keep(registered)
-          : locations.firstOrNull,
-    );
+    // Keep an explicit newer choice or an in-flight target even when omitted.
+    // Falling back to another country could otherwise move a registered device.
+    final preferred = _listed(preferredId);
+    if (preferred != null) {
+      selectedLocation = preferred;
+    } else if (!selectionChanged && !keepSelection) {
+      selectedLocation = registered == null
+          ? locations.firstOrNull
+          : _listed(registered.id) ?? _keep(registered);
+    }
     if (_recoveredLocationPending && selectedLocation != null) {
       _recoveredLocationPending = false;
       return;
@@ -2354,8 +2047,15 @@ class VpnAppController extends ChangeNotifier {
     verificationNeeded: true,
   );
 
+  bool get canSwitchForRestore =>
+      !canRestoreWithFreshGuestCredential ||
+      !isSignedIn ||
+      _canSwitchForRestore;
+
   bool get _separateLogin =>
-      profile?.isGuest == true || profile?.profileRedacted == true;
+      profile?.isGuest == true ||
+      profile?.profileRedacted == true ||
+      (canRestoreWithFreshGuestCredential && _canSwitchForRestore);
 
   bool get _authenticationBlocked =>
       _disposed || isAuthenticating || isGuestActionBusy;
@@ -2590,6 +2290,36 @@ class VpnAppController extends ChangeNotifier {
     if (received != null) {
       _devicesRetry = null;
       _devicesDoubtful = false;
+    }
+  }
+
+  Future<DeviceList> _refreshDevicesForConnection({
+    _MigrationContext? migrationContext,
+  }) async {
+    final SessionOperation operation = _sessionOperation;
+    operation.check();
+    migrationContext?.check();
+    final ownsList = _beginDeviceRead(operation);
+    notifyListeners();
+    try {
+      final DeviceList received = await _authorized(_api.listDevices);
+      operation.check();
+      migrationContext?.check();
+      if (ownsList()) {
+        _publishDeviceList(received);
+        if (_isShown(_devicesFailure)) notice = null;
+      }
+      // Connection admission uses its own checked snapshot; a newer UI refresh
+      // may own publication without changing this operation's input mid-flight.
+      return received;
+    } on ApiFailure catch (error) {
+      if (ownsList()) {
+        _delayListRetry(error, devices: true);
+        deviceListMayBeOutdated = true;
+      }
+      rethrow;
+    } finally {
+      _finishDeviceRead(ownsList);
     }
   }
 
@@ -3750,338 +3480,6 @@ class VpnAppController extends ChangeNotifier {
 
   Future<void> renewOpenVpnProfile() => _renewOpenVpnProfile();
 
-  /// Ask before stopping the connected tunnel: a refusal leaves it intact.
-  /// If the node drops the session before its answer can cross the tunnel,
-  /// stop and replay the same CSR. iOS grants this work limited background time.
-  ///
-  /// Automatic requests defer before writing if the app leaves the foreground.
-  /// They never restart a tunnel stopped elsewhere and keep an existing notice
-  /// unless the failure costs the tunnel. A resumed renewal has no live tunnel.
-  Future<void> _renewOpenVpnProfile({
-    bool automatic = false,
-    _InterruptedRenewal? resumed,
-  }) => ConnectionTiming.run('renewal', () async {
-    final SessionOperation operation = _sessionOperation;
-    final deviceId = currentDeviceId;
-    if (!_canMutateIdentity || openVpnRevocation != null || deviceId == null) {
-      return;
-    }
-    try {
-      final accountId = profile!.userId;
-      final context = _identityScope(deviceId);
-      final owner = _tunnelAttemptOwner = _beginConnectionWork();
-      final networkAttempt = _networkAttempt();
-      void check() => _checkAttempt(operation, networkAttempt, context);
-
-      String? boundId;
-      AppNotice? shown(AppNotice? source) => _isShown(source) ? notice : null;
-      final interruption = shown(resumed?.notice);
-      if (!automatic || interruption != null) notice = null;
-      final foundNotice = notice;
-      AppNotice? keptNotice;
-      final hidden = _timesHidden;
-      final originalRun = _tunnelSession;
-      bool wasHidden() => automatic && _timesHidden != hidden;
-      bool inBackground() => automatic && _appInBackground;
-      var requested = false;
-      ApiFailure? unanswered;
-      var afterPending = resumed?.afterPending == true;
-      var replacing = resumed != null; // Already stopped or asked to stop.
-      var interrupted = replacing;
-
-      // Diagnostics are recorded even when the previous notice must survive.
-      void tell(void Function() show) {
-        final before = notice;
-        show();
-        if (wasHidden() && (!replacing || isConnected)) notice = before;
-      }
-
-      Future<String> csr() => _tunnel.getOrCreateOpenVpnCsr(
-        accountId: accountId,
-        deviceId: deviceId,
-        renewal: true,
-      );
-
-      notifyListeners();
-      try {
-        // A stop while access rotates must cancel the subsequent restart.
-        networkAttempt.check();
-        if (_accessDueForRenewal) {
-          if (!await _renewAccessForOperation()) return;
-          networkAttempt.check();
-        }
-        final location = await _openVpnRenewalTarget(
-          accountId,
-          deviceId,
-          check,
-          csr,
-        );
-        check();
-        boundId = location.id;
-        await _prepareTunnelRequest(accountId);
-        check();
-        await _refreshIpCapability(networkAttempt, location.id);
-        networkAttempt.check();
-        // A missing catalogue row leaves the decision to the service.
-        void checkOffer() {
-          if (_listed(location.id)?.supports(VpnProtocol.openVpn) == false) {
-            throw const _ControllerFailure('protocol_unavailable_at_location');
-          }
-        }
-
-        // A stop outside this renewal, including iOS Settings, wins.
-        bool stopped() =>
-            tunnelState.phase == VpnRuntimePhase.idle ||
-            tunnelState.phase == VpnRuntimePhase.disconnecting;
-        bool stoppedMeanwhile() =>
-            automatic &&
-            (_tunnelSession != originalRun ||
-                _attemptStarted ||
-                (!replacing && stopped()));
-        bool defer() => inBackground() || stoppedMeanwhile();
-        void checkRunning() {
-          if (stoppedMeanwhile()) throw const SessionOperationCancelled();
-        }
-
-        checkOffer();
-        if (defer()) return;
-        // Stop an uncertain tunnel before asking. On a working tunnel the
-        // same stop is only needed after losing a possible renewal response.
-        Future<void> stopTunnel() async {
-          replacing = true;
-          interrupted = automatic;
-          keptNotice = shown(foundNotice);
-          await _stopActiveTunnelBeforeChange();
-          check();
-        }
-
-        if (tunnelState.phase == VpnRuntimePhase.error) await stopTunnel();
-        await _requestVpnPermission(
-          check,
-          beforeRequest: () {
-            check();
-            if (defer()) throw const SessionOperationCancelled();
-          },
-        );
-        check();
-        if (defer()) return;
-
-        // A socket or a token rotation can outlive the foreground.
-        void checkRenewal() {
-          checkRunning();
-          checkOffer();
-          if (!replacing && inBackground()) {
-            requested = false;
-            throw const SessionOperationCancelled();
-          }
-        }
-
-        // A single budget for the actual POSTs after losing an answer,
-        // including a retry with a new access, IP family or CSR.
-        var resends = 0;
-        var resendPause = Duration.zero;
-        Future<void> beforeRenewal() async {
-          checkRunning();
-          if (unanswered case final ApiFailure lost) {
-            if (resends == _renewalResends) throw lost;
-            if (resendPause > Duration.zero) {
-              await _migrationDelay(resendPause);
-              check();
-              checkRenewal();
-            }
-            resends++;
-            resendPause = _renewalResendPause;
-          }
-          requested = true;
-        }
-
-        // Native code keeps the same key until renewed. Only a new key
-        // invalidates the acknowledgment. Once sent, recovery can run hidden.
-        final pendingTime = Stopwatch();
-        var shortReplies = 0;
-        late final OpenVpnActivation activation;
-        while (true) {
-          try {
-            final key = await csr();
-            check();
-            if (!requested && inBackground()) return;
-            final reply = await _requestOpenVpnActivation(
-              context: context,
-              accountId: accountId,
-              deviceId: deviceId,
-              csr: key,
-              renewal: true,
-              networkAttempt: networkAttempt,
-              answerWait: replacing ? null : _renewalAnswerWait,
-              beforeRenewal: beforeRenewal,
-              checkRenewal: checkRenewal,
-              onReplacePending: () => afterPending = false,
-            );
-            activation = reply.activation;
-            break;
-          } on ApiFailure catch (error) {
-            if (!_renewalUnderWay(error, afterPending: afterPending)) rethrow;
-            final pending = error.statusCode == 409;
-            afterPending = afterPending || pending;
-            unanswered = error;
-            check();
-            checkRunning();
-            final retryAfter = error.retryAfterSeconds ?? 0;
-            if (!replacing) {
-              if (_neverSent(error) || stopped()) rethrow;
-              await stopTunnel();
-              // Immediately replay only a lost answer without a deadline.
-              if (!pending && retryAfter <= 0) continue;
-            }
-            final limit = pending ? _renewalQueueWait : _renewalAnswerWait;
-            if (resends == _renewalResends || retryAfter > limit.inSeconds) {
-              rethrow;
-            }
-            resendPause = Duration(
-              seconds: max(retryAfter, _renewalResendPause.inSeconds),
-            );
-            // With repeated short 409s reserve the last resend for the first
-            // queue retry, counting both earlier pauses and elapsed HTTP time.
-            if (!pending || resendPause != _renewalResendPause) {
-              shortReplies = 0;
-              pendingTime
-                ..stop()
-                ..reset();
-              continue;
-            }
-            pendingTime.start();
-            if (++shortReplies == _renewalResends) {
-              final waited = max(
-                pendingTime.elapsedMicroseconds,
-                _renewalResendPause.inMicroseconds * resends,
-              );
-              final left = _firstQueueRetry.inMicroseconds - waited;
-              resendPause = Duration(
-                microseconds: max(resendPause.inMicroseconds, left),
-              );
-            }
-          }
-        }
-        unanswered = null;
-        interrupted = false;
-        check();
-        checkRunning();
-        final dualStack = activation.network.dualStack;
-        tell(() => _showIpv4Fallback(networkAttempt, dualStack: dualStack));
-        replacing = true;
-        await _tunnel.connectOpenVpn(
-          accountId: accountId,
-          activation: activation,
-          location: location,
-          renewal: true,
-        );
-        check();
-      } on _OpenVpnRevocationHandled {
-        // A new connection is explicit, after confirmed cleanup.
-        interrupted = false;
-      } on SessionOperationCancelled {
-        interrupted = false;
-      } on ApiFailure catch (error) {
-        check();
-        // A transient failure of a prerequisite says nothing about an
-        // already pending renewal. A definitive renewal refusal ends it.
-        interrupted =
-            interrupted &&
-            ((!requested && _isTransientFailure(error)) ||
-                identical(error, unanswered) ||
-                _renewalUnderWay(error));
-        await _handleSessionFailure(error, operation, owner: owner);
-        check();
-        tell(() => _setApiFailureNotice(error));
-        if (boundId == null) return;
-        await _refreshAfterCapacityFailure(error, boundId, check: check);
-      } on VpnDisclosureCancelled {
-        check();
-      } on _ControllerFailure catch (failure) {
-        check();
-        tell(() => notice = _controllerFailureNotice(failure));
-      } on NativeVpnException catch (error) {
-        check();
-        if (_startStoppedOutside(error.code)) return;
-        // Refused before the stop: the tunnel still runs the certificate
-        // just replaced, which the next return asks for again.
-        if (automatic &&
-            replacing &&
-            (isConnected ||
-                (tunnelState.isReconnecting &&
-                    _tunnelSession == originalRun))) {
-          _automaticRenewal = null;
-        }
-        const protocol = VpnProtocol.openVpn;
-        tell(() => notice = _startFailureNotice(error.code, protocol));
-      } catch (_) {
-        check();
-        tell(
-          () => notice = _controllerNotice(
-            'openvpn_renewal_unexpected',
-            diagnosticCode: 'APP-OVPN-RENEW · renewal_unexpected',
-          ),
-        );
-      } finally {
-        if (operation.isCurrent && identical(owner, _connectionOwner)) {
-          // Only a deferred or unanswered automatic request bypasses cooldown.
-          if ((wasHidden() && !requested) ||
-              (automatic && unanswered != null)) {
-            _automaticRenewal = null;
-          }
-          notice ??= keptNotice;
-          _releaseConnectionWork();
-          if (interrupted && !isConnected) {
-            notice ??= interruption;
-            _interruptedRenewal = _InterruptedRenewal(
-              locationId: selectedLocation?.id,
-              preference: protocolPreference,
-              notice: notice,
-              afterPending: afterPending,
-            );
-          }
-          notifyListeners();
-        }
-        // Refusals have no tunnel event to announce a pending request.
-        unawaited(_refreshOpenVpnCertificate());
-      }
-    } on SessionOperationCancelled {
-      return;
-    }
-  });
-
-  // A renewal targets the bound device, never the destination of a failed
-  // move. Only an offline lookup with no live tunnel may leave a pending CSR.
-  Future<Location> _openVpnRenewalTarget(
-    String accountId,
-    String deviceId,
-    void Function() check,
-    Future<String> Function() csr,
-  ) async {
-    final certificate = await _tunnel.getOpenVpnCertificateStatus(
-      accountId: accountId,
-      deviceId: deviceId,
-    );
-    check();
-    if (certificate.retryAfterSeconds case final int wait) {
-      throw _openVpnRequestsHeld(wait);
-    }
-    try {
-      final devices = await _refreshDevicesForConnection();
-      check();
-      return _deviceFromSnapshot(devices, deviceId)?.location ??
-          (throw const _ControllerFailure('openvpn_renewal_unexpected'));
-    } on ApiNetworkException {
-      check();
-      if (tunnelState.phase
-          case VpnRuntimePhase.idle || VpnRuntimePhase.error) {
-        await _safe(Future.sync(csr));
-        check();
-      }
-      rethrow;
-    }
-  }
-
   Future<void> signOut() => _signOut();
 
   Future<void> _signOut({
@@ -4090,9 +3488,10 @@ class VpnAppController extends ChangeNotifier {
   }) async {
     // Local logout cannot depend on provider availability. Invalidate pending
     // Google admission immediately; private recovery tickets remain if offline.
-    final googleCancellation = _googleAuth.hasPendingIntent
-        ? _googleAuth.cancel()
-        : Future<bool>.value(true);
+    final cancellations = Future.wait([
+      if (_googleAuth.hasPendingIntent) _googleAuth.cancel(),
+      if (_appleAuth?.hasPendingIntent == true) _appleAuth!.cancel(),
+    ]);
     final String? oldToken = token;
     final Future<bool>? nativeLogout = _beginNativeLogout(
       deletion: deletion?.cause,
@@ -4101,13 +3500,13 @@ class VpnAppController extends ChangeNotifier {
       authenticationOwner: authenticationOwner,
       deletion: deletion,
     );
-    googleCancellation.ignore();
+    cancellations.ignore();
     unawaited(_googleAuth.clearCredentialState());
     if (oldToken != null) {
       unawaited(_logoutRemotely(oldToken, nativeLogout: nativeLogout));
     }
     await ending;
-    await googleCancellation;
+    await cancellations;
   }
 
   /// The session is logged out by native code, which writes the logout
@@ -4463,11 +3862,17 @@ class VpnAppController extends ChangeNotifier {
   }
 
   void _forgetGuestRecovery({bool keepLogin = false}) {
+    _unclaimedPurchase = null;
+    _billing.rememberUnclaimedPurchase(null);
+    _freshRecoveryKey = null;
     // The guest's expiry after a confirmed conversion is precisely when
     // the welcome screen must still point to the personal account.
     if (!keepLogin ||
         _guestMessageSource != _GuestMessageSource.recovery ||
-        _guestMessage != 'guest.loginRequired') {
+        !const {
+          'guest.loginRequired',
+          'guest.credentialRejected',
+        }.contains(_guestMessage)) {
       _guestMessage = null;
     }
     _guestRecoveryNotice = null;
@@ -4638,1222 +4043,6 @@ class VpnAppController extends ChangeNotifier {
     } on SessionOperationCancelled {
       // Logout or another account owns the UI now.
     }
-  }
-
-  Future<bool> _restoreAccount({
-    bool? verificationNeeded,
-    bool notify = true,
-    String? expectedUserId,
-    bool Function()? authorizationCurrent,
-  }) async {
-    final operation = _sessionOperation;
-    operation.check();
-    final initial = _session;
-    if (initial == null || _accountRestorationOwner != null) return false;
-
-    // One owner spans renewal and admission. Renewal may replace the access,
-    // but returns true only for the same, still-current session.
-    final owner = _accountRestorationOwner = Object();
-    var published = false;
-    try {
-      if (!_sessionLive(initial)) {
-        if (notify) notifyListeners();
-        if (!await _renewExpiredAccess(initial, operation)) return false;
-        // A logout between futures can have released both owner and session.
-        if (!identical(_accountRestorationOwner, owner)) return false;
-      }
-      final session = _session!;
-      final identity = _identityOf(session)!;
-      final deviceEpoch = _deviceEpoch;
-      final selectionGeneration = _locationSelectionGeneration;
-      _cancelProfilePreparation();
-      profile = null;
-      _resetMigration();
-      if (notify) notifyListeners();
-      void check() {
-        operation.check();
-        if (!identical(_accountRestorationOwner, owner) ||
-            authorizationCurrent?.call() == false ||
-            !identical(_identityOf(_session), identity) ||
-            _deviceEpoch != deviceEpoch) {
-          throw const SessionOperationCancelled();
-        }
-      }
-
-      // Check at queue acquisition as well as after each durable write.
-      Future<void> save(Future<void> Function() write) =>
-          _sessionWrite(operation, () {
-            check();
-            return write();
-          });
-
-      Future<bool?> readResume(GuestCredentialStore store) =>
-          _readAdmissionFlag(store.readGuestAutoResume, registration: false);
-
-      final guestStore = _guestStore;
-      final offline = _offlineStart;
-      String? offlineAccount;
-      try {
-        final account = await _restoreProfileOrFindTunnel(check);
-        check();
-        final store = _sessionStore;
-        final userId = account.userId;
-        if (expectedUserId != null && userId != expectedUserId) {
-          throw const NativeVpnException('invalid_arguments');
-        }
-        final personal = GuestAccountsController._isPersonal(account);
-        if (personal && guestStore != null) {
-          await save(() async {
-            // A bound guest converted to a personal account no longer needs
-            // recovery. A pending sign-in may belong to another guest.
-            if (!identical(session, _registeredSession)) {
-              final resume = await readResume(guestStore);
-              check();
-              if (resume == null) {
-                throw const NativeVpnException('secure_storage_read_failed');
-              }
-              if (resume) return _clearConvertedGuest(guestStore, identity);
-            }
-            return guestStore.writeGuestAutoResume(false);
-          });
-          check();
-        }
-        if (account.canUseVpn) offlineAccount = userId;
-        // A renewable session is already bound to its account and native code
-        // owns its stored access: writing an older one would end its renewal.
-        if (identity.renewal != _AccessRenewal.renewable) {
-          await save(() => store.writeSession(session, userId: userId));
-          check();
-        }
-        String? restoredDevice;
-        try {
-          restoredDevice = await store.readCurrentDeviceId(userId: userId);
-        } on TimeoutException {
-          throw const NativeVpnException('secure_storage_read_failed');
-        } on NativeVpnException catch (failure) {
-          if (failure.code != 'secure_storage_corrupt') rethrow;
-          check();
-          await save(() => store.clearCurrentDeviceId(userId: userId));
-        }
-        check();
-        Location? firstLocation;
-        String? pendingMove;
-        OpenVpnRevocationResult? revocation;
-        if (restoredDevice != null) {
-          revocation = await _tunnel.getOpenVpnRevocation(
-            accountId: userId,
-            deviceId: restoredDevice,
-          );
-        } else if (_tunnel case final WireGuardRegistrationGateway gateway) {
-          (firstLocation, pendingMove) = await _enrollment.recover(
-            gateway,
-            _tunnel,
-            userId,
-            check,
-            save,
-          );
-        }
-        check();
-        if (revocation != null &&
-            (revocation.accountId, revocation.deviceId) !=
-                (userId, restoredDevice)) {
-          throw const NativeVpnException('invalid_arguments');
-        }
-        // An explicit choice or a verified address supersedes the saved hint.
-        final explicit = _unconfirmedAddress(account)
-            ? true
-            : verificationNeeded;
-        final reminder =
-            explicit ??
-            await _safe(_preferences.readVerificationNeeded(userId: userId)) ==
-                true;
-        check();
-        final restoredVerification = reminder && !account.hasVerifiedEmail;
-        if (explicit != null || reminder != restoredVerification) {
-          final write = save(
-            () => _preferences.writeVerificationNeeded(
-              userId: userId,
-              value: restoredVerification,
-            ),
-          );
-          await identity.saveReminder(write);
-          check();
-        }
-        DeviceList? restoredDevices;
-        final ownsList = _beginDeviceRead(operation);
-        try {
-          if (!_delayDevices) {
-            restoredDevices = await _authorized(_api.listDevices);
-          }
-          check();
-        } on ApiFailure catch (error) {
-          check();
-          // The profile is not published yet. Let this restoration decide
-          // whether to recover the guest, exactly as for the profile read.
-          if (_accessRefused(error)) rethrow;
-          if (ownsList()) {
-            _delayListRetry(error, devices: true);
-            _devicesFailure = _showListFailure(error);
-          }
-        } finally {
-          _finishDeviceRead(ownsList, notify: false);
-        }
-        DeviceLocationMigration? migration;
-        if (restoredDevice case final device?) {
-          Future<void> clearMigration() => save(
-            () =>
-                store.clearLocationMigration(userId: userId, deviceId: device),
-          );
-
-          migration = await _readLocationMigration(
-            userId,
-            device,
-            clearMigration,
-          );
-          check();
-          // A confirmed move survives a restart. A newer manual choice wins.
-          if (migration != null &&
-              migration.status == LocationMigrationStatus.ready &&
-              ownsList() &&
-              restoredDevices != null &&
-              _confirmsMigration(restoredDevices, migration) &&
-              (selectionGeneration != _locationSelectionGeneration ||
-                  await _adoptMigratedLocation(restoredDevices, migration))) {
-            try {
-              await clearMigration();
-              migration = null;
-            } on NativeVpnException catch (error) {
-              // Keep the record and retry action without denying sign-in.
-              check();
-              notice = _nativeNotice(error.code);
-            }
-          }
-        }
-        check();
-        final history = _capability<GuestOnboardingStore>(store);
-        final previouslyActivated =
-            account.isGuest &&
-            history != null &&
-            await _safe(history.readGuestOnboardingCompleted(userId: userId)) ==
-                true;
-        check();
-        // Publish only after all local admission records are settled.
-        profile = account;
-        if (personal) _retireGuestLoginRequest();
-        // Signed in again, whichever way: that expiry is over.
-        if (_isShown(_expiryNotice)) notice = null;
-        if (previouslyActivated) _guestHomeUserId = userId;
-        currentDeviceId = restoredDevice;
-        _pendingMove = pendingMove;
-        if (firstLocation != null) {
-          _firstRegistration = (
-            at: firstLocation,
-            generation: _locationSelectionGeneration,
-          );
-        }
-        if (ownsList()) _publishDeviceList(restoredDevices);
-        mayNeedEmailVerification = restoredVerification;
-        _pendingVerificationNeeded = null;
-        if (identity.verificationEmailUnsent && restoredVerification) {
-          notice = _controllerNotice('account_created_email_unavailable');
-        }
-        identity.verificationEmailUnsent = false;
-        if (restoredDevice != null) {
-          _revocationOperation = _identityScope(restoredDevice);
-          _revocationResult = switch (revocation) {
-            OpenVpnRevocationResult(isComplete: false, stale: false) =>
-              revocation,
-            _ => null,
-          };
-        }
-        final context = _migrationScope()..value = migration;
-        _followRegisteredLocation();
-        // Keep a running tunnel until an explicit follow or its own stop.
-        if (migration?.status.isPending == true && !isIdentityBusy) {
-          if (_noTunnelRunning) {
-            unawaited(_followLocationMigration(context, refreshFirst: false));
-          } else {
-            _holdMigrationFollow(context);
-          }
-        }
-        _noticeClockAhead(session);
-        _tellDeviceRemoved();
-        // Every account publication ends here: a catalogue missed before it
-        // (offline start, failed reload) is loaded now, in the background.
-        _reloadCatalogueIfMissing();
-        unawaited(_refreshOpenVpnCertificate());
-        _scheduleSessionUpgrade();
-        published = true;
-        return true;
-      } on ApiFailure catch (error) {
-        check();
-        // Only the refused session may replace its account with a recovered
-        // guest. A registered admission first revokes this recovery durably.
-        if (expectedUserId == null && _accessRefused(error)) {
-          final refused = _session!;
-          if (identical(refused, _registeredSession)) {
-            if (!await _confirmGuestOptOut(operation)) return false;
-            check();
-          } else if (!_guestResuming && guestStore != null) {
-            final resume = await readResume(guestStore);
-            if (resume == null) {
-              check();
-              notice = _nativeNotice('secure_storage_read_failed');
-              return false;
-            }
-            if (resume) {
-              operation.check();
-              // The recovered account will acquire its own restoration owner.
-              _accountRestorationOwner = null;
-              return await _recoverPreviousSession(operation, refused);
-            }
-          }
-        }
-        await _handleSessionFailure(error, operation);
-        check();
-        _setApiFailureNotice(error);
-        return false;
-      } on NativeVpnException catch (error) {
-        check();
-        // A transient failure after /me keeps the original startup binding.
-        // A future offline attempt still checks storage, migration and revocation.
-        if (offlineAccount != null &&
-            offline != null &&
-            identical(offline.identity, identity) &&
-            (_isTransientNativeFailure(error) ||
-                error.code == 'secure_storage_write_failed')) {
-          offline.accountId = offlineAccount;
-          _offlineStart = offline;
-        }
-        notice = _nativeNotice(error.code);
-        return false;
-      }
-    } finally {
-      if (identical(_accountRestorationOwner, owner)) {
-        _accountRestorationOwner = null;
-        if (published) _prepareAdmittedProfiles(operation);
-        if (operation.isCurrent && notify) notifyListeners();
-      }
-    }
-  }
-
-  // Only the last owner to release the restoration sees an admitted account.
-  // A retry of storage still owns it when the profile read completes.
-  void _prepareAdmittedProfiles(SessionOperation operation) {
-    if (_disposed || !operation.isCurrent || !isSignedIn) return;
-    _refreshStealthInBackground();
-    _prepareProfilesInBackground();
-  }
-
-  // Admission and connection validate the same record. Each clears a broken
-  // binding under its own session and device checks.
-  Future<DeviceLocationMigration?> _readLocationMigration(
-    String userId,
-    String deviceId,
-    Future<void> Function() clear,
-  ) async {
-    try {
-      final saved = await _sessionStore.readLocationMigration(
-        userId: userId,
-        deviceId: deviceId,
-      );
-      if (saved == null || saved.deviceId == deviceId) return saved;
-    } on CorruptLocationMigration {
-      // As for a mismatched device below. Transient errors propagate.
-    }
-    await clear();
-    return null;
-  }
-
-  Future<void> _followLocationMigration(
-    _MigrationContext context, {
-    required bool refreshFirst,
-  }) async {
-    Object? owner;
-    try {
-      context.check();
-      final DeviceLocationMigration? saved = context.value;
-      if (saved == null || isIdentityBusy) return;
-      // Asked for or started here, this follow replaces the one a running
-      // tunnel held ([_followMigrationHeldByTunnel]).
-      _heldMigrationFollow = null;
-      owner = _beginConnectionWork();
-      context.connectionOwner = owner;
-      notice = null;
-      notifyListeners();
-      try {
-        // A ready record only needs the device list. The migration endpoint
-        // may have retired it already and no running tunnel needs to stop.
-        final ready = saved.status == LocationMigrationStatus.ready;
-        if (!ready) {
-          // Removed from the account meanwhile, the device has no migration
-          // left to follow, and its record would keep every selector locked.
-          if (refreshFirst || (_deviceListKnown && currentDevice == null)) {
-            await _refreshDevicesForConnection(migrationContext: context);
-            context.check();
-            final devices = _migrationDevices();
-            if (_deviceFromSnapshot(devices, saved.deviceId) == null) {
-              await _abandonMigration(context);
-            }
-          }
-          await _stopActiveTunnelBeforeChange();
-          context.check();
-        }
-        final DeviceLocationMigration current = refreshFirst && !ready
-            ? await _pollLocationMigration(context, saved)
-            : saved;
-        context.check();
-        await _waitForLocationMigration(context, current);
-        context.check();
-      } on SessionOperationCancelled {
-        rethrow;
-      } on ApiFailure catch (error) {
-        context.check();
-        await _handleSessionFailure(error, context.session, owner: owner);
-        context.check();
-        _setApiFailureNotice(error);
-        await _refreshAfterCapacityFailure(
-          error,
-          saved.targetLocationId,
-          check: context.check,
-        );
-      } on _ControllerFailure catch (failure) {
-        context.check();
-        notice = _controllerFailureNotice(failure);
-      } on NativeVpnException catch (error) {
-        context.check();
-        notice = _nativeNotice(error.code);
-      } catch (_) {
-        context.check();
-        notice = _controllerFailureNotice(
-          const _ControllerFailure('location_migration_verification_failed'),
-        );
-      }
-    } on SessionOperationCancelled {
-      // The replacing account/device owns the UI and further requests.
-    } finally {
-      if (owner != null &&
-          context.isCurrent &&
-          identical(owner, _connectionOwner)) {
-        _releaseConnectionWork();
-        context.connectionOwner = null;
-        _syncTunnelMetricsTimer();
-        // A startup catalogue can still show the source while the move
-        // drains. Once unlocked, follow the confirmed device even off-list.
-        if (context.value == null) {
-          _followRegisteredLocation();
-          _tellDeviceRemoved();
-        }
-        notifyListeners();
-      }
-    }
-  }
-
-  /// Holds the follow of [context]'s pending migration while a tunnel runs
-  /// ([_followMigrationHeldByTunnel]).
-  void _holdMigrationFollow(_MigrationContext context) {
-    final DeviceLocationMigration? migration = context.value;
-    if (migration == null) return;
-    _heldMigrationFollow = (
-      context: context,
-      migrationId: migration.migrationId,
-    );
-  }
-
-  // Auto-follow only the pending move held for this device. A running
-  // tunnel or other work defers it to the next state or end of a stop.
-  void _followMigrationHeldByTunnel() {
-    final held = _heldMigrationFollow;
-    if (held == null) return;
-    final _MigrationContext context = held.context;
-    final DeviceLocationMigration? migration = context.value;
-    if (!context.isCurrent ||
-        migration == null ||
-        migration.migrationId != held.migrationId ||
-        !migration.status.isPending) {
-      _heldMigrationFollow = null;
-      return;
-    }
-    if (!_noTunnelRunning || !_migrationWorkIdle) return;
-    _heldMigrationFollow = null;
-    unawaited(_followLocationMigration(context, refreshFirst: true));
-  }
-
-  Future<_LocationPreparation> _prepareLocationForConnection({
-    required UserProfile activeProfile,
-    required _SessionIdentity session,
-    required Location location,
-    required VpnProtocol protocol,
-    required IpActivationAttempt networkAttempt,
-  }) => ConnectionTiming.measure('prepare.location', () async {
-    final _MigrationContext context = _migrationScope();
-    context.check();
-    if (context.userId != activeProfile.userId ||
-        !identical(context.identity, session)) {
-      throw const SessionOperationCancelled();
-    }
-    context.connectionOwner = _connectionOwner;
-    try {
-      final DeviceList snapshot = await _refreshDevicesForConnection(
-        migrationContext: context,
-      );
-      context.check();
-      networkAttempt.check();
-      _checkLocationChoice();
-      final deviceId = context.deviceId;
-      if (deviceId == null) {
-        if (_firstRegistrationLocation case final pending?
-            when pending.id != location.id) {
-          throw _RegisteredElsewhere(pending);
-        }
-        return const _LocationPreparation.ready();
-      }
-      VpnDevice? device = _deviceFromSnapshot(snapshot, deviceId);
-      if (context.value == null) {
-        // A default choice made before the device list arrived must not move it.
-        if (_registrationOf(device) case final registered?
-            when registered.id != location.id && !_isLastChoice(location)) {
-          throw _RegisteredElsewhere(registered);
-        }
-      }
-      if (device case final row?
-          when _hasAmnezia(row) &&
-              row.location?.id != location.id &&
-              _hasAmneziaSupport) {
-        // The device moves: its AmneziaWG profile, which the API keeps at
-        // its node, is released first, without asking the user for it.
-        if (!await _releaseAmneziaForMove(
-          context,
-          activeProfile,
-          row,
-          networkAttempt,
-          targetLocationId: location.id,
-        )) {
-          return const _LocationPreparation.ready();
-        }
-        final DeviceList released = await _refreshDevicesForConnection(
-          migrationContext: context,
-        );
-        context.check();
-        device = _deviceFromSnapshot(released, deviceId);
-      }
-      final saved =
-          context.value ??
-          await _readLocationMigration(
-            context.userId,
-            deviceId,
-            () => _clearStoredMigration(context),
-          );
-      context.check();
-      context.value = saved;
-      if (device == null) {
-        // The migration left with its device, which is registered again.
-        if (saved != null) await _clearStoredMigration(context);
-        return const _LocationPreparation.ready(missingDevice: true);
-      }
-      final amneziaDevice = _hasAmnezia(device) ? device : null;
-      final deviceWithoutOpenVpn = _deviceWithoutOpenVpn(device);
-      if (saved != null) {
-        _validateMigration(context, saved);
-        if (saved.targetLocationId == location.id) {
-          await _stopActiveTunnelBeforeChange();
-          context.check();
-          final DeviceLocationMigration current =
-              saved.status == LocationMigrationStatus.blocked
-              ? await _pollLocationMigration(context, saved)
-              : saved;
-          context.check();
-          final bool ready = await _waitForLocationMigration(context, current);
-          context.check();
-          return _LocationPreparation.afterMigration(
-            ready,
-            context,
-            amneziaDevice: amneziaDevice,
-            deviceWithoutOpenVpn: deviceWithoutOpenVpn,
-          );
-        }
-        if (saved.status != LocationMigrationStatus.ready) {
-          throw _ControllerFailure(
-            'location_migration_pending',
-            arguments: {'target': _migrationTargetLabel()},
-          );
-        }
-      }
-      final sourceLocationId = device.location?.id;
-      if (sourceLocationId == null || sourceLocationId == location.id) {
-        return _LocationPreparation.ready(
-          // Existing profiles are attached idempotently by device ID. This
-          // includes a WG-only device when resuming an incomplete prefetch.
-          amneziaDevice:
-              _preparedGateway != null &&
-                  _api is AmneziaApiRepository &&
-                  sourceLocationId == location.id
-              ? device
-              : amneziaDevice,
-          deviceWithoutOpenVpn: deviceWithoutOpenVpn,
-        );
-      }
-      // WireGuard keeps its direct device registration contract.
-      if (protocol == VpnProtocol.wireGuard) {
-        return const _LocationPreparation.ready();
-      }
-      // The other protocols can use it too: the API moves a device at once
-      // when its WireGuard key is registered elsewhere, without waiting for
-      // the node it leaves, unless an OpenVPN profile holds it there.
-      final bool canRegister =
-          _activeWireGuard(device) && location.supports(VpnProtocol.wireGuard);
-      final VpnProfile? openVpn = _activeOpenVpn(device);
-      Future<_LocationPreparation> register() async {
-        await _stopActiveTunnelBeforeChange();
-        context.check();
-        if (openVpn != null) {
-          await _releaseOpenVpnForWireGuard(
-            activeProfile: activeProfile,
-            targetLocationId: location.id,
-            networkAttempt: networkAttempt,
-            migrationContext: context,
-          );
-        }
-        if (context.value != null) await _clearStoredMigration(context);
-        context.check();
-        return _LocationPreparation.ready(
-          registersFirst: true,
-          deviceWithoutOpenVpn: deviceWithoutOpenVpn,
-        );
-      }
-
-      if (canRegister &&
-          (openVpn == null
-              ? protocol == VpnProtocol.amneziaWg
-              : _expiresBeforeMoveEnds(openVpn))) {
-        return await register();
-      }
-      final bool ready;
-      try {
-        ready = await _migrateCurrentDeviceTo(
-          context,
-          location,
-          deviceId,
-          networkAttempt,
-          clearPrevious: saved != null,
-        );
-      } on ApiFailure catch (error) {
-        context.check();
-        // Refused, with nothing recorded, because the node the device leaves
-        // must confirm the move, and it left the catalogue: it may never
-        // answer. Still offered, it only has to catch up.
-        if (!canRegister ||
-            error.code != 'target_unavailable' ||
-            context.value != null ||
-            _listed(sourceLocationId) != null) {
-          rethrow;
-        }
-        return await register();
-      }
-      context.check();
-      return _LocationPreparation.afterMigration(
-        ready,
-        context,
-        deviceWithoutOpenVpn: deviceWithoutOpenVpn,
-      );
-    } catch (_) {
-      context.check();
-      rethrow;
-    } finally {
-      if (context.isCurrent) context.connectionOwner = null;
-    }
-  });
-
-  Future<DeviceList> _refreshDevicesForConnection({
-    _MigrationContext? migrationContext,
-  }) async {
-    final SessionOperation operation = _sessionOperation;
-    operation.check();
-    migrationContext?.check();
-    final ownsList = _beginDeviceRead(operation);
-    notifyListeners();
-    try {
-      final DeviceList received = await _authorized(_api.listDevices);
-      operation.check();
-      migrationContext?.check();
-      if (ownsList()) {
-        _publishDeviceList(received);
-        if (_isShown(_devicesFailure)) notice = null;
-      }
-      // Connection admission uses its own checked snapshot; a newer UI refresh
-      // may own publication without changing this operation's input mid-flight.
-      return received;
-    } on ApiFailure catch (error) {
-      if (ownsList()) {
-        _delayListRetry(error, devices: true);
-        deviceListMayBeOutdated = true;
-      }
-      rethrow;
-    } finally {
-      _finishDeviceRead(ownsList);
-    }
-  }
-
-  VpnProfile? _activeOpenVpn(VpnDevice? device) => device?.profiles
-      .where((p) => p.protocol == VpnProtocol.openVpn && p.status == 'active')
-      .firstOrNull;
-
-  /// The id of [device] when the list just read shows it without any OpenVPN
-  /// profile.
-  String? _deviceWithoutOpenVpn(VpnDevice device) =>
-      device.profiles.isNotEmpty &&
-          !device.profiles.any(
-            (profile) => profile.protocol == VpnProtocol.openVpn,
-          )
-      ? device.deviceId
-      : null;
-
-  /// The API refuses to move a device whose OpenVPN certificate has less than
-  /// five minutes left. It checks once more when the old node lets the device
-  /// go: the move would then stay blocked for good. As much is added for the
-  /// time the move takes.
-  static const Duration _moveCertificateMargin = Duration(minutes: 10);
-
-  bool _expiresBeforeMoveEnds(VpnProfile openVpn) {
-    final DateTime? expiresAt = openVpn.expiresAt;
-    if (expiresAt == null) return false;
-    final DateTime now = _session?.serverNow ?? DateTime.now();
-    return !expiresAt.isAfter(now.add(_moveCertificateMargin));
-  }
-
-  VpnDevice? _deviceFromSnapshot(DeviceList snapshot, String? deviceId) =>
-      snapshot.devices
-          .where((device) => device.deviceId == deviceId)
-          .firstOrNull;
-
-  bool _confirmsMigration(
-    DeviceList snapshot,
-    DeviceLocationMigration record,
-  ) =>
-      _deviceFromSnapshot(snapshot, record.deviceId)?.location?.id ==
-      record.targetLocationId;
-
-  // Unlike ordinary admission, a migration commits a durable result. A
-  // refresh that superseded the verification read owns that decision too.
-  DeviceList _migrationDevices() {
-    if (!_migrationDevicesCurrent) {
-      throw const _ControllerFailure('location_migration_verification_failed');
-    }
-    return deviceList;
-  }
-
-  bool get _migrationDevicesCurrent =>
-      _deviceListKnown &&
-      !isLoadingDevices &&
-      !deviceListMayBeOutdated &&
-      !_devicesDoubtful;
-
-  bool _migrationConfirmed(DeviceLocationMigration migration) =>
-      _migrationDevicesCurrent && _confirmsMigration(deviceList, migration);
-
-  // A verified move supersedes the older preference, including a failed
-  // attempt to save the destination before the POST. Keep the ready record
-  // until the new selection is durable so a restart can repeat this check.
-  Future<bool> _adoptMigratedLocation(
-    DeviceList snapshot,
-    DeviceLocationMigration record, {
-    _MigrationContext? context,
-  }) async {
-    final device = _deviceFromSnapshot(snapshot, record.deviceId)!;
-    final location = _registrationOf(device) ?? device.location!;
-    if (_preferredLocationId != location.id ||
-        _locationReadPending ||
-        _locationSaveFailed) {
-      // Another preference can be waiting on storage. Do not write a
-      // superseded confirmation when the queued write finally starts.
-      final operation = _sessionOperation;
-      final devices = _devicesRefreshGeneration;
-      final selection = _locationSelectionGeneration;
-      final previous = _preferredLocationId ?? selectedLocation?.id;
-      bool ownsChoice() =>
-          operation.isCurrent &&
-          (context?.isCurrent ?? true) &&
-          selection == _locationSelectionGeneration;
-      bool current() =>
-          ownsChoice() &&
-          (devices == _devicesRefreshGeneration ||
-              (context != null && _migrationConfirmed(record)));
-      await _persistUiPreference('location', () async {
-        if (!current()) return;
-        await _preferences.writeSelectedLocation(location.id);
-        // Compensate a stale confirmation in the same preference queue.
-        if (previous != null && ownsChoice() && !current()) {
-          await _preferences.writeSelectedLocation(previous);
-        }
-      });
-      if (!current()) return false;
-    }
-    _locationReadPending = false;
-    _recoveredLocationPending = false;
-    _preferredLocationId = location.id;
-    _locationSelectionGeneration++;
-    selectedLocation = _listed(location.id) ?? _keep(location);
-    return !_locationSaveFailed;
-  }
-
-  /// The catalogue, target or requested connection can change during an
-  /// access rotation or while the transport opens its socket. Check on each
-  /// send and again before HTTP writes the first byte of this mutation.
-  Future<T> _authorizedLocationMutation<T>(
-    Future<T> Function(String) send, {
-    required void Function() check,
-  }) {
-    void beforeWrite() {
-      check();
-      _checkLocationChoice();
-    }
-
-    return _authorized(
-      (token) => ApiRequestDeadline.guarded(
-        () => send(token),
-        beforeWrite: beforeWrite,
-      ),
-      check: beforeWrite,
-    );
-  }
-
-  Future<bool> _migrateCurrentDeviceTo(
-    _MigrationContext context,
-    Location location,
-    String deviceId,
-    IpActivationAttempt networkAttempt, {
-    required bool clearPrevious,
-  }) async {
-    void checkMove() {
-      context.check();
-      networkAttempt.check();
-      _checkEnrollment(context.userId, location.id);
-    }
-
-    checkMove();
-    await _stopActiveTunnelBeforeChange();
-    checkMove();
-    // An existing move to this target took the follow path. Only a
-    // completed move elsewhere can reach this point with a saved record.
-    if (clearPrevious) {
-      await _clearStoredMigration(context);
-      context.check();
-    }
-    final DeviceLocationMigration migration;
-    // The POST can be accepted after the local connection is cancelled.
-    // Keep its account/device ownership separate from the continuation.
-    _migrationStartRequest = context;
-    notifyListeners();
-    try {
-      // The API answers a repeated request with the move it already began.
-      migration = await _changingDevice(
-        () => _resendLostAnswer(
-          () => _authorizedLocationMutation(
-            (access) => _api.startLocationMigration(
-              token: access,
-              deviceId: deviceId,
-              locationId: location.id,
-            ),
-            check: checkMove,
-          ),
-          wait: context.wait,
-          check: checkMove,
-        ),
-      );
-      await _retainAcceptedMigration(context, migration, location.id);
-    } finally {
-      if (identical(_migrationStartRequest, context)) {
-        _migrationStartRequest = null;
-        notifyListeners();
-      }
-    }
-    _validateMigration(context, migration, targetLocationId: location.id);
-    return _waitForLocationMigration(context, migration, recordStored: true);
-  }
-
-  /// Executes the documented WireGuard transition for a logical device whose
-  /// OpenVPN profile locks its location: registering its WireGuard key at the
-  /// new location can then move it. Server revocation is completed first;
-  /// only then is the matching local OpenVPN identity removed. The WireGuard
-  /// key, logical device id and account session are deliberately untouched.
-  Future<void> _releaseOpenVpnForWireGuard({
-    required UserProfile activeProfile,
-    required String targetLocationId,
-    required IpActivationAttempt networkAttempt,
-    _MigrationContext? migrationContext,
-  }) async {
-    final SessionOperation operation = _sessionOperation;
-    void check() {
-      _checkAttempt(operation, networkAttempt, migrationContext);
-      _checkLocationChoice();
-      _checkEnrollment(activeProfile.userId, targetLocationId);
-    }
-
-    check();
-    final String? deviceId = currentDeviceId;
-    if (deviceId == null) {
-      throw const _ControllerFailure('invalid_device');
-    }
-    // The device binding outlives a cancelled move but never a replacement
-    // device, even if an old device ID is selected again in the meantime.
-    final target = _identityScope(deviceId);
-    // Record the exact identity before sending DELETE. The server may finish
-    // the release even when this move is cancelled or the app is closed.
-    final releaseId = await _tunnel.markOpenVpnRelease(
-      accountId: activeProfile.userId,
-      deviceId: deviceId,
-    );
-    check();
-    // The release is idempotent. Sent again when its answer is lost: the API
-    // may have revoked the certificate, whose key must then be erased here.
-    await _resendLostAnswer(
-      () => _authorizedLocationMutation(
-        (access) =>
-            _api.revokeOpenVpnProfile(token: access, deviceId: deviceId),
-        check: check,
-      ),
-      wait: migrationContext?.wait ?? operation.wait,
-      check: check,
-    );
-    // A cancelled move must still retire the released key. Native code
-    // checks the binding and both generations before stopping any tunnel.
-    target.check();
-    await _tunnel.clearReleasedOpenVpnIdentity(
-      accountId: activeProfile.userId,
-      deviceId: deviceId,
-      releaseId: releaseId,
-    );
-    check();
-  }
-
-  void _validateMigration(
-    _MigrationContext context,
-    DeviceLocationMigration value, {
-    DeviceLocationMigration? expected,
-    String? targetLocationId,
-    bool checkContinuation = true,
-  }) {
-    if (checkContinuation) {
-      context.check();
-    } else {
-      context.checkAccount();
-    }
-    if (value.deviceId != context.deviceId ||
-        (targetLocationId != null &&
-            value.targetLocationId != targetLocationId) ||
-        (expected != null &&
-            (value.migrationId != expected.migrationId ||
-                value.targetLocationId != expected.targetLocationId ||
-                value.sourceLocationId != expected.sourceLocationId))) {
-      throw const _ControllerFailure('location_migration_conflict');
-    }
-  }
-
-  Future<void> _retainAcceptedMigration(
-    _MigrationContext context,
-    DeviceLocationMigration migration,
-    String targetLocationId,
-  ) async {
-    _validateMigration(
-      context,
-      migration,
-      targetLocationId: targetLocationId,
-      checkContinuation: false,
-    );
-    // Publish before writing so a storage failure still leaves a resumable
-    // record in this session. Rebinding never revives the cancelled owner.
-    final record = context.isCurrent ? context : _migrationScope();
-    record.value = migration;
-    notifyListeners();
-    await _sessionWrite(context.session, () {
-      context.checkAccount();
-      return _sessionStore.writeLocationMigration(
-        userId: context.userId,
-        migration: migration,
-      );
-    });
-    context.checkAccount();
-  }
-
-  Future<DeviceLocationMigration> _pollLocationMigration(
-    _MigrationContext context,
-    DeviceLocationMigration previous,
-  ) async {
-    _validateMigration(context, previous);
-    final retry = _migrationRetry;
-    if (retry != null &&
-        retry.user == context.userId &&
-        retry.id == previous.migrationId) {
-      final remaining = retry.until.difference(DateTime.now());
-      if (remaining > Duration.zero) {
-        await context.wait(_migrationDelay(remaining));
-      }
-      context.check();
-      _migrationRetry = null;
-    }
-    // Both reads share the retry budget. Once retired, only the device
-    // list can settle the outcome, even if its first read fails.
-    var retired = false;
-    final current = await _readThroughFailures(
-      () async {
-        if (!retired) {
-          _migrationRetry = null;
-          try {
-            return await _authorized(
-              (access) => _api.getLocationMigration(
-                token: access,
-                deviceId: previous.deviceId,
-                migrationId: previous.migrationId,
-              ),
-            );
-          } on ApiFailure catch (error) {
-            context.check();
-            if (error.statusCode != 404 && error.statusCode != 410) {
-              if (error.retryAfterSeconds case final seconds?) {
-                _deferMigration(context, previous, seconds);
-              }
-              rethrow;
-            }
-            retired = true;
-          }
-        }
-        await _refreshDevicesForConnection(migrationContext: context);
-        context.check();
-        final snapshot = _migrationDevices();
-        if (!_confirmsMigration(snapshot, previous)) {
-          await _abandonMigration(context);
-        }
-        return DeviceLocationMigration(
-          migrationId: previous.migrationId,
-          deviceId: previous.deviceId,
-          sourceLocationId: previous.sourceLocationId,
-          targetLocationId: previous.targetLocationId,
-          status: LocationMigrationStatus.ready,
-        );
-      },
-      wait: context.wait,
-      check: context.check,
-    );
-    _validateMigration(context, current, expected: previous);
-    if (current.status == LocationMigrationStatus.ready) {
-      // On restart a fresh list must suffice if the final check was interrupted.
-      await _storeLocationMigration(context, current);
-    }
-    return current;
-  }
-
-  /// The device list just read shows a migration that cannot complete. Its
-  /// record goes, so that both selectors and the next connection are free.
-  Future<Never> _abandonMigration(_MigrationContext context) async {
-    await _clearStoredMigration(context);
-    throw const _ControllerFailure('location_migration_conflict');
-  }
-
-  Future<void> _clearStoredMigration(
-    _MigrationContext context, {
-    DeviceLocationMigration? confirmed,
-  }) async {
-    context.check();
-    final String? deviceId = context.deviceId;
-    if (deviceId == null) return;
-    try {
-      await _sessionWrite(context.session, () async {
-        context.check();
-        if (confirmed != null && !_migrationConfirmed(confirmed)) {
-          throw const _ControllerFailure(
-            'location_migration_verification_failed',
-          );
-        }
-        await _sessionStore.clearLocationMigration(
-          userId: context.userId,
-          deviceId: deviceId,
-        );
-        context.check();
-        if (confirmed != null && !_migrationConfirmed(confirmed)) {
-          await _sessionStore.writeLocationMigration(
-            userId: context.userId,
-            migration: confirmed,
-          );
-          throw const _ControllerFailure(
-            'location_migration_verification_failed',
-          );
-        }
-      });
-    } finally {
-      context.check();
-    }
-    context.value = null;
-  }
-
-  // A 503 may be a specific refusal (capacity, target, IP family...). Surface
-  // that decision, including its catalogue refresh, on the very first read.
-  bool _retryableProgressRead(ApiFailure error) =>
-      error is ApiNetworkException ||
-      error.statusCode == 429 ||
-      ((error.statusCode ?? 0) >= 500 &&
-          const {
-            'api_error',
-            'internal_error',
-            'server_error',
-            'service_unavailable',
-          }.contains(error.code));
-
-  /// The server can continue a change while the tunnel is stopped. Retry a
-  /// transient read after the delay it names, or two seconds. A fourth failure
-  /// in a row, or a longer delay, is thrown.
-  Future<T> _readThroughFailures<T>(
-    Future<T> Function() read, {
-    required Future<void> Function(Future<void> pending) wait,
-    required void Function() check,
-  }) async {
-    for (var failures = 1; ; failures++) {
-      try {
-        return await read();
-      } on ApiFailure catch (error) {
-        check();
-        final int seconds = error.retryAfterSeconds ?? 2;
-        if (failures > 3 || seconds > 30 || !_retryableProgressRead(error)) {
-          rethrow;
-        }
-        await wait(_migrationDelay(Duration(seconds: seconds)));
-        check();
-      }
-    }
-  }
-
-  void _deferMigration(
-    _MigrationContext context,
-    DeviceLocationMigration value,
-    int seconds,
-  ) {
-    _migrationRetry = (
-      user: context.userId,
-      id: value.migrationId,
-      until: DateTime.now().add(Duration(seconds: seconds)),
-    );
-  }
-
-  /// [recordStored]: [migration] was just written successfully (the accepted
-  /// POST), so its first pending cycle need not write it again.
-  Future<bool> _waitForLocationMigration(
-    _MigrationContext context,
-    DeviceLocationMigration migration, {
-    bool recordStored = false,
-  }) => ConnectionTiming.measure('migration.total', () async {
-    _validateMigration(context, migration);
-    DeviceLocationMigration current = migration;
-    // The record this loop knows to be stored. A poll that repeats it is not
-    // written again: each write is an encrypted record and a full-file commit.
-    Map<String, Object?>? written = recordStored
-        ? migration.toStorageJson()
-        : null;
-    int unhintedWaits = 0;
-    for (int attempt = 0; ; attempt++) {
-      context.check();
-      if (current.status == LocationMigrationStatus.activating ||
-          current.status == LocationMigrationStatus.ready) {
-        _noteLocationChangeActivation();
-      }
-      if (current.status == LocationMigrationStatus.blocked) {
-        await _storeLocationMigration(context, current);
-        context.check();
-        notice = _controllerNotice('location_migration_blocked');
-        notifyListeners();
-        return false;
-      }
-      if (current.status == LocationMigrationStatus.ready) {
-        await _readThroughFailures(
-          () => _refreshDevicesForConnection(migrationContext: context),
-          wait: context.wait,
-          check: context.check,
-        );
-        context.check();
-        final snapshot = _migrationDevices();
-        if (_deviceFromSnapshot(snapshot, current.deviceId) == null) {
-          await _abandonMigration(context);
-        }
-        if (!_confirmsMigration(snapshot, current)) {
-          throw const _ControllerFailure(
-            'location_migration_verification_failed',
-          );
-        }
-        // A follow can finish without a new registration. The old
-        // location no longer describes the device's WireGuard endpoint.
-        if (_stealth?.target?.locationId != current.targetLocationId) {
-          _stealth?.target = null;
-        }
-        if (!await _adoptMigratedLocation(
-          snapshot,
-          current,
-          context: context,
-        )) {
-          return false;
-        }
-        context.check();
-        await _clearStoredMigration(context, confirmed: current);
-        context.check();
-        notifyListeners();
-        return true;
-      }
-      if (attempt >= _migrationMaxPollAttempts) break;
-      final Map<String, Object?> record = current.toStorageJson();
-      if (mapEquals(written, record)) {
-        _validateMigration(context, current);
-        context.value = current;
-      } else {
-        await _storeLocationMigration(context, current);
-        written = record;
-      }
-      context.check();
-      notifyListeners();
-      // A server hint is always honoured. Without one, check again after
-      // 0.5 s and 1 s before settling on 2 s, so a migration that finishes
-      // quickly does not hold the change for whole periods.
-      final int? hint = current.retryAfterSeconds;
-      if (hint != null) _deferMigration(context, current, hint);
-      final Duration wait = hint != null
-          ? Duration(seconds: hint)
-          : switch (unhintedWaits++) {
-              0 => const Duration(milliseconds: 500),
-              1 => const Duration(seconds: 1),
-              _ => const Duration(seconds: 2),
-            };
-      await ConnectionTiming.measure(
-        'migration.retry_wait',
-        () => context.wait(_migrationDelay(wait)),
-      );
-      context.check();
-      _migrationRetry = null;
-      current = await _pollLocationMigration(context, current);
-      context.check();
-    }
-    await _storeLocationMigration(context, current);
-    context.check();
-    notice = _controllerNotice(
-      'location_migration_slow',
-      arguments: <String, Object?>{
-        'target': _migrationTargetLabel(current.targetLocationId),
-      },
-    );
-    notifyListeners();
-    return false;
-  });
-
-  Future<void> _storeLocationMigration(
-    _MigrationContext context,
-    DeviceLocationMigration migration,
-  ) async {
-    _validateMigration(context, migration);
-    // Keep an accepted poll available for a retry even if storage fails.
-    context.value = migration;
-    await _sessionWrite(context.session, () {
-      _validateMigration(context, migration);
-      return _sessionStore.writeLocationMigration(
-        userId: context.userId,
-        migration: migration,
-      );
-    });
-    context.check();
   }
 
   Future<void> _connectWireGuard(
@@ -6812,7 +5001,7 @@ class VpnAppController extends ChangeNotifier {
         identity.renewal == _AccessRenewal.renewable ||
         identity.upgradeSettled ||
         identity.upgrading ||
-        _googleAuth.hasPendingIntent) {
+        _hasPendingProviderIntent) {
       return;
     }
     identity.upgrading = true;
@@ -7368,6 +5557,8 @@ class VpnAppController extends ChangeNotifier {
     _authenticationOwner = null;
     _googleAuth.removeListener(_googleChanged);
     _googleAuth.dispose();
+    _appleAuth?.removeListener(_googleChanged);
+    _appleAuth?.dispose();
     _releaseDeletionWaiters();
     _guestRetryDelay?.timer.cancel();
     _billing.removeListener(_guestBillingChanged);
@@ -7545,89 +5736,4 @@ class _RegisteredElsewhere implements Exception {
   const _RegisteredElsewhere(this.location);
 
   final Location location;
-}
-
-/// See [VpnAppController._interruptedRenewal]: the choices it was made under,
-/// and the notice it left.
-class _InterruptedRenewal {
-  const _InterruptedRenewal({
-    required this.locationId,
-    required this.preference,
-    required this.notice,
-    required this.afterPending,
-  });
-
-  final String? locationId;
-  final ProtocolPreference preference;
-  final AppNotice? notice;
-  final bool afterPending;
-}
-
-class _LocationPreparation {
-  const _LocationPreparation.afterMigration(
-    this.ready,
-    _MigrationContext owner, {
-    this.amneziaDevice,
-    this.deviceWithoutOpenVpn,
-  }) : context = ready ? owner : null,
-       missingDevice = false,
-       registersFirst = false;
-
-  final VpnDevice? amneziaDevice;
-  final bool missingDevice;
-
-  /// The device moves by registering its WireGuard key at the new location.
-  final bool registersFirst;
-
-  /// The current device, when the API lists it without any OpenVPN profile.
-  final String? deviceWithoutOpenVpn;
-
-  const _LocationPreparation.ready({
-    this.amneziaDevice,
-    this.missingDevice = false,
-    this.registersFirst = false,
-    this.deviceWithoutOpenVpn,
-  }) : ready = true,
-       context = null;
-
-  final bool ready;
-  final _MigrationContext? context;
-}
-
-/// Ephemeral ownership only; the encrypted migration wire format is unchanged.
-class _MigrationContext extends SessionOperation {
-  _MigrationContext({
-    required this.session,
-    required this.userId,
-    required this.identity,
-    required this.deviceId,
-    required this.matchesAccount,
-    required this.matches,
-  });
-  final SessionOperation session;
-  final String userId;
-  // Its requests send the session's current access token.
-  final _SessionIdentity identity;
-  final String? deviceId;
-  final bool Function() matchesAccount;
-  final bool Function() matches;
-  DeviceLocationMigration? value;
-  Object? connectionOwner;
-
-  bool get isAccountCurrent => session.isCurrent && matchesAccount();
-
-  void checkAccount() {
-    if (!isAccountCurrent) throw const SessionOperationCancelled();
-  }
-
-  @override
-  bool get isCurrent => super.isCurrent && isAccountCurrent && matches();
-
-  @override
-  void check() {
-    if (!isCurrent) throw const SessionOperationCancelled();
-  }
-
-  @override
-  Future<void> wait(Future<void> pending) => session.wait(super.wait(pending));
 }

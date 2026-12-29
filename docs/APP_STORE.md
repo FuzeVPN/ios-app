@@ -1,124 +1,85 @@
 # Contrat d’abonnement App Store
 
-Le client iOS utilise StoreKit pour l’achat et demande au service FuzeVPN de
-confirmer les droits. Les requêtes suivantes décrivent le contrat attendu.
-Vérifier leur disponibilité sur le service utilisé pour les essais.
+L’API 073 est en production depuis le 29 décembre 2026. **Les achats et la
+restauration App Store restent fermés** (`503 app_store_unavailable`).
+[`IosServices.appStore`](../lib/core/ios_services.dart) reste à `false`.
+Le client ne souscrit pas au canal StoreKit et ne lance aucun paiement.
+La suppression d’un invité est ouverte indépendamment de ce réglage.
 
-| Parcours | Requête attendue |
-|---|---|
-| [Contexte avant achat](#contexte-avant-achat) | `GET /v1/billing/providers/app-store/purchase-context` |
-| [Vérification d’une transaction](#vérification-dune-transaction) | `POST /v1/billing/providers/app-store/purchases/verify` |
-| [Récupération d’un invité](#récupération-dun-invité) | `POST /v1/auth/guest/app-store/restore` |
-| [Suppression d’un invité](ACCOUNT_DELETION.md#compte-invité) | `POST /v1/me/deletion-requests` |
+Le parcours ci-dessous s’applique après ouverture du service. Le contrat
+`app-store-billing.md` de l’API fait foi. Les noms Flutter en `Play` viennent
+du client Android. Sur iOS, [le sélecteur de boutique](../lib/core/play_billing.dart)
+utilise `app-store` et le [pont natif](../ios/Runner/Billing/BillingBridge.swift)
+appelle StoreKit. Aucun reçu Apple ne part vers Google Play.
 
-Sans contexte valide, l’app peut afficher les prix et lire les droits
-existants, mais elle ne lance aucun paiement. Vérifier aussi les
-[contrôles communs](#contrôles-communs-à-étendre) pour qu’un invité ayant
-payé puisse utiliser le VPN. La suppression du compte ne résilie pas
-l’abonnement.
-
-Certains noms Flutter en `Play` sont hérités du client Android. Sur iOS,
-[`BillingStore.current`](../lib/core/play_billing.dart) sélectionne
-`app-store` et le [pont natif](../ios/Runner/Billing/BillingBridge.swift)
-appelle StoreKit. Aucun reçu Apple n’est envoyé aux routes Google Play.
-
-## Catalogue à créer dans App Store Connect
-
-L’app `com.fuzevpn.ios` utilise un seul groupe d’abonnements renouvelables.
-Les deux produits donnent les mêmes droits Premium.
-
-| Identifiant de produit Apple | Offre du canal Flutter | Période |
+| Parcours | Requête | Session |
 |---|---|---|
-| `com.fuzevpn.premium.monthly` | `premium` / `monthly` | `P1M` |
-| `com.fuzevpn.premium.yearly` | `premium` / `yearly` | `P1Y` |
+| [Création ou reprise d’un invité](#récupération-dun-invité) | `POST /v1/auth/guest` | Aucune |
+| [Lecture des droits](#droits-communs) | `GET /v1/billing/subscription` et `GET /v1/me` | Compte ou invité |
+| [Contexte avant achat](#contexte-avant-achat) | `GET /v1/billing/providers/app-store/purchase-context` | Compte ou invité |
+| [Vérification d’une transaction](#vérification-dune-transaction) | `POST /v1/billing/providers/app-store/purchases/verify` | Compte ou invité |
+| [Récupération d’un invité](#récupération-dun-invité) | `POST /v1/auth/guest/app-store/restore` | Aucune |
+| [Suppression d’un invité](ACCOUNT_DELETION.md#compte-invité) | `POST /v1/me/deletion-requests` | Invité |
 
-Configurer soit le tarif de base seul, soit un essai gratuit de **14 jours**
-suivi du tarif de base. L’application interroge StoreKit pour connaître
-l’éligibilité à l’essai, utilise ses prix localisés et vérifie l’offre à nouveau
-avant de lancer la feuille de paiement. Le service reçoit uniquement la preuve
-de transaction. Il détermine le produit et les droits associés côté serveur.
+## Catalogue dans App Store Connect
 
-### Présentation du prix et de l’essai
+L’app `com.fuzevpn.app` (Apple ID `6851749040`) utilise un seul groupe
+d’abonnements renouvelables. Les deux produits donnent les mêmes droits
+Premium sur toutes les plateformes du compte.
 
-La [page Abonnements d’Apple](https://developer.apple.com/app-store/subscriptions/)
-demande que le montant facturé soit l’élément de prix le plus visible. Sur iOS,
-l’écran d’abonnement applique donc ces règles :
+| Identifiant de produit Apple | Offre API | Formule du canal Flutter | Période |
+|---|---|---|---|
+| `com.fuzevpn.premium.month` | `monthly` | `premium` / `monthly` | `P1M` |
+| `com.fuzevpn.premium.yearly` | `annual` | `premium` / `yearly` | `P1Y` |
 
-- le grand titre et le sous-titre ne parlent jamais de l’essai ;
-- après le choix d’une formule avec essai, le résumé commence par le prix
-  facturé et sa période, en 24 points. « Aujourd’hui, rien à payer » et la
-  durée de l’essai viennent dessous, en 14 points, puis le prix suivant et la
-  date prévue du premier débit ;
-- sur un écran de 375 × 667 points, le prix, la mention de l’essai et le bouton
-  sont visibles en même temps. Dans quelques langues aux textes plus longs
-  (tamoul, birman), un léger défilement peut rester nécessaire : à contrôler
-  sur iPhone ;
-- le résultat d’un achat ou d’une restauration s’affiche juste au-dessus du
-  bouton. La page y revient d’elle-même, sans qu’il faille la faire défiler.
+[PremiumOffer.swift](../ios/Runner/Billing/PremiumOffer.swift) associe
+explicitement chaque formule à son identifiant. Le serveur lit le produit
+dans la transaction signée. Le client ne lui envoie aucun nom de formule.
 
-`test/audit5_comptes_paywall_test.dart` vérifie le prix et l’essai en français
-et en anglais, à la taille de texte par défaut, et le résultat d’un achat ou
-d’une restauration en français, avec un texte agrandi aussi.
-L’App Review reste seule juge de cette présentation.
+### Présentation du prix
+
+Les deux abonnements utilisent **le tarif de base seul**, sans essai gratuit.
+Chaque offre contient une phase payante récurrente et `offerId: null`.
+Le prix localisé et la période viennent de StoreKit. L’écran met en avant le
+montant facturé par période, sans promettre de gratuité. Le pont compare le
+devis choisi au prix actuel avant d’ouvrir la feuille de paiement. Si le prix
+a changé, l’app présente les nouvelles offres et attend un nouveau choix.
 
 ### Achats multipostes à refuser
 
-App Store Connect autorise **par défaut** l’achat de plusieurs sièges d’un
-abonnement, y compris par une organisation. La personne qui reçoit un siège
-obtient une transaction de type `assigned`, qui peut n’avoir aucun
-`appAccountToken`. L’app ne la reconnaît pas : elle ne l’envoie pas au service,
-et **Déjà acheté ?** ne trouve rien. L’organisation paierait donc sans que la
-personne ait accès.
+Pour chacun des deux produits, choisir **No, don’t allow multiseat purchases**
+dans App Store Connect. Les licences attribuées (`ASSIGNED`) et les quantités
+multiples ne donnent aucun accès. L’API répond `409 app_store_purchase_unsupported`.
 
-Sur `com.fuzevpn.premium.monthly` et sur `com.fuzevpn.premium.yearly`, choisir
-**No, don’t allow multiseat purchases** dans les options d’achat, avant de
-soumettre les produits à l’approbation.
+<a id="partage-familial-et-codes-doffre-interdits"></a>
 
-### Partage familial et codes d’offre interdits
+### Partage familial et codes d’offre
 
-**Ne jamais activer le partage familial** sur `com.fuzevpn.premium.monthly`
-ni sur `com.fuzevpn.premium.yearly`. Dans App Store Connect, ce réglage est
-irréversible : une fois activé, il ne se désactive plus pour le produit. Une
-transaction partagée en famille (`ownershipType` = `familyShared`) relève de
-l’achat d’un autre membre et n’est rattachée à aucun compte FuzeVPN du
-bénéficiaire. Le client iOS l’écarte : il ne l’envoie ni à la vérification,
-ni à la restauration, ni à la récupération invitée, et ne s’en sert pas pour
-refuser l’achat du bénéficiaire. Celui-ci peut donc s’abonner lui-même, mais
-le partage ne lui donne aucun droit. Quand StoreKit la livre par
-`Transaction.updates`, l’app la finalise sans la transmettre à Flutter, pour
-qu’elle ne revienne pas à chaque lancement.
+Garder le partage familial désactivé sur les deux produits. Une transaction
+`familyShared` appartient à un autre membre. Le pont l’écarte de la
+vérification et de la restauration et la laisse non terminée. Elle ne bloque
+pas l’achat personnel du bénéficiaire. L’API refuse aussi le partage familial
+avec `409 app_store_purchase_unsupported`.
 
-Ce traitement est vérifié par `tools/tests/storekit.sh` sur les champs de la
-transaction (`StoreReceipt.isEvidence` et `StoreReceipt.isFamilyShared`).
-Une `Transaction` ne se construit pas hors de StoreKit : le passage d’une
-vraie transaction partagée par `owned()`, `finish()` et `Transaction.updates`
-n’est pas exercé. Il demanderait le partage familial actif sur un produit, ce
-qui est interdit sur les deux produits de production.
-
-**Ne créer aucun code d’offre**, ni aucune autre offre que l’essai gratuit
-décrit ci-dessus, tant que l’app ne les gère pas. Un code utilisé dans l’App
-Store produit une transaction sans `appAccountToken` : le service ne peut la
-rattacher à aucun compte et l’abonné paierait sans accès. L’app ne l’envoie
-pas à la vérification et refuse tout nouvel achat de ce compte Apple avec le
-code `account_mismatch`. Elle affiche `billing.playReceiptUnlinked` (« ce
-compte de l’App Store détient déjà un abonnement Fuze Premium qui n’est pas
-actif pour ce compte FuzeVPN ») et propose la gestion de l’abonnement. Prendre
-en charge les codes d’offre demanderait une feuille d’échange dans l’app et un
-rattachement côté serveur, qui restent à concevoir.
+Le catalogue ne nécessite aucun code d’offre. Un achat individuel vérifié
+par StoreKit peut arriver sans `appAccountToken`, notamment depuis la page
+App Store. Il suit alors le [rattachement à une session](#vérification-dune-transaction).
 
 ## Requêtes et réponses
 
 L’origine de production est `https://api.fuzevpn.com/`. Les échanges utilisent
-JSON et exigent `Cache-Control: no-store`. Les appels authentifiés portent
-`Authorization: Bearer <access_token>`. Les corps, justificatifs JWS, identifiants
-de rattachement, jetons et secrets invités doivent rester hors des journaux,
-des traces et des rapports de diagnostic.
+JSON. Les réponses portent `Cache-Control: no-store`. Les appels authentifiés
+portent `Authorization: Bearer <access_token>`. Les corps, justificatifs JWS,
+identifiants de rattachement, jetons et secrets invités restent hors des
+journaux, des traces et des rapports de diagnostic. Les clés privées Apple
+(`.p8`) restent exclusivement côté serveur.
 
-### Lecture des droits
+<a id="contrôles-communs-à-étendre"></a>
 
-`GET /v1/billing/subscription` requiert une session. La réponse HTTP 200
-contient directement l’objet d’abonnement. Ce même objet apparaît dans le
-champ `subscription` des réponses de vérification et de restauration.
+### Droits communs
+
+`GET /v1/billing/subscription` renvoie le même objet que le champ
+`subscription` des réponses de vérification et de restauration.
 
 ```json
 {
@@ -129,34 +90,20 @@ champ `subscription` des réponses de vérification et de restauration.
 }
 ```
 
-Le client accepte `inactive`, `active`, `past_due`, `expired`, `canceled` et
-`withdrawn`. Le champ `expires_at` contient une date RFC 3339 ou `null`.
-La carte **Compte** identifie le fournisseur connu (`app_store`, `google_play`,
-`sumup` pour le Web ou `paypal`). Si `provider` est inconnu ou nul, elle
-affiche le statut sans répéter le titre Premium. Un incident de paiement
-Apple peut être signalé avec `past_due`. Seul le booléen `has_access`
-détermine les droits d’abonnement. Le profil doit aussi autoriser le VPN.
+`has_access` détermine les droits d’abonnement, y compris après un HTTP 202.
+Pour utiliser le VPN, `can_use_vpn` de `GET /v1/me` doit également être vrai.
+Après un changement de droits, relire le profil. Si cette lecture échoue,
+**Actualiser l’accès** permet de la reprendre.
 
-### Contrôles communs à étendre
-
-Dans la version du serveur examinée, seuls les achats Google Play ouvrent
-des droits aux invités. Pour prendre en charge les achats `app_store`,
-adapter aussi les contrôles communs.
-
-- Autoriser `purchase-context` et `purchases/verify` pour une session invitée.
-- Tenir compte de l’achat vérifié dans `can_use_vpn` de `GET /v1/me`.
-- Renvoyer les mêmes droits dans `GET /v1/billing/subscription` et dans
-  l’objet `subscription` de la vérification et de la restauration.
-- Appliquer ces droits à la création d’un appareil, aux profils WireGuard,
-  AmneziaWG et OpenVPN, à leur renouvellement et aux entrées Furtif.
-
-La même règle vaut après la création du compte, tant que l’adresse e-mail n’est
-pas confirmée.
+Pour Apple, le statut public est `active` pendant la période payée et le
+délai de grâce, `expired` après expiration et `canceled` pendant une nouvelle
+tentative de prélèvement, après remboursement ou après révocation. Un droit
+actif acquis chez un autre fournisseur peut rester valable.
 
 ### Contexte avant achat
 
-`GET /v1/billing/providers/app-store/purchase-context` requiert une session.
-La réponse HTTP 200 contient deux champs obligatoires.
+`GET /v1/billing/providers/app-store/purchase-context` renvoie HTTP 200
+avec les deux champs suivants.
 
 ```json
 {
@@ -165,254 +112,168 @@ La réponse HTTP 200 contient deux champs obligatoires.
 }
 ```
 
-Le service attribue un UUID opaque, stable et unique par compte FuzeVPN,
-y compris pour un invité. Il le renvoie en minuscules avec tirets. StoreKit
-reçoit cet UUID dans `appAccountToken`. Conserver cette liaison lors de la
-conversion d’un compte invité en compte personnel. Refuser un second achat
-avec `purchase_allowed: false` si le compte possède déjà un abonnement actif,
-quelle que soit la boutique, ou attend le règlement d’un achat précédent. Un
-compte inscrit dont l’adresse n’est pas confirmée le reçoit aussi, sauf s’il
-vient d’un invité : l’app lui demande alors de confirmer son adresse au lieu
-de proposer un abonnement.
+Chaque achat commencé ou poursuivi dans l’app exige un contexte frais
+pour la session choisie. Le pont transmet l’UUID `obfuscated_account_id`
+à StoreKit dans `.appAccountToken(...)`. Cet UUID reste stable lors de la
+conversion d’un invité en compte personnel. Sans contexte valide ou si
+`purchase_allowed` vaut `false`, aucune feuille d’achat ne s’ouvre.
 
-Refuser aussi tant qu’un autre fournisseur doit encore retenter le paiement d’un
-abonnement (`past_due`) : le client paierait chez Apple, puis serait débité par
-la relance. De son côté, une relance par carte ne doit débiter aucun compte qui
-a un autre abonnement actif, comme c’est déjà le cas des relances PayPal. Une
-fois l’abonnement `expired`, l’achat est de nouveau permis.
+L’API refuse notamment un abonnement actif chez un autre vendeur, une
+opération en attente, un achat Apple ou Google encore en cours ou une
+adresse non confirmée pour un compte qui ne vient pas d’un invité. Un accès
+offert ne bloque pas l’achat. Ces règles concernent le lancement d’un
+nouveau paiement. Une transaction déjà payée doit être vérifiée même quand
+un autre abonnement existe. Dans ce cas, les deux abonnements peuvent
+coexister. Le client doit résilier celui qu’il ne souhaite pas conserver.
 
-Quand l’achat est refusé, l’app n’ouvre aucune feuille de paiement et le dit :
+Avant le paiement, si StoreKit signale un abonnement individuel actif sans
+jeton, le pont répond `already_owned`. Flutter relit les transactions pour
+faire vérifier le reçu et éviter un second débit. Si l’abonnement porte le
+jeton d’un autre compte, le pont signale `account_mismatch` et le client
+peut [retrouver le compte propriétaire](#conflit-de-compte-ou-propriétaire-supprimé).
 
-- `billing.otherPaymentDue` si l’abonnement lu est `past_due` chez un autre
-  fournisseur que l’App Store. L’app applique ce refus même si le service
-  répond `purchase_allowed: true` ;
-- `verification.message` si l’adresse du compte reste à confirmer, avec
-  **Renvoyer l’e-mail** et le résultat de ce renvoi ;
-- `billing.purchaseRefused` dans les autres cas.
+#### Achat commencé sur la page App Store
 
-L’écran d’abonnement propose alors **Réessayer**, qui relit les droits, le
-contexte et les offres.
-
-Si cette lecture ou celle des droits échoue, l’app n’ouvre aucun paiement et
-choisit son message d’après la réponse. Elle ne dit rien si l’accès vient d’être
-confirmé et que seul le contexte manque, car un abonné n’a rien à acheter. Une
-restauration demandée par l’utilisateur a besoin de ce contexte : son échec est
-toujours annoncé.
-
-| Échec | Message affiché |
-|---|---|
-| Réseau du téléphone | Le message de cette panne (absence de réseau, connexion à un réseau Wi-Fi, etc.). |
-| HTTP 404 (route absente) | `billing.comingSoon` : les abonnements ne sont pas encore proposés. |
-| Toute autre réponse, dont 429 et 5xx | `guest.serviceUnavailable` : le service est momentanément indisponible. |
-
-Quand c’est StoreKit qui ne rend pas les offres, l’app affiche
-`billing.catalogError` pour une panne de réseau et `billing.storeUnavailable`
-pour tout autre échec. Si l’offre choisie a changé entre-temps, elle affiche
-`billing.offerChanged` et présente les nouvelles offres.
-
-Un achat peut donner les droits d’abonnement sans que le profil de compte ait
-pu être relu. Tant que ce profil n’autorise pas le VPN, l’app relit `/v1/me` au
-retour au premier plan, à l’événement de facturation suivant et par
-**Actualiser l’accès**. Un échec n’est pas répété en boucle. À l’inverse, la
-fin d’un abonnement lue par `GET /v1/billing/subscription`, quelle que soit la
-boutique, fait relire `/v1/me` une fois : un droit retiré se voit sans
-redémarrer l’app.
+À partir d’iOS 16.4, le pont écoute `PurchaseIntent.intents` lorsque Flutter
+s’abonne à `com.fuzevpn/billing/events`. Il vérifie le produit et sa période
+puis émet, par exemple, `{"type":"purchaseIntent","basePlanId":"monthly"}`.
+Flutter attend une session choisie et le retour au premier plan. Il relit
+`purchase-context`, puis, si l’achat est permis, le prix de la formule
+demandée. Il lance le même achat avec le même jeton de compte que depuis
+l’écran d’abonnement. Une intention seule ne prouve aucun paiement.
 
 ### Vérification d’une transaction
 
-`POST /v1/billing/providers/app-store/purchases/verify` requiert une session.
-Le seul champ du corps est `purchase_token`, la chaîne JWS signée complète
-de la transaction StoreKit. La preuve reste en mémoire côté Flutter.
+Une fois la session choisie, traiter les mises à jour de `Transaction.updates`,
+parcourir `Transaction.unfinished` puis `Transaction.currentEntitlements`.
+Envoyer chaque abonnement individuel FuzeVPN vérifié par StoreKit à
+`POST /v1/billing/providers/app-store/purchases/verify`, **avec ou sans
+`appAccountToken`**. Le seul champ du corps contient la valeur complète
+de `VerificationResult.jwsRepresentation`.
 
 ```json
-{
-  "purchase_status": "verified",
-  "subscription": {
-    "status": "active",
-    "has_access": true,
-    "provider": "app_store",
-    "expires_at": "2027-01-15T12:00:00Z"
-  }
-}
+{"purchase_token":"<JWS>"}
 ```
 
-| HTTP | `purchase_status` | Traitement du client |
-|---|---|---|
-| 200 | `verified` | Applique les droits rendus et demande la finalisation StoreKit de la transaction encore ouverte, y compris si les droits ont expiré. |
-| 200 | `pending` | Conserve le paiement en attente. Une restauration ultérieure peut reprendre la vérification. |
-| 202 | `processing` | Réessaie au premier plan au plus cinq fois par transaction. Le délai vient de `Retry-After` entre 1 et 60 secondes, sinon de la série 2, 4, 8, 12 et 16 secondes. |
+Une transaction sans jeton ni propriétaire revient à la première session
+qui la présente, même si la réponse initiale est HTTP 202. Laisser le client
+se connecter ou choisir le mode invité avant cet envoi. Un jeton fourni
+mais inconnu de l’API entraîne un conflit de compte.
 
-Chaque transaction a son propre décompte et son propre délai de relance.
-Le traitement d’une ancienne transaction inachevée ne consomme donc aucun
-des essais prévus pour un renouvellement.
+L’API identifie la chaîne par l’environnement et `originalTransactionId`.
+Une chaîne active ne se transfère pas entre deux comptes ouverts. Un nouvel
+achat après expiration peut rattacher la nouvelle période à l’autre compte.
+La décision appartient à l’API. Le client ne déduit pas le propriétaire de
+la seule présence ou absence d’un jeton.
 
-Pendant ce délai, une restauration ou une notification StoreKit peut révéler
-qu’une transaction de la file donne désormais un droit courant. L’app met à
-jour le justificatif de cette transaction sans avancer la vérification.
-Si le service confirme le retrait du droit Apple (`withdrawn`), la relance
-est annulée lorsque deux lectures complètes du même cycle confirment
-l’absence de la transaction dans les droits courants et la file, et
-qu’aucune notification simultanée ne la signale.
+| Réponse de vérification | Traitement |
+|---|---|
+| `200` et `purchase_status: "verified"` | Appliquer les droits renvoyés et appeler `finish()` pour la transaction ouverte, même si la période est expirée. |
+| `202` et `purchase_status: "processing"` | Lire `subscription.has_access`, laisser la transaction ouverte et réessayer après `Retry-After`. L’API conserve la transaction et la relit aussi. |
+| `409` | Garder la transaction ouverte. Traiter le code précis ci-dessous. |
+| `429 rate_limited` | Attendre une minute avant de réessayer, sans finaliser. |
+| `503 app_store_unavailable` | Laisser la transaction ouverte et respecter `Retry-After` lorsqu’il est fourni. |
 
-Traiter chaque transaction de façon idempotente. Vérifier côté serveur la
-signature Apple, l’environnement, l’identifiant d’app, le produit et son groupe,
-la validité des droits, les éventuels remboursements et la correspondance
-avec le compte. Lier la chaîne de renouvellements par `originalTransactionId`
-et dédupliquer par environnement et `transactionId`. Ne jamais transférer de
-droits à un autre compte lors d’une restauration. Sans rattachement connu,
-refuser l’attribution automatique.
-
-Un réabonnement dans le même groupe garde l’`originalTransactionId` de la
-chaîne, même s’il est payé par un autre compte FuzeVPN. Une nouvelle
-transaction achetée sur une chaîne **expirée** rattache cette chaîne au compte
-de son `appAccountToken`, à partir de cette transaction. Les périodes
-antérieures restent à l’ancien compte. Une chaîne encore **active** n’est
-jamais transférée. Avant tout paiement, l’app relit les abonnements actifs du
-groupe. Si l’un d’eux porte un autre `appAccountToken`, ou aucun, elle refuse
-l’achat avec le code `account_mismatch` et affiche
-`billing.playReceiptUnlinked`, avec l’accès à la gestion des abonnements.
-Un abonnement partagé en famille n’est pas un achat du compte Apple : il
-n’entre pas dans ce contrôle et ne bloque aucun achat.
-Si la vérification répond tout de même HTTP 409 `app_store_account_mismatch`,
-l’app ne finalise pas la transaction et ne la présente pas comme un paiement
-en attente. Elle affiche ce même message, bloque un nouvel achat et propose
-la gestion de l’abonnement. Une restauration ultérieure renvoie la
-transaction au serveur.
-
-Dans une même session, le refus définitif d’un reçu Apple par le service
-reste valable après l’expiration d’un abonnement Web ou la résolution d’un
-impayé chez un autre fournisseur. Le blocage et le lien de gestion persistent
-jusqu’à ce qu’un inventaire confirme la disparition du reçu ou que le service
-rende une nouvelle décision sur cette transaction. Une panne de vérification
-conserve le refus.
-
-### Transactions Sandbox et Xcode
-
-L’App Review achète avec des comptes Sandbox, dans la build de production qui
-appelle le serveur de production, avec ou sans compte FuzeVPN. Ce serveur
-**doit** donc accepter une transaction dont le champ `environment` du JWS vaut
-`Sandbox`, sur les deux routes qui reçoivent un JWS :
-`POST /v1/billing/providers/app-store/purchases/verify` (avec session) et
-`POST /v1/auth/guest/app-store/restore` (parcours invité). Il la vérifie
-comme une transaction `Production` : signature Apple, identifiant d’app
-(`bundleId`), produit et groupe, `appAccountToken` et correspondance avec le
-compte. Les appels à l’App Store Server API qui la concernent visent
-l’environnement Sandbox (`https://api.storekit-sandbox.itunes.apple.com`) et
-non la production (`https://api.storekit.itunes.apple.com`). Choisir
-l’environnement d’après le champ `environment` du JWS dont la signature a été
-vérifiée. Une transaction Sandbox validée accorde les droits Premium au compte
-qui l’a payée, puis le client la finalise comme une transaction réelle.
-Enregistrer l’environnement avec chaque transaction pour tenir ces achats de
-test à l’écart des achats réels (rapports, chiffre d’affaires). Les achats
-TestFlight relèvent aussi de l’environnement Sandbox.
-
-Le code HTTP 409 `app_store_test_purchase_not_allowed` est **réservé** aux
-transactions de l’environnement `Xcode`, c’est-à-dire aux tests StoreKit
-locaux. Leur JWS est signé par le certificat local d’Xcode, et non par Apple :
-elles n’accordent jamais de droits. Leur signature échoue donc toujours à la
-vérification de la chaîne de certificats Apple, et la règle précédente ne
-peut pas s’appliquer. Règle explicite : si la chaîne de certificats du JWS
-n’est pas celle d’Apple **et** que sa charge utile, lue sans vérification,
-porte `environment` = `Xcode`, répondre HTTP 409
-`app_store_test_purchase_not_allowed`. Cette valeur non vérifiée ne sert qu’à
-choisir ce code d’erreur : ne jamais lire d’autre champ pour décider, ni
-accorder de droits, ni enregistrer la transaction. Tout autre échec de
-signature reste en HTTP 400 `app_store_purchase_invalid`. Ne jamais répondre
-`app_store_test_purchase_not_allowed` pour une transaction `Sandbox` ou
-`Production`. Sur la route avec session, le client traite ce refus comme
-définitif : il ne finalise pas la transaction et ne la présente pas comme un
-paiement en attente. Il affiche `billing.testPurchaseRejected`, bloque un
-nouvel achat et propose la gestion de l’abonnement, comme pour
-`app_store_account_mismatch`. Une restauration ultérieure renvoie la
-transaction au serveur. La route invitée applique les mêmes règles ; son
-client affiche aussi `billing.testPurchaseRejected`, sans accorder de droits.
+Seul **HTTP 200 avec `verified` sur `purchases/verify`** autorise la
+finalisation. Un refus ne doit pas empêcher l’envoi des autres transactions.
+StoreKit redonne les transactions non terminées au prochain lancement.
 
 ### Transactions inachevées
 
-Une fois le compte et son contexte d’achat rétablis, le canal iOS
-`queryUnfinishedPurchases` relit `Transaction.unfinished`. Cette lecture est
-indépendante du catalogue des droits actifs fourni par `queryOwnedPurchases`.
-Un renouvellement plus récent ou une expiration ne dispensent pas de vérifier
-une ancienne transaction encore ouverte. Le champ `transactionId` circule
-entre Swift et Flutter sous forme de chaîne décimale. Le justificatif JWS
-reste le seul champ envoyé à la route de vérification.
+Le canal iOS `queryUnfinishedPurchases` lit la file indépendamment des
+droits actuels de `queryOwnedPurchases`. Un renouvellement plus récent ou
+une expiration ne dispense pas de vérifier une ancienne transaction encore
+ouverte. Le champ `transactionId` circule entre Swift et Flutter sous forme
+de chaîne décimale.
 
-En cas d’échec de la vérification locale d’une entrée, le canal renvoie
+Si une entrée échoue à la vérification locale, le canal renvoie
 `{"complete":false,"purchases":[…]}` avec les seuls reçus lisibles et
-vérifiés. Une lecture complète conserve la réponse habituelle en liste.
-L’app peut vérifier les reçus lisibles auprès du service. Elle attend une
-lecture complète des droits et de la file avant de conclure au retrait
-d’une transaction incertaine et de remplacer l’invité.
-
-Pour tester la reprise en sandbox, interrompre l’app après la réponse
-`verified` et avant `finish()`, laisser passer un renouvellement, puis
-relancer l’app sur le même compte. Vérifier la finalisation de l’ancienne
-transaction et les droits de la période courante. Refaire le test sur un
-autre compte et vérifier que sa session ne finalise pas la transaction.
+vérifiés. Une lecture complète renvoie une liste. Une lecture partielle ne
+prouve pas qu’une transaction a disparu.
 
 ### Récupération d’un invité
 
-`POST /v1/auth/guest/app-store/restore` ne requiert aucune session. Flutter
-n’appelle cette route que s’il dispose d’un seul reçu. Le corps contient
-`purchase_token` (même JWS) et `guest_credential` (32 octets aléatoires
-encodés en base64url sans remplissage et conservés dans le stockage chiffré).
-Le service doit vérifier la transaction et retrouver son propriétaire
-initial avant d’émettre une session. La réponse HTTP 201 contient les champs
-suivants.
+La route `POST /v1/auth/guest/app-store/restore` ne requiert aucune session.
+S’il y a plusieurs reçus actifs, l’app ne choisit pas leur propriétaire à
+la place du client. Pour un reçu, elle envoie le corps suivant.
 
-| Champ | Valeur |
+```json
+{"purchase_token":"<JWS>","guest_credential":"<secret invité>"}
+```
+
+Le secret contient 32 octets aléatoires encodés en base64url sans remplissage.
+L’app le conserve en stockage protégé avant l’envoi. En cas de réponse perdue,
+le même couple reçu et secret retrouve le même invité.
+
+- **HTTP 201** renvoie la session (`identity_kind: "guest"`, `user_id`,
+  `access_token`, `expires_at`), `purchase_status` et `subscription`. Une fois
+  la session adoptée, faire vérifier à nouveau une transaction encore ouverte
+  par `purchases/verify`. Le 201 seul n’autorise jamais `finish()`.
+- **409 `app_store_purchase_unclaimed`** indique un achat sans propriétaire
+  présenté avec un secret inconnu. Rien n’a été enregistré. Proposer de se
+  connecter ou de continuer en invité. Après le choix et, pour une création,
+  les consentements, envoyer le même JWS à `purchases/verify` avec la session
+  choisie. Ne pas déclencher un second paiement.
+- **409 `account_login_required`** demande de se connecter au compte personnel.
+  **409 `guest_credential_conflict`** indique un secret déjà lié à un autre
+  invité. Réessayer une seule fois avec un secret neuf.
+- **503 `app_store_unavailable`** ne crée aucune session. Conserver le couple
+  et attendre `Retry-After` lorsqu’il est fourni. Après **429**, attendre
+  une minute.
+
+Pour créer un invité, `POST /v1/auth/guest` envoie les consentements recueillis
+et l’origine iOS. Le champ `store` ne change aucun droit.
+
+```json
+{
+  "guest_credential": "<secret invité>",
+  "terms_accepted": true,
+  "privacy_accepted": true,
+  "store": "app_store"
+}
+```
+
+Un invité devenu compte personnel se reconnecte à ce compte. Si la route
+répond `401 unauthorized`, le secret peut appartenir à un invité supprimé ou
+suspendu. Proposer de repartir avec un nouveau secret et attendre l’accord du
+client.
+
+### Conflit de compte ou propriétaire supprimé
+
+**409 `app_store_account_mismatch`** peut désigner un autre compte FuzeVPN,
+un invité encore ouvert ou un compte supprimé. La transaction reste non
+terminée. Le client choisit d’abord de se connecter à l’autre compte ou de
+restaurer l’achat avec un secret invité neuf. Ne proposer les réglages
+d’abonnement Apple pour résilier que si **cette restauration répond aussi
+409 `app_store_account_mismatch`**. Les autres codes de restauration suivent
+leur traitement propre.
+
+La [suppression de l’invité](ACCOUNT_DELETION.md#compte-invité) passe par
+`POST /v1/me/deletion-requests` avec `{"confirm":true}`. Dès le
+`202 deletion_pending`, effacer le secret invité. La suppression du compte
+ne résilie pas l’abonnement Apple. Prévenir le client et lui indiquer où
+arrêter le renouvellement. Les paiements de l’ancienne période ne rouvrent
+jamais le compte supprimé. L’API décide du rattachement d’un achat ultérieur.
+
+### Autres erreurs
+
+Les erreurs utilisent le format `{"error":"code_stable"}`.
+
+| Réponse | Signification et traitement |
 |---|---|
-| `identity_kind` | `guest` |
-| `user_id` | Identifiant du compte invité, 3 à 128 caractères parmi `A-Za-z0-9_-` |
-| `access_token`, `expires_at` | Jeton de session et échéance RFC 3339 |
-| `purchase_status` | `verified` ou `pending` |
-| `subscription` | Objet commun d’abonnement |
+| `400 app_store_purchase_invalid` | Signature, bundle ou contenu invalide. |
+| `409 app_store_purchase_unsupported` | Produit ou type d’achat non pris en charge. |
+| `409 app_store_test_purchase_not_allowed` | Transaction locale Xcode ou Sandbox refusé par le serveur. |
+| `409 account_changed_concurrently` | Compte ou achat occupé. Reprendre la même demande lors de la prochaine tentative. |
 
-Une répétition du même couple après perte de la réponse retrouve le même
-invité. Si le propriétaire a créé un compte personnel, répondre HTTP 409
-avec `{"error":"account_login_required"}`. Si le secret invité est déjà lié à
-un autre compte, répondre HTTP 409 avec `{"error":"guest_credential_conflict"}`.
-Le client réessaie une seule fois avec un secret neuf dans ce dernier cas.
-Il n’appelle `finishTransaction` qu’après adoption de la session vérifiée.
+### Transactions Sandbox et Xcode
 
-Si un achat abandonné a laissé un invité sans droits sur l’écran de
-bienvenue, la restauration peut retrouver l’invité qui a payé. Le service
-doit alors rétablir le compte propriétaire, sans transférer l’abonnement.
-Si la vérification d’une ancienne transaction inachevée échoue en 503,
-l’app conserve le compte courant. Une fois cette incertitude levée, par
-exemple après un refus définitif de cette ancienne transaction, l’utilisateur
-peut relancer la restauration sans redémarrer l’app.
-
-#### Reçu dont le propriétaire a été supprimé
-
-**Contrat proposé. La réponse actuelle du service n’est pas connue : elle
-reste à confirmer.** Quand un compte FuzeVPN est supprimé, son abonnement Apple
-continue et son reçu désigne un propriétaire qui n’existe plus. Le service doit
-alors répondre HTTP 409 avec `{"error":"app_store_account_mismatch"}`. Il ne
-doit pas répondre `account_login_required` : ce code demande de se connecter à
-un compte qui n’ouvre plus. Il ne doit pas non plus créer un invité ni
-transférer l’abonnement.
-
-Sur ce code, choisir une formule ou toucher **Déjà acheté ?** affiche
-`billing.playReceiptUnlinked` et propose la gestion de l’abonnement Apple.
-Aucun paiement n’est lancé et la transaction n’est pas finalisée. L’utilisateur
-peut arrêter le renouvellement, puis s’abonner de nouveau après l’échéance.
-Tant que le service répond `account_login_required` dans ce cas, l’app
-continue de demander une connexion impossible : la correction n’est complète
-qu’avec cette réponse du service.
-
-### Erreurs proposées pour le service
-
-Employer le format commun `{"error":"code_stable"}`. Les erreurs ne doivent
-contenir aucune copie du reçu ou du contexte d’achat.
-
-| HTTP | Code proposé | Emploi et traitement du client |
-|---|---|---|
-| 400 | `app_store_purchase_invalid` | Justificatif illisible ou invalide, y compris toute signature invalide hors du cas `Xcode` ci-dessous. |
-| 409 | `app_store_account_mismatch` | Chaîne liée à un autre compte FuzeVPN. Sur la route invitée, propriétaire supprimé (proposé, à confirmer). Refus définitif, sans finalisation. |
-| 409 | `app_store_purchase_unsupported` | Transaction que le service ne prend pas en charge. Le client la garde non réglée et affiche `billing.verificationError`. |
-| 409 | `app_store_test_purchase_not_allowed` | Uniquement pour une transaction de l’environnement `Xcode` (chaîne de certificats non Apple et charge utile `environment` = `Xcode`), jamais pour `Sandbox` ni `Production`. Sur les deux routes. Refus définitif, sans finalisation. |
-| 503 | `app_store_unavailable` | Indisponibilité temporaire. |
+L’App Review et TestFlight achètent en Sandbox. L’API identifie l’environnement
+dans la transaction signée et interroge le serveur Apple correspondant. Les
+achats Sandbox acceptés ouvrent les droits pour leur durée réelle et restent
+hors des chiffres de production, du parrainage et des commissions.
+`APP_STORE_ALLOW_SANDBOX=false` les refuse. Les transactions signées par
+Xcode sont toujours refusées. Aucune de ces erreurs n’autorise la finalisation.
 
 ## Cycle de vie et validation
 
@@ -460,7 +321,7 @@ vide. Tant que l’accès reste acquis, une panne temporaire ne remplace pas le
 résultat de l’achat. Fermer la feuille StoreKit sans passer en arrière-plan
 ne déclenche aucune restauration.
 
-Après vérification serveur, `finishTransaction` reçoit
+Après HTTP 200 `verified`, `finishTransaction` reçoit
 `{"purchaseToken":"<JWS>"}`. Si la file révèle plus tard que le reçu
 du même propriétaire reste ouvert, l’app demande une seule finalisation
 dans ce cycle, même si StoreKit a renouvelé la signature. Une file
@@ -469,61 +330,39 @@ suivante peut reprendre la transaction.
 
 ### Révocation et remboursement
 
-Si `Transaction.updates` livre une révocation vérifiée d’un achat Premium
-avec un `appAccountToken`, le canal émet `revoked` avec le seul champ
-`obfuscatedAccountId`. Le reçu révoqué reste exclu des preuves d’achat.
-Pour le compte correspondant, l’app relit `GET /v1/billing/subscription`
-même si la lecture précédente date de moins d’une minute. Si une opération
-empêche cette lecture, l’app la reporte à la fin de l’opération. Seule la
-réponse du service détermine les droits. Si elle annonce leur retrait, l’app
-relit aussi le profil. Vérifier en Sandbox avec l’onglet Compte ouvert, puis
-avec un autre compte FuzeVPN connecté sur le même appareil. Mesurer le délai
-entre le remboursement, l’événement Apple et la mise à jour du service.
+Si `Transaction.updates` livre une révocation vérifiée, le pont émet
+`revoked` avec `obfuscatedAccountId` quand le jeton existe. Une révocation
+sans jeton déclenche aussi une relecture des droits. Le reçu révoqué
+reste exclu des preuves d’achat. Pour le compte concerné, l’app relit
+`GET /v1/billing/subscription`, puis le profil si les droits ont changé.
+Le serveur reçoit également les notifications App Store Server Notifications
+V2 et relit les droits chez Apple.
 
 ### Contrôles avant diffusion
 
-Les [tests de facturation](../test/app_store_billing_test.dart) simulent
-les événements StoreKit. Vérifier les justificatifs réels et la propagation
-des remboursements avec [l’API de recette sur appareil signé](IOS.md#api-de-recette-sur-appareil-signé).
+Les [tests Flutter](../test/app_store_billing_test.dart) simulent les événements
+StoreKit. [Les tests Swift](../tools/tests/PremiumOfferTests.swift) exercent la
+sélection, les preuves et les règles de rattachement sur des données locales.
+Après ouverture du service de test, vérifier les parcours suivants sur
+[iPhone signé](IOS.md#api-de-recette-sur-appareil-signé) en Sandbox.
 
-Configurer côté serveur les notifications App Store Server Notifications V2 et
-les accès App Store Server API pour suivre les renouvellements, interruptions
-de paiement, remboursements et révocations hors application. Garder les clés
-privées exclusivement sur le serveur. Isoler les données de test des données
-de production. Tester séparément les transactions locales Xcode et celles de
-la sandbox Apple, y compris TestFlight.
-
-Avant publication, vérifier sur appareil l’achat avec et sans essai, le refus
-du paiement, l’approbation différée, la fermeture de l’app avant vérification,
-le rétablissement du réseau, la restauration après réinstallation et le
-changement de compte FuzeVPN sur le même compte Apple. Pour ce dernier cas,
-laisser expirer l’abonnement du compte A, se réabonner avec un compte B sur le
-même compte Apple, puis vérifier que B reçoit les droits, que la transaction
-est finalisée et que A ne les retrouve pas. Vérifier aussi qu’un compte B ne
-peut pas payer tant que l’abonnement de A est actif, et qu’il voit le message
-de blocage.
+- Vérifier les deux prix au tarif de base, le changement de prix, l’annulation
+  de la feuille et l’approbation différée. Tester une intention d’achat depuis
+  la page App Store avec et sans session préalable sur iOS 16.4 ou ultérieur.
+- Présenter un achat sans jeton, choisir la connexion ou le mode invité avec
+  consentements, puis vérifier les droits et établir une connexion VPN.
+  Après réinstallation, restaurer l’invité et refaire la connexion VPN.
+- Interrompre l’app après `200 verified` et avant `finish()`, laisser passer
+  un renouvellement, puis vérifier à la reprise la finalisation de l’ancienne
+  période et les droits de la nouvelle. Tester les reprises après perte réseau,
+  `202`, `429` et `503`.
+- Sur le même compte Apple, vérifier le conflit entre deux comptes FuzeVPN,
+  la restauration avec un secret neuf, puis le réabonnement après expiration.
+  Vérifier la propagation d’un remboursement avec et sans jeton.
+- Vérifier en configuration App Review l’acceptation des transactions Sandbox
+  sur `purchases/verify` et sur la restauration invitée. Confirmer le refus
+  d’une transaction locale Xcode, sans finalisation.
 
 Avant soumission, vérifier dans App Store Connect que les achats multipostes
-sont refusés (voir
-[Achats multipostes à refuser](#achats-multipostes-à-refuser)) et que le partage
-familial est désactivé sur `com.fuzevpn.premium.monthly` et sur
-`com.fuzevpn.premium.yearly`, et qu’aucun code d’offre ni aucune offre autre
-que l’essai gratuit de 14 jours n’existe pour ces produits (voir
-[Partage familial et codes d’offre interdits](#partage-familial-et-codes-doffre-interdits)).
-Le partage familial activé par erreur ne peut pas être retiré : ne pas
-soumettre, et prévoir sa prise en charge côté service avant toute publication.
-
-Avant soumission, reproduire aussi l’achat de l’App Review : avec un compte
-Sandbox, acheter dans une build de production qui appelle le serveur de
-production. Vérifier que la transaction `Sandbox` est acceptée, qu’elle
-accorde les droits et qu’elle est finalisée, sans réponse
-`app_store_test_purchase_not_allowed`. Refaire cet achat Sandbox en mode
-invité, sans compte FuzeVPN, sur la même build et le même serveur : l’app crée
-la session invitée puis fait vérifier la transaction par `purchases/verify`.
-Réinstaller ensuite l’app et restaurer en mode invité : la route
-`POST /v1/auth/guest/app-store/restore` doit accepter la transaction
-`Sandbox` et rendre la session invitée avec les droits. Dans les deux cas,
-établir une vraie connexion VPN : le message de réussite ne prouve pas que les
-contrôles communs ont été étendus. Vérifier enfin
-qu’une transaction locale Xcode reçoit ce refus et que l’app l’affiche, sans
-paiement en attente.
+sont refusés et que le partage familial est désactivé sur les deux produits.
+Confirmer que seuls les tarifs de base sont configurés.

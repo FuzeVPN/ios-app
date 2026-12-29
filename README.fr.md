@@ -12,7 +12,8 @@ en sélection manuelle.
 > sont distincts. Voir les [contrats de service et contrôles sur appareil](docs/README.md#services-et-appareil).
 
 L’interface propose 70 langues. Le client gère les comptes invités, les profils
-VPN enregistrés, SmartDNS et les diagnostics locaux. Le
+VPN enregistrés, SmartDNS et les diagnostics locaux. Les inscrits peuvent
+aussi [envoyer des diagnostics avec leur accord](docs/IOS.md#envoi-des-diagnostics). Le
 [manifeste Flutter](pubspec.yaml) indique la version et le numéro de build.
 
 ## Compiler sans signature

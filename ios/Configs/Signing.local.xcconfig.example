@@ -1,5 +1,5 @@
 // Copy to Signing.local.xcconfig. Never include a key, certificate or token.
-DEVELOPMENT_TEAM = ABCDE12345
+DEVELOPMENT_TEAM = UUC9NTV2XQ
 
 // Optional Debug-only API host used by both Runner and Dart.
 // For a staging build, set the same expected host for tools/build-ios.sh --staging.

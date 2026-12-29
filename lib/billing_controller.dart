@@ -3,12 +3,6 @@ import 'package:flutter/foundation.dart';
 import 'core/api_exception.dart';
 import 'core/play_billing.dart';
 
-extension on PlayPurchase {
-  // StoreKit may return a different JWS for the same transaction. Renewals
-  // share an original transaction ID but each has its own transaction ID.
-  String get verificationKey => storeKitTransactionId ?? purchaseToken;
-}
-
 class BillingAccount {
   const BillingAccount({
     required this.userId,
@@ -84,6 +78,21 @@ class _StoreKitRead {
   final historical = <String, _HistoricalResult>{};
   final startupPending = <String>{};
   Set<String>? owned;
+  List<PlayPurchase>? queued;
+  bool queueComplete = true;
+
+  Future<void> readQueue(StoreKitGateway store) async {
+    if (queued != null) return;
+    try {
+      queued = await store.queryUnfinishedPurchases();
+    } on IncompleteStoreKitInventory catch (partial) {
+      queued = partial.purchases;
+      queueComplete = false;
+    } catch (_) {
+      queued = const [];
+      queueComplete = false;
+    }
+  }
 }
 
 /// The verification in flight for one purchase token, shared by every caller
@@ -260,7 +269,7 @@ class BillingController extends ChangeNotifier {
   // yet. They neither show anything nor block a checkout: they only prove that
   // this account paid.
   final Set<String> _unverifiedUnfinished = {};
-  // Both inventories must have completed during the same restore.
+  // Both inventories must have completed during the same reconciliation.
   bool _inventoryComplete = false;
   // This account asked for an approval. An explicit restore dismisses the
   // pending indication, but nothing ever tells that the answer was no.
@@ -289,6 +298,8 @@ class BillingController extends ChangeNotifier {
   bool _activated = false;
   _PaymentSheet? _waitingSheet;
   bool _revocationPending = false;
+  String? _pendingIntent;
+  PlayPurchase? _unclaimed;
 
   /// Changes when the user gives up the purchase being prepared. Whoever
   /// prepares one compares it before asking for the payment sheet.
@@ -306,6 +317,7 @@ class BillingController extends ChangeNotifier {
   static bool endedByAccess(String? message) => const {
     playPaymentIssueMessageKey,
     playExistingReceiptMessageKey,
+    appleAccountMismatchMessageKey,
     'billing.catalogError',
     'billing.comingSoon',
     'billing.inactive',
@@ -332,6 +344,7 @@ class BillingController extends ChangeNotifier {
 
   static const playPaymentIssueMessageKey = 'billing.playOnHold';
   static const playExistingReceiptMessageKey = 'billing.playReceiptUnlinked';
+  static const appleAccountMismatchMessageKey = 'billing.appleAccountMismatch';
   static const testPurchaseRejectedMessageKey = 'billing.testPurchaseRejected';
 
   String? get messageKey => _messageKey;
@@ -438,6 +451,7 @@ class BillingController extends ChangeNotifier {
     'billing.verifying' ||
     'billing.verificationError' => !hasUnsettledPurchase,
     playExistingReceiptMessageKey ||
+    appleAccountMismatchMessageKey ||
     playPaymentIssueMessageKey ||
     testPurchaseRejectedMessageKey =>
       _playReceipts is _NoReceipts &&
@@ -530,7 +544,9 @@ class BillingController extends ChangeNotifier {
       _purchaseAllowedByServer &&
       (_storeKit == null || _inventoryComplete) &&
       !_approvalAsked &&
-      _storeRefusals.isEmpty &&
+      _storeRefusals.values.every(
+        (key) => key == appleAccountMismatchMessageKey,
+      ) &&
       _unverifiedUnfinished.isEmpty &&
       _verificationInFlight.isEmpty &&
       !isBusy;
@@ -544,6 +560,7 @@ class BillingController extends ChangeNotifier {
   /// A refused test transaction is not a subscription of another account:
   /// it keeps its own reason, unless a receipt of another owner was seen.
   String get _existingReceiptMessageKey {
+    if (storeAccountMismatch) return appleAccountMismatchMessageKey;
     final receipts = _playReceipts;
     final testOnly =
         _storeRefusals.isNotEmpty &&
@@ -557,11 +574,20 @@ class BillingController extends ChangeNotifier {
         : playExistingReceiptMessageKey;
   }
 
+  /// Try a different login or a fresh guest secret first. Only the guest
+  /// restore endpoint can establish that this receipt cannot be recovered.
+  bool get storeAccountMismatch =>
+      _storeKit != null &&
+      !hasUnlinkedGuestReceipt &&
+      (_storeRefusals.containsValue(appleAccountMismatchMessageKey) ||
+          _playReceipts is _UnlinkedReceipts);
+
   /// Play management resolves a hold or shows the receipt that blocks
   /// checkout, even without access.
   bool get canManagePlaySubscription =>
       supportsPlay &&
       _account != null &&
+      !storeAccountMismatch &&
       (subscription?.managedByLocalStore == true || playCheckoutBlocked);
 
   void syncAccount() {
@@ -570,6 +596,11 @@ class BillingController extends ChangeNotifier {
     if (next?.userId == _account?.userId &&
         identical(next?.scope, _account?.scope)) {
       final changed = _account?.deleting != next?.deleting;
+      if (_pendingIntent != null &&
+          _account?.allowAutoRestore == false &&
+          next?.allowAutoRestore == true) {
+        scheduleMicrotask(_tryIntent);
+      }
       _account = next;
       if (changed) {
         if (deletingAccount) cancelPurchasePreparation();
@@ -582,6 +613,7 @@ class BillingController extends ChangeNotifier {
         next.userId == _account?.userId &&
         next.lineage != null &&
         identical(next.lineage, _account?.lineage);
+    if (!renewed && _account != null) _pendingIntent = null;
     _account = next;
     accountRevision++;
     // New-session events must not wait for an old session's network request.
@@ -640,7 +672,6 @@ class BillingController extends ChangeNotifier {
     _revocationPending = false;
     messageKey = null;
     _verificationInFlight.clear();
-    _emit();
     if (_autoRestore && next != null && next.allowAutoRestore) {
       final revision = accountRevision;
       final management = _management;
@@ -652,6 +683,14 @@ class BillingController extends ChangeNotifier {
         unawaited(_restorePurchases(_RestoreReason.startup));
       });
     }
+    // Login may outlast the presence of the receipt in the local inventory.
+    // Join the normal startup read, which deduplicates re-signed evidence.
+    final unclaimed = _unclaimed;
+    if (unclaimed != null && next?.allowAutoRestore == true) {
+      _unclaimed = null;
+      _queueEvent(PlayBillingEvent(type: 'purchases', purchases: [unclaimed]));
+    }
+    _emit();
   }
 
   /// Native code drops a checkout whose sheet is not open yet.
@@ -696,6 +735,15 @@ class BillingController extends ChangeNotifier {
 
   void rememberUnlinkedGuestReceipt(PlayPurchase purchase) {
     _unlinkedGuestReceipt = purchase.verificationKey;
+    if (messageKey == appleAccountMismatchMessageKey) {
+      messageKey = playExistingReceiptMessageKey;
+    }
+  }
+
+  /// Anonymous recovery reported 409 app_store_purchase_unclaimed. Do not
+  /// submit the receipt until login or explicit guest adoption.
+  void rememberUnclaimedPurchase(PlayPurchase? purchase) {
+    if (_storeKit != null) _unclaimed = purchase;
   }
 
   void _reconcileGuestReceipt(List<PlayPurchase> purchases) {
@@ -766,27 +814,15 @@ class BillingController extends ChangeNotifier {
   }) {
     syncAccount();
     if (_disposed || _account == null) return;
-    // This response was already verified by the recovery endpoint. Older
-    // requests admitted in this scope must not undo that server snapshot.
+    // The guest endpoint supplied the subscription, not approval to finish
+    // a StoreKit transaction. Keep its snapshot until purchases/verify replies.
     _appliedEntitlementSequence = ++_entitlementSequence;
     _entitlementRevision++;
     subscription = recovered;
-    _restoreUpdates?[purchase.verificationKey] = purchase;
-    final store = _storeKit;
-    final replay =
-        _autoRestore &&
-        store != null &&
-        !_account!.allowAutoRestore &&
-        _storeKitRead == null;
-    if (replay) _storeKitRead = _StoreKitRead();
-    _storeKitRead?.seen.add(purchase.verificationKey);
     _rememberTransaction(purchase);
     _storeRefusals.remove(purchase.verificationKey);
     _rememberLinkedReceipt(suspended: purchase.suspended, foreign: false);
     _activated = true;
-    if (purchaseStatus == 'verified') {
-      _observeConfirmation(purchase, _storeKitRead, verified: true);
-    }
     if (purchaseStatus == 'pending') {
       _unsettledTokens.add(purchase.verificationKey);
       messageKey = 'billing.pending';
@@ -797,12 +833,36 @@ class BillingController extends ChangeNotifier {
           ? playPaymentIssueMessageKey
           : 'billing.inactive';
     }
-    // Guest adoption suppresses normal auto-restore while it commits the
-    // session. Only after adoption may we look up its other transactions.
-    if (replay) {
-      unawaited(_replayUnfinished(store, accountRevision, guest: true));
-    }
+    if (_storeKit != null) unawaited(submitUnclaimedPurchase(purchase));
     _emit();
+  }
+
+  /// The client has selected and adopted a session following guest recovery.
+  /// A 201 or an unclaimed receipt must go through the normal verification.
+  Future<void> submitUnclaimedPurchase(PlayPurchase purchase) async {
+    syncAccount();
+    final store = _storeKit;
+    if (_disposed ||
+        _account == null ||
+        store == null ||
+        _processingPurchases.containsKey(purchase.verificationKey)) {
+      return;
+    }
+    if (_unclaimed?.verificationKey == purchase.verificationKey) {
+      _unclaimed = null;
+    }
+    final revision = accountRevision;
+    final replay =
+        _autoRestore && !_account!.allowAutoRestore && _storeKitRead == null;
+    if (replay) _storeKitRead = _StoreKitRead();
+    _restoreUpdates?[purchase.verificationKey] = purchase;
+    await _verify([purchase], revision, restoring: true);
+    if (!_current(revision)) return;
+    if (replay) {
+      await _replayUnfinished(store, revision, guest: true);
+    } else {
+      _emit();
+    }
   }
 
   void _emit() {
@@ -822,6 +882,9 @@ class BillingController extends ChangeNotifier {
         _processingPurchases.values.any((item) => item.due)) {
       final revision = accountRevision;
       scheduleMicrotask(() => _retryProcessing(revision));
+    }
+    if (_pendingIntent != null && !_disposed && !isBusy) {
+      scheduleMicrotask(_tryIntent);
     }
   }
 
@@ -872,17 +935,41 @@ class BillingController extends ChangeNotifier {
     }
   }
 
+  void _deferVerification(PlayPurchase evidence, Duration? delay) {
+    final key = evidence.verificationKey;
+    final item = _processingPurchases.putIfAbsent(
+      key,
+      () => _ProcessingPurchase(evidence),
+    );
+    item.cancelTimer();
+    item.evidence = evidence;
+    item.serverDelay =
+        delay != null &&
+            delay >= const Duration(seconds: 1) &&
+            (_storeKit != null || delay <= const Duration(seconds: 60))
+        ? delay
+        : null;
+    _scheduleProcessingRetry(item);
+  }
+
   void _scheduleProcessingRetry(_ProcessingPurchase item) {
-    if (!_foreground ||
+    final exhausted = item.attempts >= _processingRetryDelays.length;
+    if ((!_foreground && _storeKit == null) ||
         item.timer != null ||
         item.due ||
-        item.attempts >= _processingRetryDelays.length) {
+        (exhausted && (_storeKit == null || item.serverDelay == null))) {
       return;
     }
     item.timer = Timer(
       item.serverDelay ?? _processingRetryDelays[item.attempts],
       () {
         item.timer = null;
+        // Even after the last automatic attempt, a manual restore must
+        // respect the final Retry-After or rate-limit window.
+        if (exhausted) {
+          item.serverDelay = null;
+          return;
+        }
         item.due = true;
         // A token renewal preserves this deadline. A different session
         // cancels the timer before it can fire.
@@ -1143,16 +1230,34 @@ class BillingController extends ChangeNotifier {
     }
   }
 
-  Future<void> purchase(PlaySubscriptionPlan plan) async {
+  void _tryIntent() {
+    syncAccount();
+    final intent = _pendingIntent;
+    if (_disposed ||
+        intent == null ||
+        !_foreground ||
+        isBusy ||
+        _account?.allowAutoRestore != true) {
+      return;
+    }
+    _pendingIntent = null;
+    unawaited(_purchase(null, intent: intent));
+  }
+
+  Future<void> purchase(PlaySubscriptionPlan plan) => _purchase(plan);
+
+  Future<void> _purchase(PlaySubscriptionPlan? plan, {String? intent}) async {
     syncAccount();
     if (isBusy ||
         deletingAccount ||
         _account == null ||
-        offeredPlan(plan) == null) {
+        (intent == null && offeredPlan(plan) == null)) {
       return;
     }
     final revision = accountRevision;
     final preparation = purchasePreparation;
+    // An explicit choice in the app replaces a pending App Store promotion.
+    _pendingIntent = null;
     _operation = _BillingOperation.purchasing;
     messageKey = null;
     final messageRevision = _messageRevision;
@@ -1175,6 +1280,18 @@ class BillingController extends ChangeNotifier {
         return;
       }
       if (deletingAccount) return;
+      // A promoted purchase supplies a plan name, never a trusted product
+      // or account binding. Read the current price only after authorization.
+      if (intent != null && _purchaseAllowedByServer) {
+        final catalogue = await _gateway.queryPlans();
+        if (!_current(revision) || deletingAccount) return;
+        plan = catalogue
+            .where(
+              (item) =>
+                  item.productId == 'premium' && item.basePlanId == intent,
+            )
+            .firstOrNull;
+      }
       // A known Play receipt does not refuse locally: it may be stale, and
       // the native pre-check reads the receipts again before any payment.
       if (!_purchaseAllowedByServer) {
@@ -1203,6 +1320,10 @@ class BillingController extends ChangeNotifier {
         _publishOutcome(messageRevision, _existingReceiptMessageKey);
         return;
       }
+      if (plan == null) {
+        _publishOutcome(messageRevision, 'billing.offerChanged');
+        return;
+      }
       final sheet = _PaymentSheet(
         _context!.obfuscatedAccountId,
         Set.of(_knownTransactions),
@@ -1226,14 +1347,14 @@ class BillingController extends ChangeNotifier {
     } on PlayBillingException catch (error) {
       if (!_current(revision)) return;
       // An active store subscription of another FuzeVPN account blocks the
-      // checkout: say so and offer the store's management, not a retry.
+      // checkout: first offer recovery when StoreKit can restore a guest.
       if (error.code == 'account_mismatch') {
         _playReceipts = const _UnlinkedReceipts();
       }
       _publishOutcome(messageRevision, switch (error.code) {
         'cancelled' => 'billing.cancelled',
         'price_changed' => 'billing.offerChanged',
-        'account_mismatch' => playExistingReceiptMessageKey,
+        'account_mismatch' => _existingReceiptMessageKey,
         _ => 'billing.purchaseError',
       });
       if (error.code == 'price_changed') {
@@ -1264,6 +1385,14 @@ class BillingController extends ChangeNotifier {
   }
 
   void _queueEvent(PlayBillingEvent event) {
+    if (event.type == 'purchaseIntent') {
+      if (_storeKit != null &&
+          const ['monthly', 'yearly'].contains(event.basePlanId)) {
+        _pendingIntent = event.basePlanId;
+        scheduleMicrotask(_tryIntent);
+      }
+      return;
+    }
     final revision = accountRevision;
     final sheet = _waitingSheet;
     if (_storeKit != null &&
@@ -1326,8 +1455,8 @@ class BillingController extends ChangeNotifier {
     _approvalSheet = null;
   }
 
-  void _refuseReceipt(String key, String refusal) {
-    _resolveApproval();
+  void _refuseReceipt(String key, String refusal, {String? owner}) {
+    if (owner == null || owner == _approvalSheet?.owner) _resolveApproval();
     _unsettledTokens.remove(key);
     _storeRefusals[key] = refusal;
   }
@@ -1371,9 +1500,12 @@ class BillingController extends ChangeNotifier {
     final revision = accountRevision;
     if (event.type == 'revoked') {
       final owner = event.obfuscatedAccountId;
-      if (_storeKit == null || owner == null || !validBillingAccountId(owner)) {
+      if (_storeKit == null) return;
+      if (owner == null) {
+        await _refreshSubscription(revokedRevision: revision);
         return;
       }
+      if (!validBillingAccountId(owner)) return;
       // The signed owner must match the server's binding for this session.
       // Only a new server answer may revoke access, even after a refund.
       final context =
@@ -1400,24 +1532,17 @@ class BillingController extends ChangeNotifier {
       _emit();
       return;
     }
-    // After token rotation the sheet still holds the account binding that
-    // authorized this checkout. Only a matching receipt can be verified.
-    final sheetOwner = fromSheet && _storeKit != null ? sheet.owner : null;
-    if (_context == null &&
-        sheetOwner == null &&
+    if (_storeKit == null &&
+        _context == null &&
         !await _refreshContext(revision)) {
       return;
     }
     if (!_current(revision)) return;
-    final owner = _context?.obfuscatedAccountId ?? sheetOwner;
+    final owner = _context?.obfuscatedAccountId;
     final owned = <PlayPurchase>[];
     var promoted = false;
     for (final purchase in event.purchases) {
-      if (purchase.productId != 'premium' ||
-          owner == null ||
-          purchase.obfuscatedAccountId != owner) {
-        continue;
-      }
+      if (!_mayVerify(purchase, owner)) continue;
       final token = purchase.verificationKey;
       final processing = _processingPurchases[token];
       if (_storeKit != null && purchase.state == 'purchased') {
@@ -1441,8 +1566,7 @@ class BillingController extends ChangeNotifier {
       if (processing == null) owned.add(purchase);
     }
     if (owned.isEmpty) {
-      // Recovery identifies the completed flow independently of receipts held
-      // by other accounts. Those receipts remain excluded from verification.
+      // Only a result for the open sheet ends that presentation.
       if (fromSheet) _waitingSheet = null;
       if (fromSheet || promoted) _emit();
       return;
@@ -1461,6 +1585,54 @@ class BillingController extends ChangeNotifier {
         _emit();
       }
     }
+  }
+
+  bool _hasAccountMismatch(PlayPurchase purchase) =>
+      _storeRefusals[purchase.verificationKey] ==
+      appleAccountMismatchMessageKey;
+
+  // A live refusal covers one payment, not the whole Apple account. Confirm
+  // what the device still holds before offering a switch. This read must not
+  // prompt, submit another verification or finish a transaction.
+  Future<void> _confirmForeignReceipts(
+    StoreKitGateway store,
+    int revision,
+    List<PlayPurchase> observed,
+  ) async {
+    bool eligible() =>
+        _current(revision) &&
+        _storeKitRead == null &&
+        _purchaseAllowedByServer &&
+        subscription?.status == 'inactive' &&
+        !_approvalAsked &&
+        _waitingSheet == null &&
+        observed.every(_hasAccountMismatch);
+    if (!eligible()) return;
+
+    final refused = {
+      for (final p in observed)
+        if (p.state == 'purchased') (p.verificationKey, p.obfuscatedAccountId),
+    };
+    bool confirmed(PlayPurchase p) =>
+        p.productId == 'premium' &&
+        p.state == 'purchased' &&
+        refused.contains((p.verificationKey, p.obfuscatedAccountId));
+
+    try {
+      final current = await store.queryOwnedPurchases();
+      if (!eligible() ||
+          !current.any((p) => !p.unfinishedOnly) ||
+          !current.every(confirmed)) {
+        return;
+      }
+      final unfinished = await store.queryUnfinishedPurchases();
+      if (!eligible() || !unfinished.every(confirmed)) return;
+    } catch (_) {
+      // Partial inventories also throw. A full restore can try again later.
+      return;
+    }
+    _playReceipts = const _UnlinkedReceipts();
+    _inventoryComplete = true;
   }
 
   Future<T> _queueEntitlement<T>(int revision, Future<T> Function() operation) {
@@ -1534,6 +1706,13 @@ class BillingController extends ChangeNotifier {
     _verificationInFlight.remove(purchaseToken)?.result.ignore();
   }
 
+  // StoreKit has already verified the signed transaction on the device.
+  // Only the API can identify its owner (including a tokenless purchase).
+  bool _mayVerify(PlayPurchase purchase, String? owner) =>
+      purchase.productId == 'premium' &&
+      (_storeKit != null ||
+          owner != null && purchase.obfuscatedAccountId == owner);
+
   /// [announceRestore]: false while an automatic restore finds access that
   /// was already granted; it then keeps the message on screen, except for a
   /// purchase of this session that only now settles, a final refusal or an
@@ -1550,6 +1729,7 @@ class BillingController extends ChangeNotifier {
     // A concurrent catalog refresh can temporarily clear _context while this
     // batch waits for the server. Its admitted owner still belongs to the scope.
     final batchOwner = replayOwner ?? _context?.obfuscatedAccountId;
+    var freshConflicts = 0;
     for (final purchase in purchases) {
       if (!_current(revision)) return;
       final key = purchase.verificationKey;
@@ -1557,11 +1737,7 @@ class BillingController extends ChangeNotifier {
       // established for a processing token in this session's memory.
       final expectedOwner =
           batchOwner ?? _processingPurchases[key]?.evidence.obfuscatedAccountId;
-      if (purchase.productId != 'premium' ||
-          expectedOwner == null ||
-          purchase.obfuscatedAccountId != expectedOwner) {
-        continue;
-      }
+      if (!_mayVerify(purchase, expectedOwner)) continue;
       _rememberTransaction(purchase);
       final read = _storeKitRead;
       if (read != null) _observeConfirmation(purchase, read);
@@ -1606,6 +1782,15 @@ class BillingController extends ChangeNotifier {
         // Any server result replaces a previous final refusal.
         _storeRefusals.remove(key);
         if (result.purchaseStatus == 'verified') {
+          if (_unlinkedGuestReceipt == key) _unlinkedGuestReceipt = null;
+          if (!historical &&
+              _storeKit != null &&
+              _playReceipts is _UnlinkedReceipts) {
+            _rememberLinkedReceipt(
+              suspended: purchase.suspended,
+              foreign: false,
+            );
+          }
           _processingPurchases.remove(key)?.cancelTimer();
           _unsettledTokens.remove(key);
           _unverifiedUnfinished.remove(key);
@@ -1638,20 +1823,7 @@ class BillingController extends ChangeNotifier {
             read.startupPending.add(key);
           }
           if (result.purchaseStatus == 'processing') {
-            final item = _processingPurchases.putIfAbsent(
-              key,
-              () => _ProcessingPurchase(evidence),
-            );
-            item.cancelTimer();
-            item.evidence = evidence;
-            final delay = result.retryAfter;
-            item.serverDelay =
-                delay != null &&
-                    delay >= const Duration(seconds: 1) &&
-                    delay <= const Duration(seconds: 60)
-                ? delay
-                : null;
-            _scheduleProcessingRetry(item);
+            _deferVerification(evidence, result.retryAfter);
           } else {
             _processingPurchases.remove(key)?.cancelTimer();
           }
@@ -1663,13 +1835,24 @@ class BillingController extends ChangeNotifier {
         }
       } catch (error) {
         if (_current(revision)) {
-          _processingPurchases.remove(key)?.cancelTimer();
-          // The server binds this store chain to another FuzeVPN account, or
-          // refuses a local Xcode test transaction: no retry
-          // settles it here. It is never finished nor shown as pending. It
-          // blocks checkout with an explanation and the store's management;
-          // a later restore verifies it again.
-          final refusal = _storeRefusalMessageKey(key, error);
+          final seconds = switch (error) {
+            ApiFailure(statusCode: 429) => 60,
+            ApiFailure(statusCode: 503, :final retryAfterSeconds) =>
+              retryAfterSeconds,
+            _ => null,
+          };
+          if (_storeKit != null && seconds != null) {
+            _deferVerification(
+              verification?.liveUpdate ?? purchase,
+              Duration(seconds: seconds),
+            );
+          } else {
+            _processingPurchases.remove(key)?.cancelTimer();
+          }
+          // A refused transaction stays open. It can be verified again in
+          // another session, or after an explicit restore.
+          final (refusal, freshConflict) = _storeRefusalMessageKey(key, error);
+          if (freshConflict) freshConflicts++;
           if (refusal != null) _unverifiedUnfinished.remove(key);
           final unfinished =
               purchase.unfinishedOnly && verification?.liveUpdate == null;
@@ -1695,9 +1878,7 @@ class BillingController extends ChangeNotifier {
             continue;
           }
           if (refusal != null) {
-            // The parent's answer arrived. A final refusal of this current
-            // receipt now explains the block and exposes store management.
-            _refuseReceipt(key, refusal);
+            _refuseReceipt(key, refusal, owner: purchase.obfuscatedAccountId);
           } else {
             _unsettledTokens.add(key);
             _storeRefusals.remove(key);
@@ -1716,18 +1897,39 @@ class BillingController extends ChangeNotifier {
         }
       }
     }
+    // Restores already own both inventory reads. A sheet result or a retry
+    // after processing can reach the same refusal outside a restore.
+    final store = _storeKit;
+    if (!restoring &&
+        store != null &&
+        _current(revision) &&
+        _storeKitRead == null &&
+        purchases.any(_hasAccountMismatch)) {
+      // A cached refusal still blocks checkout after an outage, but cannot
+      // establish ownership of a later signature for the same transaction.
+      _inventoryComplete = false;
+      if (freshConflicts == purchases.length) {
+        await _confirmForeignReceipts(store, revision, purchases);
+      }
+    }
   }
 
   // Only a new receipt decision supersedes a final refusal. An outage during
   // a later restore does not turn a rejected transaction into a pending one.
-  String? _storeRefusalMessageKey(String key, Object error) => switch (error) {
-    ApiFailure(statusCode: 409, code: 'app_store_account_mismatch') =>
-      playExistingReceiptMessageKey,
-    ApiFailure(statusCode: 409, code: 'app_store_test_purchase_not_allowed') =>
-      testPurchaseRejectedMessageKey,
-    ApiException(statusCode: 400 || 409) => null,
-    _ => _storeRefusals[key],
-  };
+  (String?, bool) _storeRefusalMessageKey(String key, Object error) =>
+      switch (error) {
+        ApiFailure(statusCode: 409, code: 'app_store_account_mismatch') =>
+          _storeKit == null
+              ? (playExistingReceiptMessageKey, false)
+              : (appleAccountMismatchMessageKey, true),
+        ApiFailure(
+          statusCode: 409,
+          code: 'app_store_test_purchase_not_allowed',
+        ) =>
+          (testPurchaseRejectedMessageKey, false),
+        ApiException(statusCode: 400 || 409) => (null, false),
+        _ => (_storeRefusals[key], false),
+      };
 
   /// [onAccessRefused] reports a refusal of the initial authenticated read,
   /// before any store prompt or verification. The guest action owning the
@@ -1763,7 +1965,8 @@ class BillingController extends ChangeNotifier {
       // Inventory reads may discover a new period. They do not
       // consume, reset or bring forward the retries of an existing one.
       for (final entry in _processingPurchases.entries) {
-        if (entry.value.attempts < _processingRetryDelays.length) {
+        if (entry.value.attempts < _processingRetryDelays.length ||
+            entry.value.timer != null) {
           preserving.add(entry.key);
         }
       }
@@ -1821,6 +2024,12 @@ class BillingController extends ChangeNotifier {
         unsynced = await _syncReceipts(store);
         if (!_current(revision)) return;
       }
+      if (startup && store != null) {
+        // Subscribe first, then inspect unfinished entries before current
+        // rights. Match both signatures before deciding which are historical.
+        await _storeKitRead!.readQueue(store);
+        if (!_current(revision)) return;
+      }
       final purchases = await _gateway.queryOwnedPurchases();
       if (!_current(revision)) return;
       final premium = purchases.where((p) => p.productId == 'premium').toList();
@@ -1830,7 +2039,7 @@ class BillingController extends ChangeNotifier {
       _reconcileGuestReceipt(premium);
       _restoreUpdates = null;
       final owned = premium
-          .where((p) => p.obfuscatedAccountId == _context!.obfuscatedAccountId)
+          .where((p) => _mayVerify(p, _context!.obfuscatedAccountId))
           .toList();
       _storeKitRead?.owned = owned.map((p) => p.verificationKey).toSet();
       final foreign = premium.length > owned.length;
@@ -1893,6 +2102,18 @@ class BillingController extends ChangeNotifier {
                   purchase.state == 'purchased' &&
                   !_processingPurchases.containsKey(purchase.verificationKey));
         }).toList();
+        final read = _storeKitRead;
+        if (startup && read != null) {
+          toVerify.insertAll(
+            0,
+            read.queued!.where(
+              (p) =>
+                  p.state == 'purchased' &&
+                  !p.acknowledged &&
+                  !read.owned!.contains(p.verificationKey),
+            ),
+          );
+        }
         if (toVerify.isNotEmpty) {
           await _verify(
             toVerify,
@@ -1907,7 +2128,13 @@ class BillingController extends ChangeNotifier {
           final suspended =
               updates.values.any((p) => p.suspended) ||
               toVerify.any((p) => p.suspended);
-          _rememberLinkedReceipt(suspended: suspended, foreign: foreign);
+          if (store != null &&
+              [...owned, ...updates.values].every(_hasAccountMismatch)) {
+            _playReceipts = const _UnlinkedReceipts();
+            dismissDeferred = _deferred && userInitiated && unsynced == null;
+          } else {
+            _rememberLinkedReceipt(suspended: suspended, foreign: foreign);
+          }
         }
       }
     } on IncompleteStoreKitInventory catch (partial) {
@@ -1988,7 +2215,7 @@ class BillingController extends ChangeNotifier {
     if (read.startupPending.isEmpty || !eligible()) return;
     final candidates = {
       for (final p in unfinished)
-        if (p.obfuscatedAccountId == owner &&
+        if (_mayVerify(p, owner) &&
             p.unfinishedOnly &&
             !p.acknowledged &&
             read.startupPending.contains(p.verificationKey) &&
@@ -2013,7 +2240,7 @@ class BillingController extends ChangeNotifier {
     if (!_unsettledPurchase && _messageKey == 'billing.pending') {
       _messageKey = null;
     }
-    if (!current.any((p) => p.obfuscatedAccountId == owner)) {
+    if (!current.any((p) => _mayVerify(p, owner))) {
       _playReceipts = current.isEmpty
           ? const _NoReceipts()
           : const _UnlinkedReceipts();
@@ -2022,11 +2249,7 @@ class BillingController extends ChangeNotifier {
 
   // A revocation notification has no transaction ID. Retire only outstanding
   // retries absent from both complete inventories and from concurrent updates.
-  void _reconcileWithdrawn(
-    _StoreKitRead read,
-    List<PlayPurchase> unfinished,
-    String owner,
-  ) {
+  void _reconcileWithdrawn(_StoreKitRead read, List<PlayPurchase> unfinished) {
     final current = subscription;
     if (!_inventoryComplete ||
         current == null ||
@@ -2039,9 +2262,6 @@ class BillingController extends ChangeNotifier {
       ..removeAll(read.owned!)
       ..removeAll(unfinished.map((p) => p.verificationKey));
     for (final key in missing) {
-      if (_processingPurchases[key]?.evidence.obfuscatedAccountId != owner) {
-        continue;
-      }
       _processingPurchases.remove(key)?.cancelTimer();
       _unverifiedUnfinished.remove(key);
       _unsettledTokens.remove(key);
@@ -2056,6 +2276,7 @@ class BillingController extends ChangeNotifier {
     bool announceRestore = true,
   }) async {
     final read = _storeKitRead;
+    if (read == null) return;
     _inventoryComplete = false;
     try {
       final context = guest
@@ -2067,16 +2288,10 @@ class BillingController extends ChangeNotifier {
           !validBillingAccountId(context.obfuscatedAccountId)) {
         return;
       }
-      List<PlayPurchase> pending;
-      var complete = true;
-      try {
-        pending = await store.queryUnfinishedPurchases();
-      } on IncompleteStoreKitInventory catch (partial) {
-        pending = partial.purchases;
-        complete = false;
-      }
+      await read.readQueue(store);
+      final pending = read.queued!;
       if (!_current(revision) || !identical(read, _storeKitRead)) return;
-      if (complete && read?.owned != null) {
+      if (read.queueComplete && read.owned != null) {
         // A guest's earlier payment can still settle at its deadline, even
         // if the device now presents another store account's receipts.
         _unverifiedUnfinished.retainAll({
@@ -2093,8 +2308,7 @@ class BillingController extends ChangeNotifier {
         replayOwner: context.obfuscatedAccountId,
         announceRestore: announceRestore,
       );
-      if (complete &&
-          read != null &&
+      if (read.queueComplete &&
           _current(revision) &&
           identical(read, _storeKitRead)) {
         await _reconcileStartup(
@@ -2105,7 +2319,7 @@ class BillingController extends ChangeNotifier {
         );
         if (_current(revision) && identical(read, _storeKitRead)) {
           _inventoryComplete = read.owned != null;
-          _reconcileWithdrawn(read, pending, context.obfuscatedAccountId);
+          _reconcileWithdrawn(read, pending);
         }
       }
     } catch (_) {
@@ -2154,6 +2368,10 @@ class BillingController extends ChangeNotifier {
   Future<void> onAppResumed() async {
     syncAccount();
     _foreground = true;
+    if (_pendingIntent != null) scheduleMicrotask(_tryIntent);
+    if (_processingPurchases.values.any((item) => item.due)) {
+      scheduleMicrotask(() => _retryProcessing(accountRevision));
+    }
     final report = _reportedResume;
     _reportedResume = null;
     final bool? leftScreen;
@@ -2184,7 +2402,8 @@ class BillingController extends ChangeNotifier {
 
   void onAppPaused() {
     _foreground = false;
-    _cancelProcessingTimers();
+    // Keep the StoreKit deadline, but never start a request in background.
+    if (_storeKit == null) _cancelProcessingTimers();
   }
 
   /// Reported by the lifecycle relay for every state other than resumed:

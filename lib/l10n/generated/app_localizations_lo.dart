@@ -2590,6 +2590,25 @@ class AppLocalizationsLo extends AppLocalizations {
       'ການສະໝັກໃຊ້ງານປັດຈຸບັນຂອງທ່ານມີຍອດຄ້າງຊຳລະ. ກະລຸນາຊຳລະກ່ອນເລີ່ມການສະໝັກໃຊ້ງານໃໝ່.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'ເຂົ້າສູ່ລະບົບເພື່ອເຊື່ອມໂຍງການຊື້ນີ້ກັບບັນຊີຂອງທ່ານ ຫຼື ສືບຕໍ່ໃນຖານະແຂກ.';
+
+  @override
+  String get guest_credentialRejected =>
+      'ບັນຊີແຂກນີ້ໃຊ້ບໍ່ໄດ້ອີກຕໍ່ໄປ. ເຂົ້າສູ່ລະບົບ ຫຼື ສ້າງບັນຊີແຂກໃໝ່.';
+
+  @override
+  String get guest_continueAsGuest => 'ສືບຕໍ່ໃນຖານະແຂກ';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'ການຊື້ນີ້ເປັນຂອງບັນຊີ FuzeVPN ອື່ນ. ເຂົ້າສູ່ບັນຊີນັ້ນ ຫຼື ກູ້ຄືນການຊື້ເພື່ອເອົາບັນຊີແຂກຄືນ.';
+
+  @override
+  String get apple_emailRequired =>
+      'Apple ຕ້ອງໃຫ້ທີ່ຢູ່ອີເມວເພື່ອສ້າງບັນຊີຂອງທ່ານ.';
+
+  @override
   String get account_deletionPassword =>
       'ກະລຸນາປ້ອນລະຫັດຜ່ານຂອງທ່ານເພື່ອຢືນຢັນການລຶບບັນຊີ.';
 

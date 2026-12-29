@@ -167,7 +167,12 @@ void main() {
     await billing.onAppResumed();
     expect(billing.holdsOnlyForeignReceipts, isTrue);
     await tester.pump(_delay);
-    expect(api.count('verify'), 1);
+    // Both restores send the foreign receipt, never retrying the withdrawn one.
+    expect(api.verified, [
+      _queued.purchaseToken,
+      paidReceipt.purchaseToken,
+      paidReceipt.purchaseToken,
+    ]);
     expect(shop.finished, isEmpty);
   }, variant: ios);
 
@@ -238,6 +243,66 @@ void main() {
     expect(billing.hasUnsettledPurchase, isFalse);
   }, variant: ios);
 
+  testWidgets('a delayed mismatch checks local ownership at Retry-After', (
+    tester,
+  ) async {
+    start();
+    await billing.loadPlans();
+    await billing.purchase(billing.plans.first);
+    shop.owned = [_current];
+    shop.unfinished = [_queued];
+    api.verification = _processing;
+    shop.answer('purchases', [_current]);
+    await tester.pump();
+    api.verification = null;
+    api.down['verify'] = refusal(409, 'app_store_account_mismatch');
+    const tick = Duration(milliseconds: 1);
+    await tester.pump(_delay - tick);
+    expect(api.count('verify'), 1);
+    expect(billing.hasUnsettledPurchase, isTrue);
+    expect(billing.holdsOnlyForeignReceipts, isFalse);
+    await tester.pump(tick);
+    expect(api.count('verify'), 2);
+    expect(billing.holdsOnlyForeignReceipts, isTrue);
+    expect(billing.canManagePlaySubscription, isFalse);
+    expect(billing.subscription?.hasAccess, isFalse);
+    expect(shop.reads, isNot(contains('sync')));
+    expect(shop.finished, isEmpty);
+  }, variant: ios);
+
+  testWidgets('a cached refusal cannot confirm a different StoreKit owner', (
+    tester,
+  ) async {
+    start();
+    await billing.loadPlans();
+    await billing.purchase(billing.plans.first);
+    shop.owned = [_current];
+    shop.partialQueue = true;
+    api.down['verify'] = refusal(409, 'app_store_account_mismatch');
+    shop.answer('purchases', [_current]);
+    await tester.pump();
+    expect(billing.storeAccountMismatch, isTrue);
+    expect(billing.holdsOnlyForeignReceipts, isFalse);
+
+    final changed = PlayPurchase(
+      productId: 'premium',
+      purchaseToken: 'new-signature',
+      storeKitTransactionId: _current.storeKitTransactionId,
+      state: 'purchased',
+      obfuscatedAccountId: paidOwner,
+      acknowledged: false,
+    );
+    shop.owned = [changed];
+    shop.partialQueue = false;
+    api.down['verify'] = refusal(503, 'app_store_unavailable');
+    shop.answer('purchases', [changed]);
+    await tester.pump();
+    expect(api.count('verify'), 2);
+    expect(billing.playCheckoutBlocked, isTrue);
+    expect(billing.holdsOnlyForeignReceipts, isFalse);
+    expect(shop.finished, isEmpty);
+  }, variant: ios);
+
   testWidgets('a new login does not inherit a previous session refusal', (
     tester,
   ) async {
@@ -288,7 +353,7 @@ void main() {
   for (final (code, message) in [
     (
       'app_store_account_mismatch',
-      BillingController.playExistingReceiptMessageKey,
+      BillingController.appleAccountMismatchMessageKey,
     ),
     (
       'app_store_test_purchase_not_allowed',
@@ -304,12 +369,13 @@ void main() {
       api.subscription = subscriptionOf('paypal', 'expired');
       await billing.loadPlans();
       expect(billing.playCheckoutBlockedMessageKey, message);
-      expect(billing.canManagePlaySubscription, isTrue);
+      final canManage = code != 'app_store_account_mismatch';
+      expect(billing.canManagePlaySubscription, canManage);
       await billing.purchase(billing.plans.first);
       expect(shop.launches, 0);
       expect(billing.messageKey, message);
       await billing.openManagement();
-      expect(shop.managementOpened, 1);
+      expect(shop.managementOpened, canManage ? 1 : 0);
       api.down['verify'] = refusal(503);
       await billing.restorePurchases();
       expect(billing.playCheckoutBlockedMessageKey, message);
@@ -322,7 +388,7 @@ void main() {
       shop.readFailure = const PlayBillingException('unavailable');
       await billing.onAppResumed();
       expect(billing.purchaseAllowed, isFalse);
-      expect(billing.canManagePlaySubscription, isTrue);
+      expect(billing.canManagePlaySubscription, canManage);
       shop.readFailure = null;
       await billing.onAppResumed();
       expect(billing.purchaseAllowed, isTrue);

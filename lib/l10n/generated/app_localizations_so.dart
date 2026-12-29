@@ -2669,6 +2669,25 @@ class AppLocalizationsSo extends AppLocalizations {
       'Lacag aan la bixin ayaa ku taal isdiiwaangelintaada hadda. Bixi ka hor intaadan mid cusub bilaabin.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'Gal si aad iibsigan ugu xirto akoonkaaga ama u sii wad marti ahaan.';
+
+  @override
+  String get guest_credentialRejected =>
+      'Gelitaankan martida hadda lama heli karo. Gal ama samee akoon marti oo cusub.';
+
+  @override
+  String get guest_continueAsGuest => 'U sii wad marti ahaan';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'Iibsigan waxaa iska leh akoon kale oo FuzeVPN ah. Gal akoonkaas ama soo celi iibsiyada si aad dib ugu hesho akoon marti.';
+
+  @override
+  String get apple_emailRequired =>
+      'Apple waa inay bixisaa cinwaan iimayl si loo abuuro akoonkaaga.';
+
+  @override
   String get account_deletionPassword =>
       'Geli eraygaaga sirta si aad u xaqiijiso tirtirista akoonkaaga.';
 

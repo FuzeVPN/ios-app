@@ -2649,6 +2649,25 @@ class AppLocalizationsBg extends AppLocalizations {
       'Имате неизвършено плащане по текущия си абонамент. Уредете го, преди да започнете нов.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'Влезте, за да свържете тази покупка с профила си, или продължете като гост.';
+
+  @override
+  String get guest_credentialRejected =>
+      'Този достъп за гости вече не е наличен. Влезте или създайте нов профил за гост.';
+
+  @override
+  String get guest_continueAsGuest => 'Продължете като гост';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'Тази покупка принадлежи на друг профил във FuzeVPN. Влезте в него или възстановете покупките, за да си върнете достъпа до профил за гост.';
+
+  @override
+  String get apple_emailRequired =>
+      'Apple трябва да предостави имейл адрес, за да създадем профила ви.';
+
+  @override
   String get account_deletionPassword =>
       'Въведете паролата си, за да потвърдите изтриването на акаунта си.';
 

@@ -2569,6 +2569,25 @@ class AppLocalizationsIg extends AppLocalizations {
       'Enwere ụgwọ a na-akwụbeghị maka ndebanye gị nke ugbu a. Kwụọ ya tupu ị malite nke ọhụrụ.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'Banye iji jikọta ihe ị zụtara a na akaụntụ gị ma ọ bụ gaa n’ihu dị ka onye ọbịa.';
+
+  @override
+  String get guest_credentialRejected =>
+      'Ị gaghị ejikwa akaụntụ onye ọbịa a ọzọ. Banye ma ọ bụ mepụta akaụntụ onye ọbịa ọhụrụ.';
+
+  @override
+  String get guest_continueAsGuest => 'Gaa n’ihu dị ka onye ọbịa';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'Ihe ị zụtara a bụ nke akaụntụ FuzeVPN ọzọ. Banye na akaụntụ ahụ ma ọ bụ weghachi ihe ị zụtara iji nwetaghachi akaụntụ onye ọbịa.';
+
+  @override
+  String get apple_emailRequired =>
+      'Apple ga-enye adreesị ozi ịntanetị ka e nwee ike ịmepụta akaụntụ gị.';
+
+  @override
   String get account_deletionPassword =>
       'Tinye paswọọdụ gị iji kwado nhichapụ akaụntụ gị.';
 

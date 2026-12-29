@@ -697,6 +697,8 @@ class _UiController extends ChangeNotifier implements VpnAppController {
   final registration = Completer<bool>();
   @override
   final googleAuth = GoogleAuthController();
+  @override
+  GoogleAuthController? get appleAuth => null;
   bool _busy = false;
   bool _signedIn = false;
   UserProfile? _profile;

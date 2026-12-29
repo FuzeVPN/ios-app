@@ -7,9 +7,11 @@ sont deux opérations distinctes.
 | Compte | Requête iOS |
 |---|---|
 | [Inscrit avec un mot de passe](#compte-inscrit) | `POST /v1/account/delete` |
+| Inscrit lié à Apple, après ouverture | `POST /v1/account/delete` avec `reauth_token` |
 | [Invité](#compte-invité) | `POST /v1/me/deletion-requests` |
 
-Les tests du client simulent l’API. Si la route de suppression d’un invité
+La suppression invitée est ouverte dans l’API 073. Les tests simulent le service.
+Si la route de suppression d’un invité
 est indisponible, l’app propose de contacter le support. Avant soumission,
 vérifier avec le service cible qu’un invité peut lancer la suppression
 depuis l’app ([règle 5.1.1(v)](https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage)).
@@ -29,14 +31,23 @@ Google Play, le lien ouvre la gestion dans la boutique concernée. Pour
 lien vers le portail de paiement. Dans les autres cas, l’avertissement reste
 neutre. Annuler la boîte ou ouvrir la gestion n’envoie aucune suppression.
 
-Un inscrit saisit son mot de passe FuzeVPN. L’app le transmet uniquement à
+**Après ouverture de la connexion Apple**, un inscrit dont `linked_identities`
+contient `apple` peut confirmer la suppression avec Apple. La session réserve
+un contexte, demande un défi natif `purpose=delete` et envoie la réponse
+d’Apple à `/v1/auth/apple/verify`. Seule la réponse `200 reauthenticated`
+donne la preuve temporaire. La demande finale transmet `{"reauth_token":"art_…"}`
+avec la session du même compte. Une annulation ou un refus du défi n’envoie
+aucune demande de suppression. La preuve reste en mémoire pour cette action.
+Le bouton reste masqué pendant la fermeture `503 apple_auth_disabled`.
+
+Pour confirmer par mot de passe, un inscrit saisit son mot de passe FuzeVPN. L’app le transmet uniquement à
 la route de suppression et vide le champ dès la confirmation. **Mot de passe
 oublié ?** demande un lien de réinitialisation pour l’adresse du compte.
 Si le service exige un défi `password_reset`, l’app attend sa réussite et
 une confirmation explicite avant un second envoi. Une annulation ou une
 expiration interrompt ce parcours.
 
-Pour un compte sans mot de passe FuzeVPN (`has_password` faux dans
+Sans confirmation Apple disponible, pour un compte sans mot de passe FuzeVPN (`has_password` faux dans
 `/v1/me`), par exemple créé avec Google seul, la boîte propose ce lien et
 masque le champ et le bouton de suppression. Après avoir choisi un mot de
 passe, se reconnecter puis redemander la suppression. Dès la réponse,
@@ -44,8 +55,7 @@ la boîte défile jusqu’au début du résultat de l’envoi. En cas d’échec
 elle propose **Contacter le support**. L’app ne demande jamais le mot
 de passe Google.
 
-En cas d’échec, **Réessayer** exige une nouvelle saisie du mot de passe pour
-un inscrit. Un mot de passe refusé rouvre directement la première boîte avec
+En cas d’échec, **Réessayer** exige une nouvelle preuve pour un inscrit. Un mot de passe refusé rouvre directement la première boîte avec
 l’erreur sous le champ. En cas d’erreur 500, la boîte de suppression ou de
 réinitialisation permet de copier la référence d’assistance si elle est
 disponible et valide.
@@ -99,12 +109,12 @@ Cache-Control: no-store
 | Réponse | Comportement |
 |---|---|
 | 202 | Le service a enregistré la demande de manière durable. L’app indique son acceptation. |
-| 204 | La suppression est terminée. L’app indique l’acceptation de la demande. |
+| 204 (compatibilité) | La suppression est terminée. L’app indique l’acceptation de la demande. |
 | 404 ou 409 `account_login_required` | La route manque ou refuse les invités. L’app propose de contacter le support, sans nouvel essai. |
 | 409 `billing_operation_in_progress`, 429, autre statut, délai dépassé ou erreur réseau | Comme pour un inscrit. |
 
 La route de l’inscrit ne permet pas de supprimer un invité. Le contrat
-proposé pour la route invitée prévoit les contrôles suivants.
+073 pour la route invitée prévoit les contrôles suivants.
 
 1. Identifier le compte par la session invitée et exiger `{"confirm":true}`.
    Refuser une session inscrite et une confirmation absente ou invalide.

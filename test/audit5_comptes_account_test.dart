@@ -26,6 +26,9 @@ void main() {
     return h;
   }
 
+  Future<bool> chooseGuest(AccountsHarness h) =>
+      h.controller.continueAsGuest(termsAccepted: true, privacyAccepted: true);
+
   group('VPN right of a registered account', () {
     void grant(AccountsHarness h) => h.server.sessions['stored-token'] =
         const UserProfile(userId: 'registered-user', emailVerified: true);
@@ -295,7 +298,28 @@ void main() {
       return h.controller.beginGuestPurchase(h.shop.plans.first);
     }
 
-    for (final status in [401, 403, 404, 410]) {
+    test(
+      '401 requests consent before replacing the guest credential',
+      () async {
+        final h = AccountsHarness()..keepOldCredential();
+        h.server.refusedCredentials[oldCredential] = unauthorized;
+        await started(h);
+        expect(h.controller.guestMessageKey, 'guest.credentialRejected');
+        expect(h.controller.needsGuestChoice, isTrue);
+        expect(h.server.credentials, [oldCredential]);
+        expect(h.store.credential, oldCredential);
+        expect(await buy(h), isFalse);
+        expect(h.server.credentials, isEmpty);
+        expect(await chooseGuest(h), isTrue);
+        expect(h.server.consents.last, (true, true));
+        expect(h.store.credential, isNot(oldCredential));
+        expect(h.shop.launches, 0);
+        expect(await buy(h), isTrue);
+        expect(h.shop.launches, 1);
+      },
+    );
+
+    for (final status in [403, 404, 410]) {
       test('refused for good ($status) opens another guest once', () async {
         final h = AccountsHarness()..keepOldCredential();
         h.server.refusedCredentials[oldCredential] = refusal(status);
@@ -371,8 +395,11 @@ void main() {
         ..[oldCredential] = refusal(401)
         ..['pending-credential'] = refusal(401);
       await started(h);
-      expect(await buy(h), isFalse);
+      expect(await chooseGuest(h), isFalse);
       expect(h.server.credentials, [oldCredential, 'pending-credential']);
+      expect(h.controller.needsGuestChoice, isTrue);
+      expect(await chooseGuest(h), isTrue);
+      expect(h.store.credential, isNot('pending-credential'));
       expect(await buy(h), isTrue);
       expect(h.shop.launches, 1);
     });
@@ -390,10 +417,173 @@ void main() {
       expect(h.controller.isSignedIn, isFalse);
       expect(h.store.credential, oldCredential);
 
+      expect(h.controller.needsGuestChoice, isTrue);
+      expect(await chooseGuest(h), isTrue);
       expect(await buy(h), isTrue);
       expect(h.shop.launches, 1);
       expect(h.store.credential, isNot(oldCredential));
     });
+  });
+
+  group('App Store receipts without appAccountToken', () {
+    const receipt = PlayPurchase(
+      productId: 'premium',
+      purchaseToken: 'jws-no-account',
+      storeKitTransactionId: '100',
+      state: 'purchased',
+      obfuscatedAccountId: null,
+      acknowledged: false,
+    );
+
+    Future<AccountsHarness> unclaimed() async {
+      final h = await started(
+        AccountsHarness(shop: LaunchCheckGateway()..owned = [receipt]),
+      );
+      h.server.down['guest-restore'] = refusal(
+        409,
+        'app_store_purchase_unclaimed',
+      );
+      expect(await h.controller.restoreGuestPurchases(), isFalse);
+      expect(h.controller.guestMessageKey, 'guest.purchaseUnclaimed');
+      expect(h.controller.needsGuestChoice, isTrue);
+      expect(h.controller.canManageUnlinkedGuestReceipt, isFalse);
+      expect(h.server.count('guest-restore'), 1);
+      expect(h.server.count('guest'), 0);
+      expect(h.server.verifications, isEmpty);
+      expect(h.store.credential, isNull);
+      expect(h.store.autoResume, isFalse);
+      return h;
+    }
+
+    test('asks the API even if no owner is visible to StoreKit', () async {
+      final h = await started(AccountsHarness()..shop.owned = [receipt]);
+      await h.controller.restoreGuestPurchases();
+      await pumpEventQueue();
+      expect(h.server.count('guest-restore'), 1);
+      expect(h.server.count('guest'), 0);
+      expect(h.controller.profile?.isGuest, isTrue);
+      expect(h.server.verifications, [
+        (h.controller.token, receipt.purchaseToken),
+      ]);
+      expect(h.controller.canManageUnlinkedGuestReceipt, isFalse);
+    });
+
+    test(
+      'a guest choice needs both consents and verifies the same receipt once',
+      () async {
+        final h = await unclaimed();
+        final credential = h.store.pendingCredential;
+        expect(credential, isNotNull);
+        for (final (terms, privacy) in [(false, true), (true, false)]) {
+          expect(
+            await h.controller.continueAsGuest(
+              termsAccepted: terms,
+              privacyAccepted: privacy,
+            ),
+            isFalse,
+          );
+        }
+        expect(h.server.count('guest'), 0);
+        expect(h.controller.isSignedIn, isFalse);
+        expect(await chooseGuest(h), isTrue);
+        await pumpEventQueue();
+        expect(h.server.consents, [(true, true)]);
+        expect(h.store.credential, credential);
+        expect(h.store.pendingCredential, isNull);
+        expect(h.controller.profile?.isGuest, isTrue);
+        expect(h.controller.needsGuestChoice, isFalse);
+        expect(await chooseGuest(h), isFalse);
+        expect(h.server.verifications, [
+          (h.controller.token, receipt.purchaseToken),
+        ]);
+        expect(h.shop.launches, 0);
+      },
+    );
+
+    for (final stillOwned in [true, false]) {
+      test(
+        'login binds the purchase without creating a guest (owned=$stillOwned)',
+        () async {
+          final h = await unclaimed();
+          if (!stillOwned) h.shop.owned = [];
+          expect(
+            await h.controller.signIn(
+              email: 'account@example.test',
+              password: 'fixture-password',
+            ),
+            isTrue,
+          );
+          await pumpEventQueue();
+          expect(h.controller.profile?.isGuest, isFalse);
+          expect(h.controller.needsGuestChoice, isFalse);
+          expect(h.controller.guestMessageKey, isNull);
+          expect(h.server.count('guest'), 0);
+          expect(h.server.verifications, [
+            ('login-token', receipt.purchaseToken),
+          ]);
+          expect(await chooseGuest(h), isFalse);
+        },
+      );
+    }
+
+    test(
+      'a failed profile read after restore leaves the personal account intact',
+      () async {
+        final h = await started(AccountsHarness.registered(canUseVpn: false));
+        h.server.once['verify'] = [refusal(409, 'app_store_account_mismatch')];
+        h.shop.owned = [receipt];
+        final c = h.controller;
+        await c.restoreAccountPurchases();
+        expect(c.canRestoreWithFreshGuestCredential, isTrue);
+        h.server.down['me'] = networkDown;
+        expect(await c.restoreWithFreshGuestCredential(), isFalse);
+        expect(h.server.count('guest-restore'), 1);
+        expect(c.profile?.userId, 'registered-user');
+        expect(c.token, 'stored-token');
+        expect(h.store.session?.accessToken, 'stored-token');
+        expect(h.store.pendingCredential, isNotNull);
+      },
+    );
+
+    for (final failed in [false, true]) {
+      test(
+        'a personal session only switches on confirmed guest recovery (failed=$failed)',
+        () async {
+          final h = await started(AccountsHarness.registered(canUseVpn: false));
+          h.server.once['verify'] = [
+            refusal(409, 'app_store_account_mismatch'),
+          ];
+          h.shop.owned = [receipt];
+          final c = h.controller;
+          await c.restoreAccountPurchases();
+          expect(c.billing.storeAccountMismatch, isTrue);
+          expect(c.billing.canManagePlaySubscription, isFalse);
+          expect(c.canRestoreWithFreshGuestCredential, isTrue);
+          expect(c.profile?.userId, 'registered-user');
+          expect(h.server.count('guest-restore'), 0);
+          if (failed) {
+            h.server.down['guest-restore'] = refusal(
+              409,
+              'app_store_account_mismatch',
+            );
+          }
+          await c.restoreWithFreshGuestCredential();
+          await pumpEventQueue();
+          expect(h.server.count('guest-restore'), 1);
+          if (failed) {
+            expect(c.profile?.userId, 'registered-user');
+            expect(c.token, 'stored-token');
+            expect(c.billing.canManagePlaySubscription, isTrue);
+          } else {
+            expect(c.profile?.isGuest, isTrue);
+            expect(h.server.verifications.last, (
+              c.token,
+              receipt.purchaseToken,
+            ));
+          }
+        },
+      );
+    }
   });
 
   group('receipt whose owner opens no account any more', () {
@@ -419,15 +609,26 @@ void main() {
       ('a plan', choosePlan),
       ('the restore', restore),
     ]) {
-      test('$name offers the store management, never a payment', () async {
-        final h = await visitor('app_store_account_mismatch');
-        await action(h);
-        expect(h.controller.guestMessageKey, 'billing.playReceiptUnlinked');
-        expect(h.controller.canManageUnlinkedGuestReceipt, isTrue);
-        expect(h.shop.launches, 0);
-        await h.controller.openUnlinkedGuestReceiptManagement();
-        expect(h.shop.managementOpened, 1);
-      });
+      test(
+        '$name waits for two mismatches before offering management',
+        () async {
+          final h = await visitor('app_store_account_mismatch');
+          await action(h);
+          expect(h.controller.guestMessageKey, 'billing.appleAccountMismatch');
+          expect(h.controller.canManageUnlinkedGuestReceipt, isFalse);
+          expect(h.controller.canRestoreWithFreshGuestCredential, isTrue);
+          await h.controller.openUnlinkedGuestReceiptManagement();
+          expect(h.shop.managementOpened, 0);
+          expect(await h.controller.restoreWithFreshGuestCredential(), isFalse);
+          expect(h.server.credentials.toSet(), hasLength(2));
+          expect(h.controller.canRestoreWithFreshGuestCredential, isFalse);
+          expect(h.controller.guestMessageKey, 'billing.playReceiptUnlinked');
+          expect(h.controller.canManageUnlinkedGuestReceipt, isTrue);
+          expect(h.shop.launches, 0);
+          await h.controller.openUnlinkedGuestReceiptManagement();
+          expect(h.shop.managementOpened, 1);
+        },
+      );
 
       test('$name still asks for the sign-in of a registered owner', () async {
         final h = await visitor('account_login_required');

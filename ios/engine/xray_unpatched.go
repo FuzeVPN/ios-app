@@ -4,9 +4,15 @@
 
 package main
 
+import "context"
+
 // Built against the pristine Xray-core module (host unit tests, go vet).
 // The relay then refuses to start, exactly as with a missing version stamp:
 // only tools/build-engine.sh produces a Stealth-capable engine.
 const xrayPatchApplied = false
 
 func newDialerScope() dialerScope { return nil }
+
+func newUDPFlowContext(ctx context.Context) (context.Context, udpFlowScope) {
+	return ctx, nil
+}

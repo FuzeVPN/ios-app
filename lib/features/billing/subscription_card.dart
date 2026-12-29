@@ -12,6 +12,7 @@ import '../../l10n/app_formats.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../widgets/fuze_brand.dart';
 import '../../widgets/fuze_design.dart';
+import '../../widgets/guest_recovery_choice.dart';
 import '../../widgets/notice_card.dart';
 import '../../widgets/verification_banner.dart';
 import '../../widgets/vpn_disclosure_text.dart';
@@ -31,6 +32,7 @@ bool showPendingPayment(BillingController billing, String? message) =>
 VoidCallback? subscriptionManagementAction(VpnAppController app) {
   final billing = app.billing;
   if (!billing.supportsPlay) return null;
+  if (app.canRestoreWithFreshGuestCredential) return null;
   if (app.canManageUnlinkedGuestReceipt) {
     return app.openUnlinkedGuestReceiptManagement;
   }
@@ -264,11 +266,23 @@ class SubscriptionCard extends StatelessWidget {
                 runSpacing: 4,
                 alignment: WrapAlignment.center,
                 children: <Widget>[
+                  if (appController.canRestoreWithFreshGuestCredential)
+                    TextButton(
+                      key: const ValueKey('subscription-switch-account'),
+                      onPressed: canRestore && appController.canSwitchForRestore
+                          ? () => openFuzeSignIn(context, appController)
+                          : null,
+                      child: Text(context.copy('action.login')),
+                    ),
                   if (controller.supportsPlay)
                     TextButton(
                       key: const ValueKey('subscription-restore'),
-                      onPressed: canRestore
+                      onPressed: !canRestore
+                          ? null
+                          : !appController.canRestoreWithFreshGuestCredential
                           ? appController.restoreAccountPurchases
+                          : appController.canSwitchForRestore
+                          ? appController.restoreWithFreshGuestCredential
                           : null,
                       child: Text(
                         context.copy(
@@ -493,6 +507,8 @@ class _SubscriptionPaywallPageState extends State<SubscriptionPaywallPage> {
     final plan = billing.offeredPlan(_selectedOffer);
     if (_left ||
         _acting ||
+        controller.needsGuestChoice ||
+        controller.canRestoreWithFreshGuestCredential ||
         controller.isGuestActionBusy ||
         billing.isBusy ||
         billing.subscription?.hasAccess == true ||
@@ -556,6 +572,10 @@ class _SubscriptionPaywallPageState extends State<SubscriptionPaywallPage> {
     final controller = widget.controller;
     // A guest never activated restores as without an account: the receipt may
     // belong to the guest that paid on another device.
+    if (controller.canRestoreWithFreshGuestCredential) {
+      await _act(controller.restoreWithFreshGuestCredential);
+      return _showResult();
+    }
     if (controller.canShowHome) {
       controller.dismissGuestOutcome();
       await _act(controller.restoreAccountPurchases);
@@ -653,6 +673,8 @@ class _SubscriptionPaywallPageState extends State<SubscriptionPaywallPage> {
                   guestMessage == 'billing.verifying'));
       final selected = billing.offeredPlan(_selectedOffer);
       final canPurchase =
+          !controller.needsGuestChoice &&
+          !controller.canRestoreWithFreshGuestCredential &&
           !busy &&
           !hasAccess &&
           selected != null &&
@@ -861,13 +883,18 @@ class _SubscriptionPaywallPageState extends State<SubscriptionPaywallPage> {
                                 key: const ValueKey(
                                   'subscription-selection-restore',
                                 ),
-                                onPressed: busy ? null : _restorePurchases,
+                                onPressed:
+                                    busy || !controller.canSwitchForRestore
+                                    ? null
+                                    : _restorePurchases,
                                 child: Text(
                                   context.copy('billing.restore'),
                                   textAlign: TextAlign.center,
                                 ),
                               ),
-                            if ((controller.guestMessageKey ==
+                            if (controller.needsGuestChoice ||
+                                controller.canRestoreWithFreshGuestCredential ||
+                                (controller.guestMessageKey ==
                                         'guest.loginRequired' &&
                                     (!controller.isSignedIn ||
                                         profile?.isGuest == true ||
@@ -876,12 +903,17 @@ class _SubscriptionPaywallPageState extends State<SubscriptionPaywallPage> {
                                     !controller.isSignedIn))
                               OutlinedButton(
                                 key: const ValueKey('subscription-sign-in'),
-                                onPressed: busy ? null : _signIn,
+                                onPressed:
+                                    busy || !controller.canSwitchForRestore
+                                    ? null
+                                    : _signIn,
                                 child: Text(
                                   context.copy('action.login'),
                                   textAlign: TextAlign.center,
                                 ),
                               ),
+                            if (controller.needsGuestChoice)
+                              GuestRecoveryChoice(controller: controller),
                             if (manage != null)
                               OutlinedButton(
                                 key: const ValueKey(

@@ -2621,6 +2621,25 @@ class AppLocalizationsId extends AppLocalizations {
       'Ada pembayaran yang belum lunas untuk langganan Anda saat ini. Lunasi dulu sebelum memulai langganan baru.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'Masuk untuk menautkan pembelian ini ke akun Anda atau lanjutkan sebagai tamu.';
+
+  @override
+  String get guest_credentialRejected =>
+      'Akses tamu ini tidak lagi tersedia. Masuk atau buat akun tamu baru.';
+
+  @override
+  String get guest_continueAsGuest => 'Lanjutkan sebagai tamu';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'Pembelian ini milik akun FuzeVPN lain. Masuk ke akun tersebut atau pulihkan pembelian untuk mendapatkan kembali akun tamu.';
+
+  @override
+  String get apple_emailRequired =>
+      'Apple harus memberikan alamat email untuk membuat akun Anda.';
+
+  @override
   String get account_deletionPassword =>
       'Masukkan kata sandi Anda untuk mengonfirmasi penghapusan akun.';
 
