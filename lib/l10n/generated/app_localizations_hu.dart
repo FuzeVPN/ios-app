@@ -2640,6 +2640,25 @@ class AppLocalizationsHu extends AppLocalizations {
       'A jelenlegi előfizetéséhez rendezetlen fizetés tartozik. Rendezze, mielőtt új előfizetést indítana.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'Jelentkezz be, hogy a vásárlást a fiókodhoz kapcsolhasd, vagy folytasd vendégként.';
+
+  @override
+  String get guest_credentialRejected =>
+      'Ez a vendéghozzáférés már nem érhető el. Jelentkezz be, vagy hozz létre új vendégfiókot.';
+
+  @override
+  String get guest_continueAsGuest => 'Folytatás vendégként';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'Ez a vásárlás egy másik FuzeVPN-fiókhoz tartozik. Jelentkezz be abba a fiókba, vagy állítsd vissza a vásárlásokat a vendégfiók visszaszerzéséhez.';
+
+  @override
+  String get apple_emailRequired =>
+      'A fiókod létrehozásához az Apple-nek meg kell adnia egy e-mail-címet.';
+
+  @override
   String get account_deletionPassword =>
       'Adja meg jelszavát a fiókja törlésének megerősítéséhez.';
 

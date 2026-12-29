@@ -66,18 +66,13 @@ struct StoreReceipt {
             && transaction.revocationDate == nil && (includeUpgraded || !transaction.isUpgraded)
     }
 
-    /// Only a hint to reread the owner's rights. A revoked transaction is
-    /// never projected as a purchase or submitted for verification.
+    /// Ask Flutter to reread rights even when the subscription was acquired
+    /// outside the app. A revocation itself is never sent as a purchase.
     static func revocationEvent<T: StoreEvidence>(_ transaction: T) -> [String: String]? {
-        guard isPremiumPurchase(transaction), transaction.revocationDate != nil,
-              let owner = transaction.appAccountToken else { return nil }
-        return ["type": "revoked", "obfuscatedAccountId": owner.uuidString.lowercased()]
-    }
-
-    /// A premium subscription shared by a family member. It is no evidence
-    /// here; finishing it only stops StoreKit from delivering it again.
-    static func isFamilyShared<T: StoreEvidence>(_ transaction: T) -> Bool {
-        transaction.ownershipType == .familyShared && PremiumDuration.productIDs.contains(transaction.productID)
+        guard isPremiumPurchase(transaction), transaction.revocationDate != nil else { return nil }
+        var event = ["type": "revoked"]
+        event["obfuscatedAccountId"] = transaction.appAccountToken?.uuidString.lowercased()
+        return event
     }
 
     var identity: Identity {
@@ -117,9 +112,10 @@ struct StoreReceipt {
 
     /// This read runs on session changes and foreground transitions. Never trigger a login prompt.
     static func owned(recheckingGroup: String? = nil) async throws -> Inventory {
-        var inventory = Inventory()
+        let pending = try await unfinished()
+        var inventory = Inventory(complete: pending.complete)
         var current: [UInt64: StoreReceipt] = [:]
-        var unfinished: Set<Identity> = []
+        let open = Set(pending.receipts.map(\.identity))
         func insert(_ receipt: StoreReceipt) {
             let tx = receipt.transaction
             if let prior = current[tx.originalID], prior.transaction.purchaseDate > tx.purchaseDate {
@@ -155,10 +151,7 @@ struct StoreReceipt {
                 }
             }
         }
-        for await result in Transaction.unfinished {
-            try Task.checkCancellation()
-            guard inventory.verified(result) != nil, let receipt = StoreReceipt(result) else { continue }
-            unfinished.insert(receipt.identity)
+        for receipt in pending.receipts where !receipt.transaction.isUpgraded {
             // An older unfinished renewal must not displace a newer entitlement
             // or turn an expired subscription into a permanent checkout block.
             if let expiry = receipt.transaction.expirationDate, expiry > Date(),
@@ -168,7 +161,7 @@ struct StoreReceipt {
         }
         inventory.receipts = current.values.map { receipt in
             var value = receipt
-            value.acknowledged = !unfinished.contains(receipt.identity)
+            value.acknowledged = !open.contains(receipt.identity)
             return value
         }
         return inventory

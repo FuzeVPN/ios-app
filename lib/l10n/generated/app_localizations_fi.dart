@@ -2629,6 +2629,25 @@ class AppLocalizationsFi extends AppLocalizations {
       'Nykyisestä tilauksestasi on maksu maksamatta. Hoida se ennen uuden tilauksen aloittamista.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'Kirjaudu sisään liittääksesi tämän ostoksen tiliisi tai jatka vieraana.';
+
+  @override
+  String get guest_credentialRejected =>
+      'Tämä vierastili ei ole enää käytettävissä. Kirjaudu sisään tai luo uusi vierastili.';
+
+  @override
+  String get guest_continueAsGuest => 'Jatka vieraana';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'Tämä ostos kuuluu toiselle FuzeVPN-tilille. Kirjaudu kyseiselle tilille tai palauta ostokset saadaksesi vierastilin takaisin.';
+
+  @override
+  String get apple_emailRequired =>
+      'Applen on toimitettava sähköpostiosoite tilisi luomista varten.';
+
+  @override
   String get account_deletionPassword =>
       'Vahvista tilisi poistaminen antamalla salasanasi.';
 

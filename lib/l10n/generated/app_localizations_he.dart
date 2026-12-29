@@ -2540,6 +2540,25 @@ class AppLocalizationsHe extends AppLocalizations {
       'יש תשלום שטרם הוסדר עבור המנוי הנוכחי שלך. השלם אותו לפני רכישת מנוי חדש.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'יש להיכנס לחשבון כדי לקשר אליו את הרכישה הזו, או להמשיך כאורח.';
+
+  @override
+  String get guest_credentialRejected =>
+      'גישת האורח הזו כבר לא זמינה. יש להיכנס לחשבון או ליצור חשבון אורח חדש.';
+
+  @override
+  String get guest_continueAsGuest => 'המשך כאורח';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'הרכישה הזו שייכת לחשבון FuzeVPN אחר. יש להיכנס לחשבון הזה או לשחזר את הרכישות כדי לקבל שוב גישה לחשבון אורח.';
+
+  @override
+  String get apple_emailRequired =>
+      'כדי ליצור את החשבון שלך, Apple צריכה לספק כתובת אימייל.';
+
+  @override
   String get account_deletionPassword =>
       'יש להזין את הסיסמה כדי לאשר את מחיקת החשבון.';
 

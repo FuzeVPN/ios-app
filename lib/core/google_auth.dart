@@ -1,7 +1,17 @@
 import 'models.dart';
 
 /// Temporary Google tickets are not FuzeVPN sessions and grant no VPN access.
-abstract interface class GoogleAuthApiRepository {
+abstract interface class GoogleAuthApiRepository implements IdentityAuthApi {
+  Future<GoogleAuthResult> verifyGoogleCredential({
+    required GoogleBrowserContext browserContext,
+    required String contextToken,
+    required String challengeId,
+    required String credential,
+  });
+}
+
+/// Shared server protocol. Provider credentials are intentionally distinct.
+abstract interface class IdentityAuthApi {
   Future<GoogleBrowserContext> createGoogleBrowserContext({
     String? token,
     String? browserContextToken,
@@ -11,13 +21,6 @@ abstract interface class GoogleAuthApiRepository {
     required GoogleBrowserContext browserContext,
     required String purpose,
     String? token,
-  });
-
-  Future<GoogleAuthResult> verifyGoogleCredential({
-    required GoogleBrowserContext browserContext,
-    required String contextToken,
-    required String challengeId,
-    required String credential,
   });
 
   Future<GoogleAuthContext> getGoogleContext({

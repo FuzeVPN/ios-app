@@ -2588,6 +2588,25 @@ class AppLocalizationsFa extends AppLocalizations {
       'اشتراک فعلی شما یک پرداخت معوق دارد. پیش از تهیهٔ اشتراک جدید، آن را تسویه کنید.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'برای پیوند دادن این خرید به حسابتان وارد شوید یا به‌عنوان مهمان ادامه دهید.';
+
+  @override
+  String get guest_credentialRejected =>
+      'این حساب مهمان دیگر قابل استفاده نیست. وارد شوید یا یک حساب مهمان جدید بسازید.';
+
+  @override
+  String get guest_continueAsGuest => 'ادامه به‌عنوان مهمان';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'این خرید متعلق به حساب دیگری در FuzeVPN است. وارد آن حساب شوید یا برای بازیابی حساب مهمان، خریدها را بازیابی کنید.';
+
+  @override
+  String get apple_emailRequired =>
+      'برای ایجاد حساب شما، Apple باید یک نشانی ایمیل ارائه دهد.';
+
+  @override
   String get account_deletionPassword =>
       'برای تأیید حذف حساب، گذرواژهٔ خود را وارد کنید.';
 

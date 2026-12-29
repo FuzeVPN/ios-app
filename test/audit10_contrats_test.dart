@@ -325,6 +325,7 @@ Map<String, _Contract> _contracts(ApiClient client) {
       ),
       body: const {
         'guest_credential': 'fixture-guest',
+        'store': 'app_store',
         'privacy_accepted': true,
         'terms_accepted': true,
       },

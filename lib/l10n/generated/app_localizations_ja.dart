@@ -2427,6 +2427,24 @@ class AppLocalizationsJa extends AppLocalizations {
       '現在のサブスクリプションに未払いがあります。新しいサブスクリプションを始める前に、お支払いを済ませてください。';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'この購入をアカウントに紐付けるにはログインしてください。ゲストとして続けることもできます。';
+
+  @override
+  String get guest_credentialRejected =>
+      'このゲストアカウントはもう利用できません。ログインするか、新しいゲストアカウントを作成してください。';
+
+  @override
+  String get guest_continueAsGuest => 'ゲストとして続ける';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'この購入は別のFuzeVPNアカウントに紐付いています。そのアカウントにログインするか、購入を復元してゲストアカウントを取り戻してください。';
+
+  @override
+  String get apple_emailRequired => 'アカウントの作成には、Appleからメールアドレスの提供を受ける必要があります。';
+
+  @override
   String get account_deletionPassword => 'アカウントの削除を確定するには、パスワードを入力してください。';
 
   @override

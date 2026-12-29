@@ -247,6 +247,10 @@ class PlayPurchase {
   /// to reconciliation. The API still requires the complete signed evidence.
   final String? storeKitTransactionId;
 
+  // StoreKit may return a different JWS for the same transaction. Renewals
+  // share an original transaction ID but each has its own transaction ID.
+  String get verificationKey => storeKitTransactionId ?? purchaseToken;
+
   /// Signed transaction date for matching an Apple approval to its sheet.
   /// It never decides whether access is granted.
   final int? storeKitPurchaseDateMillis;
@@ -269,7 +273,7 @@ class PlayPurchase {
       throw const FormatException('invalid_play_purchase');
     }
     // Billing may encode an absent account identifier as an empty string.
-    // Preserve absence; never bind it to the currently signed-in account.
+    // Keep an absent token absent. Only the API can bind a StoreKit receipt.
     final rawOwner = json['obfuscatedAccountId'];
     final owner = rawOwner == '' ? null : rawOwner;
     if (owner != null && (owner is! String || !validBillingAccountId(owner))) {
@@ -309,10 +313,11 @@ class PlayBillingEvent {
     this.purchases = const [],
     this.code,
     this.obfuscatedAccountId,
+    this.basePlanId,
   });
   final String type;
   final List<PlayPurchase> purchases;
-  final String? code, obfuscatedAccountId;
+  final String? code, obfuscatedAccountId, basePlanId;
 }
 
 class PlayBillingException implements Exception {

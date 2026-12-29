@@ -2638,6 +2638,25 @@ class AppLocalizationsAz extends AppLocalizations {
       'Cari abunəliyinizin ödənişi hələ edilməyib. Yeni abunəliyə başlamazdan əvvəl onu ödəyin.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'Bu alış-verişi hesabınızla əlaqələndirmək üçün daxil olun və ya qonaq kimi davam edin.';
+
+  @override
+  String get guest_credentialRejected =>
+      'Bu qonaq hesabı artıq əlçatan deyil. Daxil olun və ya yeni qonaq hesabı yaradın.';
+
+  @override
+  String get guest_continueAsGuest => 'Qonaq kimi davam et';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'Bu alış-veriş başqa FuzeVPN hesabına aiddir. Həmin hesaba daxil olun və ya qonaq hesabını geri almaq üçün alışları bərpa edin.';
+
+  @override
+  String get apple_emailRequired =>
+      'Hesabınızı yaratmaq üçün Apple e-poçt ünvanı təqdim etməlidir.';
+
+  @override
   String get account_deletionPassword =>
       'Hesabınızın silinməsini təsdiqləmək üçün parolunuzu daxil edin.';
 

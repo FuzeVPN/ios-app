@@ -47,6 +47,7 @@
 		533313761E4E99988523FEE0 /* SessionRenewal.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8B86DA71A9CE46227020441 /* SessionRenewal.swift */; };
 		5B682010CC26D78598456102 /* KeyMaterial.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5BC6FE0B58659D4E1790109 /* KeyMaterial.swift */; };
 		5F4F22815A3797F5CC0BD18A /* GoogleOAuth.swift in Sources */ = {isa = PBXBuildFile; fileRef = C98375014747A1B1A3E067E4 /* GoogleOAuth.swift */; };
+		6CC88E47267D91F594D34E31 /* AppleAuthBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8F98E153807895F1EF3E891 /* AppleAuthBridge.swift */; };
 		6D6E8AF2D4E7ACCCA11468A1 /* TunnelIPC.swift in Sources */ = {isa = PBXBuildFile; fileRef = F617540B0821AC1275BEB7B6 /* TunnelIPC.swift */; };
 		6D87BF1A01B80D3FCE667591 /* libresolv.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 1D0B3A23397D42B0A4EF1627 /* libresolv.tbd */; };
 		6E94D8E64D111999418ECA3D /* WireGuardPeerHealth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8298BE24C2CD63B439099877 /* WireGuardPeerHealth.swift */; };
@@ -81,6 +82,7 @@
 		AD1DE592609BD5C0B8B418B5 /* SecurityChallengeBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3324BCA3E1B6AE4258B50D02 /* SecurityChallengeBridge.swift */; };
 		AFB72955318DEB853DAE7ADC /* SessionDiagnostics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 224D92B161712AE9C6BB37FD /* SessionDiagnostics.swift */; };
 		B2E977518FE164C1EC265F67 /* WireStealthEntries.swift in Sources */ = {isa = PBXBuildFile; fileRef = 275763C56E1AB04BE2B979EC /* WireStealthEntries.swift */; };
+		B446309A01FD0E450F050803 /* PendingAuthenticationStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35A47BB3A87BEBE5E4257DD7 /* PendingAuthenticationStorage.swift */; };
 		B56D874D80E80B0282AA2DFF /* PacketTunnel.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 1E9D37E71E041623F3F6A725 /* PacketTunnel.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		B7FB5AFA4C64C43B20EE89F1 /* TunnelStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 167751C09C130125B35383BC /* TunnelStage.swift */; };
 		B9B5077DE8154C5EFBCD480A /* OpenVpnController.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBEE23C1E56626D1A296E451 /* OpenVpnController.swift */; };
@@ -177,6 +179,7 @@
 		31BC13AEBB4C49752AB926C7 /* CoreFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreFoundation.framework; path = System/Library/Frameworks/CoreFoundation.framework; sourceTree = SDKROOT; };
 		3324BCA3E1B6AE4258B50D02 /* SecurityChallengeBridge.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecurityChallengeBridge.swift; sourceTree = "<group>"; };
 		33258266CD4B553838D65776 /* GoogleAuthBridge.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = GoogleAuthBridge.swift; sourceTree = "<group>"; };
+		35A47BB3A87BEBE5E4257DD7 /* PendingAuthenticationStorage.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PendingAuthenticationStorage.swift; sourceTree = "<group>"; };
 		3704D3E4A6D59A9927460223 /* FZTunnelSupport.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = FZTunnelSupport.h; sourceTree = "<group>"; };
 		3912DA26652B3A34DAC67FDD /* PathObserver.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PathObserver.swift; sourceTree = "<group>"; };
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
@@ -237,6 +240,7 @@
 		A51E31ABC7880837D9DEB733 /* NetworkGateways.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = NetworkGateways.swift; sourceTree = "<group>"; };
 		A5F687153A72AA20B4D9D05E /* PacketTunnel-Bridging-Header.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "PacketTunnel-Bridging-Header.h"; sourceTree = "<group>"; };
 		A62CC403A171A8D932B90A14 /* ConnectCancellation.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ConnectCancellation.swift; sourceTree = "<group>"; };
+		A8F98E153807895F1EF3E891 /* AppleAuthBridge.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppleAuthBridge.swift; sourceTree = "<group>"; };
 		AA9D90AF848ADCBD230F9A96 /* LogoutQueue.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LogoutQueue.swift; sourceTree = "<group>"; };
 		ABC2AE69A1A8F98D1B0CF17E /* WireGuardFailure.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WireGuardFailure.swift; sourceTree = "<group>"; };
 		AD11EE77AC352DFADCDE0BFD /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
@@ -587,12 +591,14 @@
 		E965662960EF83767F72D8BF /* Platform */ = {
 			isa = PBXGroup;
 			children = (
+				A8F98E153807895F1EF3E891 /* AppleAuthBridge.swift */,
 				DCF6E0A5C6E4B661333E909C /* DeviceBridge.swift */,
 				A3CB78AFFA2B26118853610A /* DiagnosticExporter.swift */,
 				BE0231BD76EAD2EC0448BE23 /* DiagnosticPayload.swift */,
 				33258266CD4B553838D65776 /* GoogleAuthBridge.swift */,
 				DF8E8046D3BA4F8FBEB7ACB4 /* GoogleAuthPolicy.swift */,
 				C98375014747A1B1A3E067E4 /* GoogleOAuth.swift */,
+				35A47BB3A87BEBE5E4257DD7 /* PendingAuthenticationStorage.swift */,
 				171E64456693D2230CC276EF /* PlatformModule.swift */,
 				3324BCA3E1B6AE4258B50D02 /* SecurityChallengeBridge.swift */,
 				D743A51A92D562F41B655086 /* TurnstileDocument.swift */,
@@ -668,6 +674,9 @@
 								enabled = 1;
 							};
 							com.apple.InAppPurchase = {
+								enabled = 1;
+							};
+							com.apple.SignInWithApple = {
 								enabled = 1;
 							};
 							com.apple.Keychain = {
@@ -836,12 +845,14 @@
 				D72A3AFDC5DC6CFA83184741 /* ChannelSupport.swift in Sources */,
 				1CF00EAAB0802805E007B121 /* VpnBridge.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
+				6CC88E47267D91F594D34E31 /* AppleAuthBridge.swift in Sources */,
 				3963BAD3BCEE99D031723844 /* DeviceBridge.swift in Sources */,
 				770CD86BABE73E2E986E59DA /* DiagnosticExporter.swift in Sources */,
 				91C630ACB3BFAC074A1530D6 /* DiagnosticPayload.swift in Sources */,
 				E9EC3D6168FD9E5C1B71032B /* GoogleAuthBridge.swift in Sources */,
 				7086FDA6D6E5705858B148D7 /* GoogleAuthPolicy.swift in Sources */,
 				5F4F22815A3797F5CC0BD18A /* GoogleOAuth.swift in Sources */,
+				B446309A01FD0E450F050803 /* PendingAuthenticationStorage.swift in Sources */,
 				D08D0F2E0E2B98C03ED4EBAD /* PlatformModule.swift in Sources */,
 				AD1DE592609BD5C0B8B418B5 /* SecurityChallengeBridge.swift in Sources */,
 				241F091687EA125D7B4ADEC0 /* TurnstileDocument.swift in Sources */,

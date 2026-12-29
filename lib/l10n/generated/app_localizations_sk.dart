@@ -2633,6 +2633,25 @@ class AppLocalizationsSk extends AppLocalizations {
       'Za vaše súčasné predplatné evidujeme neuhradenú platbu. Uhraďte ju skôr, než si zriadite nové.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'Prihláste sa a prepojte tento nákup so svojím účtom alebo pokračujte ako hosť.';
+
+  @override
+  String get guest_credentialRejected =>
+      'Tento prístup pre hostí už nie je k dispozícii. Prihláste sa alebo vytvorte nový účet hosťa.';
+
+  @override
+  String get guest_continueAsGuest => 'Pokračovať ako hosť';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'Tento nákup patrí inému účtu FuzeVPN. Prihláste sa doň alebo obnovte nákupy, aby ste znova získali prístup k účtu hosťa.';
+
+  @override
+  String get apple_emailRequired =>
+      'Na vytvorenie vášho účtu musí spoločnosť Apple poskytnúť e-mailovú adresu.';
+
+  @override
   String get account_deletionPassword =>
       'Zadajte svoje heslo a potvrďte odstránenie účtu.';
 

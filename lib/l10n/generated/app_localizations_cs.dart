@@ -2615,6 +2615,25 @@ class AppLocalizationsCs extends AppLocalizations {
       'U vašeho současného předplatného chybí platba. Uhraďte ji, než si pořídíte nové.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'Přihlaste se a propojte tento nákup se svým účtem nebo pokračujte jako host.';
+
+  @override
+  String get guest_credentialRejected =>
+      'Tento přístup pro hosty už není dostupný. Přihlaste se nebo vytvořte nový účet hosta.';
+
+  @override
+  String get guest_continueAsGuest => 'Pokračovat jako host';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'Tento nákup patří jinému účtu FuzeVPN. Přihlaste se k němu nebo obnovte nákupy, abyste získali zpět účet hosta.';
+
+  @override
+  String get apple_emailRequired =>
+      'Pro vytvoření vašeho účtu musí Apple poskytnout e-mailovou adresu.';
+
+  @override
   String get account_deletionPassword =>
       'Zadejte heslo a potvrďte tak smazání svého účtu.';
 

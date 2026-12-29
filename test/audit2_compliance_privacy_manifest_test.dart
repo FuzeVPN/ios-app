@@ -8,14 +8,15 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fuzevpn_ios/core/platform_features.dart';
 
-/// What the app sends to the service. The name only comes with Google sign-in,
-/// which the build configuration can enable (docs/IOS.md).
+/// Data the app can send, including social sign-in and opt-in diagnostics.
 const Set<String> _collected = <String>{
   'EmailAddress',
   'Name',
   'UserID',
   'DeviceID',
   'PurchaseHistory',
+  'PerformanceData',
+  'OtherDiagnosticData',
 };
 
 String _read(String path) => File(path).readAsStringSync();
@@ -44,6 +45,7 @@ void main() {
     tester,
   ) async {
     final types = _collectedTypes(_read('ios/Runner/PrivacyInfo.xcprivacy'));
+    expect(PlatformFeatures.supportsDiagnosticUpload, isTrue);
     for (final name in ['PerformanceData', 'OtherDiagnosticData']) {
       expect(
         types.containsKey(name),

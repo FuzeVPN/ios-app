@@ -169,15 +169,15 @@ class IpaExportTests(unittest.TestCase):
             (configs / "Other.plist").touch()
             with self.assertRaisesRegex(SystemExit, "stale project"):
                 export_ipa.validate_project.check_source()
-        self.assertEqual({"com.fuzevpn.ios", "com.fuzevpn.ios.tunnel"},
+        self.assertEqual({"com.fuzevpn.app", "com.fuzevpn.app.tunnel"},
                          set(self.exported["provisioningProfiles"]))
         self.assertEqual(self.options, self.exported)
         self.assertIn("--build-number=80401", self.flutter)
 
     def test_invalid_profiles_or_upload_fail_before_flutter(self):
-        for change in ({"provisioningProfiles": {"com.fuzevpn.ios": "FuzeVPN Distribution"}},
-                       {"provisioningProfiles": {"com.fuzevpn.ios": "Profile",
-                                                 "com.fuzevpn.ios.tunnel": " Profile "}},
+        for change in ({"provisioningProfiles": {"com.fuzevpn.app": "FuzeVPN Distribution"}},
+                       {"provisioningProfiles": {"com.fuzevpn.app": "Profile",
+                                                 "com.fuzevpn.app.tunnel": " Profile "}},
                        {"destination": "upload"}):
             with self.subTest(change=change), mock.patch.dict(self.options, change):
                 with self.assertRaises(SystemExit):

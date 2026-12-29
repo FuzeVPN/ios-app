@@ -167,7 +167,12 @@ void main() {
     await billing.onAppResumed();
     expect(billing.holdsOnlyForeignReceipts, isTrue);
     await tester.pump(_delay);
-    expect(api.count('verify'), 1);
+    // Both restores send the foreign receipt, never retrying the withdrawn one.
+    expect(api.verified, [
+      _queued.purchaseToken,
+      paidReceipt.purchaseToken,
+      paidReceipt.purchaseToken,
+    ]);
     expect(shop.finished, isEmpty);
   }, variant: ios);
 
@@ -288,7 +293,7 @@ void main() {
   for (final (code, message) in [
     (
       'app_store_account_mismatch',
-      BillingController.playExistingReceiptMessageKey,
+      BillingController.appleAccountMismatchMessageKey,
     ),
     (
       'app_store_test_purchase_not_allowed',
@@ -304,12 +309,13 @@ void main() {
       api.subscription = subscriptionOf('paypal', 'expired');
       await billing.loadPlans();
       expect(billing.playCheckoutBlockedMessageKey, message);
-      expect(billing.canManagePlaySubscription, isTrue);
+      final canManage = code != 'app_store_account_mismatch';
+      expect(billing.canManagePlaySubscription, canManage);
       await billing.purchase(billing.plans.first);
       expect(shop.launches, 0);
       expect(billing.messageKey, message);
       await billing.openManagement();
-      expect(shop.managementOpened, 1);
+      expect(shop.managementOpened, canManage ? 1 : 0);
       api.down['verify'] = refusal(503);
       await billing.restorePurchases();
       expect(billing.playCheckoutBlockedMessageKey, message);
@@ -322,7 +328,7 @@ void main() {
       shop.readFailure = const PlayBillingException('unavailable');
       await billing.onAppResumed();
       expect(billing.purchaseAllowed, isFalse);
-      expect(billing.canManagePlaySubscription, isTrue);
+      expect(billing.canManagePlaySubscription, canManage);
       shop.readFailure = null;
       await billing.onAppResumed();
       expect(billing.purchaseAllowed, isTrue);

@@ -2630,6 +2630,25 @@ class AppLocalizationsLv extends AppLocalizations {
       'Jūsu pašreizējam abonementam ir neveikts maksājums. Nokārtojiet to, pirms sākat jaunu abonementu.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'Pierakstieties, lai saistītu šo pirkumu ar savu kontu, vai turpiniet kā viesis.';
+
+  @override
+  String get guest_credentialRejected =>
+      'Šī viesa piekļuve vairs nav pieejama. Pierakstieties vai izveidojiet jaunu viesa kontu.';
+
+  @override
+  String get guest_continueAsGuest => 'Turpināt kā viesim';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'Šis pirkums pieder citam FuzeVPN kontam. Pierakstieties tajā vai atjaunojiet pirkumus, lai atgūtu viesa kontu.';
+
+  @override
+  String get apple_emailRequired =>
+      'Lai izveidotu jūsu kontu, Apple ir jānorāda e-pasta adrese.';
+
+  @override
   String get account_deletionPassword =>
       'Ievadiet savu paroli, lai apstiprinātu konta dzēšanu.';
 

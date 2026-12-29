@@ -2635,6 +2635,25 @@ class AppLocalizationsSw extends AppLocalizations {
       'Kuna malipo yanayodaiwa kwa usajili wako wa sasa. Yalipe kabla ya kuanza usajili mpya.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'Ingia ili uunganishe ununuzi huu na akaunti yako au uendelee kama mgeni.';
+
+  @override
+  String get guest_credentialRejected =>
+      'Huwezi tena kutumia akaunti hii ya mgeni. Ingia au ufungue akaunti mpya ya mgeni.';
+
+  @override
+  String get guest_continueAsGuest => 'Endelea kama mgeni';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'Ununuzi huu ni wa akaunti nyingine ya FuzeVPN. Ingia kwenye akaunti hiyo au urejeshe ununuzi ili upate tena akaunti ya mgeni.';
+
+  @override
+  String get apple_emailRequired =>
+      'Apple lazima itoe anwani ya barua pepe ili akaunti yako ifunguliwe.';
+
+  @override
   String get account_deletionPassword =>
       'Weka nenosiri lako ili kuthibitisha kufutwa kwa akaunti yako.';
 

@@ -2633,6 +2633,25 @@ class AppLocalizationsOr extends AppLocalizations {
       'ଆପଣଙ୍କ ବର୍ତ୍ତମାନର ସଦସ୍ୟତା ପାଇଁ ଦେୟ ବାକି ଅଛି। ନୂଆ ସଦସ୍ୟତା ନେବା ପୂର୍ବରୁ ଏହାକୁ ପୈଠ କରନ୍ତୁ।';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'ଏହି କ୍ରୟକୁ ଆପଣଙ୍କ ଆକାଉଣ୍ଟ ସହ ଲିଙ୍କ କରିବାକୁ ସାଇନ୍ ଇନ୍ କରନ୍ତୁ କିମ୍ବା ଅତିଥି ଭାବେ ଜାରି ରଖନ୍ତୁ।';
+
+  @override
+  String get guest_credentialRejected =>
+      'ଏହି ଅତିଥି ଆକାଉଣ୍ଟ ଆଉ ଉପଲବ୍ଧ ନାହିଁ। ସାଇନ୍ ଇନ୍ କରନ୍ତୁ କିମ୍ବା ନୂଆ ଅତିଥି ଆକାଉଣ୍ଟ ତିଆରି କରନ୍ତୁ।';
+
+  @override
+  String get guest_continueAsGuest => 'ଅତିଥି ଭାବେ ଜାରି ରଖନ୍ତୁ';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'ଏହି କ୍ରୟ ଅନ୍ୟ ଏକ FuzeVPN ଆକାଉଣ୍ଟର। ସେହି ଆକାଉଣ୍ଟରେ ସାଇନ୍ ଇନ୍ କରନ୍ତୁ କିମ୍ବା ଅତିଥି ଆକାଉଣ୍ଟ ଫେରି ପାଇବାକୁ କ୍ରୟଗୁଡ଼ିକ ପୁନରୁଦ୍ଧାର କରନ୍ତୁ।';
+
+  @override
+  String get apple_emailRequired =>
+      'ଆପଣଙ୍କ ଆକାଉଣ୍ଟ ତିଆରି କରିବାକୁ Apple ଏକ ଇମେଲ୍ ଠିକଣା ଦେବା ଆବଶ୍ୟକ।';
+
+  @override
   String get account_deletionPassword =>
       'ଆପଣଙ୍କ ଆକାଉଣ୍ଟ ଡିଲିଟ୍ କରିବା ନିଶ୍ଚିତ କରିବାକୁ ଆପଣଙ୍କ ପାସୱାର୍ଡ ଲେଖନ୍ତୁ।';
 

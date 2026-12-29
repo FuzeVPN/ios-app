@@ -55,6 +55,29 @@ class GoogleSignInButton extends StatelessWidget {
   }
 }
 
+class AppleSignInButton extends StatelessWidget {
+  const AppleSignInButton({super.key, required this.onPressed});
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return FilledButton.icon(
+      onPressed: onPressed,
+      style: FilledButton.styleFrom(
+        backgroundColor: dark ? Colors.white : Colors.black,
+        foregroundColor: dark ? Colors.black : Colors.white,
+        minimumSize: const Size.fromHeight(48),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      ),
+      icon: const Icon(Icons.apple, size: 23),
+      label: Text(
+        context.copy('google.continue').replaceAll('Google', 'Apple'),
+      ),
+    );
+  }
+}
+
 class GoogleAuthMethodsDivider extends StatelessWidget {
   const GoogleAuthMethodsDivider({super.key});
 

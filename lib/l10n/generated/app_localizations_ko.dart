@@ -2437,6 +2437,24 @@ class AppLocalizationsKo extends AppLocalizations {
       '현재 구독에 미결제 금액이 있습니다. 새 구독을 시작하기 전에 먼저 결제하세요.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      '이 구매를 계정에 연결하려면 로그인하세요. 게스트로 계속할 수도 있습니다.';
+
+  @override
+  String get guest_credentialRejected =>
+      '이 게스트 계정은 더 이상 사용할 수 없습니다. 로그인하거나 새 게스트 계정을 만드세요.';
+
+  @override
+  String get guest_continueAsGuest => '게스트로 계속';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      '이 구매는 다른 FuzeVPN 계정에 연결되어 있습니다. 해당 계정으로 로그인하거나 구매를 복원하여 게스트 계정을 되찾으세요.';
+
+  @override
+  String get apple_emailRequired => '계정을 만들려면 Apple에서 이메일 주소를 제공해야 합니다.';
+
+  @override
   String get account_deletionPassword => '계정 삭제를 확인하려면 비밀번호를 입력하세요.';
 
   @override

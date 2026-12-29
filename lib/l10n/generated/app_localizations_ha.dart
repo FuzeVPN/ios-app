@@ -2624,6 +2624,25 @@ class AppLocalizationsHa extends AppLocalizations {
       'Akwai kuɗin da ba a biya ba na biyan kuɗinku na yanzu. Ku biya shi kafin ku fara wani sabo.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'Ku shiga don haɗa wannan sayayya da asusunku ko ku ci gaba a matsayin baƙo.';
+
+  @override
+  String get guest_credentialRejected =>
+      'Ba za ku iya amfani da wannan asusun baƙo ba kuma. Ku shiga ko ku ƙirƙiri sabon asusun baƙo.';
+
+  @override
+  String get guest_continueAsGuest => 'Ci gaba a matsayin baƙo';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'Wannan sayayya ta wani asusun FuzeVPN ce. Ku shiga wannan asusun ko ku dawo da sayayya don sake samun asusun baƙo.';
+
+  @override
+  String get apple_emailRequired =>
+      'Dole ne Apple ya samar da adireshin imel don ƙirƙirar asusunku.';
+
+  @override
   String get account_deletionPassword =>
       'Ku shigar da kalmar sirrinku don tabbatar da goge asusunku.';
 

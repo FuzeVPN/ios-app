@@ -35,6 +35,11 @@ extension SecureStore {
         try withLock { try update(in: $0, body) }
     }
 
+    // Consent from before iOS uploads were supported cannot enable sending.
+    private static func diagnosticConsent(_ accountId: String) -> String {
+        "ios-v1:" + accountScope(accountId)
+    }
+
     /// A refusal must survive an unreadable Keychain. The empty marker carries
     /// neither account information nor the identity of a consenting user.
     func readAutomaticDiagnosticsConsent(_ accountId: String) throws -> Bool {
@@ -42,7 +47,7 @@ extension SecureStore {
             if try readFile(directory.appendingPathComponent("diagnostics.denied")) != nil { return false }
             let snapshot = try load(directory).transaction
             return snapshot.read(StoreKeys.activeUser) == accountId
-                && snapshot.read(StoreKeys.automaticDiagnostics) == Self.accountScope(accountId)
+                && snapshot.read(StoreKeys.automaticDiagnostics) == Self.diagnosticConsent(accountId)
         }
     }
 
@@ -65,7 +70,7 @@ extension SecureStore {
             }
             try update(in: directory) { transaction in
                 try transaction.requireSession(accountId)
-                transaction.write(StoreKeys.automaticDiagnostics, Self.accountScope(accountId))
+                transaction.write(StoreKeys.automaticDiagnostics, Self.diagnosticConsent(accountId))
             }
             do { try FileManager.default.removeItem(at: marker) }
             catch { throw Self.writeFailure }

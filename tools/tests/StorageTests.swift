@@ -73,6 +73,7 @@ struct StorageTests {
             StoreKeys.amneziaRelease("two"),
         ]
         let erased = [
+            StoreKeys.applePendingAuthentication,
             StoreKeys.activeUser, StoreKeys.pendingSession, StoreKeys.accountSession("one"),
             StoreKeys.accountSessionRefresh("two"), StoreKeys.accountSessionRenewalPending("two"),
             StoreKeys.verificationNeeded("two"), StoreKeys.global(StoreKeys.legacyVerificationPrefix + "one"),

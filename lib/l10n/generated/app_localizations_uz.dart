@@ -2653,6 +2653,25 @@ class AppLocalizationsUz extends AppLocalizations {
       'Joriy obunangiz uchun toʻlanmagan toʻlov bor. Yangi obunani boshlashdan oldin uni toʻlang.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'Bu xaridni hisobingizga bogʻlash uchun tizimga kiring yoki mehmon sifatida davom eting.';
+
+  @override
+  String get guest_credentialRejected =>
+      'Bu mehmon hisobidan endi foydalanib boʻlmaydi. Tizimga kiring yoki yangi mehmon hisobini yarating.';
+
+  @override
+  String get guest_continueAsGuest => 'Mehmon sifatida davom etish';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'Bu xarid boshqa FuzeVPN hisobiga tegishli. Oʻsha hisobga kiring yoki mehmon hisobini qaytarish uchun xaridlarni tiklang.';
+
+  @override
+  String get apple_emailRequired =>
+      'Hisobingizni yaratish uchun Apple elektron pochta manzilini taqdim etishi kerak.';
+
+  @override
   String get account_deletionPassword =>
       'Hisobingizni oʻchirishni tasdiqlash uchun parolingizni kiriting.';
 

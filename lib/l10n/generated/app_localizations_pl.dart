@@ -2644,6 +2644,25 @@ class AppLocalizationsPl extends AppLocalizations {
       'Twoja obecna subskrypcja ma zaległą płatność. Ureguluj ją przed wykupieniem nowej.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'Zaloguj się, aby powiązać ten zakup ze swoim kontem, lub kontynuuj jako gość.';
+
+  @override
+  String get guest_credentialRejected =>
+      'Nie można już korzystać z tego konta gościa. Zaloguj się lub utwórz nowe konto gościa.';
+
+  @override
+  String get guest_continueAsGuest => 'Kontynuuj jako gość';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'Ten zakup należy do innego konta FuzeVPN. Zaloguj się na to konto lub przywróć zakupy, aby odzyskać konto gościa.';
+
+  @override
+  String get apple_emailRequired =>
+      'Do utworzenia Twojego konta firma Apple musi udostępnić adres e-mail.';
+
+  @override
   String get account_deletionPassword =>
       'Wpisz hasło, aby potwierdzić usunięcie konta.';
 

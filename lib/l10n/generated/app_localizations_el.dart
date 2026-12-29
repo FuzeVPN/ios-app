@@ -2682,6 +2682,25 @@ class AppLocalizationsEl extends AppLocalizations {
       'Εκκρεμεί μια πληρωμή για την τρέχουσα συνδρομή σας. Εξοφλήστε την πριν ξεκινήσετε νέα.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'Συνδεθείτε για να συνδέσετε αυτή την αγορά με τον λογαριασμό σας ή συνεχίστε ως επισκέπτης.';
+
+  @override
+  String get guest_credentialRejected =>
+      'Αυτή η πρόσβαση επισκέπτη δεν είναι πλέον διαθέσιμη. Συνδεθείτε ή δημιουργήστε νέο λογαριασμό επισκέπτη.';
+
+  @override
+  String get guest_continueAsGuest => 'Συνέχεια ως επισκέπτης';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'Αυτή η αγορά ανήκει σε άλλον λογαριασμό FuzeVPN. Συνδεθείτε σε αυτόν ή επαναφέρετε τις αγορές για να ανακτήσετε έναν λογαριασμό επισκέπτη.';
+
+  @override
+  String get apple_emailRequired =>
+      'Η Apple πρέπει να παράσχει μια διεύθυνση email για τη δημιουργία του λογαριασμού σας.';
+
+  @override
   String get account_deletionPassword =>
       'Εισαγάγετε τον κωδικό πρόσβασής σας για να επιβεβαιώσετε τη διαγραφή του λογαριασμού σας.';
 

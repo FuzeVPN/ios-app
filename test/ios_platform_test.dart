@@ -63,7 +63,10 @@ void main() {
     expect(profile.showSystemProtection, isFalse);
     expect(PlatformFeatures.supportsQuickTile, isFalse);
     expect(PlatformFeatures.supportsVpnNotifications, isFalse);
-    expect(PublicLinks.appUpdate(profile, language).host, 'apps.apple.com');
+    expect(
+      PublicLinks.appUpdate(profile, language).toString(),
+      'https://apps.apple.com/app/id6851749040',
+    );
     expect(
       PublicLinks.subscriptions.toString(),
       'https://apps.apple.com/account/subscriptions',
@@ -407,38 +410,38 @@ void main() {
     );
   }, variant: platform);
 
-  testWidgets('the Google button follows the configured iOS OAuth client', (
-    tester,
-  ) async {
-    final controller = _controller();
-    const channel = MethodChannel('com.fuzevpn/device');
-    final messenger = tester.binding.defaultBinaryMessenger;
-    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
-    for (final configured in [false, true]) {
-      messenger.setMockMethodCallHandler(channel, (call) async {
-        expect(call.method, 'getProfile');
-        return {
-          'television': false,
-          'amazon': false,
-          'google_auth': configured,
-        };
-      });
-      final profile = await DeviceProfile.load();
-      await tester.pumpWidget(
-        _app(
-          AuthenticationPage(controller: controller, loginOnly: true),
-          device: profile,
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('iOS'), findsOneWidget);
-      expect(find.byKey(const ValueKey('auth-login-email')), findsOneWidget);
-      expect(
-        find.byKey(const ValueKey('auth-google')),
-        configured ? findsOneWidget : findsNothing,
-      );
-    }
-  }, variant: platform);
+  testWidgets(
+    'OAuth configuration alone cannot enable Google or Apple on iOS',
+    (tester) async {
+      final controller = _controller();
+      const channel = MethodChannel('com.fuzevpn/device');
+      final messenger = tester.binding.defaultBinaryMessenger;
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      for (final configured in [false, true]) {
+        messenger.setMockMethodCallHandler(channel, (call) async {
+          expect(call.method, 'getProfile');
+          return {
+            'television': false,
+            'amazon': false,
+            'google_auth': configured,
+          };
+        });
+        final profile = await DeviceProfile.load();
+        await tester.pumpWidget(
+          _app(
+            AuthenticationPage(controller: controller, loginOnly: true),
+            device: profile,
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('iOS'), findsOneWidget);
+        expect(find.byKey(const ValueKey('auth-login-email')), findsOneWidget);
+        expect(find.byKey(const ValueKey('auth-google')), findsNothing);
+        expect(find.byKey(const ValueKey('auth-apple')), findsNothing);
+      }
+    },
+    variant: platform,
+  );
 
   testWidgets('all five protocols remain available without per-app exclusion', (
     tester,

@@ -2610,6 +2610,25 @@ class AppLocalizationsKm extends AppLocalizations {
       'ការជាវបច្ចុប្បន្នរបស់អ្នកមានការទូទាត់ដែលមិនទាន់បានបង់។ សូមបង់វា មុនពេលចាប់ផ្តើមការជាវថ្មី។';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'ចូលដើម្បីភ្ជាប់ការទិញនេះទៅគណនីរបស់អ្នក ឬបន្តជាភ្ញៀវ។';
+
+  @override
+  String get guest_credentialRejected =>
+      'អ្នកមិនអាចប្រើគណនីភ្ញៀវនេះទៀតទេ។ សូមចូល ឬបង្កើតគណនីភ្ញៀវថ្មី។';
+
+  @override
+  String get guest_continueAsGuest => 'បន្តជាភ្ញៀវ';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'ការទិញនេះជារបស់គណនី FuzeVPN ផ្សេង។ សូមចូលគណនីនោះ ឬស្តារការទិញដើម្បីទទួលបានគណនីភ្ញៀវវិញ។';
+
+  @override
+  String get apple_emailRequired =>
+      'Apple ត្រូវផ្តល់អាសយដ្ឋានអ៊ីមែលដើម្បីបង្កើតគណនីរបស់អ្នក។';
+
+  @override
   String get account_deletionPassword =>
       'សូមបញ្ចូលពាក្យសម្ងាត់របស់អ្នក ដើម្បីបញ្ជាក់ការលុបគណនីរបស់អ្នក។';
 

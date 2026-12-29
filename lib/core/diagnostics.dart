@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
-import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
@@ -748,6 +747,9 @@ class DiagnosticService extends ChangeNotifier {
         }
       } on DiagnosticFailure catch (failure) {
         if (!_owns(report)) continue;
+        // The API charges only authenticated requests. There is one sender,
+        // so the last attempt belongs to this response.
+        if (failure.httpStatus == 401) _attemptTimes.removeLast();
         // Retry-After covers this account's entire queue, even if the request
         // was cancelled in flight or exhausted its final attempt.
         final serverDelay = failure.retryAfterSeconds;
@@ -1063,23 +1065,13 @@ class _DiagnosticSender {
       httpStatus: response.statusCode,
       retryable: retryable,
       retryAfterSeconds:
-          _retryAfter(response.header('retry-after'), now) ??
+          ApiRetryAfter.parseHeader(
+            response.header('retry-after'),
+            dateHeader: response.header('date'),
+            now: now,
+          ) ??
           (response.statusCode == 429 ? 3600 : null),
     );
-  }
-}
-
-int? _retryAfter(String? value, DateTime now) {
-  if (value == null || value.length > 128) return null;
-  final seconds = int.tryParse(value.trim());
-  if (seconds != null) return seconds < 0 ? null : min(86400, seconds);
-  try {
-    return min(
-      86400,
-      max(0, HttpDate.parse(value).difference(now.toUtc()).inSeconds),
-    );
-  } catch (_) {
-    return null;
   }
 }
 

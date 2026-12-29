@@ -9,10 +9,9 @@ abstract final class PlatformFeatures {
   static bool get supportsQuickTile => !isIos;
   static bool get supportsVpnNotifications => !isIos;
 
-  /// Whether `POST /v1/diagnostics` takes the reports of this platform. It
-  /// refuses `ios`: reports are only prepared and saved to a file there.
-  /// docs/IOS.md lists what the server must accept before this is true.
-  static bool get supportsDiagnosticUpload => !isIos;
+  /// API 073 accepts both mobile platforms. Session and consent are separate.
+  static bool get supportsDiagnosticUpload =>
+      isIos || defaultTargetPlatform == TargetPlatform.android;
 
   static String get platformName => isIos ? 'iOS' : 'Android';
 

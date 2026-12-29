@@ -7,6 +7,7 @@ final class BridgeRegistrar: NSObject {
     private let vpn: VpnBridge
     private let device: DeviceBridge
     private let google: GoogleAuthBridge
+    private let apple: AppleAuthBridge
     private let challenge: SecurityChallengeBridge
     private let billing: BillingBridge
 
@@ -26,6 +27,7 @@ final class BridgeRegistrar: NSObject {
         vpn = VpnBridge(messenger: messenger, modules: [session, storage, tunnel, platform], state: tunnel)
         device = DeviceBridge(messenger: messenger)
         google = GoogleAuthBridge(messenger: messenger, store: store)
+        apple = AppleAuthBridge(messenger: messenger, store: store)
         challenge = SecurityChallengeBridge(messenger: messenger)
         billing = BillingBridge(messenger: messenger)
         super.init()

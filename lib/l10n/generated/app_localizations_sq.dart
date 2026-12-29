@@ -2649,6 +2649,25 @@ class AppLocalizationsSq extends AppLocalizations {
       'Ka një pagesë të pakryer për abonimin tuaj aktual. Kryejeni përpara se të filloni një të ri.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'Hyni për ta lidhur këtë blerje me llogarinë tuaj ose vazhdoni si vizitor.';
+
+  @override
+  String get guest_credentialRejected =>
+      'Kjo qasje si vizitor nuk është më e disponueshme. Hyni ose krijoni një llogari të re vizitori.';
+
+  @override
+  String get guest_continueAsGuest => 'Vazhdoni si vizitor';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'Kjo blerje i përket një llogarie tjetër FuzeVPN. Hyni në atë llogari ose riktheni blerjet për të rimarrë një llogari vizitori.';
+
+  @override
+  String get apple_emailRequired =>
+      'Apple duhet të japë një adresë emaili për të krijuar llogarinë tuaj.';
+
+  @override
   String get account_deletionPassword =>
       'Shkruani fjalëkalimin tuaj për të konfirmuar fshirjen e llogarisë suaj.';
 

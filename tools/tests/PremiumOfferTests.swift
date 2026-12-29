@@ -8,8 +8,10 @@ struct PremiumOfferTests {
 
     static func main() {
         precondition(PremiumDuration.productIDs == [
-            "com.fuzevpn.premium.monthly", "com.fuzevpn.premium.yearly",
+            "com.fuzevpn.premium.month", "com.fuzevpn.premium.yearly",
         ])
+        precondition(PremiumDuration.monthly.purchaseIntent == ["type": "purchaseIntent", "basePlanId": "monthly"])
+        precondition(PremiumDuration.yearly.purchaseIntent == ["type": "purchaseIntent", "basePlanId": "yearly"])
         for duration in PremiumDuration.allCases {
             check(duration, trial: false)
             check(duration, trial: true)
@@ -35,15 +37,13 @@ struct PremiumOfferTests {
         precondition(BillingFailure.checkoutBlock(owners: [], buyer: buyer) == nil)
         precondition(BillingFailure.checkoutBlock(owners: [buyer], buyer: buyer) == .alreadyOwned)
         precondition(BillingFailure.checkoutBlock(owners: [other], buyer: buyer) == .accountMismatch)
-        precondition(BillingFailure.checkoutBlock(owners: [nil], buyer: buyer) == .accountMismatch)
+        precondition(BillingFailure.checkoutBlock(owners: [nil], buyer: buyer) == .alreadyOwned)
+        precondition(BillingFailure.checkoutBlock(owners: [buyer, nil], buyer: buyer) == .alreadyOwned)
+        precondition(BillingFailure.checkoutBlock(owners: [nil, other], buyer: buyer) == .accountMismatch)
         precondition(BillingFailure.checkoutBlock(owners: [buyer, other], buyer: buyer) == .accountMismatch)
     }
 
-    /// A family-shared subscription is another member's
-    /// purchase. It is never evidence for this account, so it is neither
-    /// verified nor restored, and it never refuses a checkout. The updates
-    /// listener finishes it without publishing it. A purchase of this Apple
-    /// Account without a token (offer code) still refuses a checkout.
+    /// Family sharing does not verify, restore, finish or block a purchase.
     private static func checkFamilySharing() {
         let buyer = UUID(uuidString: account)!
         let shared = Transaction.OwnershipType.familyShared
@@ -63,19 +63,6 @@ struct PremiumOfferTests {
             precondition(!evidence(HeldTransaction(productID: "com.fuzevpn.premium.weekly")))
         }
 
-        // Only a shared premium subscription is finished without publication;
-        // a purchase of this Apple Account waits for server verification.
-        precondition(StoreReceipt.isFamilyShared(HeldTransaction(ownershipType: shared)))
-        precondition(StoreReceipt.isFamilyShared(HeldTransaction(productID: yearly, ownershipType: shared)))
-        precondition(StoreReceipt.isFamilyShared(HeldTransaction(revocationDate: Date(), ownershipType: shared)))
-        precondition(!StoreReceipt.isFamilyShared(HeldTransaction()))
-        precondition(!StoreReceipt.isFamilyShared(HeldTransaction(appAccountToken: buyer)))
-        let other = HeldTransaction(productID: "com.example.other", ownershipType: shared)
-        precondition(!StoreReceipt.isFamilyShared(other))
-        for held in [HeldTransaction(), HeldTransaction(ownershipType: shared)] {
-            precondition(StoreReceipt.isFamilyShared(held) != StoreReceipt.isEvidence(held, includeUpgraded: true))
-        }
-
         // `StoreReceipt.owned()` keeps evidence only, through `StoreReceipt.init`,
         // and the checkout reads the account tokens it returns. A `Transaction`
         // cannot be built outside StoreKit, so this composition is repeated
@@ -89,9 +76,10 @@ struct PremiumOfferTests {
         precondition(block([HeldTransaction(ownershipType: shared)]) == nil)
         precondition(block([HeldTransaction(ownershipType: shared, appAccountToken: UUID())]) == nil)
         precondition(block([HeldTransaction(ownershipType: shared, appAccountToken: buyer)]) == nil)
-        // An offer code redeemed in the App Store carries no token: refused.
-        precondition(block([HeldTransaction()]) == .accountMismatch)
-        precondition(block([HeldTransaction(), HeldTransaction(ownershipType: shared)]) == .accountMismatch)
+        // A tokenless purchase must go through server verification before
+        // attributing it to a different account or opening a new checkout.
+        precondition(block([HeldTransaction()]) == .alreadyOwned)
+        precondition(block([HeldTransaction(), HeldTransaction(ownershipType: shared)]) == .alreadyOwned)
         precondition(block([
             HeldTransaction(appAccountToken: buyer),
             HeldTransaction(ownershipType: shared, appAccountToken: UUID()),
@@ -106,9 +94,9 @@ struct PremiumOfferTests {
             precondition(StoreReceipt.revocationEvent(held) == ["type": "revoked", "obfuscatedAccountId": account])
             precondition(!StoreReceipt.isEvidence(held, includeUpgraded: true))
         }
+        precondition(StoreReceipt.revocationEvent(HeldTransaction(revocationDate: revoked)) == ["type": "revoked"])
         for held in [
             HeldTransaction(appAccountToken: buyer),
-            HeldTransaction(revocationDate: revoked),
             HeldTransaction(productType: .nonRenewable, revocationDate: revoked, appAccountToken: buyer),
             HeldTransaction(productID: "com.example.other", revocationDate: revoked, appAccountToken: buyer),
             HeldTransaction(revocationDate: revoked, ownershipType: .familyShared, appAccountToken: buyer),
@@ -142,11 +130,15 @@ struct PremiumOfferTests {
             id: old.id, productID: PremiumDuration.yearly.productID, owner: owner
         ))
         precondition(signatures.identity(for: "unseen") == nil)
+        let tokenless = StoreReceipt.Identity(id: old.id, productID: product, owner: nil)
+        signatures.remember("outside-app", identity: tokenless)
         signatures.remove(old)
+        precondition(signatures.identity(for: "outside-app") == tokenless)
         precondition(signatures.identity(for: "resigned") == nil)
         precondition(signatures.identity(for: "signed-1") == nil)
         precondition(signatures.identity(for: "signed-2") == renewal)
         signatures.replaceSnapshot([])
+        precondition(signatures.identity(for: "outside-app") == nil)
         precondition(signatures.identity(for: "signed-2") == nil)
     }
 

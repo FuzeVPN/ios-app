@@ -182,7 +182,7 @@ void main() {
       );
       expect(
         h.controller.billing.messageKey,
-        BillingController.playExistingReceiptMessageKey,
+        BillingController.appleAccountMismatchMessageKey,
       );
     });
   });

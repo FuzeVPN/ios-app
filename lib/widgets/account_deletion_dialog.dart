@@ -13,8 +13,7 @@ import 'notice_card.dart';
 import 'validation_error.dart';
 import 'whole_words.dart';
 
-/// A confirmed deletion, with the password of a registered account.
-typedef _Confirmation = ({String? password});
+typedef _Confirmation = ({String? password, bool withApple});
 
 Future<void> showAccountDeletionRequest(
   BuildContext context,
@@ -54,7 +53,9 @@ Future<void> showAccountDeletionRequest(
     final AppNotice? failure = await controller.requestAccountDeletion(
       expected,
       password: confirmation.password,
+      withApple: confirmation.withApple,
     );
+    if (confirmation.withApple && failure == null) return;
     // An accepted deletion ends the session. While the account is still
     // signed in, the request failed: said at once, wherever the page is
     // scrolled.
@@ -146,11 +147,12 @@ class _AccountDeletionDialogState extends State<_AccountDeletionDialog> {
   /// The account this dialog was opened for.
   late final UserProfile? _account = widget.controller.profile;
 
-  /// Only its password confirms a registered account.
   late final bool _registered = _ios && _account?.isGuest == false;
 
-  /// An account opened with Google alone has to choose one first, through the
-  /// reset link.
+  late final bool _apple =
+      _registered &&
+      _account!.linkedTo('apple') &&
+      widget.controller.appleAuth != null;
   late final bool _withoutPassword =
       _registered && _account?.hasPassword == false;
   final TextEditingController _password = TextEditingController();
@@ -175,7 +177,7 @@ class _AccountDeletionDialogState extends State<_AccountDeletionDialog> {
   void _confirm() {
     if (_sendingReset) return;
     if (!_registered) {
-      Navigator.of(context).pop((password: null));
+      Navigator.of(context).pop((password: null, withApple: false));
       return;
     }
     final String password = _password.text;
@@ -184,7 +186,7 @@ class _AccountDeletionDialogState extends State<_AccountDeletionDialog> {
       return;
     }
     _password.clear();
-    Navigator.of(context).pop((password: password));
+    Navigator.of(context).pop((password: password, withApple: false));
   }
 
   void _revealResetNotice() {
@@ -311,7 +313,20 @@ class _AccountDeletionDialogState extends State<_AccountDeletionDialog> {
               ),
             ),
           ],
-          if (_registered) ...[
+          if (_apple) ...[
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              key: const ValueKey('delete-account-apple'),
+              onPressed: _sendingReset
+                  ? null
+                  : () => Navigator.of(
+                      context,
+                    ).pop((password: null, withApple: true)),
+              icon: const Icon(Icons.apple),
+              label: Text("${context.copy('settings.deleteAccount')} · Apple"),
+            ),
+          ],
+          if (_registered && !(_apple && _withoutPassword)) ...[
             const SizedBox(height: 20),
             WholeWords(child: Text(context.copy('account.deletionPassword'))),
             const SizedBox(height: 12),

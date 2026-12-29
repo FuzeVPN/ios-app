@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart'
 import 'amneziawg.dart';
 import 'api_exception.dart';
 import 'api_socket_open.dart';
+import 'apple_credentials.dart';
 import 'connection_timing.dart';
 import 'dns_filter.dart';
 import 'google_auth.dart';
@@ -28,6 +29,8 @@ export 'models.dart';
 export 'repositories.dart';
 export 'smart_dns.dart';
 export 'stealth.dart';
+
+part 'apple_auth_api.dart';
 
 /// A small injectable HTTP request type so API tests do not need a live server
 /// or an additional package.
@@ -579,6 +582,7 @@ class IoApiHttpTransport extends ApiHttpTransport {
 /// Public control-plane client. It is intentionally state-free: callers own
 /// the session token and pass it only to the one request that needs it.
 class ApiClient
+    with _IdentityRequests
     implements
         VpnApiRepository,
         EmailChallengeRepository,
@@ -600,6 +604,9 @@ class ApiClient
 
   final Uri baseUri;
   final ApiHttpTransport _transport;
+
+  @override
+  ApiClient get _client => this;
 
   @override
   void dropIdleConnections() => _transport.dropIdleConnections();
@@ -632,58 +639,17 @@ class ApiClient
   }
 
   @override
-  Future<GoogleBrowserContext> createGoogleBrowserContext({
-    String? token,
-    String? browserContextToken,
-  }) async {
-    final response = await _googleRequest(
-      'POST',
-      'v1/auth/browser/context',
-      token: token,
-      extraHeaders: browserContextToken == null
-          ? null
-          : <String, String>{
-              'x-fuze-browser-context': _googleHeaderValue(browserContextToken),
-            },
-      body: const <String, Object?>{},
-      expectedStatusCodes: const {200},
-    );
-    return _parseObject(response, GoogleBrowserContext.fromJson);
-  }
-
-  @override
-  Future<GoogleAuthChallenge> createGoogleChallenge({
-    required GoogleBrowserContext browserContext,
-    required String purpose,
-    String? token,
-  }) async {
-    if (!googleAuthPurposes.contains(purpose) ||
-        (purpose == 'authenticate' ? token != null : token == null)) {
-      throw const ApiProtocolException(code: 'invalid_google_auth_request');
-    }
-    final response = await _googleRequest(
-      'POST',
-      'v1/auth/google/challenge',
-      token: token,
-      extraHeaders: _googleContextHeaders(browserContext),
-      body: <String, Object?>{'purpose': purpose},
-      expectedStatusCodes: const {201},
-    );
-    return _parseObject(response, GoogleAuthChallenge.fromJson);
-  }
-
-  @override
   Future<GoogleAuthResult> verifyGoogleCredential({
     required GoogleBrowserContext browserContext,
     required String contextToken,
     required String challengeId,
     required String credential,
   }) async {
-    final response = await _googleRequest(
+    final response = await _identityRequest(
       'POST',
       'v1/auth/google/verify',
       token: contextToken,
-      extraHeaders: _googleContextHeaders(browserContext),
+      extraHeaders: _IdentityRequests._googleContextHeaders(browserContext),
       body: <String, Object?>{
         'challenge_id': challengeId,
         'credential': credential,
@@ -698,251 +664,6 @@ class ApiClient
   }
 
   @override
-  Future<GoogleAuthContext> getGoogleContext({
-    required GoogleBrowserContext browserContext,
-    required String contextToken,
-  }) async {
-    final response = await _googleRequest(
-      'GET',
-      'v1/auth/google/context',
-      token: contextToken,
-      extraHeaders: _googleContextHeaders(browserContext),
-      expectedStatusCodes: const {200},
-    );
-    return _parseObject(response, GoogleAuthContext.fromJson);
-  }
-
-  @override
-  Future<GoogleAuthenticatedResult> registerGoogleAccount({
-    required GoogleBrowserContext browserContext,
-    required String contextToken,
-    required String countryCode,
-    required bool termsAccepted,
-    required bool privacyAccepted,
-    String? turnstileToken,
-  }) async {
-    final response = await _googleRequest(
-      'POST',
-      'v1/auth/google/register',
-      token: contextToken,
-      extraHeaders: _googleContextHeaders(browserContext),
-      body: _googleRegistrationBody(
-        countryCode: countryCode,
-        termsAccepted: termsAccepted,
-        privacyAccepted: privacyAccepted,
-        turnstileToken: turnstileToken,
-      ),
-      expectedStatusCodes: const {201},
-    );
-    return _parseObject(response, GoogleAuthenticatedResult.fromJson);
-  }
-
-  @override
-  Future<GoogleGuestClaimResult> claimGuestWithGoogle({
-    required GoogleBrowserContext browserContext,
-    required String contextToken,
-    required String countryCode,
-    required bool termsAccepted,
-    required bool privacyAccepted,
-    String? turnstileToken,
-  }) async {
-    final response = await _googleRequest(
-      'POST',
-      'v1/auth/google/claim',
-      token: contextToken,
-      extraHeaders: _googleContextHeaders(browserContext),
-      body: _googleRegistrationBody(
-        countryCode: countryCode,
-        termsAccepted: termsAccepted,
-        privacyAccepted: privacyAccepted,
-        turnstileToken: turnstileToken,
-      ),
-      expectedStatusCodes: const {200},
-    );
-    return _parseObject(response, GoogleGuestClaimResult.fromJson);
-  }
-
-  @override
-  Future<GoogleAuthenticatedResult> linkGoogleWithPassword({
-    required GoogleBrowserContext browserContext,
-    required String contextToken,
-    required String currentPassword,
-  }) async {
-    final response = await _googleRequest(
-      'POST',
-      'v1/auth/google/link',
-      token: contextToken,
-      extraHeaders: _googleContextHeaders(browserContext),
-      body: <String, Object?>{'current_password': currentPassword},
-      expectedStatusCodes: const {201},
-    );
-    return _parseObject(response, GoogleAuthenticatedResult.fromJson);
-  }
-
-  @override
-  Future<void> requestGoogleLinkEmail({
-    required GoogleBrowserContext browserContext,
-    required String contextToken,
-  }) async {
-    await _googleRequest(
-      'POST',
-      'v1/auth/google/link/email/request',
-      token: contextToken,
-      extraHeaders: _googleContextHeaders(browserContext),
-      body: const <String, Object?>{},
-      expectedStatusCodes: const {202},
-      statusOnly: true,
-    );
-  }
-
-  @override
-  Future<GoogleAuthenticatedResult> confirmGoogleLinkEmail({
-    required GoogleBrowserContext browserContext,
-    required String contextToken,
-    required String code,
-  }) async {
-    final response = await _googleRequest(
-      'POST',
-      'v1/auth/google/link/email/confirm',
-      token: contextToken,
-      extraHeaders: _googleContextHeaders(browserContext),
-      body: <String, Object?>{'code': code},
-      expectedStatusCodes: const {201},
-    );
-    return _parseObject(response, GoogleAuthenticatedResult.fromJson);
-  }
-
-  @override
-  Future<void> cancelGoogleAuth({
-    required GoogleBrowserContext browserContext,
-    required String contextToken,
-    String? challengeId,
-  }) async {
-    await _googleRequest(
-      'POST',
-      'v1/auth/google/cancel',
-      token: contextToken,
-      extraHeaders: _googleContextHeaders(browserContext),
-      body: <String, Object?>{
-        if (challengeId != null) 'challenge_id': challengeId,
-      },
-      expectedStatusCodes: const {204},
-    );
-  }
-
-  @override
-  Future<AuthSession> loginWithAuthContext({
-    required GoogleBrowserContext browserContext,
-    required String email,
-    required String password,
-  }) async {
-    final response = await _googleRequest(
-      'POST',
-      'v1/auth/login',
-      extraHeaders: _googleContextHeaders(browserContext),
-      body: <String, Object?>{'email': email, 'password': password},
-      expectedStatusCodes: const {201},
-    );
-    return _parseObject(response, AuthSession.fromJson);
-  }
-
-  Future<ApiHttpResponse> _googleRequest(
-    String method,
-    String path, {
-    String? token,
-    Map<String, String>? extraHeaders,
-    Map<String, Object?>? body,
-    required Set<int> expectedStatusCodes,
-    bool statusOnly = false,
-  }) async {
-    if (token != null) _googleHeaderValue(token);
-    try {
-      return await _request(
-        method,
-        path,
-        token: token,
-        extraHeaders: extraHeaders,
-        body: body,
-        expectedStatusCodes: expectedStatusCodes,
-        statusOnly: statusOnly,
-        requireNoStore: true,
-      );
-    } on ApiException catch (failure) {
-      const knownErrors = <String>{
-        'google_invalid_identity',
-        'google_context_expired',
-        'google_context_consumed',
-        'account_context_changed',
-        'google_identity_conflict',
-        'google_unavailable',
-        'rate_limited',
-        'invalid_registration',
-        'invalid_current_password',
-        'google_invalid_email_code',
-        'google_auth_disabled',
-        'account_login_required',
-        'email_exists',
-        'guest_claim_pending',
-        'guest_checkout_pending',
-        'unauthorized',
-        'invalid_credentials',
-        'turnstile_required',
-        'turnstile_invalid',
-        'turnstile_unavailable',
-      };
-      if (knownErrors.contains(failure.code)) rethrow;
-      throw ApiException(
-        statusCode: failure.statusCode,
-        errorCode: 'api_error',
-        retryAfterSeconds: failure.retryAfterSeconds,
-      );
-    }
-  }
-
-  static Map<String, String> _googleContextHeaders(
-    GoogleBrowserContext context,
-  ) {
-    if (context.authGeneration < 1) {
-      throw const ApiProtocolException(code: 'invalid_google_auth_request');
-    }
-    return <String, String>{
-      'x-fuze-browser-context': _googleHeaderValue(context.browserContextToken),
-      'x-fuze-auth-generation': context.authGeneration.toString(),
-    };
-  }
-
-  static String _googleHeaderValue(String value) {
-    if (!RegExp(r'^[\x21-\x7E]{1,8192}$').hasMatch(value)) {
-      throw const ApiProtocolException(code: 'invalid_google_auth_request');
-    }
-    return value;
-  }
-
-  static Map<String, Object?> _googleRegistrationBody({
-    required String countryCode,
-    required bool termsAccepted,
-    required bool privacyAccepted,
-    String? turnstileToken,
-  }) {
-    if (!RegExp(r'^[A-Z]{2}$').hasMatch(countryCode)) {
-      throw const ApiProtocolException(code: 'invalid_google_auth_request');
-    }
-    if (turnstileToken != null &&
-        turnstileToken.isNotEmpty &&
-        (turnstileToken.length > 2048 ||
-            !RegExp(r'^[\x21-\x7e]+$').hasMatch(turnstileToken) ||
-            turnstileToken.contains('\n'))) {
-      throw const ApiProtocolException(code: 'invalid_google_auth_request');
-    }
-    return <String, Object?>{
-      'country_code': countryCode,
-      'terms_accepted': termsAccepted,
-      'privacy_accepted': privacyAccepted,
-      if (turnstileToken?.isNotEmpty == true) 'turnstile_token': turnstileToken,
-    };
-  }
-
-  @override
   Future<GuestSessionResult> createGuestSession({
     required String guestCredential,
     bool termsAccepted = false,
@@ -954,6 +675,7 @@ class ApiClient
       'v1/auth/guest',
       body: <String, Object?>{
         'guest_credential': guestCredential,
+        if (BillingStore.current == BillingStore.appStore) 'store': 'app_store',
         'terms_accepted': termsAccepted,
         'privacy_accepted': privacyAccepted,
       },
@@ -1082,7 +804,8 @@ class ApiClient
           result.purchaseStatus == 'processing' &&
               retryAfterSeconds != null &&
               retryAfterSeconds >= 1 &&
-              retryAfterSeconds <= 60
+              (BillingStore.current == BillingStore.appStore ||
+                  retryAfterSeconds <= 60)
           ? Duration(seconds: retryAfterSeconds)
           : null,
     );
@@ -2037,4 +1760,329 @@ void _debugApiFailure(
     'elapsed_ms': elapsed.elapsedMilliseconds,
   };
   debugPrintSynchronously('FuzeVpnApi ${jsonEncode(record)}');
+}
+
+mixin _IdentityRequests implements IdentityAuthApi {
+  ApiClient get _client;
+  bool get _apple => false;
+  String get _provider => _apple ? 'apple' : 'google';
+  Map<String, String> get _profileNames => const {};
+
+  void _validateTicket(String token) {
+    if (_apple != token.startsWith('act_') ||
+        token == 'act_' ||
+        token.startsWith('art_')) {
+      throw const ApiProtocolException(code: 'invalid_auth_context');
+    }
+  }
+
+  @override
+  Future<GoogleBrowserContext> createGoogleBrowserContext({
+    String? token,
+    String? browserContextToken,
+  }) async {
+    final response = await _identityRequest(
+      'POST',
+      'v1/auth/browser/context',
+      token: token,
+      extraHeaders: browserContextToken == null
+          ? null
+          : <String, String>{
+              'x-fuze-browser-context': _googleHeaderValue(browserContextToken),
+            },
+      body: const <String, Object?>{},
+      expectedStatusCodes: const {200},
+    );
+    return _client._parseObject(response, GoogleBrowserContext.fromJson);
+  }
+
+  @override
+  Future<GoogleAuthChallenge> createGoogleChallenge({
+    required GoogleBrowserContext browserContext,
+    required String purpose,
+    String? token,
+  }) async {
+    if ((!googleAuthPurposes.contains(purpose) &&
+            !(_apple && purpose == 'delete')) ||
+        (purpose == 'authenticate' ? token != null : token == null)) {
+      throw const ApiProtocolException(code: 'invalid_google_auth_request');
+    }
+    final response = await _identityRequest(
+      'POST',
+      'v1/auth/$_provider/challenge',
+      token: token,
+      extraHeaders: _googleContextHeaders(browserContext),
+      body: <String, Object?>{
+        'purpose': purpose,
+        if (_apple) 'client': 'native',
+      },
+      expectedStatusCodes: const {201},
+    );
+    final challenge = _client._parseObject(
+      response,
+      GoogleAuthChallenge.fromJson,
+    );
+    _validateTicket(challenge.contextToken);
+    return challenge;
+  }
+
+  @override
+  Future<GoogleAuthContext> getGoogleContext({
+    required GoogleBrowserContext browserContext,
+    required String contextToken,
+  }) async {
+    final response = await _identityRequest(
+      'GET',
+      'v1/auth/$_provider/context',
+      token: contextToken,
+      extraHeaders: _googleContextHeaders(browserContext),
+      expectedStatusCodes: const {200},
+    );
+    return _client._parseObject(response, GoogleAuthContext.fromJson);
+  }
+
+  @override
+  Future<GoogleAuthenticatedResult> registerGoogleAccount({
+    required GoogleBrowserContext browserContext,
+    required String contextToken,
+    required String countryCode,
+    required bool termsAccepted,
+    required bool privacyAccepted,
+    String? turnstileToken,
+  }) async {
+    final response = await _identityRequest(
+      'POST',
+      'v1/auth/$_provider/register',
+      token: contextToken,
+      extraHeaders: _googleContextHeaders(browserContext),
+      body: _googleRegistrationBody(
+        countryCode: countryCode,
+        termsAccepted: termsAccepted,
+        privacyAccepted: privacyAccepted,
+        turnstileToken: turnstileToken,
+      ),
+      expectedStatusCodes: const {201},
+    );
+    return _client._parseObject(response, GoogleAuthenticatedResult.fromJson);
+  }
+
+  @override
+  Future<GoogleGuestClaimResult> claimGuestWithGoogle({
+    required GoogleBrowserContext browserContext,
+    required String contextToken,
+    required String countryCode,
+    required bool termsAccepted,
+    required bool privacyAccepted,
+    String? turnstileToken,
+  }) async {
+    final response = await _identityRequest(
+      'POST',
+      'v1/auth/$_provider/claim',
+      token: contextToken,
+      extraHeaders: _googleContextHeaders(browserContext),
+      body: _googleRegistrationBody(
+        countryCode: countryCode,
+        termsAccepted: termsAccepted,
+        privacyAccepted: privacyAccepted,
+        turnstileToken: turnstileToken,
+      ),
+      expectedStatusCodes: const {200},
+    );
+    return _client._parseObject(response, GoogleGuestClaimResult.fromJson);
+  }
+
+  @override
+  Future<GoogleAuthenticatedResult> linkGoogleWithPassword({
+    required GoogleBrowserContext browserContext,
+    required String contextToken,
+    required String currentPassword,
+  }) async {
+    final response = await _identityRequest(
+      'POST',
+      'v1/auth/$_provider/link',
+      token: contextToken,
+      extraHeaders: _googleContextHeaders(browserContext),
+      body: <String, Object?>{'current_password': currentPassword},
+      expectedStatusCodes: const {201},
+    );
+    return _client._parseObject(response, GoogleAuthenticatedResult.fromJson);
+  }
+
+  @override
+  Future<void> requestGoogleLinkEmail({
+    required GoogleBrowserContext browserContext,
+    required String contextToken,
+  }) async {
+    await _identityRequest(
+      'POST',
+      'v1/auth/$_provider/link/email/request',
+      token: contextToken,
+      extraHeaders: _googleContextHeaders(browserContext),
+      body: const <String, Object?>{},
+      expectedStatusCodes: const {202},
+      statusOnly: true,
+    );
+  }
+
+  @override
+  Future<GoogleAuthenticatedResult> confirmGoogleLinkEmail({
+    required GoogleBrowserContext browserContext,
+    required String contextToken,
+    required String code,
+  }) async {
+    final response = await _identityRequest(
+      'POST',
+      'v1/auth/$_provider/link/email/confirm',
+      token: contextToken,
+      extraHeaders: _googleContextHeaders(browserContext),
+      body: <String, Object?>{'code': code},
+      expectedStatusCodes: const {201},
+    );
+    return _client._parseObject(response, GoogleAuthenticatedResult.fromJson);
+  }
+
+  @override
+  Future<void> cancelGoogleAuth({
+    required GoogleBrowserContext browserContext,
+    required String contextToken,
+    String? challengeId,
+  }) async {
+    await _identityRequest(
+      'POST',
+      'v1/auth/$_provider/cancel',
+      token: contextToken,
+      extraHeaders: _googleContextHeaders(browserContext),
+      body: <String, Object?>{
+        if (challengeId != null) 'challenge_id': challengeId,
+      },
+      expectedStatusCodes: const {204},
+    );
+  }
+
+  @override
+  Future<AuthSession> loginWithAuthContext({
+    required GoogleBrowserContext browserContext,
+    required String email,
+    required String password,
+  }) async {
+    final response = await _identityRequest(
+      'POST',
+      'v1/auth/login',
+      extraHeaders: _googleContextHeaders(browserContext),
+      body: <String, Object?>{'email': email, 'password': password},
+      expectedStatusCodes: const {201},
+    );
+    return _client._parseObject(response, AuthSession.fromJson);
+  }
+
+  Future<ApiHttpResponse> _identityRequest(
+    String method,
+    String path, {
+    String? token,
+    Map<String, String>? extraHeaders,
+    Map<String, Object?>? body,
+    required Set<int> expectedStatusCodes,
+    bool statusOnly = false,
+  }) async {
+    if (token != null) {
+      _googleHeaderValue(token);
+      if (path.startsWith('v1/auth/$_provider/') &&
+          !path.endsWith('/challenge')) {
+        _validateTicket(token);
+      }
+    }
+    try {
+      return await _client._request(
+        method,
+        path,
+        token: token,
+        extraHeaders: extraHeaders,
+        body: body,
+        expectedStatusCodes: expectedStatusCodes,
+        statusOnly: statusOnly,
+        requireNoStore: true,
+      );
+    } on ApiException catch (failure) {
+      const knownErrors = <String>{
+        'google_invalid_identity',
+        'google_context_expired',
+        'google_context_consumed',
+        'account_context_changed',
+        'google_identity_conflict',
+        'google_unavailable',
+        'rate_limited',
+        'invalid_registration',
+        'invalid_current_password',
+        'google_invalid_email_code',
+        'google_auth_disabled',
+        'account_login_required',
+        'email_exists',
+        'guest_claim_pending',
+        'guest_checkout_pending',
+        'unauthorized',
+        'invalid_credentials',
+        'turnstile_required',
+        'turnstile_invalid',
+        'turnstile_unavailable',
+      };
+      if (knownErrors.contains(failure.code) ||
+          (_apple &&
+              (failure.code == 'apple_email_required' ||
+                  (failure.code.startsWith('apple_') &&
+                      knownErrors.contains(
+                        failure.code.replaceFirst('apple_', 'google_'),
+                      ))))) {
+        rethrow;
+      }
+      throw ApiException(
+        statusCode: failure.statusCode,
+        errorCode: 'api_error',
+        retryAfterSeconds: failure.retryAfterSeconds,
+      );
+    }
+  }
+
+  static Map<String, String> _googleContextHeaders(
+    GoogleBrowserContext context,
+  ) {
+    if (context.authGeneration < 1) {
+      throw const ApiProtocolException(code: 'invalid_google_auth_request');
+    }
+    return <String, String>{
+      'x-fuze-browser-context': _googleHeaderValue(context.browserContextToken),
+      'x-fuze-auth-generation': context.authGeneration.toString(),
+    };
+  }
+
+  static String _googleHeaderValue(String value) {
+    if (!RegExp(r'^[\x21-\x7E]{1,8192}$').hasMatch(value)) {
+      throw const ApiProtocolException(code: 'invalid_google_auth_request');
+    }
+    return value;
+  }
+
+  Map<String, Object?> _googleRegistrationBody({
+    required String countryCode,
+    required bool termsAccepted,
+    required bool privacyAccepted,
+    String? turnstileToken,
+  }) {
+    if (!RegExp(r'^[A-Z]{2}$').hasMatch(countryCode)) {
+      throw const ApiProtocolException(code: 'invalid_google_auth_request');
+    }
+    if (turnstileToken != null &&
+        turnstileToken.isNotEmpty &&
+        (turnstileToken.length > 2048 ||
+            !RegExp(r'^[\x21-\x7e]+$').hasMatch(turnstileToken) ||
+            turnstileToken.contains('\n'))) {
+      throw const ApiProtocolException(code: 'invalid_google_auth_request');
+    }
+    return <String, Object?>{
+      ..._profileNames,
+      'country_code': countryCode,
+      'terms_accepted': termsAccepted,
+      'privacy_accepted': privacyAccepted,
+      if (turnstileToken?.isNotEmpty == true) 'turnstile_token': turnstileToken,
+    };
+  }
 }

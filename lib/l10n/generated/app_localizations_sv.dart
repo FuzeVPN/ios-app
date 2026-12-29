@@ -2638,6 +2638,25 @@ class AppLocalizationsSv extends AppLocalizations {
       'Det finns en obetald avgift för ditt nuvarande abonnemang. Betala den innan du tecknar ett nytt.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'Logga in för att koppla köpet till ditt konto eller fortsätt som gäst.';
+
+  @override
+  String get guest_credentialRejected =>
+      'Den här gäståtkomsten är inte längre tillgänglig. Logga in eller skapa ett nytt gästkonto.';
+
+  @override
+  String get guest_continueAsGuest => 'Fortsätt som gäst';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'Köpet tillhör ett annat FuzeVPN-konto. Logga in på det kontot eller återställ köpen för att få tillbaka ett gästkonto.';
+
+  @override
+  String get apple_emailRequired =>
+      'Apple måste tillhandahålla en e-postadress för att ditt konto ska kunna skapas.';
+
+  @override
   String get account_deletionPassword =>
       'Ange ditt lösenord för att bekräfta att du vill radera ditt konto.';
 

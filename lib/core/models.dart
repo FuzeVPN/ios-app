@@ -763,6 +763,7 @@ class UserProfile {
     this.countryCode = '',
     this.emailVerified,
     this.authMethods,
+    this.linkedIdentities = const [],
     this.hasPassword,
     this.identityKind = 'registered',
     this.hasSessionCapabilities = false,
@@ -800,6 +801,10 @@ class UserProfile {
 
   /// Missing metadata on a legacy API is unknown, not a passwordless account.
   final List<String>? authMethods;
+  final List<String> linkedIdentities;
+  bool linkedTo(String provider) =>
+      linkedIdentities.contains(provider) ||
+      (provider == 'google' && authMethods?.contains('google') == true);
   final bool? hasPassword;
 
   bool get hasVerifiedEmail => emailVerified == true;
@@ -834,6 +839,7 @@ class UserProfile {
       countryCode: countryCode,
       emailVerified: true,
       authMethods: authMethods,
+      linkedIdentities: linkedIdentities,
       hasPassword: hasPassword,
       identityKind: identityKind,
       hasSessionCapabilities: hasSessionCapabilities,
@@ -897,6 +903,19 @@ class UserProfile {
             json.containsKey('has_password'))) {
       throw const FormatException('Projection utilisateur invalide.');
     }
+    final identities = json.containsKey('linked_identities')
+        ? json['linked_identities']
+        : const <String>[];
+    if (identities is! List ||
+        identities.any((id) => id != 'apple' && id != 'google') ||
+        identities.toSet().length != identities.length ||
+        (identities.isNotEmpty &&
+            (profileRedacted || identityKind == 'guest'))) {
+      throw const FormatException('Identités liées invalides.');
+    }
+    final linkedIdentities = List<String>.unmodifiable(
+      identities.cast<String>(),
+    );
     List<String>? authMethods;
     if (json.containsKey('auth_methods')) {
       final rawMethods = json['auth_methods'];
@@ -942,6 +961,7 @@ class UserProfile {
       countryCode: _optionalText(json['country_code']) ?? '',
       emailVerified: rawVerified as bool?,
       authMethods: authMethods,
+      linkedIdentities: linkedIdentities,
       hasPassword: hasPassword,
       identityKind: identityKind,
       hasSessionCapabilities: explicitIdentity,

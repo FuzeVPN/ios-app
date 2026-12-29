@@ -38,7 +38,7 @@ class GoogleCredentialResult {
 }
 
 class GoogleCredentialException implements Exception {
-  GoogleCredentialException(String code) : code = _safeError(code);
+  GoogleCredentialException(String code) : code = safeCredentialError(code);
   final String code;
   @override
   String toString() => 'GoogleCredentialException($code)';
@@ -57,7 +57,7 @@ const _errorCodes = <String>{
   'secure_storage_failed',
   'secure_storage_corrupt',
 };
-String _safeError(Object? value) =>
+String safeCredentialError(Object? value) =>
     value is String && _errorCodes.contains(value) ? value : 'provider_error';
 final _requestIdentifier = RegExp(r'^[A-Za-z0-9._-]{1,128}$');
 final _clientIdentifier = RegExp(
@@ -168,7 +168,7 @@ class NativeGoogleCredentialGateway
   Future<String?> readPendingAuthentication() async {
     final raw = await _invoke('readPendingAuthentication');
     if (raw == null) return null;
-    if (raw is! String || !_validPendingAuthentication(raw)) {
+    if (raw is! String || !validPendingAuthentication(raw)) {
       throw GoogleCredentialException('secure_storage_corrupt');
     }
     return raw;
@@ -176,7 +176,7 @@ class NativeGoogleCredentialGateway
 
   @override
   Future<void> writePendingAuthentication(String payload) async {
-    if (!_validPendingAuthentication(payload)) {
+    if (!validPendingAuthentication(payload)) {
       throw GoogleCredentialException('invalid_pending_authentication');
     }
     await _invoke('writePendingAuthentication', {'payload': payload});
@@ -194,7 +194,7 @@ class NativeGoogleCredentialGateway
     try {
       return await _channel.invokeMethod<dynamic>(method, arguments);
     } on PlatformException catch (error) {
-      throw GoogleCredentialException(_safeError(error.code));
+      throw GoogleCredentialException(error.code);
     } on MissingPluginException {
       throw GoogleCredentialException('unavailable');
     } catch (_) {
@@ -208,7 +208,7 @@ class _ActiveSignIn {
   final String requestId;
 }
 
-bool _validPendingAuthentication(String payload) {
+bool validPendingAuthentication(String payload, {bool apple = false}) {
   try {
     if (utf8.encode(payload).length > 16384) return false;
     final value = jsonDecode(payload);
@@ -249,6 +249,12 @@ bool _validPendingAuthentication(String payload) {
         value['generation'] is! int ||
         (value['generation'] as int) < 1 ||
         (value['generation'] as int) > 9007199254740991) {
+      return false;
+    }
+    final ticket = value['ticket'] as String;
+    if (ticket.startsWith('art_') ||
+        apple != ticket.startsWith('act_') ||
+        ticket == 'act_') {
       return false;
     }
     for (final key in optional) {

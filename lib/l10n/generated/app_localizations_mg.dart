@@ -2663,6 +2663,25 @@ class AppLocalizationsMg extends AppLocalizations {
       'Misy fandoavana tsy mbola vita ho an’ny famandrihanareo ankehitriny. Aloavy izany alohan’ny haka famandrihana vaovao.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'Midira hampifandray ity fividianana ity amin’ny kaontinao na tohizo amin’ny maha-vahiny anao.';
+
+  @override
+  String get guest_credentialRejected =>
+      'Tsy azo ampiasaina intsony ity kaonty vahiny ity. Midira na mamoròna kaonty vahiny vaovao.';
+
+  @override
+  String get guest_continueAsGuest => 'Tohizo amin’ny maha-vahiny anao';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'An’ny kaonty FuzeVPN hafa ity fividianana ity. Midira amin’io kaonty io na avereno ireo fividianana mba hahazoana indray ny kaonty vahiny.';
+
+  @override
+  String get apple_emailRequired =>
+      'Mila manome adiresy mailaka i Apple mba hamoronana ny kaontinao.';
+
+  @override
   String get account_deletionPassword =>
       'Ampidiro ny teny miafinareo mba hanamarinana ny famafana ny kaontinareo.';
 

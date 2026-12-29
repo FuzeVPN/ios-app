@@ -32,9 +32,9 @@ extension _GoogleAccountOperations on VpnAppController {
     bool Function() current,
   ) => _googleIdentityMatches(before) && current();
 
-  bool _googleProfile(UserProfile user) =>
+  bool _providerProfile(UserProfile user, bool apple) =>
       GuestAccountsController._isPersonal(user) &&
-      user.authMethods?.contains('google') == true;
+      user.linkedTo(apple ? 'apple' : 'google');
 
   bool _canBeginGoogle(GoogleAuthPurpose purpose) {
     if (_disposed ||
@@ -55,7 +55,7 @@ extension _GoogleAccountOperations on VpnAppController {
 
   void _googleChanged() {
     if (_disposed) return;
-    if (_googleAuth.hasPendingIntent) {
+    if (_hasPendingProviderIntent) {
       if (profile?.isGuest == true && _guestActionOwner == null) {
         _guestActionOwner = _googleGuestOwner = Object();
       }
@@ -71,15 +71,16 @@ extension _GoogleAccountOperations on VpnAppController {
   Future<bool> _admitGoogleSession(
     GoogleAuthenticatedResult result,
     GoogleIdentitySnapshot before,
-    bool Function() isCurrent,
-  ) async {
+    bool Function() isCurrent, {
+    bool apple = false,
+  }) async {
     if (!_ownsGoogleIntent(before, isCurrent)) return false;
     // The server owns the expiry of the session it just delivered; /me below
     // proves it valid even if the device clock runs ahead.
     final candidate = result.session;
     final verified = await _api.me(candidate.accessToken);
     if (!_ownsGoogleIntent(before, isCurrent)) return false;
-    if (!_googleProfile(verified)) throw const ApiProtocolException();
+    if (!_providerProfile(verified, apple)) throw const ApiProtocolException();
     if (_session != null) {
       // Only the explicit login screen reaches here; the guest is kept until
       // the candidate is proven. No subscription, device or key is transferred.
@@ -156,8 +157,9 @@ extension _GoogleAccountOperations on VpnAppController {
 
   Future<bool> _admitGoogleClaim(
     GoogleIdentitySnapshot before,
-    bool Function() isCurrent,
-  ) async {
+    bool Function() isCurrent, {
+    bool apple = false,
+  }) async {
     if (!_ownsGoogleIntent(before, isCurrent) ||
         before.userId == null ||
         before.accessToken == null) {
@@ -167,9 +169,9 @@ extension _GoogleAccountOperations on VpnAppController {
     final next = await _api.me(before.accessToken!);
     if (!_ownsGoogleIntent(before, isCurrent)) return false;
     if (next.userId != before.userId) throw const ApiProtocolException();
-    if (!_googleProfile(next)) return false;
+    if (!_providerProfile(next, apple)) return false;
     final resolved = _resolveClaimProfile(read, next);
-    if (resolved == null || resolved.authMethods?.contains('google') != true) {
+    if (resolved == null || !_providerProfile(resolved, apple)) {
       return false;
     }
     // Only the initiating session receives personal permissions. Conversion
@@ -178,7 +180,9 @@ extension _GoogleAccountOperations on VpnAppController {
     await _forgetClaimedGuest(_sessionOperation);
     if (!isCurrent() || !_googleIdentityMatches(before)) return false;
     _announceClaimedAccount(
-      emailUnsent: _googleAuth.claimEmailUnsent && mayNeedEmailVerification,
+      emailUnsent:
+          (apple ? _appleAuth! : _googleAuth).claimEmailUnsent &&
+          mayNeedEmailVerification,
     );
     return true;
   }

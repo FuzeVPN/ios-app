@@ -2574,6 +2574,25 @@ class AppLocalizationsPs extends AppLocalizations {
       'ستاسو د اوسني ګډون تادیه پاتې ده. د نوي ګډون له پیلولو مخکې یې ادا کړئ.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'د دې پېرودنې د خپل حساب سره تړلو لپاره ننوځئ یا د مېلمه په توګه دوام ورکړئ.';
+
+  @override
+  String get guest_credentialRejected =>
+      'د مېلمه دا لاسرسی نور نشته. ننوځئ یا د مېلمه نوی حساب جوړ کړئ.';
+
+  @override
+  String get guest_continueAsGuest => 'د مېلمه په توګه دوام ورکړئ';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'دا پېرودنه د بل FuzeVPN حساب ده. هغه حساب ته ننوځئ یا د مېلمه حساب د بېرته ترلاسه کولو لپاره پېرودنې بېرته راوړئ.';
+
+  @override
+  String get apple_emailRequired =>
+      'ستاسو د حساب جوړولو لپاره باید Apple د برېښنالیک پته ورکړي.';
+
+  @override
   String get account_deletionPassword =>
       'د خپل حساب د ړنګولو د تایید لپاره خپل پټنوم ولیکئ.';
 

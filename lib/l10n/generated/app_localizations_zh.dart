@@ -2304,6 +2304,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get billing_otherPaymentDue => '您当前的订阅有一笔待付款项。请先完成付款，再开始新的订阅。';
 
   @override
+  String get guest_purchaseUnclaimed => '登录以将此购买关联到您的账户，或以访客身份继续。';
+
+  @override
+  String get guest_credentialRejected => '此访客账户已不可用。请登录或创建新的访客账户。';
+
+  @override
+  String get guest_continueAsGuest => '以访客身份继续';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      '此购买属于另一个 FuzeVPN 账户。请登录该账户，或恢复购买以找回访客账户。';
+
+  @override
+  String get apple_emailRequired => 'Apple 必须提供电子邮件地址才能创建您的账户。';
+
+  @override
   String get account_deletionPassword => '请输入密码，以确认删除你的账户。';
 
   @override
@@ -4614,6 +4630,22 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get billing_otherPaymentDue => '您当前的订阅有一笔待付款项。请先完成付款，再开始新的订阅。';
+
+  @override
+  String get guest_purchaseUnclaimed => '登录以将此购买关联到您的账户，或以访客身份继续。';
+
+  @override
+  String get guest_credentialRejected => '此访客账户已不可用。请登录或创建新的访客账户。';
+
+  @override
+  String get guest_continueAsGuest => '以访客身份继续';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      '此购买属于另一个 FuzeVPN 账户。请登录该账户，或恢复购买以找回访客账户。';
+
+  @override
+  String get apple_emailRequired => 'Apple 必须提供电子邮件地址才能创建您的账户。';
 
   @override
   String get account_deletionPassword => '请输入密码，以确认删除你的账户。';
@@ -6931,6 +6963,22 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get billing_otherPaymentDue => '您目前的訂閱有一筆待付款項。請先完成付款，再開始新的訂閱。';
+
+  @override
+  String get guest_purchaseUnclaimed => '登入以將這筆購買連結至您的帳戶，或以訪客身分繼續。';
+
+  @override
+  String get guest_credentialRejected => '此訪客帳戶已無法使用。請登入或建立新的訪客帳戶。';
+
+  @override
+  String get guest_continueAsGuest => '以訪客身分繼續';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      '這筆購買屬於另一個 FuzeVPN 帳戶。請登入該帳戶，或還原購買以找回訪客帳戶。';
+
+  @override
+  String get apple_emailRequired => 'Apple 必須提供電子郵件地址才能建立您的帳戶。';
 
   @override
   String get account_deletionPassword => '請輸入密碼，以確認刪除你的帳號。';

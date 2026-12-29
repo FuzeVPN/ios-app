@@ -725,7 +725,9 @@ void main() {
       h.server.refusedCredentials[oldCredential] = unauthorized;
       await h.controller.initialize();
       expect(h.server.count('guest'), 1);
-      expect(h.controller.guestMessageKey, isNull);
+      expect(h.controller.guestMessageKey, 'guest.credentialRejected');
+      expect(h.controller.needsGuestChoice, isTrue);
+      expect(h.controller.isSignedIn, isFalse);
       expect(h.store.credential, oldCredential);
     });
 

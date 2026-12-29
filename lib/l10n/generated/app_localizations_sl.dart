@@ -2642,6 +2642,25 @@ class AppLocalizationsSl extends AppLocalizations {
       'Za vašo trenutno naročnino obstaja neporavnano plačilo. Poravnajte ga, preden sklenete novo.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'Prijavite se, da ta nakup povežete s svojim računom, ali nadaljujte kot gost.';
+
+  @override
+  String get guest_credentialRejected =>
+      'Ta dostop za goste ni več na voljo. Prijavite se ali ustvarite nov račun za goste.';
+
+  @override
+  String get guest_continueAsGuest => 'Nadaljuj kot gost';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'Ta nakup pripada drugemu računu FuzeVPN. Prijavite se v ta račun ali obnovite nakupe, da spet pridobite dostop do računa za goste.';
+
+  @override
+  String get apple_emailRequired =>
+      'Za ustvarjanje vašega računa mora Apple posredovati e-poštni naslov.';
+
+  @override
   String get account_deletionPassword =>
       'Vnesite geslo, da potrdite izbris računa.';
 

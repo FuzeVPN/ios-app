@@ -2643,6 +2643,25 @@ class AppLocalizationsMy extends AppLocalizations {
       'သင့်လက်ရှိ စာရင်းသွင်းမှုအတွက် ငွေပေးချေရန် ကျန်ရှိနေပါသည်။ အသစ် စာရင်းမသွင်းမီ ၎င်းကို ပေးချေပါ။';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'ဤဝယ်ယူမှုကို သင့်အကောင့်နှင့် ချိတ်ဆက်ရန် အကောင့်ဝင်ပါ သို့မဟုတ် ဧည့်သည်အဖြစ် ဆက်လုပ်ပါ။';
+
+  @override
+  String get guest_credentialRejected =>
+      'ဤဧည့်သည်အကောင့်ကို အသုံးပြု၍ မရတော့ပါ။ အကောင့်ဝင်ပါ သို့မဟုတ် ဧည့်သည်အကောင့်အသစ် ဖန်တီးပါ။';
+
+  @override
+  String get guest_continueAsGuest => 'ဧည့်သည်အဖြစ် ဆက်လုပ်ရန်';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'ဤဝယ်ယူမှုသည် အခြား FuzeVPN အကောင့်တစ်ခုနှင့် သက်ဆိုင်သည်။ ထိုအကောင့်သို့ ဝင်ပါ သို့မဟုတ် ဧည့်သည်အကောင့် ပြန်ရရန် ဝယ်ယူမှုများကို ပြန်လည်ရယူပါ။';
+
+  @override
+  String get apple_emailRequired =>
+      'သင့်အကောင့် ဖန်တီးရန် Apple က အီးမေးလ်လိပ်စာတစ်ခု ပေးရပါမည်။';
+
+  @override
   String get account_deletionPassword =>
       'အကောင့်ဖျက်ခြင်းကို အတည်ပြုရန် သင့်စကားဝှက်ကို ရိုက်ထည့်ပါ။';
 

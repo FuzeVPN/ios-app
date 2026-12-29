@@ -246,6 +246,7 @@ class AuthenticationPage extends StatefulWidget {
 class _AuthenticationPageState extends State<AuthenticationPage>
     with SingleTickerProviderStateMixin {
   late final TabController _tabs;
+  String? _switchingFrom;
   // The responsive panel changes parents at 840 dp. Keep its forms, focus and
   // text controllers alive when a rotation or window resize moves the panel.
   final _authPanelKey = GlobalKey(debugLabel: 'auth-panel');
@@ -254,6 +255,13 @@ class _AuthenticationPageState extends State<AuthenticationPage>
   void initState() {
     super.initState();
     _tabs = TabController(length: 2, vsync: this);
+    final profile = widget.controller.profile;
+    if (widget.loginOnly &&
+        profile != null &&
+        !profile.isGuest &&
+        !profile.profileRedacted) {
+      _switchingFrom = profile.userId;
+    }
     widget.controller.addListener(_onControllerChanged);
   }
 
@@ -261,6 +269,8 @@ class _AuthenticationPageState extends State<AuthenticationPage>
     if (!mounted) return;
     setState(() {});
     if (!widget.loginOnly ||
+        (_switchingFrom != null &&
+            _switchingFrom == widget.controller.profile?.userId) ||
         widget.controller.isAuthenticating ||
         !widget.controller.isSignedIn ||
         widget.controller.profile?.isGuest != false ||
@@ -771,12 +781,13 @@ class _LoginFormState extends State<_LoginForm>
     if (_canStart) _showPasswordResetSheet(context, widget.controller);
   }
 
-  void _openGoogle() {
+  void _openGoogle({bool apple = false}) {
     if (!_canStart) return;
     openGoogleAuthentication(
       context,
       widget.controller,
       GoogleAuthPurpose.authenticate,
+      apple: apple,
     );
   }
 
@@ -800,6 +811,16 @@ class _LoginFormState extends State<_LoginForm>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
+            if (widget.controller.appleAuth != null) ...[
+              AppleSignInButton(
+                key: const ValueKey('auth-apple'),
+                onPressed: widget.busy ? null : () => _openGoogle(apple: true),
+              ),
+              if (DeviceProfile.of(context).supportsGoogleSignIn)
+                const SizedBox(height: 12)
+              else
+                const GoogleAuthMethodsDivider(),
+            ],
             if (DeviceProfile.of(context).supportsGoogleSignIn) ...[
               GoogleSignInButton(
                 key: const ValueKey('auth-google'),

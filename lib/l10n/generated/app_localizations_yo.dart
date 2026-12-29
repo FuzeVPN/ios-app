@@ -2596,6 +2596,25 @@ class AppLocalizationsYo extends AppLocalizations {
       'Ìsanwó kan ṣì wà tí ẹ kò tíì san fún ìforúkọsílẹ̀ yín lọ́wọ́lọ́wọ́. Ẹ san án kí ẹ tó bẹ̀rẹ̀ tuntun.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'Ẹ wọlé láti so ohun tí ẹ rà yìí mọ́ àkántì yín tàbí kí ẹ tẹ̀ síwájú gẹ́gẹ́ bí àlejò.';
+
+  @override
+  String get guest_credentialRejected =>
+      'Ẹ kò lè lo àkántì àlejò yìí mọ́. Ẹ wọlé tàbí kí ẹ ṣẹ̀dá àkántì àlejò tuntun.';
+
+  @override
+  String get guest_continueAsGuest => 'Tẹ̀ síwájú gẹ́gẹ́ bí àlejò';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'Àkántì FuzeVPN mìíràn ló ni ohun tí ẹ rà yìí. Ẹ wọlé sí àkántì yẹn tàbí kí ẹ mú àwọn ohun tí ẹ rà padà láti gba àkántì àlejò padà.';
+
+  @override
+  String get apple_emailRequired =>
+      'Apple gbọ́dọ̀ pèsè àdírẹ́sì ímeèlì kan kí a lè ṣẹ̀dá àkántì yín.';
+
+  @override
   String get account_deletionPassword =>
       'Ẹ tẹ̀ ọ̀rọ̀ aṣínà yín wọlé láti jẹ́rìí sí pípa àkántì yín rẹ́.';
 

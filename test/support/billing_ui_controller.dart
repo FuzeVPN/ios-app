@@ -7,6 +7,12 @@ import 'package:fuzevpn_ios/core/models.dart';
 class BillingUiController extends ChangeNotifier implements VpnAppController {
   @override
   bool get canManageUnlinkedGuestReceipt => false;
+  @override
+  bool get canRestoreWithFreshGuestCredential => billing.storeAccountMismatch;
+  @override
+  bool get needsGuestChoice => false;
+  @override
+  bool get canSwitchForRestore => true;
 
   BillingUiController(this.billing, {bool canUseVpn = false})
     : profile = UserProfile(

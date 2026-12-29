@@ -2620,6 +2620,25 @@ class AppLocalizationsKk extends AppLocalizations {
       'Ағымдағы жазылымыңыздың ақысы әлі төленбеген. Жаңасын бастамас бұрын оны төлеңіз.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'Осы сатып алуды тіркелгіңізге байланыстыру үшін жүйеге кіріңіз немесе қонақ ретінде жалғастырыңыз.';
+
+  @override
+  String get guest_credentialRejected =>
+      'Бұл қонақ тіркелгісі енді қолжетімсіз. Жүйеге кіріңіз немесе жаңа қонақ тіркелгісін жасаңыз.';
+
+  @override
+  String get guest_continueAsGuest => 'Қонақ ретінде жалғастыру';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'Бұл сатып алу басқа FuzeVPN тіркелгісіне тиесілі. Сол тіркелгіге кіріңіз немесе қонақ тіркелгісін қайтару үшін сатып алуларды қалпына келтіріңіз.';
+
+  @override
+  String get apple_emailRequired =>
+      'Тіркелгіңізді жасау үшін Apple электрондық пошта мекенжайын беруі керек.';
+
+  @override
   String get account_deletionPassword =>
       'Есептік жазбаңызды жоюды растау үшін құпия сөзіңізді енгізіңіз.';
 

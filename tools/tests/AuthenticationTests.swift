@@ -83,6 +83,12 @@ enum AuthenticationTests {
          "ticket":"test","context":"test","expires_at":"2030-01-02T03:04:05.001234Z","generation":2}
         """
         precondition(GoogleAuthPolicy.validPending(json))
+        let apple = json.replacingOccurrences(of: "\"ticket\":\"test\"", with: "\"ticket\":\"act_ticket\"")
+        precondition(GoogleAuthPolicy.validPending(apple, apple: true))
+        precondition(!GoogleAuthPolicy.validPending(apple))
+        precondition(!GoogleAuthPolicy.validPending(json, apple: true))
+        precondition(!GoogleAuthPolicy.validPending(apple.replacingOccurrences(of: "act_", with: "art_"), apple: true))
+        precondition(!GoogleAuthPolicy.validPending(apple.replacingOccurrences(of: "authenticate", with: "delete"), apple: true))
         for (old, new) in [
             ("\":1", "\":true"), ("\":2", "\":2.0"), ("\":2", "\":9007199254740992"),
             ("2030-01-02", "2030-02-29"), ("001234Z", "001234+18:01"),

@@ -91,6 +91,11 @@ class PurchaseServer extends AccountsServer {
     required String token,
     required String purchaseToken,
   }) async {
+    if (purchaseToken == paidReceipt.purchaseToken && !_paid(token)) {
+      calls.add('verify');
+      throw refusal(409, 'app_store_account_mismatch');
+    }
+    final previous = subscription;
     final opened = await super.verifyPurchase(
       token: token,
       purchaseToken: purchaseToken,
@@ -99,6 +104,13 @@ class PurchaseServer extends AccountsServer {
     if (verification case final BillingVerification answer) {
       subscription = answer.subscription;
       return answer;
+    }
+    if (purchaseToken == paidReceipt.purchaseToken) {
+      subscription = previous;
+      return BillingVerification(
+        purchaseStatus: 'verified',
+        subscription: subscription,
+      );
     }
     return opened;
   }

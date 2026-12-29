@@ -182,9 +182,10 @@ void main() {
             [
               b.playCheckoutBlocked,
               b.canManagePlaySubscription,
+              b.storeAccountMismatch,
               b.purchaseAllowed,
             ],
-            [true, true, false],
+            [true, false, true, false],
           );
         } finally {
           b.dispose();

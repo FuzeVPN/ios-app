@@ -65,10 +65,11 @@ void main() {
         h.server.down['verify'] = refusal(409, 'app_store_account_mismatch');
         await h.controller.restoreGuestPurchases();
         await pumpEventQueue();
-        if (h.userId != 'guest-paid') {
-          await h.controller.restoreGuestPurchases();
-          await pumpEventQueue();
-        }
+        expect(h.userId, 'guest-1');
+        expect(h.controller.canRestoreWithFreshGuestCredential, isTrue);
+        h.server.down.clear();
+        await h.controller.restoreWithFreshGuestCredential();
+        await pumpEventQueue();
         expect(
           [h.userId, h.server.count('guest-restore') > 0],
           ['guest-paid', true],
@@ -93,7 +94,7 @@ void main() {
     ];
     h.server.down['verify'] = refusal(503, 'app_store_unavailable');
     await h.away();
-    expect(h.server.count('verify'), 1);
+    expect(h.server.count('verify'), 2);
     h.shop.unfinished.clear();
     h.shop.unfinishedIncomplete = true;
     await h.controller.restoreGuestPurchases();
@@ -102,10 +103,14 @@ void main() {
     expect(h.server.count('guest-restore'), 0);
     expect(h.store.causes, isEmpty);
     h.shop.unfinishedIncomplete = false;
+    h.server.down.clear();
     await h.controller.restoreGuestPurchases();
     await pumpEventQueue();
+    expect(h.controller.canRestoreWithFreshGuestCredential, isTrue);
+    await h.controller.restoreWithFreshGuestCredential();
+    await pumpEventQueue();
     expect(h.userId, 'guest-paid');
-    expect(h.server.count('guest-restore'), 2);
+    expect(h.server.count('guest-restore'), 1);
     expect(h.store.causes, hasLength(1));
   });
 
@@ -245,9 +250,22 @@ void main() {
       expect(h.controller.isGuestActionBusy, isFalse);
     }
 
+    Future<void> offerSwitch(PurchaseHarness h) async {
+      expect(await h.controller.restoreGuestPurchases(), isFalse);
+      expectKept(h);
+      expect(
+        h.controller.guestMessageKey,
+        BillingController.appleAccountMismatchMessageKey,
+      );
+      expect(h.controller.canManageUnlinkedGuestReceipt, isFalse);
+      expect(h.controller.canRestoreWithFreshGuestCredential, isTrue);
+      expect(h.server.count('guest-restore'), 0);
+    }
+
     test('does not hide the subscription paid on another', () async {
       final h = await left();
-      expect(await h.controller.restoreGuestPurchases(), isTrue);
+      await offerSwitch(h);
+      expect(await h.controller.restoreWithFreshGuestCredential(), isTrue);
       await pumpEventQueue();
       expect(h.userId, 'guest-paid');
       expect(h.controller.canShowHome, isTrue);
@@ -265,6 +283,9 @@ void main() {
       final launches = h.shop.launches;
       await h.controller.beginGuestPurchase(storePlan('monthly'));
       await pumpEventQueue();
+      expectKept(h);
+      expect(h.controller.canRestoreWithFreshGuestCredential, isTrue);
+      expect(await h.controller.restoreWithFreshGuestCredential(), isTrue);
       expect(h.userId, 'guest-paid');
       expect(h.shop.launches, launches);
       expect(h.controller.billing.subscription?.hasAccess, isTrue);
@@ -272,9 +293,9 @@ void main() {
 
     test('keeps its guest while the server refuses the receipt', () async {
       final h = await left();
+      await offerSwitch(h);
       h.server.down['guest-restore'] = refusal(409, 'account_login_required');
-      h.server.guests.remove(h.store.credential);
-      expect(await h.controller.restoreGuestPurchases(), isFalse);
+      expect(await h.controller.restoreWithFreshGuestCredential(), isFalse);
       expect(h.userId, 'guest-1');
       expect(h.store.causes, isEmpty);
       expect(h.controller.guestMessageKey, 'guest.loginRequired');
@@ -284,7 +305,7 @@ void main() {
         409,
         'app_store_account_mismatch',
       );
-      expect(await h.controller.restoreGuestPurchases(), isFalse);
+      expect(await h.controller.restoreWithFreshGuestCredential(), isFalse);
       expect(h.userId, 'guest-1');
       expect(h.controller.guestMessageKey, _unlinked);
       expect(h.controller.canManageUnlinkedGuestReceipt, isTrue);
@@ -295,11 +316,12 @@ void main() {
     test('a removed foreign receipt retires the guest warning only after '
         'a successful read', () async {
       final h = await left();
+      await offerSwitch(h);
       h.server.down['guest-restore'] = refusal(
         409,
         'app_store_account_mismatch',
       );
-      expect(await h.controller.restoreGuestPurchases(), isFalse);
+      expect(await h.controller.restoreWithFreshGuestCredential(), isFalse);
       expect(h.controller.guestMessageKey, _unlinked);
       h.shop.owned = [];
       h.shop.readFailure = const PlayBillingException('network');
@@ -350,6 +372,7 @@ void main() {
         final h = await left();
         arrange(h);
         await h.controller.restoreGuestPurchases();
+        await h.controller.restoreWithFreshGuestCredential();
         await pumpEventQueue();
         expect(h.server.count('guest-restore'), 0);
         expectKept(h);
@@ -381,9 +404,10 @@ void main() {
       test('is not given up for a payment confirmed meanwhile '
           '(verified=$verified)', () async {
         final h = await left();
+        await offerSwitch(h);
         final gate = h.server.restoreGate = Completer<void>();
-        final restoring = h.controller.restoreGuestPurchases();
-        while (h.server.count('guest-restore') < 2) {
+        final restoring = h.controller.restoreWithFreshGuestCredential();
+        while (h.server.count('guest-restore') < 1) {
           await pumpEventQueue();
         }
         if (!verified) {
@@ -405,8 +429,9 @@ void main() {
     test('finishes the restoration later when native code does not confirm '
         'its end', () async {
       final h = await left();
+      await offerSwitch(h);
       h.store.endUnconfirmed = true;
-      expect(await h.controller.restoreGuestPurchases(), isFalse);
+      expect(await h.controller.restoreWithFreshGuestCredential(), isFalse);
       expect(h.controller.sessionTermination, isNotNull);
       expect(h.controller.guestMessageKey, 'guest.restoreError');
       final pending = h.store.pendingCredential;
@@ -423,8 +448,9 @@ void main() {
 
     test('does not sign in the other guest after a logout', () async {
       final h = await left();
+      await offerSwitch(h);
       final gate = h.store.endGate = Completer<void>();
-      final restoring = h.controller.restoreGuestPurchases();
+      final restoring = h.controller.restoreWithFreshGuestCredential();
       while (h.controller.sessionTermination == null) {
         await pumpEventQueue();
       }
@@ -448,7 +474,10 @@ void main() {
       await pumpEventQueue();
       expect(h.server.count('guest-restore'), 0);
       expectKept(h);
-      expect(h.controller.guestMessageKey, _unlinked);
+      expect(
+        h.controller.guestMessageKey,
+        BillingController.appleAccountMismatchMessageKey,
+      );
       expect(h.controller.canManageUnlinkedGuestReceipt, isFalse);
     });
   });
@@ -677,7 +706,7 @@ void main() {
     expect(h.controller.guestMessageKey, isNull);
   });
 
-  test('a receipt message shown without an account stays', () async {
+  test('a receipt without a token can recover an existing guest', () async {
     final h = await started(PurchaseHarness());
     h.shop.owned = [
       const PlayPurchase(
@@ -690,10 +719,12 @@ void main() {
       ),
     ];
     await h.controller.restoreGuestPurchases();
-    expect(h.controller.guestMessageKey, _unlinked);
+    await pumpEventQueue();
+    expect(h.server.count('guest-restore'), 1);
+    expect(h.server.count('verify'), 1);
+    expect(h.controller.guestMessageKey, 'billing.restored');
     await h.controller.billing.loadPlans();
-    expect(h.controller.guestMessageKey, _unlinked);
-    expect(h.controller.canManageUnlinkedGuestReceipt, isTrue);
+    expect(h.controller.canManageUnlinkedGuestReceipt, isFalse);
   });
 
   group('A message that the next answer contradicts is withdrawn:', () {
@@ -1108,6 +1139,9 @@ void main() {
       await show(tester, h, paywall);
       await h.leaveCheckout(settle: () => tester.pump(Duration.zero));
       await tester.pumpAndSettle();
+      await tap(tester, 'subscription-selection-restore');
+      expect(h.userId, 'guest-1');
+      expect(h.controller.canRestoreWithFreshGuestCredential, isTrue);
       await tap(tester, 'subscription-selection-restore');
       expect(h.userId, 'guest-paid');
       expect(h.controller.canShowHome, isTrue);

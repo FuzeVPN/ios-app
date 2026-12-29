@@ -107,7 +107,8 @@ void main() {
         h.shop.unfinished = _rows('verified', 'queue');
         await h.away();
         expect(h.userId, 'guest-1');
-        expect(h.server.count('verify'), 1);
+        // Both the active foreign receipt and the previous period reach the server.
+        expect(h.server.count('verify'), 2);
         expect(h.controller.billing.holdsOnlyForeignReceipts, false);
         if (second == 'error') {
           h.shop.unfinishedUnreadable = true;
@@ -122,11 +123,15 @@ void main() {
         }
         await h.controller.restoreGuestPurchases();
         await pumpEventQueue();
+        expect(h.server.count('guest-restore'), 0);
+        if (second == 'empty') h.server.down.clear();
+        await h.controller.restoreWithFreshGuestCredential();
+        await pumpEventQueue();
         expect([
           h.userId,
           h.server.count('guest-restore'),
           h.store.causes.length,
-        ], second == 'empty' ? ['guest-paid', 2, 1] : ['guest-1', 0, 0]);
+        ], second == 'empty' ? ['guest-paid', 1, 1] : ['guest-1', 0, 0]);
       },
     );
   }
@@ -165,7 +170,7 @@ void main() {
         );
         final api = _PaidServer();
         final b = BillingController(
-          gateway: NativePlayBillingGateway(),
+          gateway: NativePlayBillingGateway(appStoreEnabled: true),
           api: api,
           currentAccount: () => account,
         );

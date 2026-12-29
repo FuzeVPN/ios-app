@@ -2596,6 +2596,25 @@ class AppLocalizationsTh extends AppLocalizations {
       'การสมัครใช้บริการปัจจุบันของคุณมียอดค้างชำระ โปรดชำระก่อนเริ่มการสมัครใช้บริการใหม่';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'ลงชื่อเข้าใช้เพื่อเชื่อมโยงการซื้อนี้กับบัญชีของคุณ หรือดำเนินการต่อในฐานะผู้เยี่ยมชม';
+
+  @override
+  String get guest_credentialRejected =>
+      'สิทธิ์ผู้เยี่ยมชมนี้ใช้ไม่ได้อีกต่อไป โปรดลงชื่อเข้าใช้หรือสร้างบัญชีผู้เยี่ยมชมใหม่';
+
+  @override
+  String get guest_continueAsGuest => 'ดำเนินการต่อในฐานะผู้เยี่ยมชม';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'การซื้อนี้เป็นของบัญชี FuzeVPN อื่น โปรดลงชื่อเข้าใช้บัญชีนั้น หรือกู้คืนการซื้อเพื่อเรียกคืนบัญชีผู้เยี่ยมชม';
+
+  @override
+  String get apple_emailRequired =>
+      'Apple ต้องระบุที่อยู่อีเมลเพื่อสร้างบัญชีของคุณ';
+
+  @override
   String get account_deletionPassword =>
       'ป้อนรหัสผ่านของคุณเพื่อยืนยันการลบบัญชี';
 

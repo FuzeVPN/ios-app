@@ -10,8 +10,9 @@ import 'package:flutter/material.dart';
 
 import 'billing_controller.dart';
 import 'core/amneziawg.dart';
-import 'core/api_client.dart' show ApiRequestDeadline;
+import 'core/api_client.dart' show ApiClient, ApiRequestDeadline, AppleAuthApi;
 import 'core/api_exception.dart';
+import 'core/apple_credentials.dart';
 import 'core/connection_timing.dart';
 import 'core/diagnostic_schema.dart' show DiagnosticMetadata;
 import 'core/diagnostics.dart';
@@ -93,6 +94,8 @@ class VpnAppController extends ChangeNotifier {
     GoogleCredentialGateway? googleGateway,
     GooglePendingAuthStore? googlePendingStore,
     GoogleAuthController? googleAuthOverride,
+    AppleCredentialGateway? appleGateway,
+    GooglePendingAuthStore? applePendingStore,
   }) => VpnAppController._(
     api,
     sessionStore,
@@ -107,6 +110,8 @@ class VpnAppController extends ChangeNotifier {
     googleGateway,
     googlePendingStore,
     googleAuthOverride,
+    appleGateway,
+    applePendingStore,
   );
 
   VpnAppController._(
@@ -123,6 +128,8 @@ class VpnAppController extends ChangeNotifier {
     GoogleCredentialGateway? googleGateway,
     GooglePendingAuthStore? googlePendingStore,
     GoogleAuthController? googleAuthOverride,
+    AppleCredentialGateway? appleGateway,
+    GooglePendingAuthStore? applePendingStore,
   ) {
     if (_migrationMaxPollAttempts < 1) {
       throw ArgumentError.value(
@@ -162,12 +169,31 @@ class VpnAppController extends ChangeNotifier {
           pendingStore: googlePendingStore,
           identity: _googleIdentity,
           identityMatches: _googleIdentityMatches,
-          canBegin: _canBeginGoogle,
+          canBegin: (purpose) =>
+              _appleAuth?.hasPendingIntent != true && _canBeginGoogle(purpose),
           admitSession: _admitGoogleSession,
           admitClaim: _admitGoogleClaim,
           networkMessage: _accountNetworkMessage,
         );
     _googleAuth.addListener(_googleChanged);
+    if (appleGateway != null &&
+        applePendingStore != null &&
+        _api is ApiClient) {
+      final apple = _appleApi = AppleAuthApi(_api, appleGateway);
+      _appleAuth = GoogleAuthController(
+        api: apple,
+        pendingStore: applePendingStore,
+        identity: _googleIdentity,
+        identityMatches: _googleIdentityMatches,
+        canBegin: (purpose) =>
+            !_googleAuth.hasPendingIntent && _canBeginGoogle(purpose),
+        admitSession: (result, before, current) =>
+            _admitGoogleSession(result, before, current, apple: true),
+        admitClaim: (before, current) =>
+            _admitGoogleClaim(before, current, apple: true),
+        networkMessage: _accountNetworkMessage,
+      )..addListener(_googleChanged);
+    }
     _tunnelSubscription = _tunnel.states.listen(_onTunnelState);
     _billing.addListener(_guestBillingChanged);
     _diagnostics?.addListener(_notifyDiagnosticListeners);
@@ -197,6 +223,11 @@ class VpnAppController extends ChangeNotifier {
   BillingController get billing => _billing;
   late final GoogleAuthController _googleAuth;
   GoogleAuthController get googleAuth => _googleAuth;
+  AppleAuthApi? _appleApi;
+  GoogleAuthController? _appleAuth;
+  GoogleAuthController? get appleAuth => _appleAuth;
+  bool get _hasPendingProviderIntent =>
+      _googleAuth.hasPendingIntent || _appleAuth?.hasPendingIntent == true;
   Object? _googleGuestOwner;
   final SecureSessionStore _sessionStore;
   final AppPreferenceStore _preferences;
@@ -369,6 +400,8 @@ class VpnAppController extends ChangeNotifier {
   bool? _pendingVerificationNeeded;
   bool _disposed = false;
   Object? _guestActionOwner;
+  PlayPurchase? _unclaimedPurchase;
+  String? _freshRecoveryKey;
   _GuestRetryDelay? _guestRetryDelay;
 
   /// End of the guest Retry-After delay in force, if any.
@@ -424,6 +457,16 @@ class VpnAppController extends ChangeNotifier {
       _guestRetryDelay != null ||
       _guestRenewing ||
       _guestResuming;
+  bool get needsGuestChoice =>
+      !isSignedIn &&
+      (_unclaimedPurchase != null ||
+          _guestMessage == 'guest.credentialRejected');
+  bool get canRestoreWithFreshGuestCredential =>
+      !_billing.hasUnlinkedGuestReceipt &&
+      !_billing.hasUnsettledPurchase &&
+      (_billing.storeAccountMismatch ||
+          _freshRecoveryKey != null ||
+          _guestMessage == BillingController.appleAccountMismatchMessageKey);
   bool get isGuestActionBusy =>
       _guestFlowBusy || _identityOf(_session)?.paidAccessRefreshing == true;
   bool get paidProfileUnavailable =>
@@ -570,7 +613,7 @@ class VpnAppController extends ChangeNotifier {
   bool _needsAccessRotation(AuthSession session) =>
       !session.expiresAt.isAfter(DateTime.now().add(_accessRenewalMargin)) &&
       (!session.expiresAt.isAfter(DateTime.now()) ||
-          !_googleAuth.hasPendingIntent);
+          !_hasPendingProviderIntent);
 
   // Opens the scope of a new admission, without the expiry of a previous end
   // (a guest token renewal continues its lineage instead). The caller first
@@ -1508,8 +1551,7 @@ class VpnAppController extends ChangeNotifier {
   _RegisteredDeletion? _registeredDeletion;
   int _authenticationGeneration = 0;
   bool get _isAuthenticating => _authenticationOwner != null;
-  bool get isAuthenticating =>
-      _isAuthenticating || _googleAuth.hasPendingIntent;
+  bool get isAuthenticating => _isAuthenticating || _hasPendingProviderIntent;
   // For tests: true marks an attempt no request of this controller owns
   // (a real attempt in flight keeps its ownership); false ends any attempt.
   set isAuthenticating(bool value) =>
@@ -2354,8 +2396,15 @@ class VpnAppController extends ChangeNotifier {
     verificationNeeded: true,
   );
 
+  bool get canSwitchForRestore =>
+      !canRestoreWithFreshGuestCredential ||
+      !isSignedIn ||
+      _canSwitchForRestore;
+
   bool get _separateLogin =>
-      profile?.isGuest == true || profile?.profileRedacted == true;
+      profile?.isGuest == true ||
+      profile?.profileRedacted == true ||
+      (canRestoreWithFreshGuestCredential && _canSwitchForRestore);
 
   bool get _authenticationBlocked =>
       _disposed || isAuthenticating || isGuestActionBusy;
@@ -4090,9 +4139,10 @@ class VpnAppController extends ChangeNotifier {
   }) async {
     // Local logout cannot depend on provider availability. Invalidate pending
     // Google admission immediately; private recovery tickets remain if offline.
-    final googleCancellation = _googleAuth.hasPendingIntent
-        ? _googleAuth.cancel()
-        : Future<bool>.value(true);
+    final cancellations = Future.wait([
+      if (_googleAuth.hasPendingIntent) _googleAuth.cancel(),
+      if (_appleAuth?.hasPendingIntent == true) _appleAuth!.cancel(),
+    ]);
     final String? oldToken = token;
     final Future<bool>? nativeLogout = _beginNativeLogout(
       deletion: deletion?.cause,
@@ -4101,13 +4151,13 @@ class VpnAppController extends ChangeNotifier {
       authenticationOwner: authenticationOwner,
       deletion: deletion,
     );
-    googleCancellation.ignore();
+    cancellations.ignore();
     unawaited(_googleAuth.clearCredentialState());
     if (oldToken != null) {
       unawaited(_logoutRemotely(oldToken, nativeLogout: nativeLogout));
     }
     await ending;
-    await googleCancellation;
+    await cancellations;
   }
 
   /// The session is logged out by native code, which writes the logout
@@ -4463,11 +4513,17 @@ class VpnAppController extends ChangeNotifier {
   }
 
   void _forgetGuestRecovery({bool keepLogin = false}) {
+    _unclaimedPurchase = null;
+    _billing.rememberUnclaimedPurchase(null);
+    _freshRecoveryKey = null;
     // The guest's expiry after a confirmed conversion is precisely when
     // the welcome screen must still point to the personal account.
     if (!keepLogin ||
         _guestMessageSource != _GuestMessageSource.recovery ||
-        _guestMessage != 'guest.loginRequired') {
+        !const {
+          'guest.loginRequired',
+          'guest.credentialRejected',
+        }.contains(_guestMessage)) {
       _guestMessage = null;
     }
     _guestRecoveryNotice = null;
@@ -6812,7 +6868,7 @@ class VpnAppController extends ChangeNotifier {
         identity.renewal == _AccessRenewal.renewable ||
         identity.upgradeSettled ||
         identity.upgrading ||
-        _googleAuth.hasPendingIntent) {
+        _hasPendingProviderIntent) {
       return;
     }
     identity.upgrading = true;
@@ -7368,6 +7424,8 @@ class VpnAppController extends ChangeNotifier {
     _authenticationOwner = null;
     _googleAuth.removeListener(_googleChanged);
     _googleAuth.dispose();
+    _appleAuth?.removeListener(_googleChanged);
+    _appleAuth?.dispose();
     _releaseDeletionWaiters();
     _guestRetryDelay?.timer.cancel();
     _billing.removeListener(_guestBillingChanged);

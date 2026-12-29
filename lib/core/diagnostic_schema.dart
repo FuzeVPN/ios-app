@@ -229,12 +229,14 @@ class DiagnosticCheck {
 
 class DiagnosticSnapshot {
   DiagnosticSnapshot.fromJson(Map<String, Object?> source) {
-    for (final key in const [
+    for (final key in [
       'kill_switch_requested',
       'kill_switch_verified',
       'traffic_blocked',
-      'always_on',
-      'lockdown',
+      if (PlatformFeatures.supportsSystemProtection) ...[
+        'always_on',
+        'lockdown',
+      ],
     ]) {
       if (source[key] is bool) _values[key] = source[key];
     }
@@ -317,10 +319,14 @@ class DiagnosticMetadata {
         'architecture': {'x64', 'x86', 'arm64', 'armv7', 'unknown'},
         'os_family': {PlatformFeatures.isIos ? 'ios' : 'android'},
         'network_type': {'wifi', 'cellular', 'ethernet', 'none', 'unknown'},
-        'build_mode': {'debug', 'profile', 'release', 'unknown'},
+        'build_mode': {'debug', 'release', 'unknown'},
       }.entries) {
         final value = raw[entry.key];
-        if (entry.value.contains(value)) _environment[entry.key] = value;
+        if (entry.key == 'build_mode' && value == 'profile') {
+          _environment[entry.key] = 'unknown';
+        } else if (entry.value.contains(value)) {
+          _environment[entry.key] = value;
+        }
       }
       for (final key in [
         'os_major',

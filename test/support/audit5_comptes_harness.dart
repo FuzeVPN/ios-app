@@ -39,7 +39,9 @@ PlaySubscriptionPlan storePlan(String period, {bool trial = false}) {
   return PlaySubscriptionPlan(
     productId: 'premium',
     basePlanId: period,
-    offerToken: 'com.fuzevpn.premium.$period',
+    offerToken: yearly
+        ? 'com.fuzevpn.premium.yearly'
+        : 'com.fuzevpn.premium.month',
     offerId: trial ? 'freetest' : null,
     formattedPrice: price,
     currencyCode: 'EUR',
@@ -169,6 +171,8 @@ class AccountsServer extends Fake
 
   /// Guest credentials sent, the refusals of some, and the guest of the rest.
   final credentials = <String>[];
+  final consents = <(bool, bool)>[];
+  final verifications = <(String, String)>[];
   final refusedCredentials = <String, ApiFailure>{};
   final guests = <String, String>{};
 
@@ -195,6 +199,7 @@ class AccountsServer extends Fake
     bool privacyAccepted = false,
   }) async {
     credentials.add(guestCredential);
+    consents.add((termsAccepted, privacyAccepted));
     _answer('guest');
     if (refusedCredentials[guestCredential] case final ApiFailure failure) {
       throw failure;
@@ -257,6 +262,7 @@ class AccountsServer extends Fake
     required String token,
     required String purchaseToken,
   }) async {
+    verifications.add((token, purchaseToken));
     _answer('verify');
     subscription = activeSubscription;
     return BillingVerification(

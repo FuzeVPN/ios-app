@@ -2613,6 +2613,25 @@ class AppLocalizationsPa extends AppLocalizations {
       'ਤੁਹਾਡੀ ਮੌਜੂਦਾ ਸਬਸਕ੍ਰਿਪਸ਼ਨ ਦਾ ਭੁਗਤਾਨ ਬਾਕੀ ਹੈ। ਨਵੀਂ ਸਬਸਕ੍ਰਿਪਸ਼ਨ ਲੈਣ ਤੋਂ ਪਹਿਲਾਂ ਇਸ ਦਾ ਭੁਗਤਾਨ ਕਰੋ।';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'ਇਸ ਖ਼ਰੀਦ ਨੂੰ ਆਪਣੇ ਖਾਤੇ ਨਾਲ ਜੋੜਨ ਲਈ ਸਾਈਨ ਇਨ ਕਰੋ ਜਾਂ ਮਹਿਮਾਨ ਵਜੋਂ ਜਾਰੀ ਰੱਖੋ।';
+
+  @override
+  String get guest_credentialRejected =>
+      'ਇਹ ਮਹਿਮਾਨ ਖਾਤਾ ਹੁਣ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਸਾਈਨ ਇਨ ਕਰੋ ਜਾਂ ਨਵਾਂ ਮਹਿਮਾਨ ਖਾਤਾ ਬਣਾਓ।';
+
+  @override
+  String get guest_continueAsGuest => 'ਮਹਿਮਾਨ ਵਜੋਂ ਜਾਰੀ ਰੱਖੋ';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'ਇਹ ਖ਼ਰੀਦ ਕਿਸੇ ਹੋਰ FuzeVPN ਖਾਤੇ ਦੀ ਹੈ। ਉਸ ਖਾਤੇ ਵਿੱਚ ਸਾਈਨ ਇਨ ਕਰੋ ਜਾਂ ਮਹਿਮਾਨ ਖਾਤਾ ਵਾਪਸ ਪ੍ਰਾਪਤ ਕਰਨ ਲਈ ਖ਼ਰੀਦਾਂ ਬਹਾਲ ਕਰੋ।';
+
+  @override
+  String get apple_emailRequired =>
+      'ਤੁਹਾਡਾ ਖਾਤਾ ਬਣਾਉਣ ਲਈ Apple ਨੂੰ ਈਮੇਲ ਪਤਾ ਦੇਣਾ ਪਵੇਗਾ।';
+
+  @override
   String get account_deletionPassword =>
       'ਆਪਣਾ ਖਾਤਾ ਮਿਟਾਉਣ ਦੀ ਪੁਸ਼ਟੀ ਕਰਨ ਲਈ ਆਪਣਾ ਪਾਸਵਰਡ ਦਰਜ ਕਰੋ।';
 

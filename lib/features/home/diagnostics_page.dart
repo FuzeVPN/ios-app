@@ -4,8 +4,10 @@ import '../../app_controller.dart';
 import '../../app_theme.dart';
 import '../../core/diagnostics.dart';
 import '../../core/platform_features.dart';
+import '../../core/public_links.dart';
 import '../../l10n/app_copy.dart';
 import '../../l10n/app_formats.dart';
+import '../../widgets/external_link.dart';
 import '../../widgets/fuze_design.dart';
 import '../../widgets/page_body.dart';
 
@@ -305,7 +307,16 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
                   ),
                 ),
               ],
-              if (controller.diagnosticCanRetry) ...[
+              if (controller.diagnosticNeedsSupport) ...[
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  key: const ValueKey('diagnostic-contact-support'),
+                  onPressed: () =>
+                      openExternalLink(context, PublicLinks.support),
+                  icon: const Icon(Icons.mail_outline),
+                  label: Text(context.copy('settings.contactSupport')),
+                ),
+              ] else if (controller.diagnosticCanRetry) ...[
                 const SizedBox(height: 12),
                 OutlinedButton.icon(
                   key: const ValueKey('retry-diagnostic-report'),

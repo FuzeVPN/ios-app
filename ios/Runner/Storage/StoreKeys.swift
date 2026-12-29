@@ -21,6 +21,7 @@ enum StoreKeys {
     static let pendingGuestCredential = global("fuzevpn.guest.pending_credential")
     static let guestAutoResume = global("fuzevpn.guest.auto_resume")
     static let googlePendingAuthentication = global("fuzevpn.google.pending_authentication")
+    static let applePendingAuthentication = global("fuzevpn.apple.pending_authentication")
     static let activeTunnel = global("fuzevpn.vpn.active_tunnel")
     static let pendingTunnel = global("fuzevpn.vpn.pending_tunnel")
     static let quickTileProfile = global("fuzevpn.vpn.quick_tile.last_validated_profile")
@@ -73,7 +74,7 @@ enum StoreKeys {
 
     static let sessionKeys = [
         pendingSession.key, activeUser.key, signOutInProgress.key, deletionAwaitingStop.key,
-        quickTileProfile.key, systemVpnResume.key,
+        quickTileProfile.key, systemVpnResume.key, applePendingAuthentication.key,
         automaticDiagnostics.key, activeTunnel.key, pendingTunnel.key, accessKey, refreshKey,
         renewalKey, verificationKey, stealthKey, wireGuardProfileKey, amneziaProfileKey,
     ]

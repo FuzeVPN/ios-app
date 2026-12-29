@@ -19,6 +19,31 @@ import '../support/diagnostic_account.dart';
 
 void main() {
   _diagnosticsTest(
+    'missing server content offers support and keeps the local report',
+    (tester, h) async {
+      h.transport.pending = Future.value(
+        ApiHttpResponse(
+          statusCode: 503,
+          headers: const {},
+          body: '{"error":"diagnostic_content_unavailable"}',
+        ),
+      );
+      await h.mount(tester);
+      await _tapDiagnostic(tester, 'diagnostics-send-report');
+      await _tapDiagnostic(tester, 'run-diagnostics');
+      await tester.pumpAndSettle();
+      final support = find.byKey(const ValueKey('diagnostic-contact-support'));
+      await _ensureDiagnosticVisible(tester, support);
+      expect(support, findsOneWidget);
+      expect(h.controller.diagnosticReport, isNotNull);
+      expect(h.controller.diagnosticReceipt, isNull);
+      expect(h.controller.diagnosticCanRetry, isFalse);
+      await h.controller.onAppResumed();
+      expect(h.transport.requests, hasLength(1));
+    },
+  );
+
+  _diagnosticsTest(
     'manual diagnostics are local by default even when automatic sharing is enabled',
     (tester, h) async {
       await h.controller.setAutomaticDiagnostics(true);

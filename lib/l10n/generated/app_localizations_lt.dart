@@ -2622,6 +2622,25 @@ class AppLocalizationsLt extends AppLocalizations {
       'Už dabartinę prenumeratą dar nesumokėta. Sumokėkite prieš pradėdami naują.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'Prisijunkite, kad susietumėte šį pirkinį su savo paskyra, arba tęskite kaip svečias.';
+
+  @override
+  String get guest_credentialRejected =>
+      'Ši svečio prieiga nebegalima. Prisijunkite arba sukurkite naują svečio paskyrą.';
+
+  @override
+  String get guest_continueAsGuest => 'Tęsti kaip svečiui';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'Šis pirkinys priklauso kitai „FuzeVPN“ paskyrai. Prisijunkite prie jos arba atkurkite pirkinius, kad atgautumėte svečio paskyrą.';
+
+  @override
+  String get apple_emailRequired =>
+      'Norint sukurti jūsų paskyrą, „Apple“ turi pateikti el. pašto adresą.';
+
+  @override
   String get account_deletionPassword =>
       'Įveskite savo slaptažodį, kad patvirtintumėte paskyros ištrynimą.';
 

@@ -109,6 +109,7 @@ void main() {
       'Bridge/VpnBridge': ['android_vpn', 'android_vpn/events'],
       'Platform/DeviceBridge': ['device'],
       'Platform/GoogleAuthBridge': ['google_auth'],
+      'Platform/AppleAuthBridge': ['apple_auth'],
       'Platform/SecurityChallengeBridge': ['security_challenge'],
       'Billing/BillingBridge': ['billing', 'billing/events'],
     }.entries) {

@@ -101,12 +101,16 @@ void main() {
           await scrollToSee(t, _key(manage));
         } else {
           if (path == 'paywall') await _tap(t, 'welcome-start');
-          await _tap(
-            t,
-            path == 'welcome'
-                ? 'welcome-restore'
-                : 'subscription-selection-restore',
-          );
+          final restore = path == 'welcome'
+              ? 'welcome-restore'
+              : 'subscription-selection-restore';
+          await _tap(t, restore);
+          expect(h.controller.canManageUnlinkedGuestReceipt, isFalse);
+          expect(h.controller.canRestoreWithFreshGuestCredential, isTrue);
+          expect(_key(manage), findsNothing);
+          await _tap(t, restore);
+          expect(h.server.count('guest-restore'), 2);
+          expect(h.server.credentials.toSet(), hasLength(2));
           expect(h.controller.canManageUnlinkedGuestReceipt, isTrue);
         }
         shop.fails = outcome == 'error';

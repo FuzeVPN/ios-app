@@ -2604,6 +2604,25 @@ class AppLocalizationsVi extends AppLocalizations {
       'Gói đăng ký hiện tại của bạn có một khoản chưa thanh toán. Hãy thanh toán trước khi mua gói mới.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'Đăng nhập để liên kết giao dịch mua này với tài khoản của bạn hoặc tiếp tục với tư cách khách.';
+
+  @override
+  String get guest_credentialRejected =>
+      'Quyền truy cập của khách này không còn hiệu lực. Hãy đăng nhập hoặc tạo tài khoản khách mới.';
+
+  @override
+  String get guest_continueAsGuest => 'Tiếp tục với tư cách khách';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'Giao dịch mua này thuộc về một tài khoản FuzeVPN khác. Hãy đăng nhập vào tài khoản đó hoặc khôi phục giao dịch mua để lấy lại tài khoản khách.';
+
+  @override
+  String get apple_emailRequired =>
+      'Apple phải cung cấp địa chỉ email để tạo tài khoản của bạn.';
+
+  @override
   String get account_deletionPassword =>
       'Nhập mật khẩu để xác nhận xóa tài khoản của bạn.';
 

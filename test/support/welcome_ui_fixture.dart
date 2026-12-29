@@ -38,6 +38,12 @@ class WelcomeUiController extends ChangeNotifier implements VpnAppController {
   @override
   bool get canManageUnlinkedGuestReceipt => false;
   @override
+  bool get canRestoreWithFreshGuestCredential => false;
+  @override
+  bool get needsGuestChoice => false;
+  @override
+  bool get canSwitchForRestore => true;
+  @override
   bool get paidProfileUnavailable => false;
 
   WelcomeUiController({GoogleAuthController? googleAuth}) {
@@ -52,6 +58,8 @@ class WelcomeUiController extends ChangeNotifier implements VpnAppController {
   late final BillingController billing;
   @override
   late final GoogleAuthController googleAuth;
+  @override
+  GoogleAuthController? get appleAuth => null;
   @override
   UserProfile? profile;
   @override

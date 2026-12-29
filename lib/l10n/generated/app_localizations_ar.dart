@@ -2574,6 +2574,25 @@ class AppLocalizationsAr extends AppLocalizations {
       'هناك دفعة مستحقة على اشتراكك الحالي. سدّدها قبل بدء اشتراك جديد.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'سجّل الدخول لربط عملية الشراء هذه بحسابك أو تابع كضيف.';
+
+  @override
+  String get guest_credentialRejected =>
+      'لم يعد وصول الضيف هذا متاحًا. سجّل الدخول أو أنشئ حساب ضيف جديدًا.';
+
+  @override
+  String get guest_continueAsGuest => 'المتابعة كضيف';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'عملية الشراء هذه مرتبطة بحساب FuzeVPN آخر. سجّل الدخول إلى ذلك الحساب أو استعد المشتريات لاسترجاع حساب ضيف.';
+
+  @override
+  String get apple_emailRequired =>
+      'يجب أن توفر Apple عنوان بريد إلكتروني لإنشاء حسابك.';
+
+  @override
   String get account_deletionPassword => 'أدخل كلمة المرور لتأكيد حذف حسابك.';
 
   @override

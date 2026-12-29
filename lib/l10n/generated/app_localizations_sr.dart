@@ -2621,6 +2621,25 @@ class AppLocalizationsSr extends AppLocalizations {
       'За вашу тренутну претплату постоји неизмирено плаћање. Измирите га пре него што започнете нову.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'Пријавите се да бисте повезали ову куповину са својим налогом или наставите као гост.';
+
+  @override
+  String get guest_credentialRejected =>
+      'Овај приступ за госте више није доступан. Пријавите се или направите нови налог за госта.';
+
+  @override
+  String get guest_continueAsGuest => 'Настави као гост';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'Ова куповина припада другом FuzeVPN налогу. Пријавите се на тај налог или вратите куповине да бисте поново приступили налогу за госта.';
+
+  @override
+  String get apple_emailRequired =>
+      'Apple мора да достави адресу е-поште за прављење вашег налога.';
+
+  @override
   String get account_deletionPassword =>
       'Унесите лозинку да бисте потврдили брисање налога.';
 

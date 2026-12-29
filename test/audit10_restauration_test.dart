@@ -106,12 +106,16 @@ void main() {
           await c.restoreGuestPurchases();
           await pumpEventQueue();
           expect(h.server.count('context'), greaterThan(contexts));
+          expect(c.profile?.userId, 'guest-1');
+          expect(c.canManageUnlinkedGuestReceipt, isFalse);
+          expect(h.server.count('guest-restore'), 0);
+          expect(await c.restoreWithFreshGuestCredential(), !blocked);
           expect([
             c.profile?.userId,
             h.store.credential == original,
             h.server.count('guest-restore'),
             h.store.causes.length,
-          ], blocked ? ['guest-1', true, 0, 0] : ['guest-paid', false, 2, 1]);
+          ], blocked ? ['guest-1', true, 0, 0] : ['guest-paid', false, 1, 1]);
         },
       );
     }
@@ -152,10 +156,13 @@ void main() {
           await c.onAppResumed();
           await pumpEventQueue();
         }
-        for (int n = 0; n < 2 && c.profile?.userId != 'guest-paid'; n++) {
-          await c.restoreGuestPurchases();
-          await pumpEventQueue();
-        }
+        await c.restoreGuestPurchases();
+        await pumpEventQueue();
+        expect(c.profile?.userId, 'guest-1');
+        expect(server.count('guest-restore'), 0);
+        expect(c.canRestoreWithFreshGuestCredential, isTrue);
+        expect(await c.restoreWithFreshGuestCredential(), isTrue);
+        await pumpEventQueue();
         expect(
           [
             c.profile?.userId,
@@ -163,7 +170,7 @@ void main() {
             server.count('guest-restore'),
             c.canShowHome,
           ],
-          ['guest-paid', 1, 2, true],
+          ['guest-paid', 1, 1, true],
           reason:
               'Avis ${c.guestMessageKey} et appels ${server.calls}, GET abonnement refusés=${server.denied}',
         );

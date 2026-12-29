@@ -76,7 +76,11 @@ void main() {
     expect(h.store.causes, isEmpty);
 
     h.server.purchaseAllowed = true;
-    expect(await h.controller.restoreGuestPurchases(), isTrue);
+    expect(await h.controller.restoreGuestPurchases(), isFalse);
+    expect(h.userId, 'guest-1');
+    expect(h.controller.canRestoreWithFreshGuestCredential, isTrue);
+    h.server.verification = null;
+    expect(await h.controller.restoreWithFreshGuestCredential(), isTrue);
     expect(h.userId, 'guest-paid');
     expect(h.store.credential, isNot(credential));
     expect(h.controller.billing.hasUnsettledPurchase, isFalse);
@@ -101,9 +105,13 @@ void main() {
         expect(h.controller.guestMessageKey, 'guest.serviceUnavailable');
 
         h.server.down.clear();
-        expect(await h.controller.restoreGuestPurchases(), isTrue);
+        expect(await h.controller.restoreGuestPurchases(), isFalse);
         expect(h.server.count('guest'), opened + 1);
         expect(h.shop.reads.where((read) => read == 'sync'), hasLength(1));
+        expect(h.server.count('guest-restore'), 0);
+        expect(h.controller.canRestoreWithFreshGuestCredential, isTrue);
+        expect(await h.controller.restoreWithFreshGuestCredential(), isTrue);
+        expect(h.userId, 'guest-paid');
       },
     );
   }
@@ -178,9 +186,14 @@ void main() {
       }
       server.release.complete();
       final continued = action == 'leave explicit restore';
-      expect(await restoring, continued);
+      expect(await restoring, isFalse);
+      expect(server.count('guest-restore'), 0);
+      if (continued) {
+        expect(app.canRestoreWithFreshGuestCredential, isTrue);
+        expect(await app.restoreWithFreshGuestCredential(), isTrue);
+      }
       await pumpEventQueue();
-      expect(server.count('guest-restore'), continued ? 2 : 0);
+      expect(server.count('guest-restore'), continued ? 1 : 0);
       expect(shop.launches, 1);
       expect(app.isGuestActionBusy, isFalse);
       if (action == 'logout') {

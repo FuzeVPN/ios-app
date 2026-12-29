@@ -114,12 +114,13 @@ class _GuestClaimPageState extends State<GuestClaimPage>
     Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
-  void _openGoogle() {
+  void _openGoogle({bool apple = false}) {
     if (!_canStart) return;
     openGoogleAuthentication(
       context,
       widget.controller,
       GoogleAuthPurpose.claim,
+      apple: apple,
     );
   }
 
@@ -185,6 +186,16 @@ class _GuestClaimPageState extends State<GuestClaimPage>
                     const SizedBox(height: 16),
                   ],
                   if (canClaim) ...[
+                    if (widget.controller.appleAuth != null) ...[
+                      AppleSignInButton(
+                        key: const ValueKey('guest-claim-apple'),
+                        onPressed: busy ? null : () => _openGoogle(apple: true),
+                      ),
+                      if (DeviceProfile.of(context).supportsGoogleSignIn)
+                        const SizedBox(height: 12)
+                      else
+                        const GoogleAuthMethodsDivider(),
+                    ],
                     if (DeviceProfile.of(context).supportsGoogleSignIn) ...[
                       GoogleSignInButton(
                         key: const ValueKey('guest-claim-google'),

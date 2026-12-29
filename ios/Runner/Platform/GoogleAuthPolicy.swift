@@ -11,7 +11,7 @@ enum GoogleAuthPolicy {
     }
 
     // Reject extra fields so a credential or provider response cannot become a continuation.
-    static func validPending(_ payload: String) -> Bool {
+    static func validPending(_ payload: String, apple: Bool = false) -> Bool {
         let optional: Set<String> = ["challenge_id", "user_id"]
         let required: Set<String> = [
             "version", "request_id", "purpose", "stage", "ticket", "context", "expires_at", "generation",
@@ -28,6 +28,7 @@ enum GoogleAuthPolicy {
               let purpose = fields["purpose"] as? String, ["authenticate", "claim", "link"].contains(purpose),
               let stage = fields["stage"] as? String, ["challenge", "continuation", "uncertain"].contains(stage),
               let ticket = fields["ticket"] as? String, printable(ticket, max: 8192),
+              !ticket.hasPrefix("art_"), apple == ticket.hasPrefix("act_"), ticket != "act_",
               let context = fields["context"] as? String, printable(context, max: 8192),
               let expiry = fields["expires_at"] as? String, validExpiry(expiry)
         else { return false }

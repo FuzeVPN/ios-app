@@ -2622,6 +2622,25 @@ class AppLocalizationsTr extends AppLocalizations {
       'Mevcut aboneliğiniz için bekleyen bir ödeme var. Yeni bir abonelik başlatmadan önce bu ödemeyi tamamlayın.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'Bu satın alımı hesabınıza bağlamak için oturum açın veya misafir olarak devam edin.';
+
+  @override
+  String get guest_credentialRejected =>
+      'Bu misafir erişimi artık kullanılamıyor. Oturum açın veya yeni bir misafir hesabı oluşturun.';
+
+  @override
+  String get guest_continueAsGuest => 'Misafir olarak devam et';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'Bu satın alım başka bir FuzeVPN hesabına ait. O hesapla oturum açın veya bir misafir hesabını kurtarmak için satın alımları geri yükleyin.';
+
+  @override
+  String get apple_emailRequired =>
+      'Hesabınızın oluşturulabilmesi için Apple bir e-posta adresi sağlamalıdır.';
+
+  @override
   String get account_deletionPassword =>
       'Hesabınızı silmeyi onaylamak için şifrenizi girin.';
 

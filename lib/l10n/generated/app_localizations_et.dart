@@ -2622,6 +2622,25 @@ class AppLocalizationsEt extends AppLocalizations {
       'Sinu praeguse tellimuse eest on makse tasumata. Tasu see enne uue tellimuse alustamist.';
 
   @override
+  String get guest_purchaseUnclaimed =>
+      'Selle ostu sidumiseks oma kontoga logi sisse või jätka külalisena.';
+
+  @override
+  String get guest_credentialRejected =>
+      'Seda külaliskontot ei saa enam kasutada. Logi sisse või loo uus külaliskonto.';
+
+  @override
+  String get guest_continueAsGuest => 'Jätka külalisena';
+
+  @override
+  String get billing_appleAccountMismatch =>
+      'See ost kuulub teisele FuzeVPN-i kontole. Logi sellele kontole sisse või taasta ostud, et külaliskonto tagasi saada.';
+
+  @override
+  String get apple_emailRequired =>
+      'Sinu konto loomiseks peab Apple edastama e-posti aadressi.';
+
+  @override
   String get account_deletionPassword =>
       'Konto kustutamise kinnitamiseks sisestage oma parool.';
 

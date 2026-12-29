@@ -330,13 +330,25 @@ extension AccountDeletionController on VpnAppController {
   /// Bind confirmation to the account that opened the dialog. A response
   /// arriving after a logout must never end the next session.
   ///
-  /// A registered account is confirmed by its [password], which goes to that
-  /// one route and is kept nowhere. Answers why the account is still there;
+  /// A registered account requires its password or a fresh Apple proof.
+  /// Neither is persisted. Answers why the account is still there;
   /// null when it is not, when the session changed or when nothing was sent.
   Future<AppNotice?> requestAccountDeletion(
     Object expectedSession, {
     String? password,
+    bool withApple = false,
   }) async {
+    final apple = _appleApi;
+    if (withApple &&
+        (apple == null ||
+            profile?.isGuest != false ||
+            profile?.linkedTo('apple') != true ||
+            password != null)) {
+      return const AppNotice(
+        titleKey: 'settings.deleteAccount',
+        messageKey: 'account.deletionUnavailable',
+      );
+    }
     if (_authenticationBlocked ||
         !canRequestAccountDeletion ||
         !identical(sessionIdentity, expectedSession)) {
@@ -377,12 +389,28 @@ extension AccountDeletionController on VpnAppController {
         if (!current()) throw const SessionOperationCancelled();
       }
 
+      // A cancelled or failed challenge is never an ambiguous deletion.
+      // No automatic fallback to a password or to the guest route.
+      String? proof;
+      if (withApple) {
+        try {
+          proof = await apple!.deletionProof(token!, check: check);
+        } on AppleCredentialException catch (error) {
+          if (error.code == 'cancelled' || error.code == 'interrupted') {
+            return null;
+          }
+          rethrow;
+        }
+        check();
+      }
       Future<void> request(String access) async {
         check();
         try {
           await ApiRequestDeadline.guarded(
             () => account.guest
                 ? deletion.requestAccountDeletion(access)
+                : proof != null
+                ? apple!.deleteAccount(access, proof)
                 : deletion.deleteAccount(access, currentPassword: password!),
             beforeWrite: check,
           );
