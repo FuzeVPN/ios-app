@@ -269,7 +269,7 @@ class BillingController extends ChangeNotifier {
   // yet. They neither show anything nor block a checkout: they only prove that
   // this account paid.
   final Set<String> _unverifiedUnfinished = {};
-  // Both inventories must have completed during the same restore.
+  // Both inventories must have completed during the same reconciliation.
   bool _inventoryComplete = false;
   // This account asked for an approval. An explicit restore dismisses the
   // pending indication, but nothing ever tells that the answer was no.
@@ -1587,6 +1587,54 @@ class BillingController extends ChangeNotifier {
     }
   }
 
+  bool _hasAccountMismatch(PlayPurchase purchase) =>
+      _storeRefusals[purchase.verificationKey] ==
+      appleAccountMismatchMessageKey;
+
+  // A live refusal covers one payment, not the whole Apple account. Confirm
+  // what the device still holds before offering a switch. This read must not
+  // prompt, submit another verification or finish a transaction.
+  Future<void> _confirmForeignReceipts(
+    StoreKitGateway store,
+    int revision,
+    List<PlayPurchase> observed,
+  ) async {
+    bool eligible() =>
+        _current(revision) &&
+        _storeKitRead == null &&
+        _purchaseAllowedByServer &&
+        subscription?.status == 'inactive' &&
+        !_approvalAsked &&
+        _waitingSheet == null &&
+        observed.every(_hasAccountMismatch);
+    if (!eligible()) return;
+
+    final refused = {
+      for (final p in observed)
+        if (p.state == 'purchased') (p.verificationKey, p.obfuscatedAccountId),
+    };
+    bool confirmed(PlayPurchase p) =>
+        p.productId == 'premium' &&
+        p.state == 'purchased' &&
+        refused.contains((p.verificationKey, p.obfuscatedAccountId));
+
+    try {
+      final current = await store.queryOwnedPurchases();
+      if (!eligible() ||
+          !current.any((p) => !p.unfinishedOnly) ||
+          !current.every(confirmed)) {
+        return;
+      }
+      final unfinished = await store.queryUnfinishedPurchases();
+      if (!eligible() || !unfinished.every(confirmed)) return;
+    } catch (_) {
+      // Partial inventories also throw. A full restore can try again later.
+      return;
+    }
+    _playReceipts = const _UnlinkedReceipts();
+    _inventoryComplete = true;
+  }
+
   Future<T> _queueEntitlement<T>(int revision, Future<T> Function() operation) {
     // Reads and every purchase token share one server entitlement. Keep both
     // request execution and snapshot application in this scope's queue.
@@ -1681,6 +1729,7 @@ class BillingController extends ChangeNotifier {
     // A concurrent catalog refresh can temporarily clear _context while this
     // batch waits for the server. Its admitted owner still belongs to the scope.
     final batchOwner = replayOwner ?? _context?.obfuscatedAccountId;
+    var freshConflicts = 0;
     for (final purchase in purchases) {
       if (!_current(revision)) return;
       final key = purchase.verificationKey;
@@ -1802,7 +1851,8 @@ class BillingController extends ChangeNotifier {
           }
           // A refused transaction stays open. It can be verified again in
           // another session, or after an explicit restore.
-          final refusal = _storeRefusalMessageKey(key, error);
+          final (refusal, freshConflict) = _storeRefusalMessageKey(key, error);
+          if (freshConflict) freshConflicts++;
           if (refusal != null) _unverifiedUnfinished.remove(key);
           final unfinished =
               purchase.unfinishedOnly && verification?.liveUpdate == null;
@@ -1847,20 +1897,39 @@ class BillingController extends ChangeNotifier {
         }
       }
     }
+    // Restores already own both inventory reads. A sheet result or a retry
+    // after processing can reach the same refusal outside a restore.
+    final store = _storeKit;
+    if (!restoring &&
+        store != null &&
+        _current(revision) &&
+        _storeKitRead == null &&
+        purchases.any(_hasAccountMismatch)) {
+      // A cached refusal still blocks checkout after an outage, but cannot
+      // establish ownership of a later signature for the same transaction.
+      _inventoryComplete = false;
+      if (freshConflicts == purchases.length) {
+        await _confirmForeignReceipts(store, revision, purchases);
+      }
+    }
   }
 
   // Only a new receipt decision supersedes a final refusal. An outage during
   // a later restore does not turn a rejected transaction into a pending one.
-  String? _storeRefusalMessageKey(String key, Object error) => switch (error) {
-    ApiFailure(statusCode: 409, code: 'app_store_account_mismatch') =>
-      _storeKit == null
-          ? playExistingReceiptMessageKey
-          : appleAccountMismatchMessageKey,
-    ApiFailure(statusCode: 409, code: 'app_store_test_purchase_not_allowed') =>
-      testPurchaseRejectedMessageKey,
-    ApiException(statusCode: 400 || 409) => null,
-    _ => _storeRefusals[key],
-  };
+  (String?, bool) _storeRefusalMessageKey(String key, Object error) =>
+      switch (error) {
+        ApiFailure(statusCode: 409, code: 'app_store_account_mismatch') =>
+          _storeKit == null
+              ? (playExistingReceiptMessageKey, false)
+              : (appleAccountMismatchMessageKey, true),
+        ApiFailure(
+          statusCode: 409,
+          code: 'app_store_test_purchase_not_allowed',
+        ) =>
+          (testPurchaseRejectedMessageKey, false),
+        ApiException(statusCode: 400 || 409) => (null, false),
+        _ => (_storeRefusals[key], false),
+      };
 
   /// [onAccessRefused] reports a refusal of the initial authenticated read,
   /// before any store prompt or verification. The guest action owning the
@@ -2060,11 +2129,7 @@ class BillingController extends ChangeNotifier {
               updates.values.any((p) => p.suspended) ||
               toVerify.any((p) => p.suspended);
           if (store != null &&
-              [...owned, ...updates.values].every(
-                (purchase) =>
-                    _storeRefusals[purchase.verificationKey] ==
-                    appleAccountMismatchMessageKey,
-              )) {
+              [...owned, ...updates.values].every(_hasAccountMismatch)) {
             _playReceipts = const _UnlinkedReceipts();
             dismissDeferred = _deferred && userInitiated && unsynced == null;
           } else {

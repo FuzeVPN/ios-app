@@ -343,6 +343,9 @@ void main() {
       final report = _full(service);
       await service.sendManual(report);
       expect(service.status, DiagnosticStatus.queued);
+      expect(transport.requests.single.body, report.json);
+      expect(report.byteLength, utf8.encode(report.json).length);
+      expect(service.pendingBytes, report.byteLength);
       expect(service.lastFailure.toString(), isNot(contains('private')));
       clock.advance(const Duration(minutes: 2));
       transport.respond = (request) => _received(request, duplicate: true);
@@ -841,6 +844,7 @@ void main() {
     }
     final first = _full(service);
     expect(first.eventCount, 1000);
+    expect(first.byteLength, utf8.encode(first.json).length);
     expect(first.toJson()['dropped_events'], 5);
     expect(first.toJson()['truncated'], isTrue);
     final events = first.toJson()['events']! as List<dynamic>;

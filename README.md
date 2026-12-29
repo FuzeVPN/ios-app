@@ -11,7 +11,9 @@ same server. You can also choose any of these modes or OpenVPN 3 Core manually.
 > run separately. See the [service contracts and device checks](docs/README.md#services-et-appareil).
 
 The app supports 70 interface languages, guest accounts, saved VPN profiles,
-SmartDNS and local diagnostics. The [package manifest](pubspec.yaml) records
+SmartDNS and local diagnostics. Registered users can also
+[opt in to sharing diagnostics](docs/IOS.md#envoi-des-diagnostics).
+The [package manifest](pubspec.yaml) records
 the version and build number.
 
 ## Build without signing

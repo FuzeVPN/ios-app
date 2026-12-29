@@ -947,7 +947,8 @@ void _registerBundledLicenses() {
       '${await rootBundle.loadString('assets/licenses/AMNEZIAWG-GO.txt')}',
     );
     final xrayChanges = PlatformFeatures.isIos
-        ? 'FuzeVPN modified app/proxyman/inbound/worker.go (UDP queues), '
+        ? 'FuzeVPN modified app/proxyman/inbound/worker.go '
+              '(UDP queues and socket lifetimes), '
               'transport/pipe/pipe.go and transport/pipe/impl.go '
               '(cap the number of queued buffers), '
               'transport/internet/reality/reality.go (failed handshakes), '

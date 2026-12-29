@@ -51,7 +51,7 @@ part 'locations_page.dart';
 part 'smart_dns_page.dart';
 part 'split_tunnel_page.dart';
 
-// IndexedStack keeps all tabs mounted. A return to a tab starts a new visit,
+// IndexedStack keeps visited tabs mounted. A return to a tab starts a new visit,
 // even if both changes happened before the next frame.
 bool Function() _captureHomeVisit(BuildContext context) {
   final shell = context.findAncestorStateOfType<_HomeShellState>();
@@ -76,6 +76,7 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   int _index = 0;
+  final _visitedTabs = <int>{0};
   int _tabRevision = 0;
   final _connectionScroll = ScrollController();
   // Crossing 720 dp (rotation, multi-window, unfolding) swaps the rail and the
@@ -118,6 +119,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() {
       _index = index;
+      _visitedTabs.add(index);
       _tabRevision++;
     });
     if (index == 2) {
@@ -169,7 +171,15 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         final Widget content = SafeArea(
           key: _contentKey,
           top: false,
-          child: IndexedStack(index: _index, children: pages),
+          // Defer catalogue grouping and account layout until first use.
+          // Keep the slots stable to preserve each tab's focus and scroll.
+          child: IndexedStack(
+            index: _index,
+            children: [
+              for (final (index, page) in pages.indexed)
+                _visitedTabs.contains(index) ? page : const SizedBox.shrink(),
+            ],
+          ),
         );
         return Scaffold(
           appBar: AppBar(

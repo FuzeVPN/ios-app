@@ -90,7 +90,8 @@ Le [correctif Xray-core](ios/engine/xray-ios.patch) s’applique à six fichiers
 sous MPL-2.0. Les empreintes des fichiers obtenus figurent dans
 [tools/dependency-pins.json](tools/dependency-pins.json).
 
-- `app/proxyman/inbound/worker.go` ajuste les files UDP pour l’extension.
+- `app/proxyman/inbound/worker.go` ajuste les files UDP et sépare les flux
+  quand le système réattribue le même port à une nouvelle socket.
 - `transport/pipe/pipe.go` et `transport/pipe/impl.go` ajoutent une limite en
   nombre de tampons à ces files.
 - `transport/internet/reality/reality.go` ferme la connexion après un échec

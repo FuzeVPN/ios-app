@@ -50,7 +50,7 @@ abstract final class ConnectionTiming {
     if (_trace != null) return measure(stage, action);
     final trace = _TimingTrace(
       'c${DateTime.now().microsecondsSinceEpoch}${++_sequence}',
-      sink ?? (kDebugMode ? debugPrintSynchronously : (_) {}),
+      sink ?? (kDebugMode ? debugPrintSynchronously : null),
       _captureObservers(),
     );
     return runZoned(() async {
@@ -112,7 +112,7 @@ class _TimingTrace {
   _TimingTrace(this.id, this.sink, this.observers);
 
   final String id;
-  final void Function(String) sink;
+  final void Function(String)? sink;
   final List<ConnectionTimingObserver> observers;
   final Stopwatch watch = Stopwatch()..start();
   final Set<Timer> timers = <Timer>{};
@@ -135,10 +135,22 @@ class _TimingTrace {
         // Collection failure must never change a VPN operation.
       }
     }
+    // Release observers consume the fields directly, without a debug log.
+    final log = sink;
+    if (log == null) return;
     try {
-      sink(
-        'FuzeVpnTiming ${jsonEncode(<String, Object?>{'source': 'flutter', 'trace_id': id, 'span_id': span, 'parent_span_id': parent, 'stage': stage, 'event': event, 'elapsed_ms': watch.elapsedMilliseconds, 'duration_ms': durationMs, if (status != null) 'status': status})}',
-      );
+      final record = <String, Object?>{
+        'source': 'flutter',
+        'trace_id': id,
+        'span_id': span,
+        'parent_span_id': parent,
+        'stage': stage,
+        'event': event,
+        'elapsed_ms': watch.elapsedMilliseconds,
+        'duration_ms': durationMs,
+        if (status != null) 'status': status,
+      };
+      log('FuzeVpnTiming ${jsonEncode(record)}');
     } catch (_) {
       // Diagnostics must never change the outcome of the operation.
     }

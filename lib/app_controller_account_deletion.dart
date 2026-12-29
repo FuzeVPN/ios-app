@@ -41,10 +41,6 @@ class _DeletedAccount {
       guest ? SessionEndCause.deletedGuest : SessionEndCause.deletedAccount;
 }
 
-/// Per controller, the doubt still open.
-final Expando<_DeletionDoubt> _ambiguousAccountDeletions =
-    Expando<_DeletionDoubt>('ambiguousAccountDeletion');
-
 extension AccountDeletionController on VpnAppController {
   bool get canRequestAccountDeletion {
     final user = profile;
@@ -88,7 +84,7 @@ extension AccountDeletionController on VpnAppController {
   /// by succeeding: a deleted account no longer answers. A request already in
   /// flight when the doubt was raised proves nothing.
   _DeletionDoubt? get _currentDeletionDoubt {
-    final pending = _ambiguousAccountDeletions[this];
+    final pending = _deletionDoubt;
     return pending?.concerns(profile) == true ? pending : null;
   }
 
@@ -103,17 +99,17 @@ extension AccountDeletionController on VpnAppController {
     final operation = _sessionOperation;
     final identity = sessionIdentity;
     final account = profile;
-    var pending = _ambiguousAccountDeletions[this];
+    var pending = _deletionDoubt;
     final answer = await ApiRequestDeadline.guarded(
       request,
-      beforeWrite: () => pending = _ambiguousAccountDeletions[this],
+      beforeWrite: () => pending = _deletionDoubt,
     );
     final doubt = pending;
     // At restoration /me is the first evidence of the account. Otherwise a
     // returned profile must also agree with the session that sent the request.
     final proven = answer is UserProfile ? answer : account;
     if (doubt != null &&
-        identical(_ambiguousAccountDeletions[this], doubt) &&
+        identical(_deletionDoubt, doubt) &&
         !_disposed &&
         operation.isCurrent &&
         identity != null &&
@@ -121,7 +117,7 @@ extension AccountDeletionController on VpnAppController {
         doubt.concerns(proven) &&
         (account == null || doubt.concerns(account)) &&
         (stillCurrent?.call() ?? true)) {
-      _ambiguousAccountDeletions[this] = null;
+      _deletionDoubt = null;
     }
     return answer;
   }
@@ -286,7 +282,7 @@ extension AccountDeletionController on VpnAppController {
     required bool probable,
     Object? owner,
   }) {
-    _ambiguousAccountDeletions[this] = null;
+    _deletionDoubt = null;
     _queueDeletedAccountPurge(account.userId, currentDeviceId);
     return _signOut(
       authenticationOwner: owner,
@@ -464,7 +460,7 @@ extension AccountDeletionController on VpnAppController {
           error is ApiFailure && error.code == 'invalid_current_password';
       final fromRequest = identical(error, requestFailure);
       if (fromRequest && _deliveryUnknown(error)) {
-        _ambiguousAccountDeletions[this] = account;
+        _deletionDoubt = account;
       } else if ((passwordRefused ||
               error is ApiFailure &&
                   error.statusCode != null &&
@@ -472,7 +468,7 @@ extension AccountDeletionController on VpnAppController {
                   !_isTransientFailure(error)) &&
           _currentDeletionDoubt != null) {
         // The server answered for this account: it still exists.
-        _ambiguousAccountDeletions[this] = null;
+        _deletionDoubt = null;
       }
       // Said where the password is typed again, not over the page.
       if (passwordRefused) {

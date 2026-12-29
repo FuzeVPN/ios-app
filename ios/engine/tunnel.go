@@ -151,7 +151,7 @@ func openTunnel(ctx context.Context, config *tunnelConfig, fd int32, relay *stea
 		closeTunnelAdapter(adapter)
 		return nil, codeEngineStopped
 	}
-	bind := &endpointBind{Bind: newTunnelBind(), endpoint: config.endpoint.String(), relay: relay}
+	bind := &endpointBind{Bind: newTunnelBind(), endpoint: config.endpoint, relay: relay}
 	uapi := config.uapi()
 	data := &dataCounters{}
 	mtuEvents := make(chan tun.Event, 1)
@@ -343,7 +343,7 @@ var errEndpointNotAuthorized = errors.New("endpoint not authorized")
 type endpointBind struct {
 	conn.Bind
 	mu       sync.RWMutex
-	endpoint string
+	endpoint netip.AddrPort
 	relay    *stealthInstance
 	opened   bool
 }
@@ -388,10 +388,19 @@ func (bind *endpointBind) isOpen() bool {
 }
 
 // setEndpoint authorizes the peer's new address in place of the old one.
-func (bind *endpointBind) setEndpoint(endpoint string) {
+func (bind *endpointBind) setEndpoint(endpoint netip.AddrPort) {
 	bind.mu.Lock()
 	bind.endpoint = endpoint
 	bind.mu.Unlock()
+}
+
+// StdNetBind exposes the exact address and port. Compare both without
+// formatting a string for every outbound batch.
+func matchesEndpoint(endpoint conn.Endpoint, want netip.AddrPort) bool {
+	if dst, ok := endpoint.(*conn.StdNetEndpoint); ok {
+		return dst != nil && dst.AddrPort == want
+	}
+	return endpoint != nil && endpoint.DstToString() == want.String()
 }
 
 func (bind *endpointBind) Send(buffers [][]byte, endpoint conn.Endpoint) error {
@@ -400,7 +409,7 @@ func (bind *endpointBind) Send(buffers [][]byte, endpoint conn.Endpoint) error {
 	if !bind.opened {
 		return net.ErrClosed
 	}
-	if endpoint == nil || endpoint.DstToString() != bind.endpoint {
+	if !bind.endpoint.IsValid() || !matchesEndpoint(endpoint, bind.endpoint) {
 		return errEndpointNotAuthorized
 	}
 	return bind.Bind.Send(buffers, endpoint)
@@ -656,10 +665,10 @@ func (t *tunnel) refreshEndpoint() bool {
 	if next == t.endpoint || t.pathPending.Load() || t.stopping.Load() || t.selfStopped.Load() {
 		return resolved
 	}
-	t.bind.setEndpoint(next.String())
+	t.bind.setEndpoint(next)
 	update := "public_key=" + t.peerKey + "\nupdate_only=true\nendpoint=" + next.String() + "\n"
 	if t.dev.IpcSet(update) != nil {
-		t.bind.setEndpoint(t.endpoint.String())
+		t.bind.setEndpoint(t.endpoint)
 		return false
 	}
 	t.endpoint = next

@@ -140,6 +140,18 @@ abstract interface class AppPreferenceStore {
   });
 }
 
+typedef StartupPreferences = ({
+  String? theme,
+  String? locale,
+  String? protocol,
+  String? location,
+});
+
+/// Optional single read of the four device preferences used before sign-in.
+abstract interface class StartupPreferenceStore {
+  Future<StartupPreferences?> readStartupPreferences();
+}
+
 /// Optional platform extension, kept separate from business storage and VPN
 /// interfaces so unsupported platforms cannot silently opt in.
 abstract interface class DiagnosticPreferenceStore {
@@ -377,6 +389,7 @@ class NativeVpnBridge
         NativeSessionRenewalGateway,
         GuestOnboardingStore,
         AppPreferenceStore,
+        StartupPreferenceStore,
         EnrollmentStateStore,
         FavoriteLocationStore,
         DiagnosticPreferenceStore,
@@ -1443,6 +1456,21 @@ class NativeVpnBridge
   });
 
   @override
+  Future<StartupPreferences?> readStartupPreferences() async {
+    final value = await _invoke<Object?>('storageReadStartupPreferences');
+    return switch (value) {
+      {
+        'theme': final String? theme,
+        'locale': final String? locale,
+        'protocol': final String? protocol,
+        'location': final String? location,
+      } =>
+        (theme: theme, locale: locale, protocol: protocol, location: location),
+      _ => null,
+    };
+  }
+
+  @override
   Future<String?> readThemeMode() => _invoke<String>('storageReadThemeMode');
 
   @override
@@ -1660,6 +1688,7 @@ class NativeVpnBridge
     'storageReadLocationMigration' ||
     'storageWriteLocationMigration' ||
     'storageClearLocationMigration' ||
+    'storageReadStartupPreferences' ||
     'storageReadThemeMode' ||
     'storageWriteThemeMode' ||
     'storageReadEnrollmentState' ||

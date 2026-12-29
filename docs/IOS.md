@@ -422,6 +422,20 @@ de compte, le partage du fichier et le respect de `Retry-After`.
 
 ## Moteurs et stockage
 
+### Du démarrage à la connexion
+
+Le [contrôleur](../lib/app_controller.dart) possède la session et les opérations
+en cours. Ses extensions privées appartiennent à la même bibliothèque Dart.
+
+| Parcours | Code et règle à préserver |
+|---|---|
+| Préférences | [Démarrage](../lib/app_controller_preferences.dart) et [projection iOS](../ios/Runner/Storage/StoragePolicies.swift). Un instantané contient le thème, la langue, le protocole et la destination. Un champ nul signifie qu’aucun choix n’est enregistré. Une réponse incomplète déclenche les lectures individuelles. |
+| Restauration | [Compte et appareil](../lib/app_controller_restoration.dart). Le catalogue public et la session se chargent en parallèle. Le contrôleur vérifie encore le propriétaire de la session au moment des écritures. |
+| Changement de serveur | [Migration](../lib/app_controller_migration.dart). La liste des appareils confirme la destination. Un choix manuel plus récent reste prioritaire. |
+| Renouvellement | [Certificat OpenVPN](../lib/app_controller_openvpn.dart). Les réémissions partagent un même compteur. Un arrêt demandé en dehors du renouvellement automatique interdit le redémarrage du tunnel. |
+
+### Persistance native
+
 - La préparation demande le consentement à l’utilisateur puis installe la
   configuration NetworkExtension. Les préférences du système ne contiennent que
   la version du protocole et les données publiques de configuration. Les clés et
@@ -1110,6 +1124,13 @@ sans identifiant personnel, jeton, adresse réelle ni profil VPN.
      renouvellement de session. Vérifier qu’un événement spontané ne consomme
      pas la réponse de la feuille et qu’un remboursement provoque une
      relecture des droits du bon compte.
+   - Avant d’activer les achats, provoquer un conflit `app_store_account_mismatch`
+     lors de la vérification d’un achat invité. Depuis les offres puis depuis
+     l’accueil, vérifier que la connexion et la restauration sont accessibles
+     après inventaire complet, sans passage en arrière-plan. Un inventaire
+     incomplet ou un achat en attente ne doit jamais autoriser le changement
+     de compte. La gestion de l’abonnement ne doit apparaître qu’après
+     un [second conflit avec un secret invité neuf](APP_STORE.md#conflit-de-compte-ou-propriétaire-supprimé).
    - En l’absence de réponse de la feuille, vérifier qu’un droit confirmé
      reste utilisable. Un nouvel achat et la suppression peuvent rester
      bloqués pendant cette session. Refaire le contrôle après fermeture

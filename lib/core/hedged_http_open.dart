@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'connection_timing.dart';
 
+typedef _OpeningFailure = ({Object error, StackTrace stackTrace});
+
 /// Races only connection setup. The returned value is selected before callers
 /// can write headers or a request body, so it never retries an HTTP request.
 class HedgedHttpOpen {
@@ -23,11 +25,8 @@ class HedgedHttpOpen {
     final Completer<T> result = Completer<T>();
     Timer? hedgeTimer;
     Timer? timeoutTimer;
-    // An opening that failed has its error set; until then it is pending.
-    Object? primaryError;
-    StackTrace? primaryStackTrace;
-    Object? alternateError;
-    StackTrace? alternateStackTrace;
+    _OpeningFailure? primaryFailure;
+    _OpeningFailure? alternateFailure;
     var alternateStarted = false;
     var finished = false;
 
@@ -58,28 +57,23 @@ class HedgedHttpOpen {
       timeoutTimer?.cancel();
       cancel(cancelPrimary);
       cancel(cancelAlternate);
-      if (stackTrace == null) {
-        result.completeError(error);
-      } else {
-        result.completeError(error, stackTrace);
-      }
+      result.completeError(error, stackTrace);
     }
 
-    int rank(Object? error) {
-      if (error == null || errorRank == null) return 0;
+    int rank(Object error) {
       try {
-        return errorRank(error);
+        return errorRank?.call(error) ?? 0;
       } catch (_) {
         return 0;
       }
     }
 
     void finishBothFailures() {
-      if (primaryError != null && rank(primaryError) >= rank(alternateError)) {
-        finishError(primaryError!, primaryStackTrace);
-      } else {
-        finishError(alternateError!, alternateStackTrace);
-      }
+      final first = primaryFailure;
+      final second = alternateFailure;
+      if (first == null || second == null) return;
+      final chosen = rank(first.error) >= rank(second.error) ? first : second;
+      finishError(chosen.error, chosen.stackTrace);
     }
 
     void observe(Future<T> future, {required bool isPrimary}) {
@@ -87,19 +81,17 @@ class HedgedHttpOpen {
         (value) => finishSuccess(value, isPrimary: isPrimary),
         onError: (Object error, StackTrace stackTrace) {
           if (finished) return;
-          if (isPrimary) {
-            primaryError = error;
-            primaryStackTrace = stackTrace;
-            if (!alternateStarted) {
-              finishError(error, stackTrace);
-            } else if (alternateError != null) {
-              finishBothFailures();
-            }
-          } else {
-            alternateError = error;
-            alternateStackTrace = stackTrace;
-            if (primaryError != null) finishBothFailures();
+          if (!alternateStarted) {
+            finishError(error, stackTrace);
+            return;
           }
+          final failure = (error: error, stackTrace: stackTrace);
+          if (isPrimary) {
+            primaryFailure = failure;
+          } else {
+            alternateFailure = failure;
+          }
+          finishBothFailures();
         },
       );
     }

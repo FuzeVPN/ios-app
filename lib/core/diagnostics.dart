@@ -60,6 +60,7 @@ class DiagnosticReport implements DiagnosticReportView {
   DiagnosticReport._({
     required this.reportId,
     required this.json,
+    required this.byteLength,
     required this.createdAt,
     required this.eventCount,
     required this.reportType,
@@ -68,7 +69,7 @@ class DiagnosticReport implements DiagnosticReportView {
     required this._account,
     required this._generation,
     required this._collectedAt,
-  }) : byteLength = utf8.encode(json).length;
+  });
 
   @override
   final String reportId;
@@ -546,8 +547,25 @@ class DiagnosticService extends ChangeNotifier {
       'dropped_events': full ? _droppedEvents : 0,
     };
     final limit = full ? 512 * 1024 : 8192;
-    var json = jsonEncode(payload);
-    while (utf8.encode(json).length > limit && events.isNotEmpty) {
+    while (true) {
+      final json = jsonEncode(payload);
+      final byteLength = utf8.encode(json).length;
+      if (byteLength <= limit) {
+        return DiagnosticReport._(
+          reportId: id,
+          json: json,
+          byteLength: byteLength,
+          createdAt: created,
+          eventCount: events.length,
+          reportType: full ? 'full' : 'simple',
+          automatic: automatic,
+          owner: _owner,
+          account: _account,
+          generation: _generation,
+          collectedAt: now,
+        );
+      }
+      if (events.isEmpty) throw const DiagnosticFailure('report_too_large');
       events.removeAt(0);
       payload['dropped_events'] = min(
         1000000,
@@ -555,23 +573,7 @@ class DiagnosticService extends ChangeNotifier {
       );
       payload['truncated'] = true;
       if (events.isEmpty) payload.remove('events');
-      json = jsonEncode(payload);
     }
-    if (utf8.encode(json).length > limit) {
-      throw const DiagnosticFailure('report_too_large');
-    }
-    return DiagnosticReport._(
-      reportId: id,
-      json: json,
-      createdAt: created,
-      eventCount: events.length,
-      reportType: full ? 'full' : 'simple',
-      automatic: automatic,
-      owner: _owner,
-      account: _account,
-      generation: _generation,
-      collectedAt: now,
-    );
   }
 
   Future<void> sendManual(DiagnosticReport report) async {

@@ -4,6 +4,43 @@ extension _UiPreferences on VpnAppController {
   bool get _connectionChoicesPending =>
       _protocolReadPending || _locationReadPending;
 
+  Future<String?> _restoreStartupPreferences(SessionOperation operation) async {
+    // A missing bridge, partial reply or failed snapshot falls back to the
+    // individual reads. They keep separate retry flags for the two choices.
+    StartupPreferences? saved;
+    if (_preferences case final StartupPreferenceStore store
+        when PlatformFeatures.isIos) {
+      saved = await _safe<StartupPreferences?>(store.readStartupPreferences());
+      operation.check();
+    }
+    final theme = saved != null
+        ? saved.theme
+        : await _safe(_preferences.readThemeMode());
+    operation.check();
+    themeMode = switch (theme) {
+      'light' => ThemeMode.light,
+      'dark' => ThemeMode.dark,
+      _ => ThemeMode.system,
+    };
+    final language = saved != null
+        ? saved.locale
+        : await _safe(_preferences.readLocale());
+    operation.check();
+    locale = _supportedLocale(language);
+    await _syncNotificationLocale();
+    operation.check();
+    final protocol = saved != null
+        ? saved.protocol
+        : await _readConnectionChoice(protocol: true);
+    operation.check();
+    protocolPreference = ProtocolPreference.fromStorage(protocol);
+    final location = saved != null
+        ? saved.location
+        : await _readConnectionChoice(protocol: false);
+    operation.check();
+    return _preferredLocationId = location;
+  }
+
   Future<String?> _readConnectionChoice({required bool protocol}) async {
     try {
       return await (protocol

@@ -48,6 +48,10 @@ func TestStealthLoopbackTransport(t *testing.T) {
 		"lifecycle-raw": stealthFixture, "lifecycle-xhttp": stealthXHTTPFixture,
 		"late-raw": stealthFixture, "late-xhttp": stealthXHTTPFixture,
 	}
+	if xrayPatchApplied {
+		fixtures["reuse-raw"] = stealthFixture
+		fixtures["reuse-xhttp"] = stealthXHTTPFixture
+	}
 	if mode := os.Getenv(childMode); mode != "" {
 		fixture, ok := fixtures[mode]
 		if !ok {
@@ -58,8 +62,8 @@ func TestStealthLoopbackTransport(t *testing.T) {
 			checkRelay(t, fixture)
 		case strings.HasPrefix(mode, "lifecycle-"):
 			checkStealthLifecycle(t, fixture)
-		case strings.HasPrefix(mode, "late-"):
-			checkLateStealthDial(t, fixture)
+		case strings.HasPrefix(mode, "late-"), strings.HasPrefix(mode, "reuse-"):
+			checkLateStealthDial(t, fixture, strings.HasPrefix(mode, "reuse-"))
 		default:
 			checkLoopbackTransport(t, fixture)
 		}
@@ -93,7 +97,7 @@ func TestStealthLoopbackTransport(t *testing.T) {
 type heldStealthDial struct {
 	*stealthDialer
 	first   atomic.Bool
-	started chan struct{}
+	started chan context.Context
 	resume  chan struct{}
 	result  chan error
 }
@@ -103,14 +107,28 @@ func (d *heldStealthDial) Dial(ctx context.Context, address xnet.Address, dest x
 	if !d.first.CompareAndSwap(false, true) {
 		return d.stealthDialer.Dial(ctx, address, dest, cfg)
 	}
-	close(d.started)
+	d.started <- ctx
 	<-d.resume
 	c, err := d.stealthDialer.Dial(ctx, address, dest, cfg)
 	d.result <- err
 	return c, err
 }
 
-func checkLateStealthDial(t *testing.T, fixture string) {
+// Model an ephemeral port that the OS assigns again immediately after Close.
+type reusedPortBind struct {
+	conn.Bind
+	port uint16
+}
+
+func (b *reusedPortBind) Open(uint16) ([]conn.ReceiveFunc, uint16, error) {
+	receive, port, err := b.Bind.Open(b.port)
+	if err == nil {
+		b.port = port
+	}
+	return receive, port, err
+}
+
+func checkLateStealthDial(t *testing.T, fixture string, reuse bool) {
 	cfg, err := decodeStealth([]byte(fixture))
 	if err != nil {
 		t.Fatal(err)
@@ -120,17 +138,20 @@ func checkLateStealthDial(t *testing.T, fixture string) {
 	target := newTarget(entry, 1, 0)
 	useStealthDialer()
 	held := &heldStealthDial{stealthDialer: &globalStealthDialer,
-		started: make(chan struct{}), resume: make(chan struct{}), result: make(chan error, 1)}
+		started: make(chan context.Context, 1), resume: make(chan struct{}), result: make(chan error, 1)}
 	internet.UseAlternativeSystemDialer(held)
 	instance, code := runStealth(cfg, target)
 	if code != codeOK {
 		t.Fatal("relay did not start")
 	}
 	defer instance.stop()
-	endpoint := netip.AddrPortFrom(stealthRelayAddress, instance.port).String()
+	endpoint := netip.AddrPortFrom(stealthRelayAddress, instance.port)
 	bind := &endpointBind{Bind: conn.NewStdNetBind(), endpoint: endpoint, relay: instance}
+	if reuse {
+		bind.Bind = &reusedPortBind{Bind: bind.Bind}
+	}
 	defer bind.Close()
-	destination, err := bind.ParseEndpoint(endpoint)
+	destination, err := bind.ParseEndpoint(endpoint.String())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -142,37 +163,60 @@ func checkLateStealthDial(t *testing.T, fixture string) {
 			t.Fatal(err)
 		}
 	}
-	if _, _, err := bind.Open(0); err != nil {
+	_, first, err := bind.Open(0)
+	if err != nil {
 		t.Fatal(err)
 	}
 	send()
+	var old context.Context
 	select {
-	case <-held.started:
+	case old = <-held.started:
 	case <-time.After(5 * time.Second):
 		t.Fatal("old path did not dispatch")
+	}
+	if reuse {
+		_, other := newUDPFlowContext(t.Context())
+		if !instance.guard.flows.Current(old) || other.Current(old) {
+			t.Fatal("UDP flow must belong to exactly one relay")
+		}
 	}
 	if err := bind.Close(); err != nil {
 		t.Fatal(err)
 	}
-	if _, _, err := bind.Open(0); err != nil {
+	_, next, err := bind.Open(0)
+	if err != nil {
 		t.Fatal(err)
+	}
+	if reuse && (first != next || instance.guard.flows.Current(old)) {
+		t.Fatal("port reuse must retire the original flow")
+	}
+	checkNewPath := func() {
+		t.Helper()
+		send()
+		listener.(*net.TCPListener).SetDeadline(time.Now().Add(5 * time.Second))
+		server, err := listener.Accept()
+		if err != nil {
+			t.Fatalf("new path could not reach its entry: %v", err)
+		}
+		server.Close()
+	}
+	// A single datagram must start a fresh session even if the old one
+	// has not returned from its dial yet.
+	if reuse {
+		checkNewPath()
 	}
 	release()
 	select {
 	case err := <-held.result:
-		if !errors.Is(err, errEntryClosed) || len(target.slots) != 0 {
+		if !errors.Is(err, errEntryClosed) || (!reuse && len(target.slots) != 0) {
 			t.Fatalf("retired dispatch reached the new path: err=%v slots=%d", err, len(target.slots))
 		}
 	case <-time.After(5 * time.Second):
 		t.Fatal("old dispatch did not return")
 	}
-	send()
-	listener.(*net.TCPListener).SetDeadline(time.Now().Add(5 * time.Second))
-	server, err := listener.Accept()
-	if err != nil {
-		t.Fatalf("new path could not reach its entry: %v", err)
+	if !reuse {
+		checkNewPath()
 	}
-	server.Close()
 }
 
 type transportProbe struct {
@@ -414,10 +458,10 @@ func checkStealthLifecycle(t *testing.T, fixture string) {
 	if code != codeOK || instance.port == 0 || !instance.alive() || globalStealthDialer.target.Load() != target {
 		t.Fatal("relay did not start")
 	}
-	endpoint := netip.AddrPortFrom(stealthRelayAddress, instance.port).String()
+	endpoint := netip.AddrPortFrom(stealthRelayAddress, instance.port)
 	bind := &endpointBind{Bind: conn.NewStdNetBind(), endpoint: endpoint, relay: instance}
 	defer bind.Close()
-	destination, err := bind.ParseEndpoint(endpoint)
+	destination, err := bind.ParseEndpoint(endpoint.String())
 	if err != nil {
 		t.Fatal(err)
 	}

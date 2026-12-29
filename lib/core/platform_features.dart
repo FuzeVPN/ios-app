@@ -32,8 +32,10 @@ abstract final class PlatformFeatures {
     if (text.contains('Google Play') || text.contains('Google-Play')) {
       text = _storeCopy(text, localeName);
     }
-    return _systemCopy(text, localeName)
-        .replaceAll('Android', 'iOS')
+    if (text.contains('Android')) {
+      text = _systemCopy(text, localeName).replaceAll('Android', 'iOS');
+    }
+    return text
         .replaceAll('اندروید', 'iOS')
         .replaceAll('VpnService', 'Network Extension')
         .replaceAll('Keystore', 'Keychain');

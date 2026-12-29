@@ -22,6 +22,7 @@ Run the reference image comparisons on Windows with the same SDK and lockfile.
 
 ```powershell
 flutter test --no-pub --reporter expanded --tags golden
+flutter test --no-pub --dart-define=FUZEVPN_REVIEW_FONTS=true --name 'APP10 recovery controls remain reachable|disconnected status keeps its word' test/widget/app_ui_test.dart
 ```
 
 To reproduce a failure, run the affected file individually. For example,
@@ -35,6 +36,8 @@ On macOS, after `bash tools/bootstrap-ios.sh`, run the following in Bash.
 ```bash
 source .toolchain/env.sh
 python3 tools/xcode/validate_project.py
+python3 -B tools/generate_translations.py --check
+python3 -B tools/tests/test_generate_translations.py
 for script in tools/tests/*.sh; do bash "$script" || exit 1; done
 bash tools/build-engine.sh --test-only
 ```

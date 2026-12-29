@@ -84,6 +84,9 @@ final class StorageModule: VpnMethodModule {
                 transaction.remove(try StoreKeys.locationMigration(call.accountId(), deviceId: call.deviceId()))
             },
 
+            "storageReadStartupPreferences": operation { _, _ in
+                try store.snapshot(StoragePolicies.startupPreferences)
+            },
             "storageReadThemeMode": preference(StoreKeys.themeMode),
             "storageWriteThemeMode": writePreference(StoreKeys.themeMode),
             "storageReadEnrollmentState": preference(StoreKeys.enrollmentState),

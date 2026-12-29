@@ -9,6 +9,8 @@ patched file and refuses to build if one differs.
 
 - app/proxyman/inbound/worker.go: larger UDP queue and hub for WireGuard
   bursts, bounded in bytes and in buffers for the packet tunnel extension.
+  Scope UDP flows to the lifetime of the local socket, including rebinds
+  that reuse the same source port.
 - transport/pipe/pipe.go and impl.go: WithBufferLimit. A queued packet keeps a
   buffer of 8 KiB whatever its size, so the size limit alone lets small
   packets hold about 80 times the memory it announces.
@@ -22,12 +24,52 @@ patched file and refuses to build if one differs.
 
 --- a/app/proxyman/inbound/worker.go
 +++ b/app/proxyman/inbound/worker.go
-@@ -289 +289 @@
+@@ -253,0 +254,17 @@
++// UDPFlowScope separates successive sockets on one relay even if the OS
++// reuses a port before the old flow finishes shutting down.
++type UDPFlowScope struct{ generation atomic.Uint64 }
++type udpFlowScopeKey struct{}
++
++func (s *UDPFlowScope) WithContext(ctx context.Context) context.Context {
++	return context.WithValue(ctx, udpFlowScopeKey{}, s)
++}
++
++func (s *UDPFlowScope) Reset() { s.generation.Add(1) }
++
++// A late dispatch must not replace the live flow of a newer socket.
++func (s *UDPFlowScope) Current(ctx context.Context) bool {
++	generation, ok := ctx.Value(s).(uint64)
++	return ok && generation == s.generation.Load()
++}
++
+@@ -255,2 +272,3 @@
+-	src  net.Destination
+-	dest net.Destination
++	generation uint64
++	src        net.Destination
++	dest       net.Destination
+@@ -274,0 +293 @@
++	flows      *UDPFlowScope
+@@ -289 +308 @@
 -	pReader, pWriter := pipe.New(pipe.DiscardOverflow(), pipe.WithSizeLimit(16*1024))
 +	pReader, pWriter := pipe.New(pipe.DiscardOverflow(), pipe.WithSizeLimit(256*1024), pipe.WithBufferLimit(256))
-@@ -416 +416 @@
+@@ -293,0 +313,3 @@
++			if w.flows != nil && id.generation != w.flows.generation.Load() {
++				return 0, context.Canceled
++			}
+@@ -323,0 +346,3 @@
++	if w.flows != nil {
++		id.generation = w.flows.generation.Load()
++	}
+@@ -334,0 +360,3 @@
++			if w.flows != nil {
++				ctx = context.WithValue(ctx, w.flows, id.generation)
++			}
+@@ -416 +444 @@
 -	h, err := udp.ListenUDP(ctx, w.address, w.port, w.stream, udp.HubCapacity(256))
 +	h, err := udp.ListenUDP(ctx, w.address, w.port, w.stream, udp.HubCapacity(512))
+@@ -420,0 +449 @@
++	w.flows, _ = w.ctx.Value(udpFlowScopeKey{}).(*UDPFlowScope)
 --- a/transport/pipe/pipe.go
 +++ b/transport/pipe/pipe.go
 @@ -27,0 +28,8 @@

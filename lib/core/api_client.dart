@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart'
     show debugPrintSynchronously, kDebugMode;
@@ -331,8 +332,43 @@ class IoApiHttpTransport extends ApiHttpTransport {
       }
     }
 
+    Future<List<int>> readBody(
+      HttpClientResponse incoming, {
+      required bool payload,
+    }) async {
+      final iterator = StreamIterator(incoming);
+      responseBody = iterator;
+      // Start listening even if headers arrive after expiration so cancel
+      // also releases that late response stream.
+      final firstChunk = iterator.moveNext();
+      if (deadlineReached()) {
+        expired = true;
+        cancelPending();
+      }
+
+      // Copy as chunks arrive. A client may reuse its buffer, and UTF-8
+      // decoding can consume the resulting byte array directly.
+      final received = BytesBuilder();
+      var hasChunk = await firstChunk;
+      while (hasChunk) {
+        checkDeadline();
+        final chunk = iterator.current;
+        if (received.length + chunk.length > _maximumResponseBytes) {
+          // Apply the budget after decompression. Never parse a partial body.
+          if (payload) {
+            throw ApiProtocolException(statusCode: incoming.statusCode);
+          }
+          cancelBody();
+          return const [];
+        }
+        received.add(chunk);
+        hasChunk = await iterator.moveNext();
+      }
+      checkDeadline();
+      return received.takeBytes();
+    }
+
     Future<ApiHttpResponse> perform() async {
-      var succeeded = false;
       try {
         checkDeadline();
         final HttpClientRequest outgoing = await ConnectionTiming.measure(
@@ -396,7 +432,6 @@ class IoApiHttpTransport extends ApiHttpTransport {
           } finally {
             unawaited(_discardBody(incoming));
           }
-          succeeded = true;
           return ApiHttpResponse(
             statusCode: status,
             headers: headers,
@@ -412,59 +447,23 @@ class IoApiHttpTransport extends ApiHttpTransport {
             body: '',
           );
         }
-        List<int> bytes;
+        var text = '';
         try {
-          bytes = await ConnectionTiming.measure('http.body', () async {
-            final StreamIterator<List<int>> iterator = StreamIterator(incoming);
-            responseBody = iterator;
-            // Start listening even if headers arrive after expiration so cancel
-            // also releases that late response stream.
-            final Future<bool> firstChunk = iterator.moveNext();
-            if (deadlineReached()) {
-              expired = true;
-              cancelPending();
-            }
-            final List<int> received = <int>[];
-            var length = 0;
-            var hasChunk = await firstChunk;
-            while (hasChunk) {
-              checkDeadline();
-              final List<int> chunk = iterator.current;
-              length += chunk.length;
-              if (length > _maximumResponseBytes) {
-                // A 2xx payload must be complete. Any other body is at most
-                // an error envelope: stop reading at the budget (also after
-                // decompression) and keep the status and headers without it.
-                if (payload) throw ApiProtocolException(statusCode: status);
-                cancelBody();
-                return const <int>[];
-              }
-              received.addAll(chunk);
-              hasChunk = await iterator.moveNext();
-            }
-            checkDeadline();
-            return received;
-          });
+          final bytes = await ConnectionTiming.measure(
+            'http.body',
+            () => readBody(incoming, payload: payload),
+          );
+          text = utf8.decode(bytes, allowMalformed: !payload);
         } on FormatException {
-          // The SDK could not undo the announced Content-Encoding.
+          // Invalid Content-Encoding or UTF-8 in a successful response.
           if (payload) throw ApiProtocolException(statusCode: status);
-          bytes = const <int>[];
         } on IOException {
           // Truncated body, broken chunked framing or closed connection.
           if (withoutBody == null) rethrow;
           cancelBody();
-          bytes = const <int>[];
         } on TimeoutException {
           if (withoutBody == null) rethrow;
           cancelBody();
-          bytes = const <int>[];
-        }
-        String text;
-        try {
-          text = utf8.decode(bytes);
-        } on FormatException {
-          if (payload) throw ApiProtocolException(statusCode: status);
-          text = utf8.decode(bytes, allowMalformed: true);
         }
         final ApiHttpResponse response = ApiHttpResponse(
           statusCode: status,
@@ -472,10 +471,10 @@ class IoApiHttpTransport extends ApiHttpTransport {
           body: text,
         );
         if (withoutBody == null) checkDeadline();
-        succeeded = true;
         return response;
-      } finally {
-        if (!succeeded) cancelPending();
+      } catch (_) {
+        cancelPending();
+        rethrow;
       }
     }
 

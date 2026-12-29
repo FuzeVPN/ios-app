@@ -157,6 +157,23 @@ void main() {
     );
   });
 
+  test('observers receive each event even when logging fails', () async {
+    final events = <(String, String, int?)>[];
+    ConnectionTimingObserver capture() =>
+        (stage, event, duration, status) => events.add((stage, event, status));
+    ConnectionTiming.observerFactories.add(capture);
+    addTearDown(() => ConnectionTiming.observerFactories.remove(capture));
+
+    await ConnectionTiming.run('connection', () async {
+      ConnectionTiming.event('http.response', status: 503);
+    }, sink: (_) => throw StateError('logger failed'));
+    expect(events, [
+      ('connection', 'begin', null),
+      ('http.response', 'event', 503),
+      ('connection', 'end', null),
+    ]);
+  });
+
   test('measure without a trace does not create diagnostics', () async {
     expect(
       await ConnectionTiming.measure('outside', () async {

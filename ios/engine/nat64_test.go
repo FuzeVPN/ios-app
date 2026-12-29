@@ -157,7 +157,7 @@ func TestTunnelFollowsTheNAT64AddressOfThePath(t *testing.T) {
 	live.bind.mu.RLock()
 	authorized := live.bind.endpoint
 	live.bind.mu.RUnlock()
-	if authorized != synthesized {
+	if authorized.String() != synthesized {
 		t.Fatalf("bind authorizes %q", authorized)
 	}
 
@@ -170,7 +170,7 @@ func TestTunnelFollowsTheNAT64AddressOfThePath(t *testing.T) {
 	live.bind.mu.RLock()
 	authorized = live.bind.endpoint
 	live.bind.mu.RUnlock()
-	if authorized != "198.51.100.7:51820" {
+	if authorized.String() != "198.51.100.7:51820" {
 		t.Fatalf("bind still authorizes %q", authorized)
 	}
 

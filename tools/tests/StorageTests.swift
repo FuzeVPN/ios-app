@@ -12,6 +12,7 @@ struct StorageTests {
         try purge()
         try corruptStoreRecovery()
         try writingKeyChoice()
+        startupPreferences()
         try policies()
         print("Storage checks passed")
     }
@@ -237,6 +238,27 @@ struct StorageTests {
             preconditionFailure("A valid key was not reused")
         }
         try expect("secure_storage_read_failed") { _ = try choose(bytes, sealed: true, reset: true) }
+    }
+
+    private static func startupPreferences() {
+        var snapshot = Transaction()
+        let empty = StoragePolicies.startupPreferences(snapshot)
+        precondition(empty.count == 4 && empty.values.allSatisfy { $0 is NSNull })
+        snapshot.write(StoreKeys.activeUser, "unrelated")
+        snapshot.write(StoreKeys.guestCredential, "unrelated")
+        snapshot.write(StoreKeys.automaticDiagnostics, "unrelated")
+        snapshot.write(StoreKeys.themeMode, "dark")
+        snapshot.write(StoreKeys.locale, "zh_HK")
+        snapshot.write(StoreKeys.selectedProtocol, "openvpn")
+        snapshot.write(StoreKeys.selectedLocation, "paris-01")
+        let values = StoragePolicies.startupPreferences(snapshot)
+        precondition(values.count == 4)
+        precondition(values["theme"] as? String == "dark")
+        precondition(values["locale"] as? String == "zh-Hant")
+        precondition(values["protocol"] as? String == "openvpn")
+        precondition(values["location"] as? String == "paris-01")
+        snapshot.write(StoreKeys.locale, "pa-Arab")
+        precondition(StoragePolicies.startupPreferences(snapshot)["locale"] is NSNull)
     }
 
     private static func policies() throws {

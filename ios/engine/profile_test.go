@@ -337,7 +337,7 @@ func TestPeerStatsIgnoreOtherPeers(t *testing.T) {
 }
 
 func TestEndpointBindSendsToTheProfileEndpointOnly(t *testing.T) {
-	bind := &endpointBind{Bind: conn.NewStdNetBind(), endpoint: "127.0.0.1:9"}
+	bind := &endpointBind{Bind: conn.NewStdNetBind(), endpoint: netip.MustParseAddrPort("127.0.0.1:9")}
 	allowed, err := bind.ParseEndpoint("127.0.0.1:9")
 	if err != nil {
 		t.Fatal(err)
@@ -358,6 +358,57 @@ func TestEndpointBindSendsToTheProfileEndpointOnly(t *testing.T) {
 	}
 	if err := bind.Send([][]byte{{1}}, allowed); err != nil {
 		t.Fatalf("could not send to the profile endpoint: %v", err)
+	}
+}
+
+func TestEndpointBindMatchesExactAddressAndPort(t *testing.T) {
+	bind := &endpointBind{Bind: newDiscardBind(), opened: true}
+	for _, address := range []string{
+		"198.51.100.7:51820", "[::ffff:198.51.100.7]:51820",
+		"[64:ff9b::c633:6407]:51820", "[fe80::1%en0]:51820", "[fe80::1%en1]:51820",
+	} {
+		destination, err := bind.ParseEndpoint(address)
+		if err != nil {
+			t.Fatal(err)
+		}
+		// Exercise StdNetBind and the generic conn.Endpoint fallback.
+		candidates := []conn.Endpoint{destination, struct{ conn.Endpoint }{destination}}
+		for _, candidate := range candidates {
+			if err := bind.Send(nil, candidate); err != errEndpointNotAuthorized {
+				t.Fatalf("accepted %q before the path changed", address)
+			}
+		}
+		bind.setEndpoint(netip.MustParseAddrPort(address))
+		for _, candidate := range candidates {
+			if err := bind.Send(nil, candidate); err != nil {
+				t.Fatalf("rejected %q after the path changed: %v", address, err)
+			}
+		}
+	}
+	for _, invalid := range []conn.Endpoint{nil, (*conn.StdNetEndpoint)(nil), &conn.StdNetEndpoint{}} {
+		if err := bind.Send(nil, invalid); err != errEndpointNotAuthorized {
+			t.Fatalf("invalid destination returned %v", err)
+		}
+	}
+}
+
+// Measure destination checks without UDP syscalls or external traffic.
+func BenchmarkEndpointBindSend(b *testing.B) {
+	for _, address := range []string{"198.51.100.7:51820", "[64:ff9b::c633:6407]:51820"} {
+		b.Run(address, func(b *testing.B) {
+			bind := &endpointBind{Bind: newDiscardBind(), endpoint: netip.MustParseAddrPort(address), opened: true}
+			destination, err := bind.ParseEndpoint(address)
+			if err != nil {
+				b.Fatal(err)
+			}
+			packets := [][]byte{{1}}
+			b.ReportAllocs()
+			for b.Loop() {
+				if err := bind.Send(packets, destination); err != nil {
+					b.Fatal(err)
+				}
+			}
+		})
 	}
 }
 
@@ -436,7 +487,7 @@ func TestProfileHandshakeAndTrafficOverUDP(t *testing.T) {
 	copy(client.peerKey[:], serverKey.PublicKey().Bytes())
 	client.endpoint = netip.AddrPortFrom(netip.MustParseAddr("127.0.0.1"), serverPort)
 	started := uint64(time.Now().Unix())
-	bind := &endpointBind{Bind: conn.NewStdNetBind(), endpoint: client.endpoint.String()}
+	bind := &endpointBind{Bind: conn.NewStdNetBind(), endpoint: client.endpoint}
 	clientDevice, err := newConfiguredDevice(clientTUN.TUN(), bind, client.uapi(), newDeviceLogger())
 	defer clientDevice.Close()
 	if err != nil || clientDevice.Up() != nil {
