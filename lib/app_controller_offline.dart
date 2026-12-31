@@ -17,12 +17,13 @@ extension OfflineTunnel on VpnAppController {
   /// Only a session read back at startup, already bound to its account, may
   /// use a prepared tunnel before /me.
   void _beginOfflineStart(AuthSession session) {
-    if (!identical(session, _registeredSession) &&
+    final identity = _identityOf(session)!;
+    if (!identity.registered &&
         _tunnel is OfflinePreparedGateway &&
         _preparedGateway != null &&
         (_protocolReadPending ||
             protocolPreference != ProtocolPreference.openVpn)) {
-      _offlineStart = _OfflineStart(_identityOf(session)!, protocolPreference);
+      _offlineStart = _OfflineStart(identity, protocolPreference);
     }
   }
 

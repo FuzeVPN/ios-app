@@ -418,11 +418,8 @@ class VpnAppController extends ChangeNotifier {
     return deferral != null && identical(deferral.session, _session);
   }
 
-  // A registered admission (this process's, or one stored unscoped), even
-  // expired or never restored, is an explicit intent to leave the guest.
-  AuthSession? _registeredSession;
-  // Set while that intent cannot durably revoke guest recovery: no automatic
-  // guest admission may run behind it in this process.
+  // Set while a registered admission cannot durably revoke guest recovery: no
+  // automatic guest admission may run behind it in this process.
   bool _guestRecoveryBlocked = false;
   bool? _guestObservedAccess;
   // The subscription after which the profile was last asked for.
@@ -3653,7 +3650,6 @@ class VpnAppController extends ChangeNotifier {
     }
     _storedSessionUnreadable = false;
     _storedReadOwner = null;
-    _registeredSession = null;
     _offlineStart = null;
     _devicesRetry = null;
     // Cancellation releases connection work without rebinding a migration
@@ -3951,11 +3947,12 @@ class VpnAppController extends ChangeNotifier {
     operation.check();
     checkAuthorization();
     _issuedSession = session;
-    _registeredSession = session;
     _storedSessionUnreadable = false;
     _session = session;
     _pendingVerificationNeeded = verificationNeeded;
-    _identityOf(session)!.verificationEmailUnsent = verificationEmailUnsent;
+    _identityOf(session)!
+      ..registered = true
+      ..verificationEmailUnsent = verificationEmailUnsent;
     return _restoreAccount(
       verificationNeeded: verificationNeeded,
       notify: false,
@@ -4958,7 +4955,6 @@ class VpnAppController extends ChangeNotifier {
     // Preserve identity across a rotation. Listeners can synchronously
     // replace this session, so recheck before resolving a deletion doubt.
     _sessionIdentities[next] = identity;
-    if (identical(_registeredSession, previous)) _registeredSession = next;
     _session = next;
     notifyListeners();
     if (changed && _currentDeletionDoubt?.guest == false && current()) {
@@ -5056,7 +5052,7 @@ class VpnAppController extends ChangeNotifier {
     }
     // An expiry preserves guest recovery. Keep the pending personal admission
     // until the opt-out survives a relaunch, just as on the initial read.
-    if (identical(current, _registeredSession)) {
+    if (identity.registered) {
       if (!await _confirmGuestOptOut(operation)) return false;
       operation.check();
     }
@@ -5625,6 +5621,9 @@ enum _AccessRenewal { unknown, classic, renewable }
 /// token renewal.
 class _SessionIdentity {
   _AccessRenewal renewal = _AccessRenewal.unknown;
+  // A registered admission (this process's, or one stored unscoped), even
+  // expired or never restored, is an explicit intent to leave the guest.
+  bool registered = false;
   bool verificationEmailUnsent = false;
   bool reminderWritePending = false;
 

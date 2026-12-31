@@ -44,15 +44,15 @@ extension _AccountRestoration on VpnAppController {
     final registered = await _storedSessionIsRegistered();
     operation.check();
     if (registered == null) return unreadable('secure_storage_read_failed');
-    if (registered) _registeredSession = savedSession;
+    final _SessionIdentity identity = _identityOf(savedSession)!
+      ..registered = registered;
 
     // Native renewal can outlive the one-hour access. An unbound admission
     // has no native owner and must never resume another guest.
     var renewalRefused = false;
-    if (!identical(savedSession, _registeredSession) &&
+    if (!registered &&
         _renewalStore != null &&
         _needsAccessRotation(savedSession)) {
-      final _SessionIdentity identity = _identityOf(savedSession)!;
       final (outcome, renewal) = await _askRenewal(
         identity,
         upgrade: false,
@@ -81,7 +81,7 @@ extension _AccountRestoration on VpnAppController {
       _session = savedSession;
       _beginOfflineStart(savedSession);
       await _restoreAccount(notify: false);
-    } else if (identical(savedSession, _registeredSession)) {
+    } else if (registered) {
       // Keep the expired admission until its durable opt-out succeeds.
       final optedOut = await _confirmGuestOptOut(operation);
       operation.check();
@@ -233,7 +233,7 @@ extension _AccountRestoration on VpnAppController {
           await save(() async {
             // A bound guest converted to a personal account no longer needs
             // recovery. A pending sign-in may belong to another guest.
-            if (!identical(session, _registeredSession)) {
+            if (!identity.registered) {
               final resume = await readResume(guestStore);
               check();
               if (resume == null) {
@@ -369,7 +369,7 @@ extension _AccountRestoration on VpnAppController {
         // guest. A registered admission first revokes this recovery durably.
         if (expectedUserId == null && _accessRefused(error)) {
           final refused = _session!;
-          if (identical(refused, _registeredSession)) {
+          if (_identityOf(refused)!.registered) {
             if (!await _confirmGuestOptOut(operation)) return false;
             check();
           } else if (!_guestResuming && guestStore != null) {
