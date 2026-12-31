@@ -42,6 +42,7 @@ const _inactive = {'status': 'inactive', 'has_access': false};
 
 class _Server extends ApiHttpTransport {
   final requests = <ApiHttpRequest>[];
+  bool offline = false;
   bool contextAvailable = true;
   bool purchaseAllowed = true;
   Completer<void>? subscriptionGate;
@@ -59,6 +60,7 @@ class _Server extends ApiHttpTransport {
   @override
   Future<ApiHttpResponse> send(ApiHttpRequest request) async {
     requests.add(request);
+    if (offline) throw const ApiNetworkException(stage: 'connect');
     int? retry;
     ApiHttpResponse response(int status, Object body) => ApiHttpResponse(
       statusCode: status,
@@ -248,6 +250,48 @@ void main() {
       '/v1/billing/subscription',
     ]);
   });
+
+  for (final (name, before, after, offline, message) in [
+    (
+      'a failure is not told while the access stands',
+      _active,
+      null,
+      true,
+      null,
+    ),
+    (
+      'a failure is told without access',
+      _inactive,
+      null,
+      true,
+      'guest.serviceUnavailable',
+    ),
+    ('a lost access is applied', _active, _inactive, false, null),
+  ]) {
+    test('closed App Store, return to the application: $name', () async {
+      billing.dispose();
+      billing = BillingController(
+        gateway: const UnavailablePlayBillingGateway.otherStore(),
+        api: api,
+        currentAccount: () => account,
+      );
+      server.subscription = before;
+      await billing.refreshSubscriptionIfStale();
+      expect(billing.subscription?.hasAccess, before['has_access']);
+
+      server.offline = offline;
+      if (after != null) server.subscription = after;
+      billing.onAppPaused();
+      await billing.onAppResumed();
+      expect(server.requests.map((request) => request.uri.path), [
+        '/v1/billing/subscription',
+        '/v1/billing/subscription',
+      ]);
+      expect(billing.messageKey, message);
+      expect(billing.subscription?.hasAccess, (after ?? before)['has_access']);
+      expect(billing.isBusy, isFalse);
+    });
+  }
 
   for (final allowed in [true, false]) {
     test('promoted purchase waits for a session, allowed=$allowed', () async {

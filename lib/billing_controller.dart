@@ -872,7 +872,7 @@ class BillingController extends ChangeNotifier {
     if (!_disposed && !isBusy && _revocationPending) {
       _revocationPending = false;
       final revision = accountRevision;
-      scheduleMicrotask(() => _refreshSubscription(revokedRevision: revision));
+      scheduleMicrotask(() => _refreshSubscription(silentRevision: revision));
     }
     // A timer may have fired while a sheet, a restore or another retry was
     // busy. Keep its deadline instead of waiting the entire delay again.
@@ -1183,11 +1183,11 @@ class BillingController extends ChangeNotifier {
 
   Future<void> refreshSubscription() => _refreshSubscription();
 
-  Future<void> _refreshSubscription({int? revokedRevision}) async {
+  Future<void> _refreshSubscription({int? silentRevision}) async {
     syncAccount();
     if (_disposed || _account == null) return;
-    final silent = revokedRevision != null;
-    if (silent && revokedRevision != accountRevision) return;
+    final silent = silentRevision != null;
+    if (silent && silentRevision != accountRevision) return;
     if (!canRefreshSubscription) {
       if (silent) _revocationPending = true;
       return;
@@ -1502,7 +1502,7 @@ class BillingController extends ChangeNotifier {
       final owner = event.obfuscatedAccountId;
       if (_storeKit == null) return;
       if (owner == null) {
-        await _refreshSubscription(revokedRevision: revision);
+        await _refreshSubscription(silentRevision: revision);
         return;
       }
       if (!validBillingAccountId(owner)) return;
@@ -1511,7 +1511,7 @@ class BillingController extends ChangeNotifier {
       final context =
           _context ?? await _api.getPurchaseContext(_account!.accessToken);
       if (_current(revision) && context.obfuscatedAccountId == owner) {
-        await _refreshSubscription(revokedRevision: revision);
+        await _refreshSubscription(silentRevision: revision);
       }
       return;
     }
@@ -1950,7 +1950,11 @@ class BillingController extends ChangeNotifier {
   }) async {
     syncAccount();
     if (isBusy || _account == null) return;
-    if (!supportsPlay) return refreshSubscription();
+    if (!supportsPlay) {
+      return reason == _RestoreReason.resume && subscription?.hasAccess == true
+          ? _refreshSubscription(silentRevision: accountRevision)
+          : refreshSubscription();
+    }
     final userInitiated = reason == _RestoreReason.user;
     final announce = reason != _RestoreReason.resume;
     final startup = reason == _RestoreReason.startup;
