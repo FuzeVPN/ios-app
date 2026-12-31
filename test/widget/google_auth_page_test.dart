@@ -16,6 +16,7 @@ import 'package:fuzevpn_ios/google_auth_controller.dart';
 import 'package:fuzevpn_ios/l10n/app_languages.dart';
 import 'package:fuzevpn_ios/l10n/generated/app_localizations.dart';
 
+import '../support/google_sans.dart';
 import '../support/welcome_ui_fixture.dart';
 
 const _previewExports = bool.fromEnvironment('FUZEVPN_GOOGLE_PREVIEWS');
@@ -29,9 +30,7 @@ void main() {
     await (FontLoader(
       'Archivo',
     )..addFont(rootBundle.load('assets/fonts/Archivo-Variable.ttf'))).load();
-    await (FontLoader(
-      'Google Sans',
-    )..addFont(rootBundle.load('assets/fonts/GoogleSans-Variable.ttf'))).load();
+    await loadGoogleSans();
     await (FontLoader('IBM Plex Mono')
           ..addFont(rootBundle.load('assets/fonts/IBMPlexMono-Regular.ttf'))
           ..addFont(rootBundle.load('assets/fonts/IBMPlexMono-SemiBold.ttf')))

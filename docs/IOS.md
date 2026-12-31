@@ -225,6 +225,10 @@ Son schéma inversé est configuré dans `ios/Configs/Common.xcconfig`.
 Confirmer sur appareil l’audience du client Web, le client iOS dans `azp`,
 le nonce et le retour de la session éphémère avec PKCE. Vérifier également
 l’origine `https://app.fuzevpn.com/` du widget Turnstile dans WKWebView.
+Avant de passer `googleSignIn` à `true`, déclarer de nouveau dans
+`pubspec.yaml` la police du bouton, famille `Google Sans`, fichier
+`assets/fonts/GoogleSans-Variable.ttf`. Elle pèse 5 Mo et n’est pas embarquée
+d’ici là.
 
 Sur iOS, la connexion par adresse e-mail et la demande de réinitialisation
 peuvent aussi ouvrir ce widget, même si Google est masqué. Après un refus

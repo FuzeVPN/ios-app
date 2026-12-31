@@ -30,6 +30,8 @@ import 'package:fuzevpn_ios/native_vpn_bridge.dart';
 import 'package:fuzevpn_ios/widgets/notice_card.dart';
 import 'package:fuzevpn_ios/widgets/vpn_disclosure_dialog.dart';
 
+import '../support/google_sans.dart';
+
 const Location _frankfurt = Location(
   id: 'frankfurt-01',
   city: 'Frankfurt',
@@ -236,9 +238,7 @@ void main() {
     await (FontLoader(
       'Archivo',
     )..addFont(rootBundle.load('assets/fonts/Archivo-Variable.ttf'))).load();
-    await (FontLoader(
-      'Google Sans',
-    )..addFont(rootBundle.load('assets/fonts/GoogleSans-Variable.ttf'))).load();
+    await loadGoogleSans();
     await (FontLoader('IBM Plex Mono')
           ..addFont(rootBundle.load('assets/fonts/IBMPlexMono-Regular.ttf'))
           ..addFont(rootBundle.load('assets/fonts/IBMPlexMono-SemiBold.ttf')))

@@ -9,6 +9,7 @@ import 'package:fuzevpn_ios/app.dart';
 import 'package:fuzevpn_ios/app_controller.dart';
 import 'package:fuzevpn_ios/core/api_client.dart';
 import 'package:fuzevpn_ios/core/device_profile.dart';
+import 'package:fuzevpn_ios/core/ios_services.dart';
 import 'package:fuzevpn_ios/core/platform_features.dart';
 import 'package:fuzevpn_ios/core/public_links.dart';
 import 'package:fuzevpn_ios/features/auth/auth_page.dart';
@@ -88,6 +89,15 @@ void main() {
     );
     expect(PublicLinks.subscriptions, PublicLinks.playSubscriptions);
     expect(sourceCodeRepository, 'https://github.com/FuzeVPN/android-app');
+  });
+
+  test('the Google button font ships only with the Google service', () async {
+    final manifest = await rootBundle.loadString('FontManifest.json');
+    final families = [
+      for (final font in jsonDecode(manifest) as List) font['family'],
+    ];
+    expect(families, contains('Archivo'));
+    expect(families.contains('Google Sans'), IosServices.googleSignIn);
   });
 
   test('localized store and connection copy covers every iOS locale', () {

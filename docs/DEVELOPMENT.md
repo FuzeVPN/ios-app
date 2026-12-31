@@ -692,7 +692,8 @@ statuts dans soixante-dix langues, à 320/360 dp, à 100 %, avec un scaleur lin�
 200 % et avec la courbe Android 14 à 200 % (420 cas). Les sélections des mots
 partagent une bande verticale, sans confondre les métriques des fallbacks avec
 une véritable coupure. Les fixtures grecque et cyrilliques utilisent Google Sans en fallback
-de test ; le fallback système Android dépend du matériel.
+de test, lue dans les sources car l’app iOS ne l’embarque pas ; le fallback
+système Android dépend du matériel.
 Les captures sont sous build/reports/74016-ui/, hors des références golden.
 
 Les six cas app_ui_test "disconnected status keeps its word" vérifient région

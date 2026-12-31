@@ -13,6 +13,7 @@ import 'package:fuzevpn_ios/l10n/generated/app_localizations.dart';
 import 'package:fuzevpn_ios/widgets/fuze_design.dart';
 
 import '../support/android14_text_scaler.dart';
+import '../support/google_sans.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -23,9 +24,7 @@ void main() {
     await (FontLoader(
       'Noto Sans Arabic',
     )..addFont(rootBundle.load('assets/fonts/NotoSansArabic.ttf'))).load();
-    await (FontLoader(
-      'Google Sans',
-    )..addFont(rootBundle.load('assets/fonts/GoogleSans-Variable.ttf'))).load();
+    await loadGoogleSans();
   });
   const scalers = <String, TextScaler>{
     '100': TextScaler.noScaling,

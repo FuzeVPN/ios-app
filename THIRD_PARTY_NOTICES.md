@@ -144,7 +144,9 @@ Google Sans — Copyright 2025 The Google Sans Project Authors
 ([projet amont](https://github.com/googlefonts/googlesans)). Le TTF est copié
 sans modification depuis le [dépôt officiel Google Fonts](https://github.com/google/fonts/tree/main/ofl/googlesans).
 Sa licence OFL et sa notice de marques sont conservées avec la police dans
-`assets/fonts/`. « Google » et « Google Sans » sont des marques de Google LLC.
+`assets/fonts/`. La police reste dans les sources, mais l’application ne
+l’embarque pas tant que la connexion Google est désactivée sur iOS.
+« Google » et « Google Sans » sont des marques de Google LLC.
 La licence de la police ne confère pas de droit général sur ces marques.
 SHA-256 du TTF —
 `d0a87d835a944b8b40d0e82a5651bb59ab97b936a2aeed5946eb57e7b2a3a90a`.
