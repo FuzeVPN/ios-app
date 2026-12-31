@@ -56,7 +56,6 @@
 		770CD86BABE73E2E986E59DA /* DiagnosticExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3CB78AFFA2B26118853610A /* DiagnosticExporter.swift */; };
 		7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
-		81B84703EF677A026CB0BE4E /* ExtensionStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9007E2C015D2DDEB744A5F02 /* ExtensionStorage.swift */; };
 		844F27AFD707E6B8A7FACD8A /* SessionRenewalAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EEB3D3B928AD14748A24BDF /* SessionRenewalAPI.swift */; };
 		85E42BC8E461EB72914D7825 /* SplitDomainRoutes.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2ECDDE180C4C8CFB45DF710 /* SplitDomainRoutes.swift */; };
 		872A4A8AB9952BB3A7CB21CB /* WireGuardConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 512F45B6C9A23398E2953F17 /* WireGuardConfiguration.swift */; };
@@ -74,7 +73,6 @@
 		9F7926B2C4DB0886AE0A3B47 /* NetworkGateways.swift in Sources */ = {isa = PBXBuildFile; fileRef = A51E31ABC7880837D9DEB733 /* NetworkGateways.swift */; };
 		A028DB9BF49D403A5FCE8420 /* CoreFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 31BC13AEBB4C49752AB926C7 /* CoreFoundation.framework */; };
 		A1C1DCB3FD7E662063AFA570 /* AuthenticationServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0ABBA81DC5AE71C51A52E5BF /* AuthenticationServices.framework */; };
-		A328D594A6C151580D3B73DE /* LocalTrace.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A9B429F94BAE745863940DC /* LocalTrace.swift */; };
 		A4B85B66C6379F9C3BD93A9A /* IpPrefix.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89C1E58C4312F964D9A81490 /* IpPrefix.swift */; };
 		A8790DDD769E35BD87D3CE48 /* Security.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DBE05C428E4EFA9EB69863D4 /* Security.framework */; };
 		ACB4A586859375B31174E810 /* StorageModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07C9CC745A8896658EE24669 /* StorageModule.swift */; };
@@ -194,7 +192,6 @@
 		512F45B6C9A23398E2953F17 /* WireGuardConfiguration.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WireGuardConfiguration.swift; sourceTree = "<group>"; };
 		56589B2CE46C3EE9D7961C71 /* PacketTunnelProvider.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PacketTunnelProvider.swift; sourceTree = "<group>"; };
 		57CDD3E2C1BCB276364C7A42 /* OpenVpnProfiles.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = OpenVpnProfiles.swift; sourceTree = "<group>"; };
-		5A9B429F94BAE745863940DC /* LocalTrace.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LocalTrace.swift; sourceTree = "<group>"; };
 		5CB85AA6C2193523AA60B2E3 /* BridgeRegistrar.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BridgeRegistrar.swift; sourceTree = "<group>"; };
 		65F8C1586EBA3D8D5E550DB7 /* RoutePlanner.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = RoutePlanner.swift; sourceTree = "<group>"; };
 		69CA4D2D2143E68646E6EF41 /* StandbyDrain.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = StandbyDrain.swift; sourceTree = "<group>"; };
@@ -223,7 +220,6 @@
 		8DC215564ED18FB7CDD90E5C /* SystemConfiguration.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SystemConfiguration.framework; path = System/Library/Frameworks/SystemConfiguration.framework; sourceTree = SDKROOT; };
 		8DFD9CB221022C2CA3405D75 /* hwaddr.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; path = hwaddr.hpp; sourceTree = "<group>"; };
 		8FB23DF14A7034431F54B718 /* StealthReplay.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = StealthReplay.swift; sourceTree = "<group>"; };
-		9007E2C015D2DDEB744A5F02 /* ExtensionStorage.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ExtensionStorage.swift; sourceTree = "<group>"; };
 		9240B3D6B56049A37604D0CB /* FZOpenVPNEngine.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; path = FZOpenVPNEngine.hpp; sourceTree = "<group>"; };
 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = Flutter/Debug.xcconfig; sourceTree = "<group>"; };
 		9740EEB31CF90195004384FC /* Generated.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Generated.xcconfig; path = Flutter/Generated.xcconfig; sourceTree = "<group>"; };
@@ -356,12 +352,10 @@
 				A62CC403A171A8D932B90A14 /* ConnectCancellation.swift */,
 				85BAC39F45177A54DDCAC9A3 /* DirectResolver.swift */,
 				8C534648681DDF0D2D02525B /* EngineFFI.swift */,
-				9007E2C015D2DDEB744A5F02 /* ExtensionStorage.swift */,
 				F9F3C68EA8C5041C2B945BF0 /* FZTunnelSupport.c */,
 				3704D3E4A6D59A9927460223 /* FZTunnelSupport.h */,
 				89C1E58C4312F964D9A81490 /* IpPrefix.swift */,
 				F5BC6FE0B58659D4E1790109 /* KeyMaterial.swift */,
-				5A9B429F94BAE745863940DC /* LocalTrace.swift */,
 				8815F57356E28068872FE462 /* PacketTunnelProvider+Messages.swift */,
 				56589B2CE46C3EE9D7961C71 /* PacketTunnelProvider.swift */,
 				3912DA26652B3A34DAC67FDD /* PathObserver.swift */,
@@ -801,11 +795,9 @@
 				E5E82923ADB2A5F190523AF2 /* ConnectCancellation.swift in Sources */,
 				E9F4D84123CB5C3CBD4193D3 /* DirectResolver.swift in Sources */,
 				0EC1C4D2F48A671C72CBEB25 /* EngineFFI.swift in Sources */,
-				81B84703EF677A026CB0BE4E /* ExtensionStorage.swift in Sources */,
 				275BFE5DCBB89ECD586496C2 /* FZTunnelSupport.c in Sources */,
 				A4B85B66C6379F9C3BD93A9A /* IpPrefix.swift in Sources */,
 				5B682010CC26D78598456102 /* KeyMaterial.swift in Sources */,
-				A328D594A6C151580D3B73DE /* LocalTrace.swift in Sources */,
 				9CB31B372F2F30B89703D6DE /* PacketTunnelProvider+Messages.swift in Sources */,
 				3904671F2FCC5C2049AAA501 /* PacketTunnelProvider.swift in Sources */,
 				F0092AADDD5B57A9129EF6E7 /* PathObserver.swift in Sources */,

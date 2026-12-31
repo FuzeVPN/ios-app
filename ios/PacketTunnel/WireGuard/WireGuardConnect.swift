@@ -34,7 +34,6 @@ extension WireGuardController {
     /// Latest engine sample of a connect wait.
     private final class PeerObservation {
         var stats = WireGuardPeerStats()
-        var reads: UInt64 = 0
         var stopped = false
     }
 
@@ -310,14 +309,10 @@ extension WireGuardController {
         diagnosticPhase = "handshake"
         lock.unlock()
         var connected = false
-        for (index, candidate) in candidates.enumerated() {
-            let started = MonotonicClock.nowMs()
-            if started >= attemptsDeadline { break }
-            let budget = (attemptsDeadline - started) / UInt64(candidates.count - index)
-            if budget == 0 { break }
+        for candidate in candidates {
+            if MonotonicClock.nowMs() >= attemptsDeadline { break }
             let outcome = attemptCandidate(
-                candidate, index: index, count: candidates.count, budget: budget,
-                attemptsDeadline: attemptsDeadline, descriptor: descriptor, relay: relay,
+                candidate, attemptsDeadline: attemptsDeadline, descriptor: descriptor, relay: relay,
                 configuration: configuration, effectiveDns: effectiveDns, keepalive: keepalive,
                 secret: secret, owner: owner, failure: &failure, stats: &connectedStats)
             if outcome == .connected {
@@ -357,65 +352,37 @@ extension WireGuardController {
 
     /// One candidate (the TryWireGuardEndpoints attempt of ConnectTunnel).
     private func attemptCandidate(
-        _ candidate: String, index: Int, count: Int, budget: UInt64, attemptsDeadline: UInt64,
-        descriptor: Int32, relay: Int32, configuration: WireGuardConfiguration, effectiveDns: [String],
+        _ candidate: String, attemptsDeadline: UInt64, descriptor: Int32, relay: Int32,
+        configuration: WireGuardConfiguration, effectiveDns: [String],
         keepalive: Int64, secret: SecretKey, owner: TunnelOwner,
         failure: inout WireGuardFailure, stats connectedStats: inout WireGuardPeerStats
     ) -> AttemptOutcome {
-        let started = MonotonicClock.nowMs()
-        var stage = "starting"
-        var serviceStartMs: UInt64 = 0
-        var handshakeWaitMs: UInt64 = 0
-        var stopMs: UInt64 = 0
         let observation = PeerObservation()
-        func finish(_ outcome: AttemptOutcome) -> AttemptOutcome {
-            let fields: [(String, String)] = [
-                ("candidates", String(count)),
-                ("candidate_index", String(index)),
-                ("stage", stage),
-                ("handshake", observation.stats.handshake != 0 ? "1" : "0"),
-                ("success", outcome == .connected ? "1" : "0"),
-                ("elapsed_ms", String(min(MonotonicClock.nowMs() &- started, 0xffff_ffff))),
-                ("budget_ms", String(min(budget, 0xffff_ffff))),
-                ("service_start_ms", String(min(serviceStartMs, 0xffff_ffff))),
-                ("handshake_wait_ms", String(min(handshakeWaitMs, 0xffff_ffff))),
-                ("stop_ms", String(min(stopMs, 0xffff_ffff))),
-                ("tx_bytes", String(min(observation.stats.tx, 0xffff_ffff))),
-                ("rx_bytes", String(min(observation.stats.rx, 0xffff_ffff))),
-                ("stats_reads", String(min(observation.reads, 0xffff_ffff))),
-            ]
-            services.trace.record(area: "wireguard", event: "connection_attempt_snapshot", fields: fields)
-            return outcome
-        }
         func stop(_ handle: Int32) {
-            let began = MonotonicClock.nowMs()
             lock.lock()
             if tunnelHandle == handle { tunnelHandle = -1 }
             lock.unlock()
             FuzeEngine.stopTunnel(handle)
-            stopMs = MonotonicClock.nowMs() &- began
         }
 
         // No next candidate once the owner cancelled the connect.
         if cancellation.isRequested {
             failure = .connectionCancelled
-            return finish(.failed)
+            return .failed
         }
         var profile = EngineProfile.wireGuard(
             privateKey: secret.privateKey, addresses: configuration.engineAddresses, dns: effectiveDns,
             serverPublicKey: configuration.serverPublicKey, endpoint: candidate,
             allowedIps: configuration.engineAllowedIps, keepalive: keepalive)
-        let startBegan = MonotonicClock.nowMs()
         // Read before the start: a change racing with it makes the next
         // decision rebind.
         let startPath = services.currentPath()
         let handle = FuzeEngine.startWireGuard(fileDescriptor: descriptor, profile: &profile)
-        serviceStartMs = MonotonicClock.nowMs() &- startBegan
         if handle < 0 {
             TunnelLog.wireguard.error("wireguard start_failed \(FuzeCode.name(handle), privacy: .public)")
             failure = cancellation.isRequested ? .connectionCancelled :
                 handle == FuzeCode.invalidConfig || handle == FuzeCode.engineConfig ? .invalidConfiguration : .serviceFailure
-            return finish(.failed)
+            return .failed
         }
         lock.lock()
         tunnelHandle = handle
@@ -423,29 +390,24 @@ extension WireGuardController {
         pathFilter.reset(startPath)
         lock.unlock()
 
-        // The utun was found before the start: the adapter is open.
-        stage = "peer_ready"
-        let waitStarted = MonotonicClock.nowMs()
         let authenticated = waitForTraffic(handle, relay: relay, attemptsDeadline: attemptsDeadline,
                                            observation: observation, resolvers: effectiveDns) && relayAlive(relay)
-        handshakeWaitMs = MonotonicClock.nowMs() &- waitStarted
         if !authenticated || cancellation.isRequested {
             // A cancelled candidate is cleaned up like a failed one; the
             // prepared protection is kept and no further candidate is tried.
             let cancelled = cancellation.isRequested
             stop(handle)
             failure = cancelled ? .connectionCancelled : .handshakeFailure
-            return finish(cancelled ? .failed : .retry)
+            return cancelled ? .failed : .retry
         }
         if relay >= 0 && (cancellation.isRequested || !relayAlive(relay)) {
             let cancelled = cancellation.isRequested
             stop(handle)
             failure = cancelled ? .connectionCancelled : .stealthTransportFailure
-            return finish(.failed)
+            return .failed
         }
         connectedStats = observation.stats
-        stage = "connected"
-        return finish(.connected)
+        return .connected
     }
 
     private func relayAlive(_ relay: Int32) -> Bool {
@@ -481,7 +443,6 @@ extension WireGuardController {
         case .success(let sample):
             if sample.stoppedCode != FuzeCode.ok { observation.stopped = true }
             observation.stats = WireGuardPeerStats(sample)
-            observation.reads += 1
             return observation.stats.hasHandshake
         case .failure(let error):
             if error.code == FuzeCode.unknownHandle || error.code == FuzeCode.engineStopped {

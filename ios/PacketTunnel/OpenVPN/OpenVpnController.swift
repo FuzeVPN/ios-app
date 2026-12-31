@@ -388,7 +388,7 @@ final class OpenVpnController: EngineController {
         }
         let values = client.diagnostics
         for key in ["stage", "last_event", "first_error", "last_error", "tun_failure"] {
-            if let text = values[key] as? String, LocalTrace.isIdentifier(text) {
+            if let text = values[key] as? String, Self.isIdentifier(text) {
                 result[key] = .string(text)
             }
         }
@@ -409,6 +409,16 @@ final class OpenVpnController: EngineController {
             }
         }
         return result
+    }
+
+    /// [A-Za-z0-9_.-], at most 80 bytes.
+    private static func isIdentifier(_ text: String) -> Bool {
+        !text.isEmpty && text.utf8.count <= 80 && text.utf8.allSatisfy { byte in
+            switch byte {
+            case 0x61...0x7a, 0x41...0x5a, 0x30...0x39, 0x5f, 0x2e, 0x2d: return true
+            default: return false
+            }
+        }
     }
 
     // MARK: Status
@@ -732,7 +742,6 @@ final class OpenVpnController: EngineController {
             lock.unlock()
             if let code = endedCode {
                 // Core ended between its commit and this one.
-                host.trace(area: "openvpn", event: "connect_failed", code: code)
                 lock.lock()
                 attempt = nil
                 lock.unlock()
@@ -741,7 +750,6 @@ final class OpenVpnController: EngineController {
             // It takes the lock again: never call it under the lock.
             if moved { scheduleTransportReconnect() }
             startDomainRefresh(arguments, generation: generation)
-            host.trace(area: "openvpn", event: "connect_succeeded", code: nil)
             return nil
         }
 
@@ -750,7 +758,6 @@ final class OpenVpnController: EngineController {
         if code == "network_protection_failed", let commitError = commitError {
             error = OpenVpnReply.error(commitError)
         }
-        host.trace(area: "openvpn", event: "connect_failed", code: code)
         if outcome.attemptStarted {
             lock.lock()
             attempt = nil
@@ -926,7 +933,6 @@ final class OpenVpnController: EngineController {
             (client?.generation ?? generation) != generation
         lock.unlock()
         log.error("openvpn engine_stopped \(code, privacy: .public)")
-        host.trace(area: "openvpn", event: "engine_stopped", code: code)
         if !superseded {
             domainRoutes?.clear()
             host.updatePeerHealth(nil)

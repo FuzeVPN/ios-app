@@ -14,8 +14,6 @@ extension PacketTunnelProvider {
     static let engineCallTimeout: TimeInterval = 150
     /// Provider-resolved API addresses are reused for this long.
     static let apiAddressLifetimeMs: UInt64 = 300_000
-    /// The encoded `session.trace` reply must fit in one message.
-    static let maximumTraceLogBytes = 60 * 1024
 
     /// IsCancellableConnectMethod.
     static let cancellableMethods: Set<String> = [
@@ -27,13 +25,6 @@ extension PacketTunnelProvider {
     static let amneziaWgExclusiveMethods: Set<String> = [
         "openvpn.importAndConnect", "openvpn.reconnect", "openvpn.prepareConnection",
     ]
-
-    /// Requests that write no broker stage (status reads and counters are
-    /// polled; Windows answers them outside Dispatch or quietly).
-    static func isQuiet(_ method: String) -> Bool {
-        (method.hasPrefix("session.") && method != TunnelMethod.sessionStandby) ||
-            method.hasSuffix(".trafficStatistics") || method.hasSuffix(".cancelConnect")
-    }
 
     static func unknownMethod(_ id: String) -> TunnelReply {
         .failure(id, TunnelError("invalid_request", details: ["stage": .string("unknown_method")]))
@@ -57,7 +48,7 @@ extension PacketTunnelProvider {
     /// connect (WT:2933-2936).
     func isConcurrent(_ method: String) -> Bool {
         switch method {
-        case TunnelMethod.sessionStatus, TunnelMethod.sessionSnapshot, TunnelMethod.sessionTrace,
+        case TunnelMethod.sessionStatus, TunnelMethod.sessionSnapshot,
              TunnelMethod.wireguard("resolveApiAddresses"):
             return true
         default:
@@ -121,14 +112,8 @@ extension PacketTunnelProvider {
             completion(.failure(request.id, TunnelError("connection_cancelled")))
             return
         }
-        let method = request.method
-        let quiet = PacketTunnelProvider.isQuiet(method)
-        if !quiet { localTrace.stage("request_decoded") }
-        localTrace.operation(method, state: "started")
         let reply = route(request).answered(stopping: isStopping)
         recovery.finished(request, reply: reply, provider: self)
-        if !reply.ok, let error = reply.error { localTrace.diagnostic(method, code: error.code) }
-        localTrace.operation(method, state: reply.ok ? "succeeded" : "failed")
         expireAbandonedStandby()
         completion(reply)
     }
@@ -187,9 +172,7 @@ extension PacketTunnelProvider {
             connectInFlight = true
             stateLock.unlock()
         }
-        localTrace.stage("\(family)_dispatch")
         let reply = call(controller, request)
-        localTrace.stage("\(family)_complete")
         if cancellable {
             stateLock.lock()
             cancellableFamily = nil
@@ -329,8 +312,6 @@ extension PacketTunnelProvider {
             return .success(request.id, sessionStatusValue())
         case TunnelMethod.sessionSnapshot:
             return .success(request.id, sessionSnapshot())
-        case TunnelMethod.sessionTrace:
-            return .success(request.id, traceReply(request.args))
         case TunnelMethod.wireguard("resolveApiAddresses"):
             return resolveApiAddresses(request)
         default:
@@ -410,28 +391,6 @@ extension PacketTunnelProvider {
             if reply.ok, reply.result?["cancelled"]?.boolValue == true { cancelled = true }
         }
         return .success(request.id, .object(["cancelled": .bool(cancelled)]))
-    }
-
-    /// session.trace: the local trace, bounded so that the encoded reply
-    /// fits in one message (`max_bytes` may lower the bound).
-    private func traceReply(_ arguments: JSONValue?) -> JSONValue {
-        var limit = PacketTunnelProvider.maximumTraceLogBytes
-        if let requested = ArgumentMap(arguments)?.integer("max_bytes"), requested > 0 {
-            limit = min(limit, Int(clamping: requested))
-        }
-        guard var fields = localTrace.reply().objectValue else { return .null }
-        let log = fields["log"]?.stringValue ?? ""
-        // Each line ends with CR LF, which JSON escapes to four bytes.
-        var lines = log.components(separatedBy: "\r\n").filter { !$0.isEmpty }
-        var size = lines.reduce(0) { $0 + $1.utf8.count + 4 }
-        var dropped = false
-        while size > limit, !lines.isEmpty {
-            size -= lines.removeFirst().utf8.count + 4
-            dropped = true
-        }
-        fields["log"] = .string(lines.map { $0 + "\r\n" }.joined())
-        if dropped { fields["truncated"] = .bool(true) }
-        return .object(fields)
     }
 
     /// wireguard.resolveApiAddresses (spec 14.5 #21, 14.11): while the kill

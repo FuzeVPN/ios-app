@@ -18,7 +18,6 @@ import NetworkExtension
 
 /// Provider services the controller relies on.
 struct WireGuardServices {
-    let trace: LocalTrace
     let resolver: DirectResolver
     let domainRoutes: SplitDomainRoutes
     let options: SessionOptionsStore

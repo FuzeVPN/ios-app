@@ -1,6 +1,7 @@
 // The Runner privacy manifest declares what the app collects, no more and no
 // less, and the tunnel extension, which parses untrusted traffic, has no
-// access to the Keychain group of the app (the key of its store).
+// access to the Keychain group of the app (the key of its store) and keeps no
+// file.
 import 'dart:convert';
 import 'dart:io';
 
@@ -143,5 +144,70 @@ void main() {
         }
       }
     }
+  });
+
+  test('the extension keeps no connection history and removes the old one', () {
+    final Map<String, String> sources = <String, String>{
+      for (final FileSystemEntity entity in Directory(
+        'ios/PacketTunnel',
+      ).listSync(recursive: true))
+        if (entity is File &&
+            RegExp(r'\.(swift|mm|c|cpp|h|hpp)$').hasMatch(entity.path))
+          entity.path: entity.readAsStringSync(),
+    };
+    expect(sources, isNotEmpty);
+    for (final MapEntry(key: path, value: source) in sources.entries) {
+      for (final String api in <String>[
+        'native_diagnostic.log',
+        'O_CREAT',
+        'createDirectory(',
+        'createFile(',
+        'FileHandle',
+        '.write(to:',
+        'fopen(',
+        'ofstream',
+      ]) {
+        expect(source.contains(api), isFalse, reason: '$path uses $api');
+      }
+    }
+    final String provider = _read(
+      'ios/PacketTunnel/Core/PacketTunnelProvider.swift',
+    );
+    final int start = provider.indexOf(
+      'private static func removeConnectionHistory() {',
+    );
+    expect(start, greaterThanOrEqualTo(0));
+    final String removal = provider.substring(
+      start,
+      provider.indexOf('\n    }\n', start),
+    );
+    expect(removal, contains('DispatchQueue.global(qos: .utility).async {'));
+    expect(
+      removal,
+      contains('"Library/Application Support/FuzeTunnel", isDirectory: true)'),
+    );
+    expect('removeItem('.allMatches(removal), hasLength(1));
+    // The folder next to it holds the store of the app.
+    expect(
+      sources.values.where((source) => source.contains('/FuzeVPN')),
+      isEmpty,
+    );
+    expect('removeItem('.allMatches(sources.values.join()), hasLength(1));
+  });
+
+  // tools/tests/PacketTunnelTests.swift covers the stage itself.
+  test('the end of a stop shows in the system log', () {
+    final String provider = _read(
+      'ios/PacketTunnel/Core/PacketTunnelProvider.swift',
+    );
+    final int stage = provider.indexOf(
+      'let stage = TunnelShutdown.finalStage(controllers,',
+    );
+    final int logged = provider.indexOf(
+      r'TunnelLog.provider.notice("provider \(stage, privacy: .public)")',
+    );
+    expect(stage, greaterThanOrEqualTo(0));
+    expect(logged, greaterThan(stage));
+    expect(provider.indexOf('completionHandler()', logged), greaterThan(logged));
   });
 }

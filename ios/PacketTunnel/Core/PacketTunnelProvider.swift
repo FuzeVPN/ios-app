@@ -15,7 +15,6 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
     static let settingsTimeout: TimeInterval = 20
     static let stopTimeout: TimeInterval = 10
 
-    let localTrace: LocalTrace
     let options = SessionOptionsStore(SessionProtection.failClosed)
     let cancellation = ConnectCancellation()
     let recovery = WireGuardRecovery()
@@ -65,16 +64,14 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
     override init() {
         // Some engine sockets are written from native threads.
         _ = signal(SIGPIPE, SIG_IGN)
-        let directory = ExtensionStorage.directory()
-        localTrace = LocalTrace(directory: directory)
         super.init()
+        Self.removeConnectionHistory()
         let resolver = DirectResolver(interfaceIndex: { [unowned self] in self.physicalInterfaceIndex() })
         self.resolver = resolver
         relay = ApiRelay(physicalInterface: { [unowned self] in self.pathObserver.physicalInterface })
         domainRoutes = SplitDomainRoutes(resolver: resolver)
         openVpn = OpenVpnController(host: self)
         wireGuard = WireGuardController(host: self, services: WireGuardServices(
-            trace: localTrace,
             resolver: resolver,
             domainRoutes: domainRoutes,
             options: options,
@@ -89,6 +86,18 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
             recoverFrozen: { [unowned self] in self.recoverFrozen($0, $1, $2) },
             unblockOwner: { [unowned self] in self.unblockOwner($0) }
         ))
+    }
+
+    /// Earlier versions left a history of connections there that nothing
+    /// read. The folder next to it is the store of the application.
+    private static func removeConnectionHistory() {
+        DispatchQueue.global(qos: .utility).async {
+            let manager = FileManager.default
+            guard let group = Bundle.main.object(forInfoDictionaryKey: "FuzeAppGroup") as? String, !group.isEmpty,
+                  let base = manager.containerURL(forSecurityApplicationGroupIdentifier: group) else { return }
+            try? manager.removeItem(at: base.appendingPathComponent(
+                "Library/Application Support/FuzeTunnel", isDirectory: true))
+        }
     }
 
     var controllers: [EngineController] { [wireGuard, openVpn] }
@@ -374,10 +383,6 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
         if stalled { recoverSilence() }
     }
 
-    func trace(area: String, event: String, code: String?) {
-        localTrace.record(area: area, event: event, code: code)
-    }
-
     func engineDidStopUnexpectedly(owner stoppedOwner: TunnelOwner, error: TunnelError) {
         stateLock.lock()
         guard !stopping, owner == stoppedOwner, engineRunning else {
@@ -444,7 +449,6 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
             return
         }
         FuzeEngine.installLogger()
-        localTrace.stage("broker_ready")
         stateLock.lock()
         stopping = false
         settingsGeneration &+= 1
@@ -497,7 +501,6 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
     }
 
     override func stopTunnel(with reason: NEProviderStopReason, completionHandler: @escaping () -> Void) {
-        localTrace.stage("shutdown_pending")
         stateLock.lock()
         stopping = true
         stateLock.unlock()
@@ -512,7 +515,7 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
             drain.stop()
             relay.deactivate(release: true)
             domainRoutes.clear()
-            localTrace.stage(stage)
+            TunnelLog.provider.notice("provider \(stage, privacy: .public)")
             completionHandler()
         }
     }

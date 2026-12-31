@@ -173,10 +173,6 @@ protocol TunnelHost: AnyObject {
     /// Peer health of the running engine (nil = unknown), for `session.status`.
     func updatePeerHealth(_ healthy: Bool?)
 
-    /// Appends a fixed-vocabulary event to the native local trace. Never pass
-    /// addresses, keys, profile text or system error strings.
-    func trace(area: String, event: String, code: String?)
-
     /// An engine stopped without being asked to (peer loss is not a stop).
     /// The provider ends the session and reports the error to the app.
     func engineDidStopUnexpectedly(owner: TunnelOwner, error: TunnelError)
