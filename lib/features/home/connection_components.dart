@@ -264,16 +264,11 @@ class ConnectionLocationSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final currentId = _currentLocationId(controller);
-    final Location? location = controller.locations
-        .cast<Location?>()
-        .firstWhere(
-          (location) => location?.id == currentId,
-          orElse: () => controller.activeDeviceLocation?.id == currentId
-              ? controller.activeDeviceLocation
-              : controller.selectedLocation?.id == currentId
-              ? controller.selectedLocation
-              : null,
-        );
+    final Location? location = [
+      ...controller.locations,
+      ?controller.activeDeviceLocation,
+      ?controller.selectedLocation,
+    ].where((location) => location.id == currentId).firstOrNull;
     final tunnel = controller.tunnelState;
     final activeName =
         controller.isTunnelActive &&
@@ -666,16 +661,11 @@ class LocationMigrationBanner extends StatelessWidget {
   final VpnAppController controller;
 
   String _locationName(String id) =>
-      controller.locations
-          .cast<Location?>()
-          .firstWhere(
-            (Location? location) => location?.id == id,
-            orElse: () => null,
-          )
-          ?.displayName ??
-      (controller.activeDeviceLocation?.id == id
-          ? controller.activeDeviceLocation!.displayName
-          : id);
+      [
+        ...controller.locations,
+        ?controller.activeDeviceLocation,
+      ].where((location) => location.id == id).firstOrNull?.displayName ??
+      id;
 
   @override
   Widget build(BuildContext context) {

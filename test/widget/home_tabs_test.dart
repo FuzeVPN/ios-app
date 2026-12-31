@@ -1,11 +1,73 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fuzevpn_ios/core/models.dart';
 import 'package:fuzevpn_ios/core/play_billing.dart';
+import 'package:fuzevpn_ios/core/repositories.dart';
 import 'package:fuzevpn_ios/features/home/home_shell.dart';
 
+import '../session/support/session_harness.dart';
 import '../support/interface_harness.dart';
 
+Location _place(String city, {String id = 'x'}) =>
+    Location(id: id, city: city, countryCode: 'FR', displayName: city);
+
 void main() {
+  testWidgets('a place is named by the catalogue, else device, else choice', (
+    tester,
+  ) async {
+    usePhone(tester, phone15);
+    final h = await InterfaceHarness.account();
+    final controller = h.controller;
+    await controller.connect();
+    expect(controller.currentDeviceId, registeredDevice.deviceId);
+    void device(Location location) => controller.deviceList = DeviceList(
+      limit: 2,
+      devices: [
+        VpnDevice(
+          deviceId: registeredDevice.deviceId,
+          name: '',
+          location: location,
+          createdAt: null,
+        ),
+      ],
+    );
+    Future<void> expectCity(String city) async {
+      await tester.pumpWidget(
+        interfaceApp(
+          controller,
+          home: () => Scaffold(
+            body: ConnectionLocationSelector(
+              controller: controller,
+              onPressed: () {},
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(city), findsOneWidget);
+    }
+
+    final other = _place('Lyon', id: 'y');
+    controller
+      ..locations = [other, _place('Catalogue')]
+      ..selectedLocation = _place('Choix')
+      ..tunnelState = connectedAt(_place('Catalogue'));
+    device(_place('Appareil'));
+    await expectCity('Catalogue');
+    controller.locations = [other];
+    await expectCity('Appareil');
+    device(other);
+    await expectCity('Choix');
+    controller.selectedLocation = other;
+    await expectCity(french.connection_chooseLocation);
+    controller
+      ..tunnelState = const VpnRuntimeState(phase: VpnRuntimePhase.idle)
+      ..selectedLocation = null;
+    await expectCity(french.connection_chooseLocation);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await h.close();
+  }, variant: iosOnly);
+
   testWidgets('tabs mount on demand and retain the search across visits', (
     tester,
   ) async {
