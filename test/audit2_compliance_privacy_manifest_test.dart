@@ -85,9 +85,9 @@ void main() {
     }
   });
 
-  // The shared registration form asks for a phone number and an address. To
-  // open it is to collect them: the manifest and docs/IOS.md change first.
-  test('no page opens the form that asks for a phone number', () {
+  // To ask for a phone number or a postal address is to collect it: the
+  // manifest and docs/IOS.md change first.
+  test('no page asks for a phone number or a postal address', () {
     final String sources = <String>[
       for (final FileSystemEntity entity in Directory(
         'lib',
@@ -95,13 +95,14 @@ void main() {
         if (entity is File && entity.path.endsWith('.dart'))
           entity.readAsStringSync(),
     ].join('\n');
-    // Its constructor aside.
-    const String opened = r'(?<!\w)AuthenticationPage\((?!\{)';
-    final int pages = RegExp(opened).allMatches(sources).length;
-    expect(pages, greaterThan(0));
+    // The fields the app does have are found this way.
+    expect(sources, contains('TextInputType.emailAddress'));
     expect(
-      RegExp('$opened[^;]*?loginOnly: true').allMatches(sources),
-      hasLength(pages),
+      RegExp(
+        r'TextInputType\.(?:phone|streetAddress)'
+        r'|AutofillHints\.(?:telephone|street|postal|address)\w*',
+      ).allMatches(sources).map((match) => match[0]),
+      isEmpty,
     );
   });
 

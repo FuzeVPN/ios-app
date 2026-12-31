@@ -139,7 +139,7 @@ void main() {
         localeListResolutionCallback: AppLanguages.resolve,
         localizationsDelegates: AppLocalizationDelegates.all,
         theme: FuzeVpnTheme.light(),
-        home: AuthenticationPage(controller: h.controller, loginOnly: true),
+        home: AuthenticationPage(controller: h.controller),
       ),
     );
     h.api.loginFailure = const ApiException(
@@ -230,7 +230,7 @@ void main() {
         localeListResolutionCallback: AppLanguages.resolve,
         localizationsDelegates: AppLocalizationDelegates.all,
         theme: FuzeVpnTheme.light(),
-        home: AuthenticationPage(controller: h.controller, loginOnly: true),
+        home: AuthenticationPage(controller: h.controller),
       ),
     );
     final created = Completer<void>();

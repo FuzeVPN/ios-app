@@ -97,6 +97,7 @@ class WelcomeUiController extends ChangeNotifier implements VpnAppController {
   @override
   bool get canStopHostWithoutTunnel => false;
   int restores = 0, claims = 0;
+  String? claimedPassword;
   bool restoreSucceeds = false;
   String purchaseResultKey = 'billing.success';
   final purchaseRequests = <PlaySubscriptionPlan>[];
@@ -147,6 +148,7 @@ class WelcomeUiController extends ChangeNotifier implements VpnAppController {
     VoidCallback? onCredentialsAccepted,
   }) async {
     claims++;
+    claimedPassword = password;
     guestMessageKey = 'guest.emailExists';
     notifyListeners();
     return false;

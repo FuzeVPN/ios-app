@@ -51,10 +51,7 @@ void main() {
             addTearDown(controller.dispose);
             final Widget content = switch (page) {
               'paywall' => SubscriptionPaywallPage(controller: controller),
-              'login' => AuthenticationPage(
-                controller: controller,
-                loginOnly: true,
-              ),
+              'login' => AuthenticationPage(controller: controller),
               _ => GuestClaimPage(controller: controller),
             };
             await tester.pumpWidget(

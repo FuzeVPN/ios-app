@@ -461,10 +461,7 @@ void main() {
     (tester) async {
       final (c, _) = await app();
       await tester.pumpWidget(
-        interfaceApp(
-          c,
-          home: () => AuthenticationPage(controller: c, loginOnly: true),
-        ),
+        interfaceApp(c, home: () => AuthenticationPage(controller: c)),
       );
       await tester.pumpAndSettle();
       final button = find.byKey(const ValueKey('auth-apple'));

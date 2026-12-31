@@ -245,7 +245,7 @@ Les références [compte invité](GUEST_ACCOUNTS.md) et
 [connexion Google](GOOGLE_AUTH.md) détaillent le parcours Android.
 
 Gestionnaire de mots de passe (audit du 9/12/2026, B9) : les formulaires de
-connexion, d’inscription et de **Créer mon compte** ne proposent leurs
+connexion et de **Créer mon compte** ne proposent leurs
 identifiants à l’enregistrement d’Android qu’une fois acceptés par le serveur,
 formulaire encore affiché : une connexion séparée ferme d’abord la session
 invitée, ce qui recrée toute l’application avant la fin de la connexion. Un

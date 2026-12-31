@@ -24,8 +24,7 @@ void main() {
         ui.interfaceApp(
           h.controller,
           locale: Locale(language),
-          home: () =>
-              AuthenticationPage(controller: h.controller, loginOnly: true),
+          home: () => AuthenticationPage(controller: h.controller),
         ),
       );
       await tester.pumpAndSettle();

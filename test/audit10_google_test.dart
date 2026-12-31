@@ -111,7 +111,7 @@ class _Harness {
     final app = WelcomeUiController(googleAuth: auth);
     addTearDown(app.dispose);
     final page = login
-        ? AuthenticationPage(controller: app, loginOnly: true)
+        ? AuthenticationPage(controller: app)
         : GoogleAuthenticationPage(
             controller: app,
             purpose: GoogleAuthPurpose.authenticate,

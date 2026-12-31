@@ -220,8 +220,7 @@ void main() {
       await tester.pumpWidget(
         interfaceApp(
           h.controller,
-          home: () =>
-              AuthenticationPage(controller: h.controller, loginOnly: true),
+          home: () => AuthenticationPage(controller: h.controller),
         ),
       );
       await tester.pump(const Duration(milliseconds: 500));
@@ -269,10 +268,8 @@ void main() {
                   child: TextButton(
                     onPressed: () => Navigator.of(context).push<void>(
                       MaterialPageRoute<void>(
-                        builder: (_) => AuthenticationPage(
-                          controller: h.controller,
-                          loginOnly: true,
-                        ),
+                        builder: (_) =>
+                            AuthenticationPage(controller: h.controller),
                       ),
                     ),
                     child: const Text('home'),
@@ -326,8 +323,7 @@ void main() {
         await tester.pumpWidget(
           interfaceApp(
             h.controller,
-            home: () =>
-                AuthenticationPage(controller: h.controller, loginOnly: true),
+            home: () => AuthenticationPage(controller: h.controller),
           ),
         );
         await tester.pumpAndSettle();
@@ -385,7 +381,7 @@ void main() {
               ),
               (
                 false,
-                (c) => AuthenticationPage(controller: c, loginOnly: true),
+                (c) => AuthenticationPage(controller: c),
                 [copy.auth_welcome],
               ),
               (
@@ -457,8 +453,7 @@ void main() {
     await tester.pumpWidget(
       interfaceApp(
         h.controller,
-        home: () =>
-            AuthenticationPage(controller: h.controller, loginOnly: true),
+        home: () => AuthenticationPage(controller: h.controller),
       ),
     );
     await tester.pumpAndSettle();

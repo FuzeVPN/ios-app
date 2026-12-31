@@ -119,7 +119,7 @@ class _Harness {
     await tester.pumpWidget(
       interfaceApp(
         controller,
-        home: () => AuthenticationPage(controller: controller, loginOnly: true),
+        home: () => AuthenticationPage(controller: controller),
       ),
     );
     await tester.pumpAndSettle();
