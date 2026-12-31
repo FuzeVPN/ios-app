@@ -133,7 +133,8 @@ extension GuestAccountsController on VpnAppController {
   }
 
   void _ensureAnonymousGuestScope() {
-    if (_session == null &&
+    if (!_disposed &&
+        _session == null &&
         sessionTermination == null &&
         _terminationTask == null &&
         !_sessionOperation.isCurrent) {
@@ -2002,12 +2003,7 @@ extension GuestAccountsController on VpnAppController {
             (attempt.accessRefused || _guestExpiresWithin(Duration.zero))) {
           return await _requireGuestLogin(oldOperation);
         }
-        attempt.credentialRefused = const {
-          401,
-          403,
-          404,
-          410,
-        }.contains(error.statusCode);
+        attempt.credentialRefused = _guestCredentialRefused(error);
         rethrow;
       }
       oldOperation.check();

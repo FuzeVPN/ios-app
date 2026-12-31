@@ -438,10 +438,8 @@ extension VpnAmneziaWg on VpnAppController {
     return true;
   }
 
-  AmneziaIdentityStore? get _amneziaIdentityStore {
-    final store = _sessionStore;
-    return store is AmneziaIdentityStore ? store as AmneziaIdentityStore : null;
-  }
+  AmneziaIdentityStore? get _amneziaIdentityStore =>
+      _capability<AmneziaIdentityStore>(_sessionStore);
 
   /// Written before the API is asked to revoke the AmneziaWG profile, or once
   /// it refused the key of a device without that profile, and erased with the

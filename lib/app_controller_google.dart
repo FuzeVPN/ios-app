@@ -2,12 +2,7 @@ part of 'app_controller.dart';
 
 extension _GoogleAccountOperations on VpnAppController {
   GoogleIdentitySnapshot _googleIdentity() {
-    if (_session == null &&
-        !_sessionOperation.isCurrent &&
-        sessionTermination == null &&
-        !_disposed) {
-      _openSessionScope();
-    }
+    _ensureAnonymousGuestScope();
     return GoogleIdentitySnapshot(
       userId: profile?.userId,
       accessToken: token,
