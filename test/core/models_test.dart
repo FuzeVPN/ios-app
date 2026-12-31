@@ -387,51 +387,123 @@ void main() {
       },
     );
 
-    test('passwordless and dual-method full profiles expose explicit metadata', () {
-      for (final fixture in <(List<String>, bool)>[
-        (['google'], false),
-        (['password'], true),
-        (['password', 'google'], true),
+    test(
+      'passwordless and dual-method full profiles expose explicit metadata',
+      () {
+        for (final fixture in <(List<String>, bool)>[
+          (['google'], false),
+          (['password'], true),
+          (['password', 'google'], true),
+        ]) {
+          final profile = UserProfile.fromJson(<String, dynamic>{
+            'user_id': 'user-google',
+            'email': 'client@example.test',
+            'auth_methods': fixture.$1,
+            'has_password': fixture.$2,
+          });
+          expect(profile.authMethods, fixture.$1);
+          expect(profile.hasPassword, fixture.$2);
+          expect(
+            () => profile.authMethods!.add('password'),
+            throwsUnsupportedError,
+          );
+        }
+      },
+    );
+
+    test('an unknown login method or provider is kept with the profile', () {
+      for (final (List<String> methods, bool? password) in [
+        (['passkey'], false),
+        (['passkey'], null),
+        (['google', 'passkey'], false),
+        (['password', 'passkey'], true),
       ]) {
         final profile = UserProfile.fromJson(<String, dynamic>{
           'user_id': 'user-google',
           'email': 'client@example.test',
-          'auth_methods': fixture.$1,
-          'has_password': fixture.$2,
+          'auth_methods': methods,
+          'has_password': ?password,
+          'linked_identities': ['microsoft'],
         });
-        expect(profile.authMethods, fixture.$1);
-        expect(profile.hasPassword, fixture.$2);
-        expect(() => profile.authMethods!.add('password'), throwsUnsupportedError);
+        expect(profile.authMethods, methods);
+        expect(profile.hasPassword, password);
+        expect(profile.linkedIdentities, ['microsoft']);
+        expect(profile.linkedTo('google'), methods.contains('google'));
+        expect(profile.linkedTo('apple'), isFalse);
       }
     });
 
-    test('malformed authentication metadata does not imply a passwordless account', () {
-      for (final metadata in <Map<String, dynamic>>[
-        {'auth_methods': null},
-        {'auth_methods': 'google'},
-        {'auth_methods': <String>[]},
-        {'auth_methods': ['google', 'google']},
-        {'auth_methods': ['unknown']},
-        {'auth_methods': ['google', false]},
-        {'has_password': null},
-        {'has_password': 'false'},
-        {'auth_methods': ['google'], 'has_password': true},
-        {'auth_methods': ['password'], 'has_password': false},
-      ]) {
-        expect(() => UserProfile.fromJson(<String, dynamic>{
-          'user_id': 'user-google', 'email': 'client@example.test', ...metadata,
-        }), throwsFormatException);
-      }
-      expect(() => UserProfile.fromJson(<String, dynamic>{
-        ...guestJson(), 'auth_methods': ['google'], 'has_password': false,
-      }), throwsFormatException);
-      for (final field in ['auth_methods', 'has_password']) {
-        expect(() => UserProfile.fromJson(<String, dynamic>{
-          ...guestJson(), 'identity_kind': 'registered', 'profile_redacted': true,
-          field: null,
-        }), throwsFormatException);
-      }
-    });
+    test(
+      'malformed authentication metadata does not imply a passwordless account',
+      () {
+        for (final metadata in <Map<String, dynamic>>[
+          {'auth_methods': null},
+          {'auth_methods': 'google'},
+          {'auth_methods': <String>[]},
+          {
+            'auth_methods': ['google', 'google'],
+          },
+          {
+            'auth_methods': ['google', false],
+          },
+          {'has_password': null},
+          {'has_password': 'false'},
+          {
+            'auth_methods': ['google'],
+            'has_password': true,
+          },
+          {
+            'auth_methods': ['password'],
+            'has_password': false,
+          },
+          {
+            'auth_methods': ['passkey', 'passkey'],
+          },
+          {
+            'auth_methods': ['passkey'],
+            'has_password': true,
+          },
+          {
+            'auth_methods': ['password', 'passkey'],
+            'has_password': false,
+          },
+          {
+            'linked_identities': ['microsoft', 'microsoft'],
+          },
+          {
+            'linked_identities': ['microsoft', 7],
+          },
+        ]) {
+          expect(
+            () => UserProfile.fromJson(<String, dynamic>{
+              'user_id': 'user-google',
+              'email': 'client@example.test',
+              ...metadata,
+            }),
+            throwsFormatException,
+          );
+        }
+        expect(
+          () => UserProfile.fromJson(<String, dynamic>{
+            ...guestJson(),
+            'auth_methods': ['google'],
+            'has_password': false,
+          }),
+          throwsFormatException,
+        );
+        for (final field in ['auth_methods', 'has_password']) {
+          expect(
+            () => UserProfile.fromJson(<String, dynamic>{
+              ...guestJson(),
+              'identity_kind': 'registered',
+              'profile_redacted': true,
+              field: null,
+            }),
+            throwsFormatException,
+          );
+        }
+      },
+    );
   });
 
   test('conserve les métadonnées de profils dans la liste des appareils', () {

@@ -800,6 +800,7 @@ class UserProfile {
   final bool? emailVerified;
 
   /// Missing metadata on a legacy API is unknown, not a passwordless account.
+  /// This list and the next may name methods unknown to this version.
   final List<String>? authMethods;
   final List<String> linkedIdentities;
   bool linkedTo(String provider) =>
@@ -907,7 +908,7 @@ class UserProfile {
         ? json['linked_identities']
         : const <String>[];
     if (identities is! List ||
-        identities.any((id) => id != 'apple' && id != 'google') ||
+        identities.any((id) => id is! String) ||
         identities.toSet().length != identities.length ||
         (identities.isNotEmpty &&
             (profileRedacted || identityKind == 'guest'))) {
@@ -921,9 +922,7 @@ class UserProfile {
       final rawMethods = json['auth_methods'];
       if (rawMethods is! List ||
           rawMethods.isEmpty ||
-          rawMethods.any(
-            (method) => !const <String>['password', 'google'].contains(method),
-          ) ||
+          rawMethods.any((method) => method is! String) ||
           rawMethods.toSet().length != rawMethods.length) {
         throw const FormatException('Méthodes d’authentification invalides.');
       }
