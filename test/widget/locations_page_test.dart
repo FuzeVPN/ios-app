@@ -80,8 +80,82 @@ const _profile = UserProfile(
   countryCode: 'FR',
 );
 
+/// Counts what grouping reads.
+class _CountedLocation extends Location {
+  _CountedLocation(
+    String id, {
+    required super.city,
+    required super.countryCode,
+    super.p2pAllowed,
+  }) : super(
+         id: id,
+         displayName: id,
+         supportedProtocols: const {VpnProtocol.wireGuard},
+       );
+
+  int cityReads = 0;
+
+  @override
+  String get city {
+    cityReads++;
+    return super.city;
+  }
+}
+
 void main() {
   final ios = TargetPlatformVariant.only(TargetPlatform.iOS);
+  final counted = [
+    _CountedLocation('de-1', city: 'Berlin', countryCode: 'DE'),
+    _CountedLocation('fr-1', city: 'Paris', countryCode: 'FR'),
+    _CountedLocation(
+      'es-1',
+      city: 'Madrid',
+      countryCode: 'ES',
+      p2pAllowed: true,
+    ),
+  ];
+  _locationsTest(
+    'countries are grouped again only for a new catalogue, filter or language',
+    (tester, h) async {
+      List<String> countries() => [
+        for (final row in tester.widgetList<CountryFlag>(
+          find.byType(CountryFlag),
+        ))
+          row.countryCode,
+      ];
+      int reads() {
+        final total = counted.fold(0, (sum, row) => sum + row.cityReads);
+        for (final row in counted) {
+          row.cityReads = 0;
+        }
+        return total;
+      }
+
+      await h.mount(tester, searchAll: false);
+      expect(countries(), ['DE', 'ES', 'FR']); // Allemagne, Espagne, France.
+      reads();
+      await h.controller.selectProtocolPreference(ProtocolPreference.wireGuard);
+      await tester.pumpAndSettle();
+      expect(reads(), 0);
+
+      await h.mount(tester, locale: const Locale('en'), searchAll: false);
+      expect(countries(), ['FR', 'DE', 'ES']); // France, Germany, Spain.
+      await _tap(tester, 'locations-filter-p2p');
+      await tester.pumpAndSettle();
+      expect(countries(), ['ES']);
+      await _tap(tester, 'locations-filter-all');
+      await tester.pumpAndSettle();
+      expect(countries(), ['FR', 'DE', 'ES']);
+
+      h.api.catalog = [_saoPaulo, ...counted.skip(1)];
+      await h.controller.refreshLocations();
+      await tester.pumpAndSettle();
+      expect(countries(), ['BR', 'FR', 'ES']);
+    },
+    variant: ios,
+    setup: (h) => h.api.catalog = counted,
+  );
+
   _locationsTest(
     'audit7 refus favori en bas de liste',
     (tester, h) async {

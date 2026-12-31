@@ -69,6 +69,23 @@ class _LocationsPageState extends State<LocationsPage>
             .toList(growable: false)
       : controller.locations;
 
+  // Grouping sorts and translates the whole catalogue: only for another list,
+  // filter or language. The controller replaces its list, never changes it.
+  (List<Location>, bool, String)? _groupedFor;
+  List<LocationCountryGroup> _grouped = const [];
+
+  List<LocationCountryGroup> _groups(
+    VpnAppController controller,
+    String language,
+  ) {
+    final key = (controller.locations, _p2pOnly, language);
+    if (key != _groupedFor) {
+      _grouped = groupLocations(_catalogue(controller), languageCode: language);
+      _groupedFor = key;
+    }
+    return _grouped;
+  }
+
   void _setFilter(_LocationFilter filter) {
     if (filter == _filter) return;
     if (filter == _LocationFilter.p2p || _filter == _LocationFilter.p2p) {
@@ -298,7 +315,7 @@ class _LocationsPageState extends State<LocationsPage>
       final flat = _favoritesOnly || query.isNotEmpty;
       final groups = flat
           ? const <LocationCountryGroup>[]
-          : groupLocations(catalogue, languageCode: language);
+          : _groups(controller, language);
       final browsing = _browsing;
       final country = groups
           .where((group) => group.countryCode == browsing?.countryCode)
