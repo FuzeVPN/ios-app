@@ -615,22 +615,25 @@ class _LocationsPageState extends State<LocationsPage>
                 for (final group in country == null ? groups : country.cities)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 10),
-                    child: group is LocationCountryGroup
-                        ? _groupRow(
-                            id: 'country-${group.countryCode}',
-                            name: group.name,
-                            countryCode: group.countryCode,
-                            servers: group.servers,
-                            count: group.cities.length,
-                            isCountry: true,
-                            onBrowse: () => _navigate(() {
-                              _browsing = (
-                                countryCode: group.countryCode,
-                                cityKey: null,
-                              );
-                            }),
-                          )
-                        : _cityRow(group as LocationCityGroup),
+                    // Each row chooses its server: only for the rows on screen.
+                    child: Builder(
+                      builder: (_) => group is LocationCountryGroup
+                          ? _groupRow(
+                              id: 'country-${group.countryCode}',
+                              name: group.name,
+                              countryCode: group.countryCode,
+                              servers: group.servers,
+                              count: group.cities.length,
+                              isCountry: true,
+                              onBrowse: () => _navigate(() {
+                                _browsing = (
+                                  countryCode: group.countryCode,
+                                  cityKey: null,
+                                );
+                              }),
+                            )
+                          : _cityRow(group as LocationCityGroup),
+                    ),
                   ),
               for (final location in servers ?? const <Location>[])
                 Padding(

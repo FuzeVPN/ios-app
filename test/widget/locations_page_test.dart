@@ -80,7 +80,7 @@ const _profile = UserProfile(
   countryCode: 'FR',
 );
 
-/// Counts what grouping reads.
+/// Counts what grouping (city) and the choice of a server (name) read.
 class _CountedLocation extends Location {
   _CountedLocation(
     String id, {
@@ -94,11 +94,18 @@ class _CountedLocation extends Location {
        );
 
   int cityReads = 0;
+  int nameReads = 0;
 
   @override
   String get city {
     cityReads++;
     return super.city;
+  }
+
+  @override
+  String get displayName {
+    nameReads++;
+    return super.displayName;
   }
 }
 
@@ -154,6 +161,43 @@ void main() {
     },
     variant: ios,
     setup: (h) => h.api.catalog = counted,
+  );
+
+  final zimbabwe = [
+    for (final id in ['zw-1', 'zw-2'])
+      _CountedLocation(id, city: 'Harare', countryCode: 'ZW'),
+  ];
+  _locationsTest(
+    'the server of a country is chosen only when its row is built',
+    (tester, h) async {
+      final row = find.byKey(const ValueKey('location-country-ZW'));
+      await h.mount(tester, searchAll: false);
+      expect(row, findsNothing);
+      int reads() => zimbabwe.fold(0, (sum, item) => sum + item.nameReads);
+      final before = reads();
+      await h.controller.selectProtocolPreference(ProtocolPreference.wireGuard);
+      await tester.pumpAndSettle();
+      expect(reads(), before);
+
+      await _tap(tester, 'select-country-ZW');
+      await tester.pumpAndSettle();
+      expect(find.textContaining('zw-1'), findsOneWidget);
+    },
+    variant: ios,
+    setup: (h) => h.api.catalog = [
+      for (final code
+          in 'AT BE BG BR CA CH CL CY CZ DE DK EE ES FI FR GB GR'
+                  ' HR HU IE IS IT JP LT LU LV MD MT NL NO PL PT RO RS SE'
+              .split(' '))
+        Location(
+          id: code,
+          city: code,
+          countryCode: code,
+          displayName: code,
+          supportedProtocols: const {VpnProtocol.wireGuard},
+        ),
+      ...zimbabwe,
+    ],
   );
 
   _locationsTest(
