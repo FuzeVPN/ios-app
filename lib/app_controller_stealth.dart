@@ -86,10 +86,6 @@ extension VpnStealth on VpnAppController {
   /// it by itself.
   bool get stealthProposable => _stealthOffer == _StealthOffer.made;
 
-  /// An unavailable manual choice stays selected. Only Automatic can
-  /// negotiate a different engine or transport.
-  ProtocolPreference get effectiveProtocolPreference => protocolPreference;
-
   /// The mode needs a newer engine, so a newer app: the API's minimum is
   /// above it, or it refused this device's request with this engine.
   bool get stealthUpdateRequired {

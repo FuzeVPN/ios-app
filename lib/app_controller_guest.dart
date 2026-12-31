@@ -185,7 +185,7 @@ extension GuestAccountsController on VpnAppController {
   Future<bool> _guestConnectsFromCache(_GuestRenewal renewal) async {
     final AuthSession? session = _session;
     final NetworkReachability? reachability = renewal.reachability;
-    final ProtocolPreference preference = effectiveProtocolPreference;
+    final ProtocolPreference preference = protocolPreference;
     if (renewal.accessRefused ||
         renewal.credentialRefused ||
         session == null ||

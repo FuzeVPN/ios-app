@@ -255,10 +255,7 @@ void stealthInterfaceTests() {
       await tester.runAsync(pumpEventQueue);
       await tester.pumpAndSettle();
       expect(controller.stealthProposable, isTrue);
-      expect(
-        controller.effectiveProtocolPreference,
-        ProtocolPreference.automatic,
-      );
+      expect(controller.protocolPreference, ProtocolPreference.automatic);
       expect(_protocolTile(tester, 'automatic').selected, isTrue);
       expect(_protocolTile(tester, 'stealth').selected, isFalse);
     });
@@ -295,10 +292,7 @@ void stealthInterfaceTests() {
       );
       addTearDown(() => tester.runAsync(h!.close));
       final controller = h!.controller;
-      expect(
-        controller.effectiveProtocolPreference,
-        ProtocolPreference.stealth,
-      );
+      expect(controller.protocolPreference, ProtocolPreference.stealth);
       await tester.pumpWidget(
         MaterialApp(
           theme: FuzeVpnTheme.light(),
@@ -532,10 +526,7 @@ void stealthInterfaceTests() {
       addTearDown(() => tester.runAsync(h!.close));
       final controller = h!.controller;
       h.api.entriesAnswers.add(answer);
-      expect(
-        controller.effectiveProtocolPreference,
-        ProtocolPreference.stealth,
-      );
+      expect(controller.protocolPreference, ProtocolPreference.stealth);
       await tester.runAsync(controller.connect);
       expect(h.tunnel.wireGuardConnections, isEmpty);
       expect(h.tunnel.transportConnections, isEmpty);

@@ -271,13 +271,9 @@ class VpnAppController extends ChangeNotifier {
     syncAccount: true,
   );
   bool get favoritesSaveFailed => _favorites.saveFailed;
-  set favoritesSaveFailed(bool value) => _favorites.saveFailed = value;
   bool get favoritesLoadFailed => _favorites.loadFailed;
-  set favoritesLoadFailed(bool value) => _favorites.loadFailed = value;
   bool get excludedAppsLoadFailed => _exclusions.loadFailed;
-  set excludedAppsLoadFailed(bool value) => _exclusions.loadFailed = value;
   bool get excludedAppsSaveFailed => _exclusions.saveFailed;
-  set excludedAppsSaveFailed(bool value) => _exclusions.saveFailed = value;
   // The packages of the launcher's last answer; null until read.
   Set<String>? _launcherApps;
   // Ad blocker (app_controller_ad_blocker.dart), for one account session.
@@ -1382,8 +1378,9 @@ class VpnAppController extends ChangeNotifier {
   int _authenticationGeneration = 0;
   bool get _isAuthenticating => _authenticationOwner != null;
   bool get isAuthenticating => _isAuthenticating || _hasPendingProviderIntent;
-  // For tests: true marks an attempt no request of this controller owns
-  // (a real attempt in flight keeps its ownership); false ends any attempt.
+  // True marks an attempt no request of this controller owns (a real attempt
+  // in flight keeps its ownership); false ends any attempt.
+  @visibleForTesting
   set isAuthenticating(bool value) =>
       _authenticationOwner = value ? _authenticationOwner ?? Object() : null;
 
@@ -1518,8 +1515,6 @@ class VpnAppController extends ChangeNotifier {
       locationMigration?.status.isPending ?? false;
   bool get isLocationMigrationLocked =>
       locationMigration != null || isStartingLocationMigration;
-  bool get hasBlockedLocationMigration =>
-      locationMigration?.status == LocationMigrationStatus.blocked;
   bool get supportsSystemProtectionSettings =>
       PlatformFeatures.supportsSystemProtection &&
       _tunnel is VpnSystemProtectionGateway;
@@ -2381,6 +2376,9 @@ class VpnAppController extends ChangeNotifier {
     }
   }
 
+  /// Selects without connecting: the app itself always connects to the location
+  /// chosen, by [changeLocationAndConnect].
+  @visibleForTesting
   Future<void> selectLocation(Location location) async {
     if (needsStopConfirmation) return;
     _cancelLocationChange();
@@ -3453,6 +3451,7 @@ class VpnAppController extends ChangeNotifier {
     notice = null;
   }
 
+  @visibleForTesting
   Future<void> renewOpenVpnProfile() => _renewOpenVpnProfile();
 
   Future<void> signOut() => _signOut();
@@ -5377,11 +5376,11 @@ class VpnAppController extends ChangeNotifier {
   Future<bool> _suggestsStealth(ApiFailure failure, String? locationId) async {
     if (failure is! ApiNetworkException ||
         locationId == null ||
-        effectiveProtocolPreference != ProtocolPreference.wireGuard ||
+        protocolPreference != ProtocolPreference.wireGuard ||
         !await _stealthCacheProposable()) {
       return false;
     }
-    return effectiveProtocolPreference == ProtocolPreference.wireGuard &&
+    return protocolPreference == ProtocolPreference.wireGuard &&
         _stealth?.cache?.locationId == locationId;
   }
 

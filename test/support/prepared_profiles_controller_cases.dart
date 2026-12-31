@@ -678,10 +678,7 @@ void preparedProfilesControllerTests() {
             api.availabilityAnswer = const StealthAvailability.unavailable(),
       );
       await h.controller.connect();
-      expect(
-        h.controller.effectiveProtocolPreference,
-        ProtocolPreference.stealth,
-      );
+      expect(h.controller.protocolPreference, ProtocolPreference.stealth);
       expect(h.controller.notice, isNotNull);
       expect(
         h.tunnel.starts.map((start) => start.$4),

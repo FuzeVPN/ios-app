@@ -187,7 +187,7 @@ String _effectiveProtocolLabel(
   if (!controller.isTunnelActive) {
     final label = _protocolPreferenceLabel(
       context,
-      controller.effectiveProtocolPreference,
+      controller.protocolPreference,
     );
     return _manualSelectionUnavailable(controller)
         ? context.copy('connection.unavailable', arguments: {'protocol': label})
@@ -209,7 +209,7 @@ String _effectiveProtocolLabel(
 /// Automatic remains selected across every fallback, while the banner names
 /// the actual tunnel. A running OpenVPN tunnel is always a manual choice.
 ProtocolPreference _displayedProtocolPreference(VpnAppController controller) {
-  final ProtocolPreference preference = controller.effectiveProtocolPreference;
+  final ProtocolPreference preference = controller.protocolPreference;
   final protocol = controller.isTunnelActive
       ? controller.tunnelState.protocol
       : controller.selectedProtocol;
