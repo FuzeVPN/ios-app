@@ -239,6 +239,49 @@ void main() {
     },
   );
 
+  test('has_access decides when the subscription status is unknown', () async {
+    final transport = _Transport();
+    final api = ApiClient(transport: transport);
+    addTearDown(api.close);
+    for (final access in [true, false]) {
+      final subscription = {
+        'status': 'in_grace_period',
+        'has_access': access,
+        'provider': 'google_play',
+        'expires_at': '2099-01-01T00:00:00Z',
+      };
+      transport.response = subscription;
+      final read = await api.getSubscription('fixture-session');
+      expect(read.hasAccess, access);
+      expect(read.status, 'in_grace_period');
+      transport.response = {
+        'purchase_status': 'verified',
+        'subscription': subscription,
+      };
+      final verification = await api.verifyPurchase(
+        token: 'fixture-session',
+        purchaseToken: 'fixture-purchase',
+      );
+      expect(verification.subscription.hasAccess, access);
+    }
+    for (final change in <Map<String, Object?>>[
+      {'status': null},
+      {'status': 7},
+      {'status': ' '},
+      {'has_access': null},
+      {'has_access': 'true'},
+      {'provider': 7},
+      {'expires_at': 'tomorrow'},
+    ]) {
+      transport.response = {...inactive, ...change};
+      await expectLater(
+        api.getSubscription('fixture-session'),
+        throwsA(isA<ApiProtocolException>()),
+        reason: '$change',
+      );
+    }
+  });
+
   for (final (httpStatus, errorCode) in const <(int, String)>[
     (503, 'google_play_unavailable'),
     (400, 'google_play_purchase_invalid'),
