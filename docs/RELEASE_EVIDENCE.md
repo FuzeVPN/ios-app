@@ -15,7 +15,7 @@ son empreinte, en conserver une copie datée vérifiée dans les preuves privée
 puis produire l’extrait public expurgé et son empreinte distincte. Conserver le
 lien entre ces deux couches sans publier de secrets ni chemins du poste.
 
-[archive_evidence.py](../tools/archive_evidence.py) crée un nouveau dossier
+[archive_evidence.py](https://github.com/FuzeVPN/android-app/blob/main/tools/archive_evidence.py) crée un nouveau dossier
 daté, copie un document seulement si ses octets correspondent au SHA-256
 attendu et vérifie que la source n’a pas changé pendant la copie. Il refuse
 les chemins de credentials/signature et formats privés identifiés, les liens
@@ -38,7 +38,7 @@ peuvent disparaître avec Python optimisé. Les reçus et livrables historiques
 gardent leurs octets et leurs empreintes.
 
 La version maintenue est
-[tools/release_aab_safe.py](../tools/release_aab_safe.py). Les préconditions
+[tools/release_aab_safe.py](https://github.com/FuzeVPN/android-app/blob/main/tools/release_aab_safe.py). Les préconditions
 de source, reçus, empreintes, qualification et comptes de tests utilisent des
 contrôles explicites qui lèvent une exception ; leur comportement reste actif
 avec `python -O`. Importer le module ne lit aucune configuration et ne lance
@@ -96,7 +96,7 @@ Pour une future livraison locale décidée séparément, l’outil exige :
   `android/`, `GRADLE_USER_HOME` pointant sur le `.gradle/` du checkout : le
   démon Kotlin s’arrête ensuite, faute de client.
 - La version lue dans `pubspec.yaml` et la validation locale complète via
-  [validate_project.ps1](../tools/validate_project.ps1) : Flutter, polices,
+  [validate_project.ps1](https://github.com/FuzeVPN/android-app/blob/main/tools/validate_project.ps1) : Flutter, polices,
   tous les tests Python, JVM/lints rejoués et contrôles natifs/provenance.
   Les comptes sont recalculés depuis les résultats exécutés, sans nombre
   historique codé en dur. Les timestamps, fichiers JUnit frais et empreintes
@@ -275,7 +275,7 @@ Un signataire simulé qui laisse un `.idsig` dans la livraison arrête
 `apk-sign` juste après sa signature, sans qualification ni inventaire, et un
 fichier étranger arrête `apk-export` avant tout reçu.
 
-Le contrôleur historique [check_validation.py](../tools/check_validation.py)
+Le contrôleur historique [check_validation.py](https://github.com/FuzeVPN/android-app/blob/main/tools/check_validation.py)
 vérifie la structure, les liens et les empreintes publiques. Il exige qu’une
 preuve lie par SHA-256 chaque artefact qu’elle cite. Une preuve dynamique
 doit compter au moins un test exécuté. Si `test_counts.skipped` est positif,

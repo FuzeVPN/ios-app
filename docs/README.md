@@ -51,7 +51,9 @@ Les [instructions Android](DEVELOPMENT.md), [dépendances Android](NATIVE_DEPEND
 [notes de version Android](RELEASE_NOTES.md), [preuves de livraison](RELEASE_EVIDENCE.md),
 [verdicts de qualification](VALIDATION.md) et [inventaires SPDX](SBOM.release.md)
 concernent les versions Android identifiées dans ces documents. Les chemins
-`android/` et les commandes Gradle se rapportent au dépôt Android.
+`android/`, les commandes Gradle et les scripts de `tools/` absents de ce dépôt,
+avec leurs tests, se rapportent au dépôt Android. Il contient aussi le générateur
+que nomme [google_sdk_notices.dart](../lib/widgets/google_sdk_notices.dart).
 La [série de correctifs OpenVPN](../patches/openvpn3/README.md) vise elle aussi
 la construction Android. La construction iOS utilise sa propre révision
 [OpenVPN 3 Core](../tools/openvpn-pins.json).
