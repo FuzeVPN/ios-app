@@ -318,7 +318,7 @@ void auditRegressionTests() {
     );
 
     test(
-      'device revocation serializes connection renewal and identity reset',
+      'device revocation serializes connection and renewal',
       () async {
         final h = await _restoredHarness(events: []);
         addTearDown(h.close);
@@ -333,7 +333,6 @@ void auditRegressionTests() {
         expect(h.controller.isIdentityBusy, isTrue);
         await h.controller.connect();
         await h.controller.renewOpenVpnProfile();
-        await h.controller.resetRevokedIdentity();
         expect(h.api.registerDeviceCalls, isEmpty);
         expect(h.api.renewOpenVpnCalls, 0);
         expect(h.tunnel.clearedAccountIds, isEmpty);

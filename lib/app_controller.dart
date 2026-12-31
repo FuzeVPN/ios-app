@@ -3407,56 +3407,17 @@ class VpnAppController extends ChangeNotifier {
     return true;
   }
 
-  Future<void> resetRevokedIdentity() async {
-    final operation = _sessionOperation;
-    if (_amneziaKeyRevoked || hasAmneziaProfile) return;
-    if (!operation.isCurrent || !_identityWorkIdle) return;
-    final owner = _identityMutation = _IdentityMutation();
-    try {
-      if (!isSignedIn) return;
-      final account = profile!.userId;
-      final target = _identityScope(currentDeviceId);
-      await disconnect();
-      target.check();
-      try {
-        await _replaceRevokedLocalIdentity(account);
-        _releaseIdentity(owner);
-        await connect();
-        operation.check();
-      } on SessionOperationCancelled {
-        rethrow;
-      } catch (_) {
-        operation.check();
-        notice = _controllerNotice(
-          'identity_renewal_unexpected',
-          diagnosticCode: 'APP-IDENTITY · identity_renewal_unexpected',
-        );
-        notifyListeners();
-      }
-    } on SessionOperationCancelled {
-      return;
-    } finally {
-      if (_releaseIdentity(owner) && operation.isCurrent) notifyListeners();
-    }
-  }
-
-  // A manual reset and a replacement during activation must erase exactly
-  // the same binding, in the same order. Only activation keeps an IP attempt.
+  /// Erases the local identity of a device the API no longer knows, during
+  /// the activation that replaces it.
   Future<void> _replaceRevokedLocalIdentity(
     String userId, {
-    _MigrationContext? migrationContext,
-    IpActivationAttempt? networkAttempt,
+    required _MigrationContext? migrationContext,
+    required IpActivationAttempt networkAttempt,
   }) async {
     final operation = _sessionOperation;
     final deviceId = currentDeviceId;
     final target = _identityScope(deviceId);
-    void check() {
-      if (networkAttempt == null) {
-        target.check();
-      } else {
-        _checkAttempt(operation, networkAttempt, migrationContext);
-      }
-    }
+    void check() => _checkAttempt(operation, networkAttempt, migrationContext);
 
     check();
     await _tunnel.clearAccountIdentity(
@@ -3486,7 +3447,7 @@ class VpnAppController extends ChangeNotifier {
     }
     currentDeviceId = null;
     networkAttempt
-      ?..deviceId = null
+      ..deviceId = null
       ..deviceEpoch = _deviceEpoch;
     _resetMigration();
     notice = null;
