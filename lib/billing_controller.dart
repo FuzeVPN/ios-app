@@ -254,7 +254,6 @@ class BillingController extends ChangeNotifier {
   BillingSubscription? subscription;
   List<PlaySubscriptionPlan> plans = const [];
   int accountRevision = 0;
-  int _entitlementRevision = 0;
   int _subscriptionReadRevision = 0;
   int _appliedSubscriptionReadRevision = 0;
   bool catalogLoaded = false;
@@ -622,7 +621,6 @@ class BillingController extends ChangeNotifier {
     _entitlementQueue = Future.value();
     _entitlementSequence = 0;
     _appliedEntitlementSequence = 0;
-    _entitlementRevision = 0;
     _subscriptionReadRevision = 0;
     _appliedSubscriptionReadRevision = 0;
     _invalidateNativePreparation();
@@ -817,7 +815,6 @@ class BillingController extends ChangeNotifier {
     // The guest endpoint supplied the subscription, not approval to finish
     // a StoreKit transaction. Keep its snapshot until purchases/verify replies.
     _appliedEntitlementSequence = ++_entitlementSequence;
-    _entitlementRevision++;
     subscription = recovered;
     _rememberTransaction(purchase);
     _storeRefusals.remove(purchase.verificationKey);
@@ -1036,14 +1033,12 @@ class BillingController extends ChangeNotifier {
     try {
       final read = _queueEntitlement(revision, () async {
         final sequence = ++_entitlementSequence;
-        final entitlementRevision = _entitlementRevision;
         final subscriptionResult = await _api.getSubscription(
           _account!.accessToken,
         );
         if (!_current(revision)) return false;
         // Recovery can publish an already verified snapshot outside this queue.
-        if (entitlementRevision == _entitlementRevision &&
-            readRevision > _appliedSubscriptionReadRevision) {
+        if (sequence > _appliedEntitlementSequence) {
           subscription = subscriptionResult;
           _appliedSubscriptionReadRevision = readRevision;
           _appliedEntitlementSequence = sequence;
@@ -1678,7 +1673,6 @@ class BillingController extends ChangeNotifier {
         _appliedEntitlementSequence = sequence;
         // Apply before resolving this future or admitting a later read/write.
         // A shared waiter must never reapply this snapshot after a newer one.
-        _entitlementRevision++;
         subscription = result.subscription;
         _forgetLapsedLinkedReceipt();
       }
