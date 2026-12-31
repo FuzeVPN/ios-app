@@ -419,7 +419,7 @@ class _BrandIntroduction extends StatelessWidget {
                 context.copy('auth.keysLocal'),
                 style: Theme.of(
                   context,
-                ).textTheme.bodyLarge?.copyWith(color: const Color(0xFFC6BEB2)),
+                ).textTheme.bodyLarge?.copyWith(color: FuzeVpnTheme.mutedDark),
               ),
               const SizedBox(height: 48),
               Container(
@@ -514,7 +514,7 @@ class _AuthPanel extends StatelessWidget {
                     Text(
                       context.copy('auth.tagline'),
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: const Color(0xFFC6BEB2),
+                        color: FuzeVpnTheme.mutedDark,
                       ),
                     ),
                   ],

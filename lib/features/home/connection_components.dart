@@ -34,10 +34,10 @@ class TunnelHero extends StatelessWidget {
       VpnRuntimePhase.preparing ||
       VpnRuntimePhase.connecting => FuzeVpnTheme.signal,
       VpnRuntimePhase.idle ||
-      VpnRuntimePhase.disconnecting => const Color(0xFFC6BEB2),
+      VpnRuntimePhase.disconnecting => FuzeVpnTheme.mutedDark,
     };
     return Card(
-      color: const Color(0xFF17242C),
+      color: FuzeVpnTheme.surfaceDark,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
@@ -60,7 +60,7 @@ class TunnelHero extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: FuzeVpnTheme.mono(
                       fontSize: 11,
-                      color: const Color(0xFFC6BEB2),
+                      color: FuzeVpnTheme.mutedDark,
                       fontWeight: FontWeight.w400,
                       letterSpacing: 0.4,
                     ),
@@ -99,7 +99,7 @@ class TunnelHero extends StatelessWidget {
                           presentation.detail,
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(color: const Color(0xFFC6BEB2)),
+                              ?.copyWith(color: FuzeVpnTheme.mutedDark),
                         ),
                       ],
                     ),
@@ -179,7 +179,7 @@ class _ConnectionSignal extends StatelessWidget {
               width: compact ? 56 : 76,
               height: compact ? 56 : 76,
               decoration: BoxDecoration(
-                color: const Color(0xFF17242C),
+                color: FuzeVpnTheme.surfaceDark,
                 shape: BoxShape.circle,
                 border: Border.all(color: color.withValues(alpha: 0.5)),
                 boxShadow: <BoxShadow>[
@@ -204,7 +204,7 @@ class _ConnectionSignal extends StatelessWidget {
                 width: compact ? 24 : 28,
                 height: compact ? 24 : 28,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF17242C),
+                  color: FuzeVpnTheme.surfaceDark,
                   shape: BoxShape.circle,
                   border: Border.all(color: color.withValues(alpha: 0.5)),
                 ),
@@ -1209,7 +1209,7 @@ class PrimaryVpnAction extends StatelessWidget {
       backgroundColor: FuzeVpnTheme.signal,
       foregroundColor: FuzeVpnTheme.ink,
       disabledBackgroundColor: const Color(0xFF354149),
-      disabledForegroundColor: const Color(0xFFC6BEB2),
+      disabledForegroundColor: FuzeVpnTheme.mutedDark,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
       textStyle: Theme.of(context).textTheme.titleMedium,
     );
@@ -1251,7 +1251,7 @@ class PrimaryVpnAction extends StatelessWidget {
                   height: 20,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: Color(0xFFC6BEB2),
+                    color: FuzeVpnTheme.mutedDark,
                   ),
                 )
               : const Icon(Icons.power_settings_new, size: 26),
@@ -1284,7 +1284,7 @@ class PrimaryVpnAction extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: Theme.of(
                   context,
-                ).textTheme.bodySmall?.copyWith(color: const Color(0xFFC6BEB2)),
+                ).textTheme.bodySmall?.copyWith(color: FuzeVpnTheme.mutedDark),
               ),
             ],
           ],
@@ -1335,7 +1335,7 @@ class PrimaryVpnAction extends StatelessWidget {
                   height: 18,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: Color(0xFFC6BEB2),
+                    color: FuzeVpnTheme.mutedDark,
                   ),
                 )
               : const Icon(Icons.power_settings_new, size: 26),
