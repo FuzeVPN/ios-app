@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import '../core/country_data.dart' show latinSearchReplacements;
+
 /// Canonical language tags are shared with Android's NativeLocalePolicy.
 /// Names are autonyms, so the picker remains usable in an unfamiliar language.
 class AppLanguage {
@@ -107,36 +109,11 @@ abstract final class AppLanguages {
   );
 
   static String _sortKey(String value) {
-    const replacements = {
-      'á': 'a',
-      'ă': 'a',
-      'â': 'a',
-      'å': 'a',
-      'č': 'c',
-      'ç': 'c',
-      'é': 'e',
-      'ê': 'e',
-      'ě': 'e',
-      'í': 'i',
-      'ñ': 'n',
-      'ó': 'o',
-      'ô': 'o',
-      'ö': 'o',
-      'š': 's',
-      'ú': 'u',
-      'ü': 'u',
-      'ž': 'z',
-      'ế': 'e',
-      'ệ': 'e',
-      'ə': 'e',
-      'ù': 'u',
-      'ų': 'u',
-      'ʻ': '',
-    };
+    const replacements = {'ə': 'e', 'ʻ': ''};
     return value
         .toLowerCase()
         .split('')
-        .map((c) => replacements[c] ?? c)
+        .map((c) => replacements[c] ?? latinSearchReplacements[c] ?? c)
         .join();
   }
 

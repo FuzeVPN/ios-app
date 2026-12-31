@@ -78,6 +78,16 @@ void main() {
     }
   });
 
+  test('the order of the whole picker stays the same', () {
+    expect(
+      AppLanguages.sorted.map((item) => item.tag).join(' '),
+      'az id ms cs da de et en es fil fr ha hr ig rw it sw lv lt hu '
+      'mg nl nb uz pl pt ro sq sk sl so fi sv vi tr yo el bg ru sr '
+      'uk kk hy he ur ar fa ps ne mr hi bn pa gu or ta te kn ml si '
+      'th lo my ka am km ja zh-Hans zh-Hant ko',
+    );
+  });
+
   test(
     'sorts displayed Latin language names alphabetically ignoring accents',
     () {
