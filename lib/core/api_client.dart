@@ -2034,8 +2034,7 @@ mixin _IdentityRequests implements IdentityAuthApi {
     if (turnstileToken != null &&
         turnstileToken.isNotEmpty &&
         (turnstileToken.length > 2048 ||
-            !RegExp(r'^[\x21-\x7e]+$').hasMatch(turnstileToken) ||
-            turnstileToken.contains('\n'))) {
+            !RegExp(r'^[\x21-\x7e]+$').hasMatch(turnstileToken))) {
       throw const ApiProtocolException(code: 'invalid_google_auth_request');
     }
     return <String, Object?>{

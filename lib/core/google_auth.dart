@@ -281,7 +281,7 @@ class GoogleGuestClaimResult {
     if (json['status'] != 'authenticated' ||
         json['identity_kind'] != 'registered' ||
         userId is! String ||
-        !RegExp(r'^[A-Za-z0-9_-]{3,128}$').hasMatch(userId) ||
+        !isVpnIdentifier(userId) ||
         emailVerified is! bool ||
         const [
           'access_token',

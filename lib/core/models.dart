@@ -1057,7 +1057,7 @@ class UpdateProfileRequest {
   };
 }
 
-/// Shared grammar for opaque device and location IDs used in API paths.
+/// Shared grammar for opaque account, device and location IDs.
 bool isVpnIdentifier(String value) =>
     RegExp(r'^[A-Za-z0-9_-]{3,128}$').hasMatch(value);
 
