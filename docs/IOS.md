@@ -738,6 +738,7 @@ python3 -B tools/tests/test_openvpn_build.py
 python3 -B tools/tests/test_ios_release_checks.py
 python3 -B tools/tests/test_ipa_export.py
 python3 -B tools/tests/test_check_source_url.py
+python3 -B tools/tests/test_markdown_links.py
 plutil -lint ios/Runner.xcodeproj/project.pbxproj
 plutil -lint ios/{Runner,PacketTunnel}/{Info.plist,*.entitlements,PrivacyInfo.xcprivacy}
 for script in tools/tests/*.sh; do bash "$script" || exit 1; done
