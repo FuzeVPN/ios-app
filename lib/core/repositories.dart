@@ -60,8 +60,6 @@ abstract interface class Ipv4EnrollmentRepository {
 abstract interface class VpnApiRepository {
   Future<AuthSession> login({required String email, required String password});
 
-  Future<RegistrationResult> register(RegisterAccountRequest request);
-
   Future<void> logout(String token);
 
   Future<void> resendVerification(String token);

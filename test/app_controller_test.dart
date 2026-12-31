@@ -5460,14 +5460,6 @@ class _FakeApi implements VpnApiRepository {
   }
 
   @override
-  Future<RegistrationResult> register(RegisterAccountRequest request) async =>
-      RegistrationResult(
-        accessToken: loginResult.accessToken,
-        expiresAt: loginResult.expiresAt,
-        verificationEmailSent: true,
-      );
-
-  @override
   Future<DeviceConfiguration> registerDevice({
     required String token,
     required String name,

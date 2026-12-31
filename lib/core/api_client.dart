@@ -830,17 +830,6 @@ class ApiClient
   }
 
   @override
-  Future<RegistrationResult> register(RegisterAccountRequest request) async {
-    final ApiHttpResponse response = await _request(
-      'POST',
-      'v1/auth/register',
-      body: request.toJson(),
-      expectedStatusCodes: const <int>{201},
-    );
-    return _parseObject(response, RegistrationResult.fromJson);
-  }
-
-  @override
   Future<void> logout(String token) async {
     await _request(
       'POST',

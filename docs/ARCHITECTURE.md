@@ -288,7 +288,7 @@ quatre réponses intermédiaires.
 
 | Opération | Réponse attendue / traitement |
 | --- | --- |
-| Connexion et inscription | `POST /v1/auth/login` et `/v1/auth/register` : `201` |
+| Connexion | `POST /v1/auth/login` : `201` |
 | Déconnexion et renvoi de vérification | `POST /v1/auth/logout` et `/v1/auth/email/resend` : `204` |
 | Confirmation d'e-mail | `POST /v1/auth/email/verify` : `200` avec `email_verified: true` |
 | Réinitialisation de mot de passe | `/v1/auth/password/reset/request` : `202` ; `/confirm` : `204` |
@@ -2016,7 +2016,7 @@ désactivé par défaut. Le réglage chiffré contient l'empreinte du compte qui
 donné son accord. Au démarrage, seule une session restaurée et vérifiée par
 `/me` pour ce même compte peut le réactiver. L'ancien booléen `true`, dont
 le titulaire est inconnu, demande un nouvel accord. Une nouvelle admission
-(connexion, inscription, Google, compte invité) retire l'accord en mémoire
+(connexion, Google, compte invité) retire l'accord en mémoire
 puis dans le stockage. La purge de session efface aussi ce réglage.
 
 Un refus coupe les envois automatiques dès l'appui. Le stockage tente à la

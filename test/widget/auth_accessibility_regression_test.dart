@@ -407,7 +407,6 @@ class _UiController extends ChangeNotifier implements VpnAppController {
   bool get canManageUnlinkedGuestReceipt => false;
 
   final login = Completer<bool>();
-  final registration = Completer<bool>();
   @override
   final googleAuth = GoogleAuthController();
   @override
@@ -458,20 +457,6 @@ class _UiController extends ChangeNotifier implements VpnAppController {
     if (result) onCredentialsAccepted?.call();
     _busy = false;
     _signedIn = result;
-    notifyListeners();
-    return result;
-  }
-
-  @override
-  Future<bool> register(
-    RegisterAccountRequest request, {
-    VoidCallback? onCredentialsAccepted,
-  }) async {
-    _busy = true;
-    notifyListeners();
-    final result = await registration.future;
-    if (result) onCredentialsAccepted?.call();
-    _busy = false;
     notifyListeners();
     return result;
   }

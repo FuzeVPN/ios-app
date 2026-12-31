@@ -5146,14 +5146,6 @@ class _UiApi implements VpnApiRepository, DnsFilterApiRepository {
   }
 
   @override
-  Future<RegistrationResult> register(RegisterAccountRequest request) async =>
-      RegistrationResult(
-        accessToken: _session.accessToken,
-        expiresAt: _session.expiresAt,
-        verificationEmailSent: true,
-      );
-
-  @override
   Future<OpenVpnActivation> renewOpenVpnProfile({
     required String token,
     required String deviceId,

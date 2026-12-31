@@ -233,45 +233,43 @@ void main() {
   });
 
   group('conversion', () {
-    for (final register in [false, true]) {
-      test('a personal session is converted once /me confirmed it '
-          '(register: $register)', () async {
-        final h = await _Harness.ready();
-        addTearDown(h.close);
-        final admitted = register
-            ? await h.controller.register(_registration)
-            : await h.controller.signIn(email: 'a@example.test', password: 'x');
-        expect(admitted, isTrue);
-        await pumpEventQueue();
+    test('a personal session is converted once /me confirmed it', () async {
+      final h = await _Harness.ready();
+      addTearDown(h.close);
+      expect(
+        await h.controller.signIn(email: 'a@example.test', password: 'x'),
+        isTrue,
+      );
+      await pumpEventQueue();
 
-        expect(
-          h.native.calls,
-          containsAllInOrder([
-            'write:access-login:null',
-            'write:access-login:user-1',
-            'upgrade:user-1',
-          ]),
-        );
-        expect(h.api.calls, contains('me:access-login'));
-        expect(h.controller.token, 'access-r1');
-        expect(h.controller.isSignedIn, isTrue);
-        // A converted access is never written back by Dart.
-        expect(h.native.calls, isNot(contains(startsWith('write:access-r1'))));
-      });
-    }
+      expect(
+        h.native.calls,
+        containsAllInOrder([
+          'write:access-login:null',
+          'write:access-login:user-1',
+          'upgrade:user-1',
+        ]),
+      );
+      expect(h.api.calls, contains('me:access-login'));
+      expect(h.controller.token, 'access-r1');
+      expect(h.controller.isSignedIn, isTrue);
+      // A converted access is never written back by Dart.
+      expect(h.native.calls, isNot(contains(startsWith('write:access-r1'))));
+    });
 
-    // Audit of 9/12/2026, B9: the registration form offers the new account's
-    // credentials to the password manager once the server has created it,
-    // before the session it opens is written; never after a refusal.
-    test('a created account tells the form before its session is '
+    // The login form offers its credentials to the password manager once the
+    // server has accepted them, before the session they open is written; never
+    // after a refusal.
+    test('an accepted sign-in tells the form before its session is '
         'written', () async {
       final h = await _Harness.ready();
       addTearDown(h.close);
       List<String>? callsAtAcceptance;
       var accepted = 0;
       expect(
-        await h.controller.register(
-          _registration,
+        await h.controller.signIn(
+          email: 'a@example.test',
+          password: 'x',
           onCredentialsAccepted: () {
             accepted++;
             callsAtAcceptance = List<String>.of(h.native.calls);
@@ -284,17 +282,18 @@ void main() {
       expect(h.native.calls, contains('write:access-login:null'));
     });
 
-    test('a refused registration never tells the form', () async {
+    test('a refused sign-in never tells the form', () async {
       final h = await _Harness.ready();
       addTearDown(h.close);
-      h.api.registerFailure = const ApiException(
-        statusCode: 409,
-        errorCode: 'email_exists',
+      h.api.loginFailure = const ApiException(
+        statusCode: 401,
+        errorCode: 'invalid_credentials',
       );
       var accepted = 0;
       expect(
-        await h.controller.register(
-          _registration,
+        await h.controller.signIn(
+          email: 'a@example.test',
+          password: 'x',
           onCredentialsAccepted: () => accepted++,
         ),
         isFalse,
@@ -1139,20 +1138,6 @@ void main() {
   });
 }
 
-const _registration = RegisterAccountRequest(
-  email: 'a@example.test',
-  password: 'synthetic-password',
-  firstName: 'A',
-  lastName: 'B',
-  phone: '+33100000000',
-  addressLine1: '1 rue',
-  postalCode: '75001',
-  city: 'Paris',
-  countryCode: 'FR',
-  termsAccepted: true,
-  privacyAccepted: true,
-);
-
 const _location = Location(
   id: 'fr-par',
   city: 'Paris',
@@ -1361,29 +1346,19 @@ class _Api extends Fake implements VpnApiRepository {
     }
   }
 
-  AuthSession _login() => _session('access-login', const Duration(days: 30));
-
   @override
   Future<List<Location>> locations() async => const [_location];
+
+  /// What the server answers a sign-in instead of opening the session.
+  Object? loginFailure;
 
   @override
   Future<AuthSession> login({
     required String email,
     required String password,
-  }) async => _login();
-
-  /// What the server answers a registration instead of creating the account.
-  Object? registerFailure;
-
-  @override
-  Future<RegistrationResult> register(RegisterAccountRequest request) async {
-    if (registerFailure != null) throw registerFailure!;
-    final session = _login();
-    return RegistrationResult(
-      accessToken: session.accessToken,
-      expiresAt: session.expiresAt,
-      verificationEmailSent: true,
-    );
+  }) async {
+    if (loginFailure != null) throw loginFailure!;
+    return _session('access-login', const Duration(days: 30));
   }
 
   @override
