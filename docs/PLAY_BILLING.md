@@ -221,8 +221,9 @@ construit pas de droit à partir d’un callback, d’un achat local ou de son �
 | **202** | `processing` | Vérification ou enregistrement durable en cours. Aucun nouveau droit annoncé par ce statut ; reprendre la vérification de manière bornée au premier plan. |
 
 Les états en attente préservent les droits indépendants éventuels du compte.
-Une valeur inconnue, un format invalide ou une combinaison HTTP/statut qui ne
-respecte pas ce tableau est une erreur de contrat.
+Un `purchase_status` inconnu, un format invalide ou une combinaison HTTP/statut
+qui ne respecte pas ce tableau est une erreur de contrat. Un état d’abonnement
+inconnu ne l’est pas : `has_access` décide seul des droits.
 
 ### Propriété, idempotence et acquittement
 

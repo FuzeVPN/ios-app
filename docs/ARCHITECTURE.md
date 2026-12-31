@@ -259,7 +259,9 @@ l’activité se termine.
 
 ## Contrats API appliqués
 
-Le client valide les types, identifiants, états et statuts HTTP attendus. Les
+Le client valide les types, identifiants, états et statuts HTTP attendus. Un
+état d'abonnement, une méthode de connexion ou un fournisseur d'identité inconnu
+est accepté : `has_access` et `can_use_vpn` décident seuls des droits. Les
 routes d'appareil, d'activation et de migration exigent une réponse
 `Cache-Control: no-store`. Une réponse incompatible produit
 `invalid_api_response` ; le client n'invente aucun endpoint, port ou profil de
