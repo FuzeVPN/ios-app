@@ -2812,12 +2812,12 @@ void main() {
     expect(warning, findsOneWidget);
     final warningContext = tester.element(warning);
     expect(
-      find.text(warningContext.billingDeleteAccountWarning),
+      find.text(warningContext.copy('billing.deleteAccountWarning')),
       findsOneWidget,
     );
     final proceed = find.byKey(const ValueKey('delete-account-continue'));
     expect(
-      find.text(warningContext.billingDeleteAccountContinue),
+      find.text(warningContext.copy('billing.deleteAccountContinue')),
       findsOneWidget,
     );
     await tester.ensureVisible(proceed);
@@ -3066,7 +3066,10 @@ void main() {
         expect(Localizations.localeOf(context), language.locale);
         expect(MediaQuery.sizeOf(context).width, 320);
         expect(MediaQuery.textScalerOf(context).scale(16), 32);
-        expect(find.text(context.billingDeleteAccountWarning), findsOneWidget);
+        expect(
+          find.text(context.copy('billing.deleteAccountWarning')),
+          findsOneWidget,
+        );
         expect(opened, isEmpty);
         final proceed = find.byKey(const ValueKey('delete-account-continue'));
         await tester.ensureVisible(proceed);
@@ -3143,7 +3146,10 @@ void main() {
       final context = tester.element(warning);
       expect(MediaQuery.sizeOf(context), const Size(1920, 1080));
       expect(MediaQuery.textScalerOf(context).scale(16), 32);
-      expect(find.text(context.billingDeleteAccountWarning), findsOneWidget);
+      expect(
+        find.text(context.copy('billing.deleteAccountWarning')),
+        findsOneWidget,
+      );
       final panel = find.descendant(
         of: warning,
         matching: find.byWidgetPredicate(
@@ -3636,14 +3642,13 @@ void main() {
           status: LocationMigrationStatus.ready,
         );
         harness.api.enrolledLocation = _frankfurt02;
-        harness.tunnel.initialState = VpnRuntimeState.fromWire(
-          const <Object?, Object?>{
-            'status': 'error',
-            'protocol': 'openvpn',
-            'message_code': 'openvpn_auth_failed',
-            'host_without_tunnel': true,
-          },
-        );
+        harness.tunnel.initialState =
+            VpnRuntimeState.fromWire(const <Object?, Object?>{
+              'status': 'error',
+              'protocol': 'openvpn',
+              'message_code': 'openvpn_auth_failed',
+              'host_without_tunnel': true,
+            });
 
         await harness.controller.initialize();
         await tester.pump();

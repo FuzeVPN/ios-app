@@ -62,14 +62,13 @@ void main() {
     expect(PlatformFeatures.deviceName, 'FuzeVPN — iOS');
     expect(profile.updatesViaStore, isTrue);
     expect(profile.showSystemProtection, isFalse);
-    expect(PlatformFeatures.supportsQuickTile, isFalse);
     expect(PlatformFeatures.supportsVpnNotifications, isFalse);
     expect(
       PublicLinks.appUpdate(profile, language).toString(),
       'https://apps.apple.com/app/id6851749040',
     );
     expect(
-      PublicLinks.subscriptions.toString(),
+      PublicLinks.subscriptionManager('app_store').toString(),
       'https://apps.apple.com/account/subscriptions',
     );
     expect(sourceCodeRepository, 'https://github.com/FuzeVPN/ios-app');
@@ -87,7 +86,10 @@ void main() {
       PublicLinks.appUpdate(const DeviceProfile(playInstall: true), language),
       PublicLinks.playListing,
     );
-    expect(PublicLinks.subscriptions, PublicLinks.playSubscriptions);
+    expect(
+      PublicLinks.subscriptionManager('google_play'),
+      PublicLinks.playSubscriptions,
+    );
     expect(sourceCodeRepository, 'https://github.com/FuzeVPN/android-app');
   });
 

@@ -680,21 +680,18 @@ String _sortKey(String value, String language, String? han) {
 /// Selects only from the supplied current group. This is a deterministic choice,
 /// not a latency/load ranking, and makes no network requests.
 ///
-/// Supply [activeProtocol] only for a request that explicitly retains the
-/// current engine. The picker uses [selectedProtocol] for the next start
-/// even while another tunnel runs. [accepts], when given, narrows
-/// the compatible servers further (Stealth serves only some of the WireGuard
-/// locations). A compatible active server wins, followed by a compatible saved
-/// selection, then the first readable label.
+/// The picker uses [selectedProtocol] for the next start even while another
+/// tunnel runs. [accepts], when given, narrows the compatible servers further
+/// (Stealth serves only some of the WireGuard locations). A compatible active
+/// server wins, followed by a compatible saved selection, then the first
+/// readable label.
 Location? chooseLocationServer(
   Iterable<Location> servers, {
   required VpnProtocol selectedProtocol,
-  VpnProtocol? activeProtocol,
   String? activeLocationId,
   String? selectedLocationId,
   bool Function(Location server)? accepts,
 }) {
-  final protocol = activeProtocol ?? selectedProtocol;
   int priority(Location server) {
     if (server.id == activeLocationId) return 0;
     if (server.id == selectedLocationId) return 1;
@@ -709,7 +706,9 @@ Location? chooseLocationServer(
   // Only the best compatible member is needed, even for an entire country.
   Location? best;
   for (final server in servers) {
-    if (!server.supports(protocol) || accepts?.call(server) == false) continue;
+    if (!server.supports(selectedProtocol) || accepts?.call(server) == false) {
+      continue;
+    }
     if (best == null || compare(server, best) < 0) best = server;
   }
   return best;

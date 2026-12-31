@@ -20,9 +20,6 @@ abstract final class PublicLinks {
     '/account/subscriptions',
   );
 
-  static Uri get subscriptions =>
-      PlatformFeatures.isIos ? appStoreSubscriptions : playSubscriptions;
-
   /// App Review 3.1.1: the iOS app never links to the web checkout portal, so
   /// a web subscription keeps only the `billing.webManaged` text there.
   static Uri? subscriptionManager(String? provider) => switch (provider) {

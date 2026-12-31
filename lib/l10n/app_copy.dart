@@ -10,11 +10,6 @@ extension AppCopyContext on BuildContext {
     String key, {
     Map<String, Object?> arguments = const <String, Object?>{},
   }) => AppCopy.resolve(AppLocalizations.of(this), key, arguments: arguments);
-
-  String get billingDeleteAccountWarning =>
-      copy('billing.deleteAccountWarning');
-  String get billingDeleteAccountContinue =>
-      copy('billing.deleteAccountContinue');
 }
 
 abstract final class AppCopy {

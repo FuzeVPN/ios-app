@@ -6,7 +6,6 @@ abstract final class PlatformFeatures {
   static bool get isIos => defaultTargetPlatform == TargetPlatform.iOS;
   static bool get supportsSplitTunnel => !isIos;
   static bool get supportsSystemProtection => !isIos;
-  static bool get supportsQuickTile => !isIos;
   static bool get supportsVpnNotifications => !isIos;
 
   /// API 073 accepts both mobile platforms. Session and consent are separate.

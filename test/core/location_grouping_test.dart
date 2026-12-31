@@ -299,20 +299,6 @@ void main() {
       }
     });
 
-    test('actual active protocol overrides a different UI protocol', () {
-      final wireguard = server('a', protocols: {VpnProtocol.wireGuard});
-      final openvpn = server('b', protocols: {VpnProtocol.openVpn});
-      expect(
-        chooseLocationServer(
-          [wireguard, openvpn],
-          selectedProtocol: VpnProtocol.wireGuard,
-          activeProtocol: VpnProtocol.openVpn,
-          selectedLocationId: wireguard.id,
-        ),
-        same(openvpn),
-      );
-    });
-
     test(
       'first compatible server is stable rather than a performance claim',
       () {
