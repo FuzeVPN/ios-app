@@ -65,8 +65,9 @@ for behavior that requires a signed build.
   lockfiles, engine modules and workflow action revisions.
 
 The Dart code comes from the
-[Android client](https://github.com/FuzeVPN/android-app): keep its behavior
-unchanged unless the change is specific to iOS.
+[Android client](https://github.com/FuzeVPN/android-app), but the two
+repositories have diverged and this one does not build the Android app. A fix
+that both apps need must be ported to the other repository by hand.
 
 New original source files are under MPL-2.0 unless a different scope is agreed
 and documented. Contributions to an already licensed file use that file's

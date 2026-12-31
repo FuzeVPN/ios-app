@@ -51,6 +51,9 @@ Les [instructions Android](DEVELOPMENT.md), [dépendances Android](NATIVE_DEPEND
 [verdicts de qualification](VALIDATION.md) et [inventaires SPDX](SBOM.release.md)
 concernent les versions Android identifiées dans ces documents. Les chemins
 `android/` et les commandes Gradle se rapportent au dépôt Android.
+Les tests `tools/tests/test_*.py` absents du
+[workflow iOS](../.github/workflows/ios.yml) concernent la livraison Android et
+ne font pas partie des contrôles de ce dépôt.
 La [série de correctifs OpenVPN](../patches/openvpn3/README.md) vise elle aussi
 la construction Android. La construction iOS utilise sa propre révision
 [OpenVPN 3 Core](../tools/openvpn-pins.json).

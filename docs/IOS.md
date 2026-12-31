@@ -1194,7 +1194,7 @@ peut être transmis après ouverture de la connexion Apple ou Google.
 L’app ne demande ni téléphone ni adresse postale. L’accès invité ne demande
 rien, la conversion d’un invité demande une adresse e-mail et un mot de passe,
 et la conversion ou l’inscription avec Apple ou Google ajoute le pays. Le formulaire
-d’inscription complet, partagé avec Android, est encore dans le code mais
+d’inscription complet, repris du client Android, est encore dans le code mais
 aucune page iOS ne l’ouvre : toutes passent `loginOnly: true`. L’ouvrir
 obligerait à déclarer `PhoneNumber` et `PhysicalAddress` dans le manifeste et
 dans l’étiquette.
