@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import '../l10n/app_languages.dart';
 import '../l10n/translated_countries.dart';
 import 'country_data.dart';
@@ -5,7 +7,8 @@ import 'models.dart';
 import 'unicode_nfd.dart';
 
 final localizedCountryNames = Map<String, Map<String, String>>.unmodifiable({
-  for (final tag in const ['fr', 'en', 'de', 'es']) tag: translatedCountryNames[tag]!,
+  for (final tag in const ['fr', 'en', 'de', 'es'])
+    tag: translatedCountryNames[tag]!,
   ...translatedCountryNames,
 });
 
@@ -21,7 +24,9 @@ String countryName(String countryCode, String languageCode) {
   final names =
       localizedCountryNames[languageCode] ??
       localizedCountryNames[AppLanguages.parse(languageCode)?.toLanguageTag()];
-  return names?[normalized] ?? translatedCountryNames['en']?[normalized] ?? code;
+  return names?[normalized] ??
+      translatedCountryNames['en']?[normalized] ??
+      code;
 }
 
 String locationCountryName(Location location, String languageCode) =>
@@ -35,12 +40,13 @@ List<Location> searchLocations(
 ) {
   if (query.isEmpty) return catalogue.toList(growable: false);
   final code = normalizeLocationCountryCode(query);
+  final terms = _searchTerms(query);
   final exact = <Location>[];
   final partial = <Location>[];
   for (final location in catalogue) {
     if (normalizeLocationCountryCode(location.countryCode) == code) {
       exact.add(location);
-    } else if (locationMatchesQuery(location, query, languageCode)) {
+    } else if (_matchesTerms(location, terms, languageCode)) {
       partial.add(location);
     }
   }
@@ -49,14 +55,18 @@ List<Location> searchLocations(
 
 /// Search uses only the downloaded catalogue and bundled translations.
 /// Multiple words can match both a city and its country, in any order.
+@visibleForTesting
 bool locationMatchesQuery(
   Location location,
   String query,
   String languageCode,
-) {
-  final terms = normalizeLocationSearch(
-    query,
-  ).split(' ').where((s) => s.isNotEmpty);
+) => _matchesTerms(location, _searchTerms(query), languageCode);
+
+List<String> _searchTerms(String query) => normalizeLocationSearch(
+  query,
+).split(' ').where((s) => s.isNotEmpty).toList(growable: false);
+
+bool _matchesTerms(Location location, List<String> terms, String languageCode) {
   if (terms.isEmpty) return true;
   final countryCode = normalizeLocationCountryCode(location.countryCode);
   final ownText = normalizeLocationSearch(
