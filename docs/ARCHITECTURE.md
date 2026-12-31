@@ -3,8 +3,8 @@
 Qualification Android du 14 octobre 2026 — [Q008](VALIDATION.md#q008), [Q009](VALIDATION.md#q009), [Q010](VALIDATION.md#q010), [Q011](VALIDATION.md#q011), [Q014](VALIDATION.md#q014), [Q017](VALIDATION.md#q017), [Q018](VALIDATION.md#q018), [Q025](VALIDATION.md#q025), [Q026](VALIDATION.md#q026), [Q027](VALIDATION.md#q027), [Q028](VALIDATION.md#q028), [Q029](VALIDATION.md#q029), [Q032](VALIDATION.md#q032).
 
 
-Ce guide décrit le code Flutter commun et des parcours propres à chaque
-plateforme. Certaines différences iOS sont signalées dans le corps du texte.
+Ce guide décrit le code Flutter repris du client Android et des parcours propres
+à chaque plateforme. Certaines différences iOS sont signalées dans le corps du texte.
 Les réponses attendues de l’API décrivent le contrat du client. L’état d’un
 service et le comportement sur appareil se vérifient séparément.
 
@@ -185,7 +185,9 @@ l'appui suivant tente quand même de s'y connecter.
 
 Tant qu'aucun emplacement n'est connu, l'appui sur « Se connecter » relit
 d'abord le catalogue, puis connecte. Cette attente s'affiche et peut être
-annulée comme une connexion.
+annulée comme une connexion. Au démarrage, une fois le compte restauré, la page
+d'ouverture attend le catalogue au plus deux secondes. Une réponse plus tardive
+complète l'accueil déjà affiché.
 
 Les drapeaux, polices et noms de pays sont embarqués. Un pays inconnu utilise un
 globe ; son libellé reste accessible. Le compte donne accès aux appareils, à

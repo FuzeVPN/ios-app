@@ -41,10 +41,11 @@ environnement de test demandent une vérification distincte sur appareil signé.
 
 ## Références Android
 
-Le client iOS partage du code Flutter avec
-[FuzeVPN pour Android](https://github.com/FuzeVPN/android-app).
-[Architecture](ARCHITECTURE.md) décrit ce code commun et certaines différences
-entre plateformes. Pour les composants natifs de l’iPhone, suivre [IOS.md](IOS.md).
+Le code Flutter du client iOS vient de
+[FuzeVPN pour Android](https://github.com/FuzeVPN/android-app), mais les deux
+dépôts ont divergé. [Architecture](ARCHITECTURE.md) décrit ce code et certaines
+différences entre plateformes. Pour les composants natifs de l’iPhone, suivre
+[IOS.md](IOS.md).
 
 Les [instructions Android](DEVELOPMENT.md), [dépendances Android](NATIVE_DEPENDENCIES.md),
 [notes de version Android](RELEASE_NOTES.md), [preuves de livraison](RELEASE_EVIDENCE.md),

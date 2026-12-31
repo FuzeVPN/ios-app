@@ -482,9 +482,9 @@ en cours. Ses extensions privées appartiennent à la même bibliothèque Dart.
   Le script retire le marqueur du SDK avant de remplacer la bibliothèque
   et l’en-tête, puis le publie en dernier. Une interruption entre ces étapes
   entraîne une recompilation à la prochaine demande.
-  Si l’exécutable du SDK Go privé manque et qu’une réinstallation est nécessaire,
-  le script préserve le dossier incomplet sous `.toolchain/.go-incomplete.*`
-  avant d’installer la copie vérifiée.
+  Si l’exécutable du SDK Go privé manque, le script préserve le dossier
+  incomplet sous `.toolchain/.go-incomplete.*` avant d’installer la copie
+  vérifiée.
 - En cas d’échec de réouverture UDP après un changement de réseau, le moteur
   continue après dix refus. Le délai augmente jusqu’à 30 s. Un nouveau réseau
   interrompt l’attente et l’arrêt du tunnel termine les essais. Si la résolution
@@ -765,7 +765,8 @@ avec `python3 -B tools/generate_translations.py --check`. Après modification
 des packs, lancer `python3 -B tools/generate_translations.py` puis
 `flutter gen-l10n`. Le premier génère les catalogues ARB, les noms de pays
 et les correspondances simples de `lib/l10n/app_copy.g.dart`. Les cas
-particuliers de `app_copy.dart` restent manuels. Les ressources XML Android
+particuliers de `app_copy.dart` restent manuels. `test/l10n/copy_keys_test.dart`
+échoue si un texte n'a pas de lecteur ou si une clé n'existe pas. Les ressources XML Android
 sont produites uniquement avec `--android`. Faire relire séparément les textes.
 
 | Contrôle | Portée |
