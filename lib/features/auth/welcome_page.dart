@@ -107,9 +107,7 @@ class WelcomePage extends StatelessWidget {
                                     child: FuzeWelcomeArtwork(size: 360),
                                   ),
                                   const SizedBox(width: 64),
-                                  Expanded(
-                                    child: _content(context, wide: true),
-                                  ),
+                                  Expanded(child: _content(context)),
                                 ],
                               )
                             : Column(
@@ -133,13 +131,13 @@ class WelcomePage extends StatelessWidget {
     ),
   );
 
-  Widget _content(BuildContext context, {required bool wide}) => Column(
+  Widget _content(BuildContext context) => Column(
     mainAxisAlignment: MainAxisAlignment.center,
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      _heading(context, wide: wide),
+      _heading(context, wide: true),
       const SizedBox(height: 20),
-      _description(context, wide: wide),
+      _description(context, wide: true),
       const SizedBox(height: 40),
       _actions(context),
     ],

@@ -54,13 +54,11 @@ class PremiumIntroduction extends StatelessWidget {
     required this.hasTrial,
     this.showNoAccount = false,
     this.active = false,
-    this.compact = false,
   });
 
   final bool hasTrial;
   final bool showNoAccount;
   final bool active;
-  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -86,7 +84,7 @@ class PremiumIntroduction extends StatelessWidget {
           ),
           child: FuzeNetworkGrid(
             child: Padding(
-              padding: EdgeInsets.all(compact ? 20 : 24),
+              padding: const EdgeInsets.all(24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -118,7 +116,7 @@ class PremiumIntroduction extends StatelessWidget {
                     child: Text(
                       context.copy(title),
                       style: theme.textTheme.headlineLarge?.copyWith(
-                        fontSize: compact ? 28 : 34,
+                        fontSize: 34,
                         color: FuzeVpnTheme.paper,
                         height: 1.13,
                       ),
