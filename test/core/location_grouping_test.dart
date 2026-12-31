@@ -154,6 +154,61 @@ void main() {
       );
     });
 
+    test('labels sort without accents, case, spacing or leading zeros', () {
+      final names = {
+        'École 2': 'e2',
+        'ecole 10': 'e10',
+        'ECOLE 002': 'e002',
+        'Ecole': 'e',
+        '  Zone  7 ': 'z7',
+        'zone-07': 'z07',
+        'Zone 7a': 'z7a',
+        '10 Nord': 'n10',
+        '9 nord': 'n9',
+        '東京 1': 'jp',
+        'Ελλάς': 'gr',
+        'Ångström': 'ang',
+      };
+      final cities = {
+        'Évian': 'c1',
+        'Etampes': 'c2',
+        'Saint-Étienne': 'c3',
+        'saint etienne': 'c4',
+        'SAINT  LÔ': 'c5',
+        'Paris 10': 'c6',
+        'Paris 9': 'c7',
+        'Paris 09': 'c8',
+        '': 'c9',
+      };
+      for (final reversed in [false, true]) {
+        final rows = [
+          for (final entry in names.entries)
+            server(entry.value, name: entry.key),
+          for (final entry in cities.entries)
+            server(entry.value, city: entry.key, name: 'x'),
+        ];
+        final country = groupLocations(
+          reversed ? rows.reversed : rows,
+          languageCode: 'fr',
+        ).single;
+        expect(country.cities.map((city) => city.key), [
+          '',
+          'etampes',
+          'evian',
+          'paris',
+          'paris 09',
+          'paris 9',
+          'paris 10',
+          'saint etienne',
+          'saint lo',
+        ]);
+        expect(
+          country.servers.map((server) => server.id).join(' '),
+          'c9 c2 c1 n9 n10 ang e e002 e2 e10 z07 z7 z7a gr jp c8 c7 c6 c3 c4 c5',
+        );
+      }
+    });
+
     test(
       'output is stable across response order and does not mutate source',
       () {

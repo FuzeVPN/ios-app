@@ -52,7 +52,10 @@ List<LocationCountryGroup> groupLocations(
   for (final country in countries.entries) {
     final cities = <LocationCityGroup>[];
     for (final city in country.value.entries) {
-      final servers = city.value.toList()..sort(_compareServers);
+      // Normalize each label once, not twice per comparison.
+      final keyed = [for (final server in city.value) _keyed(server)]
+        ..sort(_compareServers);
+      final servers = [for (final entry in keyed) entry.server];
       // Pick an actual API spelling deterministically, preserving accents when
       // another row spells the same city without them.
       final names =
@@ -67,8 +70,9 @@ List<LocationCountryGroup> groupLocations(
         ),
       );
     }
+    // A city key is its normalized name.
     cities.sort((a, b) {
-      final byName = _compareLabels(a.name, b.name);
+      final byName = _compareKeys(a.key, b.key);
       return byName != 0 ? byName : a.key.compareTo(b.key);
     });
     result.add(
@@ -571,6 +575,10 @@ final _preVowels = {
 };
 final _combiningMarks = RegExp(r'[̀-ͯ]');
 final _separators = RegExp(r'[^\p{L}\p{M}\p{N}￱-￴]+', unicode: true);
+final _spaces = RegExp(r'\s+');
+final _numberOrText = RegExp(r'\d+|\D+');
+final _startsWithDigit = RegExp(r'^\d');
+final _leadingZeros = RegExp(r'^0+');
 
 /// Languages whose own script sorts ahead of Latin (CLDR reorder): every UI
 /// language written in another script but Japanese. Their Latin letters become
@@ -695,7 +703,7 @@ Location? chooseLocationServer(
 
   int compare(Location a, Location b) {
     final order = priority(a).compareTo(priority(b));
-    return order != 0 ? order : _compareServers(a, b);
+    return order != 0 ? order : _compareServers(_keyed(a), _keyed(b));
   }
 
   // Only the best compatible member is needed, even for an entire country.
@@ -707,12 +715,16 @@ Location? chooseLocationServer(
   return best;
 }
 
-String _cleanLabel(String value) =>
-    value.trim().replaceAll(RegExp(r'\s+'), ' ');
+String _cleanLabel(String value) => value.trim().replaceAll(_spaces, ' ');
 
-int _compareServers(Location a, Location b) {
-  final byName = _compareLabels(a.displayName, b.displayName);
-  return byName != 0 ? byName : a.id.compareTo(b.id);
+typedef _KeyedServer = ({Location server, String key});
+
+_KeyedServer _keyed(Location server) =>
+    (server: server, key: normalizeLocationSearch(server.displayName));
+
+int _compareServers(_KeyedServer a, _KeyedServer b) {
+  final byName = _compareKeys(a.key, b.key);
+  return byName != 0 ? byName : a.server.id.compareTo(b.server.id);
 }
 
 int _compareCitySpellings(String a, String b) {
@@ -731,18 +743,14 @@ int _compareCitySpellings(String a, String b) {
   return byCase != 0 ? byCase : a.compareTo(b);
 }
 
-int _compareLabels(String a, String b) =>
-    _compareKeys(normalizeLocationSearch(a), normalizeLocationSearch(b));
-
 int _compareKeys(String left, String right) {
   // Natural numeric order keeps Server 2 ahead of Server 10 without making any
   // claim about capacity or quality. Lengths avoid parsing unbounded integers.
-  final parts = RegExp(r'\d+|\D+');
-  final leftParts = parts
+  final leftParts = _numberOrText
       .allMatches(left)
       .map((match) => match.group(0)!)
       .toList();
-  final rightParts = parts
+  final rightParts = _numberOrText
       .allMatches(right)
       .map((match) => match.group(0)!)
       .toList();
@@ -750,9 +758,9 @@ int _compareKeys(String left, String right) {
     final l = leftParts[i];
     final r = rightParts[i];
     var comparison = 0;
-    if (RegExp(r'^\d').hasMatch(l) && RegExp(r'^\d').hasMatch(r)) {
-      final ln = l.replaceFirst(RegExp(r'^0+'), '');
-      final rn = r.replaceFirst(RegExp(r'^0+'), '');
+    if (_startsWithDigit.hasMatch(l) && _startsWithDigit.hasMatch(r)) {
+      final ln = l.replaceFirst(_leadingZeros, '');
+      final rn = r.replaceFirst(_leadingZeros, '');
       comparison = ln.length.compareTo(rn.length);
       if (comparison == 0) comparison = ln.compareTo(rn);
     } else {
