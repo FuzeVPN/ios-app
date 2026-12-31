@@ -24,7 +24,7 @@
 // for requests that did not pass through the dispatcher.
 //
 // Threading: connect-class requests arrive on the provider's serial work
-// queue; trafficStatistics and isConnected on its concurrent status queue.
+// queue; trafficStatistics on its concurrent status queue.
 // State shared with Core's callbacks is guarded by `lock`.
 
 import Foundation
@@ -172,10 +172,7 @@ final class OpenVpnController: EngineController {
     let methodPrefix = TunnelMethod.openvpnPrefix
     /// cancelConnect is not listed: the provider answers it with its
     /// family-checked token, which a controller-level request would bypass.
-    let concurrentMethods: Set<String> = [
-        TunnelMethod.openvpn("trafficStatistics"),
-        TunnelMethod.openvpn("isConnected"),
-    ]
+    let concurrentMethods: Set<String> = [TunnelMethod.openvpn("trafficStatistics")]
 
     unowned let host: TunnelHost
 
@@ -240,10 +237,8 @@ final class OpenVpnController: EngineController {
             reply(prepareConnection(request))
         case "importAndConnect":
             reply(importAndConnect(request))
-        case "disconnect", "suspendForMigration":
-            reply(enterStandby(request, migrating: name == "suspendForMigration"))
-        case "deleteProfile":
-            reply(deleteProfile(request))
+        case "disconnect":
+            reply(enterStandby(request))
         case "cancelConnect":
             // Reached only without the provider, whose token is shared by
             // every engine family.
@@ -251,8 +246,6 @@ final class OpenVpnController: EngineController {
             reply(.success(request.id, .object(["cancelled": .bool(cancelled)])))
         case "trafficStatistics":
             reply(.success(request.id, trafficStatistics()))
-        case "isConnected":
-            reply(.success(request.id, .bool(isConnected)))
         default:
             reply(.failure(request.id, TunnelError("invalid_request", details: ["stage": .string("unknown_method")])))
         }
@@ -330,11 +323,6 @@ final class OpenVpnController: EngineController {
 
     // MARK: Status
 
-    private var isConnected: Bool {
-        guard let client = existingClient(), client.isConnected else { return false }
-        return (provider?.currentPhase ?? .tunnel) == .tunnel
-    }
-
     /// `{received, sent}` while connected, else null.
     private func trafficStatistics() -> JSONValue {
         guard let client = existingClient() else { return .null }
@@ -377,11 +365,10 @@ final class OpenVpnController: EngineController {
         return .success(request.id, arguments.protection.split.connectReply(fullTunnel: arguments.fullTunnel))
     }
 
-    // MARK: disconnect, suspendForMigration, deleteProfile
+    // MARK: disconnect
 
-    /// Both commands stop the engine. Only a migration keeps ownership while
-    /// the session is in standby.
-    private func enterStandby(_ request: TunnelRequest, migrating: Bool) -> TunnelReply {
+    /// Stops the engine and releases the session, back in standby.
+    private func enterStandby(_ request: TunnelRequest) -> TunnelReply {
         let owned = ownsSession
         if let code = stopCore() {
             return .failure(request.id, OpenVpnReply.error(code, message: OpenVpnReply.shutdownUnconfirmed))
@@ -389,30 +376,9 @@ final class OpenVpnController: EngineController {
         guard owned else { return .success(request.id) }
         domainRoutes?.clear()
         host.updatePeerHealth(nil)
-        host.updateSession(owner: migrating ? .openvpn : .none,
-                           phase: .standby, engineRunning: false)
+        host.updateSession(owner: .none, phase: .standby, engineRunning: false)
         if let error = enterStandbyAndWait() {
             return .failure(request.id, OpenVpnReply.error(error, message: OpenVpnReply.shutdownUnconfirmed))
-        }
-        return .success(request.id)
-    }
-
-    /// OpenVpnCoreDeleteIdentity, engine part: stop Core (storage_error when
-    /// the stop is not confirmed). The application deletes the identity
-    /// records.
-    private func deleteProfile(_ request: TunnelRequest) -> TunnelReply {
-        let wasRunning = isEngineRunning
-        let owned = ownsSession
-        if stopCore() != nil {
-            return .failure(request.id, OpenVpnReply.error("storage_error"))
-        }
-        if wasRunning && owned {
-            domainRoutes?.clear()
-            host.updatePeerHealth(nil)
-            host.updateSession(owner: .openvpn, phase: .standby, engineRunning: false)
-            if enterStandbyAndWait() != nil {
-                log.error("openvpn standby_after_delete_failed")
-            }
         }
         return .success(request.id)
     }

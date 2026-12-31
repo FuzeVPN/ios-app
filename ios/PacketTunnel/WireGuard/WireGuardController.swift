@@ -7,10 +7,9 @@
 // in WireGuardConnect.swift.
 //
 // Threading: requests arrive on the provider's serial work queue (connect,
-// disconnect, suspend, identity notifications) or on its concurrent status
-// queue (trafficStatistics). Engine handles and runtime state are guarded by
-// `lock`; a generation counter makes every runtime observation that raced
-// with a stop harmless.
+// disconnect) or on its concurrent status queue (trafficStatistics). Engine
+// handles and runtime state are guarded by `lock`; a generation counter makes
+// every runtime observation that raced with a stop harmless.
 
 import Foundation
 import os
@@ -115,18 +114,10 @@ final class WireGuardController: EngineController {
             reply(connect(request, stealth: name == "connectStealth"))
         case "connectAmneziaWg":
             reply(connectAmneziaWg(request))
-        case "disconnect", "suspendForMigration":
-            reply(enterStandby(request, migrating: name == "suspendForMigration"))
+        case "disconnect":
+            reply(enterStandby(request))
         case "trafficStatistics":
             reply(.success(request.id, trafficStatistics()))
-        case "resetIdentity", "recreateIdentityForAccount", "prepareIdentityForAccount":
-            reply(.success(request.id))
-        case "resetAmneziaWgIdentity":
-            if isAmneziaWgRunning {
-                reply(.failure(request.id, WireGuardFailure.tunnelActive.error()))
-            } else {
-                reply(.success(request.id))
-            }
         case "prepareConnection", "prepareAmneziaWgConnection":
             // Handled by the provider (protection options and standby).
             reply(.success(request.id))
@@ -525,16 +516,14 @@ final class WireGuardController: EngineController {
         }
     }
 
-    // MARK: Disconnect and suspend
+    // MARK: Disconnect
 
-    /// Both commands stop the engine. Only a migration keeps ownership while
-    /// the session is in standby.
-    private func enterStandby(_ request: TunnelRequest, migrating: Bool) -> TunnelReply {
+    /// Stops the engine and releases the session, back in standby.
+    private func enterStandby(_ request: TunnelRequest) -> TunnelReply {
         stopEngines()
         services.domainRoutes.clear()
         host.updatePeerHealth(nil)
-        host.updateSession(owner: migrating ? services.sessionOwner() : .none,
-                           phase: .standby, engineRunning: false)
+        host.updateSession(owner: .none, phase: .standby, engineRunning: false)
         if let error = enterStandbyAndWait() {
             return .failure(request.id, WireGuardFailure.networkProtectionFailure(
                 osError: WireGuardController.osError(of: error)).error())

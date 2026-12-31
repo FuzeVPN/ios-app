@@ -156,8 +156,8 @@ protocol TunnelHost: AnyObject {
 
     /// Returns the session to standby: stops draining nothing, re-applies the
     /// standby settings for the current protection options and sets the
-    /// owner phase to `standby`. Used after a failed or cancelled connect, a
-    /// migration suspend or an engine stop that keeps the protection.
+    /// owner phase to `standby`. Used after a failed or cancelled connect or
+    /// an engine stop that keeps the protection.
     func enterStandby(completion: @escaping (TunnelError?) -> Void)
 
     /// Protection options currently applied to the session.
