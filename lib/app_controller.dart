@@ -4658,6 +4658,13 @@ class VpnAppController extends ChangeNotifier {
 
   Future<void> _refreshTunnelMetrics() async {
     _publishTunnelPresentation();
+    // Runner publishes a sample every second: only a late one is read.
+    final DateTime? observed = tunnelState.observedAt;
+    if (PlatformFeatures.isIos &&
+        observed != null &&
+        DateTime.now().difference(observed).abs() < const Duration(seconds: 2)) {
+      return;
+    }
     if (isConnecting || _tunnelMetricsRefreshInFlight || !_hasTunnelMetrics) {
       return;
     }

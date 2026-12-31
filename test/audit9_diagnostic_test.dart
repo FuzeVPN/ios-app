@@ -51,6 +51,37 @@ VpnRuntimeState _connected(DateTime observed) => VpnRuntimeState.fromWire({
 void main() {
   setUpAll(loadAppFonts);
 
+  testWidgets('the samples Runner publishes are not read again', (
+    tester,
+  ) async {
+    final tunnel = _IosTunnel();
+    final h = await InterfaceHarness.account(withTunnel: tunnel);
+    addTearDown(h.close);
+    tunnel.emit(_connected(DateTime.now()));
+    await tester.pump();
+    final before = tunnel.snapshots;
+    await tester.pump(const Duration(seconds: 3));
+    expect(tunnel.snapshots, before);
+    h.controller.onAppPaused();
+    await h.controller.onAppResumed();
+    expect(tunnel.snapshots, before + 1);
+    h.controller.onAppPaused();
+  }, variant: iosOnly);
+
+  testWidgets('a sample Runner is late to publish is read', (tester) async {
+    final tunnel = _IosTunnel();
+    final h = await InterfaceHarness.account(withTunnel: tunnel);
+    addTearDown(h.close);
+    tunnel.emit(
+      _connected(DateTime.now().subtract(const Duration(milliseconds: 2100))),
+    );
+    await tester.pump();
+    final before = tunnel.snapshots;
+    await tester.pump(const Duration(seconds: 1));
+    expect(tunnel.snapshots, before + 1);
+    h.controller.onAppPaused();
+  }, variant: iosOnly);
+
   for (final stale in [false, true]) {
     testWidgets('audit9 home status after resume, cached connected = $stale', (
       tester,
