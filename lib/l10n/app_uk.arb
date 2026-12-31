@@ -23,7 +23,6 @@
   "nav_connection": "З’єднання",
   "nav_locations": "Розташування",
   "nav_account": "Обліковий запис",
-  "nav_devices": "Пристрої",
   "nav_settings": "Налаштування",
   "action_refresh": "Оновити",
   "auth_tab_login": "Увійти",
@@ -81,7 +80,6 @@
   "passwordReset_send": "Надіслати посилання",
   "connection_title": "Ваше з’єднання",
   "connection_subtitle": "Виберіть розташування, а потім увімкніть VPN.",
-  "connection_prepare": "Готові підключитися?",
   "connection_advancedOptions": "Розширені параметри",
   "splitTunnel_title": "Програми поза VPN",
   "splitTunnel_allInVpn": "Усі програми використовують VPN.",
@@ -155,12 +153,8 @@
   "status_idle": "Відключено",
   "status_idleDetail": "Підключіть VPN, щоб захистити своє з’єднання.",
   "trust_note": "Закриття програми не зупиняє VPN. Щоб зупинити його, натисніть «Відключити».",
-  "locations_none": "Наразі немає доступних розташувань.",
   "locations_available": "Виберіть наступне розташування.",
   "locations_selected": "Вибране розташування",
-  "locations_select": "Вибрати це розташування",
-  "locations_lockedTunnel": "Відключіть VPN, щоб змінити розташування.",
-  "locations_lockedMigration": "Зачекайте, доки зміна розташування завершиться.",
   "devices_title": "Ваші пристрої",
   "devices_used": "{count} / {limit} пристроїв",
   "devices_refresh": "Оновити пристрої",
@@ -195,10 +189,6 @@
   "theme_light": "Світла",
   "theme_dark": "Темна",
   "language_system": "Мова пристрою",
-  "language_fr": "Français",
-  "language_en": "English",
-  "language_es": "Español",
-  "language_de": "Deutsch",
   "dialog_removeDevice": "Видалити цей пристрій?",
   "dialog_removeCurrent": "Цей пристрій буде відключено від VPN, і він втратить доступ. Дані його VPN-з’єднання буде видалено після підтвердження сервером.",
   "dialog_removeOther": "Доступ VPN для «{name}» буде відкликано. Цю дію неможливо скасувати.",
@@ -212,37 +202,15 @@
   "action_update": "Оновити",
   "action_signOut": "Вийти",
   "notice_close": "Закрити повідомлення",
-  "notice_sessionExpired_title": "Термін дії сеансу минув",
   "notice_sessionExpired_message": "Термін дії вашого сеансу минув. Увійдіть знову.",
-  "notice_connectionFailed_title": "Не вдалося підключитися",
   "notice_invalidCredentials_message": "Електронна адреса або пароль неправильні.",
-  "notice_emailVerification_title": "Потрібне підтвердження електронної адреси",
-  "notice_emailVerification_message": "Підтвердьте свою електронну адресу, перш ніж додавати VPN-пристрій.",
-  "notice_rateLimited_title": "Забагато спроб",
   "notice_deviceLimit_title": "Досягнуто обмеження пристроїв",
-  "notice_deviceLimit_message": "Видаліть наявний пристрій, перш ніж додавати інший.",
-  "notice_identityRenewal_title": "Потрібно оновити ідентифікацію VPN",
-  "notice_identityRenewal_message": "Цю ідентифікацію видалено. Створіть нову локальну ідентифікацію.",
-  "notice_migrationPending_title": "Триває зміна розташування",
-  "notice_migrationPending_message": "Зміна розташування вже триває.",
-  "notice_migrationBlocked_title": "Зміну розташування заблоковано",
-  "notice_migrationBlocked_message": "Для зміни розташування потрібне втручання сервера. Спробуйте пізніше або зверніться до служби підтримки.",
   "notice_targetUnavailable_title": "Сервер тимчасово недоступний",
   "notice_targetUnavailable_message": "Цей сервер тимчасово недоступний.",
-  "notice_networkUnavailable_title": "Підключення до інтернету недоступне",
-  "notice_networkUnavailable_message": "Перевірте з’єднання та спробуйте ще раз.",
   "notice_permissionDenied_title": "У дозволі на VPN відмовлено",
   "notice_permissionDenied_message": "Почніть підключення знову та прийміть запит Android на дозвіл.",
-  "notice_wireguardTimeout_title": "Сервер не відповідає",
-  "notice_wireguardTimeout_message": "З’єднання WireGuard тривало надто довго. Спробуйте ще раз або виберіть інше розташування.",
-  "notice_tlsFailed_title": "У захищеному з’єднанні відмовлено",
-  "notice_tlsFailed_message": "Сервер не прийняв з’єднання OpenVPN. Спробуйте ще раз. Якщо проблема не зникне, запустіть діагностику.",
-  "notice_tunRejected_title": "Android відхилив VPN-інтерфейс",
-  "notice_tunRejected_message": "Android відхилив мережеву конфігурацію, яку запросив OpenVPN.",
-  "notice_openvpnStart_title": "Не вдалося запустити OpenVPN",
   "notice_openvpnStart_message": "Механізм OpenVPN не зміг завершити запуск. Спробуйте ще раз. Якщо проблема не зникне, зверніться до служби підтримки.",
   "notice_diagnosticCode": "Код діагностики: {code}",
-  "notice_generic_title": "Не вдалося підключитися до VPN",
   "notice_generic_message": "Сталася помилка. Спробуйте пізніше.",
   "notice_controller_title": "{code, select, account_created_email_unavailable{Обліковий запис створено} password_reset_sent{Запит на скидання пароля отримано} verification_email_sent{Лист для підтвердження надіслано} location_migration_pending{Триває зміна розташування} vpn_sign_in_required{Потрібен вхід} protocol_unavailable_at_location{Протокол недоступний} vpn_permission_denied{У дозволі на VPN відмовлено} vpn_permission_other_vpn{Активний інший VPN} revoked_identity_device_limit{Досягнуто обмеження пристроїв} tunnel_start_unexpected{Не вдалося запустити VPN} flutter_disconnect_timeout{Відключення не підтверджено} flutter_disconnect_unexpected{Не вдалося відключитися} device_revoked{Пристрій видалено} revoke_unexpected{Не вдалося видалити пристрій} identity_renewal_unexpected{Не вдалося оновити ідентифікацію} openvpn_renewal_unexpected{Не вдалося оновити OpenVPN} location_migration_blocked{Зміну розташування заблоковано} location_migration_slow{Зміна розташування все ще триває} location_migration_conflict{Зміну розташування потрібно оновити} location_migration_verification_failed{Зміну розташування не підтверджено} location_migration_device_changed{Під час зміни розташування пристрій змінився} tunnel_stop_failed{Розташування недоступне для зміни} device_clock_ahead{Годинник пристрою поспішає} stealth_preference_unavailable{Stealth недоступний} stealth_update_required{Для Stealth потрібне оновлення} other{Не вдалося виконати операцію}}",
   "@notice_controller_title": {
@@ -354,7 +322,6 @@
   "protection_unknown": "Перевірити системний захист",
   "protection_openSettings": "Відкрити налаштування Android",
   "protection_dialogTitle": "Налаштувати захист мережі",
-  "protection_dialogMessage": "Android керує VPN у режимі постійного підключення та блокуванням з’єднань поза VPN. Переконайтеся, що вибрано FuzeVPN, і ввімкніть блокування в системних налаштуваннях.",
   "protection_dialogOpen": "Відкрити налаштування",
   "session_systemProtectionNote": "Якщо Android і далі блокує трафік поза VPN, відкрийте системні налаштування, щоб перевірити або змінити цей захист.",
   "diagnostics_title": "Діагностика",
@@ -445,7 +412,6 @@
   "locations_p2pBadge": "P2P дозволено",
   "locations_noP2p": "Поки немає розташувань із P2P",
   "locations_noP2pHint": "Зараз P2P не дозволено на жодному сервері.",
-  "locations_results": "{count, plural, one{{count} розташування} few{{count} розташування} many{{count} розташувань} other{{count} розташування}}",
   "locations_noResults": "Розташувань не знайдено",
   "locations_noResultsHint": "Спробуйте інше місто або країну.",
   "locations_noFavorites": "Ваше вибране завжди під рукою",
@@ -462,13 +428,6 @@
   "settings_help": "Потрібна допомога?",
   "settings_about": "Про FuzeVPN",
   "diagnostics_heading": "Зрозуміти проблему зі з’єднанням",
-  "@locations_results": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "@locations_addFavorite": {
     "placeholders": {
       "name": {
@@ -479,14 +438,6 @@
   "@locations_removeFavorite": {
     "placeholders": {
       "name": {
-        "type": "String"
-      }
-    }
-  },
-  "devices_profileStatus": "{status, select, active{Доступний} pending{Підготовка} revoked{Видалено} expired{Термін дії минув} other{Статус недоступний}}",
-  "@devices_profileStatus": {
-    "placeholders": {
-      "status": {
         "type": "String"
       }
     }
@@ -553,7 +504,6 @@
     }
   },
   "locations_automaticSelection": "Автоматичний вибір",
-  "locations_cities": "Міста",
   "locations_servers": "Сервери",
   "locations_viewCities": "Переглянути міста в {name}",
   "@locations_viewCities": {
@@ -633,7 +583,6 @@
   "billing_title": "Fuze Premium",
   "billing_subtitle": "Виберіть підписку VPN.",
   "billing_subscribe": "Підписатися",
-  "billing_choosePlan": "Виберіть план, щоб продовжити.",
   "billing_monthly": "Щомісячний",
   "billing_yearly": "Щорічний",
   "billing_continue": "Продовжити через Google Play",
@@ -700,7 +649,6 @@
   "guest_activationDescription": "Ваша підписка готова. Користуйтеся VPN і створіть обліковий запис, коли захочете.",
   "guest_useVpn": "Використовувати VPN",
   "guest_loginRequired": "Цю покупку вже прив’язано до облікового запису FuzeVPN. Увійдіть до нього, щоб користуватися підпискою.",
-  "guest_signOutWarning": "Ви можете відновити підписку, відновивши покупки через той самий обліковий запис Google Play.",
   "guest_profileUnavailable": "Ваш обліковий запис уже прив’язано. Увійдіть, щоб переглядати свої дані й керувати ними.",
   "billing_acceptance": "Продовжуючи, ви приймаєте Умови використання та Політику конфіденційності.",
   "guest_verifyEmailReminder": "Підтвердьте адресу електронної пошти, щоб захистити обліковий запис. Ви можете й далі користуватися VPN.",
@@ -714,7 +662,6 @@
   "guest_claimError": "Не вдалося створити обліковий запис. Ви можете й далі користуватися VPN та спробувати ще раз пізніше.",
   "guest_secureStorageError": "Не вдалося безпечно зберегти сеанс на цьому пристрої. Спробуйте ще раз.",
   "guest_premiumRequired": "Виберіть підписку, щоб активувати VPN.",
-  "welcome_viewPlans": "Переглянути тарифи",
   "google_continue": "Продовжити з Google",
   "google_or": "або",
   "google_title": "Ваш обліковий запис FuzeVPN",
@@ -730,7 +677,6 @@
   "google_emailInstructions": "Відкрийте лист від FuzeVPN і введіть код підтвердження.",
   "google_emailCode": "Код підтвердження з листа",
   "google_confirmEmail": "Підтвердити код",
-  "google_restart": "Вибрати інший обліковий запис Google",
   "google_resume": "Перевірити цю спробу",
   "google_unavailable": "Вхід через Google недоступний. Можна використати пошту й пароль.",
   "google_expired": "Термін цієї спроби минув. Скасуйте її та почніть знову.",
@@ -738,11 +684,9 @@
   "google_error": "Вхід через Google не вдався. Спробуйте знову; поточний доступ збережено.",
   "google_uncertain": "Результат не підтверджено. Перевірте цю спробу або скасуйте її перед повтором.",
   "google_cancelFailed": "Скасування не підтверджено. Спробуйте скасувати ще раз перед виходом із цього екрана.",
-  "google_cancelled": "Вхід через Google скасовано.",
   "google_selecting": "Виберіть обліковий запис Google…",
   "google_verifying": "Перевіряємо обліковий запис…",
   "google_emailUnavailable": "Не вдалося надіслати лист підтвердження. Спробуйте пізніше.",
-  "google_emailSent": "Лист підтвердження надіслано. Перевірте вхідні.",
   "google_rateLimited": "Зачекайте перед повторною спробою.",
   "google_busy": "Google недоступний, поки триває інша операція (VPN-з’єднання, обліковий запис або гостьовий доступ). Спробуйте ще раз після її завершення; ваш поточний доступ збережено.",
   "google_invalidPassword": "Неправильний пароль FuzeVPN. Поточний обліковий запис збережено.",

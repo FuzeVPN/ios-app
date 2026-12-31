@@ -86,9 +86,6 @@ class AppLocalizationsMy extends AppLocalizations {
   String get nav_account => 'အကောင့်';
 
   @override
-  String get nav_devices => 'စက်ပစ္စည်းများ';
-
-  @override
   String get nav_settings => 'ဆက်တင်များ';
 
   @override
@@ -239,9 +236,6 @@ class AppLocalizationsMy extends AppLocalizations {
   @override
   String get connection_subtitle =>
       'တည်နေရာတစ်ခု ရွေးပြီး သင့် VPN ကို ဖွင့်ပါ။';
-
-  @override
-  String get connection_prepare => 'ချိတ်ဆက်ရန် အဆင်သင့်ဖြစ်ပါပြီလား?';
 
   @override
   String get connection_advancedOptions => 'အဆင့်မြင့် ရွေးချယ်စရာများ';
@@ -498,24 +492,10 @@ class AppLocalizationsMy extends AppLocalizations {
       'အက်ပ်ကို ပိတ်ခြင်းဖြင့် VPN မရပ်ပါ။ ရပ်ရန် “ချိတ်ဆက်မှု ဖြတ်ရန်” ကို အသုံးပြုပါ။';
 
   @override
-  String get locations_none => 'လောလောဆယ် တည်နေရာ မရရှိနိုင်ပါ။';
-
-  @override
   String get locations_available => 'နောက်ထပ် တည်နေရာကို ရွေးချယ်ပါ။';
 
   @override
   String get locations_selected => 'ရွေးချယ်ထားသော တည်နေရာ';
-
-  @override
-  String get locations_select => 'ဤတည်နေရာကို ရွေးရန်';
-
-  @override
-  String get locations_lockedTunnel =>
-      'တည်နေရာ ပြောင်းရန် VPN ချိတ်ဆက်မှုကို ဖြတ်ပါ။';
-
-  @override
-  String get locations_lockedMigration =>
-      'တည်နေရာ ပြောင်းခြင်း ပြီးဆုံးသည်အထိ စောင့်ပါ။';
 
   @override
   String get devices_title => 'သင့်စက်ပစ္စည်းများ';
@@ -609,18 +589,6 @@ class AppLocalizationsMy extends AppLocalizations {
   String get language_system => 'စက်ပစ္စည်း ဘာသာစကား';
 
   @override
-  String get language_fr => 'Français';
-
-  @override
-  String get language_en => 'English';
-
-  @override
-  String get language_es => 'Español';
-
-  @override
-  String get language_de => 'Deutsch';
-
-  @override
   String get dialog_removeDevice => 'ဤစက်ပစ္စည်းကို ဖယ်ရှားမလား?';
 
   @override
@@ -664,73 +632,21 @@ class AppLocalizationsMy extends AppLocalizations {
   String get notice_close => 'မက်ဆေ့ချ်ကို ပိတ်ရန်';
 
   @override
-  String get notice_sessionExpired_title => 'ဆက်ရှင် သက်တမ်းကုန်သွားသည်';
-
-  @override
   String get notice_sessionExpired_message =>
       'သင့်ဆက်ရှင် သက်တမ်းကုန်သွားပါပြီ။ ထပ်မံ အကောင့်ဝင်ပါ။';
-
-  @override
-  String get notice_connectionFailed_title => 'ချိတ်ဆက်မှု မအောင်မြင်ပါ';
 
   @override
   String get notice_invalidCredentials_message =>
       'အီးမေးလ်လိပ်စာ သို့မဟုတ် စကားဝှက် မှားနေပါသည်။';
 
   @override
-  String get notice_emailVerification_title => 'အီးမေးလ် အတည်ပြုရန် လိုအပ်သည်';
-
-  @override
-  String get notice_emailVerification_message =>
-      'VPN စက်ပစ္စည်း ထည့်သွင်းမီ သင့်အီးမေးလ်လိပ်စာကို အတည်ပြုပါ။';
-
-  @override
-  String get notice_rateLimited_title => 'ကြိုးစားမှု များလွန်းသည်';
-
-  @override
   String get notice_deviceLimit_title => 'စက်ပစ္စည်း အကန့်အသတ် ပြည့်သွားပါပြီ';
-
-  @override
-  String get notice_deviceLimit_message =>
-      'နောက်တစ်ခု ထည့်မီ ရှိပြီးသား စက်ပစ္စည်းတစ်ခုကို ဖယ်ရှားပါ။';
-
-  @override
-  String get notice_identityRenewal_title =>
-      'VPN အထောက်အထား အသစ်ပြုလုပ်ရန် လိုအပ်သည်';
-
-  @override
-  String get notice_identityRenewal_message =>
-      'ဤအထောက်အထားကို ဖယ်ရှားခဲ့သည်။ စက်ပေါ်ရှိ အထောက်အထား အသစ်ကို ဖန်တီးပါ။';
-
-  @override
-  String get notice_migrationPending_title =>
-      'တည်နေရာ ပြောင်းခြင်း လုပ်ဆောင်နေသည်';
-
-  @override
-  String get notice_migrationPending_message =>
-      'တည်နေရာ ပြောင်းခြင်း ဆောင်ရွက်နေပါပြီ။';
-
-  @override
-  String get notice_migrationBlocked_title =>
-      'တည်နေရာ ပြောင်းခြင်း ပိတ်ဆို့ထားသည်';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      'တည်နေရာ ပြောင်းခြင်းအတွက် ဆာဗာဘက်မှ ဆောင်ရွက်ချက် လိုအပ်ပါသည်။ နောက်မှ ထပ်ကြိုးစားပါ သို့မဟုတ် ပံ့ပိုးမှု အဖွဲ့ကို ဆက်သွယ်ပါ။';
 
   @override
   String get notice_targetUnavailable_title => 'ဆာဗာ ယာယီ မရရှိနိုင်ပါ';
 
   @override
   String get notice_targetUnavailable_message => 'ဤဆာဗာသည် ယာယီ မရရှိနိုင်ပါ။';
-
-  @override
-  String get notice_networkUnavailable_title =>
-      'အင်တာနက် ချိတ်ဆက်မှု မရနိုင်ပါ';
-
-  @override
-  String get notice_networkUnavailable_message =>
-      'သင့်ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ထပ်ကြိုးစားပါ။';
 
   @override
   String get notice_permissionDenied_title => 'VPN ခွင့်ပြုချက် ငြင်းပယ်ခံရသည်';
@@ -740,31 +656,6 @@ class AppLocalizationsMy extends AppLocalizations {
       'ချိတ်ဆက်မှုကို ထပ်စတင်ပြီး Android ခွင့်ပြုချက် တောင်းဆိုမှုကို လက်ခံပါ။';
 
   @override
-  String get notice_wireguardTimeout_title => 'ဆာဗာက တုံ့ပြန်မှု မရှိပါ';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'WireGuard ချိတ်ဆက်မှု အချိန်ကြာလွန်းပါသည်။ ထပ်ကြိုးစားပါ သို့မဟုတ် အခြား တည်နေရာတစ်ခုကို ရွေးပါ။';
-
-  @override
-  String get notice_tlsFailed_title => 'လုံခြုံသော ချိတ်ဆက်မှု ပယ်ချခံရသည်';
-
-  @override
-  String get notice_tlsFailed_message =>
-      'ဆာဗာက OpenVPN ချိတ်ဆက်မှုကို လက်မခံခဲ့ပါ။ ထပ်ကြိုးစားပါ။ ဆက်၍ မအောင်မြင်ပါက ပြဿနာ ရှာဖွေမှု လုပ်ဆောင်ပါ။';
-
-  @override
-  String get notice_tunRejected_title =>
-      'Android က VPN အင်တာဖေ့စ်ကို ပယ်ချထားသည်';
-
-  @override
-  String get notice_tunRejected_message =>
-      'OpenVPN တောင်းဆိုသော ကွန်ရက် ဖွဲ့စည်းပုံကို Android က ပယ်ချလိုက်သည်။';
-
-  @override
-  String get notice_openvpnStart_title => 'OpenVPN စတင်၍ မရပါ';
-
-  @override
   String get notice_openvpnStart_message =>
       'OpenVPN အင်ဂျင်ကို စတင်ခြင်း ပြီးမြောက်အောင် မလုပ်နိုင်ပါ။ ထပ်ကြိုးစားပါ။ ပြဿနာ ဆက်ဖြစ်နေပါက ပံ့ပိုးမှု အဖွဲ့ကို ဆက်သွယ်ပါ။';
 
@@ -772,9 +663,6 @@ class AppLocalizationsMy extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return 'ပြဿနာ ရှာဖွေမှု ကုဒ်: $code';
   }
-
-  @override
-  String get notice_generic_title => 'VPN ချိတ်ဆက်မှု မအောင်မြင်ပါ';
 
   @override
   String get notice_generic_message =>
@@ -1494,10 +1382,6 @@ class AppLocalizationsMy extends AppLocalizations {
   String get protection_dialogTitle => 'ကွန်ရက် အကာအကွယ် သတ်မှတ်ရန်';
 
   @override
-  String get protection_dialogMessage =>
-      'Android က အမြဲဖွင့်ထားသော VPN နှင့် VPN အပြင်ဘက် ချိတ်ဆက်မှုများကို ပိတ်ဆို့ခြင်းကို စီမံသည်။ FuzeVPN ရွေးချယ်ထားကြောင်း စစ်ဆေးပြီး စနစ်ဆက်တင်များတွင် ပိတ်ဆို့ခြင်းကို ဖွင့်ပါ။';
-
-  @override
   String get protection_dialogOpen => 'ဆက်တင်များ ဖွင့်ရန်';
 
   @override
@@ -1691,16 +1575,6 @@ class AppLocalizationsMy extends AppLocalizations {
       'ယခုအချိန်တွင် မည်သည့်ဆာဗာမှ P2P ကို ခွင့်မပြုထားပါ။';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'တည်နေရာ $count ခု',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => 'တည်နေရာ မတွေ့ပါ';
 
   @override
@@ -1755,18 +1629,6 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String get diagnostics_heading => 'ချိတ်ဆက်မှု ပြဿနာကို နားလည်ရန်';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': 'ရရှိနိုင်သည်',
-      'pending': 'ပြင်ဆင်နေသည်',
-      'revoked': 'ဖယ်ရှားထားသည်',
-      'expired': 'သက်တမ်းကုန်သွားသည်',
-      'other': 'အခြေအနေ မရရှိနိုင်ပါ',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => 'ရွေးချယ်မှု မသိမ်းရပါ';
@@ -1945,9 +1807,6 @@ class AppLocalizationsMy extends AppLocalizations {
   String get locations_automaticSelection => 'အလိုအလျောက် ရွေးချယ်ခြင်း';
 
   @override
-  String get locations_cities => 'မြို့များ';
-
-  @override
   String get locations_servers => 'ဆာဗာများ';
 
   @override
@@ -2051,9 +1910,6 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String get billing_subscribe => 'စာရင်းသွင်းရန်';
-
-  @override
-  String get billing_choosePlan => 'ဆက်လုပ်ရန် အစီအစဉ်တစ်ခု ရွေးချယ်ပါ။';
 
   @override
   String get billing_monthly => 'လစဉ်';
@@ -2268,10 +2124,6 @@ class AppLocalizationsMy extends AppLocalizations {
       'ဤဝယ်ယူမှုကို FuzeVPN အကောင့်တစ်ခုနှင့် ချိတ်ဆက်ပြီးဖြစ်ပါသည်။ စာရင်းသွင်းမှုကို အသုံးပြုရန် ထိုအကောင့်ဖြင့် အကောင့်ဝင်ပါ။';
 
   @override
-  String get guest_signOutWarning =>
-      'တူညီသော Google Play အကောင့်ဖြင့် ဝယ်ယူမှုများကို ပြန်လည်ရယူခြင်းဖြင့် သင့်စာရင်းသွင်းမှုကို ပြန်ယူနိုင်ပါသည်။';
-
-  @override
   String get guest_profileUnavailable =>
       'သင့်အကောင့် ချိတ်ဆက်ပြီးဖြစ်ပါသည်။ အသေးစိတ်ကို ကြည့်ရန်နှင့် စီမံရန် အကောင့်ဝင်ပါ။';
 
@@ -2324,9 +2176,6 @@ class AppLocalizationsMy extends AppLocalizations {
       'သင့် VPN ကို အသက်ဝင်စေရန် စာရင်းသွင်းမှုတစ်ခု ရွေးချယ်ပါ။';
 
   @override
-  String get welcome_viewPlans => 'အစီအစဉ်များကို ကြည့်ရန်';
-
-  @override
   String get google_continue => 'Google ဖြင့် ဆက်လုပ်ရန်';
 
   @override
@@ -2376,9 +2225,6 @@ class AppLocalizationsMy extends AppLocalizations {
   String get google_confirmEmail => 'ကုဒ်ကို အတည်ပြုရန်';
 
   @override
-  String get google_restart => 'အခြား Google အကောင့် ရွေးရန်';
-
-  @override
   String get google_resume => 'ဤကြိုးစားမှုကို စစ်ဆေးရန်';
 
   @override
@@ -2406,10 +2252,6 @@ class AppLocalizationsMy extends AppLocalizations {
       'ပယ်ဖျက်မှုကို အတည်ပြု၍ မရပါ။ ဤစခရင်မှ ထွက်မီ ထပ်ပယ်ဖျက်ကြည့်ပါ။';
 
   @override
-  String get google_cancelled =>
-      'Google ဖြင့် အကောင့်ဝင်ခြင်းကို ပယ်ဖျက်လိုက်ပါပြီ။';
-
-  @override
   String get google_selecting => 'သင့် Google အကောင့်ကို ရွေးချယ်ပါ…';
 
   @override
@@ -2418,10 +2260,6 @@ class AppLocalizationsMy extends AppLocalizations {
   @override
   String get google_emailUnavailable =>
       'အတည်ပြုချက် အီးမေးလ်ကို ပို့၍ မရပါ။ နောက်မှ ထပ်ကြိုးစားပါ။';
-
-  @override
-  String get google_emailSent =>
-      'အတည်ပြုချက် အီးမေးလ် ပို့ပြီးပါပြီ။ သင့်ဝင်စာပုံးကို စစ်ဆေးပါ။';
 
   @override
   String get google_rateLimited => 'ထပ်ကြိုးစားမီ ခဏစောင့်ပါ။';

@@ -25,7 +25,6 @@
     "nav_connection": "اتصال",
     "nav_locations": "ځایونه",
     "nav_account": "حساب",
-    "nav_devices": "وسایل",
     "nav_settings": "تنظیمات",
     "action_refresh": "تازه کړئ",
     "auth_tab_login": "ننوځئ",
@@ -83,7 +82,6 @@
     "passwordReset_send": "لینک ولېږئ",
     "connection_title": "ستاسو اتصال",
     "connection_subtitle": "یو ځای وټاکئ، بیا خپل VPN فعال کړئ.",
-    "connection_prepare": "د وصلېدو لپاره چمتو یاست؟",
     "connection_advancedOptions": "پرمختللي اختیارونه",
     "splitTunnel_title": "له VPN بهر اپلیکیشنونه",
     "splitTunnel_allInVpn": "ټول اپلیکیشنونه VPN کاروي.",
@@ -157,12 +155,8 @@
     "status_idle": "قطع شوی",
     "status_idleDetail": "د خپل اتصال د خوندي کولو لپاره VPN وصل کړئ.",
     "trust_note": "د اپلیکیشن تړل VPN نه بندوي. د بندولو لپاره «قطع کړئ» وکاروئ.",
-    "locations_none": "اوس مهال هېڅ ځای شتون نلري.",
     "locations_available": "خپل بل ځای وټاکئ.",
     "locations_selected": "ټاکل شوی ځای",
-    "locations_select": "دا ځای وټاکئ",
-    "locations_lockedTunnel": "د ځای بدلولو لپاره VPN قطع کړئ.",
-    "locations_lockedMigration": "د ځای بدلون تر بشپړېدو پورې انتظار وکړئ.",
     "devices_title": "ستاسو وسایل",
     "devices_used": "{count} / {limit} وسایل",
     "devices_refresh": "وسایل تازه کړئ",
@@ -197,10 +191,6 @@
     "theme_light": "روښانه",
     "theme_dark": "تیاره",
     "language_system": "د وسیلې ژبه",
-    "language_fr": "Français",
-    "language_en": "English",
-    "language_es": "Español",
-    "language_de": "Deutsch",
     "dialog_removeDevice": "دا وسیله لرې کړئ؟",
     "dialog_removeCurrent": "دا وسیله به له VPN څخه قطع شي او لاسرسی به له لاسه ورکړي. د VPN د اتصال معلومات به د سرور له تایید وروسته لرې شي.",
     "dialog_removeOther": "د «{name}» لپاره د VPN لاسرسی به لغوه شي. دا کړنه نشي بېرته ګرځول کېدای.",
@@ -214,37 +204,15 @@
     "action_update": "تازه کول",
     "action_signOut": "ووځئ",
     "notice_close": "پیغام وتړئ",
-    "notice_sessionExpired_title": "ناسته ختمه شوه",
     "notice_sessionExpired_message": "ستاسو ناسته ختمه شوه. بیا ننوځئ.",
-    "notice_connectionFailed_title": "اتصال ناکام شو",
     "notice_invalidCredentials_message": "د برېښنالیک پته یا پټنوم سم نه دی.",
-    "notice_emailVerification_title": "د برېښنالیک تایید اړین دی",
-    "notice_emailVerification_message": "د VPN د وسیلې له اضافه کولو مخکې د خپل برېښنالیک پته تایید کړئ.",
-    "notice_rateLimited_title": "ډېرې هڅې",
     "notice_deviceLimit_title": "د وسیلو حد پوره شو",
-    "notice_deviceLimit_message": "د بلې وسیلې له اضافه کولو مخکې یوه شته وسیله لرې کړئ.",
-    "notice_identityRenewal_title": "د VPN هویت باید نوی شي",
-    "notice_identityRenewal_message": "دا هویت لرې شوی دی. نوی محلي هویت جوړ کړئ.",
-    "notice_migrationPending_title": "د ځای بدلون روان دی",
-    "notice_migrationPending_message": "د ځای بدلون لا دمخه روان دی.",
-    "notice_migrationBlocked_title": "د ځای بدلون مسدود شو",
-    "notice_migrationBlocked_message": "د ځای بدلون ته د سرور مداخله اړینه ده. وروسته بیا هڅه وکړئ یا له ملاتړ سره اړیکه ونیسئ.",
     "notice_targetUnavailable_title": "سرور د لنډ وخت لپاره شتون نلري",
     "notice_targetUnavailable_message": "دا سرور د لنډ وخت لپاره شتون نلري.",
-    "notice_networkUnavailable_title": "د انټرنېټ اتصال شتون نلري",
-    "notice_networkUnavailable_message": "خپل اتصال وګورئ او بیا هڅه وکړئ.",
     "notice_permissionDenied_title": "د VPN اجازه رد شوه",
     "notice_permissionDenied_message": "اتصال بیا پیل کړئ او د Android اجازې غوښتنه ومنئ.",
-    "notice_wireguardTimeout_title": "سرور ځواب نه ورکوي",
-    "notice_wireguardTimeout_message": "د WireGuard اتصال ډېر وخت ونیوه. بیا هڅه وکړئ یا بل ځای وټاکئ.",
-    "notice_tlsFailed_title": "خوندي اتصال رد شو",
-    "notice_tlsFailed_message": "سرور د OpenVPN اتصال رد کړ. بیا هڅه وکړئ. که ستونزه دوام وکړي، تشخیص پیل کړئ.",
-    "notice_tunRejected_title": "Android د VPN انټرفېس رد کړ",
-    "notice_tunRejected_message": "Android د OpenVPN لخوا غوښتل شوي د شبکې تنظیمات رد کړل.",
-    "notice_openvpnStart_title": "OpenVPN پیل نشو",
     "notice_openvpnStart_message": "د OpenVPN انجن پیل بشپړ نشو. بیا هڅه وکړئ. که ستونزه دوام وکړي، له ملاتړ سره اړیکه ونیسئ.",
     "notice_diagnosticCode": "د تشخیص کوډ: {code}",
-    "notice_generic_title": "د VPN اتصال ناکام شو",
     "notice_generic_message": "یوه تېروتنه رامنځته شوه. وروسته بیا هڅه وکړئ.",
     "notice_controller_title": "{code, select, account_created_email_unavailable{حساب جوړ شو} password_reset_sent{د پټنوم د بیا تنظیمولو غوښتنه ترلاسه شوه} verification_email_sent{د تایید برېښنالیک ولېږل شو} location_migration_pending{د ځای بدلون روان دی} vpn_sign_in_required{ننوتل اړین دی} protocol_unavailable_at_location{پروتوکول شتون نلري} vpn_permission_denied{د VPN اجازه رد شوه} vpn_permission_other_vpn{بل VPN فعال دی} revoked_identity_device_limit{د وسیلو حد پوره شو} tunnel_start_unexpected{VPN پیل نشو} flutter_disconnect_timeout{قطع کېدل تایید نشو} flutter_disconnect_unexpected{قطع کېدل ناکام شو} device_revoked{وسیله لرې شوه} revoke_unexpected{وسیله لرې نشوه} identity_renewal_unexpected{هویت نوی نشو} openvpn_renewal_unexpected{OpenVPN نوی نشو} location_migration_blocked{د ځای بدلون مسدود شو} location_migration_slow{د ځای بدلون لا هم روان دی} location_migration_conflict{د ځای بدلون تازه کولو ته اړتیا لري} location_migration_verification_failed{د ځای بدلون تایید نشو} location_migration_device_changed{د ځای بدلون پر مهال وسیله بدله شوه} tunnel_stop_failed{د ځای بدلون شتون نلري} device_clock_ahead{د وسیلې ساعت مخکې دی} stealth_preference_unavailable{Stealth شتون نلري} stealth_update_required{Stealth ته تازه کول اړین دي} other{عملیه ناکامه شوه}}",
     "@notice_controller_title": {
@@ -356,7 +324,6 @@
     "protection_unknown": "د سیسټم ساتنه وګورئ",
     "protection_openSettings": "د Android تنظیمات خلاص کړئ",
     "protection_dialogTitle": "د شبکې ساتنه تنظیم کړئ",
-    "protection_dialogMessage": "Android د همېشه فعال VPN او له VPN بهر د اتصالاتو د مسدودولو اداره کوي. وګورئ چې FuzeVPN ټاکل شوی وي او د سیسټم په تنظیماتو کې مسدودول فعال کړئ.",
     "protection_dialogOpen": "تنظیمات خلاص کړئ",
     "session_systemProtectionNote": "که Android لا هم له VPN بهر ټرافیک مسدودوي، د دې ساتنې د کتلو یا بدلولو لپاره د سیسټم تنظیمات خلاص کړئ.",
     "diagnostics_title": "تشخیص",
@@ -447,7 +414,6 @@
     "locations_p2pBadge": "P2P اجازه لري",
     "locations_noP2p": "تر اوسه د P2P ځای نشته",
     "locations_noP2pHint": "اوس مهال په هېڅ سرور کې P2P ته اجازه نشته.",
-    "locations_results": "{count, plural, one{{count} ځای} other{{count} ځایونه}}",
     "locations_noResults": "هېڅ ځای ونه موندل شو",
     "locations_noResultsHint": "بل ښار یا هېواد وازمویئ.",
     "locations_noFavorites": "ستاسو خوښې، ستاسو لاس ته نږدې",
@@ -464,13 +430,6 @@
     "settings_help": "مرستې ته اړتیا لرئ؟",
     "settings_about": "د FuzeVPN په اړه",
     "diagnostics_heading": "د اتصال ستونزه درک کړئ",
-    "@locations_results": {
-      "placeholders": {
-        "count": {
-          "type": "int"
-        }
-      }
-    },
     "@locations_addFavorite": {
       "placeholders": {
         "name": {
@@ -481,14 +440,6 @@
     "@locations_removeFavorite": {
       "placeholders": {
         "name": {
-          "type": "String"
-        }
-      }
-    },
-    "devices_profileStatus": "{status, select, active{شتون لري} pending{چمتو کېږي} revoked{لرې شو} expired{ختم شوی} other{حالت شتون نلري}}",
-    "@devices_profileStatus": {
-      "placeholders": {
-        "status": {
           "type": "String"
         }
       }
@@ -555,7 +506,6 @@
       }
     },
     "locations_automaticSelection": "اتوماتیک ټاکنه",
-    "locations_cities": "ښارونه",
     "locations_servers": "سرورونه",
     "locations_viewCities": "د {name} ښارونه وګورئ",
     "@locations_viewCities": {
@@ -635,7 +585,6 @@
     "billing_title": "Fuze Premium",
     "billing_subtitle": "خپل VPN ګډون وټاکئ.",
     "billing_subscribe": "ګډون وکړئ",
-    "billing_choosePlan": "د دوام لپاره یو پلان وټاکئ.",
     "billing_monthly": "میاشتنی",
     "billing_yearly": "کلنی",
     "billing_continue": "د Google Play سره دوام ورکړئ",
@@ -702,7 +651,6 @@
     "guest_activationDescription": "ستاسو ګډون چمتو دی. خپل VPN وکاروئ او هر کله چې وغواړئ، حساب جوړ کړئ.",
     "guest_useVpn": "خپل VPN وکاروئ",
     "guest_loginRequired": "دا پیرود لا دمخه د FuzeVPN له یو حساب سره تړل شوی دی. خپل ګډون ته د لاسرسي لپاره همدې حساب ته ننوځئ.",
-    "guest_signOutWarning": "تاسو کولای شئ له همدې Google Play حساب سره د پیرودنو په بېرته راوړلو سره خپل ګډون بېرته ترلاسه کړئ.",
     "guest_profileUnavailable": "ستاسو حساب لا دمخه تړل شوی دی. د خپلو معلوماتو د کتلو او اداره کولو لپاره ننوځئ.",
     "billing_acceptance": "په دوام ورکولو سره، تاسو د کارونې شرایط او د محرمیت پالیسي منئ.",
     "guest_verifyEmailReminder": "د خپل حساب د خوندي کولو لپاره د خپل برېښنالیک پته تایید کړئ. تاسو کولای شئ خپل VPN کارولو ته دوام ورکړئ.",
@@ -716,7 +664,6 @@
     "guest_claimError": "ستاسو حساب جوړ نشو. تاسو کولای شئ خپل VPN کارولو ته دوام ورکړئ او وروسته بیا هڅه وکړئ.",
     "guest_secureStorageError": "ستاسو ناسته په دې وسیله کې خوندي نشوه. بیا هڅه وکړئ.",
     "guest_premiumRequired": "د خپل VPN د فعالولو لپاره یو ګډون وټاکئ.",
-    "welcome_viewPlans": "پلانونه وګورئ",
     "google_continue": "د Google سره دوام ورکړئ",
     "google_or": "یا",
     "google_title": "ستاسو FuzeVPN حساب",
@@ -732,7 +679,6 @@
     "google_emailInstructions": "د FuzeVPN برېښنالیک خلاص کړئ او د تایید کوډ ولیکئ.",
     "google_emailCode": "د برېښنالیک د تایید کوډ",
     "google_confirmEmail": "کوډ تایید کړئ",
-    "google_restart": "بل Google حساب وټاکئ",
     "google_resume": "دا هڅه وګورئ",
     "google_unavailable": "د Google له لارې ننوتل شتون نلري. تاسو کولای شئ برېښنالیک او پټنوم وکاروئ.",
     "google_expired": "دا هڅه ختمه شوې ده. دا لغوه کړئ او بیا پیل کړئ.",
@@ -740,11 +686,9 @@
     "google_error": "د Google له لارې ننوتل ناکام شو. بیا هڅه وکړئ؛ ستاسو اوسنی لاسرسی ساتل شوی دی.",
     "google_uncertain": "پایله تایید نشوه. دا هڅه وګورئ یا له بیا پیل مخکې یې لغوه کړئ.",
     "google_cancelFailed": "لغوه کول تایید نشو. له دې سکرین څخه د وتلو مخکې بیا د لغوه کولو هڅه وکړئ.",
-    "google_cancelled": "د Google له لارې ننوتل لغوه شو.",
     "google_selecting": "خپل Google حساب وټاکئ…",
     "google_verifying": "ستاسو د حساب کتنه روانه ده…",
     "google_emailUnavailable": "د تایید برېښنالیک ونه لېږل شو. وروسته بیا هڅه وکړئ.",
-    "google_emailSent": "د تایید برېښنالیک ولېږل شو. خپل ان باکس وګورئ.",
     "google_rateLimited": "مهرباني وکړئ، له بیا هڅې مخکې یو څه انتظار وکړئ.",
     "google_busy": "Google هغه مهال شتون نلري چې بله عملیه روانه وي (د VPN اتصال، حساب یا میلمه). کله چې بشپړه شي، بیا هڅه وکړئ؛ ستاسو اوسنی لاسرسی ساتل شوی دی.",
     "google_invalidPassword": "د FuzeVPN پټنوم ناسم دی. ستاسو اوسنی حساب ساتل شوی دی.",

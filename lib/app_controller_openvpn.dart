@@ -55,6 +55,9 @@ extension _OpenVpnCertificates on VpnAppController {
   /// A new short-lived one may already be due on receipt: wait at least half
   /// its lifetime since the last attempt, unless it has expired.
   Future<void> _renewDueOpenVpnCertificate() async {
+    // A renewal stops when the selected location changes: a late startup
+    // catalogue selects it first.
+    if (_startupCatalogue case final expected?) await expected;
     if (_disposed || _appInBackground) return;
     _renewalChecked = _timesHidden;
     final interrupted = _interruptedRenewal;

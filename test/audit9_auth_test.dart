@@ -12,6 +12,7 @@ import 'package:fuzevpn_ios/l10n/app_languages.dart';
 import 'package:fuzevpn_ios/l10n/app_localization_delegates.dart';
 
 import 'session/support/session_harness.dart';
+import 'support/google_sans.dart';
 import 'support/interface_harness.dart';
 
 const email = ValueKey('auth-login-email');
@@ -67,9 +68,7 @@ Future<void> fields(WidgetTester t) async {
 void main() {
   setUpAll(() async {
     await loadAppFonts();
-    await (FontLoader(
-      'Google Sans',
-    )..addFont(rootBundle.load('assets/fonts/GoogleSans-Variable.ttf'))).load();
+    await loadGoogleSans();
   });
   for (final google in [false, true]) {
     for (final isGuest in [true, false]) {

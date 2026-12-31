@@ -271,13 +271,9 @@ class VpnAppController extends ChangeNotifier {
     syncAccount: true,
   );
   bool get favoritesSaveFailed => _favorites.saveFailed;
-  set favoritesSaveFailed(bool value) => _favorites.saveFailed = value;
   bool get favoritesLoadFailed => _favorites.loadFailed;
-  set favoritesLoadFailed(bool value) => _favorites.loadFailed = value;
   bool get excludedAppsLoadFailed => _exclusions.loadFailed;
-  set excludedAppsLoadFailed(bool value) => _exclusions.loadFailed = value;
   bool get excludedAppsSaveFailed => _exclusions.saveFailed;
-  set excludedAppsSaveFailed(bool value) => _exclusions.saveFailed = value;
   // The packages of the launcher's last answer; null until read.
   Set<String>? _launcherApps;
   // Ad blocker (app_controller_ad_blocker.dart), for one account session.
@@ -422,11 +418,8 @@ class VpnAppController extends ChangeNotifier {
     return deferral != null && identical(deferral.session, _session);
   }
 
-  // A registered admission (this process's, or one stored unscoped), even
-  // expired or never restored, is an explicit intent to leave the guest.
-  AuthSession? _registeredSession;
-  // Set while that intent cannot durably revoke guest recovery: no automatic
-  // guest admission may run behind it in this process.
+  // Set while a registered admission cannot durably revoke guest recovery: no
+  // automatic guest admission may run behind it in this process.
   bool _guestRecoveryBlocked = false;
   bool? _guestObservedAccess;
   // The subscription after which the profile was last asked for.
@@ -763,6 +756,8 @@ class VpnAppController extends ChangeNotifier {
   ({String scope, DateTime notAfter, DateTime started})? _automaticRenewal;
   // [_timesHidden] when the app last looked for a certificate due.
   int _renewalChecked = 0;
+  // The startup catalogue still expected, until it is published or fails.
+  Future<void>? _startupCatalogue;
 
   /// The API may have acted on a request whose answer never came: the
   /// transport failed, a success could not be read, or a gateway answered in
@@ -1380,8 +1375,9 @@ class VpnAppController extends ChangeNotifier {
   int _authenticationGeneration = 0;
   bool get _isAuthenticating => _authenticationOwner != null;
   bool get isAuthenticating => _isAuthenticating || _hasPendingProviderIntent;
-  // For tests: true marks an attempt no request of this controller owns
-  // (a real attempt in flight keeps its ownership); false ends any attempt.
+  // True marks an attempt no request of this controller owns (a real attempt
+  // in flight keeps its ownership); false ends any attempt.
+  @visibleForTesting
   set isAuthenticating(bool value) =>
       _authenticationOwner = value ? _authenticationOwner ?? Object() : null;
 
@@ -1516,8 +1512,6 @@ class VpnAppController extends ChangeNotifier {
       locationMigration?.status.isPending ?? false;
   bool get isLocationMigrationLocked =>
       locationMigration != null || isStartingLocationMigration;
-  bool get hasBlockedLocationMigration =>
-      locationMigration?.status == LocationMigrationStatus.blocked;
   bool get supportsSystemProtectionSettings =>
       PlatformFeatures.supportsSystemProtection &&
       _tunnel is VpnSystemProtectionGateway;
@@ -1656,13 +1650,17 @@ class VpnAppController extends ChangeNotifier {
       // the requests below.
       notifyListeners();
       // The public catalogue is requested before the stored account and
-      // published after it: the startup page lasts the longer of the two
-      // requests, not their sum.
+      // published after it. The startup page lasts the longer of the two
+      // requests, but a catalogue that stays silent does not hold it: the
+      // answer is then published on the page shown.
       final publishCatalogue = _startStartupCatalogue(savedLocation);
       try {
         if (!await _restoreStoredSession(operation)) return;
       } finally {
-        await publishCatalogue();
+        final published = _startupCatalogue = publishCatalogue().whenComplete(
+          () => _startupCatalogue = null,
+        );
+        await published.timeout(const Duration(seconds: 2), onTimeout: () {});
       }
       if (_session == null && pending?.isComplete == true && _sessionExpired) {
         _showSessionExpiredNotice();
@@ -1791,7 +1789,6 @@ class VpnAppController extends ChangeNotifier {
                 !identical(_connectionOwner, _catalogueAttemptOwner)) ||
             isLocationMigrationLocked,
       );
-      if (_catalogueLoaded && _isShown(_locationsFailure)) notice = null;
     } on ApiFailure catch (error) {
       if (!isCurrent()) return;
       _delayListRetry(error, devices: false);
@@ -1840,6 +1837,7 @@ class VpnAppController extends ChangeNotifier {
     required bool keepSelection,
   }) {
     _setCatalogue(_filterCapacityRejections(received, capacityGeneration));
+    if (_catalogueLoaded && _isShown(_locationsFailure)) notice = null;
     final bool selectionChanged =
         selectionGeneration != _locationSelectionGeneration;
     final Location? registered = _registeredLocation;
@@ -1938,13 +1936,20 @@ class VpnAppController extends ChangeNotifier {
       if (_disposed) return;
       // Taken after the restoration: a session end or a new guest scope
       // meanwhile does not drop this public catalogue.
+      final SessionOperation operation = _sessionOperation;
       final int generation = ++_locationsRefreshGeneration;
       bool isCurrent() =>
           !_disposed && generation == _locationsRefreshGeneration;
       isLoadingLocations = true;
       try {
         final List<Location> received = await request;
-        if (!isCurrent()) return;
+        // A connection asked meanwhile reads another one: this answer still
+        // serves the same session, but never replaces a newer one.
+        if (!isCurrent() &&
+            (!operation.isCurrent ||
+                generation <= _publishedCatalogueGeneration)) {
+          return;
+        }
         _publishLocations(
           received,
           capacityGeneration: capacityGeneration,
@@ -1964,12 +1969,10 @@ class VpnAppController extends ChangeNotifier {
       } catch (_) {
         // Like a failure: a later restoration, resume or refresh loads it.
       } finally {
-        if (isCurrent()) {
-          isLoadingLocations = false;
-          // A session ended or replaced meanwhile leaves no later notify: a
-          // home admitted while this request was pending repaints here.
-          notifyListeners();
-        }
+        if (isCurrent()) isLoadingLocations = false;
+        // A session ended or replaced meanwhile leaves no later notify: a
+        // home admitted while this request was pending repaints here.
+        if (!_disposed) notifyListeners();
       }
       if (!isSignedIn) return;
       _reloadCatalogueIfMissing();
@@ -2370,6 +2373,9 @@ class VpnAppController extends ChangeNotifier {
     }
   }
 
+  /// Selects without connecting: the app itself always connects to the location
+  /// chosen, by [changeLocationAndConnect].
+  @visibleForTesting
   Future<void> selectLocation(Location location) async {
     if (needsStopConfirmation) return;
     _cancelLocationChange();
@@ -3082,6 +3088,9 @@ class VpnAppController extends ChangeNotifier {
     _appInBackground = hidden;
     if (hidden) _timesHidden++;
     if (hidden && _unsavedReviewPrompt != null) _updateReviewPrompt();
+    // A suspended app closes no idle connection: one kept until its return
+    // may be dead, and the first request would wait for its whole timeout.
+    if (hidden && PlatformFeatures.isIos) _dropTunnelConnections();
     if (!_disposed) _syncTunnelMetricsTimer();
     _billing.onAppPaused();
   }
@@ -3393,56 +3402,17 @@ class VpnAppController extends ChangeNotifier {
     return true;
   }
 
-  Future<void> resetRevokedIdentity() async {
-    final operation = _sessionOperation;
-    if (_amneziaKeyRevoked || hasAmneziaProfile) return;
-    if (!operation.isCurrent || !_identityWorkIdle) return;
-    final owner = _identityMutation = _IdentityMutation();
-    try {
-      if (!isSignedIn) return;
-      final account = profile!.userId;
-      final target = _identityScope(currentDeviceId);
-      await disconnect();
-      target.check();
-      try {
-        await _replaceRevokedLocalIdentity(account);
-        _releaseIdentity(owner);
-        await connect();
-        operation.check();
-      } on SessionOperationCancelled {
-        rethrow;
-      } catch (_) {
-        operation.check();
-        notice = _controllerNotice(
-          'identity_renewal_unexpected',
-          diagnosticCode: 'APP-IDENTITY · identity_renewal_unexpected',
-        );
-        notifyListeners();
-      }
-    } on SessionOperationCancelled {
-      return;
-    } finally {
-      if (_releaseIdentity(owner) && operation.isCurrent) notifyListeners();
-    }
-  }
-
-  // A manual reset and a replacement during activation must erase exactly
-  // the same binding, in the same order. Only activation keeps an IP attempt.
+  /// Erases the local identity of a device the API no longer knows, during
+  /// the activation that replaces it.
   Future<void> _replaceRevokedLocalIdentity(
     String userId, {
-    _MigrationContext? migrationContext,
-    IpActivationAttempt? networkAttempt,
+    required _MigrationContext? migrationContext,
+    required IpActivationAttempt networkAttempt,
   }) async {
     final operation = _sessionOperation;
     final deviceId = currentDeviceId;
     final target = _identityScope(deviceId);
-    void check() {
-      if (networkAttempt == null) {
-        target.check();
-      } else {
-        _checkAttempt(operation, networkAttempt, migrationContext);
-      }
-    }
+    void check() => _checkAttempt(operation, networkAttempt, migrationContext);
 
     check();
     await _tunnel.clearAccountIdentity(
@@ -3472,12 +3442,13 @@ class VpnAppController extends ChangeNotifier {
     }
     currentDeviceId = null;
     networkAttempt
-      ?..deviceId = null
+      ..deviceId = null
       ..deviceEpoch = _deviceEpoch;
     _resetMigration();
     notice = null;
   }
 
+  @visibleForTesting
   Future<void> renewOpenVpnProfile() => _renewOpenVpnProfile();
 
   Future<void> signOut() => _signOut();
@@ -3679,7 +3650,6 @@ class VpnAppController extends ChangeNotifier {
     }
     _storedSessionUnreadable = false;
     _storedReadOwner = null;
-    _registeredSession = null;
     _offlineStart = null;
     _devicesRetry = null;
     // Cancellation releases connection work without rebinding a migration
@@ -3977,11 +3947,12 @@ class VpnAppController extends ChangeNotifier {
     operation.check();
     checkAuthorization();
     _issuedSession = session;
-    _registeredSession = session;
     _storedSessionUnreadable = false;
     _session = session;
     _pendingVerificationNeeded = verificationNeeded;
-    _identityOf(session)!.verificationEmailUnsent = verificationEmailUnsent;
+    _identityOf(session)!
+      ..registered = true
+      ..verificationEmailUnsent = verificationEmailUnsent;
     return _restoreAccount(
       verificationNeeded: verificationNeeded,
       notify: false,
@@ -4644,6 +4615,13 @@ class VpnAppController extends ChangeNotifier {
 
   Future<void> _refreshTunnelMetrics() async {
     _publishTunnelPresentation();
+    // Runner publishes a sample every second: only a late one is read.
+    final DateTime? observed = tunnelState.observedAt;
+    if (PlatformFeatures.isIos &&
+        observed != null &&
+        DateTime.now().difference(observed).abs() < const Duration(seconds: 2)) {
+      return;
+    }
     if (isConnecting || _tunnelMetricsRefreshInFlight || !_hasTunnelMetrics) {
       return;
     }
@@ -4977,7 +4955,6 @@ class VpnAppController extends ChangeNotifier {
     // Preserve identity across a rotation. Listeners can synchronously
     // replace this session, so recheck before resolving a deletion doubt.
     _sessionIdentities[next] = identity;
-    if (identical(_registeredSession, previous)) _registeredSession = next;
     _session = next;
     notifyListeners();
     if (changed && _currentDeletionDoubt?.guest == false && current()) {
@@ -5075,7 +5052,7 @@ class VpnAppController extends ChangeNotifier {
     }
     // An expiry preserves guest recovery. Keep the pending personal admission
     // until the opt-out survives a relaunch, just as on the initial read.
-    if (identical(current, _registeredSession)) {
+    if (identity.registered) {
       if (!await _confirmGuestOptOut(operation)) return false;
       operation.check();
     }
@@ -5395,11 +5372,11 @@ class VpnAppController extends ChangeNotifier {
   Future<bool> _suggestsStealth(ApiFailure failure, String? locationId) async {
     if (failure is! ApiNetworkException ||
         locationId == null ||
-        effectiveProtocolPreference != ProtocolPreference.wireGuard ||
+        protocolPreference != ProtocolPreference.wireGuard ||
         !await _stealthCacheProposable()) {
       return false;
     }
-    return effectiveProtocolPreference == ProtocolPreference.wireGuard &&
+    return protocolPreference == ProtocolPreference.wireGuard &&
         _stealth?.cache?.locationId == locationId;
   }
 
@@ -5644,6 +5621,9 @@ enum _AccessRenewal { unknown, classic, renewable }
 /// token renewal.
 class _SessionIdentity {
   _AccessRenewal renewal = _AccessRenewal.unknown;
+  // A registered admission (this process's, or one stored unscoped), even
+  // expired or never restored, is an explicit intent to leave the guest.
+  bool registered = false;
   bool verificationEmailUnsent = false;
   bool reminderWritePending = false;
 

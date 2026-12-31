@@ -25,7 +25,6 @@
     "nav_connection": "Připojení",
     "nav_locations": "Lokality",
     "nav_account": "Účet",
-    "nav_devices": "Zařízení",
     "nav_settings": "Nastavení",
     "action_refresh": "Obnovit",
     "auth_tab_login": "Přihlásit se",
@@ -83,7 +82,6 @@
     "passwordReset_send": "Odeslat odkaz",
     "connection_title": "Vaše připojení",
     "connection_subtitle": "Vyberte lokalitu a poté zapněte VPN.",
-    "connection_prepare": "Jste připraveni se připojit?",
     "connection_advancedOptions": "Pokročilé možnosti",
     "splitTunnel_title": "Aplikace mimo VPN",
     "splitTunnel_allInVpn": "Všechny aplikace používají VPN.",
@@ -157,12 +155,8 @@
     "status_idle": "Odpojeno",
     "status_idleDetail": "Připojte VPN a ochraňte své připojení.",
     "trust_note": "Zavření aplikace VPN nezastaví. Zastavíte ji pomocí možnosti Odpojit.",
-    "locations_none": "V tuto chvíli nejsou k dispozici žádné lokality.",
     "locations_available": "Vyberte svou další lokalitu.",
     "locations_selected": "Vybraná lokalita",
-    "locations_select": "Vybrat tuto lokalitu",
-    "locations_lockedTunnel": "Chcete-li změnit lokalitu, odpojte VPN.",
-    "locations_lockedMigration": "Počkejte na dokončení změny lokality.",
     "devices_title": "Vaše zařízení",
     "devices_used": "{count} / {limit} zařízení",
     "devices_refresh": "Obnovit zařízení",
@@ -197,10 +191,6 @@
     "theme_light": "Světlý",
     "theme_dark": "Tmavý",
     "language_system": "Jazyk zařízení",
-    "language_fr": "Français",
-    "language_en": "English",
-    "language_es": "Español",
-    "language_de": "Deutsch",
     "dialog_removeDevice": "Odebrat toto zařízení?",
     "dialog_removeCurrent": "Toto zařízení se odpojí od VPN a ztratí přístup. Data jeho připojení VPN budou odstraněna po potvrzení serverem.",
     "dialog_removeOther": "Přístup VPN pro zařízení „{name}“ bude zrušen. Tuto akci nelze vrátit.",
@@ -214,37 +204,15 @@
     "action_update": "Aktualizovat",
     "action_signOut": "Odhlásit se",
     "notice_close": "Zavřít oznámení",
-    "notice_sessionExpired_title": "Relace vypršela",
     "notice_sessionExpired_message": "Platnost vaší relace vypršela. Přihlaste se znovu.",
-    "notice_connectionFailed_title": "Připojení se nezdařilo",
     "notice_invalidCredentials_message": "E-mailová adresa nebo heslo jsou nesprávné.",
-    "notice_emailVerification_title": "Vyžadováno potvrzení e-mailu",
-    "notice_emailVerification_message": "Před přidáním zařízení VPN potvrďte svou e-mailovou adresu.",
-    "notice_rateLimited_title": "Příliš mnoho pokusů",
     "notice_deviceLimit_title": "Dosažen limit zařízení",
-    "notice_deviceLimit_message": "Před přidáním dalšího zařízení odeberte některé stávající zařízení.",
-    "notice_identityRenewal_title": "Identitu VPN je nutné obnovit",
-    "notice_identityRenewal_message": "Tato identita byla odstraněna. Vytvořte novou místní identitu.",
-    "notice_migrationPending_title": "Probíhá změna lokality",
-    "notice_migrationPending_message": "Změna lokality již probíhá.",
-    "notice_migrationBlocked_title": "Změna lokality zablokována",
-    "notice_migrationBlocked_message": "Změna lokality vyžaduje zásah serveru. Zkuste to později nebo kontaktujte podporu.",
     "notice_targetUnavailable_title": "Server je dočasně nedostupný",
     "notice_targetUnavailable_message": "Tento server je dočasně nedostupný.",
-    "notice_networkUnavailable_title": "Internetové připojení není k dispozici",
-    "notice_networkUnavailable_message": "Zkontrolujte své připojení a zkuste to znovu.",
     "notice_permissionDenied_title": "Oprávnění VPN zamítnuto",
     "notice_permissionDenied_message": "Spusťte připojení znovu a přijměte požadavek systému Android na oprávnění.",
-    "notice_wireguardTimeout_title": "Server neodpovídá",
-    "notice_wireguardTimeout_message": "Připojení WireGuard trvalo příliš dlouho. Zkuste to znovu nebo vyberte jinou lokalitu.",
-    "notice_tlsFailed_title": "Zabezpečené připojení odmítnuto",
-    "notice_tlsFailed_message": "Server nepřijal připojení OpenVPN. Zkuste to znovu. Pokud problém přetrvá, spusťte diagnostiku.",
-    "notice_tunRejected_title": "Android odmítl rozhraní VPN",
-    "notice_tunRejected_message": "Android odmítl síťovou konfiguraci požadovanou OpenVPN.",
-    "notice_openvpnStart_title": "OpenVPN se nepodařilo spustit",
     "notice_openvpnStart_message": "Modul OpenVPN nedokázal dokončit spouštění. Zkuste to znovu. Pokud problém přetrvá, kontaktujte podporu.",
     "notice_diagnosticCode": "Diagnostický kód: {code}",
-    "notice_generic_title": "Připojení VPN se nezdařilo",
     "notice_generic_message": "Došlo k chybě. Zkuste to později.",
     "notice_controller_title": "{code, select, account_created_email_unavailable{Účet byl vytvořen} password_reset_sent{Žádost o obnovení hesla přijata} verification_email_sent{Ověřovací e-mail odeslán} location_migration_pending{Probíhá změna lokality} vpn_sign_in_required{Vyžadováno přihlášení} protocol_unavailable_at_location{Protokol není k dispozici} vpn_permission_denied{Oprávnění VPN zamítnuto} vpn_permission_other_vpn{Je aktivní jiná VPN} revoked_identity_device_limit{Dosažen limit zařízení} tunnel_start_unexpected{VPN se nepodařilo spustit} flutter_disconnect_timeout{Odpojení nebylo potvrzeno} flutter_disconnect_unexpected{Odpojení se nezdařilo} device_revoked{Zařízení odebráno} revoke_unexpected{Zařízení se nepodařilo odebrat} identity_renewal_unexpected{Identitu se nepodařilo obnovit} openvpn_renewal_unexpected{OpenVPN se nepodařilo obnovit} location_migration_blocked{Změna lokality zablokována} location_migration_slow{Změna lokality stále probíhá} location_migration_conflict{Změnu lokality je nutné obnovit} location_migration_verification_failed{Změna lokality nebyla potvrzena} location_migration_device_changed{Během změny lokality se zařízení změnilo} tunnel_stop_failed{Změna lokality není k dispozici} device_clock_ahead{Hodiny zařízení se předbíhají} stealth_preference_unavailable{Stealth není dostupný} stealth_update_required{Pro Stealth je nutná aktualizace} other{Operace se nezdařila}}",
     "@notice_controller_title": {
@@ -356,7 +324,6 @@
     "protection_unknown": "Zkontrolovat systémovou ochranu",
     "protection_openSettings": "Otevřít nastavení Androidu",
     "protection_dialogTitle": "Nastavení ochrany sítě",
-    "protection_dialogMessage": "Android spravuje VPN stále zapnutou a blokování připojení mimo VPN. Zkontrolujte, že je vybrána FuzeVPN, a zapněte blokování v nastavení systému.",
     "protection_dialogOpen": "Otevřít nastavení",
     "session_systemProtectionNote": "Pokud Android stále blokuje provoz mimo VPN, otevřete nastavení systému a tuto ochranu zkontrolujte nebo změňte.",
     "diagnostics_title": "Diagnostika",
@@ -447,7 +414,6 @@
     "locations_p2pBadge": "P2P povoleno",
     "locations_noP2p": "Zatím žádné lokality s P2P",
     "locations_noP2pHint": "P2P teď není povoleno na žádném serveru.",
-    "locations_results": "{count, plural, one{{count} lokalita} few{{count} lokality} other{{count} lokalit}}",
     "locations_noResults": "Nebyly nalezeny žádné lokality",
     "locations_noResultsHint": "Zkuste jiné město nebo zemi.",
     "locations_noFavorites": "Vaše oblíbené lokality na dosah",
@@ -464,13 +430,6 @@
     "settings_help": "Potřebujete pomoc?",
     "settings_about": "O aplikaci FuzeVPN",
     "diagnostics_heading": "Zjistěte příčinu problému s připojením",
-    "@locations_results": {
-      "placeholders": {
-        "count": {
-          "type": "int"
-        }
-      }
-    },
     "@locations_addFavorite": {
       "placeholders": {
         "name": {
@@ -481,14 +440,6 @@
     "@locations_removeFavorite": {
       "placeholders": {
         "name": {
-          "type": "String"
-        }
-      }
-    },
-    "devices_profileStatus": "{status, select, active{K dispozici} pending{Příprava} revoked{Odebráno} expired{Platnost vypršela} other{Stav není k dispozici}}",
-    "@devices_profileStatus": {
-      "placeholders": {
-        "status": {
           "type": "String"
         }
       }
@@ -555,7 +506,6 @@
       }
     },
     "locations_automaticSelection": "Automatický výběr",
-    "locations_cities": "Města",
     "locations_servers": "Servery",
     "locations_viewCities": "Zobrazit města v zemi {name}",
     "@locations_viewCities": {
@@ -635,7 +585,6 @@
     "billing_title": "Fuze Premium",
     "billing_subtitle": "Vyberte si předplatné VPN.",
     "billing_subscribe": "Předplatit",
-    "billing_choosePlan": "Pokračujte výběrem tarifu.",
     "billing_monthly": "Měsíční",
     "billing_yearly": "Roční",
     "billing_continue": "Pokračovat přes Google Play",
@@ -702,7 +651,6 @@
     "guest_activationDescription": "Vaše předplatné je připraveno. Používejte VPN a účet si vytvořte, kdykoli budete chtít.",
     "guest_useVpn": "Použít mou VPN",
     "guest_loginRequired": "Tento nákup je již propojen s účtem FuzeVPN. Přihlaste se k tomuto účtu a využijte své předplatné.",
-    "guest_signOutWarning": "Předplatné můžete obnovit obnovením nákupů pomocí stejného účtu Google Play.",
     "guest_profileUnavailable": "Váš účet je již propojen. Přihlaste se a zobrazte nebo spravujte své údaje.",
     "billing_acceptance": "Pokračováním přijímáte Podmínky používání a Zásady ochrany osobních údajů.",
     "guest_verifyEmailReminder": "Potvrďte e-mailovou adresu a zabezpečte svůj účet. VPN můžete používat i nadále.",
@@ -716,7 +664,6 @@
     "guest_claimError": "Účet se nepodařilo vytvořit. VPN můžete používat i nadále a zkusit to znovu později.",
     "guest_secureStorageError": "Relaci se nepodařilo bezpečně uložit v tomto zařízení. Zkuste to znovu.",
     "guest_premiumRequired": "Vyberte předplatné a aktivujte VPN.",
-    "welcome_viewPlans": "Zobrazit plány",
     "google_continue": "Pokračovat přes Google",
     "google_or": "nebo",
     "google_title": "Váš účet FuzeVPN",
@@ -732,7 +679,6 @@
     "google_emailInstructions": "Otevřete e-mail od FuzeVPN a zadejte potvrzovací kód.",
     "google_emailCode": "Potvrzovací kód z e-mailu",
     "google_confirmEmail": "Potvrdit kód",
-    "google_restart": "Vybrat jiný účet Google",
     "google_resume": "Ověřit tento pokus",
     "google_unavailable": "Přihlášení Google není dostupné. Můžete použít e-mail a heslo.",
     "google_expired": "Platnost tohoto pokusu vypršela. Zrušte jej a začněte znovu.",
@@ -740,11 +686,9 @@
     "google_error": "Přihlášení Google se nezdařilo. Zkuste to znovu; současný přístup zůstává zachován.",
     "google_uncertain": "Výsledek nelze potvrdit. Ověřte tento pokus nebo jej zrušte před novým začátkem.",
     "google_cancelFailed": "Zrušení nelze potvrdit. Před opuštěním obrazovky zkuste znovu zrušit.",
-    "google_cancelled": "Přihlášení Google zrušeno.",
     "google_selecting": "Vyberte účet Google…",
     "google_verifying": "Ověřování účtu…",
     "google_emailUnavailable": "Potvrzovací e-mail nelze odeslat. Zkuste to později.",
-    "google_emailSent": "Potvrzovací e-mail odeslán. Zkontrolujte doručenou poštu.",
     "google_rateLimited": "Před dalším pokusem vyčkejte.",
     "google_busy": "Google není k dispozici, dokud probíhá jiná operace (připojení VPN, účet nebo host). Zkuste to znovu po jejím dokončení; váš současný přístup zůstane zachován.",
     "google_invalidPassword": "Heslo FuzeVPN je nesprávné. Současný účet zůstává zachován.",

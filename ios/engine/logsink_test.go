@@ -47,9 +47,9 @@ var (
 // allLogCodes lists every code the engine can emit (tests check the shape).
 var allLogCodes = []string{
 	logWGTunIO, logWGConfig, logWGStart, logWGBind, logWGSend, logWGHandshake, logWGEngineError,
-	logAWGInvalidConfig, logWGInvalidConfig, logTunOpenFailed, logProbePassed, logProbeHTTPFailed,
-	logProbeDNSFailed, logXrayError, logXrayWarning, logXrayDialRefused, logXrayBindFailed,
-	logXrayStopTimeout, logXrayVersionMismatch,
+	logAWGInvalidConfig, logWGInvalidConfig, logTunOpenFailed, logProbePassed, logProbeDNSFailed,
+	logXrayError, logXrayWarning, logXrayDialRefused, logXrayBindFailed, logXrayStopTimeout,
+	logXrayVersionMismatch,
 }
 
 func TestLogCodesAreFixedIdentifiers(t *testing.T) {

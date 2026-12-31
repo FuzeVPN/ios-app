@@ -84,9 +84,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get nav_account => '계정';
 
   @override
-  String get nav_devices => '기기';
-
-  @override
   String get nav_settings => '설정';
 
   @override
@@ -230,9 +227,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get connection_subtitle => '위치를 선택한 다음 VPN을 켜세요.';
-
-  @override
-  String get connection_prepare => '연결할 준비가 되었나요?';
 
   @override
   String get connection_advancedOptions => '고급 옵션';
@@ -478,22 +472,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get trust_note => '앱을 닫아도 VPN은 중지되지 않습니다. 중지하려면 연결 탭에서 연결 해제를 사용하세요.';
 
   @override
-  String get locations_none => '현재 사용할 수 있는 위치가 없습니다.';
-
-  @override
   String get locations_available => '다음 위치를 선택하세요.';
 
   @override
   String get locations_selected => '선택한 위치';
-
-  @override
-  String get locations_select => '이 위치 선택';
-
-  @override
-  String get locations_lockedTunnel => '위치를 변경하려면 VPN 연결을 해제하세요.';
-
-  @override
-  String get locations_lockedMigration => '위치 변경이 완료될 때까지 기다리세요.';
 
   @override
   String get devices_title => '내 기기';
@@ -584,18 +566,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get language_system => '기기 언어';
 
   @override
-  String get language_fr => '프랑스어';
-
-  @override
-  String get language_en => '영어';
-
-  @override
-  String get language_es => '스페인어';
-
-  @override
-  String get language_de => '독일어';
-
-  @override
   String get dialog_removeDevice => '이 기기를 삭제하시겠습니까?';
 
   @override
@@ -639,64 +609,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get notice_close => '메시지 닫기';
 
   @override
-  String get notice_sessionExpired_title => '세션 만료';
-
-  @override
   String get notice_sessionExpired_message => '세션이 만료되었습니다. 다시 로그인하세요.';
-
-  @override
-  String get notice_connectionFailed_title => '연결 실패';
 
   @override
   String get notice_invalidCredentials_message => '이메일 주소 또는 비밀번호가 올바르지 않습니다.';
 
   @override
-  String get notice_emailVerification_title => '이메일 확인 필요';
-
-  @override
-  String get notice_emailVerification_message =>
-      'VPN 기기를 추가하기 전에 이메일 주소를 확인하세요.';
-
-  @override
-  String get notice_rateLimited_title => '시도 횟수 초과';
-
-  @override
   String get notice_deviceLimit_title => '기기 한도에 도달함';
-
-  @override
-  String get notice_deviceLimit_message => '다른 기기를 추가하기 전에 기존 기기를 삭제하세요.';
-
-  @override
-  String get notice_identityRenewal_title => 'VPN 신원을 갱신해야 함';
-
-  @override
-  String get notice_identityRenewal_message =>
-      '이 신원은 삭제되었습니다. 새로운 로컬 신원을 만드세요.';
-
-  @override
-  String get notice_migrationPending_title => '위치 변경 진행 중';
-
-  @override
-  String get notice_migrationPending_message => '이미 위치 변경이 진행 중입니다.';
-
-  @override
-  String get notice_migrationBlocked_title => '위치 변경 차단됨';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      '위치를 변경하려면 서버 개입이 필요합니다. 나중에 다시 시도하거나 지원팀에 문의하세요.';
 
   @override
   String get notice_targetUnavailable_title => '서버를 일시적으로 사용할 수 없음';
 
   @override
   String get notice_targetUnavailable_message => '이 서버는 일시적으로 사용할 수 없습니다.';
-
-  @override
-  String get notice_networkUnavailable_title => '인터넷 연결을 사용할 수 없음';
-
-  @override
-  String get notice_networkUnavailable_message => '연결을 확인한 후 다시 시도하세요.';
 
   @override
   String get notice_permissionDenied_title => 'VPN 권한 거부됨';
@@ -706,30 +631,6 @@ class AppLocalizationsKo extends AppLocalizations {
       '연결을 다시 시작하고 Android 권한 요청을 승인하세요.';
 
   @override
-  String get notice_wireguardTimeout_title => '서버가 응답하지 않음';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'WireGuard 연결에 시간이 너무 오래 걸렸습니다. 다시 시도하거나 다른 위치를 선택하세요.';
-
-  @override
-  String get notice_tlsFailed_title => '보안 연결 거부됨';
-
-  @override
-  String get notice_tlsFailed_message =>
-      '서버가 OpenVPN 연결을 수락하지 않았습니다. 다시 시도하세요. 문제가 계속되면 진단을 실행하세요.';
-
-  @override
-  String get notice_tunRejected_title => 'Android에서 VPN 인터페이스를 거부함';
-
-  @override
-  String get notice_tunRejected_message =>
-      'Android에서 OpenVPN이 요청한 네트워크 구성을 거부했습니다.';
-
-  @override
-  String get notice_openvpnStart_title => 'OpenVPN을 시작할 수 없음';
-
-  @override
   String get notice_openvpnStart_message =>
       'OpenVPN 엔진을 시작하지 못했습니다. 다시 시도하세요. 문제가 계속되면 지원팀에 문의하세요.';
 
@@ -737,9 +638,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return '진단 코드: $code';
   }
-
-  @override
-  String get notice_generic_title => 'VPN 연결 실패';
 
   @override
   String get notice_generic_message => '오류가 발생했습니다. 나중에 다시 시도하세요.';
@@ -1359,10 +1257,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get protection_dialogTitle => '네트워크 보호 설정';
 
   @override
-  String get protection_dialogMessage =>
-      'Android는 항상 사용 VPN과 VPN 외부의 연결 차단을 관리합니다. FuzeVPN이 선택되어 있는지 확인하고 시스템 설정에서 차단을 활성화하세요.';
-
-  @override
   String get protection_dialogOpen => '설정 열기';
 
   @override
@@ -1547,17 +1441,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get locations_noP2pHint => '현재 P2P가 허용된 서버가 없습니다.';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '위치 $count개',
-      one: '위치 $count개',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => '위치를 찾을 수 없음';
 
   @override
@@ -1608,18 +1491,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get diagnostics_heading => '연결 문제 이해하기';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': '사용 가능',
-      'pending': '준비 중',
-      'revoked': '삭제됨',
-      'expired': '만료됨',
-      'other': '상태를 사용할 수 없음',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => '환경설정이 저장되지 않음';
@@ -1786,9 +1657,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get locations_automaticSelection => '자동 선택';
 
   @override
-  String get locations_cities => '도시';
-
-  @override
   String get locations_servers => '서버';
 
   @override
@@ -1890,9 +1758,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get billing_subscribe => '구독하기';
-
-  @override
-  String get billing_choosePlan => '계속하려면 요금제를 선택하세요.';
 
   @override
   String get billing_monthly => '월간';
@@ -2092,10 +1957,6 @@ class AppLocalizationsKo extends AppLocalizations {
       '이 구매는 이미 FuzeVPN 계정에 연결되어 있습니다. 해당 계정에 로그인하여 구독을 이용하세요.';
 
   @override
-  String get guest_signOutWarning =>
-      '같은 Google Play 계정으로 구매를 복원하면 구독을 복구할 수 있습니다.';
-
-  @override
   String get guest_profileUnavailable =>
       '계정이 이미 연결되어 있습니다. 로그인하여 정보를 확인하고 관리하세요.';
 
@@ -2143,9 +2004,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get guest_premiumRequired => 'VPN을 활성화하려면 구독을 선택하세요.';
-
-  @override
-  String get welcome_viewPlans => '요금제 보기';
 
   @override
   String get google_continue => 'Google로 계속하기';
@@ -2196,9 +2054,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get google_confirmEmail => '코드 확인';
 
   @override
-  String get google_restart => '다른 Google 계정 선택';
-
-  @override
   String get google_resume => '이번 시도 확인';
 
   @override
@@ -2223,9 +2078,6 @@ class AppLocalizationsKo extends AppLocalizations {
       '취소를 확인할 수 없습니다. 이 화면을 나가기 전에 취소를 다시 시도하세요.';
 
   @override
-  String get google_cancelled => 'Google 로그인이 취소되었습니다.';
-
-  @override
   String get google_selecting => 'Google 계정을 선택하세요…';
 
   @override
@@ -2233,9 +2085,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get google_emailUnavailable => '확인 이메일을 보내지 못했습니다. 나중에 다시 시도하세요.';
-
-  @override
-  String get google_emailSent => '확인 이메일을 보냈습니다. 받은편지함을 확인하세요.';
 
   @override
   String get google_rateLimited => '잠시 기다린 후 다시 시도하세요.';

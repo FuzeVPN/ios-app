@@ -25,7 +25,6 @@
     "nav_connection": "Bağlantı",
     "nav_locations": "Konumlar",
     "nav_account": "Hesap",
-    "nav_devices": "Cihazlar",
     "nav_settings": "Ayarlar",
     "action_refresh": "Yenile",
     "auth_tab_login": "Oturum aç",
@@ -83,7 +82,6 @@
     "passwordReset_send": "Bağlantıyı gönder",
     "connection_title": "Bağlantınız",
     "connection_subtitle": "Bir konum seçin, ardından VPN'inizi açın.",
-    "connection_prepare": "Bağlanmaya hazır mısınız?",
     "connection_advancedOptions": "Gelişmiş seçenekler",
     "splitTunnel_title": "VPN dışındaki uygulamalar",
     "splitTunnel_allInVpn": "Tüm uygulamalar VPN'i kullanıyor.",
@@ -157,12 +155,8 @@
     "status_idle": "Bağlantı kesildi",
     "status_idleDetail": "Bağlantınızı korumak için VPN'e bağlanın.",
     "trust_note": "Uygulamayı kapatmak VPN'i durdurmaz. Durdurmak için Bağlantıyı kes seçeneğini kullanın.",
-    "locations_none": "Şu anda kullanılabilir konum yok.",
     "locations_available": "Sonraki konumunuzu seçin.",
     "locations_selected": "Seçilen konum",
-    "locations_select": "Bu konumu seç",
-    "locations_lockedTunnel": "Konum değiştirmek için VPN bağlantısını kesin.",
-    "locations_lockedMigration": "Konum değişikliğinin tamamlanmasını bekleyin.",
     "devices_title": "Cihazlarınız",
     "devices_used": "{count} / {limit} cihaz",
     "devices_refresh": "Cihazları yenile",
@@ -197,10 +191,6 @@
     "theme_light": "Açık",
     "theme_dark": "Koyu",
     "language_system": "Cihaz dili",
-    "language_fr": "Fransızca",
-    "language_en": "İngilizce",
-    "language_es": "İspanyolca",
-    "language_de": "Almanca",
     "dialog_removeDevice": "Bu cihaz kaldırılsın mı?",
     "dialog_removeCurrent": "Bu cihazın VPN bağlantısı kesilecek ve erişimi kaldırılacak. VPN bağlantı verileri, sunucu onayladıktan sonra silinecek.",
     "dialog_removeOther": "“{name}” için VPN erişimi iptal edilecek. Bu işlem geri alınamaz.",
@@ -214,37 +204,15 @@
     "action_update": "Güncelle",
     "action_signOut": "Oturumu kapat",
     "notice_close": "Mesajı kapat",
-    "notice_sessionExpired_title": "Oturumun süresi doldu",
     "notice_sessionExpired_message": "Oturumunuzun süresi doldu. Yeniden oturum açın.",
-    "notice_connectionFailed_title": "Bağlantı başarısız oldu",
     "notice_invalidCredentials_message": "E-posta adresi veya şifre yanlış.",
-    "notice_emailVerification_title": "E-posta doğrulaması gerekiyor",
-    "notice_emailVerification_message": "VPN cihazı eklemeden önce e-posta adresinizi doğrulayın.",
-    "notice_rateLimited_title": "Çok fazla deneme yapıldı",
     "notice_deviceLimit_title": "Cihaz sınırına ulaşıldı",
-    "notice_deviceLimit_message": "Başka bir cihaz eklemeden önce mevcut bir cihazı kaldırın.",
-    "notice_identityRenewal_title": "VPN kimliğinin yenilenmesi gerekiyor",
-    "notice_identityRenewal_message": "Bu kimlik kaldırıldı. Yeni bir yerel kimlik oluşturun.",
-    "notice_migrationPending_title": "Konum değişikliği sürüyor",
-    "notice_migrationPending_message": "Devam eden bir konum değişikliği zaten var.",
-    "notice_migrationBlocked_title": "Konum değişikliği engellendi",
-    "notice_migrationBlocked_message": "Konum değişikliği için sunucu müdahalesi gerekiyor. Daha sonra tekrar deneyin veya destek ekibiyle iletişime geçin.",
     "notice_targetUnavailable_title": "Sunucu geçici olarak kullanılamıyor",
     "notice_targetUnavailable_message": "Bu sunucu geçici olarak kullanılamıyor.",
-    "notice_networkUnavailable_title": "İnternet bağlantısı kullanılamıyor",
-    "notice_networkUnavailable_message": "Bağlantınızı kontrol edin ve tekrar deneyin.",
     "notice_permissionDenied_title": "VPN izni reddedildi",
     "notice_permissionDenied_message": "Bağlantıyı yeniden başlatın ve Android izin isteğini kabul edin.",
-    "notice_wireguardTimeout_title": "Sunucu yanıt vermiyor",
-    "notice_wireguardTimeout_message": "WireGuard bağlantısı çok uzun sürdü. Tekrar deneyin veya başka bir konum seçin.",
-    "notice_tlsFailed_title": "Güvenli bağlantı reddedildi",
-    "notice_tlsFailed_message": "Sunucu OpenVPN bağlantısını kabul etmedi. Tekrar deneyin. Sorun devam ederse tanılama çalıştırın.",
-    "notice_tunRejected_title": "Android VPN arayüzünü reddetti",
-    "notice_tunRejected_message": "Android, OpenVPN tarafından istenen ağ yapılandırmasını reddetti.",
-    "notice_openvpnStart_title": "OpenVPN başlatılamadı",
     "notice_openvpnStart_message": "OpenVPN altyapısı başlatmayı tamamlayamadı. Tekrar deneyin. Sorun devam ederse destek ekibiyle iletişime geçin.",
     "notice_diagnosticCode": "Tanılama kodu: {code}",
-    "notice_generic_title": "VPN bağlantısı başarısız oldu",
     "notice_generic_message": "Bir hata oluştu. Daha sonra tekrar deneyin.",
     "notice_controller_title": "{code, select, account_created_email_unavailable{Hesap oluşturuldu} password_reset_sent{Şifre sıfırlama isteği alındı} verification_email_sent{Doğrulama e-postası gönderildi} location_migration_pending{Konum değişikliği sürüyor} vpn_sign_in_required{Oturum açmanız gerekiyor} protocol_unavailable_at_location{Protokol kullanılamıyor} vpn_permission_denied{VPN izni reddedildi} vpn_permission_other_vpn{Başka bir VPN etkin} revoked_identity_device_limit{Cihaz sınırına ulaşıldı} tunnel_start_unexpected{VPN başlatılamadı} flutter_disconnect_timeout{Bağlantının kesildiği doğrulanamadı} flutter_disconnect_unexpected{Bağlantı kesilemedi} device_revoked{Cihaz kaldırıldı} revoke_unexpected{Cihaz kaldırılamadı} identity_renewal_unexpected{Kimlik yenilenemedi} openvpn_renewal_unexpected{OpenVPN yenilenemedi} location_migration_blocked{Konum değişikliği engellendi} location_migration_slow{Konum değişikliği hâlâ sürüyor} location_migration_conflict{Konum değişikliğinin yenilenmesi gerekiyor} location_migration_verification_failed{Konum değişikliği doğrulanamadı} location_migration_device_changed{Konum değişikliği sırasında cihaz değişti} tunnel_stop_failed{Konum değişikliği kullanılamıyor} device_clock_ahead{Cihaz saati ileride} stealth_preference_unavailable{Stealth kullanılamıyor} stealth_update_required{Stealth için güncelleme gerekli} other{İşlem başarısız oldu}}",
     "@notice_controller_title": {
@@ -356,7 +324,6 @@
     "protection_unknown": "Sistem korumasını kontrol et",
     "protection_openSettings": "Android ayarlarını aç",
     "protection_dialogTitle": "Ağ korumasını ayarla",
-    "protection_dialogMessage": "Android, her zaman açık VPN'i ve VPN dışındaki bağlantıların engellenmesini yönetir. FuzeVPN'in seçili olduğunu kontrol edin ve sistem ayarlarında engellemeyi etkinleştirin.",
     "protection_dialogOpen": "Ayarları aç",
     "session_systemProtectionNote": "Android VPN dışındaki trafiği hâlâ engelliyorsa bu korumayı kontrol etmek veya değiştirmek için sistem ayarlarını açın.",
     "diagnostics_title": "Tanılama",
@@ -447,7 +414,6 @@
     "locations_p2pBadge": "P2P’ye izin verilir",
     "locations_noP2p": "Henüz P2P konumu yok",
     "locations_noP2pHint": "Şu anda hiçbir sunucuda P2P’ye izin verilmiyor.",
-    "locations_results": "{count, plural, one{{count} konum} other{{count} konum}}",
     "locations_noResults": "Konum bulunamadı",
     "locations_noResultsHint": "Başka bir şehir veya ülke deneyin.",
     "locations_noFavorites": "Favorileriniz elinizin altında",
@@ -464,13 +430,6 @@
     "settings_help": "Yardıma mı ihtiyacınız var?",
     "settings_about": "FuzeVPN hakkında",
     "diagnostics_heading": "Bağlantı sorununu anlayın",
-    "@locations_results": {
-      "placeholders": {
-        "count": {
-          "type": "int"
-        }
-      }
-    },
     "@locations_addFavorite": {
       "placeholders": {
         "name": {
@@ -481,14 +440,6 @@
     "@locations_removeFavorite": {
       "placeholders": {
         "name": {
-          "type": "String"
-        }
-      }
-    },
-    "devices_profileStatus": "{status, select, active{Kullanılabilir} pending{Hazırlanıyor} revoked{Kaldırıldı} expired{Süresi doldu} other{Durum kullanılamıyor}}",
-    "@devices_profileStatus": {
-      "placeholders": {
-        "status": {
           "type": "String"
         }
       }
@@ -555,7 +506,6 @@
       }
     },
     "locations_automaticSelection": "Otomatik seçim",
-    "locations_cities": "Şehirler",
     "locations_servers": "Sunucular",
     "locations_viewCities": "{name} içindeki şehirleri gör",
     "@locations_viewCities": {
@@ -635,7 +585,6 @@
     "billing_title": "Fuze Premium",
     "billing_subtitle": "VPN aboneliğinizi seçin.",
     "billing_subscribe": "Abone ol",
-    "billing_choosePlan": "Devam etmek için bir plan seçin.",
     "billing_monthly": "Aylık",
     "billing_yearly": "Yıllık",
     "billing_continue": "Google Play ile devam et",
@@ -702,7 +651,6 @@
     "guest_activationDescription": "Aboneliğiniz hazır. VPN’inizi kullanın ve istediğiniz zaman hesap oluşturun.",
     "guest_useVpn": "VPN’imi kullan",
     "guest_loginRequired": "Bu satın alım zaten bir FuzeVPN hesabına bağlı. Aboneliğinize erişmek için o hesapta oturum açın.",
-    "guest_signOutWarning": "Aynı Google Play hesabıyla satın alımları geri yükleyerek aboneliğinizi kurtarabilirsiniz.",
     "guest_profileUnavailable": "Hesabınız zaten bağlı. Bilgilerinizi görmek ve yönetmek için oturum açın.",
     "billing_acceptance": "Devam ederek Kullanım Koşullarını ve Gizlilik Politikasını kabul edersiniz.",
     "guest_verifyEmailReminder": "Hesabınızı güvene almak için e-posta adresinizi doğrulayın. VPN’inizi kullanmaya devam edebilirsiniz.",
@@ -716,7 +664,6 @@
     "guest_claimError": "Hesabınız oluşturulamadı. VPN’inizi kullanmaya devam edebilir ve daha sonra tekrar deneyebilirsiniz.",
     "guest_secureStorageError": "Oturumunuz bu cihazda güvene alınamadı. Tekrar deneyin.",
     "guest_premiumRequired": "VPN’inizi etkinleştirmek için bir abonelik seçin.",
-    "welcome_viewPlans": "Planları görüntüle",
     "google_continue": "Google ile devam et",
     "google_or": "veya",
     "google_title": "FuzeVPN hesabınız",
@@ -732,7 +679,6 @@
     "google_emailInstructions": "FuzeVPN e-postasını açın ve onay kodunu girin.",
     "google_emailCode": "E-posta onay kodu",
     "google_confirmEmail": "Kodu onayla",
-    "google_restart": "Başka bir Google hesabı seç",
     "google_resume": "Bu denemeyi kontrol et",
     "google_unavailable": "Google ile giriş kullanılamıyor. E-posta ve şifrenizi kullanabilirsiniz.",
     "google_expired": "Bu denemenin süresi doldu. İptal edip yeniden başlayın.",
@@ -740,11 +686,9 @@
     "google_error": "Google ile giriş başarısız. Tekrar deneyin; mevcut erişiminiz korunur.",
     "google_uncertain": "Sonuç doğrulanamadı. Bu denemeyi kontrol edin veya yeniden başlamadan önce iptal edin.",
     "google_cancelFailed": "İptal doğrulanamadı. Bu ekrandan çıkmadan önce yeniden iptal etmeyi deneyin.",
-    "google_cancelled": "Google ile giriş iptal edildi.",
     "google_selecting": "Google hesabınızı seçin…",
     "google_verifying": "Hesabınız kontrol ediliyor…",
     "google_emailUnavailable": "Onay e-postası gönderilemedi. Daha sonra deneyin.",
-    "google_emailSent": "Onay e-postası gönderildi. Gelen kutunuzu kontrol edin.",
     "google_rateLimited": "Tekrar denemeden önce lütfen bekleyin.",
     "google_busy": "Başka bir işlem sürerken Google kullanılamaz (VPN bağlantısı, hesap veya misafir). İşlem bittiğinde tekrar deneyin; mevcut erişiminiz korunur.",
     "google_invalidPassword": "FuzeVPN şifresi yanlış. Mevcut hesabınız korunur.",

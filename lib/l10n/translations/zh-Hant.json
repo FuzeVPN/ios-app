@@ -25,7 +25,6 @@
     "nav_connection": "連線",
     "nav_locations": "位置",
     "nav_account": "帳戶",
-    "nav_devices": "裝置",
     "nav_settings": "設定",
     "action_refresh": "重新整理",
     "auth_tab_login": "登入",
@@ -83,7 +82,6 @@
     "passwordReset_send": "傳送連結",
     "connection_title": "您的連線",
     "connection_subtitle": "選擇位置，然後開啟 VPN。",
-    "connection_prepare": "準備好連線了嗎？",
     "connection_advancedOptions": "進階選項",
     "splitTunnel_title": "不使用 VPN 的應用程式",
     "splitTunnel_allInVpn": "所有應用程式都使用 VPN。",
@@ -157,12 +155,8 @@
     "status_idle": "已中斷連線",
     "status_idleDetail": "連線至 VPN 以保護您的連線。",
     "trust_note": "關閉應用程式不會停止 VPN。若要停止 VPN，請使用「中斷連線」。",
-    "locations_none": "目前沒有可用的位置。",
     "locations_available": "選擇您的下一個位置。",
     "locations_selected": "已選取的位置",
-    "locations_select": "選擇此位置",
-    "locations_lockedTunnel": "請中斷 VPN 連線以變更位置。",
-    "locations_lockedMigration": "請等待位置變更完成。",
     "devices_title": "您的裝置",
     "devices_used": "{count} / {limit} 部裝置",
     "devices_refresh": "重新整理裝置",
@@ -197,10 +191,6 @@
     "theme_light": "淺色",
     "theme_dark": "深色",
     "language_system": "裝置語言",
-    "language_fr": "法文",
-    "language_en": "英文",
-    "language_es": "西班牙文",
-    "language_de": "德文",
     "dialog_removeDevice": "要移除此裝置嗎？",
     "dialog_removeCurrent": "此裝置將中斷 VPN 連線並失去存取權。伺服器確認後，將移除此裝置的 VPN 連線資料。",
     "dialog_removeOther": "將撤銷「{name}」的 VPN 存取權。此操作無法復原。",
@@ -214,37 +204,15 @@
     "action_update": "更新",
     "action_signOut": "登出",
     "notice_close": "關閉訊息",
-    "notice_sessionExpired_title": "工作階段已過期",
     "notice_sessionExpired_message": "您的工作階段已過期。請再次登入。",
-    "notice_connectionFailed_title": "連線失敗",
     "notice_invalidCredentials_message": "電子郵件地址或密碼不正確。",
-    "notice_emailVerification_title": "需要確認電子郵件",
-    "notice_emailVerification_message": "請先確認您的電子郵件地址，再新增 VPN 裝置。",
-    "notice_rateLimited_title": "嘗試次數過多",
     "notice_deviceLimit_title": "已達裝置上限",
-    "notice_deviceLimit_message": "請先移除現有裝置，再新增其他裝置。",
-    "notice_identityRenewal_title": "必須更新 VPN 身分",
-    "notice_identityRenewal_message": "此身分已被移除。請建立新的本機身分。",
-    "notice_migrationPending_title": "位置變更進行中",
-    "notice_migrationPending_message": "位置變更已在進行中。",
-    "notice_migrationBlocked_title": "位置變更遭封鎖",
-    "notice_migrationBlocked_message": "變更位置需要伺服器介入。請稍後再試或聯絡支援人員。",
     "notice_targetUnavailable_title": "伺服器暫時無法使用",
     "notice_targetUnavailable_message": "此伺服器暫時無法使用。",
-    "notice_networkUnavailable_title": "網際網路連線無法使用",
-    "notice_networkUnavailable_message": "請檢查您的連線並再試一次。",
     "notice_permissionDenied_title": "VPN 權限遭拒",
     "notice_permissionDenied_message": "請重新開始連線並接受 Android 權限要求。",
-    "notice_wireguardTimeout_title": "伺服器沒有回應",
-    "notice_wireguardTimeout_message": "WireGuard 連線耗時過長。請再試一次或選擇其他位置。",
-    "notice_tlsFailed_title": "安全連線遭拒",
-    "notice_tlsFailed_message": "伺服器不接受 OpenVPN 連線。請再試一次。如果問題持續，請執行診斷。",
-    "notice_tunRejected_title": "Android 拒絕了 VPN 介面",
-    "notice_tunRejected_message": "Android 拒絕了 OpenVPN 要求的網路設定。",
-    "notice_openvpnStart_title": "OpenVPN 無法啟動",
     "notice_openvpnStart_message": "OpenVPN 引擎無法完成啟動。請再試一次。如果問題仍然存在，請聯絡支援人員。",
     "notice_diagnosticCode": "診斷代碼：{code}",
-    "notice_generic_title": "VPN 連線失敗",
     "notice_generic_message": "發生錯誤。請稍後再試。",
     "notice_controller_title": "{code, select, account_created_email_unavailable{帳戶已建立} password_reset_sent{已收到密碼重設要求} verification_email_sent{驗證電子郵件已傳送} location_migration_pending{位置變更進行中} vpn_sign_in_required{需要登入} protocol_unavailable_at_location{通訊協定無法使用} vpn_permission_denied{VPN 權限遭拒} vpn_permission_other_vpn{另一個 VPN 正在運作} revoked_identity_device_limit{已達裝置上限} tunnel_start_unexpected{VPN 無法啟動} flutter_disconnect_timeout{尚未確認中斷連線} flutter_disconnect_unexpected{無法中斷連線} device_revoked{裝置已移除} revoke_unexpected{無法移除裝置} identity_renewal_unexpected{無法更新身分} openvpn_renewal_unexpected{無法更新 OpenVPN} location_migration_blocked{位置變更遭封鎖} location_migration_slow{位置變更仍在進行中} location_migration_conflict{位置變更需要重新整理} location_migration_verification_failed{尚未確認位置變更} location_migration_device_changed{位置變更期間裝置已變更} tunnel_stop_failed{位置變更無法使用} device_clock_ahead{裝置時鐘偏快} stealth_preference_unavailable{無法使用 Stealth} stealth_update_required{Stealth 需要更新} other{操作失敗}}",
     "@notice_controller_title": {
@@ -356,7 +324,6 @@
     "protection_unknown": "檢查系統保護",
     "protection_openSettings": "開啟 Android 設定",
     "protection_dialogTitle": "設定網路保護",
-    "protection_dialogMessage": "Android 會管理永遠開啟的 VPN，以及 VPN 外部的連線封鎖。請確認已選取 FuzeVPN，並在系統設定中啟用封鎖功能。",
     "protection_dialogOpen": "開啟設定",
     "session_systemProtectionNote": "如果 Android 仍封鎖 VPN 外部的流量，請開啟系統設定以檢查或變更此保護功能。",
     "diagnostics_title": "診斷",
@@ -447,7 +414,6 @@
     "locations_p2pBadge": "允許 P2P",
     "locations_noP2p": "目前沒有支援 P2P 的位置",
     "locations_noP2pHint": "目前沒有伺服器允許 P2P。",
-    "locations_results": "{count, plural, one{{count} 個位置} other{{count} 個位置}}",
     "locations_noResults": "找不到位置",
     "locations_noResultsHint": "請嘗試其他城市或國家。",
     "locations_noFavorites": "您的最愛，隨手可得",
@@ -464,13 +430,6 @@
     "settings_help": "需要協助嗎？",
     "settings_about": "關於 FuzeVPN",
     "diagnostics_heading": "了解連線問題",
-    "@locations_results": {
-      "placeholders": {
-        "count": {
-          "type": "int"
-        }
-      }
-    },
     "@locations_addFavorite": {
       "placeholders": {
         "name": {
@@ -481,14 +440,6 @@
     "@locations_removeFavorite": {
       "placeholders": {
         "name": {
-          "type": "String"
-        }
-      }
-    },
-    "devices_profileStatus": "{status, select, active{可用} pending{準備中} revoked{已移除} expired{已過期} other{狀態無法使用}}",
-    "@devices_profileStatus": {
-      "placeholders": {
-        "status": {
           "type": "String"
         }
       }
@@ -555,7 +506,6 @@
       }
     },
     "locations_automaticSelection": "自動選擇",
-    "locations_cities": "城市",
     "locations_servers": "伺服器",
     "locations_viewCities": "查看 {name} 的城市",
     "@locations_viewCities": {
@@ -635,7 +585,6 @@
     "billing_title": "Fuze Premium",
     "billing_subtitle": "選擇您的 VPN 訂閱。",
     "billing_subscribe": "訂閱",
-    "billing_choosePlan": "選擇方案以繼續。",
     "billing_monthly": "月付",
     "billing_yearly": "年付",
     "billing_continue": "透過 Google Play 繼續",
@@ -702,7 +651,6 @@
     "guest_activationDescription": "您的訂閱已就緒。現在即可使用 VPN，並隨時建立帳戶。",
     "guest_useVpn": "使用我的 VPN",
     "guest_loginRequired": "此購買項目已連結至一個 FuzeVPN 帳戶。請登入該帳戶以使用您的訂閱。",
-    "guest_signOutWarning": "您可以透過同一個 Google Play 帳戶還原購買項目，找回您的訂閱。",
     "guest_profileUnavailable": "您的帳戶已經連結。請登入以檢視和管理您的資訊。",
     "billing_acceptance": "繼續即表示您接受使用條款和隱私權政策。",
     "guest_verifyEmailReminder": "請確認您的電子郵件地址以保護帳戶安全。您可以繼續使用 VPN。",
@@ -716,7 +664,6 @@
     "guest_claimError": "無法建立您的帳戶。您可以繼續使用 VPN，並稍後再試。",
     "guest_secureStorageError": "無法在此裝置上安全儲存您的工作階段。請重試。",
     "guest_premiumRequired": "請選擇訂閱以啟用您的 VPN。",
-    "welcome_viewPlans": "查看方案",
     "google_continue": "使用 Google 繼續",
     "google_or": "或",
     "google_title": "您的 FuzeVPN 帳戶",
@@ -732,7 +679,6 @@
     "google_emailInstructions": "開啟 FuzeVPN 郵件並輸入確認碼。",
     "google_emailCode": "郵件確認碼",
     "google_confirmEmail": "確認代碼",
-    "google_restart": "選擇其他 Google 帳戶",
     "google_resume": "檢查此次嘗試",
     "google_unavailable": "Google 登入無法使用。您可以使用電子郵件和密碼。",
     "google_expired": "此次嘗試已過期。請取消後重新開始。",
@@ -740,11 +686,9 @@
     "google_error": "Google 登入失敗。請重試，目前的存取權限將被保留。",
     "google_uncertain": "無法確認結果。請檢查此次嘗試，或取消後重新開始。",
     "google_cancelFailed": "無法確認取消操作。請在離開此頁面前再次嘗試取消。",
-    "google_cancelled": "已取消 Google 登入。",
     "google_selecting": "請選擇 Google 帳戶…",
     "google_verifying": "正在檢查帳戶…",
     "google_emailUnavailable": "無法傳送確認郵件。請稍後重試。",
-    "google_emailSent": "已傳送確認郵件。請檢查收件匣。",
     "google_rateLimited": "請稍候再重試。",
     "google_busy": "有其他作業（VPN 連線、帳戶或訪客）正在進行時，無法使用 Google。請在作業完成後再試一次；您目前的存取權會保留。",
     "google_invalidPassword": "FuzeVPN 密碼不正確。目前的帳戶將被保留。",

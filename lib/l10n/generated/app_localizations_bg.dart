@@ -86,9 +86,6 @@ class AppLocalizationsBg extends AppLocalizations {
   String get nav_account => 'Акаунт';
 
   @override
-  String get nav_devices => 'Устройства';
-
-  @override
   String get nav_settings => 'Настройки';
 
   @override
@@ -239,9 +236,6 @@ class AppLocalizationsBg extends AppLocalizations {
   @override
   String get connection_subtitle =>
       'Изберете местоположение и след това включете VPN.';
-
-  @override
-  String get connection_prepare => 'Готови ли сте да се свържете?';
 
   @override
   String get connection_advancedOptions => 'Разширени опции';
@@ -495,24 +489,10 @@ class AppLocalizationsBg extends AppLocalizations {
       'Затварянето на приложението не спира VPN. За да го спрете, използвайте „Прекъсване на връзката“.';
 
   @override
-  String get locations_none => 'В момента няма налични местоположения.';
-
-  @override
   String get locations_available => 'Изберете следващото си местоположение.';
 
   @override
   String get locations_selected => 'Избрано местоположение';
-
-  @override
-  String get locations_select => 'Изберете това местоположение';
-
-  @override
-  String get locations_lockedTunnel =>
-      'Прекъснете VPN връзката, за да смените местоположението.';
-
-  @override
-  String get locations_lockedMigration =>
-      'Изчакайте смяната на местоположението да приключи.';
 
   @override
   String get devices_title => 'Вашите устройства';
@@ -606,18 +586,6 @@ class AppLocalizationsBg extends AppLocalizations {
   String get language_system => 'Език на устройството';
 
   @override
-  String get language_fr => 'Français';
-
-  @override
-  String get language_en => 'English';
-
-  @override
-  String get language_es => 'Español';
-
-  @override
-  String get language_de => 'Deutsch';
-
-  @override
   String get dialog_removeDevice => 'Премахване на това устройство?';
 
   @override
@@ -661,60 +629,15 @@ class AppLocalizationsBg extends AppLocalizations {
   String get notice_close => 'Затваряне на съобщението';
 
   @override
-  String get notice_sessionExpired_title => 'Сесията е изтекла';
-
-  @override
   String get notice_sessionExpired_message =>
       'Сесията ви е изтекла. Влезте отново в акаунта си.';
-
-  @override
-  String get notice_connectionFailed_title => 'Неуспешно свързване';
 
   @override
   String get notice_invalidCredentials_message =>
       'Имейл адресът или паролата са неправилни.';
 
   @override
-  String get notice_emailVerification_title =>
-      'Необходимо е потвърждение на имейл';
-
-  @override
-  String get notice_emailVerification_message =>
-      'Потвърдете имейл адреса си, преди да добавите VPN устройство.';
-
-  @override
-  String get notice_rateLimited_title => 'Твърде много опити';
-
-  @override
   String get notice_deviceLimit_title => 'Достигнат е лимитът за устройства';
-
-  @override
-  String get notice_deviceLimit_message =>
-      'Премахнете съществуващо устройство, преди да добавите друго.';
-
-  @override
-  String get notice_identityRenewal_title =>
-      'VPN идентичността трябва да бъде подновена';
-
-  @override
-  String get notice_identityRenewal_message =>
-      'Тази идентичност е премахната. Създайте нова локална идентичност.';
-
-  @override
-  String get notice_migrationPending_title =>
-      'Смяната на местоположението е в ход';
-
-  @override
-  String get notice_migrationPending_message =>
-      'Вече е в ход смяна на местоположението.';
-
-  @override
-  String get notice_migrationBlocked_title =>
-      'Смяната на местоположението е блокирана';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      'Смяната на местоположението изисква намеса от сървъра. Опитайте отново по-късно или се свържете с поддръжката.';
 
   @override
   String get notice_targetUnavailable_title => 'Сървърът временно е недостъпен';
@@ -724,43 +647,11 @@ class AppLocalizationsBg extends AppLocalizations {
       'Този сървър временно е недостъпен.';
 
   @override
-  String get notice_networkUnavailable_title =>
-      'Интернет връзката е недостъпна';
-
-  @override
-  String get notice_networkUnavailable_message =>
-      'Проверете връзката си и опитайте отново.';
-
-  @override
   String get notice_permissionDenied_title => 'VPN разрешението е отказано';
 
   @override
   String get notice_permissionDenied_message =>
       'Стартирайте отново връзката и приемете заявката за разрешение на Android.';
-
-  @override
-  String get notice_wireguardTimeout_title => 'Сървърът не отговаря';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'WireGuard връзката отне твърде дълго. Опитайте отново или изберете друго местоположение.';
-
-  @override
-  String get notice_tlsFailed_title => 'Защитената връзка е отказана';
-
-  @override
-  String get notice_tlsFailed_message =>
-      'Сървърът не прие OpenVPN връзката. Опитайте отново. Ако проблемът продължава, стартирайте диагностика.';
-
-  @override
-  String get notice_tunRejected_title => 'Android отхвърли VPN интерфейса';
-
-  @override
-  String get notice_tunRejected_message =>
-      'Android отхвърли мрежовата конфигурация, поискана от OpenVPN.';
-
-  @override
-  String get notice_openvpnStart_title => 'OpenVPN не можа да се стартира';
 
   @override
   String get notice_openvpnStart_message =>
@@ -770,9 +661,6 @@ class AppLocalizationsBg extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return 'Диагностичен код: $code';
   }
-
-  @override
-  String get notice_generic_title => 'Неуспешна VPN връзка';
 
   @override
   String get notice_generic_message =>
@@ -1500,10 +1388,6 @@ class AppLocalizationsBg extends AppLocalizations {
   String get protection_dialogTitle => 'Настройте мрежовата защита';
 
   @override
-  String get protection_dialogMessage =>
-      'Android управлява функцията „Винаги включен VPN“ и блокирането на връзки извън VPN. Проверете дали е избрано FuzeVPN и включете блокирането в системните настройки.';
-
-  @override
   String get protection_dialogOpen => 'Отворете настройките';
 
   @override
@@ -1697,17 +1581,6 @@ class AppLocalizationsBg extends AppLocalizations {
       'В момента P2P не е разрешен на нито един сървър.';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count местоположения',
-      one: '$count местоположение',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => 'Няма намерени местоположения';
 
   @override
@@ -1760,18 +1633,6 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get diagnostics_heading => 'Разбиране на проблем с връзката';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': 'Наличен',
-      'pending': 'Подготвя се',
-      'revoked': 'Премахнат',
-      'expired': 'Изтекъл',
-      'other': 'Състоянието не е налично',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => 'Предпочитанието не е запазено';
@@ -1949,9 +1810,6 @@ class AppLocalizationsBg extends AppLocalizations {
   String get locations_automaticSelection => 'Автоматичен избор';
 
   @override
-  String get locations_cities => 'Градове';
-
-  @override
   String get locations_servers => 'Сървъри';
 
   @override
@@ -2058,9 +1916,6 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get billing_subscribe => 'Абониране';
-
-  @override
-  String get billing_choosePlan => 'Изберете план, за да продължите.';
 
   @override
   String get billing_monthly => 'Месечен';
@@ -2277,10 +2132,6 @@ class AppLocalizationsBg extends AppLocalizations {
       'Тази покупка вече е свързана с FuzeVPN акаунт. Влезте в този акаунт, за да получите достъп до абонамента си.';
 
   @override
-  String get guest_signOutWarning =>
-      'Можете да си върнете абонамента, като възстановите покупките със същия акаунт в Google Play.';
-
-  @override
   String get guest_profileUnavailable =>
       'Акаунтът ви вече е свързан. Влезте, за да преглеждате и управлявате данните си.';
 
@@ -2333,9 +2184,6 @@ class AppLocalizationsBg extends AppLocalizations {
       'Изберете абонамент, за да активирате VPN.';
 
   @override
-  String get welcome_viewPlans => 'Преглед на плановете';
-
-  @override
   String get google_continue => 'Продължете с Google';
 
   @override
@@ -2385,9 +2233,6 @@ class AppLocalizationsBg extends AppLocalizations {
   String get google_confirmEmail => 'Потвърдете кода';
 
   @override
-  String get google_restart => 'Изберете друг акаунт в Google';
-
-  @override
   String get google_resume => 'Проверете този опит';
 
   @override
@@ -2415,9 +2260,6 @@ class AppLocalizationsBg extends AppLocalizations {
       'Отмяната не можа да бъде потвърдена. Опитайте да отмените отново, преди да напуснете този екран.';
 
   @override
-  String get google_cancelled => 'Входът с Google е отменен.';
-
-  @override
   String get google_selecting => 'Изберете вашия акаунт в Google…';
 
   @override
@@ -2426,10 +2268,6 @@ class AppLocalizationsBg extends AppLocalizations {
   @override
   String get google_emailUnavailable =>
       'Имейлът за потвърждение не можа да бъде изпратен. Опитайте отново по-късно.';
-
-  @override
-  String get google_emailSent =>
-      'Имейлът за потвърждение е изпратен. Проверете входящата си поща.';
 
   @override
   String get google_rateLimited => 'Моля, изчакайте, преди да опитате отново.';

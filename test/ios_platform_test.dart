@@ -9,6 +9,7 @@ import 'package:fuzevpn_ios/app.dart';
 import 'package:fuzevpn_ios/app_controller.dart';
 import 'package:fuzevpn_ios/core/api_client.dart';
 import 'package:fuzevpn_ios/core/device_profile.dart';
+import 'package:fuzevpn_ios/core/ios_services.dart';
 import 'package:fuzevpn_ios/core/platform_features.dart';
 import 'package:fuzevpn_ios/core/public_links.dart';
 import 'package:fuzevpn_ios/features/auth/auth_page.dart';
@@ -61,14 +62,13 @@ void main() {
     expect(PlatformFeatures.deviceName, 'FuzeVPN — iOS');
     expect(profile.updatesViaStore, isTrue);
     expect(profile.showSystemProtection, isFalse);
-    expect(PlatformFeatures.supportsQuickTile, isFalse);
     expect(PlatformFeatures.supportsVpnNotifications, isFalse);
     expect(
       PublicLinks.appUpdate(profile, language).toString(),
       'https://apps.apple.com/app/id6851749040',
     );
     expect(
-      PublicLinks.subscriptions.toString(),
+      PublicLinks.subscriptionManager('app_store').toString(),
       'https://apps.apple.com/account/subscriptions',
     );
     expect(sourceCodeRepository, 'https://github.com/FuzeVPN/ios-app');
@@ -86,8 +86,20 @@ void main() {
       PublicLinks.appUpdate(const DeviceProfile(playInstall: true), language),
       PublicLinks.playListing,
     );
-    expect(PublicLinks.subscriptions, PublicLinks.playSubscriptions);
+    expect(
+      PublicLinks.subscriptionManager('google_play'),
+      PublicLinks.playSubscriptions,
+    );
     expect(sourceCodeRepository, 'https://github.com/FuzeVPN/android-app');
+  });
+
+  test('the Google button font ships only with the Google service', () async {
+    final manifest = await rootBundle.loadString('FontManifest.json');
+    final families = [
+      for (final font in jsonDecode(manifest) as List) font['family'],
+    ];
+    expect(families, contains('Archivo'));
+    expect(families.contains('Google Sans'), IosServices.googleSignIn);
   });
 
   test('localized store and connection copy covers every iOS locale', () {
@@ -141,7 +153,6 @@ void main() {
         'billing.cancellation',
         'billing.trialConfirmation',
         'guest.accountDescription',
-        'guest.signOutWarning',
         'guest.restoreError',
         'guest.emailExists',
       ]) {

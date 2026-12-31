@@ -86,9 +86,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get nav_account => 'Konto';
 
   @override
-  String get nav_devices => 'Enheter';
-
-  @override
   String get nav_settings => 'Inställningar';
 
   @override
@@ -238,9 +235,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get connection_subtitle => 'Välj en plats och slå sedan på VPN.';
-
-  @override
-  String get connection_prepare => 'Redo att ansluta?';
 
   @override
   String get connection_advancedOptions => 'Avancerade alternativ';
@@ -493,22 +487,10 @@ class AppLocalizationsSv extends AppLocalizations {
       'Att stänga appen stänger inte av VPN. Använd Koppla från för att stänga av det.';
 
   @override
-  String get locations_none => 'Inga platser är tillgängliga just nu.';
-
-  @override
   String get locations_available => 'Välj din nästa plats.';
 
   @override
   String get locations_selected => 'Vald plats';
-
-  @override
-  String get locations_select => 'Välj den här platsen';
-
-  @override
-  String get locations_lockedTunnel => 'Koppla från VPN för att byta plats.';
-
-  @override
-  String get locations_lockedMigration => 'Vänta tills platsbytet är klart.';
 
   @override
   String get devices_title => 'Dina enheter';
@@ -602,18 +584,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get language_system => 'Enhetens språk';
 
   @override
-  String get language_fr => 'Franska';
-
-  @override
-  String get language_en => 'Engelska';
-
-  @override
-  String get language_es => 'Spanska';
-
-  @override
-  String get language_de => 'Tyska';
-
-  @override
   String get dialog_removeDevice => 'Ta bort den här enheten?';
 
   @override
@@ -657,55 +627,15 @@ class AppLocalizationsSv extends AppLocalizations {
   String get notice_close => 'Stäng meddelandet';
 
   @override
-  String get notice_sessionExpired_title => 'Sessionen har löpt ut';
-
-  @override
   String get notice_sessionExpired_message =>
       'Din session har löpt ut. Logga in igen.';
-
-  @override
-  String get notice_connectionFailed_title => 'Anslutningen misslyckades';
 
   @override
   String get notice_invalidCredentials_message =>
       'E-postadressen eller lösenordet är felaktigt.';
 
   @override
-  String get notice_emailVerification_title => 'E-postbekräftelse krävs';
-
-  @override
-  String get notice_emailVerification_message =>
-      'Bekräfta din e-postadress innan du lägger till en VPN-enhet.';
-
-  @override
-  String get notice_rateLimited_title => 'För många försök';
-
-  @override
   String get notice_deviceLimit_title => 'Enhetsgränsen har nåtts';
-
-  @override
-  String get notice_deviceLimit_message =>
-      'Ta bort en befintlig enhet innan du lägger till en till.';
-
-  @override
-  String get notice_identityRenewal_title => 'VPN-identiteten måste förnyas';
-
-  @override
-  String get notice_identityRenewal_message =>
-      'Den här identiteten har tagits bort. Skapa en ny lokal identitet.';
-
-  @override
-  String get notice_migrationPending_title => 'Platsbyte pågår';
-
-  @override
-  String get notice_migrationPending_message => 'Ett platsbyte pågår redan.';
-
-  @override
-  String get notice_migrationBlocked_title => 'Platsbytet har blockerats';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      'Platsbytet kräver en åtgärd på servern. Försök igen senare eller kontakta supporten.';
 
   @override
   String get notice_targetUnavailable_title =>
@@ -716,43 +646,11 @@ class AppLocalizationsSv extends AppLocalizations {
       'Den här servern är tillfälligt otillgänglig.';
 
   @override
-  String get notice_networkUnavailable_title =>
-      'Internetanslutningen är inte tillgänglig';
-
-  @override
-  String get notice_networkUnavailable_message =>
-      'Kontrollera anslutningen och försök igen.';
-
-  @override
   String get notice_permissionDenied_title => 'VPN-behörighet nekades';
 
   @override
   String get notice_permissionDenied_message =>
       'Starta anslutningen igen och godkänn Androids behörighetsbegäran.';
-
-  @override
-  String get notice_wireguardTimeout_title => 'Servern svarar inte';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'WireGuard-anslutningen tog för lång tid. Försök igen eller välj en annan plats.';
-
-  @override
-  String get notice_tlsFailed_title => 'Den säkra anslutningen nekades';
-
-  @override
-  String get notice_tlsFailed_message =>
-      'Servern accepterade inte OpenVPN-anslutningen. Försök igen. Om problemet fortsätter, kör en diagnostik.';
-
-  @override
-  String get notice_tunRejected_title => 'Android nekade VPN-gränssnittet';
-
-  @override
-  String get notice_tunRejected_message =>
-      'Android nekade nätverkskonfigurationen som begärdes av OpenVPN.';
-
-  @override
-  String get notice_openvpnStart_title => 'OpenVPN kunde inte starta';
 
   @override
   String get notice_openvpnStart_message =>
@@ -762,9 +660,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return 'Diagnostikkod: $code';
   }
-
-  @override
-  String get notice_generic_title => 'VPN-anslutningen misslyckades';
 
   @override
   String get notice_generic_message =>
@@ -1484,10 +1379,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get protection_dialogTitle => 'Konfigurera nätverksskydd';
 
   @override
-  String get protection_dialogMessage =>
-      'Android hanterar VPN alltid på och blockering av anslutningar utanför VPN. Kontrollera att FuzeVPN är valt och aktivera blockering i systeminställningarna.';
-
-  @override
   String get protection_dialogOpen => 'Öppna inställningar';
 
   @override
@@ -1683,17 +1574,6 @@ class AppLocalizationsSv extends AppLocalizations {
       'P2P är inte tillåtet på någon server just nu.';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count platser',
-      one: '$count plats',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => 'Inga platser hittades';
 
   @override
@@ -1747,18 +1627,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get diagnostics_heading => 'Förstå ett anslutningsproblem';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': 'Tillgänglig',
-      'pending': 'Förbereder',
-      'revoked': 'Borttagen',
-      'expired': 'Utgången',
-      'other': 'Statusen är inte tillgänglig',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => 'Inställningen sparades inte';
@@ -1937,9 +1805,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get locations_automaticSelection => 'Automatiskt val';
 
   @override
-  String get locations_cities => 'Städer';
-
-  @override
   String get locations_servers => 'Servrar';
 
   @override
@@ -2047,9 +1912,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get billing_subscribe => 'Prenumerera';
-
-  @override
-  String get billing_choosePlan => 'Välj ett abonnemang för att fortsätta.';
 
   @override
   String get billing_monthly => 'Månadsvis';
@@ -2266,10 +2128,6 @@ class AppLocalizationsSv extends AppLocalizations {
       'Det här köpet är redan kopplat till ett FuzeVPN-konto. Logga in på det kontot för att använda din prenumeration.';
 
   @override
-  String get guest_signOutWarning =>
-      'Du kan återfå din prenumeration genom att återställa köp med samma Google Play-konto.';
-
-  @override
   String get guest_profileUnavailable =>
       'Ditt konto är redan kopplat. Logga in för att visa och hantera dina uppgifter.';
 
@@ -2322,9 +2180,6 @@ class AppLocalizationsSv extends AppLocalizations {
       'Välj en prenumeration för att aktivera din VPN.';
 
   @override
-  String get welcome_viewPlans => 'Visa abonnemang';
-
-  @override
   String get google_continue => 'Fortsätt med Google';
 
   @override
@@ -2374,9 +2229,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get google_confirmEmail => 'Bekräfta koden';
 
   @override
-  String get google_restart => 'Välj ett annat Google-konto';
-
-  @override
   String get google_resume => 'Kontrollera detta försök';
 
   @override
@@ -2403,9 +2255,6 @@ class AppLocalizationsSv extends AppLocalizations {
       'Avbrottet kunde inte bekräftas. Försök avbryta igen innan du lämnar skärmen.';
 
   @override
-  String get google_cancelled => 'Google-inloggning avbruten.';
-
-  @override
   String get google_selecting => 'Välj ditt Google-konto…';
 
   @override
@@ -2414,10 +2263,6 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get google_emailUnavailable =>
       'Bekräftelsemejlet kunde inte skickas. Försök senare.';
-
-  @override
-  String get google_emailSent =>
-      'Bekräftelsemejl skickat. Kontrollera din inkorg.';
 
   @override
   String get google_rateLimited => 'Vänta innan du försöker igen.';

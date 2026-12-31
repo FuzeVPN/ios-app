@@ -119,7 +119,8 @@ final class TunnelModule: VpnMethodModule, VpnStatePublisher, TunnelSessionHooks
         queue.async {
             do {
                 let accepted = try self.store.read(StoreKeys.vpnDisclosureVersion) == "1"
-                try self.manager.load()
+                // Dart ignores this permission on iOS, and requestPermission
+                // loads the preferences: they are not waited for here.
                 reply.success(["accepted": accepted, "android_permission": self.manager.authorized])
             } catch let error as BridgeError {
                 reply.failure(error)

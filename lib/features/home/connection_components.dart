@@ -4,11 +4,11 @@ class TunnelHero extends StatelessWidget {
   const TunnelHero({
     super.key,
     required this.controller,
-    this.onBrowseLocations,
+    required this.onBrowseLocations,
   });
 
   final VpnAppController controller;
-  final VoidCallback? onBrowseLocations;
+  final VoidCallback onBrowseLocations;
 
   @override
   Widget build(BuildContext context) {
@@ -34,10 +34,10 @@ class TunnelHero extends StatelessWidget {
       VpnRuntimePhase.preparing ||
       VpnRuntimePhase.connecting => FuzeVpnTheme.signal,
       VpnRuntimePhase.idle ||
-      VpnRuntimePhase.disconnecting => const Color(0xFFC6BEB2),
+      VpnRuntimePhase.disconnecting => FuzeVpnTheme.mutedDark,
     };
     return Card(
-      color: const Color(0xFF17242C),
+      color: FuzeVpnTheme.surfaceDark,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
@@ -46,8 +46,7 @@ class TunnelHero extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          CustomPaint(
-            painter: const _ConnectionGridPainter(),
+          FuzeNetworkGrid(
             child: Padding(
               padding: compact
                   ? const EdgeInsets.fromLTRB(16, 14, 16, 18)
@@ -61,7 +60,7 @@ class TunnelHero extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: FuzeVpnTheme.mono(
                       fontSize: 11,
-                      color: const Color(0xFFC6BEB2),
+                      color: FuzeVpnTheme.mutedDark,
                       fontWeight: FontWeight.w400,
                       letterSpacing: 0.4,
                     ),
@@ -100,7 +99,7 @@ class TunnelHero extends StatelessWidget {
                           presentation.detail,
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(color: const Color(0xFFC6BEB2)),
+                              ?.copyWith(color: FuzeVpnTheme.mutedDark),
                         ),
                       ],
                     ),
@@ -146,38 +145,14 @@ class TunnelHero extends StatelessWidget {
               ),
             ),
           ),
-          if (onBrowseLocations != null)
-            ConnectionLocationSelector(
-              controller: controller,
-              onPressed: onBrowseLocations!,
-              embedded: true,
-            ),
+          ConnectionLocationSelector(
+            controller: controller,
+            onPressed: onBrowseLocations,
+          ),
         ],
       ),
     );
   }
-}
-
-/// A restrained echo of the official website's network diagram. Its grid is
-/// decorative: only the connection state controls the status and its colour.
-class _ConnectionGridPainter extends CustomPainter {
-  const _ConnectionGridPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final Paint grid = Paint()
-      ..color = FuzeVpnTheme.paper.withValues(alpha: 0.035)
-      ..strokeWidth = 1;
-    for (double x = 0; x <= size.width; x += 32) {
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), grid);
-    }
-    for (double y = 0; y <= size.height; y += 32) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), grid);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_ConnectionGridPainter oldDelegate) => false;
 }
 
 class _ConnectionSignal extends StatelessWidget {
@@ -204,7 +179,7 @@ class _ConnectionSignal extends StatelessWidget {
               width: compact ? 56 : 76,
               height: compact ? 56 : 76,
               decoration: BoxDecoration(
-                color: const Color(0xFF17242C),
+                color: FuzeVpnTheme.surfaceDark,
                 shape: BoxShape.circle,
                 border: Border.all(color: color.withValues(alpha: 0.5)),
                 boxShadow: <BoxShadow>[
@@ -229,7 +204,7 @@ class _ConnectionSignal extends StatelessWidget {
                 width: compact ? 24 : 28,
                 height: compact ? 24 : 28,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF17242C),
+                  color: FuzeVpnTheme.surfaceDark,
                   shape: BoxShape.circle,
                   border: Border.all(color: color.withValues(alpha: 0.5)),
                 ),
@@ -281,26 +256,19 @@ class ConnectionLocationSelector extends StatelessWidget {
     super.key,
     required this.controller,
     required this.onPressed,
-    this.embedded = false,
   });
 
   final VpnAppController controller;
   final VoidCallback onPressed;
-  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
     final currentId = _currentLocationId(controller);
-    final Location? location = controller.locations
-        .cast<Location?>()
-        .firstWhere(
-          (location) => location?.id == currentId,
-          orElse: () => controller.activeDeviceLocation?.id == currentId
-              ? controller.activeDeviceLocation
-              : controller.selectedLocation?.id == currentId
-              ? controller.selectedLocation
-              : null,
-        );
+    final Location? location = [
+      ...controller.locations,
+      ?controller.activeDeviceLocation,
+      ?controller.selectedLocation,
+    ].where((location) => location.id == currentId).firstOrNull;
     final tunnel = controller.tunnelState;
     final activeName =
         controller.isTunnelActive &&
@@ -463,10 +431,7 @@ class ConnectionLocationSelector extends StatelessWidget {
         ),
       ),
     );
-    if (embedded) {
-      return Material(color: scheme.surface, child: content);
-    }
-    return Card(clipBehavior: Clip.antiAlias, child: content);
+    return Material(color: scheme.surface, child: content);
   }
 }
 
@@ -696,16 +661,11 @@ class LocationMigrationBanner extends StatelessWidget {
   final VpnAppController controller;
 
   String _locationName(String id) =>
-      controller.locations
-          .cast<Location?>()
-          .firstWhere(
-            (Location? location) => location?.id == id,
-            orElse: () => null,
-          )
-          ?.displayName ??
-      (controller.activeDeviceLocation?.id == id
-          ? controller.activeDeviceLocation!.displayName
-          : id);
+      [
+        ...controller.locations,
+        ?controller.activeDeviceLocation,
+      ].where((location) => location.id == id).firstOrNull?.displayName ??
+      id;
 
   @override
   Widget build(BuildContext context) {
@@ -1003,7 +963,7 @@ class ProtocolOptions extends StatelessWidget {
                 location,
                 preference: preference,
               );
-    final String label = _protocolPreferenceLabel(context, preference);
+    final String label = protocolPreferenceLabel(context, preference);
     return ProtocolOptionTile(
       key: ValueKey<String>('protocol-option-${preference.storageValue}'),
       label: available
@@ -1249,7 +1209,7 @@ class PrimaryVpnAction extends StatelessWidget {
       backgroundColor: FuzeVpnTheme.signal,
       foregroundColor: FuzeVpnTheme.ink,
       disabledBackgroundColor: const Color(0xFF354149),
-      disabledForegroundColor: const Color(0xFFC6BEB2),
+      disabledForegroundColor: FuzeVpnTheme.mutedDark,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
       textStyle: Theme.of(context).textTheme.titleMedium,
     );
@@ -1291,7 +1251,7 @@ class PrimaryVpnAction extends StatelessWidget {
                   height: 20,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: Color(0xFFC6BEB2),
+                    color: FuzeVpnTheme.mutedDark,
                   ),
                 )
               : const Icon(Icons.power_settings_new, size: 26),
@@ -1324,7 +1284,7 @@ class PrimaryVpnAction extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: Theme.of(
                   context,
-                ).textTheme.bodySmall?.copyWith(color: const Color(0xFFC6BEB2)),
+                ).textTheme.bodySmall?.copyWith(color: FuzeVpnTheme.mutedDark),
               ),
             ],
           ],
@@ -1375,7 +1335,7 @@ class PrimaryVpnAction extends StatelessWidget {
                   height: 18,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: Color(0xFFC6BEB2),
+                    color: FuzeVpnTheme.mutedDark,
                   ),
                 )
               : const Icon(Icons.power_settings_new, size: 26),

@@ -153,7 +153,7 @@ String _protocolLabel(VpnProtocol protocol) => switch (protocol) {
   VpnProtocol.amneziaWg => 'AmneziaWG',
 };
 
-String _protocolPreferenceLabel(
+String protocolPreferenceLabel(
   BuildContext context,
   ProtocolPreference preference,
 ) => switch (preference) {
@@ -185,9 +185,9 @@ String _effectiveProtocolLabel(
   VpnAppController controller,
 ) {
   if (!controller.isTunnelActive) {
-    final label = _protocolPreferenceLabel(
+    final label = protocolPreferenceLabel(
       context,
-      controller.effectiveProtocolPreference,
+      controller.protocolPreference,
     );
     return _manualSelectionUnavailable(controller)
         ? context.copy('connection.unavailable', arguments: {'protocol': label})
@@ -202,14 +202,14 @@ String _effectiveProtocolLabel(
   }
   return protocol == VpnProtocol.wireGuard &&
           controller.tunnelState.transport == VpnTransport.stealth
-      ? _protocolPreferenceLabel(context, ProtocolPreference.stealth)
+      ? protocolPreferenceLabel(context, ProtocolPreference.stealth)
       : _protocolLabel(protocol);
 }
 
 /// Automatic remains selected across every fallback, while the banner names
 /// the actual tunnel. A running OpenVPN tunnel is always a manual choice.
 ProtocolPreference _displayedProtocolPreference(VpnAppController controller) {
-  final ProtocolPreference preference = controller.effectiveProtocolPreference;
+  final ProtocolPreference preference = controller.protocolPreference;
   final protocol = controller.isTunnelActive
       ? controller.tunnelState.protocol
       : controller.selectedProtocol;

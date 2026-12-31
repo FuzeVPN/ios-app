@@ -122,8 +122,9 @@ déconnexions en attente sont séparés par serveur de recette, mais le profil
 VPN système et l’App Group restent communs.
 
 Ce réglage concerne les appels applicatifs de Dart et les sessions natives.
-Les sondes de connectivité du tunnel conservent leur destination publique
-(`api.fuzevpn.com/healthz`). Pour vérifier la cible des opérations du compte,
+Les contrôles de connectivité de WireGuard et d’AmneziaWG ne le suivent pas :
+ils posent une question DNS sur `fuzevpn.com` ou `api.fuzevpn.com` aux
+résolveurs du tunnel. Pour vérifier la cible des opérations du compte,
 commencer sans VPN.
 
 1. Dans `ios/Configs/Signing.local.xcconfig`, ajouter
@@ -225,6 +226,10 @@ Son schéma inversé est configuré dans `ios/Configs/Common.xcconfig`.
 Confirmer sur appareil l’audience du client Web, le client iOS dans `azp`,
 le nonce et le retour de la session éphémère avec PKCE. Vérifier également
 l’origine `https://app.fuzevpn.com/` du widget Turnstile dans WKWebView.
+Avant de passer `googleSignIn` à `true`, déclarer de nouveau dans
+`pubspec.yaml` la police du bouton, famille `Google Sans`, fichier
+`assets/fonts/GoogleSans-Variable.ttf`. Elle pèse 5 Mo et n’est pas embarquée
+d’ici là.
 
 Sur iOS, la connexion par adresse e-mail et la demande de réinitialisation
 peuvent aussi ouvrir ce widget, même si Google est masqué. Après un refus
@@ -477,9 +482,9 @@ en cours. Ses extensions privées appartiennent à la même bibliothèque Dart.
   Le script retire le marqueur du SDK avant de remplacer la bibliothèque
   et l’en-tête, puis le publie en dernier. Une interruption entre ces étapes
   entraîne une recompilation à la prochaine demande.
-  Si l’exécutable du SDK Go privé manque et qu’une réinstallation est nécessaire,
-  le script préserve le dossier incomplet sous `.toolchain/.go-incomplete.*`
-  avant d’installer la copie vérifiée.
+  Si l’exécutable du SDK Go privé manque, le script préserve le dossier
+  incomplet sous `.toolchain/.go-incomplete.*` avant d’installer la copie
+  vérifiée.
 - En cas d’échec de réouverture UDP après un changement de réseau, le moteur
   continue après dix refus. Le délai augmente jusqu’à 30 s. Un nouveau réseau
   interrompt l’attente et l’arrêt du tunnel termine les essais. Si la résolution
@@ -760,7 +765,8 @@ avec `python3 -B tools/generate_translations.py --check`. Après modification
 des packs, lancer `python3 -B tools/generate_translations.py` puis
 `flutter gen-l10n`. Le premier génère les catalogues ARB, les noms de pays
 et les correspondances simples de `lib/l10n/app_copy.g.dart`. Les cas
-particuliers de `app_copy.dart` restent manuels. Les ressources XML Android
+particuliers de `app_copy.dart` restent manuels. `test/l10n/copy_keys_test.dart`
+échoue si un texte n'a pas de lecteur ou si une clé n'existe pas. Les ressources XML Android
 sont produites uniquement avec `--android`. Faire relire séparément les textes.
 
 | Contrôle | Portée |
@@ -1189,7 +1195,7 @@ peut être transmis après ouverture de la connexion Apple ou Google.
 L’app ne demande ni téléphone ni adresse postale. L’accès invité ne demande
 rien, la conversion d’un invité demande une adresse e-mail et un mot de passe,
 et la conversion ou l’inscription avec Apple ou Google ajoute le pays. Le formulaire
-d’inscription complet, partagé avec Android, est encore dans le code mais
+d’inscription complet, repris du client Android, est encore dans le code mais
 aucune page iOS ne l’ouvre : toutes passent `loginOnly: true`. L’ouvrir
 obligerait à déclarer `PhoneNumber` et `PhysicalAddress` dans le manifeste et
 dans l’étiquette.

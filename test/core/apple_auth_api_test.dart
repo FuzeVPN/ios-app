@@ -179,10 +179,14 @@ void main() {
     expect(profile.authMethods, isNull);
     expect(profile.linkedTo('apple'), isTrue);
     expect(profile.linkedTo('google'), isFalse);
+    // A method unknown to this version never opens the Apple proof by itself.
+    final unlisted = UserProfile.fromJson({
+      ...data,
+      'auth_methods': ['apple'],
+    });
+    expect(unlisted.hasPassword, false);
+    expect(unlisted.linkedTo('apple'), isFalse);
     for (final extra in [
-      {
-        'auth_methods': ['apple'],
-      },
       {
         'linked_identities': ['apple', 'apple'],
       },

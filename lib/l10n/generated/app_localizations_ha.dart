@@ -86,9 +86,6 @@ class AppLocalizationsHa extends AppLocalizations {
   String get nav_account => 'Asusu';
 
   @override
-  String get nav_devices => 'Na’urori';
-
-  @override
   String get nav_settings => 'Saituna';
 
   @override
@@ -239,9 +236,6 @@ class AppLocalizationsHa extends AppLocalizations {
 
   @override
   String get connection_subtitle => 'Ku zaɓi wuri, sannan ku kunna VPN ɗinku.';
-
-  @override
-  String get connection_prepare => 'Kuna shirye ku haɗa?';
 
   @override
   String get connection_advancedOptions => 'Zaɓuɓɓukan ci gaba';
@@ -494,22 +488,10 @@ class AppLocalizationsHa extends AppLocalizations {
       'Rufe manhajar ba ya katse VPN. Don katse shi, ku yi amfani da Katse haɗi.';
 
   @override
-  String get locations_none => 'Babu wurare da ake samu a yanzu.';
-
-  @override
   String get locations_available => 'Ku zaɓi wuri na gaba.';
 
   @override
   String get locations_selected => 'Wurin da aka zaɓa';
-
-  @override
-  String get locations_select => 'Zaɓi wannan wuri';
-
-  @override
-  String get locations_lockedTunnel => 'Ku katse VPN don canza wuri.';
-
-  @override
-  String get locations_lockedMigration => 'Ku jira canjin wuri ya kammala.';
 
   @override
   String get devices_title => 'Na’urorinku';
@@ -603,18 +585,6 @@ class AppLocalizationsHa extends AppLocalizations {
   String get language_system => 'Harshen na’ura';
 
   @override
-  String get language_fr => 'Français';
-
-  @override
-  String get language_en => 'English';
-
-  @override
-  String get language_es => 'Español';
-
-  @override
-  String get language_de => 'Deutsch';
-
-  @override
   String get dialog_removeDevice => 'Cire wannan na’ura?';
 
   @override
@@ -658,56 +628,15 @@ class AppLocalizationsHa extends AppLocalizations {
   String get notice_close => 'Rufe saƙon';
 
   @override
-  String get notice_sessionExpired_title => 'Zaman shiga ya ƙare';
-
-  @override
   String get notice_sessionExpired_message =>
       'Zaman shiganku ya ƙare. Ku sake shiga asusu.';
-
-  @override
-  String get notice_connectionFailed_title => 'Haɗi ya gaza';
 
   @override
   String get notice_invalidCredentials_message =>
       'Adireshin imel ko kalmar sirri ba daidai ba ne.';
 
   @override
-  String get notice_emailVerification_title => 'Ana buƙatar tabbatar da imel';
-
-  @override
-  String get notice_emailVerification_message =>
-      'Ku tabbatar da adireshin imel ɗinku kafin ku ƙara na’urar VPN.';
-
-  @override
-  String get notice_rateLimited_title => 'An yi yunƙurori da yawa';
-
-  @override
   String get notice_deviceLimit_title => 'An kai iyakar na’urori';
-
-  @override
-  String get notice_deviceLimit_message =>
-      'Ku cire wata na’ura da ke akwai kafin ku ƙara wata.';
-
-  @override
-  String get notice_identityRenewal_title => 'Dole ne a sabunta shaidar VPN';
-
-  @override
-  String get notice_identityRenewal_message =>
-      'An cire wannan shaida. Ku ƙirƙiri sabuwar shaida ta gida.';
-
-  @override
-  String get notice_migrationPending_title => 'Canjin wuri yana gudana';
-
-  @override
-  String get notice_migrationPending_message =>
-      'Canjin wuri yana gudana a yanzu.';
-
-  @override
-  String get notice_migrationBlocked_title => 'An toshe canjin wuri';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      'Canjin wuri yana buƙatar shiga tsakani daga sabar. Ku sake gwadawa daga baya ko ku tuntuɓi tallafi.';
 
   @override
   String get notice_targetUnavailable_title =>
@@ -718,42 +647,11 @@ class AppLocalizationsHa extends AppLocalizations {
       'Wannan sabar ba ta samuwa na ɗan lokaci.';
 
   @override
-  String get notice_networkUnavailable_title => 'Haɗin intanet ba ya samuwa';
-
-  @override
-  String get notice_networkUnavailable_message =>
-      'Ku duba haɗinku, sannan ku sake gwadawa.';
-
-  @override
   String get notice_permissionDenied_title => 'An ƙi izinin VPN';
 
   @override
   String get notice_permissionDenied_message =>
       'Ku sake fara haɗi, kuma ku karɓi buƙatar izinin Android.';
-
-  @override
-  String get notice_wireguardTimeout_title => 'Sabar ba ta amsawa';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'Haɗin WireGuard ya ɗauki lokaci mai tsawo. Ku sake gwadawa ko ku zaɓi wani wuri.';
-
-  @override
-  String get notice_tlsFailed_title => 'An ƙi haɗin tsaro';
-
-  @override
-  String get notice_tlsFailed_message =>
-      'Sabar ba ta karɓi haɗin OpenVPN ba. Ku sake gwadawa. Idan matsalar ta ci gaba, ku fara bincike.';
-
-  @override
-  String get notice_tunRejected_title => 'Android ta ƙi mahaɗar VPN';
-
-  @override
-  String get notice_tunRejected_message =>
-      'Android ta ƙi saitin hanyar sadarwa da OpenVPN ya nema.';
-
-  @override
-  String get notice_openvpnStart_title => 'OpenVPN bai iya farawa ba';
 
   @override
   String get notice_openvpnStart_message =>
@@ -763,9 +661,6 @@ class AppLocalizationsHa extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return 'Lambar rahoton bincike: $code';
   }
-
-  @override
-  String get notice_generic_title => 'Haɗin VPN ya gaza';
 
   @override
   String get notice_generic_message =>
@@ -1481,10 +1376,6 @@ class AppLocalizationsHa extends AppLocalizations {
   String get protection_dialogTitle => 'Saita kariyar hanyar sadarwa';
 
   @override
-  String get protection_dialogMessage =>
-      'Android tana sarrafa VPN mai aiki koyaushe da toshe haɗin da ke wajen VPN. Ku tabbata an zaɓi FuzeVPN, sannan ku kunna toshewa a saitunan tsarin.';
-
-  @override
   String get protection_dialogOpen => 'Buɗe saituna';
 
   @override
@@ -1677,17 +1568,6 @@ class AppLocalizationsHa extends AppLocalizations {
       'Ba a yarda da P2P a kowace sabar a yanzu ba.';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'wurare $count',
-      one: 'wuri $count',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => 'Ba a sami wuri ba';
 
   @override
@@ -1740,18 +1620,6 @@ class AppLocalizationsHa extends AppLocalizations {
 
   @override
   String get diagnostics_heading => 'Fahimtar matsalar haɗi';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': 'Akwai',
-      'pending': 'Ana shiryawa',
-      'revoked': 'An cire',
-      'expired': 'Ya ƙare',
-      'other': 'Matsayi ba ya samuwa',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => 'Ba a ajiye zaɓi ba';
@@ -1930,9 +1798,6 @@ class AppLocalizationsHa extends AppLocalizations {
   String get locations_automaticSelection => 'Zaɓi na atomatik';
 
   @override
-  String get locations_cities => 'Birane';
-
-  @override
   String get locations_servers => 'Sabobi';
 
   @override
@@ -2038,9 +1903,6 @@ class AppLocalizationsHa extends AppLocalizations {
 
   @override
   String get billing_subscribe => 'Yi rajista';
-
-  @override
-  String get billing_choosePlan => 'Ku zaɓi tsari don ci gaba.';
 
   @override
   String get billing_monthly => 'Kowane wata';
@@ -2256,10 +2118,6 @@ class AppLocalizationsHa extends AppLocalizations {
       'An riga an danganta wannan sayayya da asusun FuzeVPN. Ku shiga wannan asusun don samun damar biyan kuɗinku.';
 
   @override
-  String get guest_signOutWarning =>
-      'Kuna iya sake samun biyan kuɗinku ta hanyar dawo da sayayya da asusun Google Play iri ɗaya.';
-
-  @override
   String get guest_profileUnavailable =>
       'An riga an danganta asusunku. Ku shiga don duba da sarrafa bayananku.';
 
@@ -2311,9 +2169,6 @@ class AppLocalizationsHa extends AppLocalizations {
   String get guest_premiumRequired => 'Ku zaɓi biyan kuɗi don kunna VPN ɗinku.';
 
   @override
-  String get welcome_viewPlans => 'Duba tsare-tsare';
-
-  @override
   String get google_continue => 'Ci gaba da Google';
 
   @override
@@ -2363,9 +2218,6 @@ class AppLocalizationsHa extends AppLocalizations {
   String get google_confirmEmail => 'Tabbatar da lambar';
 
   @override
-  String get google_restart => 'Zaɓi wani asusun Google';
-
-  @override
   String get google_resume => 'Duba wannan yunƙurin';
 
   @override
@@ -2393,9 +2245,6 @@ class AppLocalizationsHa extends AppLocalizations {
       'Ba a iya tabbatar da soke shi ba. Ku sake gwada soke shi kafin ku bar wannan allon.';
 
   @override
-  String get google_cancelled => 'An soke shiga da Google.';
-
-  @override
   String get google_selecting => 'Ku zaɓi asusun Google ɗinku…';
 
   @override
@@ -2404,10 +2253,6 @@ class AppLocalizationsHa extends AppLocalizations {
   @override
   String get google_emailUnavailable =>
       'Ba a iya aika imel ɗin tabbatarwa ba. Ku sake gwadawa daga baya.';
-
-  @override
-  String get google_emailSent =>
-      'An aika imel ɗin tabbatarwa. Ku duba akwatin saƙonku.';
 
   @override
   String get google_rateLimited => 'Don Allah ku jira kafin ku sake gwadawa.';

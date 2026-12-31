@@ -86,9 +86,6 @@ class AppLocalizationsSq extends AppLocalizations {
   String get nav_account => 'Llogaria';
 
   @override
-  String get nav_devices => 'Pajisjet';
-
-  @override
   String get nav_settings => 'Cilësimet';
 
   @override
@@ -239,9 +236,6 @@ class AppLocalizationsSq extends AppLocalizations {
   @override
   String get connection_subtitle =>
       'Zgjidhni një vendndodhje, pastaj aktivizoni VPN-në.';
-
-  @override
-  String get connection_prepare => 'Gati për t’u lidhur?';
 
   @override
   String get connection_advancedOptions => 'Opsionet e avancuara';
@@ -496,24 +490,10 @@ class AppLocalizationsSq extends AppLocalizations {
       'Mbyllja e aplikacionit nuk e ndal VPN-në. Për ta ndaluar, përdorni «Shkëputu».';
 
   @override
-  String get locations_none => 'Aktualisht nuk ka vendndodhje të disponueshme.';
-
-  @override
   String get locations_available => 'Zgjidhni vendndodhjen tuaj të radhës.';
 
   @override
   String get locations_selected => 'Vendndodhja e zgjedhur';
-
-  @override
-  String get locations_select => 'Zgjidh këtë vendndodhje';
-
-  @override
-  String get locations_lockedTunnel =>
-      'Shkëputni VPN-në për të ndryshuar vendndodhjen.';
-
-  @override
-  String get locations_lockedMigration =>
-      'Prisni që ndryshimi i vendndodhjes të përfundojë.';
 
   @override
   String get devices_title => 'Pajisjet tuaja';
@@ -607,18 +587,6 @@ class AppLocalizationsSq extends AppLocalizations {
   String get language_system => 'Gjuha e pajisjes';
 
   @override
-  String get language_fr => 'Français';
-
-  @override
-  String get language_en => 'English';
-
-  @override
-  String get language_es => 'Español';
-
-  @override
-  String get language_de => 'Deutsch';
-
-  @override
   String get dialog_removeDevice => 'Të hiqet kjo pajisje?';
 
   @override
@@ -662,59 +630,15 @@ class AppLocalizationsSq extends AppLocalizations {
   String get notice_close => 'Mbyll mesazhin';
 
   @override
-  String get notice_sessionExpired_title => 'Sesioni ka skaduar';
-
-  @override
   String get notice_sessionExpired_message =>
       'Sesioni juaj ka skaduar. Hyni sërish.';
-
-  @override
-  String get notice_connectionFailed_title => 'Lidhja dështoi';
 
   @override
   String get notice_invalidCredentials_message =>
       'Adresa e emailit ose fjalëkalimi është i pasaktë.';
 
   @override
-  String get notice_emailVerification_title => 'Kërkohet konfirmimi i emailit';
-
-  @override
-  String get notice_emailVerification_message =>
-      'Konfirmoni adresën tuaj të emailit përpara se të shtoni një pajisje VPN.';
-
-  @override
-  String get notice_rateLimited_title => 'Shumë përpjekje';
-
-  @override
   String get notice_deviceLimit_title => 'U arrit kufiri i pajisjeve';
-
-  @override
-  String get notice_deviceLimit_message =>
-      'Hiqni një pajisje ekzistuese përpara se të shtoni një tjetër.';
-
-  @override
-  String get notice_identityRenewal_title =>
-      'Identiteti VPN duhet të rinovohet';
-
-  @override
-  String get notice_identityRenewal_message =>
-      'Ky identitet u hoq. Krijoni një identitet të ri lokal.';
-
-  @override
-  String get notice_migrationPending_title =>
-      'Ndryshimi i vendndodhjes është në vazhdim';
-
-  @override
-  String get notice_migrationPending_message =>
-      'Një ndryshim i vendndodhjes është tashmë në vazhdim.';
-
-  @override
-  String get notice_migrationBlocked_title =>
-      'Ndryshimi i vendndodhjes u bllokua';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      'Ndryshimi i vendndodhjes kërkon ndërhyrje në anën e serverit. Provoni përsëri më vonë ose kontaktoni mbështetjen.';
 
   @override
   String get notice_targetUnavailable_title =>
@@ -725,43 +649,11 @@ class AppLocalizationsSq extends AppLocalizations {
       'Ky server nuk disponohet përkohësisht.';
 
   @override
-  String get notice_networkUnavailable_title =>
-      'Lidhja me internetin nuk disponohet';
-
-  @override
-  String get notice_networkUnavailable_message =>
-      'Kontrolloni lidhjen tuaj dhe provoni përsëri.';
-
-  @override
   String get notice_permissionDenied_title => 'Leja VPN u refuzua';
 
   @override
   String get notice_permissionDenied_message =>
       'Nisni lidhjen sërish dhe pranoni kërkesën e lejes së Android.';
-
-  @override
-  String get notice_wireguardTimeout_title => 'Serveri nuk po përgjigjet';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'Lidhja WireGuard zgjati shumë kohë. Provoni përsëri ose zgjidhni një vendndodhje tjetër.';
-
-  @override
-  String get notice_tlsFailed_title => 'Lidhja e sigurt u refuzua';
-
-  @override
-  String get notice_tlsFailed_message =>
-      'Serveri nuk e pranoi lidhjen OpenVPN. Provoni përsëri. Nëse problemi vazhdon, kryeni një diagnostikim.';
-
-  @override
-  String get notice_tunRejected_title => 'Android e refuzoi ndërfaqen VPN';
-
-  @override
-  String get notice_tunRejected_message =>
-      'Android e refuzoi konfigurimin e rrjetit të kërkuar nga OpenVPN.';
-
-  @override
-  String get notice_openvpnStart_title => 'OpenVPN nuk mund të nisej';
 
   @override
   String get notice_openvpnStart_message =>
@@ -771,9 +663,6 @@ class AppLocalizationsSq extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return 'Kodi i diagnostikimit: $code';
   }
-
-  @override
-  String get notice_generic_title => 'Lidhja VPN dështoi';
 
   @override
   String get notice_generic_message =>
@@ -1497,10 +1386,6 @@ class AppLocalizationsSq extends AppLocalizations {
   String get protection_dialogTitle => 'Konfiguroni mbrojtjen e rrjetit';
 
   @override
-  String get protection_dialogMessage =>
-      'Android menaxhon VPN-në gjithmonë aktive dhe bllokimin e lidhjeve jashtë VPN-së. Kontrolloni që FuzeVPN të jetë zgjedhur dhe aktivizoni bllokimin te cilësimet e sistemit.';
-
-  @override
   String get protection_dialogOpen => 'Hap cilësimet';
 
   @override
@@ -1695,17 +1580,6 @@ class AppLocalizationsSq extends AppLocalizations {
       'Aktualisht P2P nuk lejohet në asnjë server.';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count vendndodhje',
-      one: '$count vendndodhje',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => 'Nuk u gjet asnjë vendndodhje';
 
   @override
@@ -1759,18 +1633,6 @@ class AppLocalizationsSq extends AppLocalizations {
 
   @override
   String get diagnostics_heading => 'Kuptoni një problem lidhjeje';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': 'Në dispozicion',
-      'pending': 'Duke u përgatitur',
-      'revoked': 'Hequr',
-      'expired': 'Skaduar',
-      'other': 'Gjendja nuk disponohet',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => 'Preferenca nuk u ruajt';
@@ -1949,9 +1811,6 @@ class AppLocalizationsSq extends AppLocalizations {
   String get locations_automaticSelection => 'Zgjedhje automatike';
 
   @override
-  String get locations_cities => 'Qytetet';
-
-  @override
   String get locations_servers => 'Serverët';
 
   @override
@@ -2059,9 +1918,6 @@ class AppLocalizationsSq extends AppLocalizations {
 
   @override
   String get billing_subscribe => 'Abonohu';
-
-  @override
-  String get billing_choosePlan => 'Zgjidhni një plan për të vazhduar.';
 
   @override
   String get billing_monthly => 'Mujore';
@@ -2277,10 +2133,6 @@ class AppLocalizationsSq extends AppLocalizations {
       'Kjo blerje është tashmë e lidhur me një llogari FuzeVPN. Hyni në atë llogari për të përdorur abonimin tuaj.';
 
   @override
-  String get guest_signOutWarning =>
-      'Mund ta rikuperoni abonimin tuaj duke rikthyer blerjet me të njëjtën llogari Google Play.';
-
-  @override
   String get guest_profileUnavailable =>
       'Llogaria juaj është tashmë e lidhur. Hyni për të parë dhe menaxhuar të dhënat tuaja.';
 
@@ -2333,9 +2185,6 @@ class AppLocalizationsSq extends AppLocalizations {
       'Zgjidhni një abonim për të aktivizuar VPN-në tuaj.';
 
   @override
-  String get welcome_viewPlans => 'Shiko planet';
-
-  @override
   String get google_continue => 'Vazhdo me Google';
 
   @override
@@ -2385,9 +2234,6 @@ class AppLocalizationsSq extends AppLocalizations {
   String get google_confirmEmail => 'Konfirmo kodin';
 
   @override
-  String get google_restart => 'Zgjidh një llogari tjetër Google';
-
-  @override
   String get google_resume => 'Kontrollo këtë përpjekje';
 
   @override
@@ -2415,9 +2261,6 @@ class AppLocalizationsSq extends AppLocalizations {
       'Anulimi nuk mund të konfirmohej. Provoni të anuloni përsëri përpara se të largoheni nga ky ekran.';
 
   @override
-  String get google_cancelled => 'Hyrja me Google u anulua.';
-
-  @override
   String get google_selecting => 'Zgjidhni llogarinë tuaj Google…';
 
   @override
@@ -2426,10 +2269,6 @@ class AppLocalizationsSq extends AppLocalizations {
   @override
   String get google_emailUnavailable =>
       'Emaili i konfirmimit nuk mund të dërgohej. Provoni përsëri më vonë.';
-
-  @override
-  String get google_emailSent =>
-      'Emaili i konfirmimit u dërgua. Kontrolloni kutinë tuaj hyrëse.';
 
   @override
   String get google_rateLimited =>

@@ -500,22 +500,26 @@ class _SubscriptionPaywallPageState extends State<SubscriptionPaywallPage> {
     widget.controller.billing.cancelPurchasePreparation();
   }
 
-  Future<void> _purchase() async {
-    // A second gesture can arrive before the first selection is painted.
+  /// The selected offer, unless something prevents its purchase.
+  PlaySubscriptionPlan? get _purchasableOffer {
     final controller = widget.controller;
     final billing = controller.billing;
-    final plan = billing.offeredPlan(_selectedOffer);
-    if (_left ||
-        _acting ||
+    final prevented =
         controller.needsGuestChoice ||
         controller.canRestoreWithFreshGuestCredential ||
         controller.isGuestActionBusy ||
         billing.isBusy ||
         billing.subscription?.hasAccess == true ||
-        (controller.isSignedIn && !billing.purchaseAllowed) ||
-        plan == null) {
-      return;
-    }
+        (controller.isSignedIn && !billing.purchaseAllowed);
+    return prevented ? null : billing.offeredPlan(_selectedOffer);
+  }
+
+  Future<void> _purchase() async {
+    // A second gesture can arrive before the first selection is painted.
+    final controller = widget.controller;
+    final billing = controller.billing;
+    final plan = _purchasableOffer;
+    if (_left || _acting || plan == null) return;
     setState(() {
       _purchaseRequested = true;
       _purchaseSucceeded = false;
@@ -672,13 +676,7 @@ class _SubscriptionPaywallPageState extends State<SubscriptionPaywallPage> {
               (guestMessage == progressKey ||
                   guestMessage == 'billing.verifying'));
       final selected = billing.offeredPlan(_selectedOffer);
-      final canPurchase =
-          !controller.needsGuestChoice &&
-          !controller.canRestoreWithFreshGuestCredential &&
-          !busy &&
-          !hasAccess &&
-          selected != null &&
-          (!controller.isSignedIn || billing.purchaseAllowed);
+      final canPurchase = !loadingCatalog && _purchasableOffer != null;
       final manage = subscriptionManagementAction(controller);
       final blockedKey = busy ? null : billing.purchaseBlockedMessageKey;
       // The service refuses an account whose address is not confirmed: the

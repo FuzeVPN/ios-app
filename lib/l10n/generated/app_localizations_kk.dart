@@ -86,9 +86,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get nav_account => 'Аккаунт';
 
   @override
-  String get nav_devices => 'Құрылғылар';
-
-  @override
   String get nav_settings => 'Параметрлер';
 
   @override
@@ -238,9 +235,6 @@ class AppLocalizationsKk extends AppLocalizations {
   @override
   String get connection_subtitle =>
       'Орынды таңдаңыз, содан кейін VPN-ді қосыңыз.';
-
-  @override
-  String get connection_prepare => 'Қосылуға дайынсыз ба?';
 
   @override
   String get connection_advancedOptions => 'Қосымша параметрлер';
@@ -493,22 +487,10 @@ class AppLocalizationsKk extends AppLocalizations {
       'Қолданбаны жапқан кезде VPN тоқтамайды. Оны тоқтату үшін Ажырату түймесін пайдаланыңыз.';
 
   @override
-  String get locations_none => 'Қазір қолжетімді орындар жоқ.';
-
-  @override
   String get locations_available => 'Келесі орныңызды таңдаңыз.';
 
   @override
   String get locations_selected => 'Таңдалған орын';
-
-  @override
-  String get locations_select => 'Осы орынды таңдау';
-
-  @override
-  String get locations_lockedTunnel => 'Орынды өзгерту үшін VPN-ді ажыратыңыз.';
-
-  @override
-  String get locations_lockedMigration => 'Орынды өзгерту аяқталғанша күтіңіз.';
 
   @override
   String get devices_title => 'Құрылғыларыңыз';
@@ -602,18 +584,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get language_system => 'Құрылғы тілі';
 
   @override
-  String get language_fr => 'Français';
-
-  @override
-  String get language_en => 'English';
-
-  @override
-  String get language_es => 'Español';
-
-  @override
-  String get language_de => 'Deutsch';
-
-  @override
   String get dialog_removeDevice => 'Осы құрылғыны алып тастайсыз ба?';
 
   @override
@@ -657,58 +627,15 @@ class AppLocalizationsKk extends AppLocalizations {
   String get notice_close => 'Хабарламаны жабу';
 
   @override
-  String get notice_sessionExpired_title => 'Сеанс мерзімі аяқталды';
-
-  @override
   String get notice_sessionExpired_message =>
       'Сеансыңыздың мерзімі аяқталды. Қайтадан кіріңіз.';
-
-  @override
-  String get notice_connectionFailed_title => 'Қосылым орнатылмады';
 
   @override
   String get notice_invalidCredentials_message =>
       'Электрондық пошта мекенжайы немесе құпия сөз дұрыс емес.';
 
   @override
-  String get notice_emailVerification_title =>
-      'Электрондық поштаны растау қажет';
-
-  @override
-  String get notice_emailVerification_message =>
-      'VPN құрылғысын қосар алдында электрондық пошта мекенжайыңызды растаңыз.';
-
-  @override
-  String get notice_rateLimited_title => 'Тым көп әрекет жасалды';
-
-  @override
   String get notice_deviceLimit_title => 'Құрылғы шегіне жетті';
-
-  @override
-  String get notice_deviceLimit_message =>
-      'Басқа құрылғы қосар алдында бар құрылғыны алып тастаңыз.';
-
-  @override
-  String get notice_identityRenewal_title =>
-      'VPN сәйкестендіруін жаңарту қажет';
-
-  @override
-  String get notice_identityRenewal_message =>
-      'Бұл сәйкестендіру жойылды. Жаңа жергілікті сәйкестендіру жасаңыз.';
-
-  @override
-  String get notice_migrationPending_title => 'Орынды өзгерту жүріп жатыр';
-
-  @override
-  String get notice_migrationPending_message =>
-      'Орынды өзгерту қазірдің өзінде жүріп жатыр.';
-
-  @override
-  String get notice_migrationBlocked_title => 'Орынды өзгерту бұғатталды';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      'Орынды өзгерту үшін сервер тарапынан араласу қажет. Кейінірек қайталап көріңіз немесе қолдау қызметіне хабарласыңыз.';
 
   @override
   String get notice_targetUnavailable_title => 'Сервер уақытша қолжетімсіз';
@@ -718,42 +645,11 @@ class AppLocalizationsKk extends AppLocalizations {
       'Бұл сервер уақытша қолжетімсіз.';
 
   @override
-  String get notice_networkUnavailable_title => 'Интернет қосылымы қолжетімсіз';
-
-  @override
-  String get notice_networkUnavailable_message =>
-      'Қосылымыңызды тексеріп, қайталап көріңіз.';
-
-  @override
   String get notice_permissionDenied_title => 'VPN рұқсаты берілмеді';
 
   @override
   String get notice_permissionDenied_message =>
       'Қосылымды қайтадан бастап, Android рұқсат сұрауын қабылдаңыз.';
-
-  @override
-  String get notice_wireguardTimeout_title => 'Сервер жауап бермейді';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'WireGuard қосылымы тым ұзаққа созылды. Қайталап көріңіз немесе басқа орынды таңдаңыз.';
-
-  @override
-  String get notice_tlsFailed_title => 'Қауіпсіз қосылым қабылданбады';
-
-  @override
-  String get notice_tlsFailed_message =>
-      'Сервер OpenVPN қосылымын қабылдамады. Қайталап көріңіз. Мәселе сақталса, диагностиканы іске қосыңыз.';
-
-  @override
-  String get notice_tunRejected_title => 'Android VPN интерфейсін қабылдамады';
-
-  @override
-  String get notice_tunRejected_message =>
-      'Android OpenVPN сұраған желі конфигурациясын қабылдамады.';
-
-  @override
-  String get notice_openvpnStart_title => 'OpenVPN іске қосылмады';
 
   @override
   String get notice_openvpnStart_message =>
@@ -763,9 +659,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return 'Диагностика коды: $code';
   }
-
-  @override
-  String get notice_generic_title => 'VPN қосылымы орнатылмады';
 
   @override
   String get notice_generic_message =>
@@ -1474,10 +1367,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get protection_dialogTitle => 'Желіні қорғауды орнату';
 
   @override
-  String get protection_dialogMessage =>
-      'Android үнемі қосулы VPN-ді және VPN-сіз қосылымдарды бұғаттауды басқарады. FuzeVPN таңдалғанын тексеріп, жүйелік параметрлерде бұғаттауды қосыңыз.';
-
-  @override
   String get protection_dialogOpen => 'Параметрлерді ашу';
 
   @override
@@ -1669,17 +1558,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get locations_noP2pHint => 'Қазір ешбір серверде P2P-ге рұқсат жоқ.';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count орын',
-      one: '$count орын',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => 'Орын табылмады';
 
   @override
@@ -1732,18 +1610,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get diagnostics_heading => 'Қосылым мәселесін түсіну';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': 'Қолжетімді',
-      'pending': 'Дайындалуда',
-      'revoked': 'Алып тасталды',
-      'expired': 'Мерзімі аяқталды',
-      'other': 'Күйі қолжетімсіз',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => 'Параметр сақталмады';
@@ -1922,9 +1788,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get locations_automaticSelection => 'Автоматты таңдау';
 
   @override
-  String get locations_cities => 'Қалалар';
-
-  @override
   String get locations_servers => 'Серверлер';
 
   @override
@@ -2031,9 +1894,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get billing_subscribe => 'Жазылу';
-
-  @override
-  String get billing_choosePlan => 'Жалғастыру үшін тарифті таңдаңыз.';
 
   @override
   String get billing_monthly => 'Айлық';
@@ -2248,10 +2108,6 @@ class AppLocalizationsKk extends AppLocalizations {
       'Бұл сатып алу бұрыннан FuzeVPN аккаунтына байланыстырылған. Жазылымыңызға қол жеткізу үшін сол аккаунтқа кіріңіз.';
 
   @override
-  String get guest_signOutWarning =>
-      'Сол Google Play аккаунтымен сатып алуларыңызды қалпына келтіру арқылы жазылымыңызды қайта алуға болады.';
-
-  @override
   String get guest_profileUnavailable =>
       'Аккаунтыңыз бұрыннан байланыстырылған. Мәліметтеріңізді көру және басқару үшін кіріңіз.';
 
@@ -2304,9 +2160,6 @@ class AppLocalizationsKk extends AppLocalizations {
       'VPN-ді белсендіру үшін жазылымды таңдаңыз.';
 
   @override
-  String get welcome_viewPlans => 'Тарифтерді көру';
-
-  @override
   String get google_continue => 'Google арқылы жалғастыру';
 
   @override
@@ -2356,9 +2209,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get google_confirmEmail => 'Кодты растау';
 
   @override
-  String get google_restart => 'Басқа Google аккаунтын таңдау';
-
-  @override
   String get google_resume => 'Осы әрекетті тексеру';
 
   @override
@@ -2386,9 +2236,6 @@ class AppLocalizationsKk extends AppLocalizations {
       'Бас тарту расталмады. Осы экраннан шықпас бұрын қайтадан бас тартып көріңіз.';
 
   @override
-  String get google_cancelled => 'Google арқылы кіруден бас тартылды.';
-
-  @override
   String get google_selecting => 'Google аккаунтыңызды таңдаңыз…';
 
   @override
@@ -2397,10 +2244,6 @@ class AppLocalizationsKk extends AppLocalizations {
   @override
   String get google_emailUnavailable =>
       'Растау хатын жіберу мүмкін болмады. Кейінірек қайталап көріңіз.';
-
-  @override
-  String get google_emailSent =>
-      'Растау хаты жіберілді. Кіріс хаттарыңызды тексеріңіз.';
 
   @override
   String get google_rateLimited => 'Қайтадан әрекет жасамас бұрын күтіңіз.';

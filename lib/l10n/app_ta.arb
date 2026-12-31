@@ -23,7 +23,6 @@
   "nav_connection": "இணைப்பு",
   "nav_locations": "இடங்கள்",
   "nav_account": "கணக்கு",
-  "nav_devices": "சாதனங்கள்",
   "nav_settings": "அமைப்புகள்",
   "action_refresh": "புதுப்பிக்கவும்",
   "auth_tab_login": "உள்நுழையவும்",
@@ -81,7 +80,6 @@
   "passwordReset_send": "இணைப்பை அனுப்பவும்",
   "connection_title": "உங்கள் இணைப்பு",
   "connection_subtitle": "ஓர் இடத்தைத் தேர்ந்தெடுத்து, பின்னர் உங்கள் VPN-ஐ இயக்கவும்.",
-  "connection_prepare": "இணைக்கத் தயாரா?",
   "connection_advancedOptions": "மேம்பட்ட விருப்பங்கள்",
   "splitTunnel_title": "VPN-க்கு வெளியே உள்ள பயன்பாடுகள்",
   "splitTunnel_allInVpn": "எல்லாப் பயன்பாடுகளும் VPN-ஐப் பயன்படுத்துகின்றன.",
@@ -155,12 +153,8 @@
   "status_idle": "இணையவில்லை",
   "status_idleDetail": "உங்கள் இணைப்பைப் பாதுகாக்க VPN-ஐ இணைக்கவும்.",
   "trust_note": "பயன்பாட்டை மூடுவது VPN-ஐ நிறுத்தாது. அதை நிறுத்த, “துண்டிக்கவும்” என்பதைத் தட்டவும்.",
-  "locations_none": "தற்போது இடங்கள் எதுவும் கிடைக்கவில்லை.",
   "locations_available": "உங்கள் அடுத்த இடத்தைத் தேர்ந்தெடுக்கவும்.",
   "locations_selected": "தேர்ந்தெடுக்கப்பட்ட இடம்",
-  "locations_select": "இந்த இடத்தைத் தேர்ந்தெடுக்கவும்",
-  "locations_lockedTunnel": "இடத்தை மாற்ற VPN-ஐ துண்டிக்கவும்.",
-  "locations_lockedMigration": "இட மாற்றம் முடியும் வரை காத்திருக்கவும்.",
   "devices_title": "உங்கள் சாதனங்கள்",
   "devices_used": "{count} / {limit} சாதனங்கள்",
   "devices_refresh": "சாதனங்களைப் புதுப்பிக்கவும்",
@@ -195,10 +189,6 @@
   "theme_light": "ஒளி",
   "theme_dark": "இருள்",
   "language_system": "சாதனத்தின் மொழி",
-  "language_fr": "Français",
-  "language_en": "English",
-  "language_es": "Español",
-  "language_de": "Deutsch",
   "dialog_removeDevice": "இந்தச் சாதனத்தை அகற்றவா?",
   "dialog_removeCurrent": "இந்தச் சாதனம் VPN-இலிருந்து துண்டிக்கப்பட்டு அணுகலை இழக்கும். சர்வர் உறுதிப்படுத்திய பிறகு அதன் VPN இணைப்புத் தரவு அகற்றப்படும்.",
   "dialog_removeOther": "“{name}”-இன் VPN அணுகல் திரும்பப் பெறப்படும். இதைச் செயல்தவிர்க்க முடியாது.",
@@ -212,37 +202,15 @@
   "action_update": "புதுப்பி",
   "action_signOut": "வெளியேறவும்",
   "notice_close": "செய்தியை மூடவும்",
-  "notice_sessionExpired_title": "அமர்வு காலாவதியானது",
   "notice_sessionExpired_message": "உங்கள் அமர்வு காலாவதியானது. மீண்டும் உள்நுழையவும்.",
-  "notice_connectionFailed_title": "இணைப்பு தோல்வியடைந்தது",
   "notice_invalidCredentials_message": "மின்னஞ்சல் முகவரி அல்லது கடவுச்சொல் தவறானது.",
-  "notice_emailVerification_title": "மின்னஞ்சல் உறுதிப்படுத்தல் தேவை",
-  "notice_emailVerification_message": "VPN சாதனத்தைச் சேர்ப்பதற்கு முன் உங்கள் மின்னஞ்சல் முகவரியை உறுதிப்படுத்தவும்.",
-  "notice_rateLimited_title": "அளவுக்கு அதிகமான முயற்சிகள்",
   "notice_deviceLimit_title": "சாதன வரம்பு எட்டப்பட்டது",
-  "notice_deviceLimit_message": "மற்றொரு சாதனத்தைச் சேர்ப்பதற்கு முன் ஏற்கனவே உள்ள ஒரு சாதனத்தை அகற்றவும்.",
-  "notice_identityRenewal_title": "VPN அடையாளத்தைப் புதுப்பிக்க வேண்டும்",
-  "notice_identityRenewal_message": "இந்த அடையாளம் அகற்றப்பட்டது. புதிய உள்ளூர் அடையாளத்தை உருவாக்கவும்.",
-  "notice_migrationPending_title": "இட மாற்றம் நடைபெறுகிறது",
-  "notice_migrationPending_message": "ஓர் இட மாற்றம் ஏற்கனவே நடைபெறுகிறது.",
-  "notice_migrationBlocked_title": "இட மாற்றம் தடுக்கப்பட்டது",
-  "notice_migrationBlocked_message": "இட மாற்றத்திற்குச் சர்வர் தரப்பில் தலையீடு தேவை. பின்னர் மீண்டும் முயற்சிக்கவும் அல்லது ஆதரவுக் குழுவைத் தொடர்புகொள்ளவும்.",
   "notice_targetUnavailable_title": "சர்வர் தற்காலிகமாகக் கிடைக்கவில்லை",
   "notice_targetUnavailable_message": "இந்தச் சர்வர் தற்காலிகமாகக் கிடைக்கவில்லை.",
-  "notice_networkUnavailable_title": "இணைய இணைப்பு கிடைக்கவில்லை",
-  "notice_networkUnavailable_message": "உங்கள் இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.",
   "notice_permissionDenied_title": "VPN அனுமதி மறுக்கப்பட்டது",
   "notice_permissionDenied_message": "இணைப்பை மீண்டும் தொடங்கி, Android அனுமதிக் கோரிக்கையை ஏற்கவும்.",
-  "notice_wireguardTimeout_title": "சர்வர் பதிலளிக்கவில்லை",
-  "notice_wireguardTimeout_message": "WireGuard இணைப்பு மிக நீண்ட நேரம் எடுத்தது. மீண்டும் முயற்சிக்கவும் அல்லது வேறு இடத்தைத் தேர்ந்தெடுக்கவும்.",
-  "notice_tlsFailed_title": "பாதுகாப்பான இணைப்பு மறுக்கப்பட்டது",
-  "notice_tlsFailed_message": "சர்வர் OpenVPN இணைப்பை ஏற்கவில்லை. மீண்டும் முயற்சிக்கவும். சிக்கல் தொடர்ந்தால், கண்டறிதலை இயக்கவும்.",
-  "notice_tunRejected_title": "VPN இடைமுகத்தை Android நிராகரித்தது",
-  "notice_tunRejected_message": "OpenVPN கோரிய நெட்வொர்க் உள்ளமைவை Android நிராகரித்தது.",
-  "notice_openvpnStart_title": "OpenVPN தொடங்க முடியவில்லை",
   "notice_openvpnStart_message": "OpenVPN என்ஜினால் தொடங்குவதை முடிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும். சிக்கல் நீடித்தால், ஆதரவுக் குழுவைத் தொடர்புகொள்ளவும்.",
   "notice_diagnosticCode": "கண்டறிதல் குறியீடு: {code}",
-  "notice_generic_title": "VPN இணைப்பு தோல்வியடைந்தது",
   "notice_generic_message": "ஒரு பிழை ஏற்பட்டது. பின்னர் மீண்டும் முயற்சிக்கவும்.",
   "notice_controller_title": "{code, select, account_created_email_unavailable{கணக்கு உருவாக்கப்பட்டது} password_reset_sent{கடவுச்சொல் மீட்டமைப்புக் கோரிக்கை பெறப்பட்டது} verification_email_sent{சரிபார்ப்பு மின்னஞ்சல் அனுப்பப்பட்டது} location_migration_pending{இட மாற்றம் நடைபெறுகிறது} vpn_sign_in_required{உள்நுழைவு தேவை} protocol_unavailable_at_location{நெறிமுறை கிடைக்கவில்லை} vpn_permission_denied{VPN அனுமதி மறுக்கப்பட்டது} vpn_permission_other_vpn{வேறொரு VPN செயலில் உள்ளது} revoked_identity_device_limit{சாதன வரம்பு எட்டப்பட்டது} tunnel_start_unexpected{VPN தொடங்க முடியவில்லை} flutter_disconnect_timeout{துண்டிப்பு உறுதிப்படுத்தப்படவில்லை} flutter_disconnect_unexpected{துண்டிக்க முடியவில்லை} device_revoked{சாதனம் அகற்றப்பட்டது} revoke_unexpected{சாதனத்தை அகற்ற முடியவில்லை} identity_renewal_unexpected{அடையாளத்தைப் புதுப்பிக்க முடியவில்லை} openvpn_renewal_unexpected{OpenVPN-ஐப் புதுப்பிக்க முடியவில்லை} location_migration_blocked{இட மாற்றம் தடுக்கப்பட்டது} location_migration_slow{இட மாற்றம் இன்னும் நடைபெறுகிறது} location_migration_conflict{இட மாற்றத்தைப் புதுப்பிக்க வேண்டும்} location_migration_verification_failed{இட மாற்றம் உறுதிப்படுத்தப்படவில்லை} location_migration_device_changed{இட மாற்றத்தின்போது சாதனம் மாறியது} tunnel_stop_failed{இட மாற்றம் கிடைக்கவில்லை} device_clock_ahead{சாதனக் கடிகாரம் முன்னதாக உள்ளது} stealth_preference_unavailable{Stealth கிடைக்கவில்லை} stealth_update_required{Stealth-க்குப் புதுப்பிப்பு தேவை} other{செயல்பாடு தோல்வியடைந்தது}}",
   "@notice_controller_title": {
@@ -354,7 +322,6 @@
   "protection_unknown": "சிஸ்டம் பாதுகாப்பைச் சரிபார்க்கவும்",
   "protection_openSettings": "Android அமைப்புகளைத் திறக்கவும்",
   "protection_dialogTitle": "நெட்வொர்க் பாதுகாப்பை அமைக்கவும்",
-  "protection_dialogMessage": "எப்போதும் இயக்கத்தில் உள்ள VPN மற்றும் VPN இல்லாமல் இணைப்புகளைத் தடுப்பதை Android நிர்வகிக்கிறது. FuzeVPN தேர்ந்தெடுக்கப்பட்டுள்ளதா எனச் சரிபார்த்து, சிஸ்டம் அமைப்புகளில் தடுப்பதை இயக்கவும்.",
   "protection_dialogOpen": "அமைப்புகளைத் திறக்கவும்",
   "session_systemProtectionNote": "VPN இல்லாமல் போக்குவரத்தை Android இன்னும் தடுத்தால், இந்தப் பாதுகாப்பைச் சரிபார்க்கவோ மாற்றவோ சிஸ்டம் அமைப்புகளைத் திறக்கவும்.",
   "diagnostics_title": "கண்டறிதல்",
@@ -445,7 +412,6 @@
   "locations_p2pBadge": "P2P அனுமதிக்கப்பட்டது",
   "locations_noP2p": "இன்னும் P2P இடங்கள் இல்லை",
   "locations_noP2pHint": "தற்போது எந்த சேவையகத்திலும் P2P அனுமதிக்கப்படவில்லை.",
-  "locations_results": "{count, plural, one{{count} இடம்} other{{count} இடங்கள்}}",
   "locations_noResults": "இடங்கள் எதுவும் கிடைக்கவில்லை",
   "locations_noResultsHint": "வேறொரு நகரம் அல்லது நாட்டை முயற்சிக்கவும்.",
   "locations_noFavorites": "உங்கள் பிடித்தவை, கைக்கு எட்டும் தூரத்தில்",
@@ -462,13 +428,6 @@
   "settings_help": "உதவி தேவையா?",
   "settings_about": "FuzeVPN பற்றி",
   "diagnostics_heading": "இணைப்புச் சிக்கலைப் புரிந்துகொள்ளவும்",
-  "@locations_results": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "@locations_addFavorite": {
     "placeholders": {
       "name": {
@@ -479,14 +438,6 @@
   "@locations_removeFavorite": {
     "placeholders": {
       "name": {
-        "type": "String"
-      }
-    }
-  },
-  "devices_profileStatus": "{status, select, active{கிடைக்கிறது} pending{தயாராகிறது} revoked{அகற்றப்பட்டது} expired{காலாவதியானது} other{நிலை கிடைக்கவில்லை}}",
-  "@devices_profileStatus": {
-    "placeholders": {
-      "status": {
         "type": "String"
       }
     }
@@ -553,7 +504,6 @@
     }
   },
   "locations_automaticSelection": "தானியங்கித் தேர்வு",
-  "locations_cities": "நகரங்கள்",
   "locations_servers": "சர்வர்கள்",
   "locations_viewCities": "{name}-இல் உள்ள நகரங்களைப் பார்க்கவும்",
   "@locations_viewCities": {
@@ -633,7 +583,6 @@
   "billing_title": "Fuze Premium",
   "billing_subtitle": "உங்கள் VPN சந்தாவைத் தேர்ந்தெடுக்கவும்.",
   "billing_subscribe": "சந்தா செலுத்தவும்",
-  "billing_choosePlan": "தொடர ஒரு திட்டத்தைத் தேர்ந்தெடுக்கவும்.",
   "billing_monthly": "மாதந்தோறும்",
   "billing_yearly": "ஆண்டுதோறும்",
   "billing_continue": "Google Play மூலம் தொடரவும்",
@@ -700,7 +649,6 @@
   "guest_activationDescription": "உங்கள் சந்தா தயாராக உள்ளது. நீங்கள் விரும்பும்போது VPN-ஐப் பயன்படுத்தலாம்; கணக்கையும் உருவாக்கலாம்.",
   "guest_useVpn": "எனது VPN-ஐப் பயன்படுத்தவும்",
   "guest_loginRequired": "இந்த வாங்குதல் ஏற்கனவே ஒரு FuzeVPN கணக்குடன் இணைக்கப்பட்டுள்ளது. உங்கள் சந்தாவைப் பெற, அந்தக் கணக்கில் உள்நுழையவும்.",
-  "guest_signOutWarning": "அதே Google Play கணக்கைக் கொண்டு வாங்கியவற்றை மீட்டெடுப்பதன் மூலம் உங்கள் சந்தாவை மீண்டும் பெறலாம்.",
   "guest_profileUnavailable": "உங்கள் கணக்கு ஏற்கனவே இணைக்கப்பட்டுள்ளது. உங்கள் விவரங்களைப் பார்க்கவும் நிர்வகிக்கவும் உள்நுழையவும்.",
   "billing_acceptance": "தொடர்வதன் மூலம், பயன்பாட்டு விதிமுறைகளையும் தனியுரிமைக் கொள்கையையும் ஏற்றுக்கொள்கிறீர்கள்.",
   "guest_verifyEmailReminder": "உங்கள் கணக்கைப் பாதுகாக்க மின்னஞ்சல் முகவரியை உறுதிப்படுத்தவும். உங்கள் VPN-ஐத் தொடர்ந்து பயன்படுத்தலாம்.",
@@ -714,7 +662,6 @@
   "guest_claimError": "உங்கள் கணக்கை உருவாக்க முடியவில்லை. உங்கள் VPN-ஐத் தொடர்ந்து பயன்படுத்தலாம்; பின்னர் மீண்டும் முயற்சிக்கலாம்.",
   "guest_secureStorageError": "இந்தச் சாதனத்தில் உங்கள் அமர்வைப் பாதுகாக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
   "guest_premiumRequired": "உங்கள் VPN-ஐ இயக்க ஒரு சந்தாவைத் தேர்ந்தெடுக்கவும்.",
-  "welcome_viewPlans": "திட்டங்களைப் பார்க்கவும்",
   "google_continue": "Google மூலம் தொடரவும்",
   "google_or": "அல்லது",
   "google_title": "உங்கள் FuzeVPN கணக்கு",
@@ -730,7 +677,6 @@
   "google_emailInstructions": "FuzeVPN மின்னஞ்சலைத் திறந்து உறுதிப்படுத்தல் குறியீட்டை உள்ளிடவும்.",
   "google_emailCode": "மின்னஞ்சல் உறுதிப்படுத்தல் குறியீடு",
   "google_confirmEmail": "குறியீட்டை உறுதிப்படுத்தவும்",
-  "google_restart": "வேறு Google கணக்கைத் தேர்ந்தெடுக்கவும்",
   "google_resume": "இந்த முயற்சியைச் சரிபார்க்கவும்",
   "google_unavailable": "Google உள்நுழைவு கிடைக்கவில்லை. மின்னஞ்சல் மற்றும் கடவுச்சொல்லைப் பயன்படுத்தலாம்.",
   "google_expired": "இந்த முயற்சி காலாவதியாகிவிட்டது. இதை ரத்துசெய்துவிட்டு மீண்டும் தொடங்கவும்.",
@@ -738,11 +684,9 @@
   "google_error": "Google உள்நுழைவு தோல்வியடைந்தது. மீண்டும் முயற்சிக்கவும்; உங்கள் தற்போதைய அணுகல் அப்படியே உள்ளது.",
   "google_uncertain": "முடிவை உறுதிப்படுத்த முடியவில்லை. மீண்டும் தொடங்கும் முன் இந்த முயற்சியைச் சரிபார்க்கவும் அல்லது ரத்துசெய்யவும்.",
   "google_cancelFailed": "ரத்துசெய்தல் உறுதிப்படுத்தப்படவில்லை. இந்தத் திரையை விட்டு வெளியேறும் முன் மீண்டும் ரத்துசெய்ய முயற்சிக்கவும்.",
-  "google_cancelled": "Google உள்நுழைவு ரத்துசெய்யப்பட்டது.",
   "google_selecting": "உங்கள் Google கணக்கைத் தேர்ந்தெடுக்கவும்…",
   "google_verifying": "உங்கள் கணக்கைச் சரிபார்க்கிறது…",
   "google_emailUnavailable": "உறுதிப்படுத்தல் மின்னஞ்சலை அனுப்ப முடியவில்லை. பின்னர் மீண்டும் முயற்சிக்கவும்.",
-  "google_emailSent": "உறுதிப்படுத்தல் மின்னஞ்சல் அனுப்பப்பட்டது. உங்கள் இன்பாக்ஸைச் சரிபார்க்கவும்.",
   "google_rateLimited": "மீண்டும் முயல்வதற்கு முன் சிறிது நேரம் காத்திருக்கவும்.",
   "google_busy": "வேறொரு செயல்பாடு நடைபெறுவதால் (VPN இணைப்பு, கணக்கு அல்லது விருந்தினர்) Google கிடைக்கவில்லை. அது முடிந்ததும் மீண்டும் முயற்சிக்கவும்; உங்கள் தற்போதைய அணுகல் அப்படியே உள்ளது.",
   "google_invalidPassword": "FuzeVPN கடவுச்சொல் தவறானது. உங்கள் தற்போதைய கணக்கு அப்படியே உள்ளது.",

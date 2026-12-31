@@ -4336,6 +4336,230 @@ void main() {
       });
     }
 
+    for (final end in ['answers', 'fails', 'answers after a sign-out']) {
+      testWidgets('a silent catalogue holds the startup page two seconds after '
+          'the account is ready, then $end', (tester) async {
+        final release = Completer<void>();
+        var reads = 0;
+        final api = _FakeApi()
+          ..profilesByToken['session-a'] = _profile('user-a')
+          ..deviceListResult = _devices('device-current')
+          ..locationsResult = const [_frankfurt, _frankfurt02]
+          ..locationsFailure = end == 'fails'
+              ? const ApiNetworkException()
+              : null
+          ..hooks['locations'] = () {
+            reads++;
+            return release.future;
+          };
+        final tunnel = _FakeTunnel();
+        final controller = _controller(
+          api: api,
+          store: _FakeSessionStore()
+            ..storedSession = _session('session-a')
+            ..deviceIds['user-a'] = 'device-current',
+          preferences: _FakePreferences()..selectedLocation = _frankfurt02.id,
+          tunnel: tunnel,
+        );
+        addTearDown(controller.dispose);
+        unawaited(controller.initialize());
+        await tester.pump(const Duration(milliseconds: 1900));
+        expect(controller.isInitializing, isTrue);
+        await tester.pump(const Duration(milliseconds: 200));
+        expect(controller.isInitializing, isFalse);
+        expect(controller.isSignedIn, isTrue);
+        expect(controller.isLoadingLocations, isTrue);
+        expect(controller.locations, isEmpty);
+        expect(controller.notice, isNull);
+
+        if (end == 'answers after a sign-out') await controller.signOut();
+        release.complete();
+        await tester.pump();
+        expect(controller.isLoadingLocations, isFalse);
+        // A catalogue that failed is read once more for the account restored.
+        expect(reads, end == 'fails' ? 2 : 1);
+        if (end == 'answers') {
+          expect(controller.selectedLocation?.id, _frankfurt02.id);
+          expect(controller.notice, isNull);
+        } else if (end == 'fails') {
+          expect(controller.locations, isEmpty);
+          expect(controller.notice?.titleKey, 'notice.api.title');
+        } else {
+          expect(controller.isSignedIn, isFalse);
+          expect(controller.locations, isEmpty);
+          expect(controller.notice?.titleKey, isNot('notice.api.title'));
+        }
+        await tunnel.close();
+      });
+    }
+
+    for (final newer in ['fails', 'answers']) {
+      testWidgets('a late startup catalogue serves a connection that asked for '
+          'another one, $newer', (tester) async {
+        final first = Completer<void>();
+        final second = Completer<void>();
+        var reads = 0;
+        final api = _FakeApi()
+          ..profilesByToken['session-a'] = _profile('user-a')
+          ..deviceListResult = _devices('device-current')
+          ..locationsResult = const [_frankfurt, _frankfurt02]
+          ..hooks['locations'] = () =>
+              ++reads == 1 ? first.future : second.future;
+        final tunnel = _FakeTunnel();
+        final controller = _controller(
+          api: api,
+          store: _FakeSessionStore()
+            ..storedSession = _session('session-a')
+            ..deviceIds['user-a'] = 'device-current',
+          preferences: _FakePreferences()..selectedLocation = _frankfurt02.id,
+          tunnel: tunnel,
+        );
+        addTearDown(controller.dispose);
+        unawaited(controller.initialize());
+        await tester.pump(const Duration(milliseconds: 2100));
+        unawaited(controller.connect());
+        await tester.pump();
+        expect(reads, 2);
+        if (newer == 'answers') {
+          second.complete();
+          await tester.pump();
+          api.locationsResult = const [_frankfurt];
+        }
+        first.complete();
+        await tester.pump();
+        expect(controller.locations, hasLength(2));
+        expect(controller.selectedLocation?.id, _frankfurt02.id);
+        if (newer == 'fails') {
+          api.locationsFailure = const ApiNetworkException();
+          second.complete();
+          await tester.pump();
+          expect(controller.locations, hasLength(2));
+          expect(controller.selectedLocation?.id, _frankfurt02.id);
+        }
+        await tunnel.close();
+      });
+    }
+
+    // The first read is the one of the startup page.
+    for (final (name, first, next, failing, resumed) in const [
+      ('read before its own', 2300, 1000, <int>[], false),
+      ('read after its own', 6000, 100, <int>[], false),
+      ('read beside its own that fails', 2600, 100, [2], false),
+      ('read after a return to the app', 6000, 100, <int>[], true),
+      ('that fails, then answers slowly', 100, 600, [1], false),
+      ('that always fails at once', 100, 100, [1, 2, 3, 4, 5, 6], false),
+      ('that always fails late', 6000, 100, [1, 2, 3, 4, 5, 6], false),
+    ]) {
+      testWidgets('a due OpenVPN certificate is renewed with a startup '
+          'catalogue $name', (tester) async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+        var reads = 0;
+        final api = _FakeApi()
+          ..profilesByToken['session-a'] = _profile('user-a')
+          ..deviceListResult = _devices(
+            'device-current',
+            location: _listed(_frankfurt02),
+            openVpn: true,
+          )
+          ..locationsResult = const [_frankfurt, _frankfurt02]
+          ..openVpnActivation = _openVpnActivation('device-current');
+        api.hooks['locations'] = () async {
+          final read = ++reads;
+          await Future<void>.delayed(
+            Duration(milliseconds: read == 1 ? first : next),
+          );
+          api.locationsFailure = failing.contains(read)
+              ? const ApiException(statusCode: 503, errorCode: 'api_error')
+              : null;
+        };
+        api.hooks['renewOpenVpnProfile'] = () =>
+            Future<void>.delayed(const Duration(seconds: 1));
+        final tunnel = _FakeTunnel()
+          ..state = VpnRuntimeState(
+            phase: VpnRuntimePhase.connected,
+            protocol: VpnProtocol.openVpn,
+            locationId: _frankfurt02.id,
+            connectedAt: DateTime.now(),
+          )
+          ..openVpnCertificateStatus = _certificate(
+            OpenVpnCertificatePhase.expiring,
+            DateTime.now().toUtc().add(const Duration(days: 3)),
+          );
+        tunnel.hooks['connectOpenVpn'] = () async {
+          tunnel.openVpnCertificateStatus = _certificate(
+            OpenVpnCertificatePhase.valid,
+            DateTime.now().toUtc().add(const Duration(days: 90)),
+          );
+          tunnel.emitConnected(VpnProtocol.openVpn);
+        };
+        final controller = _controller(
+          api: api,
+          store: _FakeSessionStore()
+            ..storedSession = _session('session-a')
+            ..deviceIds['user-a'] = 'device-current',
+          preferences: _FakePreferences()..selectedLocation = _frankfurt02.id,
+          tunnel: tunnel,
+        );
+        unawaited(controller.initialize());
+        await tester.pump(const Duration(milliseconds: 2100));
+        expect(controller.isInitializing, isFalse);
+        if (resumed) {
+          controller.onAppPaused();
+          await controller.onAppResumed();
+        }
+        for (var i = 0; i < 120; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        expect(reads, lessThan(7));
+        expect(api.renewOpenVpnCalls, 1);
+        expect(tunnel.openVpnConnections, hasLength(1));
+        expect(controller.isConnected, isTrue);
+        if (!failing.contains(1)) {
+          expect(controller.selectedLocation?.id, _frankfurt02.id);
+          expect(controller.notice, isNull);
+        }
+        controller.dispose();
+        await tunnel.close();
+        debugDefaultTargetPlatformOverride = null;
+      });
+    }
+
+    testWidgets('a late startup catalogue clears the failure of another read', (
+      tester,
+    ) async {
+      final first = Completer<void>();
+      var reads = 0;
+      final api = _FakeApi()
+        ..profilesByToken['session-a'] = _profile('user-a')
+        ..deviceListResult = _devices('device-current')
+        ..locationsResult = const [_frankfurt, _frankfurt02]
+        ..locationsFailure = const ApiNetworkException();
+      api.hooks['locations'] = () =>
+          ++reads == 1 ? first.future : Future<void>.value();
+      final tunnel = _FakeTunnel();
+      final controller = _controller(
+        api: api,
+        store: _FakeSessionStore()
+          ..storedSession = _session('session-a')
+          ..deviceIds['user-a'] = 'device-current',
+        preferences: _FakePreferences(),
+        tunnel: tunnel,
+      );
+      addTearDown(controller.dispose);
+      unawaited(controller.initialize());
+      await tester.pump(const Duration(milliseconds: 2100));
+      await controller.refreshLocations();
+      expect(controller.showingLocationsFailure, isTrue);
+      api.locationsFailure = null;
+      first.complete();
+      await tester.pump();
+      expect(controller.locations, hasLength(2));
+      expect(controller.showingLocationsFailure, isFalse);
+      expect(controller.notice, isNull);
+      await tunnel.close();
+    });
+
     test('a saved location absent from the catalogue still selects the first '
         'entry when a stored migration is restored', () async {
       final _RestoredHarness h = await _restoredHarness(

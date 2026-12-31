@@ -615,7 +615,7 @@ class _SettingsLoginController extends WelcomeUiController {
       notice = null;
     } else {
       notice = const AppNotice(
-        titleKey: 'notice.connectionFailed.title',
+        titleKey: 'settings.account',
         messageKey: 'notice.invalidCredentials.message',
       );
     }

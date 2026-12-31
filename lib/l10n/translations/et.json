@@ -25,7 +25,6 @@
     "nav_connection": "Ühendus",
     "nav_locations": "Asukohad",
     "nav_account": "Konto",
-    "nav_devices": "Seadmed",
     "nav_settings": "Seaded",
     "action_refresh": "Värskenda",
     "auth_tab_login": "Logi sisse",
@@ -83,7 +82,6 @@
     "passwordReset_send": "Saada link",
     "connection_title": "Sinu ühendus",
     "connection_subtitle": "Vali asukoht ja lülita seejärel VPN sisse.",
-    "connection_prepare": "Kas oled valmis ühenduma?",
     "connection_advancedOptions": "Täpsemad valikud",
     "splitTunnel_title": "VPN-ist väljas olevad rakendused",
     "splitTunnel_allInVpn": "Kõik rakendused kasutavad VPN-i.",
@@ -157,12 +155,8 @@
     "status_idle": "Ühendus katkestatud",
     "status_idleDetail": "Ühenda VPN, et kaitsta oma ühendust.",
     "trust_note": "Rakenduse sulgemine ei peata VPN-i. Peatamiseks kasuta nuppu „Katkesta ühendus“.",
-    "locations_none": "Praegu pole ühtegi asukohta saadaval.",
     "locations_available": "Vali järgmine asukoht.",
     "locations_selected": "Valitud asukoht",
-    "locations_select": "Vali see asukoht",
-    "locations_lockedTunnel": "Asukoha muutmiseks katkesta VPN-i ühendus.",
-    "locations_lockedMigration": "Oota, kuni asukoha muutmine lõpeb.",
     "devices_title": "Sinu seadmed",
     "devices_used": "{count} / {limit} seadet",
     "devices_refresh": "Värskenda seadmeid",
@@ -197,10 +191,6 @@
     "theme_light": "Hele",
     "theme_dark": "Tume",
     "language_system": "Seadme keel",
-    "language_fr": "Français",
-    "language_en": "English",
-    "language_es": "Español",
-    "language_de": "Deutsch",
     "dialog_removeDevice": "Kas eemaldada see seade?",
     "dialog_removeCurrent": "See seade katkestab VPN-ühenduse ja kaotab juurdepääsu. Selle VPN-ühenduse andmed eemaldatakse pärast serveri kinnitust.",
     "dialog_removeOther": "VPN-juurdepääs seadmele „{name}“ tühistatakse. Seda ei saa tagasi võtta.",
@@ -214,37 +204,15 @@
     "action_update": "Uuenda",
     "action_signOut": "Logi välja",
     "notice_close": "Sulge teade",
-    "notice_sessionExpired_title": "Seanss on aegunud",
     "notice_sessionExpired_message": "Sinu seanss on aegunud. Logi uuesti sisse.",
-    "notice_connectionFailed_title": "Ühenduse loomine ebaõnnestus",
     "notice_invalidCredentials_message": "E-posti aadress või parool on vale.",
-    "notice_emailVerification_title": "E-posti aadress tuleb kinnitada",
-    "notice_emailVerification_message": "Kinnita oma e-posti aadress enne VPN-seadme lisamist.",
-    "notice_rateLimited_title": "Liiga palju katseid",
     "notice_deviceLimit_title": "Seadmete limiit on täis",
-    "notice_deviceLimit_message": "Eemalda enne uue seadme lisamist üks olemasolev seade.",
-    "notice_identityRenewal_title": "VPN-i identiteet tuleb uuendada",
-    "notice_identityRenewal_message": "See identiteet eemaldati. Loo uus kohalik identiteet.",
-    "notice_migrationPending_title": "Asukoha muutmine on pooleli",
-    "notice_migrationPending_message": "Asukoha muutmine on juba pooleli.",
-    "notice_migrationBlocked_title": "Asukoha muutmine on blokeeritud",
-    "notice_migrationBlocked_message": "Asukoha muutmine nõuab serveripoolset sekkumist. Proovi hiljem uuesti või võta ühendust klienditoega.",
     "notice_targetUnavailable_title": "Server on ajutiselt kättesaamatu",
     "notice_targetUnavailable_message": "See server on ajutiselt kättesaamatu.",
-    "notice_networkUnavailable_title": "Internetiühendus pole saadaval",
-    "notice_networkUnavailable_message": "Kontrolli oma ühendust ja proovi uuesti.",
     "notice_permissionDenied_title": "VPN-i luba pole antud",
     "notice_permissionDenied_message": "Alusta ühendamist uuesti ja nõustu Androidi loataotlusega.",
-    "notice_wireguardTimeout_title": "Server ei vasta",
-    "notice_wireguardTimeout_message": "WireGuard-ühendus võttis liiga kaua aega. Proovi uuesti või vali teine asukoht.",
-    "notice_tlsFailed_title": "Turvaline ühendus lükati tagasi",
-    "notice_tlsFailed_message": "Server ei võtnud OpenVPN-ühendust vastu. Proovi uuesti. Kui probleem jätkub, käivita diagnostika.",
-    "notice_tunRejected_title": "Android lükkas VPN-liidese tagasi",
-    "notice_tunRejected_message": "Android lükkas OpenVPN-i taotletud võrgukonfiguratsiooni tagasi.",
-    "notice_openvpnStart_title": "OpenVPN-i ei õnnestunud käivitada",
     "notice_openvpnStart_message": "OpenVPN-i mootori käivitamist ei õnnestunud lõpule viia. Proovi uuesti. Kui probleem püsib, võta ühendust klienditoega.",
     "notice_diagnosticCode": "Diagnostikakood: {code}",
-    "notice_generic_title": "VPN-ühenduse loomine ebaõnnestus",
     "notice_generic_message": "Tekkis viga. Proovi hiljem uuesti.",
     "notice_controller_title": "{code, select, account_created_email_unavailable{Konto loodud} password_reset_sent{Parooli lähtestamise taotlus vastu võetud} verification_email_sent{Kinnituskiri saadetud} location_migration_pending{Asukoha muutmine on pooleli} vpn_sign_in_required{Sisselogimine on vajalik} protocol_unavailable_at_location{Protokoll pole saadaval} vpn_permission_denied{VPN-i luba pole antud} vpn_permission_other_vpn{Teine VPN on aktiivne} revoked_identity_device_limit{Seadmete limiit on täis} tunnel_start_unexpected{VPN-i ei õnnestunud käivitada} flutter_disconnect_timeout{Ühenduse katkestamine pole kinnitatud} flutter_disconnect_unexpected{Ühenduse katkestamine ebaõnnestus} device_revoked{Seade eemaldatud} revoke_unexpected{Seadet ei õnnestunud eemaldada} identity_renewal_unexpected{Identiteeti ei õnnestunud uuendada} openvpn_renewal_unexpected{OpenVPN-i ei õnnestunud uuendada} location_migration_blocked{Asukoha muutmine blokeeritud} location_migration_slow{Asukoha muutmine on endiselt pooleli} location_migration_conflict{Asukoha muutmine vajab värskendamist} location_migration_verification_failed{Asukoha muutmine pole kinnitatud} location_migration_device_changed{Seade muutus asukoha muutmise ajal} tunnel_stop_failed{Asukoha muutmine pole saadaval} device_clock_ahead{Seadme kell on ees} stealth_preference_unavailable{Stealth pole saadaval} stealth_update_required{Stealth vajab värskendust} other{Toiming ebaõnnestus}}",
     "@notice_controller_title": {
@@ -356,7 +324,6 @@
     "protection_unknown": "Kontrolli süsteemikaitset",
     "protection_openSettings": "Ava Androidi seaded",
     "protection_dialogTitle": "Võrgukaitse seadistamine",
-    "protection_dialogMessage": "Android haldab alati sees VPN-i ja ühenduste blokeerimist ilma VPN-ita. Kontrolli, et valitud oleks FuzeVPN, ja luba blokeerimine süsteemiseadetes.",
     "protection_dialogOpen": "Ava seaded",
     "session_systemProtectionNote": "Kui Android blokeerib endiselt liiklust ilma VPN-ita, ava süsteemiseaded, et seda kaitset kontrollida või muuta.",
     "diagnostics_title": "Diagnostika",
@@ -447,7 +414,6 @@
     "locations_p2pBadge": "P2P lubatud",
     "locations_noP2p": "P2P-asukohti veel pole",
     "locations_noP2pHint": "P2P pole praegu üheski serveris lubatud.",
-    "locations_results": "{count, plural, one{{count} asukoht} other{{count} asukohta}}",
     "locations_noResults": "Asukohti ei leitud",
     "locations_noResultsHint": "Proovi teist linna või riiki.",
     "locations_noFavorites": "Sinu lemmikud käeulatuses",
@@ -464,13 +430,6 @@
     "settings_help": "Vajad abi?",
     "settings_about": "Teave FuzeVPN-i kohta",
     "diagnostics_heading": "Ühendusprobleemi mõistmine",
-    "@locations_results": {
-      "placeholders": {
-        "count": {
-          "type": "int"
-        }
-      }
-    },
     "@locations_addFavorite": {
       "placeholders": {
         "name": {
@@ -481,14 +440,6 @@
     "@locations_removeFavorite": {
       "placeholders": {
         "name": {
-          "type": "String"
-        }
-      }
-    },
-    "devices_profileStatus": "{status, select, active{Saadaval} pending{Ettevalmistamine} revoked{Eemaldatud} expired{Aegunud} other{Olek pole saadaval}}",
-    "@devices_profileStatus": {
-      "placeholders": {
-        "status": {
           "type": "String"
         }
       }
@@ -555,7 +506,6 @@
       }
     },
     "locations_automaticSelection": "Automaatne valik",
-    "locations_cities": "Linnad",
     "locations_servers": "Serverid",
     "locations_viewCities": "Vaata linnu riigis {name}",
     "@locations_viewCities": {
@@ -635,7 +585,6 @@
     "billing_title": "Fuze Premium",
     "billing_subtitle": "Vali oma VPN-i tellimus.",
     "billing_subscribe": "Telli",
-    "billing_choosePlan": "Jätkamiseks vali pakett.",
     "billing_monthly": "Igakuine",
     "billing_yearly": "Iga-aastane",
     "billing_continue": "Jätka Google Play kaudu",
@@ -702,7 +651,6 @@
     "guest_activationDescription": "Sinu tellimus on valmis. Kasuta oma VPN-i ja loo konto siis, kui soovid.",
     "guest_useVpn": "Kasuta oma VPN-i",
     "guest_loginRequired": "See ost on juba seotud FuzeVPN-i kontoga. Tellimuse kasutamiseks logi sellele kontole sisse.",
-    "guest_signOutWarning": "Tellimuse saad taastada, kui taastad ostud sama Google Play kontoga.",
     "guest_profileUnavailable": "Sinu konto on juba seotud. Logi sisse, et oma andmeid vaadata ja hallata.",
     "billing_acceptance": "Jätkates nõustud kasutustingimuste ja privaatsuspoliitikaga.",
     "guest_verifyEmailReminder": "Konto turvamiseks kinnita oma e-posti aadress. VPN-i saad jätkuvalt kasutada.",
@@ -716,7 +664,6 @@
     "guest_claimError": "Kontot ei õnnestunud luua. Saad VPN-i edasi kasutada ja hiljem uuesti proovida.",
     "guest_secureStorageError": "Seanssi ei õnnestunud selles seadmes turvata. Proovi uuesti.",
     "guest_premiumRequired": "Vali VPN-i aktiveerimiseks tellimus.",
-    "welcome_viewPlans": "Vaata pakette",
     "google_continue": "Jätka Google’iga",
     "google_or": "või",
     "google_title": "Sinu FuzeVPN-i konto",
@@ -732,7 +679,6 @@
     "google_emailInstructions": "Ava FuzeVPN-i e-kiri ja sisesta kinnituskood.",
     "google_emailCode": "E-posti kinnituskood",
     "google_confirmEmail": "Kinnita kood",
-    "google_restart": "Vali teine Google’i konto",
     "google_resume": "Kontrolli seda katset",
     "google_unavailable": "Google’iga sisselogimine pole saadaval. Saad kasutada e-posti aadressi ja parooli.",
     "google_expired": "See katse on aegunud. Tühista see ja alusta uuesti.",
@@ -740,11 +686,9 @@
     "google_error": "Google’iga sisselogimine ebaõnnestus. Proovi uuesti; sinu praegune juurdepääs jääb alles.",
     "google_uncertain": "Tulemust ei õnnestunud kinnitada. Enne uuesti alustamist kontrolli seda katset või tühista see.",
     "google_cancelFailed": "Tühistamist ei õnnestunud kinnitada. Enne sellelt ekraanilt lahkumist proovi tühistada uuesti.",
-    "google_cancelled": "Google’iga sisselogimine tühistati.",
     "google_selecting": "Vali oma Google’i konto…",
     "google_verifying": "Konto kontrollimine…",
     "google_emailUnavailable": "Kinnituskirja ei õnnestunud saata. Proovi hiljem uuesti.",
-    "google_emailSent": "Kinnituskiri on saadetud. Kontrolli oma postkasti.",
     "google_rateLimited": "Palun oota enne uuesti proovimist.",
     "google_busy": "Google pole saadaval, kui on pooleli mõni muu toiming (VPN-ühendus, konto või külalisekonto). Proovi uuesti pärast selle lõppemist; sinu praegune juurdepääs jääb alles.",
     "google_invalidPassword": "FuzeVPN-i parool on vale. Sinu praegune konto jääb alles.",

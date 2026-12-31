@@ -86,7 +86,7 @@ private func engineLogText(_ code: UnsafePointer<CChar>?) -> String? {
     switch text {
     case "wg_tun_io", "wg_config", "wg_start", "wg_bind", "wg_send",
          "wg_handshake", "wg_engine_error", "awg_invalid_config", "wg_invalid_config",
-         "tun_open_failed", "probe_passed", "probe_http_failed", "probe_dns_failed",
+         "tun_open_failed", "probe_passed", "probe_dns_failed",
          "xray_error", "xray_warning", "xray_dial_refused", "xray_bind_failed",
          "xray_stop_timeout", "xray_version_mismatch":
         return text

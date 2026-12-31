@@ -86,9 +86,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get nav_account => 'Fiók';
 
   @override
-  String get nav_devices => 'Eszközök';
-
-  @override
   String get nav_settings => 'Beállítások';
 
   @override
@@ -239,9 +236,6 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get connection_subtitle =>
       'Válasszon helyet, majd kapcsolja be a VPN-t.';
-
-  @override
-  String get connection_prepare => 'Készen áll a csatlakozásra?';
 
   @override
   String get connection_advancedOptions => 'Speciális beállítások';
@@ -497,23 +491,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Az alkalmazás bezárása nem állítja le a VPN-t. A leállításhoz használja a Leválasztás gombot.';
 
   @override
-  String get locations_none => 'Jelenleg nincs elérhető hely.';
-
-  @override
   String get locations_available => 'Válassza ki a következő helyet.';
 
   @override
   String get locations_selected => 'Kiválasztott hely';
-
-  @override
-  String get locations_select => 'Hely kiválasztása';
-
-  @override
-  String get locations_lockedTunnel => 'A hely váltásához válassza le a VPN-t.';
-
-  @override
-  String get locations_lockedMigration =>
-      'Várja meg, amíg befejeződik a hely váltása.';
 
   @override
   String get devices_title => 'Az Ön eszközei';
@@ -606,18 +587,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get language_system => 'Az eszköz nyelve';
 
   @override
-  String get language_fr => 'Français';
-
-  @override
-  String get language_en => 'English';
-
-  @override
-  String get language_es => 'Español';
-
-  @override
-  String get language_de => 'Deutsch';
-
-  @override
   String get dialog_removeDevice => 'Eltávolítja ezt az eszközt?';
 
   @override
@@ -661,58 +630,15 @@ class AppLocalizationsHu extends AppLocalizations {
   String get notice_close => 'Üzenet bezárása';
 
   @override
-  String get notice_sessionExpired_title => 'A munkamenet lejárt';
-
-  @override
   String get notice_sessionExpired_message =>
       'A munkamenete lejárt. Jelentkezzen be újra.';
-
-  @override
-  String get notice_connectionFailed_title => 'Csatlakozás sikertelen';
 
   @override
   String get notice_invalidCredentials_message =>
       'Az e-mail-cím vagy a jelszó helytelen.';
 
   @override
-  String get notice_emailVerification_title =>
-      'E-mail-cím megerősítése szükséges';
-
-  @override
-  String get notice_emailVerification_message =>
-      'Erősítse meg e-mail-címét, mielőtt VPN-eszközt adna hozzá.';
-
-  @override
-  String get notice_rateLimited_title => 'Túl sok próbálkozás';
-
-  @override
   String get notice_deviceLimit_title => 'Elérte az eszközkorlátot';
-
-  @override
-  String get notice_deviceLimit_message =>
-      'Távolítson el egy meglévő eszközt, mielőtt másikat adna hozzá.';
-
-  @override
-  String get notice_identityRenewal_title =>
-      'A VPN-identitást meg kell újítani';
-
-  @override
-  String get notice_identityRenewal_message =>
-      'Ezt az identitást eltávolították. Hozzon létre új helyi identitást.';
-
-  @override
-  String get notice_migrationPending_title => 'Hely váltása folyamatban';
-
-  @override
-  String get notice_migrationPending_message =>
-      'A hely váltása már folyamatban van.';
-
-  @override
-  String get notice_migrationBlocked_title => 'Hely váltása blokkolva';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      'A hely váltásához szerveroldali beavatkozás szükséges. Próbálja újra később, vagy forduljon az ügyfélszolgálathoz.';
 
   @override
   String get notice_targetUnavailable_title =>
@@ -723,44 +649,11 @@ class AppLocalizationsHu extends AppLocalizations {
       'Ez a szerver átmenetileg nem elérhető.';
 
   @override
-  String get notice_networkUnavailable_title =>
-      'Az internetkapcsolat nem elérhető';
-
-  @override
-  String get notice_networkUnavailable_message =>
-      'Ellenőrizze a kapcsolatát, és próbálja újra.';
-
-  @override
   String get notice_permissionDenied_title => 'VPN-engedély megtagadva';
 
   @override
   String get notice_permissionDenied_message =>
       'Indítsa újra a csatlakozást, és fogadja el az Android-engedélykérést.';
-
-  @override
-  String get notice_wireguardTimeout_title => 'A szerver nem válaszol';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'A WireGuard-kapcsolat túl sokáig tartott. Próbálja újra, vagy válasszon másik helyet.';
-
-  @override
-  String get notice_tlsFailed_title => 'Biztonságos kapcsolat elutasítva';
-
-  @override
-  String get notice_tlsFailed_message =>
-      'A szerver nem fogadta el az OpenVPN-kapcsolatot. Próbálja újra. Ha a probléma továbbra is fennáll, futtasson diagnosztikát.';
-
-  @override
-  String get notice_tunRejected_title =>
-      'Az Android elutasította a VPN-interfészt';
-
-  @override
-  String get notice_tunRejected_message =>
-      'Az Android elutasította az OpenVPN által kért hálózati konfigurációt.';
-
-  @override
-  String get notice_openvpnStart_title => 'Az OpenVPN nem tudott elindulni';
 
   @override
   String get notice_openvpnStart_message =>
@@ -770,9 +663,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return 'Diagnosztikai kód: $code';
   }
-
-  @override
-  String get notice_generic_title => 'A VPN-kapcsolat sikertelen';
 
   @override
   String get notice_generic_message =>
@@ -1492,10 +1382,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get protection_dialogTitle => 'Hálózati védelem beállítása';
 
   @override
-  String get protection_dialogMessage =>
-      'Az Android kezeli a Mindig bekapcsolt VPN funkciót és a VPN nélküli kapcsolatok letiltását. Ellenőrizze, hogy a FuzeVPN van-e kiválasztva, és kapcsolja be a letiltást a rendszerbeállításokban.';
-
-  @override
   String get protection_dialogOpen => 'Beállítások megnyitása';
 
   @override
@@ -1689,17 +1575,6 @@ class AppLocalizationsHu extends AppLocalizations {
       'A P2P jelenleg egyik szerveren sem engedélyezett.';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count hely',
-      one: '$count hely',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => 'Nem található hely';
 
   @override
@@ -1752,18 +1627,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diagnostics_heading => 'Kapcsolati probléma kivizsgálása';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': 'Elérhető',
-      'pending': 'Előkészítés alatt',
-      'revoked': 'Eltávolítva',
-      'expired': 'Lejárt',
-      'other': 'Az állapot nem érhető el',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => 'A beállítás nincs mentve';
@@ -1942,9 +1805,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get locations_automaticSelection => 'Automatikus kiválasztás';
 
   @override
-  String get locations_cities => 'Városok';
-
-  @override
   String get locations_servers => 'Szerverek';
 
   @override
@@ -2052,9 +1912,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get billing_subscribe => 'Előfizetés';
-
-  @override
-  String get billing_choosePlan => 'Válasszon csomagot a folytatáshoz.';
 
   @override
   String get billing_monthly => 'Havi';
@@ -2269,10 +2126,6 @@ class AppLocalizationsHu extends AppLocalizations {
       'Ez a vásárlás már egy FuzeVPN-fiókhoz tartozik. Az előfizetés eléréséhez jelentkezzen be abba a fiókba.';
 
   @override
-  String get guest_signOutWarning =>
-      'Visszanyerheti előfizetését, ha ugyanazzal a Google Play-fiókkal visszaállítja a vásárlásait.';
-
-  @override
   String get guest_profileUnavailable =>
       'A fiókja már össze van kapcsolva. Jelentkezzen be az adatai megtekintéséhez és kezeléséhez.';
 
@@ -2325,9 +2178,6 @@ class AppLocalizationsHu extends AppLocalizations {
       'Válasszon előfizetést a VPN aktiválásához.';
 
   @override
-  String get welcome_viewPlans => 'Csomagok megtekintése';
-
-  @override
   String get google_continue => 'Folytatás Google-lal';
 
   @override
@@ -2377,9 +2227,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get google_confirmEmail => 'Kód megerősítése';
 
   @override
-  String get google_restart => 'Másik Google-fiók választása';
-
-  @override
   String get google_resume => 'Próbálkozás ellenőrzése';
 
   @override
@@ -2407,9 +2254,6 @@ class AppLocalizationsHu extends AppLocalizations {
       'A megszakítást nem sikerült megerősíteni. Próbálja meg újra megszakítani, mielőtt elhagyja ezt a képernyőt.';
 
   @override
-  String get google_cancelled => 'A Google-bejelentkezés megszakítva.';
-
-  @override
   String get google_selecting => 'Válassza ki a Google-fiókját…';
 
   @override
@@ -2418,10 +2262,6 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get google_emailUnavailable =>
       'A megerősítő e-mailt nem sikerült elküldeni. Próbálja újra később.';
-
-  @override
-  String get google_emailSent =>
-      'A megerősítő e-mail elküldve. Nézze meg beérkező leveleit.';
 
   @override
   String get google_rateLimited => 'Kérjük, várjon, mielőtt újra megpróbálja.';

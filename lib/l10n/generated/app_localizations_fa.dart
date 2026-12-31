@@ -86,9 +86,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get nav_account => 'حساب';
 
   @override
-  String get nav_devices => 'دستگاه‌ها';
-
-  @override
   String get nav_settings => 'تنظیمات';
 
   @override
@@ -238,9 +235,6 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get connection_subtitle =>
       'یک مکان انتخاب کنید، سپس وی‌پی‌ان خود را روشن کنید.';
-
-  @override
-  String get connection_prepare => 'برای اتصال آماده‌اید؟';
 
   @override
   String get connection_advancedOptions => 'گزینه‌های پیشرفته';
@@ -496,23 +490,10 @@ class AppLocalizationsFa extends AppLocalizations {
       'بستن برنامه وی‌پی‌ان را متوقف نمی‌کند. برای توقف آن، از «قطع اتصال» استفاده کنید.';
 
   @override
-  String get locations_none => 'در حال حاضر هیچ مکانی در دسترس نیست.';
-
-  @override
   String get locations_available => 'مکان بعدی خود را انتخاب کنید.';
 
   @override
   String get locations_selected => 'مکان انتخاب‌شده';
-
-  @override
-  String get locations_select => 'انتخاب این مکان';
-
-  @override
-  String get locations_lockedTunnel =>
-      'برای تغییر مکان، اتصال وی‌پی‌ان را قطع کنید.';
-
-  @override
-  String get locations_lockedMigration => 'صبر کنید تا تغییر مکان تمام شود.';
 
   @override
   String get devices_title => 'دستگاه‌های شما';
@@ -605,18 +586,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get language_system => 'زبان دستگاه';
 
   @override
-  String get language_fr => 'فرانسوی';
-
-  @override
-  String get language_en => 'انگلیسی';
-
-  @override
-  String get language_es => 'اسپانیایی';
-
-  @override
-  String get language_de => 'آلمانی';
-
-  @override
   String get dialog_removeDevice => 'این دستگاه حذف شود؟';
 
   @override
@@ -660,56 +629,15 @@ class AppLocalizationsFa extends AppLocalizations {
   String get notice_close => 'بستن پیام';
 
   @override
-  String get notice_sessionExpired_title => 'نشست منقضی شد';
-
-  @override
   String get notice_sessionExpired_message =>
       'نشست شما منقضی شده است. دوباره وارد شوید.';
-
-  @override
-  String get notice_connectionFailed_title => 'اتصال ناموفق بود';
 
   @override
   String get notice_invalidCredentials_message =>
       'نشانی ایمیل یا گذرواژه نادرست است.';
 
   @override
-  String get notice_emailVerification_title => 'تأیید ایمیل لازم است';
-
-  @override
-  String get notice_emailVerification_message =>
-      'پیش از افزودن دستگاه وی‌پی‌ان، نشانی ایمیل خود را تأیید کنید.';
-
-  @override
-  String get notice_rateLimited_title => 'تلاش‌های بیش از حد';
-
-  @override
   String get notice_deviceLimit_title => 'محدودیت دستگاه‌ها به پایان رسید';
-
-  @override
-  String get notice_deviceLimit_message =>
-      'پیش از افزودن دستگاه دیگر، یک دستگاه موجود را حذف کنید.';
-
-  @override
-  String get notice_identityRenewal_title => 'هویت وی‌پی‌ان باید نوسازی شود';
-
-  @override
-  String get notice_identityRenewal_message =>
-      'این هویت حذف شده است. یک هویت محلی جدید ایجاد کنید.';
-
-  @override
-  String get notice_migrationPending_title => 'تغییر مکان در حال انجام است';
-
-  @override
-  String get notice_migrationPending_message =>
-      'تغییر مکان از قبل در حال انجام است.';
-
-  @override
-  String get notice_migrationBlocked_title => 'تغییر مکان مسدود شد';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      'تغییر مکان به مداخله سرور نیاز دارد. بعداً دوباره تلاش کنید یا با پشتیبانی تماس بگیرید.';
 
   @override
   String get notice_targetUnavailable_title => 'سرور موقتاً در دسترس نیست';
@@ -719,42 +647,11 @@ class AppLocalizationsFa extends AppLocalizations {
       'این سرور موقتاً در دسترس نیست.';
 
   @override
-  String get notice_networkUnavailable_title => 'اتصال اینترنت در دسترس نیست';
-
-  @override
-  String get notice_networkUnavailable_message =>
-      'اتصال خود را بررسی و دوباره تلاش کنید.';
-
-  @override
   String get notice_permissionDenied_title => 'اجازه وی‌پی‌ان رد شد';
 
   @override
   String get notice_permissionDenied_message =>
       'اتصال را دوباره آغاز و درخواست اجازه Android را بپذیرید.';
-
-  @override
-  String get notice_wireguardTimeout_title => 'سرور پاسخ نمی‌دهد';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'اتصال WireGuard بیش از حد طول کشید. دوباره تلاش کنید یا مکان دیگری انتخاب کنید.';
-
-  @override
-  String get notice_tlsFailed_title => 'اتصال امن رد شد';
-
-  @override
-  String get notice_tlsFailed_message =>
-      'سرور اتصال OpenVPN را نپذیرفت. دوباره تلاش کنید. اگر مشکل ادامه داشت، یک تشخیص اجرا کنید.';
-
-  @override
-  String get notice_tunRejected_title => 'Android رابط وی‌پی‌ان را رد کرد';
-
-  @override
-  String get notice_tunRejected_message =>
-      'Android پیکربندی شبکه درخواستی OpenVPN را رد کرد.';
-
-  @override
-  String get notice_openvpnStart_title => 'OpenVPN نتوانست شروع شود';
 
   @override
   String get notice_openvpnStart_message =>
@@ -764,9 +661,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return 'کد تشخیص: $code';
   }
-
-  @override
-  String get notice_generic_title => 'اتصال وی‌پی‌ان ناموفق بود';
 
   @override
   String get notice_generic_message => 'خطایی رخ داد. بعداً دوباره تلاش کنید.';
@@ -1452,10 +1346,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get protection_dialogTitle => 'راه‌اندازی محافظت از شبکه';
 
   @override
-  String get protection_dialogMessage =>
-      'Android وی‌پی‌ان همیشه‌روشن و مسدودسازی اتصال‌های خارج از وی‌پی‌ان را مدیریت می‌کند. بررسی کنید FuzeVPN انتخاب شده باشد و مسدودسازی را در تنظیمات سیستم فعال کنید.';
-
-  @override
   String get protection_dialogOpen => 'باز کردن تنظیمات';
 
   @override
@@ -1646,17 +1536,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get locations_noP2pHint => 'در حال حاضر P2P روی هیچ سروری مجاز نیست.';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count مکان',
-      one: '$count مکان',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => 'مکانی پیدا نشد';
 
   @override
@@ -1710,18 +1589,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get diagnostics_heading => 'درک مشکل اتصال';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': 'در دسترس',
-      'pending': 'در حال آماده‌سازی',
-      'revoked': 'حذف‌شده',
-      'expired': 'منقضی‌شده',
-      'other': 'وضعیت در دسترس نیست',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => 'ترجیح ذخیره نشد';
@@ -1897,9 +1764,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get locations_automaticSelection => 'انتخاب خودکار';
 
   @override
-  String get locations_cities => 'شهرها';
-
-  @override
   String get locations_servers => 'سرورها';
 
   @override
@@ -2005,9 +1869,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get billing_subscribe => 'اشتراک بگیرید';
-
-  @override
-  String get billing_choosePlan => 'برای ادامه یک طرح انتخاب کنید.';
 
   @override
   String get billing_monthly => 'ماهانه';
@@ -2218,10 +2079,6 @@ class AppLocalizationsFa extends AppLocalizations {
       'این خرید قبلاً به یک حساب FuzeVPN پیوند داده شده است. برای دسترسی به اشتراک، وارد همان حساب شوید.';
 
   @override
-  String get guest_signOutWarning =>
-      'می‌توانید با بازیابی خریدها از طریق همان حساب Google Play، اشتراک خود را بازیابی کنید.';
-
-  @override
   String get guest_profileUnavailable =>
       'حساب شما قبلاً پیوند داده شده است. برای مشاهده و مدیریت اطلاعات خود وارد شوید.';
 
@@ -2274,9 +2131,6 @@ class AppLocalizationsFa extends AppLocalizations {
       'برای فعال کردن VPN، یک اشتراک انتخاب کنید.';
 
   @override
-  String get welcome_viewPlans => 'مشاهده طرح‌ها';
-
-  @override
   String get google_continue => 'ادامه با Google';
 
   @override
@@ -2326,9 +2180,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get google_confirmEmail => 'تأیید کد';
 
   @override
-  String get google_restart => 'انتخاب حساب Google دیگر';
-
-  @override
   String get google_resume => 'بررسی این تلاش';
 
   @override
@@ -2356,9 +2207,6 @@ class AppLocalizationsFa extends AppLocalizations {
       'لغو تأیید نشد. پیش از خروج از این صفحه دوباره برای لغو تلاش کنید.';
 
   @override
-  String get google_cancelled => 'ورود با Google لغو شد.';
-
-  @override
   String get google_selecting => 'حساب Google خود را انتخاب کنید…';
 
   @override
@@ -2367,10 +2215,6 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get google_emailUnavailable =>
       'ایمیل تأیید ارسال نشد. بعداً دوباره تلاش کنید.';
-
-  @override
-  String get google_emailSent =>
-      'ایمیل تأیید ارسال شد. صندوق ورودی خود را بررسی کنید.';
 
   @override
   String get google_rateLimited => 'پیش از تلاش دوباره کمی صبر کنید.';

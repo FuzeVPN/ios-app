@@ -3,6 +3,8 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fuzevpn_ios/core/api_client.dart';
+import 'package:fuzevpn_ios/core/diagnostic_codes.dart';
+import 'package:fuzevpn_ios/core/diagnostic_schema.dart';
 import 'package:fuzevpn_ios/core/diagnostics.dart';
 
 class _Clock {
@@ -110,7 +112,6 @@ void main() {
         stage: 'raw-stack',
         event: 'raw-message',
         code: 'secret-token',
-        spanId: 50000,
       );
       final report = service.prepareFull(
         state: 'raw-state',
@@ -855,6 +856,75 @@ void main() {
     expect(expired.eventCount, 0);
     expect(expired.toJson().containsKey('error'), isFalse);
     expect(expired.byteLength, lessThanOrEqualTo(524288));
+  });
+
+  // The capped queue alone keeps a full report under the server's limit:
+  // this fails if the fields of an event ever outgrow it.
+  test('a full report of the longest events and checks fits its limit', () {
+    String longest(Set<String> values) =>
+        values.reduce((a, b) => b.length > a.length ? b : a);
+    final clock = _Clock()
+      ..advance(const Duration(milliseconds: DiagnosticService.eventWindowMs));
+    final service = _service(_Transport(), clock);
+    for (var i = 0; i < DiagnosticService.maxEvents; i++) {
+      service.recordEvent(
+        source: longest(diagnosticSources),
+        stage: longest(diagnosticStages),
+        event: longest(diagnosticEvents),
+        code: longest(diagnosticCodes),
+        httpStatus: 599,
+        durationMs: diagnosticDurationLimit,
+      );
+    }
+    final report = service.prepareFull(
+      snapshot: const {'bytes_sent': 9007199254740991},
+      state: longest(diagnosticStates),
+      protocol: longest(diagnosticProtocols),
+      checks: [
+        for (var i = 0; i < 64; i++)
+          {
+            'id': 'tunnel_configuration',
+            'result': 'unknown',
+            'code': longest(diagnosticCodes),
+            'duration_ms': diagnosticDurationLimit,
+            'age_ms': diagnosticDurationLimit,
+          },
+      ],
+    );
+    final json = report.toJson();
+    expect((json['events']! as List).last, {
+      'source': longest(diagnosticSources),
+      'stage': longest(diagnosticStages),
+      'event': longest(diagnosticEvents),
+      'offset_ms': DiagnosticService.eventWindowMs,
+      'code': longest(diagnosticCodes),
+      'http_status': 599,
+      'duration_ms': diagnosticDurationLimit,
+    });
+    expect(report.eventCount, DiagnosticService.maxEvents);
+    expect(json['dropped_events'], 0);
+    expect(json['truncated'], isFalse);
+    expect(report.checks, hasLength(64));
+    expect(report.byteLength, lessThanOrEqualTo(512 * 1024));
+  });
+
+  test('the previewed checks are those of the report, decoded once', () {
+    final service = _service(_Transport(), _Clock());
+    expect(_full(service).checks, isEmpty);
+    final report = service.prepareFull(
+      snapshot: const {},
+      state: 'connected',
+      checks: const [
+        {'id': 'dns', 'result': 'passed'},
+        {'id': 'routing', 'result': 'failed', 'duration_ms': 12},
+      ],
+    );
+    expect(report.checks, hasLength(2));
+    expect(report.checks, report.toJson()['checks']);
+    expect(report.checks, same(report.checks));
+    expect(() => report.checks.clear(), throwsUnsupportedError);
+    // Any other reader still gets a copy of its own.
+    expect(report.toJson(), isNot(same(report.toJson())));
   });
 
   test('a session expired while queued cannot send via retry', () async {

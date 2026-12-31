@@ -85,9 +85,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get nav_account => 'חשבון';
 
   @override
-  String get nav_devices => 'מכשירים';
-
-  @override
   String get nav_settings => 'הגדרות';
 
   @override
@@ -232,9 +229,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get connection_subtitle => 'בחר מיקום, ואז הפעל את ה-VPN.';
-
-  @override
-  String get connection_prepare => 'מוכן להתחבר?';
 
   @override
   String get connection_advancedOptions => 'אפשרויות מתקדמות';
@@ -486,22 +480,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'סגירת האפליקציה לא עוצרת את ה-VPN. כדי לעצור אותו, הקש על “נתק”.';
 
   @override
-  String get locations_none => 'אין כרגע מיקומים זמינים.';
-
-  @override
   String get locations_available => 'בחר את המיקום הבא שלך.';
 
   @override
   String get locations_selected => 'מיקום שנבחר';
-
-  @override
-  String get locations_select => 'בחר מיקום זה';
-
-  @override
-  String get locations_lockedTunnel => 'נתק את ה-VPN כדי לשנות מיקום.';
-
-  @override
-  String get locations_lockedMigration => 'המתן לסיום שינוי המיקום.';
 
   @override
   String get devices_title => 'המכשירים שלך';
@@ -593,18 +575,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get language_system => 'שפת המכשיר';
 
   @override
-  String get language_fr => 'Français';
-
-  @override
-  String get language_en => 'English';
-
-  @override
-  String get language_es => 'Español';
-
-  @override
-  String get language_de => 'Deutsch';
-
-  @override
   String get dialog_removeDevice => 'להסיר את המכשיר הזה?';
 
   @override
@@ -648,66 +618,20 @@ class AppLocalizationsHe extends AppLocalizations {
   String get notice_close => 'סגור הודעה';
 
   @override
-  String get notice_sessionExpired_title => 'פג תוקף ההפעלה';
-
-  @override
   String get notice_sessionExpired_message => 'פג תוקף ההפעלה שלך. היכנס שוב.';
-
-  @override
-  String get notice_connectionFailed_title => 'החיבור נכשל';
 
   @override
   String get notice_invalidCredentials_message =>
       'כתובת האימייל או הסיסמה שגויים.';
 
   @override
-  String get notice_emailVerification_title => 'נדרש אישור אימייל';
-
-  @override
-  String get notice_emailVerification_message =>
-      'אשר את כתובת האימייל שלך לפני הוספת מכשיר VPN.';
-
-  @override
-  String get notice_rateLimited_title => 'יותר מדי ניסיונות';
-
-  @override
   String get notice_deviceLimit_title => 'הגעת למגבלת המכשירים';
-
-  @override
-  String get notice_deviceLimit_message =>
-      'הסר מכשיר קיים לפני הוספת מכשיר נוסף.';
-
-  @override
-  String get notice_identityRenewal_title => 'יש לחדש את זהות ה-VPN';
-
-  @override
-  String get notice_identityRenewal_message =>
-      'הזהות הזו הוסרה. צור זהות מקומית חדשה.';
-
-  @override
-  String get notice_migrationPending_title => 'שינוי מיקום מתבצע';
-
-  @override
-  String get notice_migrationPending_message => 'שינוי מיקום כבר מתבצע.';
-
-  @override
-  String get notice_migrationBlocked_title => 'שינוי המיקום נחסם';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      'שינוי המיקום דורש התערבות של השרת. נסה שוב מאוחר יותר או פנה לתמיכה.';
 
   @override
   String get notice_targetUnavailable_title => 'השרת אינו זמין זמנית';
 
   @override
   String get notice_targetUnavailable_message => 'השרת הזה אינו זמין זמנית.';
-
-  @override
-  String get notice_networkUnavailable_title => 'חיבור האינטרנט אינו זמין';
-
-  @override
-  String get notice_networkUnavailable_message => 'בדוק את החיבור ונסה שוב.';
 
   @override
   String get notice_permissionDenied_title => 'הרשאת ה-VPN נדחתה';
@@ -717,30 +641,6 @@ class AppLocalizationsHe extends AppLocalizations {
       'התחל שוב את החיבור ואשר את בקשת ההרשאה של Android.';
 
   @override
-  String get notice_wireguardTimeout_title => 'השרת לא מגיב';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'חיבור WireGuard ארך זמן רב מדי. נסה שוב או בחר מיקום אחר.';
-
-  @override
-  String get notice_tlsFailed_title => 'החיבור המאובטח נדחה';
-
-  @override
-  String get notice_tlsFailed_message =>
-      'השרת לא קיבל את חיבור OpenVPN. נסה שוב. אם הבעיה נמשכת, הפעל אבחון.';
-
-  @override
-  String get notice_tunRejected_title => 'Android דחה את ממשק ה-VPN';
-
-  @override
-  String get notice_tunRejected_message =>
-      'Android דחה את הגדרות הרשת שביקש OpenVPN.';
-
-  @override
-  String get notice_openvpnStart_title => 'לא ניתן היה להפעיל את OpenVPN';
-
-  @override
   String get notice_openvpnStart_message =>
       'מנוע OpenVPN לא הצליח לסיים את ההפעלה. נסה שוב. אם הבעיה נמשכת, פנה לתמיכה.';
 
@@ -748,9 +648,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return 'קוד אבחון: $code';
   }
-
-  @override
-  String get notice_generic_title => 'חיבור ה-VPN נכשל';
 
   @override
   String get notice_generic_message => 'אירעה שגיאה. נסה שוב מאוחר יותר.';
@@ -1416,10 +1313,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get protection_dialogTitle => 'הגדר את הגנת הרשת';
 
   @override
-  String get protection_dialogMessage =>
-      'Android מנהל את ההגדרה “VPN תמיד פעיל” ואת חסימת החיבורים ללא VPN. ודא ש-FuzeVPN נבחר והפעל את החסימה בהגדרות המערכת.';
-
-  @override
   String get protection_dialogOpen => 'פתח הגדרות';
 
   @override
@@ -1609,18 +1502,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get locations_noP2pHint => 'כרגע P2P אינו מותר באף שרת.';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count מיקומים',
-      two: '$count מיקומים',
-      one: '$count מיקום',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => 'לא נמצאו מיקומים';
 
   @override
@@ -1673,18 +1554,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diagnostics_heading => 'הבנת בעיית חיבור';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': 'זמין',
-      'pending': 'בהכנה',
-      'revoked': 'הוסר',
-      'expired': 'פג תוקף',
-      'other': 'הסטטוס אינו זמין',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => 'ההעדפה לא נשמרה';
@@ -1859,9 +1728,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get locations_automaticSelection => 'בחירה אוטומטית';
 
   @override
-  String get locations_cities => 'ערים';
-
-  @override
   String get locations_servers => 'שרתים';
 
   @override
@@ -1969,9 +1835,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get billing_subscribe => 'הצטרף למנוי';
-
-  @override
-  String get billing_choosePlan => 'בחר תוכנית כדי להמשיך.';
 
   @override
   String get billing_monthly => 'חודשי';
@@ -2176,10 +2039,6 @@ class AppLocalizationsHe extends AppLocalizations {
       'הרכישה הזו כבר מקושרת לחשבון FuzeVPN. היכנס לחשבון הזה כדי לגשת למנוי שלך.';
 
   @override
-  String get guest_signOutWarning =>
-      'אפשר לשחזר את המנוי שלך על ידי שחזור הרכישות עם אותו חשבון Google Play.';
-
-  @override
   String get guest_profileUnavailable =>
       'החשבון שלך כבר מקושר. היכנס כדי להציג ולנהל את הפרטים שלך.';
 
@@ -2231,9 +2090,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get guest_premiumRequired => 'בחר מנוי כדי להפעיל את ה-VPN שלך.';
 
   @override
-  String get welcome_viewPlans => 'הצג תוכניות';
-
-  @override
   String get google_continue => 'המשך עם Google';
 
   @override
@@ -2283,9 +2139,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get google_confirmEmail => 'אשר את הקוד';
 
   @override
-  String get google_restart => 'בחר חשבון Google אחר';
-
-  @override
   String get google_resume => 'בדוק את הניסיון הזה';
 
   @override
@@ -2312,9 +2165,6 @@ class AppLocalizationsHe extends AppLocalizations {
       'לא ניתן לאשר את הביטול. נסה לבטל שוב לפני שתצא ממסך זה.';
 
   @override
-  String get google_cancelled => 'הכניסה עם Google בוטלה.';
-
-  @override
   String get google_selecting => 'בחר את חשבון Google שלך…';
 
   @override
@@ -2323,10 +2173,6 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get google_emailUnavailable =>
       'לא ניתן לשלוח את אימייל האישור. נסה שוב מאוחר יותר.';
-
-  @override
-  String get google_emailSent =>
-      'אימייל האישור נשלח. בדוק את תיבת הדואר הנכנס שלך.';
 
   @override
   String get google_rateLimited => 'המתן לפני שתנסה שוב.';

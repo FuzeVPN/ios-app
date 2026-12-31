@@ -3,6 +3,7 @@ import 'package:fuzevpn_ios/core/location_grouping.dart';
 import 'package:fuzevpn_ios/core/location_presentation.dart';
 import 'package:fuzevpn_ios/core/models.dart';
 import 'package:fuzevpn_ios/core/unicode_nfd.dart';
+import 'package:fuzevpn_ios/l10n/translated_countries.dart';
 
 import '../support/audit10_l10n_nfd.dart' as fixture;
 
@@ -14,8 +15,8 @@ Location _city(String city, String id) =>
 void main() {
   test('city search and grouping in both directions across all packs', () {
     var changed = 0;
-    expect(localizedCountryNames, hasLength(70));
-    for (final pack in localizedCountryNames.entries) {
+    expect(translatedCountryNames, hasLength(70));
+    for (final pack in translatedCountryNames.entries) {
       for (final name in pack.value.values) {
         final nfd =
             fixture.reorder[name] ??

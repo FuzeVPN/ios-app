@@ -86,9 +86,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get nav_account => 'Cont';
 
   @override
-  String get nav_devices => 'Dispozitive';
-
-  @override
   String get nav_settings => 'Setări';
 
   @override
@@ -238,9 +235,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get connection_subtitle => 'Alege o locație, apoi pornește VPN-ul.';
-
-  @override
-  String get connection_prepare => 'Ești gata să te conectezi?';
 
   @override
   String get connection_advancedOptions => 'Opțiuni avansate';
@@ -496,24 +490,10 @@ class AppLocalizationsRo extends AppLocalizations {
       'Închiderea aplicației nu oprește VPN-ul. Pentru a-l opri, folosește „Deconectează-te”.';
 
   @override
-  String get locations_none => 'Momentan nu există locații disponibile.';
-
-  @override
   String get locations_available => 'Alege următoarea locație.';
 
   @override
   String get locations_selected => 'Locație selectată';
-
-  @override
-  String get locations_select => 'Alege această locație';
-
-  @override
-  String get locations_lockedTunnel =>
-      'Deconectează VPN-ul pentru a schimba locația.';
-
-  @override
-  String get locations_lockedMigration =>
-      'Așteaptă finalizarea schimbării locației.';
 
   @override
   String get devices_title => 'Dispozitivele tale';
@@ -607,18 +587,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get language_system => 'Limba dispozitivului';
 
   @override
-  String get language_fr => 'Franceză';
-
-  @override
-  String get language_en => 'Engleză';
-
-  @override
-  String get language_es => 'Spaniolă';
-
-  @override
-  String get language_de => 'Germană';
-
-  @override
   String get dialog_removeDevice => 'Elimini acest dispozitiv?';
 
   @override
@@ -662,60 +630,15 @@ class AppLocalizationsRo extends AppLocalizations {
   String get notice_close => 'Închide mesajul';
 
   @override
-  String get notice_sessionExpired_title => 'Sesiune expirată';
-
-  @override
   String get notice_sessionExpired_message =>
       'Sesiunea ta a expirat. Autentifică-te din nou.';
-
-  @override
-  String get notice_connectionFailed_title => 'Conexiunea a eșuat';
 
   @override
   String get notice_invalidCredentials_message =>
       'Adresa de e-mail sau parola este incorectă.';
 
   @override
-  String get notice_emailVerification_title =>
-      'Este necesară confirmarea e-mailului';
-
-  @override
-  String get notice_emailVerification_message =>
-      'Confirmă-ți adresa de e-mail înainte de a adăuga un dispozitiv VPN.';
-
-  @override
-  String get notice_rateLimited_title => 'Prea multe încercări';
-
-  @override
   String get notice_deviceLimit_title => 'Limita de dispozitive a fost atinsă';
-
-  @override
-  String get notice_deviceLimit_message =>
-      'Elimină un dispozitiv existent înainte de a adăuga altul.';
-
-  @override
-  String get notice_identityRenewal_title =>
-      'Identitatea VPN trebuie reînnoită';
-
-  @override
-  String get notice_identityRenewal_message =>
-      'Această identitate a fost eliminată. Creează o identitate locală nouă.';
-
-  @override
-  String get notice_migrationPending_title =>
-      'Schimbarea locației este în curs';
-
-  @override
-  String get notice_migrationPending_message =>
-      'O schimbare a locației este deja în curs.';
-
-  @override
-  String get notice_migrationBlocked_title =>
-      'Schimbarea locației este blocată';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      'Schimbarea locației necesită intervenția serverului. Încearcă din nou mai târziu sau contactează serviciul de asistență.';
 
   @override
   String get notice_targetUnavailable_title => 'Server indisponibil temporar';
@@ -725,43 +648,11 @@ class AppLocalizationsRo extends AppLocalizations {
       'Acest server este indisponibil temporar.';
 
   @override
-  String get notice_networkUnavailable_title =>
-      'Conexiune la internet indisponibilă';
-
-  @override
-  String get notice_networkUnavailable_message =>
-      'Verifică-ți conexiunea și încearcă din nou.';
-
-  @override
   String get notice_permissionDenied_title => 'Permisiunea VPN a fost refuzată';
 
   @override
   String get notice_permissionDenied_message =>
       'Pornește din nou conexiunea și acceptă solicitarea de permisiune Android.';
-
-  @override
-  String get notice_wireguardTimeout_title => 'Serverul nu răspunde';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'Conexiunea WireGuard a durat prea mult. Încearcă din nou sau alege o altă locație.';
-
-  @override
-  String get notice_tlsFailed_title => 'Conexiunea securizată a fost refuzată';
-
-  @override
-  String get notice_tlsFailed_message =>
-      'Serverul nu a acceptat conexiunea OpenVPN. Încearcă din nou. Dacă problema continuă, rulează un diagnostic.';
-
-  @override
-  String get notice_tunRejected_title => 'Android a respins interfața VPN';
-
-  @override
-  String get notice_tunRejected_message =>
-      'Android a respins configurația de rețea solicitată de OpenVPN.';
-
-  @override
-  String get notice_openvpnStart_title => 'OpenVPN nu a putut porni';
 
   @override
   String get notice_openvpnStart_message =>
@@ -771,9 +662,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return 'Cod de diagnosticare: $code';
   }
-
-  @override
-  String get notice_generic_title => 'Conexiunea VPN a eșuat';
 
   @override
   String get notice_generic_message =>
@@ -1502,10 +1390,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get protection_dialogTitle => 'Configurează protecția rețelei';
 
   @override
-  String get protection_dialogMessage =>
-      'Android gestionează VPN-ul permanent și blocarea conexiunilor din afara VPN-ului. Verifică dacă FuzeVPN este selectat și activează blocarea în setările sistemului.';
-
-  @override
   String get protection_dialogOpen => 'Deschide setările';
 
   @override
@@ -1700,18 +1584,6 @@ class AppLocalizationsRo extends AppLocalizations {
       'P2P nu este permis pe niciun server momentan.';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count de locații',
-      few: '$count locații',
-      one: '$count locație',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => 'Nu a fost găsită nicio locație';
 
   @override
@@ -1765,18 +1637,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get diagnostics_heading => 'Înțelege o problemă de conexiune';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': 'Disponibil',
-      'pending': 'Se pregătește',
-      'revoked': 'Eliminat',
-      'expired': 'Expirat',
-      'other': 'Stare indisponibilă',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => 'Preferința nu a fost salvată';
@@ -1955,9 +1815,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get locations_automaticSelection => 'Selecție automată';
 
   @override
-  String get locations_cities => 'Orașe';
-
-  @override
   String get locations_servers => 'Servere';
 
   @override
@@ -2068,9 +1925,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get billing_subscribe => 'Abonează-te';
-
-  @override
-  String get billing_choosePlan => 'Alege un plan pentru a continua.';
 
   @override
   String get billing_monthly => 'Lunar';
@@ -2288,10 +2142,6 @@ class AppLocalizationsRo extends AppLocalizations {
       'Această achiziție este deja asociată unui cont FuzeVPN. Conectează-te la acel cont pentru a accesa abonamentul.';
 
   @override
-  String get guest_signOutWarning =>
-      'Poți recupera abonamentul restaurând achizițiile cu același cont Google Play.';
-
-  @override
   String get guest_profileUnavailable =>
       'Contul tău este deja asociat. Conectează-te pentru a vedea și gestiona informațiile tale.';
 
@@ -2344,9 +2194,6 @@ class AppLocalizationsRo extends AppLocalizations {
       'Alege un abonament pentru a activa VPN-ul.';
 
   @override
-  String get welcome_viewPlans => 'Vezi planurile';
-
-  @override
   String get google_continue => 'Continuă cu Google';
 
   @override
@@ -2396,9 +2243,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get google_confirmEmail => 'Confirmă codul';
 
   @override
-  String get google_restart => 'Alege alt cont Google';
-
-  @override
   String get google_resume => 'Verifică această încercare';
 
   @override
@@ -2426,9 +2270,6 @@ class AppLocalizationsRo extends AppLocalizations {
       'Anularea nu a putut fi confirmată. Încearcă să anulezi din nou înainte de a părăsi ecranul.';
 
   @override
-  String get google_cancelled => 'Autentificare Google anulată.';
-
-  @override
   String get google_selecting => 'Alege contul Google…';
 
   @override
@@ -2437,10 +2278,6 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get google_emailUnavailable =>
       'E-mailul de confirmare nu a putut fi trimis. Încearcă mai târziu.';
-
-  @override
-  String get google_emailSent =>
-      'E-mail de confirmare trimis. Verifică mesajele primite.';
 
   @override
   String get google_rateLimited => 'Așteaptă înainte de a încerca din nou.';

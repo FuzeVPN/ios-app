@@ -86,9 +86,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nav_account => 'Account';
 
   @override
-  String get nav_devices => 'Devices';
-
-  @override
   String get nav_settings => 'Settings';
 
   @override
@@ -237,9 +234,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get connection_subtitle => 'Choose a location, then turn on your VPN.';
-
-  @override
-  String get connection_prepare => 'Ready to connect?';
 
   @override
   String get connection_advancedOptions => 'Advanced options';
@@ -492,23 +486,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Closing the app does not stop the VPN. To stop it, use Disconnect.';
 
   @override
-  String get locations_none => 'No locations are currently available.';
-
-  @override
   String get locations_available => 'Choose your next location.';
 
   @override
   String get locations_selected => 'Selected location';
-
-  @override
-  String get locations_select => 'Choose this location';
-
-  @override
-  String get locations_lockedTunnel => 'Disconnect the VPN to change location.';
-
-  @override
-  String get locations_lockedMigration =>
-      'Wait for the location change to finish.';
 
   @override
   String get devices_title => 'Your devices';
@@ -602,18 +583,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get language_system => 'Device language';
 
   @override
-  String get language_fr => 'Français';
-
-  @override
-  String get language_en => 'English';
-
-  @override
-  String get language_es => 'Español';
-
-  @override
-  String get language_de => 'Deutsch';
-
-  @override
   String get dialog_removeDevice => 'Remove this device?';
 
   @override
@@ -657,56 +626,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notice_close => 'Dismiss message';
 
   @override
-  String get notice_sessionExpired_title => 'Session expired';
-
-  @override
   String get notice_sessionExpired_message =>
       'Your session has expired. Sign in again.';
-
-  @override
-  String get notice_connectionFailed_title => 'Connection failed';
 
   @override
   String get notice_invalidCredentials_message =>
       'The email address or password is incorrect.';
 
   @override
-  String get notice_emailVerification_title => 'Email confirmation required';
-
-  @override
-  String get notice_emailVerification_message =>
-      'Confirm your email address before adding a VPN device.';
-
-  @override
-  String get notice_rateLimited_title => 'Too many attempts';
-
-  @override
   String get notice_deviceLimit_title => 'Device limit reached';
-
-  @override
-  String get notice_deviceLimit_message =>
-      'Remove an existing device before adding another one.';
-
-  @override
-  String get notice_identityRenewal_title => 'VPN identity must be renewed';
-
-  @override
-  String get notice_identityRenewal_message =>
-      'This identity was removed. Create a new local identity.';
-
-  @override
-  String get notice_migrationPending_title => 'Location change in progress';
-
-  @override
-  String get notice_migrationPending_message =>
-      'A location change is already in progress.';
-
-  @override
-  String get notice_migrationBlocked_title => 'Location change blocked';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      'The location change requires server intervention. Try again later or contact support.';
 
   @override
   String get notice_targetUnavailable_title => 'Server temporarily unavailable';
@@ -716,43 +644,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'This server is temporarily unavailable.';
 
   @override
-  String get notice_networkUnavailable_title =>
-      'Internet connection unavailable';
-
-  @override
-  String get notice_networkUnavailable_message =>
-      'Check your connection and try again.';
-
-  @override
   String get notice_permissionDenied_title => 'VPN permission denied';
 
   @override
   String get notice_permissionDenied_message =>
       'Start the connection again and accept the Android permission request.';
-
-  @override
-  String get notice_wireguardTimeout_title => 'The server is not responding';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'The WireGuard connection took too long. Try again or choose another location.';
-
-  @override
-  String get notice_tlsFailed_title => 'Secure connection refused';
-
-  @override
-  String get notice_tlsFailed_message =>
-      'The server did not accept the OpenVPN connection. Try again. If the problem continues, run a diagnostic.';
-
-  @override
-  String get notice_tunRejected_title => 'Android rejected the VPN interface';
-
-  @override
-  String get notice_tunRejected_message =>
-      'Android rejected the network configuration requested by OpenVPN.';
-
-  @override
-  String get notice_openvpnStart_title => 'OpenVPN could not start';
 
   @override
   String get notice_openvpnStart_message =>
@@ -762,9 +658,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return 'Diagnostic code: $code';
   }
-
-  @override
-  String get notice_generic_title => 'VPN connection failed';
 
   @override
   String get notice_generic_message => 'An error occurred. Try again later.';
@@ -1463,10 +1356,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get protection_dialogTitle => 'Set up network protection';
 
   @override
-  String get protection_dialogMessage =>
-      'Android manages always-on VPN and blocking connections outside the VPN. Check that FuzeVPN is selected and enable blocking in system settings.';
-
-  @override
   String get protection_dialogOpen => 'Open settings';
 
   @override
@@ -1660,17 +1549,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'P2P isn’t allowed on any server right now.';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count locations',
-      one: '$count location',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => 'No locations found';
 
   @override
@@ -1723,18 +1601,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diagnostics_heading => 'Understand a connection problem';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': 'Available',
-      'pending': 'Preparing',
-      'revoked': 'Removed',
-      'expired': 'Expired',
-      'other': 'Status unavailable',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => 'Preference not saved';
@@ -1913,9 +1779,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get locations_automaticSelection => 'Automatic selection';
 
   @override
-  String get locations_cities => 'Cities';
-
-  @override
   String get locations_servers => 'Servers';
 
   @override
@@ -2022,9 +1885,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get billing_subscribe => 'Subscribe';
-
-  @override
-  String get billing_choosePlan => 'Choose a plan to continue.';
 
   @override
   String get billing_monthly => 'Monthly';
@@ -2238,10 +2098,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'This purchase is already linked to a FuzeVPN account. Sign in to that account to access your subscription.';
 
   @override
-  String get guest_signOutWarning =>
-      'You can recover your subscription by restoring purchases with the same Google Play account.';
-
-  @override
   String get guest_profileUnavailable =>
       'Your account is already linked. Sign in to view and manage your details.';
 
@@ -2294,9 +2150,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Choose a subscription to activate your VPN.';
 
   @override
-  String get welcome_viewPlans => 'View plans';
-
-  @override
   String get google_continue => 'Continue with Google';
 
   @override
@@ -2346,9 +2199,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get google_confirmEmail => 'Confirm the code';
 
   @override
-  String get google_restart => 'Choose another Google account';
-
-  @override
   String get google_resume => 'Check this attempt';
 
   @override
@@ -2376,9 +2226,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Cancellation could not be confirmed. Try cancelling again before leaving this screen.';
 
   @override
-  String get google_cancelled => 'Google sign-in cancelled.';
-
-  @override
   String get google_selecting => 'Choose your Google account…';
 
   @override
@@ -2387,9 +2234,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get google_emailUnavailable =>
       'The confirmation email could not be sent. Try again later.';
-
-  @override
-  String get google_emailSent => 'Confirmation email sent. Check your inbox.';
 
   @override
   String get google_rateLimited => 'Please wait before trying again.';

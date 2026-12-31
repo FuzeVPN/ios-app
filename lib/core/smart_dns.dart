@@ -4,6 +4,8 @@
 /// chosen server. Nothing of it touches this device's tunnel.
 library;
 
+import 'network_configuration.dart';
+
 /// A server that can relay the listed services.
 class SmartDnsNode {
   const SmartDnsNode({
@@ -217,13 +219,8 @@ class SmartDnsStatus {
     return name;
   }
 
-  static final RegExp _ipv4 = RegExp(
-    r'^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}'
-    r'(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$',
-  );
-
   static bool _isIpv4(Object? value) =>
-      value is String && _ipv4.hasMatch(value);
+      value is String && VpnNetworkConfiguration.isCanonicalIpv4Address(value);
 
   @override
   bool operator ==(Object other) =>

@@ -23,7 +23,6 @@
   "nav_connection": "కనెక్షన్",
   "nav_locations": "స్థానాలు",
   "nav_account": "ఖాతా",
-  "nav_devices": "పరికరాలు",
   "nav_settings": "సెట్టింగ్‌లు",
   "action_refresh": "రిఫ్రెష్ చేయండి",
   "auth_tab_login": "సైన్ ఇన్",
@@ -81,7 +80,6 @@
   "passwordReset_send": "లింక్‌ను పంపండి",
   "connection_title": "మీ కనెక్షన్",
   "connection_subtitle": "స్థానాన్ని ఎంచుకోండి, ఆపై మీ VPNను ఆన్ చేయండి.",
-  "connection_prepare": "కనెక్ట్ చేయడానికి సిద్ధంగా ఉన్నారా?",
   "connection_advancedOptions": "అధునాతన ఎంపికలు",
   "splitTunnel_title": "VPN వెలుపల ఉన్న యాప్‌లు",
   "splitTunnel_allInVpn": "అన్ని యాప్‌లు VPNను ఉపయోగిస్తాయి.",
@@ -155,12 +153,8 @@
   "status_idle": "డిస్‌కనెక్ట్ అయింది",
   "status_idleDetail": "మీ కనెక్షన్‌ను రక్షించడానికి VPNను కనెక్ట్ చేయండి.",
   "trust_note": "యాప్‌ను మూసివేయడం VPNను ఆపదు. దాన్ని ఆపడానికి ‘డిస్‌కనెక్ట్ చేయండి’ నొక్కండి.",
-  "locations_none": "ప్రస్తుతం స్థానాలు ఏవీ అందుబాటులో లేవు.",
   "locations_available": "మీ తదుపరి స్థానాన్ని ఎంచుకోండి.",
   "locations_selected": "ఎంచుకున్న స్థానం",
-  "locations_select": "ఈ స్థానాన్ని ఎంచుకోండి",
-  "locations_lockedTunnel": "స్థానాన్ని మార్చడానికి VPNను డిస్‌కనెక్ట్ చేయండి.",
-  "locations_lockedMigration": "స్థాన మార్పు పూర్తయ్యే వరకు వేచి ఉండండి.",
   "devices_title": "మీ పరికరాలు",
   "devices_used": "{count} / {limit} పరికరాలు",
   "devices_refresh": "పరికరాలను రిఫ్రెష్ చేయండి",
@@ -195,10 +189,6 @@
   "theme_light": "లైట్",
   "theme_dark": "డార్క్",
   "language_system": "పరికరం భాష",
-  "language_fr": "Français",
-  "language_en": "English",
-  "language_es": "Español",
-  "language_de": "Deutsch",
   "dialog_removeDevice": "ఈ పరికరాన్ని తీసివేయాలా?",
   "dialog_removeCurrent": "ఈ పరికరం VPN నుండి డిస్‌కనెక్ట్ అవుతుంది మరియు దాని యాక్సెస్ కోల్పోతుంది. సర్వర్ నిర్ధారించిన తర్వాత దాని VPN కనెక్షన్ డేటా తొలగించబడుతుంది.",
   "dialog_removeOther": "“{name}” కోసం VPN యాక్సెస్ రద్దు చేయబడుతుంది. దీన్ని వెనక్కి తీసుకోలేరు.",
@@ -212,37 +202,15 @@
   "action_update": "అప్‌డేట్ చేయండి",
   "action_signOut": "సైన్ అవుట్ చేయండి",
   "notice_close": "సందేశాన్ని మూసివేయండి",
-  "notice_sessionExpired_title": "సెషన్ గడువు ముగిసింది",
   "notice_sessionExpired_message": "మీ సెషన్ గడువు ముగిసింది. మళ్లీ సైన్ ఇన్ చేయండి.",
-  "notice_connectionFailed_title": "కనెక్షన్ విఫలమైంది",
   "notice_invalidCredentials_message": "ఇమెయిల్ చిరునామా లేదా పాస్‌వర్డ్ తప్పు.",
-  "notice_emailVerification_title": "ఇమెయిల్ నిర్ధారణ అవసరం",
-  "notice_emailVerification_message": "VPN పరికరాన్ని జోడించే ముందు మీ ఇమెయిల్ చిరునామాను నిర్ధారించండి.",
-  "notice_rateLimited_title": "చాలాసార్లు ప్రయత్నించారు",
   "notice_deviceLimit_title": "పరికరాల పరిమితి చేరుకుంది",
-  "notice_deviceLimit_message": "మరొకదాన్ని జోడించే ముందు ఇప్పటికే ఉన్న పరికరాన్ని తీసివేయండి.",
-  "notice_identityRenewal_title": "VPN గుర్తింపును పునరుద్ధరించాలి",
-  "notice_identityRenewal_message": "ఈ గుర్తింపు తీసివేయబడింది. కొత్త స్థానిక గుర్తింపును సృష్టించండి.",
-  "notice_migrationPending_title": "స్థాన మార్పు జరుగుతోంది",
-  "notice_migrationPending_message": "స్థాన మార్పు ఇప్పటికే జరుగుతోంది.",
-  "notice_migrationBlocked_title": "స్థాన మార్పు నిరోధించబడింది",
-  "notice_migrationBlocked_message": "స్థాన మార్పుకు సర్వర్ జోక్యం అవసరం. తర్వాత మళ్లీ ప్రయత్నించండి లేదా సపోర్ట్ బృందాన్ని సంప్రదించండి.",
   "notice_targetUnavailable_title": "సర్వర్ తాత్కాలికంగా అందుబాటులో లేదు",
   "notice_targetUnavailable_message": "ఈ సర్వర్ తాత్కాలికంగా అందుబాటులో లేదు.",
-  "notice_networkUnavailable_title": "ఇంటర్నెట్ కనెక్షన్ అందుబాటులో లేదు",
-  "notice_networkUnavailable_message": "మీ కనెక్షన్‌ను తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.",
   "notice_permissionDenied_title": "VPN అనుమతి తిరస్కరించబడింది",
   "notice_permissionDenied_message": "కనెక్షన్‌ను మళ్లీ ప్రారంభించి, Android అనుమతి అభ్యర్థనను అంగీకరించండి.",
-  "notice_wireguardTimeout_title": "సర్వర్ స్పందించడం లేదు",
-  "notice_wireguardTimeout_message": "WireGuard కనెక్షన్‌కు చాలా సమయం పట్టింది. మళ్లీ ప్రయత్నించండి లేదా మరో స్థానాన్ని ఎంచుకోండి.",
-  "notice_tlsFailed_title": "సురక్షిత కనెక్షన్ తిరస్కరించబడింది",
-  "notice_tlsFailed_message": "సర్వర్ OpenVPN కనెక్షన్‌ను అంగీకరించలేదు. మళ్లీ ప్రయత్నించండి. సమస్య కొనసాగితే, డయాగ్నస్టిక్స్‌ను ప్రారంభించండి.",
-  "notice_tunRejected_title": "VPN ఇంటర్‌ఫేస్‌ను Android తిరస్కరించింది",
-  "notice_tunRejected_message": "OpenVPN అభ్యర్థించిన నెట్‌వర్క్ కాన్ఫిగరేషన్‌ను Android తిరస్కరించింది.",
-  "notice_openvpnStart_title": "OpenVPN ప్రారంభం కాలేదు",
   "notice_openvpnStart_message": "OpenVPN ఇంజిన్ ప్రారంభాన్ని పూర్తి చేయలేకపోయింది. మళ్లీ ప్రయత్నించండి. సమస్య కొనసాగితే, సపోర్ట్ బృందాన్ని సంప్రదించండి.",
   "notice_diagnosticCode": "డయాగ్నస్టిక్ కోడ్: {code}",
-  "notice_generic_title": "VPN కనెక్షన్ విఫలమైంది",
   "notice_generic_message": "ఒక లోపం ఏర్పడింది. తర్వాత మళ్లీ ప్రయత్నించండి.",
   "notice_controller_title": "{code, select, account_created_email_unavailable{ఖాతా సృష్టించబడింది} password_reset_sent{పాస్‌వర్డ్ రీసెట్ అభ్యర్థన అందింది} verification_email_sent{ధ్రువీకరణ ఇమెయిల్ పంపబడింది} location_migration_pending{స్థాన మార్పు జరుగుతోంది} vpn_sign_in_required{సైన్ ఇన్ అవసరం} protocol_unavailable_at_location{ప్రోటోకాల్ అందుబాటులో లేదు} vpn_permission_denied{VPN అనుమతి తిరస్కరించబడింది} vpn_permission_other_vpn{మరొక VPN యాక్టివ్‌గా ఉంది} revoked_identity_device_limit{పరికరాల పరిమితి చేరుకుంది} tunnel_start_unexpected{VPN ప్రారంభం కాలేదు} flutter_disconnect_timeout{డిస్‌కనెక్షన్ నిర్ధారణ కాలేదు} flutter_disconnect_unexpected{డిస్‌కనెక్ట్ చేయడం సాధ్యం కాలేదు} device_revoked{పరికరం తీసివేయబడింది} revoke_unexpected{పరికరాన్ని తీసివేయడం సాధ్యం కాలేదు} identity_renewal_unexpected{గుర్తింపును పునరుద్ధరించడం సాధ్యం కాలేదు} openvpn_renewal_unexpected{OpenVPNను పునరుద్ధరించడం సాధ్యం కాలేదు} location_migration_blocked{స్థాన మార్పు నిరోధించబడింది} location_migration_slow{స్థాన మార్పు ఇంకా జరుగుతోంది} location_migration_conflict{స్థాన మార్పును రిఫ్రెష్ చేయాలి} location_migration_verification_failed{స్థాన మార్పు నిర్ధారణ కాలేదు} location_migration_device_changed{స్థాన మార్పు సమయంలో పరికరం మారింది} tunnel_stop_failed{స్థాన మార్పు అందుబాటులో లేదు} device_clock_ahead{పరికర సమయం ముందుగా ఉంది} stealth_preference_unavailable{Stealth అందుబాటులో లేదు} stealth_update_required{Stealth కోసం అప్‌డేట్ అవసరం} other{ఆపరేషన్ విఫలమైంది}}",
   "@notice_controller_title": {
@@ -354,7 +322,6 @@
   "protection_unknown": "సిస్టమ్ రక్షణను తనిఖీ చేయండి",
   "protection_openSettings": "Android సెట్టింగ్‌లను తెరవండి",
   "protection_dialogTitle": "నెట్‌వర్క్ రక్షణను సెటప్ చేయండి",
-  "protection_dialogMessage": "ఎల్లప్పుడూ ఆన్‌లో ఉండే VPN, VPN వెలుపల కనెక్షన్‌ల బ్లాకింగ్‌ను Android నిర్వహిస్తుంది. FuzeVPN ఎంచుకోబడిందో లేదో తనిఖీ చేసి, సిస్టమ్ సెట్టింగ్‌లలో బ్లాకింగ్‌ను ఆన్ చేయండి.",
   "protection_dialogOpen": "సెట్టింగ్‌లను తెరవండి",
   "session_systemProtectionNote": "VPN వెలుపల ట్రాఫిక్‌ను Android ఇంకా బ్లాక్ చేస్తుంటే, ఈ రక్షణను తనిఖీ చేయడానికి లేదా మార్చడానికి సిస్టమ్ సెట్టింగ్‌లను తెరవండి.",
   "diagnostics_title": "డయాగ్నస్టిక్స్",
@@ -445,7 +412,6 @@
   "locations_p2pBadge": "P2P అనుమతించబడింది",
   "locations_noP2p": "ఇంకా P2P స్థానాలు లేవు",
   "locations_noP2pHint": "ప్రస్తుతం ఏ సర్వర్‌లోనూ P2P అనుమతించబడలేదు.",
-  "locations_results": "{count, plural, one{{count} స్థానం} other{{count} స్థానాలు}}",
   "locations_noResults": "స్థానాలు ఏవీ కనుగొనబడలేదు",
   "locations_noResultsHint": "మరో నగరం లేదా దేశాన్ని ప్రయత్నించండి.",
   "locations_noFavorites": "మీ ఇష్టమైనవి, చేతికి అందేలా",
@@ -462,13 +428,6 @@
   "settings_help": "సహాయం కావాలా?",
   "settings_about": "FuzeVPN గురించి",
   "diagnostics_heading": "కనెక్షన్ సమస్యను అర్థం చేసుకోండి",
-  "@locations_results": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "@locations_addFavorite": {
     "placeholders": {
       "name": {
@@ -479,14 +438,6 @@
   "@locations_removeFavorite": {
     "placeholders": {
       "name": {
-        "type": "String"
-      }
-    }
-  },
-  "devices_profileStatus": "{status, select, active{అందుబాటులో ఉంది} pending{సిద్ధమవుతోంది} revoked{తీసివేయబడింది} expired{గడువు ముగిసింది} other{స్థితి అందుబాటులో లేదు}}",
-  "@devices_profileStatus": {
-    "placeholders": {
-      "status": {
         "type": "String"
       }
     }
@@ -553,7 +504,6 @@
     }
   },
   "locations_automaticSelection": "స్వయంచాలక ఎంపిక",
-  "locations_cities": "నగరాలు",
   "locations_servers": "సర్వర్‌లు",
   "locations_viewCities": "{name}లోని నగరాలను చూడండి",
   "@locations_viewCities": {
@@ -633,7 +583,6 @@
   "billing_title": "Fuze Premium",
   "billing_subtitle": "మీ VPN సబ్‌స్క్రిప్షన్‌ను ఎంచుకోండి.",
   "billing_subscribe": "సబ్‌స్క్రైబ్ చేయండి",
-  "billing_choosePlan": "కొనసాగించడానికి ఒక ప్లాన్‌ను ఎంచుకోండి.",
   "billing_monthly": "నెలవారీ",
   "billing_yearly": "వార్షికం",
   "billing_continue": "Google Playతో కొనసాగించండి",
@@ -700,7 +649,6 @@
   "guest_activationDescription": "మీ సబ్‌స్క్రిప్షన్ సిద్ధంగా ఉంది. మీ VPNను ఉపయోగించండి; మీకు ఇష్టమైనప్పుడు ఖాతాను సృష్టించుకోవచ్చు.",
   "guest_useVpn": "నా VPNను ఉపయోగించండి",
   "guest_loginRequired": "ఈ కొనుగోలు ఇప్పటికే ఒక FuzeVPN ఖాతాకు లింక్ చేయబడింది. మీ సబ్‌స్క్రిప్షన్‌ను యాక్సెస్ చేయడానికి ఆ ఖాతాలో సైన్ ఇన్ చేయండి.",
-  "guest_signOutWarning": "అదే Google Play ఖాతాతో కొనుగోళ్లను పునరుద్ధరించడం ద్వారా మీ సబ్‌స్క్రిప్షన్‌ను తిరిగి పొందవచ్చు.",
   "guest_profileUnavailable": "మీ ఖాతా ఇప్పటికే లింక్ చేయబడింది. మీ వివరాలను చూడటానికి మరియు నిర్వహించడానికి సైన్ ఇన్ చేయండి.",
   "billing_acceptance": "కొనసాగించడం ద్వారా, మీరు ఉపయోగ నిబంధనలను మరియు గోప్యతా విధానాన్ని అంగీకరిస్తున్నారు.",
   "guest_verifyEmailReminder": "మీ ఖాతాను సురక్షితంగా ఉంచడానికి మీ ఇమెయిల్ చిరునామాను నిర్ధారించండి. మీరు మీ VPNను ఉపయోగించడం కొనసాగించవచ్చు.",
@@ -714,7 +662,6 @@
   "guest_claimError": "మీ ఖాతాను సృష్టించడం సాధ్యం కాలేదు. మీరు మీ VPNను ఉపయోగిస్తూనే ఉండవచ్చు, తర్వాత మళ్లీ ప్రయత్నించవచ్చు.",
   "guest_secureStorageError": "ఈ పరికరంలో మీ సెషన్‌ను భద్రపరచడం సాధ్యం కాలేదు. మళ్లీ ప్రయత్నించండి.",
   "guest_premiumRequired": "మీ VPNను యాక్టివేట్ చేయడానికి ఒక సబ్‌స్క్రిప్షన్‌ను ఎంచుకోండి.",
-  "welcome_viewPlans": "ప్లాన్‌లను చూడండి",
   "google_continue": "Googleతో కొనసాగించండి",
   "google_or": "లేదా",
   "google_title": "మీ FuzeVPN ఖాతా",
@@ -730,7 +677,6 @@
   "google_emailInstructions": "FuzeVPN ఇమెయిల్‌ను తెరిచి, నిర్ధారణ కోడ్‌ను నమోదు చేయండి.",
   "google_emailCode": "ఇమెయిల్ నిర్ధారణ కోడ్",
   "google_confirmEmail": "కోడ్‌ను నిర్ధారించండి",
-  "google_restart": "మరో Google ఖాతాను ఎంచుకోండి",
   "google_resume": "ఈ ప్రయత్నాన్ని తనిఖీ చేయండి",
   "google_unavailable": "Google సైన్ ఇన్ అందుబాటులో లేదు. మీరు ఇమెయిల్ మరియు పాస్‌వర్డ్‌ను ఉపయోగించవచ్చు.",
   "google_expired": "ఈ ప్రయత్నానికి గడువు ముగిసింది. దాన్ని రద్దు చేసి మళ్లీ ప్రారంభించండి.",
@@ -738,11 +684,9 @@
   "google_error": "Google సైన్ ఇన్ విఫలమైంది. మళ్లీ ప్రయత్నించండి; మీ ప్రస్తుత యాక్సెస్ భద్రంగా ఉంటుంది.",
   "google_uncertain": "ఫలితాన్ని నిర్ధారించడం సాధ్యం కాలేదు. మళ్లీ ప్రారంభించే ముందు ఈ ప్రయత్నాన్ని తనిఖీ చేయండి లేదా రద్దు చేయండి.",
   "google_cancelFailed": "రద్దు చేయడం నిర్ధారణ కాలేదు. ఈ స్క్రీన్‌ను వదిలే ముందు మళ్లీ రద్దు చేయడానికి ప్రయత్నించండి.",
-  "google_cancelled": "Google సైన్ ఇన్ రద్దు చేయబడింది.",
   "google_selecting": "మీ Google ఖాతాను ఎంచుకోండి…",
   "google_verifying": "మీ ఖాతాను తనిఖీ చేస్తోంది…",
   "google_emailUnavailable": "నిర్ధారణ ఇమెయిల్ పంపడం సాధ్యం కాలేదు. తర్వాత మళ్లీ ప్రయత్నించండి.",
-  "google_emailSent": "నిర్ధారణ ఇమెయిల్ పంపబడింది. మీ ఇన్‌బాక్స్‌ను తనిఖీ చేయండి.",
   "google_rateLimited": "దయచేసి మళ్లీ ప్రయత్నించే ముందు వేచి ఉండండి.",
   "google_busy": "మరొక చర్య జరుగుతున్నప్పుడు (VPN కనెక్షన్, ఖాతా లేదా అతిథి) Google అందుబాటులో ఉండదు. అది పూర్తయ్యాక మళ్లీ ప్రయత్నించండి; మీ ప్రస్తుత యాక్సెస్ భద్రంగా ఉంటుంది.",
   "google_invalidPassword": "FuzeVPN పాస్‌వర్డ్ తప్పు. మీ ప్రస్తుత ఖాతా భద్రంగా ఉంటుంది.",

@@ -25,7 +25,6 @@
     "nav_connection": "Ulanish",
     "nav_locations": "Joylashuvlar",
     "nav_account": "Hisob",
-    "nav_devices": "Qurilmalar",
     "nav_settings": "Sozlamalar",
     "action_refresh": "Yangilash",
     "auth_tab_login": "Hisobga kirish",
@@ -83,7 +82,6 @@
     "passwordReset_send": "Havolani yuborish",
     "connection_title": "Ulanishingiz",
     "connection_subtitle": "Joylashuvni tanlang, soʻng VPN’ni yoqing.",
-    "connection_prepare": "Ulanishga tayyormisiz?",
     "connection_advancedOptions": "Qoʻshimcha sozlamalar",
     "splitTunnel_title": "VPN’dan tashqaridagi ilovalar",
     "splitTunnel_allInVpn": "Barcha ilovalar VPN’dan foydalanadi.",
@@ -157,12 +155,8 @@
     "status_idle": "Uzilgan",
     "status_idleDetail": "Ulanishingizni himoya qilish uchun VPN’ga ulaning.",
     "trust_note": "Ilovani yopish VPN’ni toʻxtatmaydi. Uni toʻxtatish uchun Uzish tugmasidan foydalaning.",
-    "locations_none": "Hozircha mavjud joylashuvlar yoʻq.",
     "locations_available": "Keyingi joylashuvingizni tanlang.",
     "locations_selected": "Tanlangan joylashuv",
-    "locations_select": "Bu joylashuvni tanlash",
-    "locations_lockedTunnel": "Joylashuvni oʻzgartirish uchun VPN’ni uzing.",
-    "locations_lockedMigration": "Joylashuvni oʻzgartirish tugashini kuting.",
     "devices_title": "Qurilmalaringiz",
     "devices_used": "{count} / {limit} ta qurilma",
     "devices_refresh": "Qurilmalarni yangilash",
@@ -197,10 +191,6 @@
     "theme_light": "Yorugʻ",
     "theme_dark": "Qorongʻi",
     "language_system": "Qurilma tili",
-    "language_fr": "Français",
-    "language_en": "English",
-    "language_es": "Español",
-    "language_de": "Deutsch",
     "dialog_removeDevice": "Bu qurilmani olib tashlaysizmi?",
     "dialog_removeCurrent": "Bu qurilma VPN’dan uziladi va kirish huquqini yoʻqotadi. Uning VPN ulanish maʼlumotlari server tasdiqlaganidan soʻng oʻchiriladi.",
     "dialog_removeOther": "“{name}” uchun VPN kirish huquqi bekor qilinadi. Bu amalni qaytarib boʻlmaydi.",
@@ -214,37 +204,15 @@
     "action_update": "Yangilash",
     "action_signOut": "Hisobdan chiqish",
     "notice_close": "Xabarni yopish",
-    "notice_sessionExpired_title": "Seans muddati tugadi",
     "notice_sessionExpired_message": "Seansingiz muddati tugadi. Qaytadan hisobga kiring.",
-    "notice_connectionFailed_title": "Ulanib boʻlmadi",
     "notice_invalidCredentials_message": "E-pochta manzili yoki parol notoʻgʻri.",
-    "notice_emailVerification_title": "E-pochtani tasdiqlash talab qilinadi",
-    "notice_emailVerification_message": "VPN qurilmasini qoʻshishdan oldin e-pochta manzilingizni tasdiqlang.",
-    "notice_rateLimited_title": "Urinishlar juda koʻp",
     "notice_deviceLimit_title": "Qurilmalar limitiga yetildi",
-    "notice_deviceLimit_message": "Yangi qurilma qoʻshishdan oldin mavjud qurilmalardan birini olib tashlang.",
-    "notice_identityRenewal_title": "VPN identifikatori yangilanishi kerak",
-    "notice_identityRenewal_message": "Bu identifikator olib tashlandi. Yangi mahalliy identifikator yarating.",
-    "notice_migrationPending_title": "Joylashuvni oʻzgartirish davom etmoqda",
-    "notice_migrationPending_message": "Joylashuvni oʻzgartirish allaqachon davom etmoqda.",
-    "notice_migrationBlocked_title": "Joylashuvni oʻzgartirish bloklandi",
-    "notice_migrationBlocked_message": "Joylashuvni oʻzgartirish uchun server aralashuvi talab qilinadi. Keyinroq qayta urinib koʻring yoki qoʻllab-quvvatlash xizmatiga murojaat qiling.",
     "notice_targetUnavailable_title": "Server vaqtincha mavjud emas",
     "notice_targetUnavailable_message": "Bu server vaqtincha mavjud emas.",
-    "notice_networkUnavailable_title": "Internet ulanishi mavjud emas",
-    "notice_networkUnavailable_message": "Ulanishingizni tekshirib, qayta urinib koʻring.",
     "notice_permissionDenied_title": "VPN uchun ruxsat rad etildi",
     "notice_permissionDenied_message": "Ulanishni qaytadan boshlang va Android ruxsat soʻrovini qabul qiling.",
-    "notice_wireguardTimeout_title": "Server javob bermayapti",
-    "notice_wireguardTimeout_message": "WireGuard ulanishi juda uzoq davom etdi. Qayta urinib koʻring yoki boshqa joylashuvni tanlang.",
-    "notice_tlsFailed_title": "Xavfsiz ulanish rad etildi",
-    "notice_tlsFailed_message": "Server OpenVPN ulanishini qabul qilmadi. Qayta urinib koʻring. Muammo davom etsa, diagnostikani ishga tushiring.",
-    "notice_tunRejected_title": "Android VPN interfeysini rad etdi",
-    "notice_tunRejected_message": "Android OpenVPN soʻragan tarmoq sozlamalarini rad etdi.",
-    "notice_openvpnStart_title": "OpenVPN ishga tushmadi",
     "notice_openvpnStart_message": "OpenVPN dvigateli ishga tushishni yakunlay olmadi. Qayta urinib koʻring. Muammo davom etsa, qoʻllab-quvvatlash xizmatiga murojaat qiling.",
     "notice_diagnosticCode": "Diagnostika kodi: {code}",
-    "notice_generic_title": "VPN’ga ulanib boʻlmadi",
     "notice_generic_message": "Xatolik yuz berdi. Keyinroq qayta urinib koʻring.",
     "notice_controller_title": "{code, select, account_created_email_unavailable{Hisob yaratildi} password_reset_sent{Parolni tiklash soʻrovi qabul qilindi} verification_email_sent{Tasdiqlash xati yuborildi} location_migration_pending{Joylashuvni oʻzgartirish davom etmoqda} vpn_sign_in_required{Hisobga kirish talab qilinadi} protocol_unavailable_at_location{Protokol mavjud emas} vpn_permission_denied{VPN uchun ruxsat rad etildi} vpn_permission_other_vpn{Boshqa VPN faol} revoked_identity_device_limit{Qurilmalar limitiga yetildi} tunnel_start_unexpected{VPN ishga tushmadi} flutter_disconnect_timeout{Uzilish tasdiqlanmadi} flutter_disconnect_unexpected{Uzib boʻlmadi} device_revoked{Qurilma olib tashlandi} revoke_unexpected{Qurilmani olib tashlab boʻlmadi} identity_renewal_unexpected{Identifikatorni yangilab boʻlmadi} openvpn_renewal_unexpected{OpenVPN’ni yangilab boʻlmadi} location_migration_blocked{Joylashuvni oʻzgartirish bloklandi} location_migration_slow{Joylashuvni oʻzgartirish hali davom etmoqda} location_migration_conflict{Joylashuvni oʻzgartirishni yangilash kerak} location_migration_verification_failed{Joylashuvni oʻzgartirish tasdiqlanmadi} location_migration_device_changed{Joylashuvni oʻzgartirish vaqtida qurilma oʻzgardi} tunnel_stop_failed{Joylashuvni oʻzgartirib boʻlmaydi} device_clock_ahead{Qurilma soati oldinga ketgan} stealth_preference_unavailable{Stealth mavjud emas} stealth_update_required{Stealth uchun yangilash kerak} other{Amal bajarilmadi}}",
     "@notice_controller_title": {
@@ -356,7 +324,6 @@
     "protection_unknown": "Tizim himoyasini tekshiring",
     "protection_openSettings": "Android sozlamalarini ochish",
     "protection_dialogTitle": "Tarmoq himoyasini sozlang",
-    "protection_dialogMessage": "Android doimiy VPN va VPN’siz ulanishlarni bloklashni boshqaradi. FuzeVPN tanlanganini tekshiring va tizim sozlamalarida bloklashni yoqing.",
     "protection_dialogOpen": "Sozlamalarni ochish",
     "session_systemProtectionNote": "Agar Android hali ham VPN’siz trafikni bloklayotgan boʻlsa, bu himoyani tekshirish yoki oʻzgartirish uchun tizim sozlamalarini oching.",
     "diagnostics_title": "Diagnostika",
@@ -447,7 +414,6 @@
     "locations_p2pBadge": "P2P ruxsat etilgan",
     "locations_noP2p": "Hozircha P2P joylashuvlari yoʻq",
     "locations_noP2pHint": "Hozir hech bir serverda P2P ga ruxsat berilmagan.",
-    "locations_results": "{count, plural, one{{count} ta joylashuv} other{{count} ta joylashuv}}",
     "locations_noResults": "Joylashuvlar topilmadi",
     "locations_noResultsHint": "Boshqa shahar yoki mamlakatni sinab koʻring.",
     "locations_noFavorites": "Sevimli joylashuvlaringiz shu yerda",
@@ -464,13 +430,6 @@
     "settings_help": "Yordam kerakmi?",
     "settings_about": "FuzeVPN haqida",
     "diagnostics_heading": "Ulanish muammosini tushunish",
-    "@locations_results": {
-      "placeholders": {
-        "count": {
-          "type": "int"
-        }
-      }
-    },
     "@locations_addFavorite": {
       "placeholders": {
         "name": {
@@ -481,14 +440,6 @@
     "@locations_removeFavorite": {
       "placeholders": {
         "name": {
-          "type": "String"
-        }
-      }
-    },
-    "devices_profileStatus": "{status, select, active{Mavjud} pending{Tayyorlanmoqda} revoked{Olib tashlangan} expired{Muddati tugagan} other{Holat mavjud emas}}",
-    "@devices_profileStatus": {
-      "placeholders": {
-        "status": {
           "type": "String"
         }
       }
@@ -555,7 +506,6 @@
       }
     },
     "locations_automaticSelection": "Avtomatik tanlash",
-    "locations_cities": "Shaharlar",
     "locations_servers": "Serverlar",
     "locations_viewCities": "{name} shaharlarini koʻrish",
     "@locations_viewCities": {
@@ -635,7 +585,6 @@
     "billing_title": "Fuze Premium",
     "billing_subtitle": "VPN obunangizni tanlang.",
     "billing_subscribe": "Obuna boʻlish",
-    "billing_choosePlan": "Davom etish uchun tarifni tanlang.",
     "billing_monthly": "Oylik",
     "billing_yearly": "Yillik",
     "billing_continue": "Google Play orqali davom etish",
@@ -702,7 +651,6 @@
     "guest_activationDescription": "Obunangiz tayyor. VPN’dan foydalaning va istalgan vaqtda hisob yarating.",
     "guest_useVpn": "VPN’dan foydalanish",
     "guest_loginRequired": "Bu xarid allaqachon FuzeVPN hisobiga bogʻlangan. Obunangizdan foydalanish uchun oʻsha hisobga kiring.",
-    "guest_signOutWarning": "Xuddi shu Google Play hisobi bilan xaridlarni tiklab, obunangizni qaytarib olishingiz mumkin.",
     "guest_profileUnavailable": "Hisobingiz allaqachon bogʻlangan. Tafsilotlarni koʻrish va boshqarish uchun hisobga kiring.",
     "billing_acceptance": "Davom etish orqali foydalanish shartlari va maxfiylik siyosatiga rozilik bildirasiz.",
     "guest_verifyEmailReminder": "Hisobingizni himoyalash uchun e-pochta manzilingizni tasdiqlang. VPN’dan foydalanishda davom etishingiz mumkin.",
@@ -716,7 +664,6 @@
     "guest_claimError": "Hisobingizni yaratib boʻlmadi. VPN’dan foydalanishda davom etishingiz va keyinroq qayta urinib koʻrishingiz mumkin.",
     "guest_secureStorageError": "Seansingizni bu qurilmada himoyalab boʻlmadi. Qayta urinib koʻring.",
     "guest_premiumRequired": "VPN’ni faollashtirish uchun obunani tanlang.",
-    "welcome_viewPlans": "Tariflarni koʻrish",
     "google_continue": "Google orqali davom etish",
     "google_or": "yoki",
     "google_title": "FuzeVPN hisobingiz",
@@ -732,7 +679,6 @@
     "google_emailInstructions": "FuzeVPN’dan kelgan e-pochtani oching va tasdiqlash kodini kiriting.",
     "google_emailCode": "E-pochta tasdiqlash kodi",
     "google_confirmEmail": "Kodni tasdiqlash",
-    "google_restart": "Boshqa Google hisobini tanlash",
     "google_resume": "Bu urinishni tekshirish",
     "google_unavailable": "Google orqali kirish mavjud emas. E-pochta va parol orqali kirishingiz mumkin.",
     "google_expired": "Bu urinish muddati tugagan. Uni bekor qilib, qaytadan boshlang.",
@@ -740,11 +686,9 @@
     "google_error": "Google orqali kirib boʻlmadi. Qayta urinib koʻring; joriy kirish huquqingiz saqlanib qoladi.",
     "google_uncertain": "Natija tasdiqlanmadi. Qayta boshlashdan oldin bu urinishni tekshiring yoki bekor qiling.",
     "google_cancelFailed": "Bekor qilish tasdiqlanmadi. Bu ekrandan chiqishdan oldin yana bekor qilib koʻring.",
-    "google_cancelled": "Google orqali kirish bekor qilindi.",
     "google_selecting": "Google hisobingizni tanlang…",
     "google_verifying": "Hisobingiz tekshirilmoqda…",
     "google_emailUnavailable": "Tasdiqlash xatini yuborib boʻlmadi. Keyinroq qayta urinib koʻring.",
-    "google_emailSent": "Tasdiqlash xati yuborildi. Pochta qutingizni tekshiring.",
     "google_rateLimited": "Iltimos, qayta urinishdan oldin biroz kuting.",
     "google_busy": "Boshqa amal bajarilayotganda (VPN ulanishi, hisob yoki mehmon) Google mavjud emas. Amal tugagach, qayta urinib koʻring; joriy kirish huquqingiz saqlanib qoladi.",
     "google_invalidPassword": "FuzeVPN paroli notoʻgʻri. Joriy hisobingiz saqlanib qoladi.",

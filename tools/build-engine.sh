@@ -114,34 +114,30 @@ else
   export GOPROXY=https://proxy.golang.org
 fi
 
-# Use a matching local SDK or install the pinned Go archive. Xcode build
-# phases need not inherit a developer's shell PATH. Different output
-# directories can share one toolchain, so protect installation separately.
+# Only the pinned archive, checked by its SHA-256, provides the compiler: a go
+# found in PATH merely claims a version. Different output directories can
+# share one toolchain, so protect installation separately.
 exec 8>"$FUZE_TOOLCHAIN/.go-install.lock"
 /usr/bin/python3 -I -c 'import fcntl; fcntl.flock(8, fcntl.LOCK_EX)'
 go_root="$FUZE_TOOLCHAIN/go$go_version"
 go="$go_root/bin/go"
 if [[ ! -f "$go" || ! -x "$go" ]]; then
-  if command -v go >/dev/null && [[ "$(go version)" == "$expected" ]]; then
-    go="$(command -v go)"
-  else
-    archive="$FUZE_TOOLCHAIN/downloads/$(fuze_pin "go.darwin.$go_host.name")"
-    fuze_fetch "$(fuze_pin "go.darwin.$go_host.url")" "$(fuze_pin "go.darwin.$go_host.hash")" "$archive"
-    # Extract on the destination volume. Never let mv nest a new Go
-    # installation inside an incomplete one left by a previous build.
-    (
-      install_dir="$(mktemp -d "$FUZE_TOOLCHAIN/.go-install.XXXXXX")"
-      trap 'rm -rf "${install_dir:?}"' EXIT
-      tar -xzf "$archive" -C "$install_dir"
-      [[ "$("$install_dir/go/bin/go" version)" == "$expected" ]] || fuze_die "invalid Go SDK in $archive"
-      if [[ -e "$go_root" || -L "$go_root" ]]; then
-        previous="$(mktemp -d "$FUZE_TOOLCHAIN/.go-incomplete.XXXXXX")"
-        mv "$go_root" "$previous/"
-        fuze_log "Preserved incomplete Go SDK in $previous"
-      fi
-      mv "$install_dir/go" "$go_root"
-    )
-  fi
+  archive="$FUZE_TOOLCHAIN/downloads/$(fuze_pin "go.darwin.$go_host.name")"
+  fuze_fetch "$(fuze_pin "go.darwin.$go_host.url")" "$(fuze_pin "go.darwin.$go_host.hash")" "$archive"
+  # Extract on the destination volume. Never let mv nest a new Go
+  # installation inside an incomplete one left by a previous build.
+  (
+    install_dir="$(mktemp -d "$FUZE_TOOLCHAIN/.go-install.XXXXXX")"
+    trap 'rm -rf "${install_dir:?}"' EXIT
+    tar -xzf "$archive" -C "$install_dir"
+    [[ "$("$install_dir/go/bin/go" version)" == "$expected" ]] || fuze_die "invalid Go SDK in $archive"
+    if [[ -e "$go_root" || -L "$go_root" ]]; then
+      previous="$(mktemp -d "$FUZE_TOOLCHAIN/.go-incomplete.XXXXXX")"
+      mv "$go_root" "$previous/"
+      fuze_log "Preserved incomplete Go SDK in $previous"
+    fi
+    mv "$install_dir/go" "$go_root"
+  )
 fi
 reported="$("$go" version)"
 [[ "$reported" == "$expected" ]] || fuze_die "expected $expected, found $reported"

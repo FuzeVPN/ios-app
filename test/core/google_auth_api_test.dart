@@ -341,7 +341,12 @@ void main() {
           );
         }
         final calls = transport.requests.length;
-        for (final malformed in [' ', 'private\nproof', 'a' * 2049]) {
+        for (final malformed in [
+          ' ',
+          'private\nproof',
+          'proof\n',
+          'a' * 2049,
+        ]) {
           await expectLater(
             submit(malformed),
             throwsA(isA<ApiProtocolException>()),

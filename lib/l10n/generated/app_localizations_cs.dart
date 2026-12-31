@@ -86,9 +86,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get nav_account => 'Účet';
 
   @override
-  String get nav_devices => 'Zařízení';
-
-  @override
   String get nav_settings => 'Nastavení';
 
   @override
@@ -238,9 +235,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get connection_subtitle => 'Vyberte lokalitu a poté zapněte VPN.';
-
-  @override
-  String get connection_prepare => 'Jste připraveni se připojit?';
 
   @override
   String get connection_advancedOptions => 'Pokročilé možnosti';
@@ -493,25 +487,10 @@ class AppLocalizationsCs extends AppLocalizations {
       'Zavření aplikace VPN nezastaví. Zastavíte ji pomocí možnosti Odpojit.';
 
   @override
-  String get locations_none =>
-      'V tuto chvíli nejsou k dispozici žádné lokality.';
-
-  @override
   String get locations_available => 'Vyberte svou další lokalitu.';
 
   @override
   String get locations_selected => 'Vybraná lokalita';
-
-  @override
-  String get locations_select => 'Vybrat tuto lokalitu';
-
-  @override
-  String get locations_lockedTunnel =>
-      'Chcete-li změnit lokalitu, odpojte VPN.';
-
-  @override
-  String get locations_lockedMigration =>
-      'Počkejte na dokončení změny lokality.';
 
   @override
   String get devices_title => 'Vaše zařízení';
@@ -604,18 +583,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get language_system => 'Jazyk zařízení';
 
   @override
-  String get language_fr => 'Français';
-
-  @override
-  String get language_en => 'English';
-
-  @override
-  String get language_es => 'Español';
-
-  @override
-  String get language_de => 'Deutsch';
-
-  @override
   String get dialog_removeDevice => 'Odebrat toto zařízení?';
 
   @override
@@ -659,55 +626,15 @@ class AppLocalizationsCs extends AppLocalizations {
   String get notice_close => 'Zavřít oznámení';
 
   @override
-  String get notice_sessionExpired_title => 'Relace vypršela';
-
-  @override
   String get notice_sessionExpired_message =>
       'Platnost vaší relace vypršela. Přihlaste se znovu.';
-
-  @override
-  String get notice_connectionFailed_title => 'Připojení se nezdařilo';
 
   @override
   String get notice_invalidCredentials_message =>
       'E-mailová adresa nebo heslo jsou nesprávné.';
 
   @override
-  String get notice_emailVerification_title => 'Vyžadováno potvrzení e-mailu';
-
-  @override
-  String get notice_emailVerification_message =>
-      'Před přidáním zařízení VPN potvrďte svou e-mailovou adresu.';
-
-  @override
-  String get notice_rateLimited_title => 'Příliš mnoho pokusů';
-
-  @override
   String get notice_deviceLimit_title => 'Dosažen limit zařízení';
-
-  @override
-  String get notice_deviceLimit_message =>
-      'Před přidáním dalšího zařízení odeberte některé stávající zařízení.';
-
-  @override
-  String get notice_identityRenewal_title => 'Identitu VPN je nutné obnovit';
-
-  @override
-  String get notice_identityRenewal_message =>
-      'Tato identita byla odstraněna. Vytvořte novou místní identitu.';
-
-  @override
-  String get notice_migrationPending_title => 'Probíhá změna lokality';
-
-  @override
-  String get notice_migrationPending_message => 'Změna lokality již probíhá.';
-
-  @override
-  String get notice_migrationBlocked_title => 'Změna lokality zablokována';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      'Změna lokality vyžaduje zásah serveru. Zkuste to později nebo kontaktujte podporu.';
 
   @override
   String get notice_targetUnavailable_title => 'Server je dočasně nedostupný';
@@ -717,43 +644,11 @@ class AppLocalizationsCs extends AppLocalizations {
       'Tento server je dočasně nedostupný.';
 
   @override
-  String get notice_networkUnavailable_title =>
-      'Internetové připojení není k dispozici';
-
-  @override
-  String get notice_networkUnavailable_message =>
-      'Zkontrolujte své připojení a zkuste to znovu.';
-
-  @override
   String get notice_permissionDenied_title => 'Oprávnění VPN zamítnuto';
 
   @override
   String get notice_permissionDenied_message =>
       'Spusťte připojení znovu a přijměte požadavek systému Android na oprávnění.';
-
-  @override
-  String get notice_wireguardTimeout_title => 'Server neodpovídá';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'Připojení WireGuard trvalo příliš dlouho. Zkuste to znovu nebo vyberte jinou lokalitu.';
-
-  @override
-  String get notice_tlsFailed_title => 'Zabezpečené připojení odmítnuto';
-
-  @override
-  String get notice_tlsFailed_message =>
-      'Server nepřijal připojení OpenVPN. Zkuste to znovu. Pokud problém přetrvá, spusťte diagnostiku.';
-
-  @override
-  String get notice_tunRejected_title => 'Android odmítl rozhraní VPN';
-
-  @override
-  String get notice_tunRejected_message =>
-      'Android odmítl síťovou konfiguraci požadovanou OpenVPN.';
-
-  @override
-  String get notice_openvpnStart_title => 'OpenVPN se nepodařilo spustit';
 
   @override
   String get notice_openvpnStart_message =>
@@ -763,9 +658,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return 'Diagnostický kód: $code';
   }
-
-  @override
-  String get notice_generic_title => 'Připojení VPN se nezdařilo';
 
   @override
   String get notice_generic_message => 'Došlo k chybě. Zkuste to později.';
@@ -1467,10 +1359,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get protection_dialogTitle => 'Nastavení ochrany sítě';
 
   @override
-  String get protection_dialogMessage =>
-      'Android spravuje VPN stále zapnutou a blokování připojení mimo VPN. Zkontrolujte, že je vybrána FuzeVPN, a zapněte blokování v nastavení systému.';
-
-  @override
   String get protection_dialogOpen => 'Otevřít nastavení';
 
   @override
@@ -1665,18 +1553,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get locations_noP2pHint => 'P2P teď není povoleno na žádném serveru.';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count lokalit',
-      few: '$count lokality',
-      one: '$count lokalita',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => 'Nebyly nalezeny žádné lokality';
 
   @override
@@ -1729,18 +1605,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get diagnostics_heading => 'Zjistěte příčinu problému s připojením';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': 'K dispozici',
-      'pending': 'Příprava',
-      'revoked': 'Odebráno',
-      'expired': 'Platnost vypršela',
-      'other': 'Stav není k dispozici',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => 'Předvolba nebyla uložena';
@@ -1918,9 +1782,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get locations_automaticSelection => 'Automatický výběr';
 
   @override
-  String get locations_cities => 'Města';
-
-  @override
   String get locations_servers => 'Servery';
 
   @override
@@ -2031,9 +1892,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get billing_subscribe => 'Předplatit';
-
-  @override
-  String get billing_choosePlan => 'Pokračujte výběrem tarifu.';
 
   @override
   String get billing_monthly => 'Měsíční';
@@ -2247,10 +2105,6 @@ class AppLocalizationsCs extends AppLocalizations {
       'Tento nákup je již propojen s účtem FuzeVPN. Přihlaste se k tomuto účtu a využijte své předplatné.';
 
   @override
-  String get guest_signOutWarning =>
-      'Předplatné můžete obnovit obnovením nákupů pomocí stejného účtu Google Play.';
-
-  @override
   String get guest_profileUnavailable =>
       'Váš účet je již propojen. Přihlaste se a zobrazte nebo spravujte své údaje.';
 
@@ -2302,9 +2156,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get guest_premiumRequired => 'Vyberte předplatné a aktivujte VPN.';
 
   @override
-  String get welcome_viewPlans => 'Zobrazit plány';
-
-  @override
   String get google_continue => 'Pokračovat přes Google';
 
   @override
@@ -2354,9 +2205,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get google_confirmEmail => 'Potvrdit kód';
 
   @override
-  String get google_restart => 'Vybrat jiný účet Google';
-
-  @override
   String get google_resume => 'Ověřit tento pokus';
 
   @override
@@ -2384,9 +2232,6 @@ class AppLocalizationsCs extends AppLocalizations {
       'Zrušení nelze potvrdit. Před opuštěním obrazovky zkuste znovu zrušit.';
 
   @override
-  String get google_cancelled => 'Přihlášení Google zrušeno.';
-
-  @override
   String get google_selecting => 'Vyberte účet Google…';
 
   @override
@@ -2395,10 +2240,6 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get google_emailUnavailable =>
       'Potvrzovací e-mail nelze odeslat. Zkuste to později.';
-
-  @override
-  String get google_emailSent =>
-      'Potvrzovací e-mail odeslán. Zkontrolujte doručenou poštu.';
 
   @override
   String get google_rateLimited => 'Před dalším pokusem vyčkejte.';

@@ -23,7 +23,6 @@
   "nav_connection": "ግንኙነት",
   "nav_locations": "አካባቢዎች",
   "nav_account": "መለያ",
-  "nav_devices": "መሣሪያዎች",
   "nav_settings": "ቅንብሮች",
   "action_refresh": "ያድሱ",
   "auth_tab_login": "ይግቡ",
@@ -81,7 +80,6 @@
   "passwordReset_send": "አገናኙን ይላኩ",
   "connection_title": "ግንኙነትዎ",
   "connection_subtitle": "አካባቢ ይምረጡ፣ ከዚያም VPNዎን ያብሩ።",
-  "connection_prepare": "ለመገናኘት ዝግጁ ነዎት?",
   "connection_advancedOptions": "የላቁ አማራጮች",
   "splitTunnel_title": "ከVPN ውጭ ያሉ መተግበሪያዎች",
   "splitTunnel_allInVpn": "ሁሉም መተግበሪያዎች VPNን ይጠቀማሉ።",
@@ -155,12 +153,8 @@
   "status_idle": "ተቋርጧል",
   "status_idleDetail": "ግንኙነትዎን ለመጠበቅ VPNን ያገናኙ።",
   "trust_note": "መተግበሪያውን መዝጋት VPNን አያቆምም። ለማቆም “ግንኙነት ያቋርጡ” የሚለውን ይጠቀሙ።",
-  "locations_none": "በአሁኑ ጊዜ ምንም አካባቢ አይገኝም።",
   "locations_available": "ቀጣይ አካባቢዎን ይምረጡ።",
   "locations_selected": "የተመረጠ አካባቢ",
-  "locations_select": "ይህን አካባቢ ይምረጡ",
-  "locations_lockedTunnel": "አካባቢ ለመቀየር የVPN ግንኙነቱን ያቋርጡ።",
-  "locations_lockedMigration": "የአካባቢ ለውጡ እስኪጠናቀቅ ይጠብቁ።",
   "devices_title": "መሣሪያዎችዎ",
   "devices_used": "{count} / {limit} መሣሪያዎች",
   "devices_refresh": "መሣሪያዎችን ያድሱ",
@@ -195,10 +189,6 @@
   "theme_light": "ብርሃን",
   "theme_dark": "ጨለማ",
   "language_system": "የመሣሪያ ቋንቋ",
-  "language_fr": "Français",
-  "language_en": "English",
-  "language_es": "Español",
-  "language_de": "Deutsch",
   "dialog_removeDevice": "ይህን መሣሪያ ማስወገድ ይፈልጋሉ?",
   "dialog_removeCurrent": "ይህ መሣሪያ ከVPN ይቋረጣል እና መዳረሻ ያጣል። የVPN ግንኙነት ውሂቡ አገልጋዩ ካረጋገጠ በኋላ ይወገዳል።",
   "dialog_removeOther": "የ“{name}” የVPN መዳረሻ ይሰረዛል። ይህ ድርጊት ሊቀለበስ አይችልም።",
@@ -212,37 +202,15 @@
   "action_update": "አዘምን",
   "action_signOut": "ይውጡ",
   "notice_close": "መልዕክቱን ይዝጉ",
-  "notice_sessionExpired_title": "ክፍለ ጊዜው አብቅቷል",
   "notice_sessionExpired_message": "ክፍለ ጊዜዎ አብቅቷል። እንደገና ይግቡ።",
-  "notice_connectionFailed_title": "ግንኙነት አልተሳካም",
   "notice_invalidCredentials_message": "የኢሜይል አድራሻው ወይም የይለፍ ቃሉ ትክክል አይደለም።",
-  "notice_emailVerification_title": "የኢሜይል ማረጋገጫ ያስፈልጋል",
-  "notice_emailVerification_message": "VPN መሣሪያ ከማከልዎ በፊት የኢሜይል አድራሻዎን ያረጋግጡ።",
-  "notice_rateLimited_title": "በጣም ብዙ ሙከራዎች",
   "notice_deviceLimit_title": "የመሣሪያ ገደብ ላይ ደርሷል",
-  "notice_deviceLimit_message": "ሌላ ከማከልዎ በፊት ያለን መሣሪያ ያስወግዱ።",
-  "notice_identityRenewal_title": "የVPN ማንነት መታደስ አለበት",
-  "notice_identityRenewal_message": "ይህ ማንነት ተወግዷል። በዚህ መሣሪያ ላይ አዲስ ማንነት ይፍጠሩ።",
-  "notice_migrationPending_title": "የአካባቢ ለውጥ በሂደት ላይ ነው",
-  "notice_migrationPending_message": "የአካባቢ ለውጥ ቀድሞውኑ በሂደት ላይ ነው።",
-  "notice_migrationBlocked_title": "የአካባቢ ለውጥ ታግዷል",
-  "notice_migrationBlocked_message": "የአካባቢ ለውጡ የአገልጋይ ጣልቃ ገብነት ይፈልጋል። ቆይተው እንደገና ይሞክሩ ወይም የድጋፍ ቡድኑን ያነጋግሩ።",
   "notice_targetUnavailable_title": "አገልጋዩ ለጊዜው አይገኝም",
   "notice_targetUnavailable_message": "ይህ አገልጋይ ለጊዜው አይገኝም።",
-  "notice_networkUnavailable_title": "የኢንተርኔት ግንኙነት አይገኝም",
-  "notice_networkUnavailable_message": "ግንኙነትዎን ያረጋግጡ እና እንደገና ይሞክሩ።",
   "notice_permissionDenied_title": "የVPN ፈቃድ ተከልክሏል",
   "notice_permissionDenied_message": "ግንኙነቱን እንደገና ይጀምሩ እና የAndroid ፈቃድ ጥያቄውን ይቀበሉ።",
-  "notice_wireguardTimeout_title": "አገልጋዩ ምላሽ እየሰጠ አይደለም",
-  "notice_wireguardTimeout_message": "የWireGuard ግንኙነቱ ከመጠን በላይ ጊዜ ወሰደ። እንደገና ይሞክሩ ወይም ሌላ አካባቢ ይምረጡ።",
-  "notice_tlsFailed_title": "ደህንነቱ የተጠበቀ ግንኙነት ውድቅ ተደርጓል",
-  "notice_tlsFailed_message": "አገልጋዩ የOpenVPN ግንኙነቱን አልተቀበለም። እንደገና ይሞክሩ። ችግሩ ከቀጠለ ምርመራ ያሂዱ።",
-  "notice_tunRejected_title": "Android የVPN በይነገጹን ውድቅ አድርጓል",
-  "notice_tunRejected_message": "Android በOpenVPN የተጠየቀውን የአውታረ መረብ ውቅር ውድቅ አድርጓል።",
-  "notice_openvpnStart_title": "OpenVPN መጀመር አልቻለም",
   "notice_openvpnStart_message": "የOpenVPN ሞተር መጀመርን ማጠናቀቅ አልቻለም። እንደገና ይሞክሩ። ችግሩ ከቀጠለ የድጋፍ ቡድኑን ያነጋግሩ።",
   "notice_diagnosticCode": "የምርመራ ኮድ፦ {code}",
-  "notice_generic_title": "የVPN ግንኙነት አልተሳካም",
   "notice_generic_message": "ስህተት ተፈጥሯል። ቆይተው እንደገና ይሞክሩ።",
   "notice_controller_title": "{code, select, account_created_email_unavailable{መለያ ተፈጥሯል} password_reset_sent{የይለፍ ቃል ዳግም ማስጀመሪያ ጥያቄ ደርሷል} verification_email_sent{የማረጋገጫ ኢሜይል ተልኳል} location_migration_pending{የአካባቢ ለውጥ በሂደት ላይ ነው} vpn_sign_in_required{መግባት ያስፈልጋል} protocol_unavailable_at_location{ፕሮቶኮል አይገኝም} vpn_permission_denied{የVPN ፈቃድ ተከልክሏል} vpn_permission_other_vpn{ሌላ VPN ንቁ ነው} revoked_identity_device_limit{የመሣሪያ ገደብ ላይ ደርሷል} tunnel_start_unexpected{VPN መጀመር አልቻለም} flutter_disconnect_timeout{ግንኙነቱ መቋረጡ አልተረጋገጠም} flutter_disconnect_unexpected{ግንኙነቱን ማቋረጥ አልተቻለም} device_revoked{መሣሪያ ተወግዷል} revoke_unexpected{መሣሪያውን ማስወገድ አልተቻለም} identity_renewal_unexpected{ማንነትን ማደስ አልተቻለም} openvpn_renewal_unexpected{OpenVPNን ማደስ አልተቻለም} location_migration_blocked{የአካባቢ ለውጥ ታግዷል} location_migration_slow{የአካባቢ ለውጡ አሁንም በሂደት ላይ ነው} location_migration_conflict{የአካባቢ ለውጡን ማደስ ያስፈልጋል} location_migration_verification_failed{የአካባቢ ለውጡ አልተረጋገጠም} location_migration_device_changed{በአካባቢ ለውጡ ወቅት መሣሪያው ተቀይሯል} tunnel_stop_failed{የአካባቢ ለውጡ አይገኝም} device_clock_ahead{የመሣሪያው ሰዓት ቀድሟል} stealth_preference_unavailable{Stealth አይገኝም} stealth_update_required{Stealth ዝማኔ ያስፈልገዋል} other{ስራው አልተሳካም}}",
   "@notice_controller_title": {
@@ -354,7 +322,6 @@
   "protection_unknown": "የስርዓት ጥበቃን ያረጋግጡ",
   "protection_openSettings": "የAndroid ቅንብሮችን ይክፈቱ",
   "protection_dialogTitle": "የአውታረ መረብ ጥበቃን ያዋቅሩ",
-  "protection_dialogMessage": "Android ሁልጊዜ የበራ VPN እና ከVPN ውጭ ያሉ ግንኙነቶችን ማገድን ያስተዳድራል። FuzeVPN መመረጡን ያረጋግጡ እና በስርዓት ቅንብሮች ውስጥ ማገድን ያንቁ።",
   "protection_dialogOpen": "ቅንብሮችን ይክፈቱ",
   "session_systemProtectionNote": "Android አሁንም ከVPN ውጭ ያለውን ትራፊክ እየከለከለ ከሆነ ይህን ጥበቃ ለመፈተሽ ወይም ለመቀየር የስርዓት ቅንብሮችን ይክፈቱ።",
   "diagnostics_title": "ምርመራ",
@@ -445,7 +412,6 @@
   "locations_p2pBadge": "P2P ተፈቅዷል",
   "locations_noP2p": "እስካሁን የP2P አካባቢዎች የሉም",
   "locations_noP2pHint": "በአሁኑ ጊዜ በማንኛውም አገልጋይ ላይ P2P አይፈቀድም።",
-  "locations_results": "{count, plural, one{{count} አካባቢ} other{{count} አካባቢዎች}}",
   "locations_noResults": "ምንም አካባቢ አልተገኘም",
   "locations_noResultsHint": "ሌላ ከተማ ወይም አገር ይሞክሩ።",
   "locations_noFavorites": "ተወዳጆችዎ፣ በእጅዎ ላይ",
@@ -462,13 +428,6 @@
   "settings_help": "እርዳታ ያስፈልግዎታል?",
   "settings_about": "ስለ FuzeVPN",
   "diagnostics_heading": "የግንኙነት ችግርን መረዳት",
-  "@locations_results": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "@locations_addFavorite": {
     "placeholders": {
       "name": {
@@ -479,14 +438,6 @@
   "@locations_removeFavorite": {
     "placeholders": {
       "name": {
-        "type": "String"
-      }
-    }
-  },
-  "devices_profileStatus": "{status, select, active{ይገኛል} pending{በዝግጅት ላይ} revoked{ተወግዷል} expired{ጊዜው አልፎበታል} other{ሁኔታው አይገኝም}}",
-  "@devices_profileStatus": {
-    "placeholders": {
-      "status": {
         "type": "String"
       }
     }
@@ -553,7 +504,6 @@
     }
   },
   "locations_automaticSelection": "ራስ-ሰር ምርጫ",
-  "locations_cities": "ከተሞች",
   "locations_servers": "አገልጋዮች",
   "locations_viewCities": "በ{name} ውስጥ ያሉ ከተሞችን ይመልከቱ",
   "@locations_viewCities": {
@@ -633,7 +583,6 @@
   "billing_title": "Fuze Premium",
   "billing_subtitle": "የVPN የደንበኝነት ምዝገባዎን ይምረጡ።",
   "billing_subscribe": "በደንበኝነት ይመዝገቡ",
-  "billing_choosePlan": "ለመቀጠል ዕቅድ ይምረጡ።",
   "billing_monthly": "ወርሃዊ",
   "billing_yearly": "ዓመታዊ",
   "billing_continue": "በGoogle Play ይቀጥሉ",
@@ -700,7 +649,6 @@
   "guest_activationDescription": "የደንበኝነት ምዝገባዎ ዝግጁ ነው። VPNዎን ይጠቀሙ፤ በፈለጉበት ጊዜ መለያ መፍጠር ይችላሉ።",
   "guest_useVpn": "VPNን ይጠቀሙ",
   "guest_loginRequired": "ይህ ግዢ ቀድሞውኑ ከFuzeVPN መለያ ጋር ተያይዟል። የደንበኝነት ምዝገባዎን ለማግኘት ወደዚያ መለያ ይግቡ።",
-  "guest_signOutWarning": "ግዢዎችን በተመሳሳዩ የGoogle Play መለያ ወደነበሩበት በመመለስ የደንበኝነት ምዝገባዎን ማግኘት ይችላሉ።",
   "guest_profileUnavailable": "የእርስዎ መለያ ቀድሞውኑ ተያይዟል። ዝርዝሮችዎን ለማየት እና ለማስተዳደር ይግቡ።",
   "billing_acceptance": "በመቀጠል የአጠቃቀም ውሎችን እና የግላዊነት ፖሊሲን ይቀበላሉ።",
   "guest_verifyEmailReminder": "መለያዎን ለመጠበቅ የኢሜይል አድራሻዎን ያረጋግጡ። VPNዎን መጠቀም መቀጠል ይችላሉ።",
@@ -714,7 +662,6 @@
   "guest_claimError": "መለያዎ መፈጠር አልቻለም። VPNዎን መጠቀም መቀጠል እና ቆይተው እንደገና መሞከር ይችላሉ።",
   "guest_secureStorageError": "ክፍለ ጊዜዎ በዚህ መሣሪያ ላይ ሊጠበቅ አልቻለም። እንደገና ይሞክሩ።",
   "guest_premiumRequired": "VPNዎን ለማንቃት የደንበኝነት ምዝገባ ይምረጡ።",
-  "welcome_viewPlans": "ዕቅዶችን ይመልከቱ",
   "google_continue": "በGoogle ይቀጥሉ",
   "google_or": "ወይም",
   "google_title": "የእርስዎ FuzeVPN መለያ",
@@ -730,7 +677,6 @@
   "google_emailInstructions": "የFuzeVPN ኢሜይሉን ይክፈቱ እና የማረጋገጫ ኮዱን ያስገቡ።",
   "google_emailCode": "የኢሜይል ማረጋገጫ ኮድ",
   "google_confirmEmail": "ኮዱን ያረጋግጡ",
-  "google_restart": "ሌላ የGoogle መለያ ይምረጡ",
   "google_resume": "ይህን ሙከራ ያረጋግጡ",
   "google_unavailable": "የGoogle መግቢያ አይገኝም። ኢሜይል እና የይለፍ ቃል መጠቀም ይችላሉ።",
   "google_expired": "ይህ ሙከራ ጊዜው አልፎበታል። ይሰርዙት እና እንደገና ይጀምሩ።",
@@ -738,11 +684,9 @@
   "google_error": "የGoogle መግቢያ አልተሳካም። እንደገና ይሞክሩ፤ አሁን ያለዎት መዳረሻ ይቀመጣል።",
   "google_uncertain": "ውጤቱ ሊረጋገጥ አልቻለም። እንደገና ከመጀመርዎ በፊት ይህን ሙከራ ያረጋግጡ ወይም ይሰርዙት።",
   "google_cancelFailed": "ሙከራውን መሰረዝ ሊረጋገጥ አልቻለም። ይህን ማያ ገጽ ከመልቀቅዎ በፊት እንደገና ለመሰረዝ ይሞክሩ።",
-  "google_cancelled": "የGoogle መግቢያ ተሰርዟል።",
   "google_selecting": "የእርስዎን የGoogle መለያ ይምረጡ…",
   "google_verifying": "መለያዎን በመፈተሽ ላይ…",
   "google_emailUnavailable": "የማረጋገጫ ኢሜይሉ ሊላክ አልቻለም። ቆይተው እንደገና ይሞክሩ።",
-  "google_emailSent": "የማረጋገጫ ኢሜይል ተልኳል። የገቢ መልዕክት ሳጥንዎን ይመልከቱ።",
   "google_rateLimited": "እባክዎ እንደገና ከመሞከርዎ በፊት ይጠብቁ።",
   "google_busy": "ሌላ ስራ በሂደት ላይ ባለበት ጊዜ (የVPN ግንኙነት፣ መለያ ወይም እንግዳ) Google አይገኝም። ስራው እንደተጠናቀቀ እንደገና ይሞክሩ፤ አሁን ያለዎት መዳረሻ ይቀመጣል።",
   "google_invalidPassword": "የFuzeVPN የይለፍ ቃል ትክክል አይደለም። አሁን ያለዎት መለያ ይቀመጣል።",

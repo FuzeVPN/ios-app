@@ -3,8 +3,8 @@
 Qualification Android du 14 octobre 2026 — [Q008](VALIDATION.md#q008), [Q009](VALIDATION.md#q009), [Q010](VALIDATION.md#q010), [Q011](VALIDATION.md#q011), [Q014](VALIDATION.md#q014), [Q017](VALIDATION.md#q017), [Q018](VALIDATION.md#q018), [Q025](VALIDATION.md#q025), [Q026](VALIDATION.md#q026), [Q027](VALIDATION.md#q027), [Q028](VALIDATION.md#q028), [Q029](VALIDATION.md#q029), [Q032](VALIDATION.md#q032).
 
 
-Ce guide décrit le code Flutter commun et des parcours propres à chaque
-plateforme. Certaines différences iOS sont signalées dans le corps du texte.
+Ce guide décrit le code Flutter repris du client Android et des parcours propres
+à chaque plateforme. Certaines différences iOS sont signalées dans le corps du texte.
 Les réponses attendues de l’API décrivent le contrat du client. L’état d’un
 service et le comportement sur appareil se vérifient séparément.
 
@@ -185,7 +185,9 @@ l'appui suivant tente quand même de s'y connecter.
 
 Tant qu'aucun emplacement n'est connu, l'appui sur « Se connecter » relit
 d'abord le catalogue, puis connecte. Cette attente s'affiche et peut être
-annulée comme une connexion.
+annulée comme une connexion. Au démarrage, une fois le compte restauré, la page
+d'ouverture attend le catalogue au plus deux secondes. Une réponse plus tardive
+complète l'accueil déjà affiché.
 
 Les drapeaux, polices et noms de pays sont embarqués. Un pays inconnu utilise un
 globe ; son libellé reste accessible. Le compte donne accès aux appareils, à
@@ -257,7 +259,9 @@ l’activité se termine.
 
 ## Contrats API appliqués
 
-Le client valide les types, identifiants, états et statuts HTTP attendus. Les
+Le client valide les types, identifiants, états et statuts HTTP attendus. Un
+état d'abonnement, une méthode de connexion ou un fournisseur d'identité inconnu
+est accepté : `has_access` et `can_use_vpn` décident seuls des droits. Les
 routes d'appareil, d'activation et de migration exigent une réponse
 `Cache-Control: no-store`. Une réponse incompatible produit
 `invalid_api_response` ; le client n'invente aucun endpoint, port ou profil de
@@ -424,7 +428,7 @@ refusées. Toute autre réponse laisse l'adresse précédente.
   du Furtif. Une poignée de main partie sur les sockets fermées est perdue : si
   les clés datent de plus de 120 s, le moteur en lance une autre sur les
   nouvelles, au moins 200 ms après la première, car le serveur ignore deux
-  demandes à moins de 20 ms d'écart. La sonde HTTPS et DNS du moteur AmneziaWG
+  demandes à moins de 20 ms d'écart. La sonde DNS du moteur AmneziaWG
   est bornée à 25 s après le démarrage. Le pair et l'autorisation d'envoi
   du moteur passent alors à la nouvelle adresse. Un endpoint IPv6 natif de
   WireGuard n'est jamais résolu de nouveau. `profile.go` accepte aussi pour
@@ -553,8 +557,9 @@ il y est encore, la clé reste et la marque est retirée.
 À l’arrêt du tunnel, Android détruit les sockets du réseau du VPN, et une
 connexion ouverte dans l’instant qui suit part encore par lui : le `DELETE`
 du profil peut mourir avant d’atteindre l’API. Ce retrait est idempotent :
-sur un échec de transport (hors délai dépassé), le client le renvoie après
-0,4 s puis 1,2 s. Un `404` à un renvoi signifie que le premier envoi avait
+sur un échec de transport (hors délai dépassé), une réponse illisible ou un
+`502`, `503` ou `504` d’une passerelle, sans code de l’API, le client le
+renvoie après 0,4 s puis 1,2 s. Un `404` à un renvoi signifie que le premier envoi avait
 abouti et que sa réponse s’est perdue ; le déplacement continue. La lecture
 du catalogue qui ouvre toute connexion est renvoyée de la même façon dans
 les cinq secondes qui suivent un arrêt de tunnel demandé par l’application :

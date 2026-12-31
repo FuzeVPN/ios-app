@@ -475,7 +475,6 @@ class _DiagnosticPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final checks = report.toJson()['checks'];
     return Card(
       key: const ValueKey('diagnostic-report-preview'),
       child: Padding(
@@ -504,12 +503,12 @@ class _DiagnosticPreview extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            if (checks is List)
-              for (final check in checks.whereType<Map<Object?, Object?>>())
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: _DiagnosticCheck(check: check),
-                ),
+            for (final check
+                in report.checks.whereType<Map<Object?, Object?>>())
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: _DiagnosticCheck(check: check),
+              ),
             ExpansionTile(
               key: const ValueKey('diagnostic-technical-details'),
               internalAddSemanticForOnTap: true,

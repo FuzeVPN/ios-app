@@ -41,16 +41,20 @@ environnement de test demandent une vérification distincte sur appareil signé.
 
 ## Références Android
 
-Le client iOS partage du code Flutter avec
-[FuzeVPN pour Android](https://github.com/FuzeVPN/android-app).
-[Architecture](ARCHITECTURE.md) décrit ce code commun et certaines différences
-entre plateformes. Pour les composants natifs de l’iPhone, suivre [IOS.md](IOS.md).
+Le code Flutter du client iOS vient de
+[FuzeVPN pour Android](https://github.com/FuzeVPN/android-app), mais les deux
+dépôts ont divergé. [Architecture](ARCHITECTURE.md) décrit ce code et certaines
+différences entre plateformes. Pour les composants natifs de l’iPhone, suivre
+[IOS.md](IOS.md).
 
 Les [instructions Android](DEVELOPMENT.md), [dépendances Android](NATIVE_DEPENDENCIES.md),
 [notes de version Android](RELEASE_NOTES.md), [preuves de livraison](RELEASE_EVIDENCE.md),
 [verdicts de qualification](VALIDATION.md) et [inventaires SPDX](SBOM.release.md)
 concernent les versions Android identifiées dans ces documents. Les chemins
 `android/` et les commandes Gradle se rapportent au dépôt Android.
+Les tests `tools/tests/test_*.py` absents du
+[workflow iOS](../.github/workflows/ios.yml) concernent la livraison Android et
+ne font pas partie des contrôles de ce dépôt.
 La [série de correctifs OpenVPN](../patches/openvpn3/README.md) vise elle aussi
 la construction Android. La construction iOS utilise sa propre révision
 [OpenVPN 3 Core](../tools/openvpn-pins.json).

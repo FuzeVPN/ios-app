@@ -25,7 +25,6 @@
     "nav_connection": "Kapcsolat",
     "nav_locations": "Helyek",
     "nav_account": "Fiók",
-    "nav_devices": "Eszközök",
     "nav_settings": "Beállítások",
     "action_refresh": "Frissítés",
     "auth_tab_login": "Bejelentkezés",
@@ -83,7 +82,6 @@
     "passwordReset_send": "Hivatkozás küldése",
     "connection_title": "Az Ön kapcsolata",
     "connection_subtitle": "Válasszon helyet, majd kapcsolja be a VPN-t.",
-    "connection_prepare": "Készen áll a csatlakozásra?",
     "connection_advancedOptions": "Speciális beállítások",
     "splitTunnel_title": "VPN-en kívüli alkalmazások",
     "splitTunnel_allInVpn": "Minden alkalmazás a VPN-t használja.",
@@ -157,12 +155,8 @@
     "status_idle": "Nincs csatlakoztatva",
     "status_idleDetail": "Csatlakozzon a VPN-hez, hogy megvédje kapcsolatát.",
     "trust_note": "Az alkalmazás bezárása nem állítja le a VPN-t. A leállításhoz használja a Leválasztás gombot.",
-    "locations_none": "Jelenleg nincs elérhető hely.",
     "locations_available": "Válassza ki a következő helyet.",
     "locations_selected": "Kiválasztott hely",
-    "locations_select": "Hely kiválasztása",
-    "locations_lockedTunnel": "A hely váltásához válassza le a VPN-t.",
-    "locations_lockedMigration": "Várja meg, amíg befejeződik a hely váltása.",
     "devices_title": "Az Ön eszközei",
     "devices_used": "{count} / {limit} eszköz",
     "devices_refresh": "Eszközök frissítése",
@@ -197,10 +191,6 @@
     "theme_light": "Világos",
     "theme_dark": "Sötét",
     "language_system": "Az eszköz nyelve",
-    "language_fr": "Français",
-    "language_en": "English",
-    "language_es": "Español",
-    "language_de": "Deutsch",
     "dialog_removeDevice": "Eltávolítja ezt az eszközt?",
     "dialog_removeCurrent": "Ez az eszköz lekapcsolódik a VPN-ről, és elveszíti a hozzáférését. A VPN-kapcsolat adatai a szerver megerősítése után törlődnek.",
     "dialog_removeOther": "A(z) „{name}” VPN-hozzáférését visszavonjuk. Ez a művelet nem vonható vissza.",
@@ -214,37 +204,15 @@
     "action_update": "Frissítés",
     "action_signOut": "Kijelentkezés",
     "notice_close": "Üzenet bezárása",
-    "notice_sessionExpired_title": "A munkamenet lejárt",
     "notice_sessionExpired_message": "A munkamenete lejárt. Jelentkezzen be újra.",
-    "notice_connectionFailed_title": "Csatlakozás sikertelen",
     "notice_invalidCredentials_message": "Az e-mail-cím vagy a jelszó helytelen.",
-    "notice_emailVerification_title": "E-mail-cím megerősítése szükséges",
-    "notice_emailVerification_message": "Erősítse meg e-mail-címét, mielőtt VPN-eszközt adna hozzá.",
-    "notice_rateLimited_title": "Túl sok próbálkozás",
     "notice_deviceLimit_title": "Elérte az eszközkorlátot",
-    "notice_deviceLimit_message": "Távolítson el egy meglévő eszközt, mielőtt másikat adna hozzá.",
-    "notice_identityRenewal_title": "A VPN-identitást meg kell újítani",
-    "notice_identityRenewal_message": "Ezt az identitást eltávolították. Hozzon létre új helyi identitást.",
-    "notice_migrationPending_title": "Hely váltása folyamatban",
-    "notice_migrationPending_message": "A hely váltása már folyamatban van.",
-    "notice_migrationBlocked_title": "Hely váltása blokkolva",
-    "notice_migrationBlocked_message": "A hely váltásához szerveroldali beavatkozás szükséges. Próbálja újra később, vagy forduljon az ügyfélszolgálathoz.",
     "notice_targetUnavailable_title": "A szerver átmenetileg nem elérhető",
     "notice_targetUnavailable_message": "Ez a szerver átmenetileg nem elérhető.",
-    "notice_networkUnavailable_title": "Az internetkapcsolat nem elérhető",
-    "notice_networkUnavailable_message": "Ellenőrizze a kapcsolatát, és próbálja újra.",
     "notice_permissionDenied_title": "VPN-engedély megtagadva",
     "notice_permissionDenied_message": "Indítsa újra a csatlakozást, és fogadja el az Android-engedélykérést.",
-    "notice_wireguardTimeout_title": "A szerver nem válaszol",
-    "notice_wireguardTimeout_message": "A WireGuard-kapcsolat túl sokáig tartott. Próbálja újra, vagy válasszon másik helyet.",
-    "notice_tlsFailed_title": "Biztonságos kapcsolat elutasítva",
-    "notice_tlsFailed_message": "A szerver nem fogadta el az OpenVPN-kapcsolatot. Próbálja újra. Ha a probléma továbbra is fennáll, futtasson diagnosztikát.",
-    "notice_tunRejected_title": "Az Android elutasította a VPN-interfészt",
-    "notice_tunRejected_message": "Az Android elutasította az OpenVPN által kért hálózati konfigurációt.",
-    "notice_openvpnStart_title": "Az OpenVPN nem tudott elindulni",
     "notice_openvpnStart_message": "Az OpenVPN motorja nem tudott teljesen elindulni. Próbálja újra. Ha a probléma továbbra is fennáll, forduljon az ügyfélszolgálathoz.",
     "notice_diagnosticCode": "Diagnosztikai kód: {code}",
-    "notice_generic_title": "A VPN-kapcsolat sikertelen",
     "notice_generic_message": "Hiba történt. Próbálja meg később újra.",
     "notice_controller_title": "{code, select, account_created_email_unavailable{Fiók létrehozva} password_reset_sent{Jelszó-visszaállítási kérés megérkezett} verification_email_sent{Ellenőrző e-mail elküldve} location_migration_pending{Hely váltása folyamatban} vpn_sign_in_required{Bejelentkezés szükséges} protocol_unavailable_at_location{Protokoll nem elérhető} vpn_permission_denied{VPN-engedély megtagadva} vpn_permission_other_vpn{Egy másik VPN aktív} revoked_identity_device_limit{Elérte az eszközkorlátot} tunnel_start_unexpected{A VPN nem tudott elindulni} flutter_disconnect_timeout{A leválasztás nincs megerősítve} flutter_disconnect_unexpected{Nem sikerült a leválasztás} device_revoked{Eszköz eltávolítva} revoke_unexpected{Az eszközt nem sikerült eltávolítani} identity_renewal_unexpected{Az identitás megújítása nem sikerült} openvpn_renewal_unexpected{Az OpenVPN-profil megújítása nem sikerült} location_migration_blocked{Hely váltása blokkolva} location_migration_slow{Hely váltása még folyamatban} location_migration_conflict{Hely váltása frissítést igényel} location_migration_verification_failed{A hely váltása nincs megerősítve} location_migration_device_changed{Az eszköz megváltozott a hely váltása közben} tunnel_stop_failed{Hely váltása nem lehetséges} device_clock_ahead{Az eszköz órája siet} stealth_preference_unavailable{A Stealth nem érhető el} stealth_update_required{A Stealthhez frissítés szükséges} other{A művelet sikertelen}}",
     "@notice_controller_title": {
@@ -356,7 +324,6 @@
     "protection_unknown": "Ellenőrizze a rendszervédelmet",
     "protection_openSettings": "Android-beállítások megnyitása",
     "protection_dialogTitle": "Hálózati védelem beállítása",
-    "protection_dialogMessage": "Az Android kezeli a Mindig bekapcsolt VPN funkciót és a VPN nélküli kapcsolatok letiltását. Ellenőrizze, hogy a FuzeVPN van-e kiválasztva, és kapcsolja be a letiltást a rendszerbeállításokban.",
     "protection_dialogOpen": "Beállítások megnyitása",
     "session_systemProtectionNote": "Ha az Android még mindig blokkolja a VPN-en kívüli forgalmat, nyissa meg a rendszerbeállításokat, és ellenőrizze vagy módosítsa ezt a védelmet.",
     "diagnostics_title": "Diagnosztika",
@@ -447,7 +414,6 @@
     "locations_p2pBadge": "P2P engedélyezett",
     "locations_noP2p": "Még nincs P2P-hely",
     "locations_noP2pHint": "A P2P jelenleg egyik szerveren sem engedélyezett.",
-    "locations_results": "{count, plural, one{{count} hely} other{{count} hely}}",
     "locations_noResults": "Nem található hely",
     "locations_noResultsHint": "Próbáljon másik várost vagy országot.",
     "locations_noFavorites": "Kedvencei mindig kéznél",
@@ -464,13 +430,6 @@
     "settings_help": "Segítségre van szüksége?",
     "settings_about": "A FuzeVPN-ről",
     "diagnostics_heading": "Kapcsolati probléma kivizsgálása",
-    "@locations_results": {
-      "placeholders": {
-        "count": {
-          "type": "int"
-        }
-      }
-    },
     "@locations_addFavorite": {
       "placeholders": {
         "name": {
@@ -481,14 +440,6 @@
     "@locations_removeFavorite": {
       "placeholders": {
         "name": {
-          "type": "String"
-        }
-      }
-    },
-    "devices_profileStatus": "{status, select, active{Elérhető} pending{Előkészítés alatt} revoked{Eltávolítva} expired{Lejárt} other{Az állapot nem érhető el}}",
-    "@devices_profileStatus": {
-      "placeholders": {
-        "status": {
           "type": "String"
         }
       }
@@ -555,7 +506,6 @@
       }
     },
     "locations_automaticSelection": "Automatikus kiválasztás",
-    "locations_cities": "Városok",
     "locations_servers": "Szerverek",
     "locations_viewCities": "Városok megtekintése: {name}",
     "@locations_viewCities": {
@@ -635,7 +585,6 @@
     "billing_title": "Fuze Premium",
     "billing_subtitle": "Válassza ki a VPN-előfizetését.",
     "billing_subscribe": "Előfizetés",
-    "billing_choosePlan": "Válasszon csomagot a folytatáshoz.",
     "billing_monthly": "Havi",
     "billing_yearly": "Éves",
     "billing_continue": "Folytatás a Google Play-en keresztül",
@@ -702,7 +651,6 @@
     "guest_activationDescription": "Az előfizetése készen áll. Használja a VPN-t, és amikor szeretné, hozzon létre fiókot.",
     "guest_useVpn": "VPN használata",
     "guest_loginRequired": "Ez a vásárlás már egy FuzeVPN-fiókhoz tartozik. Az előfizetés eléréséhez jelentkezzen be abba a fiókba.",
-    "guest_signOutWarning": "Visszanyerheti előfizetését, ha ugyanazzal a Google Play-fiókkal visszaállítja a vásárlásait.",
     "guest_profileUnavailable": "A fiókja már össze van kapcsolva. Jelentkezzen be az adatai megtekintéséhez és kezeléséhez.",
     "billing_acceptance": "A folytatással elfogadja a felhasználási feltételeket és az adatvédelmi szabályzatot.",
     "guest_verifyEmailReminder": "Erősítse meg e-mail-címét a fiókja védelme érdekében. A VPN-t továbbra is használhatja.",
@@ -716,7 +664,6 @@
     "guest_claimError": "A fiókját nem sikerült létrehozni. Továbbra is használhatja a VPN-t, és később újra próbálkozhat.",
     "guest_secureStorageError": "A munkamenetet nem sikerült biztonságosan tárolni ezen az eszközön. Próbálja újra.",
     "guest_premiumRequired": "Válasszon előfizetést a VPN aktiválásához.",
-    "welcome_viewPlans": "Csomagok megtekintése",
     "google_continue": "Folytatás Google-lal",
     "google_or": "vagy",
     "google_title": "Az Ön FuzeVPN-fiókja",
@@ -732,7 +679,6 @@
     "google_emailInstructions": "Nyissa meg a FuzeVPN e-mailjét, és adja meg a megerősítő kódot.",
     "google_emailCode": "E-mailben kapott megerősítő kód",
     "google_confirmEmail": "Kód megerősítése",
-    "google_restart": "Másik Google-fiók választása",
     "google_resume": "Próbálkozás ellenőrzése",
     "google_unavailable": "A Google-bejelentkezés nem érhető el. E-mail-címmel és jelszóval is bejelentkezhet.",
     "google_expired": "Ez a próbálkozás lejárt. Szakítsa meg, és kezdje újra.",
@@ -740,11 +686,9 @@
     "google_error": "A Google-bejelentkezés nem sikerült. Próbálja újra; jelenlegi hozzáférése megmarad.",
     "google_uncertain": "Az eredményt nem sikerült megerősíteni. Ellenőrizze ezt a próbálkozást, vagy szakítsa meg, mielőtt újrakezdi.",
     "google_cancelFailed": "A megszakítást nem sikerült megerősíteni. Próbálja meg újra megszakítani, mielőtt elhagyja ezt a képernyőt.",
-    "google_cancelled": "A Google-bejelentkezés megszakítva.",
     "google_selecting": "Válassza ki a Google-fiókját…",
     "google_verifying": "Fiókja ellenőrzése…",
     "google_emailUnavailable": "A megerősítő e-mailt nem sikerült elküldeni. Próbálja újra később.",
-    "google_emailSent": "A megerősítő e-mail elküldve. Nézze meg beérkező leveleit.",
     "google_rateLimited": "Kérjük, várjon, mielőtt újra megpróbálja.",
     "google_busy": "A Google nem érhető el, amíg másik művelet van folyamatban (VPN-kapcsolat, fiók vagy vendég). Próbálja újra, amint az befejeződött; jelenlegi hozzáférése megmarad.",
     "google_invalidPassword": "A FuzeVPN-jelszó helytelen. Jelenlegi fiókja megmarad.",

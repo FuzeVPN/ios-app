@@ -25,7 +25,6 @@
     "nav_connection": "Ihuza",
     "nav_locations": "Ahantu",
     "nav_account": "Konti",
-    "nav_devices": "Ibikoresho",
     "nav_settings": "Igenamiterere",
     "action_refresh": "Kuvugurura",
     "auth_tab_login": "Kwinjira",
@@ -83,7 +82,6 @@
     "passwordReset_send": "Kohereza umurongo",
     "connection_title": "Ihuza ryanyu",
     "connection_subtitle": "Muhitemo ahantu, hanyuma mufungure VPN yanyu.",
-    "connection_prepare": "Mwiteguye guhuza?",
     "connection_advancedOptions": "Amahitamo y’inyongera",
     "splitTunnel_title": "Porogaramu ziri hanze ya VPN",
     "splitTunnel_allInVpn": "Porogaramu zose zikoresha VPN.",
@@ -157,12 +155,8 @@
     "status_idle": "Ntibyahujwe",
     "status_idleDetail": "Muhuze VPN kugira ngo murinde ihuza ryanyu.",
     "trust_note": "Gufunga porogaramu ntibihagarika VPN. Kugira ngo muyihagarike, mukoreshe Guhagarika.",
-    "locations_none": "Nta hantu haboneka ubu.",
     "locations_available": "Muhitemo ahantu hakurikira.",
     "locations_selected": "Ahantu hatoranyijwe",
-    "locations_select": "Guhitamo aha hantu",
-    "locations_lockedTunnel": "Muhagarike VPN kugira ngo muhindure ahantu.",
-    "locations_lockedMigration": "Mutegereze ko guhindura ahantu birangira.",
     "devices_title": "Ibikoresho byanyu",
     "devices_used": "Ibikoresho {count} kuri {limit}",
     "devices_refresh": "Kuvugurura ibikoresho",
@@ -197,10 +191,6 @@
     "theme_light": "Umucyo",
     "theme_dark": "Umwijima",
     "language_system": "Ururimi rw’igikoresho",
-    "language_fr": "Français",
-    "language_en": "English",
-    "language_es": "Español",
-    "language_de": "Deutsch",
     "dialog_removeDevice": "Gukuraho iki gikoresho?",
     "dialog_removeCurrent": "Iki gikoresho kizavanwa kuri VPN kandi kizatakaza uburenganzira bwo kuyikoresha. Amakuru y’ihuza rya VPN yacyo azakurwaho seriveri imaze kubyemeza.",
     "dialog_removeOther": "Uburenganzira bwa VPN bwa “{name}” buzakurwaho. Ibi ntibishobora gusubizwa inyuma.",
@@ -214,37 +204,15 @@
     "action_update": "Kuvugurura",
     "action_signOut": "Gusohoka",
     "notice_close": "Gufunga ubutumwa",
-    "notice_sessionExpired_title": "Igihe cyo kwinjira cyarangiye",
     "notice_sessionExpired_message": "Igihe cyanyu cyo kwinjira cyarangiye. Mwongere mwinjire.",
-    "notice_connectionFailed_title": "Guhuza ntibyashobotse",
     "notice_invalidCredentials_message": "Aderesi y’imeyili cyangwa ijambobanga si byo.",
-    "notice_emailVerification_title": "Birakenewe kwemeza imeyili",
-    "notice_emailVerification_message": "Mwemeze aderesi y’imeyili yanyu mbere yo kongeramo igikoresho cya VPN.",
-    "notice_rateLimited_title": "Mwagerageje inshuro nyinshi",
     "notice_deviceLimit_title": "Umubare ntarengwa w’ibikoresho wagezweho",
-    "notice_deviceLimit_message": "Mubanze mukureho igikoresho gisanzweho mbere yo kongeraho ikindi.",
-    "notice_identityRenewal_title": "Umwirondoro wa VPN ugomba kuvugururwa",
-    "notice_identityRenewal_message": "Uyu mwirondoro wakuweho. Mukore umwirondoro mushya wo kuri iki gikoresho.",
-    "notice_migrationPending_title": "Guhindura ahantu birimo gukorwa",
-    "notice_migrationPending_message": "Hari uguhindura ahantu kurimo gukorwa.",
-    "notice_migrationBlocked_title": "Guhindura ahantu byahagaritswe",
-    "notice_migrationBlocked_message": "Guhindura ahantu bisaba ko hagira igikorwa kuri seriveri. Mwongere mugerageze nyuma cyangwa muvugane n’ubufasha.",
     "notice_targetUnavailable_title": "Seriveri ntiboneka by’agateganyo",
     "notice_targetUnavailable_message": "Iyi seriveri ntiboneka by’agateganyo.",
-    "notice_networkUnavailable_title": "Ihuza ry’interineti ntiriboneka",
-    "notice_networkUnavailable_message": "Mugenzure ihuza ryanyu, hanyuma mwongere mugerageze.",
     "notice_permissionDenied_title": "Uruhushya rwa VPN rwanzwe",
     "notice_permissionDenied_message": "Mwongere mutangire ihuza, hanyuma mwemere icyifuzo cy’uruhushya rwa Android.",
-    "notice_wireguardTimeout_title": "Seriveri ntisubiza",
-    "notice_wireguardTimeout_message": "Ihuza rya WireGuard ryafashe igihe kirekire cyane. Mwongere mugerageze cyangwa muhitemo ahandi hantu.",
-    "notice_tlsFailed_title": "Ihuza ritekanye ryanzwe",
-    "notice_tlsFailed_message": "Seriveri ntiyemeye ihuza rya OpenVPN. Mwongere mugerageze. Niba ikibazo gikomeje, mukore isuzuma.",
-    "notice_tunRejected_title": "Android yanze interfase ya VPN",
-    "notice_tunRejected_message": "Android yanze igenamiterere ry’urusobe OpenVPN yasabye.",
-    "notice_openvpnStart_title": "OpenVPN ntiyashoboye gutangira",
     "notice_openvpnStart_message": "Moteri ya OpenVPN ntiyashoboye kurangiza gutangira. Mwongere mugerageze. Niba ikibazo gikomeje, muvugane n’ubufasha.",
     "notice_diagnosticCode": "Kode y’isuzuma: {code}",
-    "notice_generic_title": "Ihuza rya VPN ntiryashobotse",
     "notice_generic_message": "Habaye ikosa. Mwongere mugerageze nyuma.",
     "notice_controller_title": "{code, select, account_created_email_unavailable{Konti yakozwe} password_reset_sent{Ubusabe bwo gushyiraho ijambobanga rishya bwakiriwe} verification_email_sent{Imeyili yo kwemeza yoherejwe} location_migration_pending{Guhindura ahantu birimo gukorwa} vpn_sign_in_required{Birakenewe kwinjira} protocol_unavailable_at_location{Protokole ntiboneka aha hantu} vpn_permission_denied{Uruhushya rwa VPN rwanzwe} vpn_permission_other_vpn{Hari indi VPN ikora} revoked_identity_device_limit{Umubare ntarengwa w’ibikoresho wagezweho} tunnel_start_unexpected{VPN ntiyashoboye gutangira} flutter_disconnect_timeout{Guhagarika ntibyemejwe} flutter_disconnect_unexpected{Guhagarika ntibyashobotse} device_revoked{Igikoresho cyakuweho} revoke_unexpected{Ntibyashobotse gukuraho igikoresho} identity_renewal_unexpected{Ntibyashobotse kuvugurura umwirondoro} openvpn_renewal_unexpected{Ntibyashobotse kuvugurura OpenVPN} location_migration_blocked{Guhindura ahantu byahagaritswe} location_migration_slow{Guhindura ahantu biracyakomeje} location_migration_conflict{Guhindura ahantu bisaba kuvugururwa} location_migration_verification_failed{Guhindura ahantu ntibyemejwe} location_migration_device_changed{Igikoresho cyahindutse mu gihe cyo guhindura ahantu} tunnel_stop_failed{Guhindura ahantu ntibishoboka} device_clock_ahead{Isaha y’igikoresho iri imbere} stealth_preference_unavailable{Stealth ntiboneka} stealth_update_required{Stealth ikeneye kuvugururwa} other{Igikorwa ntikigenze neza}}",
     "@notice_controller_title": {
@@ -356,7 +324,6 @@
     "protection_unknown": "Mugenzure uburinzi bwa sisitemu",
     "protection_openSettings": "Gufungura igenamiterere rya Android",
     "protection_dialogTitle": "Gushyiraho uburinzi bw’urusobe",
-    "protection_dialogMessage": "Android icunga VPN ihora ikora n’uburyo bwo guhagarika ihuza ridafite VPN. Mugenzure ko FuzeVPN yatoranyijwe, hanyuma mufungure uburyo bwo guhagarika mu igenamiterere rya sisitemu.",
     "protection_dialogOpen": "Gufungura igenamiterere",
     "session_systemProtectionNote": "Niba Android ikomeje guhagarika urujya n’uruza hanze ya VPN, mufungure igenamiterere rya sisitemu kugira ngo mugenzure cyangwa muhindure ubu burinzi.",
     "diagnostics_title": "Isuzuma",
@@ -447,7 +414,6 @@
     "locations_p2pBadge": "P2P iremewe",
     "locations_noP2p": "Nta hantu ha P2P haraboneka",
     "locations_noP2pHint": "Kuri ubu P2P ntiyemewe kuri seriveri n’imwe.",
-    "locations_results": "{count, plural, one{Ahantu {count}} other{Ahantu {count}}}",
     "locations_noResults": "Nta hantu habonetse",
     "locations_noResultsHint": "Mugerageze undi mujyi cyangwa irindi gihugu.",
     "locations_noFavorites": "Ibyakunzwe byanyu, biri hafi yanyu",
@@ -464,13 +430,6 @@
     "settings_help": "Mukeneye ubufasha?",
     "settings_about": "Ibyerekeye FuzeVPN",
     "diagnostics_heading": "Gusobanukirwa ikibazo cy’ihuza",
-    "@locations_results": {
-      "placeholders": {
-        "count": {
-          "type": "int"
-        }
-      }
-    },
     "@locations_addFavorite": {
       "placeholders": {
         "name": {
@@ -481,14 +440,6 @@
     "@locations_removeFavorite": {
       "placeholders": {
         "name": {
-          "type": "String"
-        }
-      }
-    },
-    "devices_profileStatus": "{status, select, active{Iraboneka} pending{Irategurwa} revoked{Yakuweho} expired{Yarangiye} other{Imiterere ntiboneka}}",
-    "@devices_profileStatus": {
-      "placeholders": {
-        "status": {
           "type": "String"
         }
       }
@@ -555,7 +506,6 @@
       }
     },
     "locations_automaticSelection": "Guhitamo mu buryo bwikora",
-    "locations_cities": "Imijyi",
     "locations_servers": "Seriveri",
     "locations_viewCities": "Kureba imijyi muri {name}",
     "@locations_viewCities": {
@@ -635,7 +585,6 @@
     "billing_title": "Fuze Premium",
     "billing_subtitle": "Muhitemo ifatabuguzi ryanyu rya VPN.",
     "billing_subscribe": "Gufata ifatabuguzi",
-    "billing_choosePlan": "Muhitemo ubwoko bw’ifatabuguzi kugira ngo mukomeze.",
     "billing_monthly": "Buri kwezi",
     "billing_yearly": "Buri mwaka",
     "billing_continue": "Gukomeza binyuze kuri Google Play",
@@ -702,7 +651,6 @@
     "guest_activationDescription": "Ifatabuguzi ryanyu ryiteguye. Mushobora gukoresha VPN yanyu kandi mugakora konti igihe mubishakiye.",
     "guest_useVpn": "Gukoresha VPN yanjye",
     "guest_loginRequired": "Uku kugura kumaze guhuzwa na konti ya FuzeVPN. Mwinjire muri iyo konti kugira ngo mubone ifatabuguzi ryanyu.",
-    "guest_signOutWarning": "Mushobora kugarura ifatabuguzi ryanyu mu gusubizaho ibyaguzwe mukoresheje konti imwe ya Google Play.",
     "guest_profileUnavailable": "Konti yanyu imaze guhuzwa. Mwinjire kugira ngo murebe kandi mucunge amakuru yanyu.",
     "billing_acceptance": "Mu gukomeza, mwemera Amabwiriza yo gukoresha na Politiki y’ubuzima bwite.",
     "guest_verifyEmailReminder": "Mwemeze aderesi y’imeyili yanyu kugira ngo murinde konti yanyu. Mushobora gukomeza gukoresha VPN yanyu.",
@@ -716,7 +664,6 @@
     "guest_claimError": "Ntibyashobotse gukora konti yanyu. Mushobora gukomeza gukoresha VPN yanyu, hanyuma mwongere mugerageze nyuma.",
     "guest_secureStorageError": "Ntibyashobotse kurinda igihe cyanyu cyo kwinjira kuri iki gikoresho. Mwongere mugerageze.",
     "guest_premiumRequired": "Muhitemo ifatabuguzi kugira ngo VPN yanyu ikore.",
-    "welcome_viewPlans": "Kureba ubwoko bw’ifatabuguzi",
     "google_continue": "Gukomeza binyuze kuri Google",
     "google_or": "cyangwa",
     "google_title": "Konti yanyu ya FuzeVPN",
@@ -732,7 +679,6 @@
     "google_emailInstructions": "Mufungure imeyili ya FuzeVPN, mwinjize kode yo kwemeza.",
     "google_emailCode": "Kode yo kwemeza y’imeyili",
     "google_confirmEmail": "Kwemeza kode",
-    "google_restart": "Guhitamo indi konti ya Google",
     "google_resume": "Kugenzura iri gerageza",
     "google_unavailable": "Kwinjira ukoresheje Google ntibiboneka. Mushobora gukoresha imeyili n’ijambobanga.",
     "google_expired": "Iri gerageza ryarangiye igihe. Murireke, hanyuma mutangire bundi bushya.",
@@ -740,11 +686,9 @@
     "google_error": "Kwinjira ukoresheje Google ntibyashobotse. Mwongere mugerageze. Uburenganzira bwanyu bugumaho.",
     "google_uncertain": "Ibyavuye ntibyashobotse kwemezwa. Mugenzure iri gerageza cyangwa murireke mbere yo gutangira bundi bushya.",
     "google_cancelFailed": "Ntibyashobotse kwemeza ko byahagaritswe. Mwongere mugerageze kureka mbere yo kuva kuri uru rupapuro.",
-    "google_cancelled": "Kwinjira ukoresheje Google kwahagaritswe.",
     "google_selecting": "Muhitemo konti yanyu ya Google…",
     "google_verifying": "Kugenzura konti yanyu…",
     "google_emailUnavailable": "Imeyili yo kwemeza ntiyashoboye koherezwa. Mwongere mugerageze nyuma.",
-    "google_emailSent": "Imeyili yo kwemeza yoherejwe. Mugenzure agasanduku k’imeyili yanyu.",
     "google_rateLimited": "Mutegereze mbere yo kongera kugerageza.",
     "google_busy": "Google ntiboneka mu gihe ikindi gikorwa kirimo gukorwa (guhuza VPN, konti cyangwa umushyitsi). Mwongere mugerageze nyuma y’uko kirangiye. Uburenganzira bwanyu bugumaho.",
     "google_invalidPassword": "Ijambobanga rya FuzeVPN si ryo. Konti yanyu iriho irabitswe.",

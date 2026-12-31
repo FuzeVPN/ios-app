@@ -53,7 +53,7 @@ class FuzeVpnApp extends StatefulWidget {
 class _FuzeVpnAppState extends State<FuzeVpnApp> with WidgetsBindingObserver {
   late final VpnAppController _controller;
   late final bool _ownsController;
-  ApiHttpTransport? _diagnosticTransport;
+  ApiHttpTransport? _transport;
   var _navigatorKey = GlobalKey<NavigatorState>();
   _RootScope? _navigatorScope;
   bool _pendingSettled = false;
@@ -116,8 +116,12 @@ class _FuzeVpnAppState extends State<FuzeVpnApp> with WidgetsBindingObserver {
         },
       );
       final NativeSecureStore store = NativeSecureStore(bridge);
+      // One transport for both: diagnostics reuse the API's connections, and
+      // those of a stopped tunnel are dropped for both.
+      final transport = _transport = IoApiHttpTransport();
       final ApiClient api = ApiClient(
         baseUri: kDebugMode ? widget.debugApi : null,
+        transport: transport,
       );
       final google = !PlatformFeatures.isIos || IosServices.googleSignIn
           ? NativeGoogleCredentialGateway()
@@ -125,7 +129,6 @@ class _FuzeVpnAppState extends State<FuzeVpnApp> with WidgetsBindingObserver {
       final apple = PlatformFeatures.isIos && IosServices.appleSignIn
           ? NativeAppleCredentialGateway()
           : null;
-      _diagnosticTransport = IoApiHttpTransport();
       _controller = VpnAppController(
         api: api,
         sessionStore: store,
@@ -142,7 +145,7 @@ class _FuzeVpnAppState extends State<FuzeVpnApp> with WidgetsBindingObserver {
         appleGateway: apple,
         applePendingStore: apple,
         diagnostics: DiagnosticService(
-          transport: _diagnosticTransport!,
+          transport: transport,
           baseUri: api.baseUri,
         ),
       );
@@ -159,7 +162,7 @@ class _FuzeVpnAppState extends State<FuzeVpnApp> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     _controller.removeListener(_revealPendingRestoration);
     if (_ownsController) _controller.dispose();
-    _diagnosticTransport?.close();
+    _transport?.close();
     super.dispose();
   }
 
@@ -367,19 +370,6 @@ class _AccountRestorationPage extends StatelessWidget {
 
   final VpnAppController controller;
 
-  String _offlineProtocol(BuildContext context) =>
-      switch (controller.protocolPreference) {
-        ProtocolPreference.automatic => context.copy(
-          'connection.protocolAutomatic',
-        ),
-        ProtocolPreference.wireGuard => 'WireGuard',
-        ProtocolPreference.amneziaWg => 'AmneziaWG',
-        ProtocolPreference.stealth => context.copy(
-          'connection.protocolStealth',
-        ),
-        ProtocolPreference.openVpn => 'OpenVPN',
-      };
-
   @override
   Widget build(BuildContext context) {
     return _ApplicationStateFrame(
@@ -401,7 +391,7 @@ class _AccountRestorationPage extends StatelessWidget {
         const SizedBox(height: 20),
         if (controller.offlinePreparedTarget case final target?) ...[
           Text(
-            '${target.locationName} · ${_offlineProtocol(context)}',
+            '${target.locationName} · ${protocolPreferenceLabel(context, controller.protocolPreference)}',
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 8),

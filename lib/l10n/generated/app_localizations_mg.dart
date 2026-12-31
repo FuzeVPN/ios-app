@@ -88,9 +88,6 @@ class AppLocalizationsMg extends AppLocalizations {
   String get nav_account => 'Kaonty';
 
   @override
-  String get nav_devices => 'Fitaovana';
-
-  @override
   String get nav_settings => 'Fikirana';
 
   @override
@@ -241,9 +238,6 @@ class AppLocalizationsMg extends AppLocalizations {
   @override
   String get connection_subtitle =>
       'Misafidiana toerana, avy eo alefaso ny VPN.';
-
-  @override
-  String get connection_prepare => 'Vonona hifandray ve?';
 
   @override
   String get connection_advancedOptions => 'Safidy mandroso';
@@ -498,24 +492,10 @@ class AppLocalizationsMg extends AppLocalizations {
       'Tsy mampiato ny VPN ny fanakatonana ny fampiharana. Mba hampiatoana azy, tsindrio ny Hiala.';
 
   @override
-  String get locations_none =>
-      'Tsy misy toerana azo ampiasaina amin’izao fotoana izao.';
-
-  @override
   String get locations_available => 'Misafidiana ny toerana manaraka.';
 
   @override
   String get locations_selected => 'Toerana voafidy';
-
-  @override
-  String get locations_select => 'Safidio ity toerana ity';
-
-  @override
-  String get locations_lockedTunnel => 'Ampiato ny VPN mba hiova toerana.';
-
-  @override
-  String get locations_lockedMigration =>
-      'Miandrasa ho vita ny fiovana toerana.';
 
   @override
   String get devices_title => 'Ny fitaovanareo';
@@ -610,18 +590,6 @@ class AppLocalizationsMg extends AppLocalizations {
   String get language_system => 'Fitenin’ny fitaovana';
 
   @override
-  String get language_fr => 'Français';
-
-  @override
-  String get language_en => 'English';
-
-  @override
-  String get language_es => 'Español';
-
-  @override
-  String get language_de => 'Deutsch';
-
-  @override
   String get dialog_removeDevice => 'Hesorina ve ity fitaovana ity?';
 
   @override
@@ -665,58 +633,15 @@ class AppLocalizationsMg extends AppLocalizations {
   String get notice_close => 'Akatony ny hafatra';
 
   @override
-  String get notice_sessionExpired_title => 'Lany fotoana ny fidirana';
-
-  @override
   String get notice_sessionExpired_message =>
       'Lany fotoana ny fidirana. Midira indray.';
-
-  @override
-  String get notice_connectionFailed_title => 'Tsy nahomby ny fifandraisana';
 
   @override
   String get notice_invalidCredentials_message =>
       'Diso ny adiresy e-mail na ny teny miafina.';
 
   @override
-  String get notice_emailVerification_title =>
-      'Ilaina ny fanamarinana ny adiresy e-mail';
-
-  @override
-  String get notice_emailVerification_message =>
-      'Hamarino ny adiresy e-mail alohan’ny hampidirana fitaovana VPN.';
-
-  @override
-  String get notice_rateLimited_title => 'Fanandramana betsaka loatra';
-
-  @override
   String get notice_deviceLimit_title => 'Efa feno ny isan’ny fitaovana';
-
-  @override
-  String get notice_deviceLimit_message =>
-      'Esory fitaovana iray alohan’ny hampidirana iray hafa.';
-
-  @override
-  String get notice_identityRenewal_title =>
-      'Tsy maintsy havaozina ny fanamarinan-tena VPN';
-
-  @override
-  String get notice_identityRenewal_message =>
-      'Nesorina ity fanamarinan-tena ity. Mamorona fanamarinan-tena vaovao eo an-toerana.';
-
-  @override
-  String get notice_migrationPending_title => 'Mandeha ny fiovana toerana';
-
-  @override
-  String get notice_migrationPending_message =>
-      'Efa misy fiovana toerana mandeha.';
-
-  @override
-  String get notice_migrationBlocked_title => 'Voasakana ny fiovana toerana';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      'Mitaky fitsabahan’ny mpizara ny fiovana toerana. Andramo indray any aoriana na mifandraisa amin’ny fanohanana.';
 
   @override
   String get notice_targetUnavailable_title =>
@@ -727,43 +652,11 @@ class AppLocalizationsMg extends AppLocalizations {
       'Tsy azo ampiasaina vonjimaika ity mpizara ity.';
 
   @override
-  String get notice_networkUnavailable_title =>
-      'Tsy azo ampiasaina ny fifandraisana Internet';
-
-  @override
-  String get notice_networkUnavailable_message =>
-      'Jereo ny fifandraisana ary andramo indray.';
-
-  @override
   String get notice_permissionDenied_title => 'Nolavina ny alalana VPN';
 
   @override
   String get notice_permissionDenied_message =>
       'Atombohy indray ny fifandraisana ary ekeno ny fangatahana alalana Android.';
-
-  @override
-  String get notice_wireguardTimeout_title => 'Tsy mamaly ny mpizara';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'Naharitra loatra ny fifandraisana WireGuard. Andramo indray na misafidiana toerana hafa.';
-
-  @override
-  String get notice_tlsFailed_title => 'Nolavina ny fifandraisana azo antoka';
-
-  @override
-  String get notice_tlsFailed_message =>
-      'Tsy nanaiky ny fifandraisana OpenVPN ny mpizara. Andramo indray. Raha mitohy ny olana, atombohy ny diagnostika.';
-
-  @override
-  String get notice_tunRejected_title => 'Nolavin’ny Android ny interface VPN';
-
-  @override
-  String get notice_tunRejected_message =>
-      'Nolavin’ny Android ny fanamboarana tambajotra nangatahin’ny OpenVPN.';
-
-  @override
-  String get notice_openvpnStart_title => 'Tsy afaka nanomboka ny OpenVPN';
 
   @override
   String get notice_openvpnStart_message =>
@@ -773,9 +666,6 @@ class AppLocalizationsMg extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return 'Kaody diagnostika: $code';
   }
-
-  @override
-  String get notice_generic_title => 'Tsy nahomby ny fifandraisana VPN';
 
   @override
   String get notice_generic_message =>
@@ -1507,10 +1397,6 @@ class AppLocalizationsMg extends AppLocalizations {
   String get protection_dialogTitle => 'Amboary ny fiarovana ny tambajotra';
 
   @override
-  String get protection_dialogMessage =>
-      'Ny Android no mitantana ny VPN mavitrika mandrakariva sy ny fanakanana ny fifandraisana ivelan’ny VPN. Jereo raha voafidy ny FuzeVPN ary alefaso ny fanakanana ao amin’ny fikirana rafitra.';
-
-  @override
   String get protection_dialogOpen => 'Sokafy ny fikirana';
 
   @override
@@ -1706,17 +1592,6 @@ class AppLocalizationsMg extends AppLocalizations {
       'Tsy avela amin’ny mpizara rehetra ny P2P amin’izao fotoana izao.';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count toerana',
-      one: '$count toerana',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => 'Tsy misy toerana hita';
 
   @override
@@ -1769,18 +1644,6 @@ class AppLocalizationsMg extends AppLocalizations {
 
   @override
   String get diagnostics_heading => 'Fahatakarana olana amin’ny fifandraisana';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': 'Azo ampiasaina',
-      'pending': 'Omanina',
-      'revoked': 'Nesorina',
-      'expired': 'Lany daty',
-      'other': 'Tsy hita ny toetra',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => 'Tsy voatahiry ny safidy';
@@ -1960,9 +1823,6 @@ class AppLocalizationsMg extends AppLocalizations {
   String get locations_automaticSelection => 'Fisafidianana ho azy';
 
   @override
-  String get locations_cities => 'Tanàna';
-
-  @override
   String get locations_servers => 'Mpizara';
 
   @override
@@ -2069,9 +1929,6 @@ class AppLocalizationsMg extends AppLocalizations {
 
   @override
   String get billing_subscribe => 'Hamandrika';
-
-  @override
-  String get billing_choosePlan => 'Safidio drafitra iray mba hanohizana.';
 
   @override
   String get billing_monthly => 'Isam-bolana';
@@ -2289,10 +2146,6 @@ class AppLocalizationsMg extends AppLocalizations {
       'Efa mifandray amin’ny kaonty FuzeVPN iray ity fividianana ity. Midira amin’io kaonty io mba hahazoana miditra amin’ny famandrihana.';
 
   @override
-  String get guest_signOutWarning =>
-      'Afaka mahazo indray ny famandrihana ianareo amin’ny alalan’ny famerenana ny fividianana amin’ny kaonty Google Play mitovy.';
-
-  @override
   String get guest_profileUnavailable =>
       'Efa mifandray ny kaonty. Midira mba hijerena sy hitantana ny fampahalalanareo.';
 
@@ -2345,9 +2198,6 @@ class AppLocalizationsMg extends AppLocalizations {
       'Safidio famandrihana iray mba hampandehanana ny VPN.';
 
   @override
-  String get welcome_viewPlans => 'Jereo ny drafitra';
-
-  @override
   String get google_continue => 'Hanohy amin’ny Google';
 
   @override
@@ -2397,9 +2247,6 @@ class AppLocalizationsMg extends AppLocalizations {
   String get google_confirmEmail => 'Hamarino ny kaody';
 
   @override
-  String get google_restart => 'Misafidiana kaonty Google hafa';
-
-  @override
   String get google_resume => 'Jereo ity fanandramana ity';
 
   @override
@@ -2427,9 +2274,6 @@ class AppLocalizationsMg extends AppLocalizations {
       'Tsy voamarina ny fanafoana. Foano indray alohan’ny hialana amin’ity efijery ity.';
 
   @override
-  String get google_cancelled => 'Nofoanana ny fidirana amin’ny Google.';
-
-  @override
   String get google_selecting => 'Safidio ny kaonty Google…';
 
   @override
@@ -2438,10 +2282,6 @@ class AppLocalizationsMg extends AppLocalizations {
   @override
   String get google_emailUnavailable =>
       'Tsy voalefa ny e-mail fanamarinana. Andramo indray any aoriana.';
-
-  @override
-  String get google_emailSent =>
-      'Voalefa ny e-mail fanamarinana. Jereo ny boaty fandraisana.';
 
   @override
   String get google_rateLimited =>

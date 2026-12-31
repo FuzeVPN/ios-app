@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'diagnostic_codes.dart';
 import 'platform_features.dart';
 
@@ -143,16 +141,12 @@ class DiagnosticEvent {
     String? code,
     int? httpStatus,
     int? durationMs,
-    int? spanId,
-    int? parentSpanId,
   }) : source = diagnosticEnum(source, diagnosticSources, 'app'),
        stage = diagnosticEnum(stage, diagnosticStages),
        event = diagnosticEnum(event, diagnosticEvents, 'info'),
        code = code == null ? null : diagnosticCode(code),
        httpStatus = diagnosticInteger(httpStatus, 599, 100),
-       durationMs = diagnosticInteger(durationMs, diagnosticDurationLimit),
-       spanId = diagnosticInteger(spanId, 2000),
-       parentSpanId = diagnosticInteger(parentSpanId, 2000);
+       durationMs = diagnosticInteger(durationMs, diagnosticDurationLimit);
 
   final String source;
   final String stage;
@@ -160,8 +154,6 @@ class DiagnosticEvent {
   final String? code;
   final int? httpStatus;
   final int? durationMs;
-  final int? spanId;
-  final int? parentSpanId;
 
   Map<String, Object?> toJson(int offsetMs) => {
     'source': source,
@@ -171,8 +163,6 @@ class DiagnosticEvent {
     if (code != null) 'code': code,
     if (httpStatus != null) 'http_status': httpStatus,
     if (durationMs != null) 'duration_ms': durationMs,
-    if (spanId != null) 'span_id': spanId,
-    if (parentSpanId != null) 'parent_span_id': parentSpanId,
   };
 }
 
@@ -348,17 +338,3 @@ class DiagnosticMetadata {
       'environment': Map<String, Object?>.unmodifiable(_environment),
   };
 }
-
-/// Private construction by the service fixes content/identity before any send.
-/// JSON is the only retained payload; mutable caller maps are never retained.
-abstract interface class DiagnosticReportView {
-  String get reportId;
-  String get json;
-  int get byteLength;
-  int get eventCount;
-  DateTime get createdAt;
-  Map<String, Object?> toJson();
-}
-
-Map<String, Object?> diagnosticJsonCopy(String json) =>
-    Map<String, Object?>.from(jsonDecode(json) as Map<String, dynamic>);

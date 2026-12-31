@@ -25,7 +25,6 @@
     "nav_connection": "კავშირი",
     "nav_locations": "მდებარეობები",
     "nav_account": "ანგარიში",
-    "nav_devices": "მოწყობილობები",
     "nav_settings": "პარამეტრები",
     "action_refresh": "განახლება",
     "auth_tab_login": "შესვლა",
@@ -83,7 +82,6 @@
     "passwordReset_send": "ბმულის გაგზავნა",
     "connection_title": "თქვენი კავშირი",
     "connection_subtitle": "აირჩიეთ მდებარეობა და შემდეგ ჩართეთ VPN.",
-    "connection_prepare": "მზად ხართ დასაკავშირებლად?",
     "connection_advancedOptions": "დამატებითი პარამეტრები",
     "splitTunnel_title": "VPN-ის გარეთ არსებული აპები",
     "splitTunnel_allInVpn": "ყველა აპი იყენებს VPN-ს.",
@@ -157,12 +155,8 @@
     "status_idle": "გათიშულია",
     "status_idleDetail": "ჩართეთ VPN, რომ დაიცვათ თქვენი კავშირი.",
     "trust_note": "აპის დახურვა VPN-ს არ გათიშავს. მის გასათიშად გამოიყენეთ „გათიშვა“.",
-    "locations_none": "ამჟამად მდებარეობები ხელმისაწვდომი არ არის.",
     "locations_available": "აირჩიეთ შემდეგი მდებარეობა.",
     "locations_selected": "არჩეული მდებარეობა",
-    "locations_select": "ამ მდებარეობის არჩევა",
-    "locations_lockedTunnel": "მდებარეობის შესაცვლელად გათიშეთ VPN.",
-    "locations_lockedMigration": "დაელოდეთ მდებარეობის შეცვლის დასრულებას.",
     "devices_title": "თქვენი მოწყობილობები",
     "devices_used": "{count} / {limit} მოწყობილობა",
     "devices_refresh": "მოწყობილობების განახლება",
@@ -197,10 +191,6 @@
     "theme_light": "ნათელი",
     "theme_dark": "მუქი",
     "language_system": "მოწყობილობის ენა",
-    "language_fr": "Français",
-    "language_en": "English",
-    "language_es": "Español",
-    "language_de": "Deutsch",
     "dialog_removeDevice": "წაიშალოს ეს მოწყობილობა?",
     "dialog_removeCurrent": "ეს მოწყობილობა VPN-იდან გაითიშება და წვდომას დაკარგავს. მისი VPN კავშირის მონაცემები სერვერის დადასტურების შემდეგ წაიშლება.",
     "dialog_removeOther": "„{name}“ მოწყობილობას VPN წვდომა ჩამოერთმევა. ამ მოქმედების გაუქმება შეუძლებელია.",
@@ -214,37 +204,15 @@
     "action_update": "განახლება",
     "action_signOut": "გასვლა",
     "notice_close": "შეტყობინების დახურვა",
-    "notice_sessionExpired_title": "სესიის ვადა ამოიწურა",
     "notice_sessionExpired_message": "თქვენი სესიის ვადა ამოიწურა. ხელახლა შედით ანგარიშში.",
-    "notice_connectionFailed_title": "კავშირი ვერ დამყარდა",
     "notice_invalidCredentials_message": "ელფოსტის მისამართი ან პაროლი არასწორია.",
-    "notice_emailVerification_title": "საჭიროა ელფოსტის დადასტურება",
-    "notice_emailVerification_message": "VPN მოწყობილობის დამატებამდე დაადასტურეთ თქვენი ელფოსტის მისამართი.",
-    "notice_rateLimited_title": "ძალიან ბევრი მცდელობა",
     "notice_deviceLimit_title": "მოწყობილობების ლიმიტი ამოიწურა",
-    "notice_deviceLimit_message": "სხვა მოწყობილობის დამატებამდე წაშალეთ არსებული მოწყობილობა.",
-    "notice_identityRenewal_title": "VPN-ის იდენტობა უნდა განახლდეს",
-    "notice_identityRenewal_message": "ეს იდენტობა წაიშალა. შექმენით ახალი ლოკალური იდენტობა.",
-    "notice_migrationPending_title": "მდებარეობის შეცვლა მიმდინარეობს",
-    "notice_migrationPending_message": "მდებარეობის შეცვლა უკვე მიმდინარეობს.",
-    "notice_migrationBlocked_title": "მდებარეობის შეცვლა დაბლოკილია",
-    "notice_migrationBlocked_message": "მდებარეობის შეცვლა სერვერის ჩარევას მოითხოვს. სცადეთ მოგვიანებით ან დაუკავშირდით მხარდაჭერას.",
     "notice_targetUnavailable_title": "სერვერი დროებით მიუწვდომელია",
     "notice_targetUnavailable_message": "ეს სერვერი დროებით მიუწვდომელია.",
-    "notice_networkUnavailable_title": "ინტერნეტ-კავშირი მიუწვდომელია",
-    "notice_networkUnavailable_message": "შეამოწმეთ კავშირი და სცადეთ ხელახლა.",
     "notice_permissionDenied_title": "VPN-ის ნებართვა უარყოფილია",
     "notice_permissionDenied_message": "ხელახლა დაიწყეთ კავშირი და დაადასტურეთ Android-ის ნებართვის მოთხოვნა.",
-    "notice_wireguardTimeout_title": "სერვერი არ პასუხობს",
-    "notice_wireguardTimeout_message": "WireGuard კავშირის დამყარებას ზედმეტად დიდი დრო დასჭირდა. სცადეთ ხელახლა ან აირჩიეთ სხვა მდებარეობა.",
-    "notice_tlsFailed_title": "უსაფრთხო კავშირი უარყოფილია",
-    "notice_tlsFailed_message": "სერვერმა არ მიიღო OpenVPN კავშირი. სცადეთ ხელახლა. თუ პრობლემა გრძელდება, გაუშვით დიაგნოსტიკა.",
-    "notice_tunRejected_title": "Android-მა VPN ინტერფეისი უარყო",
-    "notice_tunRejected_message": "Android-მა უარყო OpenVPN-ის მიერ მოთხოვნილი ქსელის კონფიგურაცია.",
-    "notice_openvpnStart_title": "OpenVPN-ის გაშვება ვერ მოხერხდა",
     "notice_openvpnStart_message": "OpenVPN-ის ძრავის გაშვება ბოლომდე ვერ დასრულდა. სცადეთ ხელახლა. თუ პრობლემა გრძელდება, დაუკავშირდით მხარდაჭერას.",
     "notice_diagnosticCode": "დიაგნოსტიკის კოდი: {code}",
-    "notice_generic_title": "VPN კავშირი ვერ დამყარდა",
     "notice_generic_message": "მოხდა შეცდომა. სცადეთ მოგვიანებით.",
     "notice_controller_title": "{code, select, account_created_email_unavailable{ანგარიში შეიქმნა} password_reset_sent{პაროლის აღდგენის მოთხოვნა მიღებულია} verification_email_sent{დადასტურების ელფოსტა გაიგზავნა} location_migration_pending{მდებარეობის შეცვლა მიმდინარეობს} vpn_sign_in_required{საჭიროა შესვლა} protocol_unavailable_at_location{პროტოკოლი მიუწვდომელია} vpn_permission_denied{VPN-ის ნებართვა უარყოფილია} vpn_permission_other_vpn{აქტიურია სხვა VPN} revoked_identity_device_limit{მოწყობილობების ლიმიტი ამოიწურა} tunnel_start_unexpected{VPN-ის გაშვება ვერ მოხერხდა} flutter_disconnect_timeout{გათიშვა არ არის დადასტურებული} flutter_disconnect_unexpected{გათიშვა ვერ მოხერხდა} device_revoked{მოწყობილობა წაიშალა} revoke_unexpected{მოწყობილობის წაშლა ვერ მოხერხდა} identity_renewal_unexpected{იდენტობის განახლება ვერ მოხერხდა} openvpn_renewal_unexpected{OpenVPN-ის განახლება ვერ მოხერხდა} location_migration_blocked{მდებარეობის შეცვლა დაბლოკილია} location_migration_slow{მდებარეობის შეცვლა კვლავ მიმდინარეობს} location_migration_conflict{მდებარეობის შეცვლას განახლება სჭირდება} location_migration_verification_failed{მდებარეობის შეცვლა დადასტურებული არ არის} location_migration_device_changed{მოწყობილობა შეიცვალა მდებარეობის შეცვლისას} tunnel_stop_failed{მდებარეობის შეცვლა მიუწვდომელია} device_clock_ahead{მოწყობილობის საათი წინ უსწრებს} stealth_preference_unavailable{Stealth მიუწვდომელია} stealth_update_required{Stealth-ს განახლება სჭირდება} other{ოპერაცია ვერ შესრულდა}}",
     "@notice_controller_title": {
@@ -356,7 +324,6 @@
     "protection_unknown": "შეამოწმეთ სისტემური დაცვა",
     "protection_openSettings": "Android-ის პარამეტრების გახსნა",
     "protection_dialogTitle": "ქსელის დაცვის დაყენება",
-    "protection_dialogMessage": "Android მართავს „ყოველთვის ჩართულ VPN-ს“ და VPN-ის გარეშე კავშირების დაბლოკვას. შეამოწმეთ, რომ არჩეულია FuzeVPN, და სისტემის პარამეტრებში ჩართეთ დაბლოკვა.",
     "protection_dialogOpen": "პარამეტრების გახსნა",
     "session_systemProtectionNote": "თუ Android კვლავ ბლოკავს ტრაფიკს VPN-ის გარეშე, ამ დაცვის შესამოწმებლად ან შესაცვლელად გახსენით სისტემის პარამეტრები.",
     "diagnostics_title": "დიაგნოსტიკა",
@@ -447,7 +414,6 @@
     "locations_p2pBadge": "P2P დაშვებულია",
     "locations_noP2p": "P2P მდებარეობები ჯერ არ არის",
     "locations_noP2pHint": "ამჟამად P2P არცერთ სერვერზე არ არის დაშვებული.",
-    "locations_results": "{count, plural, one{{count} მდებარეობა} other{{count} მდებარეობა}}",
     "locations_noResults": "მდებარეობები ვერ მოიძებნა",
     "locations_noResultsHint": "სცადეთ სხვა ქალაქი ან ქვეყანა.",
     "locations_noFavorites": "თქვენი რჩეულები ყოველთვის ახლოს",
@@ -464,13 +430,6 @@
     "settings_help": "გჭირდებათ დახმარება?",
     "settings_about": "FuzeVPN-ის შესახებ",
     "diagnostics_heading": "კავშირის პრობლემის გარკვევა",
-    "@locations_results": {
-      "placeholders": {
-        "count": {
-          "type": "int"
-        }
-      }
-    },
     "@locations_addFavorite": {
       "placeholders": {
         "name": {
@@ -481,14 +440,6 @@
     "@locations_removeFavorite": {
       "placeholders": {
         "name": {
-          "type": "String"
-        }
-      }
-    },
-    "devices_profileStatus": "{status, select, active{ხელმისაწვდომია} pending{მზადდება} revoked{წაშლილია} expired{ვადაგასულია} other{სტატუსი მიუწვდომელია}}",
-    "@devices_profileStatus": {
-      "placeholders": {
-        "status": {
           "type": "String"
         }
       }
@@ -555,7 +506,6 @@
       }
     },
     "locations_automaticSelection": "ავტომატური არჩევა",
-    "locations_cities": "ქალაქები",
     "locations_servers": "სერვერები",
     "locations_viewCities": "ქალაქების ნახვა: {name}",
     "@locations_viewCities": {
@@ -635,7 +585,6 @@
     "billing_title": "Fuze Premium",
     "billing_subtitle": "აირჩიეთ თქვენი VPN გამოწერა.",
     "billing_subscribe": "გამოწერა",
-    "billing_choosePlan": "გასაგრძელებლად აირჩიეთ გეგმა.",
     "billing_monthly": "ყოველთვიური",
     "billing_yearly": "ყოველწლიური",
     "billing_continue": "გაგრძელება Google Play-ით",
@@ -702,7 +651,6 @@
     "guest_activationDescription": "თქვენი გამოწერა მზადაა. გამოიყენეთ თქვენი VPN და ანგარიში შექმენით, როდესაც მოისურვებთ.",
     "guest_useVpn": "VPN-ის გამოყენება",
     "guest_loginRequired": "ეს შესყიდვა უკვე მიბმულია FuzeVPN-ის ანგარიშზე. თქვენს გამოწერაზე წვდომისთვის შედით ამ ანგარიშში.",
-    "guest_signOutWarning": "თქვენი გამოწერის აღდგენა შეგიძლიათ იმავე Google Play-ის ანგარიშით, შესყიდვების აღდგენის გზით.",
     "guest_profileUnavailable": "თქვენი ანგარიში უკვე მიბმულია. შედით თქვენი მონაცემების სანახავად და სამართავად.",
     "billing_acceptance": "გაგრძელებით თქვენ ეთანხმებით გამოყენების პირობებსა და კონფიდენციალურობის პოლიტიკას.",
     "guest_verifyEmailReminder": "დაადასტურეთ თქვენი ელფოსტის მისამართი, რათა ანგარიში დაიცვათ. VPN-ის გამოყენებას შეგიძლიათ განაგრძოთ.",
@@ -716,7 +664,6 @@
     "guest_claimError": "თქვენი ანგარიშის შექმნა ვერ მოხერხდა. VPN-ის გამოყენებას შეგიძლიათ განაგრძოთ და მოგვიანებით სცადეთ ხელახლა.",
     "guest_secureStorageError": "სესიის დაცვა ამ მოწყობილობაზე ვერ მოხერხდა. სცადეთ ხელახლა.",
     "guest_premiumRequired": "თქვენი VPN-ის გასააქტიურებლად აირჩიეთ გამოწერა.",
-    "welcome_viewPlans": "გეგმების ნახვა",
     "google_continue": "გაგრძელება Google-ით",
     "google_or": "ან",
     "google_title": "თქვენი FuzeVPN-ის ანგარიში",
@@ -732,7 +679,6 @@
     "google_emailInstructions": "გახსენით FuzeVPN-ის ელფოსტა და შეიყვანეთ დადასტურების კოდი.",
     "google_emailCode": "ელფოსტით დადასტურების კოდი",
     "google_confirmEmail": "კოდის დადასტურება",
-    "google_restart": "სხვა Google ანგარიშის არჩევა",
     "google_resume": "ამ მცდელობის შემოწმება",
     "google_unavailable": "Google-ით შესვლა ხელმისაწვდომი არ არის. შეგიძლიათ გამოიყენოთ ელფოსტა და პაროლი.",
     "google_expired": "ეს მცდელობა ვადაგასულია. გააუქმეთ იგი და ხელახლა დაიწყეთ.",
@@ -740,11 +686,9 @@
     "google_error": "Google-ით შესვლა ვერ მოხერხდა. სცადეთ ხელახლა; თქვენი მიმდინარე წვდომა შენარჩუნებულია.",
     "google_uncertain": "შედეგის დადასტურება ვერ მოხერხდა. ხელახლა დაწყებამდე შეამოწმეთ ეს მცდელობა ან გააუქმეთ.",
     "google_cancelFailed": "გაუქმება ვერ დადასტურდა. ეკრანიდან გასვლამდე სცადეთ ხელახლა გაუქმება.",
-    "google_cancelled": "Google-ით შესვლა გაუქმდა.",
     "google_selecting": "აირჩიეთ თქვენი Google ანგარიში…",
     "google_verifying": "თქვენი ანგარიშის შემოწმება…",
     "google_emailUnavailable": "დადასტურების ელფოსტის გაგზავნა ვერ მოხერხდა. სცადეთ მოგვიანებით.",
-    "google_emailSent": "დადასტურების ელფოსტა გაიგზავნა. შეამოწმეთ შემომავალი წერილები.",
     "google_rateLimited": "გთხოვთ, ცოტა ხანს დაელოდეთ და ხელახლა სცადეთ.",
     "google_busy": "Google ხელმისაწვდომი არ არის, სანამ სხვა ოპერაცია მიმდინარეობს (VPN-ის კავშირი, ანგარიში ან სტუმარი). სცადეთ ხელახლა, როცა ის დასრულდება; თქვენი მიმდინარე წვდომა შენარჩუნებულია.",
     "google_invalidPassword": "FuzeVPN-ის პაროლი არასწორია. თქვენი მიმდინარე ანგარიში შენარჩუნებულია.",

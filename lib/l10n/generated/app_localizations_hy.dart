@@ -86,9 +86,6 @@ class AppLocalizationsHy extends AppLocalizations {
   String get nav_account => 'Հաշիվ';
 
   @override
-  String get nav_devices => 'Սարքեր';
-
-  @override
   String get nav_settings => 'Կարգավորումներ';
 
   @override
@@ -238,9 +235,6 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get connection_subtitle => 'Ընտրեք վայր, ապա միացրեք ձեր VPN-ը։';
-
-  @override
-  String get connection_prepare => 'Պատրա՞ստ եք միանալ';
 
   @override
   String get connection_advancedOptions => 'Լրացուցիչ կարգավորումներ';
@@ -493,23 +487,10 @@ class AppLocalizationsHy extends AppLocalizations {
       'Հավելվածը փակելը VPN-ը չի անջատում։ Այն անջատելու համար օգտագործեք «Անջատել» կոճակը։';
 
   @override
-  String get locations_none => 'Այս պահին հասանելի վայրեր չկան։';
-
-  @override
   String get locations_available => 'Ընտրեք հաջորդ վայրը։';
 
   @override
   String get locations_selected => 'Ընտրված վայր';
-
-  @override
-  String get locations_select => 'Ընտրել այս վայրը';
-
-  @override
-  String get locations_lockedTunnel => 'Վայրը փոխելու համար անջատեք VPN-ը։';
-
-  @override
-  String get locations_lockedMigration =>
-      'Սպասեք, մինչև վայրի փոփոխությունն ավարտվի։';
 
   @override
   String get devices_title => 'Ձեր սարքերը';
@@ -602,18 +583,6 @@ class AppLocalizationsHy extends AppLocalizations {
   String get language_system => 'Սարքի լեզուն';
 
   @override
-  String get language_fr => 'Français';
-
-  @override
-  String get language_en => 'English';
-
-  @override
-  String get language_es => 'Español';
-
-  @override
-  String get language_de => 'Deutsch';
-
-  @override
   String get dialog_removeDevice => 'Հեռացնե՞լ այս սարքը';
 
   @override
@@ -657,58 +626,15 @@ class AppLocalizationsHy extends AppLocalizations {
   String get notice_close => 'Փակել հաղորդագրությունը';
 
   @override
-  String get notice_sessionExpired_title => 'Սեսիայի ժամկետը լրացել է';
-
-  @override
   String get notice_sessionExpired_message =>
       'Ձեր սեսիայի ժամկետը լրացել է։ Նորից մուտք գործեք։';
-
-  @override
-  String get notice_connectionFailed_title => 'Չհաջողվեց միանալ';
 
   @override
   String get notice_invalidCredentials_message =>
       'Էլփոստի հասցեն կամ գաղտնաբառը սխալ է։';
 
   @override
-  String get notice_emailVerification_title => 'Պահանջվում է էլփոստի հաստատում';
-
-  @override
-  String get notice_emailVerification_message =>
-      'Նախքան VPN սարք ավելացնելը հաստատեք ձեր էլփոստի հասցեն։';
-
-  @override
-  String get notice_rateLimited_title => 'Չափազանց շատ փորձեր';
-
-  @override
   String get notice_deviceLimit_title => 'Սարքերի սահմանաչափը սպառվել է';
-
-  @override
-  String get notice_deviceLimit_message =>
-      'Նոր սարք ավելացնելուց առաջ հեռացրեք առկա սարքերից մեկը։';
-
-  @override
-  String get notice_identityRenewal_title => 'VPN ինքնությունը պետք է թարմացվի';
-
-  @override
-  String get notice_identityRenewal_message =>
-      'Այս ինքնությունը հեռացվել է։ Ստեղծեք նոր տեղական ինքնություն։';
-
-  @override
-  String get notice_migrationPending_title =>
-      'Վայրի փոփոխությունն ընթացքի մեջ է';
-
-  @override
-  String get notice_migrationPending_message =>
-      'Վայրի փոփոխությունն արդեն ընթացքի մեջ է։';
-
-  @override
-  String get notice_migrationBlocked_title =>
-      'Վայրի փոփոխությունն արգելափակված է';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      'Վայրի փոփոխությունը պահանջում է սերվերի միջամտություն։ Նորից փորձեք ավելի ուշ կամ դիմեք աջակցության ծառայությանը։';
 
   @override
   String get notice_targetUnavailable_title =>
@@ -719,42 +645,11 @@ class AppLocalizationsHy extends AppLocalizations {
       'Այս սերվերը ժամանակավորապես անհասանելի է։';
 
   @override
-  String get notice_networkUnavailable_title => 'Ինտերնետ կապը հասանելի չէ';
-
-  @override
-  String get notice_networkUnavailable_message =>
-      'Ստուգեք ձեր կապը և նորից փորձեք։';
-
-  @override
   String get notice_permissionDenied_title => 'VPN-ի թույլտվությունը մերժվել է';
 
   @override
   String get notice_permissionDenied_message =>
       'Նորից սկսեք միացումը և ընդունեք Android-ի թույլտվության հարցումը։';
-
-  @override
-  String get notice_wireguardTimeout_title => 'Սերվերը չի պատասխանում';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'WireGuard կապը չափազանց երկար տևեց։ Նորից փորձեք կամ ընտրեք այլ վայր։';
-
-  @override
-  String get notice_tlsFailed_title => 'Անվտանգ կապը մերժվել է';
-
-  @override
-  String get notice_tlsFailed_message =>
-      'Սերվերը չընդունեց OpenVPN կապը։ Նորից փորձեք։ Եթե խնդիրը շարունակվի, գործարկեք ախտորոշում։';
-
-  @override
-  String get notice_tunRejected_title => 'Android-ը մերժել է VPN միջերեսը';
-
-  @override
-  String get notice_tunRejected_message =>
-      'Android-ը մերժել է OpenVPN-ի պահանջած ցանցի կազմաձևումը։';
-
-  @override
-  String get notice_openvpnStart_title => 'OpenVPN-ը չհաջողվեց գործարկել';
 
   @override
   String get notice_openvpnStart_message =>
@@ -764,9 +659,6 @@ class AppLocalizationsHy extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return 'Ախտորոշման կոդ՝ $code';
   }
-
-  @override
-  String get notice_generic_title => 'Չհաջողվեց միանալ VPN-ին';
 
   @override
   String get notice_generic_message =>
@@ -1476,10 +1368,6 @@ class AppLocalizationsHy extends AppLocalizations {
   String get protection_dialogTitle => 'Կարգավորեք ցանցի պաշտպանությունը';
 
   @override
-  String get protection_dialogMessage =>
-      'Android-ը կառավարում է միշտ միացված VPN-ը և VPN-ից դուրս կապերի արգելափակումը։ Ստուգեք, որ FuzeVPN-ն ընտրված է, և համակարգի կարգավորումներում միացրեք արգելափակումը։';
-
-  @override
   String get protection_dialogOpen => 'Բացել կարգավորումները';
 
   @override
@@ -1674,17 +1562,6 @@ class AppLocalizationsHy extends AppLocalizations {
       'Ներկայումս P2P-ն թույլատրված չէ ոչ մի սերվերում։';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count վայր',
-      one: '$count վայր',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => 'Վայրեր չեն գտնվել';
 
   @override
@@ -1737,18 +1614,6 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get diagnostics_heading => 'Հասկանալ միացման խնդիրը';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': 'Հասանելի',
-      'pending': 'Նախապատրաստվում է',
-      'revoked': 'Հեռացված',
-      'expired': 'Ժամկետն անցել է',
-      'other': 'Կարգավիճակը հասանելի չէ',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => 'Կարգավորումը չի պահպանվել';
@@ -1928,9 +1793,6 @@ class AppLocalizationsHy extends AppLocalizations {
   String get locations_automaticSelection => 'Ավտոմատ ընտրություն';
 
   @override
-  String get locations_cities => 'Քաղաքներ';
-
-  @override
   String get locations_servers => 'Սերվերներ';
 
   @override
@@ -2037,9 +1899,6 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get billing_subscribe => 'Բաժանորդագրվել';
-
-  @override
-  String get billing_choosePlan => 'Շարունակելու համար ընտրեք սակագին։';
 
   @override
   String get billing_monthly => 'Ամսական';
@@ -2255,10 +2114,6 @@ class AppLocalizationsHy extends AppLocalizations {
       'Այս գնումն արդեն կապված է FuzeVPN հաշվի հետ։ Մուտք գործեք այդ հաշիվ՝ ձեր բաժանորդագրությունն օգտագործելու համար։';
 
   @override
-  String get guest_signOutWarning =>
-      'Ձեր բաժանորդագրությունը կարող եք վերականգնել՝ նույն Google Play հաշվով գնումները վերականգնելով։';
-
-  @override
   String get guest_profileUnavailable =>
       'Ձեր հաշիվն արդեն կապված է։ Մուտք գործեք՝ ձեր տվյալները դիտելու և կառավարելու համար։';
 
@@ -2311,9 +2166,6 @@ class AppLocalizationsHy extends AppLocalizations {
       'Ընտրեք բաժանորդագրություն՝ ձեր VPN-ն ակտիվացնելու համար։';
 
   @override
-  String get welcome_viewPlans => 'Դիտել սակագները';
-
-  @override
   String get google_continue => 'Շարունակել Google-ով';
 
   @override
@@ -2363,9 +2215,6 @@ class AppLocalizationsHy extends AppLocalizations {
   String get google_confirmEmail => 'Հաստատել կոդը';
 
   @override
-  String get google_restart => 'Ընտրել այլ Google հաշիվ';
-
-  @override
   String get google_resume => 'Ստուգել այս փորձը';
 
   @override
@@ -2393,9 +2242,6 @@ class AppLocalizationsHy extends AppLocalizations {
       'Չեղարկումը հաստատել չհաջողվեց։ Այս էկրանից դուրս գալուց առաջ նորից փորձեք չեղարկել։';
 
   @override
-  String get google_cancelled => 'Google-ով մուտքը չեղարկվեց։';
-
-  @override
   String get google_selecting => 'Ընտրեք ձեր Google հաշիվը…';
 
   @override
@@ -2404,10 +2250,6 @@ class AppLocalizationsHy extends AppLocalizations {
   @override
   String get google_emailUnavailable =>
       'Հաստատման նամակը չհաջողվեց ուղարկել։ Նորից փորձեք ավելի ուշ։';
-
-  @override
-  String get google_emailSent =>
-      'Հաստատման նամակն ուղարկվել է։ Ստուգեք ձեր մուտքի արկղը։';
 
   @override
   String get google_rateLimited => 'Խնդրում ենք սպասել, նախքան նորից փորձելը։';

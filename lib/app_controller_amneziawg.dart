@@ -392,7 +392,6 @@ extension VpnAmneziaWg on VpnAppController {
     // disconnected (VM campaign of 14/12, D3). The release is idempotent: it
     // is sent again once the network has settled. A profile the API no
     // longer knows was released by an attempt whose answer was lost.
-    const pauses = VpnAppController._resendPauses;
     await _markAmneziaRelease(
       context.session,
       activeProfile.userId,
@@ -400,31 +399,26 @@ extension VpnAmneziaWg on VpnAppController {
       networkAttempt: networkAttempt,
     );
     checkRelease();
-    for (var sent = 0; ; sent++) {
-      try {
-        await _changingDevice(
-          () => _authorizedLocationMutation(
-            (access) => (_api as AmneziaApiRepository).revokeAmneziaProfile(
-              token: access,
-              deviceId: deviceId,
+    var sent = 0;
+    try {
+      await _resendLostAnswer(
+        () {
+          sent++;
+          return _changingDevice(
+            () => _authorizedLocationMutation(
+              (access) => (_api as AmneziaApiRepository).revokeAmneziaProfile(
+                token: access,
+                deviceId: deviceId,
+              ),
+              check: checkRelease,
             ),
-            check: checkRelease,
-          ),
-        );
-        break;
-      } on ApiNetworkException catch (error) {
-        check();
-        if (sent == pauses.length ||
-            error.code == 'network_timeout' ||
-            error.stage == 'client') {
-          rethrow;
-        }
-        await _migrationDelay(pauses[sent]);
-      } on ApiFailure catch (error) {
-        check();
-        if (sent == 0 || error.statusCode != 404) rethrow;
-        break;
-      }
+          );
+        },
+        wait: context.wait,
+        check: check,
+      );
+    } on ApiFailure catch (error) {
+      if (sent < 2 || error.statusCode != 404) rethrow;
     }
     check();
     if (lastProfile) {
@@ -444,10 +438,8 @@ extension VpnAmneziaWg on VpnAppController {
     return true;
   }
 
-  AmneziaIdentityStore? get _amneziaIdentityStore {
-    final store = _sessionStore;
-    return store is AmneziaIdentityStore ? store as AmneziaIdentityStore : null;
-  }
+  AmneziaIdentityStore? get _amneziaIdentityStore =>
+      _capability<AmneziaIdentityStore>(_sessionStore);
 
   /// Written before the API is asked to revoke the AmneziaWG profile, or once
   /// it refused the key of a device without that profile, and erased with the

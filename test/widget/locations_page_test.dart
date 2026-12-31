@@ -80,8 +80,126 @@ const _profile = UserProfile(
   countryCode: 'FR',
 );
 
+/// Counts what grouping (city) and the choice of a server (name) read.
+class _CountedLocation extends Location {
+  _CountedLocation(
+    String id, {
+    required super.city,
+    required super.countryCode,
+    super.p2pAllowed,
+  }) : super(
+         id: id,
+         displayName: id,
+         supportedProtocols: const {VpnProtocol.wireGuard},
+       );
+
+  int cityReads = 0;
+  int nameReads = 0;
+
+  @override
+  String get city {
+    cityReads++;
+    return super.city;
+  }
+
+  @override
+  String get displayName {
+    nameReads++;
+    return super.displayName;
+  }
+}
+
 void main() {
   final ios = TargetPlatformVariant.only(TargetPlatform.iOS);
+  final counted = [
+    _CountedLocation('de-1', city: 'Berlin', countryCode: 'DE'),
+    _CountedLocation('fr-1', city: 'Paris', countryCode: 'FR'),
+    _CountedLocation(
+      'es-1',
+      city: 'Madrid',
+      countryCode: 'ES',
+      p2pAllowed: true,
+    ),
+  ];
+  _locationsTest(
+    'countries are grouped again only for a new catalogue, filter or language',
+    (tester, h) async {
+      List<String> countries() => [
+        for (final row in tester.widgetList<CountryFlag>(
+          find.byType(CountryFlag),
+        ))
+          row.countryCode,
+      ];
+      int reads() {
+        final total = counted.fold(0, (sum, row) => sum + row.cityReads);
+        for (final row in counted) {
+          row.cityReads = 0;
+        }
+        return total;
+      }
+
+      await h.mount(tester, searchAll: false);
+      expect(countries(), ['DE', 'ES', 'FR']); // Allemagne, Espagne, France.
+      reads();
+      await h.controller.selectProtocolPreference(ProtocolPreference.wireGuard);
+      await tester.pumpAndSettle();
+      expect(reads(), 0);
+
+      await h.mount(tester, locale: const Locale('en'), searchAll: false);
+      expect(countries(), ['FR', 'DE', 'ES']); // France, Germany, Spain.
+      await _tap(tester, 'locations-filter-p2p');
+      await tester.pumpAndSettle();
+      expect(countries(), ['ES']);
+      await _tap(tester, 'locations-filter-all');
+      await tester.pumpAndSettle();
+      expect(countries(), ['FR', 'DE', 'ES']);
+
+      h.api.catalog = [_saoPaulo, ...counted.skip(1)];
+      await h.controller.refreshLocations();
+      await tester.pumpAndSettle();
+      expect(countries(), ['BR', 'FR', 'ES']);
+    },
+    variant: ios,
+    setup: (h) => h.api.catalog = counted,
+  );
+
+  final zimbabwe = [
+    for (final id in ['zw-1', 'zw-2'])
+      _CountedLocation(id, city: 'Harare', countryCode: 'ZW'),
+  ];
+  _locationsTest(
+    'the server of a country is chosen only when its row is built',
+    (tester, h) async {
+      final row = find.byKey(const ValueKey('location-country-ZW'));
+      await h.mount(tester, searchAll: false);
+      expect(row, findsNothing);
+      int reads() => zimbabwe.fold(0, (sum, item) => sum + item.nameReads);
+      final before = reads();
+      await h.controller.selectProtocolPreference(ProtocolPreference.wireGuard);
+      await tester.pumpAndSettle();
+      expect(reads(), before);
+
+      await _tap(tester, 'select-country-ZW');
+      await tester.pumpAndSettle();
+      expect(find.textContaining('zw-1'), findsOneWidget);
+    },
+    variant: ios,
+    setup: (h) => h.api.catalog = [
+      for (final code
+          in 'AT BE BG BR CA CH CL CY CZ DE DK EE ES FI FR GB GR'
+                  ' HR HU IE IS IT JP LT LU LV MD MT NL NO PL PT RO RS SE'
+              .split(' '))
+        Location(
+          id: code,
+          city: code,
+          countryCode: code,
+          displayName: code,
+          supportedProtocols: const {VpnProtocol.wireGuard},
+        ),
+      ...zimbabwe,
+    ],
+  );
+
   _locationsTest(
     'audit7 refus favori en bas de liste',
     (tester, h) async {

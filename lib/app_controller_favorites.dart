@@ -106,7 +106,7 @@ extension VpnFavorites on VpnAppController {
 
   void dismissFavoriteSaveFailure() {
     if (_disposed || !favoritesSaveFailed) return;
-    favoritesSaveFailed = false;
+    _favorites.saveFailed = false;
     _favorites._notify();
   }
 

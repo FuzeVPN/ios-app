@@ -469,6 +469,65 @@ void main() {
     );
   });
 
+  group('identifiant d appareil invalide refusé avant tout envoi', () {
+    const String token = 'session-token';
+    final requests =
+        <String, Future<Object?> Function(ApiClient client, String deviceId)>{
+          'stealthEntries': (client, deviceId) => client.stealthEntries(
+            token: token,
+            deviceId: deviceId,
+            transports: const <String>['quic'],
+            engineVersion: StealthEngineVersion.tryParse('1.0.0')!,
+          ),
+          'startLocationMigration': (client, deviceId) =>
+              client.startLocationMigration(
+                token: token,
+                deviceId: deviceId,
+                locationId: 'paris-01',
+              ),
+          'getLocationMigration': (client, deviceId) =>
+              client.getLocationMigration(
+                token: token,
+                deviceId: deviceId,
+                migrationId: 'migration-123',
+              ),
+          'revokeDevice': (client, deviceId) =>
+              client.revokeDevice(token: token, deviceId: deviceId),
+          'deviceProfiles': (client, deviceId) =>
+              client.deviceProfiles(token: token, deviceId: deviceId),
+          'createOpenVpnProfile': (client, deviceId) =>
+              client.createOpenVpnProfile(
+                token: token,
+                deviceId: deviceId,
+                csrPem: 'csr',
+              ),
+          'renewOpenVpnProfile': (client, deviceId) =>
+              client.renewOpenVpnProfile(
+                token: token,
+                deviceId: deviceId,
+                csrPem: 'csr',
+              ),
+          'revokeOpenVpnProfile': (client, deviceId) =>
+              client.revokeOpenVpnProfile(token: token, deviceId: deviceId),
+        };
+
+    for (final MapEntry(key: name, value: request) in requests.entries) {
+      test(name, () async {
+        for (final String deviceId in const <String>['../other', '..', '']) {
+          final RecordingTransport transport = RecordingTransport()
+            ..respond(204);
+          // The refusal belongs to the Future, never to the call itself.
+          final Future<Object?> pending = request(
+            ApiClient(transport: transport),
+            deviceId,
+          );
+          await expectLater(pending, throwsA(isA<ApiProtocolException>()));
+          expect(transport.requests, isEmpty);
+        }
+      });
+    }
+  });
+
   test(
     'transforme une erreur serveur en ApiException sans corps brut',
     () async {

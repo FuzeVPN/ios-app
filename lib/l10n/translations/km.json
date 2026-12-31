@@ -25,7 +25,6 @@
     "nav_connection": "ការតភ្ជាប់",
     "nav_locations": "ទីតាំង",
     "nav_account": "គណនី",
-    "nav_devices": "ឧបករណ៍",
     "nav_settings": "ការកំណត់",
     "action_refresh": "ធ្វើបច្ចុប្បន្នភាព",
     "auth_tab_login": "ចូលគណនី",
@@ -83,7 +82,6 @@
     "passwordReset_send": "ផ្ញើតំណ",
     "connection_title": "ការតភ្ជាប់របស់អ្នក",
     "connection_subtitle": "សូមជ្រើសរើសទីតាំងមួយ ហើយបើក VPN របស់អ្នក។",
-    "connection_prepare": "ត្រៀមខ្លួនភ្ជាប់ហើយឬនៅ?",
     "connection_advancedOptions": "ជម្រើសកម្រិតខ្ពស់",
     "splitTunnel_title": "កម្មវិធីនៅក្រៅ VPN",
     "splitTunnel_allInVpn": "កម្មវិធីទាំងអស់ប្រើ VPN។",
@@ -157,12 +155,8 @@
     "status_idle": "បានផ្តាច់",
     "status_idleDetail": "សូមភ្ជាប់ VPN ដើម្បីការពារការតភ្ជាប់របស់អ្នក។",
     "trust_note": "ការបិទកម្មវិធីមិនបញ្ឈប់ VPN ទេ។ ដើម្បីបញ្ឈប់ សូមចុច ផ្តាច់។",
-    "locations_none": "បច្ចុប្បន្នមិនមានទីតាំងណាអាចប្រើបានទេ។",
     "locations_available": "ជ្រើសរើសទីតាំងបន្ទាប់របស់អ្នក។",
     "locations_selected": "ទីតាំងដែលបានជ្រើសរើស",
-    "locations_select": "ជ្រើសរើសទីតាំងនេះ",
-    "locations_lockedTunnel": "សូមផ្តាច់ VPN ដើម្បីប្តូរទីតាំង។",
-    "locations_lockedMigration": "សូមរង់ចាំឱ្យការប្តូរទីតាំងបញ្ចប់។",
     "devices_title": "ឧបករណ៍របស់អ្នក",
     "devices_used": "{count} / {limit} ឧបករណ៍",
     "devices_refresh": "ធ្វើបច្ចុប្បន្នភាពឧបករណ៍",
@@ -197,10 +191,6 @@
     "theme_light": "ភ្លឺ",
     "theme_dark": "ងងឹត",
     "language_system": "ភាសាឧបករណ៍",
-    "language_fr": "Français",
-    "language_en": "English",
-    "language_es": "Español",
-    "language_de": "Deutsch",
     "dialog_removeDevice": "ដកឧបករណ៍នេះចេញមែនទេ?",
     "dialog_removeCurrent": "ឧបករណ៍នេះនឹងផ្តាច់ពី VPN ហើយបាត់បង់ការចូលប្រើ។ ទិន្នន័យការតភ្ជាប់ VPN របស់វានឹងត្រូវបានលុប បន្ទាប់ពីម៉ាស៊ីនមេបានបញ្ជាក់។",
     "dialog_removeOther": "សិទ្ធិចូលប្រើ VPN របស់ “{name}” នឹងត្រូវបានដកហូត។ សកម្មភាពនេះមិនអាចត្រឡប់វិញបានទេ។",
@@ -214,37 +204,15 @@
     "action_update": "ធ្វើបច្ចុប្បន្នភាព",
     "action_signOut": "ចេញពីគណនី",
     "notice_close": "បិទសារ",
-    "notice_sessionExpired_title": "វគ្គបានផុតកំណត់",
     "notice_sessionExpired_message": "វគ្គរបស់អ្នកបានផុតកំណត់។ សូមចូលគណនីម្តងទៀត។",
-    "notice_connectionFailed_title": "ការតភ្ជាប់បរាជ័យ",
     "notice_invalidCredentials_message": "អាសយដ្ឋានអ៊ីមែល ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ។",
-    "notice_emailVerification_title": "ត្រូវបញ្ជាក់អាសយដ្ឋានអ៊ីមែល",
-    "notice_emailVerification_message": "សូមបញ្ជាក់អាសយដ្ឋានអ៊ីមែលរបស់អ្នក មុនពេលបន្ថែមឧបករណ៍ VPN។",
-    "notice_rateLimited_title": "ការព្យាយាមច្រើនដងពេក",
     "notice_deviceLimit_title": "ឈានដល់ដែនកំណត់ឧបករណ៍ហើយ",
-    "notice_deviceLimit_message": "សូមដកឧបករណ៍ដែលមានស្រាប់ចេញ មុនពេលបន្ថែមឧបករណ៍មួយទៀត។",
-    "notice_identityRenewal_title": "ត្រូវបង្កើតអត្តសញ្ញាណ VPN ថ្មី",
-    "notice_identityRenewal_message": "អត្តសញ្ញាណនេះត្រូវបានដកចេញ។ សូមបង្កើតអត្តសញ្ញាណថ្មីនៅលើឧបករណ៍។",
-    "notice_migrationPending_title": "កំពុងប្តូរទីតាំង",
-    "notice_migrationPending_message": "ការប្តូរទីតាំងកំពុងដំណើរការរួចហើយ។",
-    "notice_migrationBlocked_title": "ការប្តូរទីតាំងត្រូវបានទប់ស្កាត់",
-    "notice_migrationBlocked_message": "ការប្តូរទីតាំងត្រូវការអន្តរាគមន៍ពីផ្នែកម៉ាស៊ីនមេ។ សូមព្យាយាមម្តងទៀតនៅពេលក្រោយ ឬទាក់ទងផ្នែកជំនួយ។",
     "notice_targetUnavailable_title": "ម៉ាស៊ីនមេមិនអាចប្រើបានជាបណ្តោះអាសន្ន",
     "notice_targetUnavailable_message": "ម៉ាស៊ីនមេនេះមិនអាចប្រើបានជាបណ្តោះអាសន្នទេ។",
-    "notice_networkUnavailable_title": "គ្មានការតភ្ជាប់អ៊ីនធឺណិត",
-    "notice_networkUnavailable_message": "សូមពិនិត្យការតភ្ជាប់របស់អ្នក ហើយព្យាយាមម្តងទៀត។",
     "notice_permissionDenied_title": "ការអនុញ្ញាត VPN ត្រូវបានបដិសេធ",
     "notice_permissionDenied_message": "សូមចាប់ផ្តើមការតភ្ជាប់ឡើងវិញ ហើយទទួលយកសំណើអនុញ្ញាត Android។",
-    "notice_wireguardTimeout_title": "ម៉ាស៊ីនមេមិនឆ្លើយតប",
-    "notice_wireguardTimeout_message": "ការតភ្ជាប់ WireGuard ចំណាយពេលយូរពេក។ សូមព្យាយាមម្តងទៀត ឬជ្រើសរើសទីតាំងផ្សេង។",
-    "notice_tlsFailed_title": "ការតភ្ជាប់សុវត្ថិភាពត្រូវបានបដិសេធ",
-    "notice_tlsFailed_message": "ម៉ាស៊ីនមេមិនបានទទួលយកការតភ្ជាប់ OpenVPN ទេ។ សូមព្យាយាមម្តងទៀត។ បើបញ្ហានៅតែបន្ត សូមធ្វើរោគវិនិច្ឆ័យ។",
-    "notice_tunRejected_title": "Android បានបដិសេធចំណុចប្រទាក់ VPN",
-    "notice_tunRejected_message": "Android បានបដិសេធការកំណត់បណ្តាញដែល OpenVPN បានស្នើសុំ។",
-    "notice_openvpnStart_title": "OpenVPN មិនអាចចាប់ផ្តើមបានទេ",
     "notice_openvpnStart_message": "ម៉ាស៊ីន OpenVPN មិនអាចចាប់ផ្តើមបានពេញលេញទេ។ សូមព្យាយាមម្តងទៀត។ បើបញ្ហានៅតែកើតមាន សូមទាក់ទងផ្នែកជំនួយ។",
     "notice_diagnosticCode": "លេខកូដរោគវិនិច្ឆ័យ៖ {code}",
-    "notice_generic_title": "ការតភ្ជាប់ VPN បរាជ័យ",
     "notice_generic_message": "មានកំហុសមួយកើតឡើង។ សូមព្យាយាមម្តងទៀតនៅពេលក្រោយ។",
     "notice_controller_title": "{code, select, account_created_email_unavailable{បានបង្កើតគណនី} password_reset_sent{បានទទួលសំណើកំណត់ពាក្យសម្ងាត់ឡើងវិញ} verification_email_sent{បានផ្ញើអ៊ីមែលផ្ទៀងផ្ទាត់} location_migration_pending{កំពុងប្តូរទីតាំង} vpn_sign_in_required{ត្រូវចូលគណនី} protocol_unavailable_at_location{ប្រូតូកូលមិនអាចប្រើបាន} vpn_permission_denied{ការអនុញ្ញាត VPN ត្រូវបានបដិសេធ} vpn_permission_other_vpn{VPN ផ្សេងទៀតកំពុងដំណើរការ} revoked_identity_device_limit{ឈានដល់ដែនកំណត់ឧបករណ៍ហើយ} tunnel_start_unexpected{VPN មិនអាចចាប់ផ្តើមបានទេ} flutter_disconnect_timeout{មិនទាន់បានបញ្ជាក់ការផ្តាច់ទេ} flutter_disconnect_unexpected{មិនអាចផ្តាច់បានទេ} device_revoked{ឧបករណ៍ត្រូវបានដកចេញ} revoke_unexpected{មិនអាចដកឧបករណ៍ចេញបានទេ} identity_renewal_unexpected{មិនអាចបង្កើតអត្តសញ្ញាណថ្មីបានទេ} openvpn_renewal_unexpected{មិនអាចបន្តសុពលភាព OpenVPN បានទេ} location_migration_blocked{ការប្តូរទីតាំងត្រូវបានទប់ស្កាត់} location_migration_slow{ការប្តូរទីតាំងនៅតែកំពុងដំណើរការ} location_migration_conflict{ការប្តូរទីតាំងត្រូវធ្វើបច្ចុប្បន្នភាព} location_migration_verification_failed{មិនទាន់បានបញ្ជាក់ការប្តូរទីតាំងទេ} location_migration_device_changed{ឧបករណ៍បានផ្លាស់ប្តូរអំឡុងពេលប្តូរទីតាំង} tunnel_stop_failed{មិនអាចប្តូរទីតាំងបានទេ} device_clock_ahead{នាឡិកាឧបករណ៍លឿនពេក} stealth_preference_unavailable{Stealth មិនអាចប្រើបាន} stealth_update_required{Stealth ត្រូវការការអាប់ដេត} other{ប្រតិបត្តិការបរាជ័យ}}",
     "@notice_controller_title": {
@@ -356,7 +324,6 @@
     "protection_unknown": "សូមពិនិត្យការការពារប្រព័ន្ធ",
     "protection_openSettings": "បើកការកំណត់ Android",
     "protection_dialogTitle": "រៀបចំការការពារបណ្តាញ",
-    "protection_dialogMessage": "Android គ្រប់គ្រង VPN បើកជានិច្ច និងការទប់ស្កាត់ការតភ្ជាប់នៅក្រៅ VPN។ សូមពិនិត្យមើលថា FuzeVPN ត្រូវបានជ្រើសរើស ហើយបើកការទប់ស្កាត់ក្នុងការកំណត់ប្រព័ន្ធ។",
     "protection_dialogOpen": "បើកការកំណត់",
     "session_systemProtectionNote": "ប្រសិនបើ Android នៅតែទប់ស្កាត់ចរាចរណ៍ក្រៅ VPN សូមបើកការកំណត់ប្រព័ន្ធ ដើម្បីពិនិត្យ ឬផ្លាស់ប្តូរការការពារនេះ។",
     "diagnostics_title": "ការធ្វើរោគវិនិច្ឆ័យ",
@@ -447,7 +414,6 @@
     "locations_p2pBadge": "អនុញ្ញាត P2P",
     "locations_noP2p": "មិនទាន់មានទីតាំង P2P នៅឡើយទេ",
     "locations_noP2pHint": "បច្ចុប្បន្ន P2P មិនត្រូវបានអនុញ្ញាតនៅលើម៉ាស៊ីនមេណាមួយទេ។",
-    "locations_results": "{count, plural, other{{count} ទីតាំង}}",
     "locations_noResults": "រកមិនឃើញទីតាំងទេ",
     "locations_noResultsHint": "សូមសាកល្បងទីក្រុង ឬប្រទេសផ្សេង។",
     "locations_noFavorites": "ចំណូលចិត្តរបស់អ្នក នៅក្បែរដៃ",
@@ -464,13 +430,6 @@
     "settings_help": "ត្រូវការជំនួយទេ?",
     "settings_about": "អំពី FuzeVPN",
     "diagnostics_heading": "ស្វែងយល់អំពីបញ្ហាការតភ្ជាប់",
-    "@locations_results": {
-      "placeholders": {
-        "count": {
-          "type": "int"
-        }
-      }
-    },
     "@locations_addFavorite": {
       "placeholders": {
         "name": {
@@ -481,14 +440,6 @@
     "@locations_removeFavorite": {
       "placeholders": {
         "name": {
-          "type": "String"
-        }
-      }
-    },
-    "devices_profileStatus": "{status, select, active{អាចប្រើបាន} pending{កំពុងរៀបចំ} revoked{ត្រូវបានដកចេញ} expired{បានផុតកំណត់} other{មិនមានស្ថានភាព}}",
-    "@devices_profileStatus": {
-      "placeholders": {
-        "status": {
           "type": "String"
         }
       }
@@ -555,7 +506,6 @@
       }
     },
     "locations_automaticSelection": "ការជ្រើសរើសដោយស្វ័យប្រវត្តិ",
-    "locations_cities": "ទីក្រុង",
     "locations_servers": "ម៉ាស៊ីនមេ",
     "locations_viewCities": "មើលទីក្រុងនៅក្នុង {name}",
     "@locations_viewCities": {
@@ -635,7 +585,6 @@
     "billing_title": "Fuze Premium",
     "billing_subtitle": "សូមជ្រើសរើសការជាវ VPN របស់អ្នក។",
     "billing_subscribe": "ជាវ",
-    "billing_choosePlan": "សូមជ្រើសរើសគម្រោង ដើម្បីបន្ត។",
     "billing_monthly": "ប្រចាំខែ",
     "billing_yearly": "ប្រចាំឆ្នាំ",
     "billing_continue": "បន្តជាមួយ Google Play",
@@ -702,7 +651,6 @@
     "guest_activationDescription": "ការជាវរបស់អ្នករួចរាល់ហើយ។ អ្នកអាចប្រើ VPN និងបង្កើតគណនីនៅពេលណាដែលអ្នកចង់។",
     "guest_useVpn": "ប្រើ VPN របស់ខ្ញុំ",
     "guest_loginRequired": "ការទិញនេះត្រូវបានភ្ជាប់ទៅគណនី FuzeVPN រួចហើយ។ សូមចូលគណនីនោះ ដើម្បីចូលប្រើការជាវរបស់អ្នក។",
-    "guest_signOutWarning": "អ្នកអាចទទួលបានការជាវរបស់អ្នកមកវិញ ដោយស្តារការទិញជាមួយគណនី Google Play ដូចគ្នា។",
     "guest_profileUnavailable": "គណនីរបស់អ្នកត្រូវបានភ្ជាប់រួចហើយ។ សូមចូលគណនី ដើម្បីមើល និងគ្រប់គ្រងព័ត៌មានលម្អិតរបស់អ្នក។",
     "billing_acceptance": "ដោយបន្ត អ្នកទទួលយកលក្ខខណ្ឌប្រើប្រាស់ និងគោលការណ៍ឯកជនភាព។",
     "guest_verifyEmailReminder": "សូមបញ្ជាក់អាសយដ្ឋានអ៊ីមែលរបស់អ្នក ដើម្បីការពារគណនី។ អ្នកអាចបន្តប្រើ VPN បាន។",
@@ -716,7 +664,6 @@
     "guest_claimError": "មិនអាចបង្កើតគណនីរបស់អ្នកបានទេ។ អ្នកអាចបន្តប្រើ VPN របស់អ្នក ហើយព្យាយាមម្តងទៀតនៅពេលក្រោយ។",
     "guest_secureStorageError": "មិនអាចការពារវគ្គរបស់អ្នកនៅលើឧបករណ៍នេះបានទេ។ សូមព្យាយាមម្តងទៀត។",
     "guest_premiumRequired": "សូមជ្រើសរើសការជាវ ដើម្បីធ្វើឱ្យ VPN របស់អ្នកសកម្ម។",
-    "welcome_viewPlans": "មើលគម្រោង",
     "google_continue": "បន្តជាមួយ Google",
     "google_or": "ឬ",
     "google_title": "គណនី FuzeVPN របស់អ្នក",
@@ -732,7 +679,6 @@
     "google_emailInstructions": "សូមបើកអ៊ីមែល FuzeVPN ហើយបញ្ចូលលេខកូដបញ្ជាក់។",
     "google_emailCode": "លេខកូដបញ្ជាក់តាមអ៊ីមែល",
     "google_confirmEmail": "បញ្ជាក់លេខកូដ",
-    "google_restart": "ជ្រើសរើសគណនី Google ផ្សេង",
     "google_resume": "ពិនិត្យការព្យាយាមនេះ",
     "google_unavailable": "ការចូលគណនី Google មិនអាចប្រើបានទេ។ អ្នកអាចប្រើអ៊ីមែល និងពាក្យសម្ងាត់។",
     "google_expired": "ការព្យាយាមនេះផុតកំណត់ហើយ។ សូមបោះបង់ ហើយចាប់ផ្តើមម្តងទៀត។",
@@ -740,11 +686,9 @@
     "google_error": "ការចូលគណនី Google បានបរាជ័យ។ សូមព្យាយាមម្តងទៀត។ ការចូលប្រើបច្ចុប្បន្នរបស់អ្នកត្រូវបានរក្សាទុកដដែល។",
     "google_uncertain": "មិនអាចបញ្ជាក់លទ្ធផលបានទេ។ សូមពិនិត្យការព្យាយាមនេះ ឬបោះបង់វាមុនពេលចាប់ផ្តើមម្តងទៀត។",
     "google_cancelFailed": "មិនអាចបញ្ជាក់ការបោះបង់បានទេ។ សូមព្យាយាមបោះបង់ម្តងទៀត មុនពេលចាកចេញពីអេក្រង់នេះ។",
-    "google_cancelled": "បានបោះបង់ការចូលគណនី Google។",
     "google_selecting": "សូមជ្រើសរើសគណនី Google របស់អ្នក…",
     "google_verifying": "កំពុងពិនិត្យគណនីរបស់អ្នក…",
     "google_emailUnavailable": "មិនអាចផ្ញើអ៊ីមែលបញ្ជាក់បានទេ។ សូមព្យាយាមម្តងទៀតនៅពេលក្រោយ។",
-    "google_emailSent": "បានផ្ញើអ៊ីមែលបញ្ជាក់ហើយ។ សូមពិនិត្យប្រអប់សំបុត្ររបស់អ្នក។",
     "google_rateLimited": "សូមរង់ចាំមុនពេលព្យាយាមម្តងទៀត។",
     "google_busy": "Google មិនអាចប្រើបានខណៈមានប្រតិបត្តិការផ្សេងកំពុងដំណើរការ (ការតភ្ជាប់ VPN, គណនី ឬភ្ញៀវ)។ សូមព្យាយាមម្តងទៀតនៅពេលវាបញ្ចប់។ ការចូលប្រើបច្ចុប្បន្នរបស់អ្នកត្រូវបានរក្សាទុកដដែល។",
     "google_invalidPassword": "ពាក្យសម្ងាត់ FuzeVPN មិនត្រឹមត្រូវទេ។ គណនីបច្ចុប្បន្នរបស់អ្នកត្រូវបានរក្សាទុកដដែល។",

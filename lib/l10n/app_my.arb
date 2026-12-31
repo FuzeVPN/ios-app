@@ -23,7 +23,6 @@
   "nav_connection": "ချိတ်ဆက်မှု",
   "nav_locations": "တည်နေရာများ",
   "nav_account": "အကောင့်",
-  "nav_devices": "စက်ပစ္စည်းများ",
   "nav_settings": "ဆက်တင်များ",
   "action_refresh": "ပြန်လည်ဆန်းသစ်ရန်",
   "auth_tab_login": "အကောင့်ဝင်ရန်",
@@ -81,7 +80,6 @@
   "passwordReset_send": "လင့်ခ် ပို့ရန်",
   "connection_title": "သင့်ချိတ်ဆက်မှု",
   "connection_subtitle": "တည်နေရာတစ်ခု ရွေးပြီး သင့် VPN ကို ဖွင့်ပါ။",
-  "connection_prepare": "ချိတ်ဆက်ရန် အဆင်သင့်ဖြစ်ပါပြီလား?",
   "connection_advancedOptions": "အဆင့်မြင့် ရွေးချယ်စရာများ",
   "splitTunnel_title": "VPN ပြင်ပရှိ အက်ပ်များ",
   "splitTunnel_allInVpn": "အက်ပ်အားလုံး VPN ကို အသုံးပြုသည်။",
@@ -155,12 +153,8 @@
   "status_idle": "ချိတ်ဆက်မထားပါ",
   "status_idleDetail": "သင့်ချိတ်ဆက်မှုကို ကာကွယ်ရန် VPN ကို ချိတ်ဆက်ပါ။",
   "trust_note": "အက်ပ်ကို ပိတ်ခြင်းဖြင့် VPN မရပ်ပါ။ ရပ်ရန် “ချိတ်ဆက်မှု ဖြတ်ရန်” ကို အသုံးပြုပါ။",
-  "locations_none": "လောလောဆယ် တည်နေရာ မရရှိနိုင်ပါ။",
   "locations_available": "နောက်ထပ် တည်နေရာကို ရွေးချယ်ပါ။",
   "locations_selected": "ရွေးချယ်ထားသော တည်နေရာ",
-  "locations_select": "ဤတည်နေရာကို ရွေးရန်",
-  "locations_lockedTunnel": "တည်နေရာ ပြောင်းရန် VPN ချိတ်ဆက်မှုကို ဖြတ်ပါ။",
-  "locations_lockedMigration": "တည်နေရာ ပြောင်းခြင်း ပြီးဆုံးသည်အထိ စောင့်ပါ။",
   "devices_title": "သင့်စက်ပစ္စည်းများ",
   "devices_used": "{count} / {limit} စက်ပစ္စည်း",
   "devices_refresh": "စက်ပစ္စည်းများကို ပြန်လည်ဆန်းသစ်ရန်",
@@ -195,10 +189,6 @@
   "theme_light": "အလင်း",
   "theme_dark": "အမှောင်",
   "language_system": "စက်ပစ္စည်း ဘာသာစကား",
-  "language_fr": "Français",
-  "language_en": "English",
-  "language_es": "Español",
-  "language_de": "Deutsch",
   "dialog_removeDevice": "ဤစက်ပစ္စည်းကို ဖယ်ရှားမလား?",
   "dialog_removeCurrent": "ဤစက်ပစ္စည်းသည် VPN မှ ချိတ်ဆက်မှု ဖြတ်ပြီး အသုံးပြုခွင့်ကို ဆုံးရှုံးပါမည်။ ဆာဗာက အတည်ပြုပြီးနောက် ၎င်း၏ VPN ချိတ်ဆက်မှု ဒေတာကို ဖယ်ရှားပါမည်။",
   "dialog_removeOther": "“{name}” အတွက် VPN အသုံးပြုခွင့်ကို ရုပ်သိမ်းပါမည်။ ဤလုပ်ဆောင်ချက်ကို ပြန်ပြောင်း၍ မရနိုင်ပါ။",
@@ -212,37 +202,15 @@
   "action_update": "အပ်ဒိတ်လုပ်ရန်",
   "action_signOut": "အကောင့်မှ ထွက်ရန်",
   "notice_close": "မက်ဆေ့ချ်ကို ပိတ်ရန်",
-  "notice_sessionExpired_title": "ဆက်ရှင် သက်တမ်းကုန်သွားသည်",
   "notice_sessionExpired_message": "သင့်ဆက်ရှင် သက်တမ်းကုန်သွားပါပြီ။ ထပ်မံ အကောင့်ဝင်ပါ။",
-  "notice_connectionFailed_title": "ချိတ်ဆက်မှု မအောင်မြင်ပါ",
   "notice_invalidCredentials_message": "အီးမေးလ်လိပ်စာ သို့မဟုတ် စကားဝှက် မှားနေပါသည်။",
-  "notice_emailVerification_title": "အီးမေးလ် အတည်ပြုရန် လိုအပ်သည်",
-  "notice_emailVerification_message": "VPN စက်ပစ္စည်း ထည့်သွင်းမီ သင့်အီးမေးလ်လိပ်စာကို အတည်ပြုပါ။",
-  "notice_rateLimited_title": "ကြိုးစားမှု များလွန်းသည်",
   "notice_deviceLimit_title": "စက်ပစ္စည်း အကန့်အသတ် ပြည့်သွားပါပြီ",
-  "notice_deviceLimit_message": "နောက်တစ်ခု ထည့်မီ ရှိပြီးသား စက်ပစ္စည်းတစ်ခုကို ဖယ်ရှားပါ။",
-  "notice_identityRenewal_title": "VPN အထောက်အထား အသစ်ပြုလုပ်ရန် လိုအပ်သည်",
-  "notice_identityRenewal_message": "ဤအထောက်အထားကို ဖယ်ရှားခဲ့သည်။ စက်ပေါ်ရှိ အထောက်အထား အသစ်ကို ဖန်တီးပါ။",
-  "notice_migrationPending_title": "တည်နေရာ ပြောင်းခြင်း လုပ်ဆောင်နေသည်",
-  "notice_migrationPending_message": "တည်နေရာ ပြောင်းခြင်း ဆောင်ရွက်နေပါပြီ။",
-  "notice_migrationBlocked_title": "တည်နေရာ ပြောင်းခြင်း ပိတ်ဆို့ထားသည်",
-  "notice_migrationBlocked_message": "တည်နေရာ ပြောင်းခြင်းအတွက် ဆာဗာဘက်မှ ဆောင်ရွက်ချက် လိုအပ်ပါသည်။ နောက်မှ ထပ်ကြိုးစားပါ သို့မဟုတ် ပံ့ပိုးမှု အဖွဲ့ကို ဆက်သွယ်ပါ။",
   "notice_targetUnavailable_title": "ဆာဗာ ယာယီ မရရှိနိုင်ပါ",
   "notice_targetUnavailable_message": "ဤဆာဗာသည် ယာယီ မရရှိနိုင်ပါ။",
-  "notice_networkUnavailable_title": "အင်တာနက် ချိတ်ဆက်မှု မရနိုင်ပါ",
-  "notice_networkUnavailable_message": "သင့်ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ထပ်ကြိုးစားပါ။",
   "notice_permissionDenied_title": "VPN ခွင့်ပြုချက် ငြင်းပယ်ခံရသည်",
   "notice_permissionDenied_message": "ချိတ်ဆက်မှုကို ထပ်စတင်ပြီး Android ခွင့်ပြုချက် တောင်းဆိုမှုကို လက်ခံပါ။",
-  "notice_wireguardTimeout_title": "ဆာဗာက တုံ့ပြန်မှု မရှိပါ",
-  "notice_wireguardTimeout_message": "WireGuard ချိတ်ဆက်မှု အချိန်ကြာလွန်းပါသည်။ ထပ်ကြိုးစားပါ သို့မဟုတ် အခြား တည်နေရာတစ်ခုကို ရွေးပါ။",
-  "notice_tlsFailed_title": "လုံခြုံသော ချိတ်ဆက်မှု ပယ်ချခံရသည်",
-  "notice_tlsFailed_message": "ဆာဗာက OpenVPN ချိတ်ဆက်မှုကို လက်မခံခဲ့ပါ။ ထပ်ကြိုးစားပါ။ ဆက်၍ မအောင်မြင်ပါက ပြဿနာ ရှာဖွေမှု လုပ်ဆောင်ပါ။",
-  "notice_tunRejected_title": "Android က VPN အင်တာဖေ့စ်ကို ပယ်ချထားသည်",
-  "notice_tunRejected_message": "OpenVPN တောင်းဆိုသော ကွန်ရက် ဖွဲ့စည်းပုံကို Android က ပယ်ချလိုက်သည်။",
-  "notice_openvpnStart_title": "OpenVPN စတင်၍ မရပါ",
   "notice_openvpnStart_message": "OpenVPN အင်ဂျင်ကို စတင်ခြင်း ပြီးမြောက်အောင် မလုပ်နိုင်ပါ။ ထပ်ကြိုးစားပါ။ ပြဿနာ ဆက်ဖြစ်နေပါက ပံ့ပိုးမှု အဖွဲ့ကို ဆက်သွယ်ပါ။",
   "notice_diagnosticCode": "ပြဿနာ ရှာဖွေမှု ကုဒ်: {code}",
-  "notice_generic_title": "VPN ချိတ်ဆက်မှု မအောင်မြင်ပါ",
   "notice_generic_message": "အမှားတစ်ခု ဖြစ်ပွားခဲ့သည်။ နောက်မှ ထပ်ကြိုးစားပါ။",
   "notice_controller_title": "{code, select, account_created_email_unavailable{အကောင့် ဖန်တီးပြီးပါပြီ} password_reset_sent{စကားဝှက် ပြန်သတ်မှတ်ရန် တောင်းဆိုမှု လက်ခံရရှိပါပြီ} verification_email_sent{အတည်ပြု အီးမေးလ် ပို့ပြီးပါပြီ} location_migration_pending{တည်နေရာ ပြောင်းခြင်း လုပ်ဆောင်နေသည်} vpn_sign_in_required{အကောင့်ဝင်ရန် လိုအပ်သည်} protocol_unavailable_at_location{ပရိုတိုကော မရရှိနိုင်ပါ} vpn_permission_denied{VPN ခွင့်ပြုချက် ငြင်းပယ်ခံရသည်} vpn_permission_other_vpn{အခြား VPN တစ်ခု ဖွင့်ထားသည်} revoked_identity_device_limit{စက်ပစ္စည်း အကန့်အသတ် ပြည့်သွားပါပြီ} tunnel_start_unexpected{VPN စတင်၍ မရပါ} flutter_disconnect_timeout{ချိတ်ဆက်မှု ဖြတ်ခြင်းကို အတည်မပြုရသေးပါ} flutter_disconnect_unexpected{ချိတ်ဆက်မှု ဖြတ်၍ မရပါ} device_revoked{စက်ပစ္စည်းကို ဖယ်ရှားလိုက်ပါပြီ} revoke_unexpected{စက်ပစ္စည်းကို ဖယ်ရှား၍ မရပါ} identity_renewal_unexpected{VPN အထောက်အထား အသစ် ပြုလုပ်၍ မရပါ} openvpn_renewal_unexpected{OpenVPN ကို သက်တမ်းတိုး၍ မရပါ} location_migration_blocked{တည်နေရာ ပြောင်းခြင်း ပိတ်ဆို့ထားသည်} location_migration_slow{တည်နေရာ ပြောင်းခြင်း ဆက်လက် လုပ်ဆောင်နေဆဲ} location_migration_conflict{တည်နေရာ ပြောင်းခြင်းကို ပြန်လည်ဆန်းသစ်ရန် လိုအပ်သည်} location_migration_verification_failed{တည်နေရာ ပြောင်းခြင်း အတည်မပြုရသေးပါ} location_migration_device_changed{တည်နေရာ ပြောင်းနေစဉ် စက်ပစ္စည်း ပြောင်းလဲသွားသည်} tunnel_stop_failed{တည်နေရာ ပြောင်းခြင်း မရနိုင်ပါ} device_clock_ahead{စက်ပစ္စည်း နာရီ ရှေ့ရောက်နေသည်} stealth_preference_unavailable{Stealth မရနိုင်ပါ} stealth_update_required{Stealth အတွက် အပ်ဒိတ် လိုအပ်သည်} other{လုပ်ဆောင်ချက် မအောင်မြင်ပါ}}",
   "@notice_controller_title": {
@@ -354,7 +322,6 @@
   "protection_unknown": "စနစ် အကာအကွယ်ကို စစ်ဆေးပါ",
   "protection_openSettings": "Android ဆက်တင်များကို ဖွင့်ရန်",
   "protection_dialogTitle": "ကွန်ရက် အကာအကွယ် သတ်မှတ်ရန်",
-  "protection_dialogMessage": "Android က အမြဲဖွင့်ထားသော VPN နှင့် VPN အပြင်ဘက် ချိတ်ဆက်မှုများကို ပိတ်ဆို့ခြင်းကို စီမံသည်။ FuzeVPN ရွေးချယ်ထားကြောင်း စစ်ဆေးပြီး စနစ်ဆက်တင်များတွင် ပိတ်ဆို့ခြင်းကို ဖွင့်ပါ။",
   "protection_dialogOpen": "ဆက်တင်များ ဖွင့်ရန်",
   "session_systemProtectionNote": "Android က VPN အပြင်ဘက် ဒေတာ သွားလာမှုကို ဆက်လက် ပိတ်ဆို့နေပါက ဤအကာအကွယ်ကို စစ်ဆေးရန် သို့မဟုတ် ပြောင်းရန် စနစ်ဆက်တင်များကို ဖွင့်ပါ။",
   "diagnostics_title": "ပြဿနာ ရှာဖွေမှု",
@@ -445,7 +412,6 @@
   "locations_p2pBadge": "P2P ခွင့်ပြုထားသည်",
   "locations_noP2p": "P2P တည်နေရာ မရှိသေးပါ",
   "locations_noP2pHint": "ယခုအချိန်တွင် မည်သည့်ဆာဗာမှ P2P ကို ခွင့်မပြုထားပါ။",
-  "locations_results": "{count, plural, other{တည်နေရာ {count} ခု}}",
   "locations_noResults": "တည်နေရာ မတွေ့ပါ",
   "locations_noResultsHint": "အခြား မြို့ သို့မဟုတ် နိုင်ငံကို ရှာကြည့်ပါ။",
   "locations_noFavorites": "သင့်အကြိုက်ဆုံးများ၊ လက်လှမ်းမီရာတွင်",
@@ -462,13 +428,6 @@
   "settings_help": "အကူအညီ လိုပါသလား?",
   "settings_about": "FuzeVPN အကြောင်း",
   "diagnostics_heading": "ချိတ်ဆက်မှု ပြဿနာကို နားလည်ရန်",
-  "@locations_results": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "@locations_addFavorite": {
     "placeholders": {
       "name": {
@@ -479,14 +438,6 @@
   "@locations_removeFavorite": {
     "placeholders": {
       "name": {
-        "type": "String"
-      }
-    }
-  },
-  "devices_profileStatus": "{status, select, active{ရရှိနိုင်သည်} pending{ပြင်ဆင်နေသည်} revoked{ဖယ်ရှားထားသည်} expired{သက်တမ်းကုန်သွားသည်} other{အခြေအနေ မရရှိနိုင်ပါ}}",
-  "@devices_profileStatus": {
-    "placeholders": {
-      "status": {
         "type": "String"
       }
     }
@@ -553,7 +504,6 @@
     }
   },
   "locations_automaticSelection": "အလိုအလျောက် ရွေးချယ်ခြင်း",
-  "locations_cities": "မြို့များ",
   "locations_servers": "ဆာဗာများ",
   "locations_viewCities": "{name} ရှိ မြို့များကို ကြည့်ရန်",
   "@locations_viewCities": {
@@ -633,7 +583,6 @@
   "billing_title": "Fuze Premium",
   "billing_subtitle": "သင့် VPN စာရင်းသွင်းမှုကို ရွေးချယ်ပါ။",
   "billing_subscribe": "စာရင်းသွင်းရန်",
-  "billing_choosePlan": "ဆက်လုပ်ရန် အစီအစဉ်တစ်ခု ရွေးချယ်ပါ။",
   "billing_monthly": "လစဉ်",
   "billing_yearly": "နှစ်စဉ်",
   "billing_continue": "Google Play ဖြင့် ဆက်လုပ်ရန်",
@@ -700,7 +649,6 @@
   "guest_activationDescription": "သင့်စာရင်းသွင်းမှု အဆင်သင့် ဖြစ်ပါပြီ။ VPN ကို အသုံးပြုနိုင်ပြီး သင် လိုသည့်အချိန်တွင် အကောင့် ဖန်တီးနိုင်ပါသည်။",
   "guest_useVpn": "ကျွန်ုပ်၏ VPN ကို အသုံးပြုရန်",
   "guest_loginRequired": "ဤဝယ်ယူမှုကို FuzeVPN အကောင့်တစ်ခုနှင့် ချိတ်ဆက်ပြီးဖြစ်ပါသည်။ စာရင်းသွင်းမှုကို အသုံးပြုရန် ထိုအကောင့်ဖြင့် အကောင့်ဝင်ပါ။",
-  "guest_signOutWarning": "တူညီသော Google Play အကောင့်ဖြင့် ဝယ်ယူမှုများကို ပြန်လည်ရယူခြင်းဖြင့် သင့်စာရင်းသွင်းမှုကို ပြန်ယူနိုင်ပါသည်။",
   "guest_profileUnavailable": "သင့်အကောင့် ချိတ်ဆက်ပြီးဖြစ်ပါသည်။ အသေးစိတ်ကို ကြည့်ရန်နှင့် စီမံရန် အကောင့်ဝင်ပါ။",
   "billing_acceptance": "ဆက်လုပ်ခြင်းဖြင့် သင်သည် အသုံးပြုမှု စည်းမျဉ်းများနှင့် ကိုယ်ရေးကိုယ်တာ မူဝါဒကို လက်ခံပါသည်။",
   "guest_verifyEmailReminder": "အကောင့်ကို လုံခြုံစေရန် သင့်အီးမေးလ်လိပ်စာကို အတည်ပြုပါ။ VPN ကို ဆက်လက် အသုံးပြုနိုင်ပါသည်။",
@@ -714,7 +662,6 @@
   "guest_claimError": "သင့်အကောင့် ဖန်တီး၍ မရပါ။ VPN ကို ဆက်လက် အသုံးပြုနိုင်ပြီး နောက်မှ ထပ်ကြိုးစားနိုင်ပါသည်။",
   "guest_secureStorageError": "ဤစက်ပစ္စည်းတွင် သင့်ဆက်ရှင်ကို လုံခြုံစွာ သိမ်းဆည်း၍ မရပါ။ ထပ်ကြိုးစားပါ။",
   "guest_premiumRequired": "သင့် VPN ကို အသက်ဝင်စေရန် စာရင်းသွင်းမှုတစ်ခု ရွေးချယ်ပါ။",
-  "welcome_viewPlans": "အစီအစဉ်များကို ကြည့်ရန်",
   "google_continue": "Google ဖြင့် ဆက်လုပ်ရန်",
   "google_or": "သို့မဟုတ်",
   "google_title": "သင့် FuzeVPN အကောင့်",
@@ -730,7 +677,6 @@
   "google_emailInstructions": "FuzeVPN အီးမေးလ်ကို ဖွင့်ပြီး အတည်ပြုကုဒ်ကို ရိုက်ထည့်ပါ။",
   "google_emailCode": "အီးမေးလ် အတည်ပြုကုဒ်",
   "google_confirmEmail": "ကုဒ်ကို အတည်ပြုရန်",
-  "google_restart": "အခြား Google အကောင့် ရွေးရန်",
   "google_resume": "ဤကြိုးစားမှုကို စစ်ဆေးရန်",
   "google_unavailable": "Google ဖြင့် အကောင့်ဝင်ခြင်း မရရှိနိုင်ပါ။ အီးမေးလ်နှင့် စကားဝှက်ကို အသုံးပြုနိုင်ပါသည်။",
   "google_expired": "ဤကြိုးစားမှု သက်တမ်းကုန်သွားပါပြီ။ ပယ်ဖျက်ပြီး အစမှ ပြန်စပါ။",
@@ -738,11 +684,9 @@
   "google_error": "Google ဖြင့် အကောင့်ဝင်ခြင်း မအောင်မြင်ပါ။ ထပ်ကြိုးစားပါ။ သင့်လက်ရှိ အသုံးပြုခွင့်ကို ထိန်းသိမ်းထားပါသည်။",
   "google_uncertain": "ရလဒ်ကို အတည်ပြု၍ မရပါ။ ဤကြိုးစားမှုကို စစ်ဆေးပါ သို့မဟုတ် ထပ်စတင်မီ ပယ်ဖျက်ပါ။",
   "google_cancelFailed": "ပယ်ဖျက်မှုကို အတည်ပြု၍ မရပါ။ ဤစခရင်မှ ထွက်မီ ထပ်ပယ်ဖျက်ကြည့်ပါ။",
-  "google_cancelled": "Google ဖြင့် အကောင့်ဝင်ခြင်းကို ပယ်ဖျက်လိုက်ပါပြီ။",
   "google_selecting": "သင့် Google အကောင့်ကို ရွေးချယ်ပါ…",
   "google_verifying": "သင့်အကောင့်ကို စစ်ဆေးနေသည်…",
   "google_emailUnavailable": "အတည်ပြုချက် အီးမေးလ်ကို ပို့၍ မရပါ။ နောက်မှ ထပ်ကြိုးစားပါ။",
-  "google_emailSent": "အတည်ပြုချက် အီးမေးလ် ပို့ပြီးပါပြီ။ သင့်ဝင်စာပုံးကို စစ်ဆေးပါ။",
   "google_rateLimited": "ထပ်ကြိုးစားမီ ခဏစောင့်ပါ။",
   "google_busy": "အခြား လုပ်ဆောင်ချက် (VPN ချိတ်ဆက်မှု၊ အကောင့် သို့မဟုတ် ဧည့်သည်) လုပ်ဆောင်နေစဉ် Google မရရှိနိုင်ပါ။ ပြီးဆုံးသွားသည်နှင့် ထပ်ကြိုးစားပါ။ သင့်လက်ရှိ အသုံးပြုခွင့်ကို ထိန်းသိမ်းထားပါသည်။",
   "google_invalidPassword": "FuzeVPN စကားဝှက် မှားနေပါသည်။ သင့်လက်ရှိအကောင့်ကို ထိန်းသိမ်းထားပါသည်။",

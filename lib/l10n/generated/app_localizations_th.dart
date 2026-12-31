@@ -86,9 +86,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get nav_account => 'บัญชี';
 
   @override
-  String get nav_devices => 'อุปกรณ์';
-
-  @override
   String get nav_settings => 'การตั้งค่า';
 
   @override
@@ -235,9 +232,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get connection_subtitle => 'เลือกตำแหน่ง แล้วเปิด VPN ของคุณ';
-
-  @override
-  String get connection_prepare => 'พร้อมเชื่อมต่อหรือยัง';
 
   @override
   String get connection_advancedOptions => 'ตัวเลือกขั้นสูง';
@@ -491,23 +485,10 @@ class AppLocalizationsTh extends AppLocalizations {
       'การปิดแอปจะไม่หยุด VPN หากต้องการหยุด ให้เลือกตัดการเชื่อมต่อ';
 
   @override
-  String get locations_none => 'ขณะนี้ไม่มีตำแหน่งที่พร้อมใช้งาน';
-
-  @override
   String get locations_available => 'เลือกตำแหน่งถัดไปของคุณ';
 
   @override
   String get locations_selected => 'ตำแหน่งที่เลือก';
-
-  @override
-  String get locations_select => 'เลือกตำแหน่งนี้';
-
-  @override
-  String get locations_lockedTunnel =>
-      'ตัดการเชื่อมต่อ VPN เพื่อเปลี่ยนตำแหน่ง';
-
-  @override
-  String get locations_lockedMigration => 'รอให้การเปลี่ยนตำแหน่งเสร็จสิ้น';
 
   @override
   String get devices_title => 'อุปกรณ์ของคุณ';
@@ -600,18 +581,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get language_system => 'ภาษาของอุปกรณ์';
 
   @override
-  String get language_fr => 'Français';
-
-  @override
-  String get language_en => 'English';
-
-  @override
-  String get language_es => 'Español';
-
-  @override
-  String get language_de => 'Deutsch';
-
-  @override
   String get dialog_removeDevice => 'นำอุปกรณ์นี้ออกใช่ไหม';
 
   @override
@@ -655,56 +624,15 @@ class AppLocalizationsTh extends AppLocalizations {
   String get notice_close => 'ปิดข้อความ';
 
   @override
-  String get notice_sessionExpired_title => 'เซสชันหมดอายุ';
-
-  @override
   String get notice_sessionExpired_message =>
       'เซสชันของคุณหมดอายุแล้ว เข้าสู่ระบบอีกครั้ง';
-
-  @override
-  String get notice_connectionFailed_title => 'เชื่อมต่อล้มเหลว';
 
   @override
   String get notice_invalidCredentials_message =>
       'ที่อยู่อีเมลหรือรหัสผ่านไม่ถูกต้อง';
 
   @override
-  String get notice_emailVerification_title => 'ต้องยืนยันอีเมล';
-
-  @override
-  String get notice_emailVerification_message =>
-      'ยืนยันที่อยู่อีเมลก่อนเพิ่มอุปกรณ์ VPN';
-
-  @override
-  String get notice_rateLimited_title => 'พยายามมากเกินไป';
-
-  @override
   String get notice_deviceLimit_title => 'ถึงขีดจำกัดอุปกรณ์แล้ว';
-
-  @override
-  String get notice_deviceLimit_message =>
-      'นำอุปกรณ์ที่มีอยู่ออกก่อนเพิ่มอุปกรณ์เครื่องอื่น';
-
-  @override
-  String get notice_identityRenewal_title => 'ต้องต่ออายุข้อมูลระบุตัวตน VPN';
-
-  @override
-  String get notice_identityRenewal_message =>
-      'ข้อมูลระบุตัวตนนี้ถูกนำออกแล้ว สร้างข้อมูลระบุตัวตนภายในเครื่องใหม่';
-
-  @override
-  String get notice_migrationPending_title => 'กำลังเปลี่ยนตำแหน่ง';
-
-  @override
-  String get notice_migrationPending_message =>
-      'การเปลี่ยนตำแหน่งกำลังดำเนินการอยู่';
-
-  @override
-  String get notice_migrationBlocked_title => 'การเปลี่ยนตำแหน่งถูกบล็อก';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      'การเปลี่ยนตำแหน่งต้องให้เซิร์ฟเวอร์ดำเนินการ ลองใหม่ภายหลังหรือติดต่อฝ่ายสนับสนุน';
 
   @override
   String get notice_targetUnavailable_title =>
@@ -715,43 +643,11 @@ class AppLocalizationsTh extends AppLocalizations {
       'เซิร์ฟเวอร์นี้ไม่พร้อมใช้งานชั่วคราว';
 
   @override
-  String get notice_networkUnavailable_title =>
-      'การเชื่อมต่ออินเทอร์เน็ตไม่พร้อมใช้งาน';
-
-  @override
-  String get notice_networkUnavailable_message =>
-      'ตรวจสอบการเชื่อมต่อของคุณแล้วลองอีกครั้ง';
-
-  @override
   String get notice_permissionDenied_title => 'ไม่ได้รับอนุญาตให้ใช้ VPN';
 
   @override
   String get notice_permissionDenied_message =>
       'เริ่มการเชื่อมต่ออีกครั้งและยอมรับคำขออนุญาตของ Android';
-
-  @override
-  String get notice_wireguardTimeout_title => 'เซิร์ฟเวอร์ไม่ตอบสนอง';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'การเชื่อมต่อ WireGuard ใช้เวลานานเกินไป ลองอีกครั้งหรือเลือกตำแหน่งอื่น';
-
-  @override
-  String get notice_tlsFailed_title => 'การเชื่อมต่อที่ปลอดภัยถูกปฏิเสธ';
-
-  @override
-  String get notice_tlsFailed_message =>
-      'เซิร์ฟเวอร์ไม่ยอมรับการเชื่อมต่อ OpenVPN ลองอีกครั้ง หากยังมีปัญหา ให้เรียกใช้การวินิจฉัย';
-
-  @override
-  String get notice_tunRejected_title => 'Android ปฏิเสธอินเทอร์เฟซ VPN';
-
-  @override
-  String get notice_tunRejected_message =>
-      'Android ปฏิเสธการกำหนดค่าเครือข่ายที่ OpenVPN ร้องขอ';
-
-  @override
-  String get notice_openvpnStart_title => 'ไม่สามารถเริ่ม OpenVPN ได้';
 
   @override
   String get notice_openvpnStart_message =>
@@ -761,9 +657,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return 'รหัสการวินิจฉัย: $code';
   }
-
-  @override
-  String get notice_generic_title => 'การเชื่อมต่อ VPN ล้มเหลว';
 
   @override
   String get notice_generic_message => 'เกิดข้อผิดพลาด ลองใหม่ภายหลัง';
@@ -1459,10 +1352,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get protection_dialogTitle => 'ตั้งค่าการปกป้องเครือข่าย';
 
   @override
-  String get protection_dialogMessage =>
-      'Android จัดการ VPN แบบเปิดตลอดเวลาและการบล็อกการเชื่อมต่อนอก VPN ตรวจสอบว่าเลือก FuzeVPN แล้ว และเปิดการบล็อกในการตั้งค่าระบบ';
-
-  @override
   String get protection_dialogOpen => 'เปิดการตั้งค่า';
 
   @override
@@ -1654,17 +1543,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get locations_noP2pHint => 'ขณะนี้ยังไม่มีเซิร์ฟเวอร์ใดอนุญาต P2P';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count ตำแหน่ง',
-      one: '$count ตำแหน่ง',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => 'ไม่พบตำแหน่ง';
 
   @override
@@ -1717,18 +1595,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get diagnostics_heading => 'ทำความเข้าใจปัญหาการเชื่อมต่อ';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': 'พร้อมใช้งาน',
-      'pending': 'กำลังเตรียม',
-      'revoked': 'นำออกแล้ว',
-      'expired': 'หมดอายุ',
-      'other': 'สถานะไม่พร้อมใช้งาน',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => 'ไม่ได้บันทึกการตั้งค่า';
@@ -1904,9 +1770,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get locations_automaticSelection => 'เลือกอัตโนมัติ';
 
   @override
-  String get locations_cities => 'เมือง';
-
-  @override
   String get locations_servers => 'เซิร์ฟเวอร์';
 
   @override
@@ -2013,9 +1876,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get billing_subscribe => 'สมัครใช้บริการ';
-
-  @override
-  String get billing_choosePlan => 'เลือกแพ็กเกจเพื่อดำเนินการต่อ';
 
   @override
   String get billing_monthly => 'รายเดือน';
@@ -2228,10 +2088,6 @@ class AppLocalizationsTh extends AppLocalizations {
       'การซื้อนี้เชื่อมโยงกับบัญชี FuzeVPN แล้ว ลงชื่อเข้าใช้บัญชีนั้นเพื่อใช้การสมัครสมาชิก';
 
   @override
-  String get guest_signOutWarning =>
-      'คุณสามารถกู้คืนการสมัครสมาชิกได้โดยกู้คืนการซื้อด้วยบัญชี Google Play เดิม';
-
-  @override
   String get guest_profileUnavailable =>
       'บัญชีของคุณเชื่อมโยงแล้ว ลงชื่อเข้าใช้เพื่อดูและจัดการข้อมูล';
 
@@ -2284,9 +2140,6 @@ class AppLocalizationsTh extends AppLocalizations {
       'เลือกการสมัครสมาชิกเพื่อเปิดใช้งาน VPN ของคุณ';
 
   @override
-  String get welcome_viewPlans => 'ดูแพ็กเกจ';
-
-  @override
   String get google_continue => 'ดำเนินการต่อด้วย Google';
 
   @override
@@ -2336,9 +2189,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get google_confirmEmail => 'ยืนยันรหัส';
 
   @override
-  String get google_restart => 'เลือกบัญชี Google อื่น';
-
-  @override
   String get google_resume => 'ตรวจสอบความพยายามนี้';
 
   @override
@@ -2365,9 +2215,6 @@ class AppLocalizationsTh extends AppLocalizations {
       'ไม่สามารถยืนยันการยกเลิกได้ ลองยกเลิกอีกครั้งก่อนออกจากหน้าจอนี้';
 
   @override
-  String get google_cancelled => 'ยกเลิกการลงชื่อเข้าใช้ Google แล้ว';
-
-  @override
   String get google_selecting => 'เลือกบัญชี Google ของคุณ…';
 
   @override
@@ -2375,9 +2222,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get google_emailUnavailable => 'ส่งอีเมลยืนยันไม่ได้ โปรดลองภายหลัง';
-
-  @override
-  String get google_emailSent => 'ส่งอีเมลยืนยันแล้ว ตรวจสอบกล่องจดหมาย';
 
   @override
   String get google_rateLimited => 'โปรดรอก่อนลองอีกครั้ง';

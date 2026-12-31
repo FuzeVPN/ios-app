@@ -87,9 +87,6 @@ class AppLocalizationsSo extends AppLocalizations {
   String get nav_account => 'Akoon';
 
   @override
-  String get nav_devices => 'Aaladaha';
-
-  @override
   String get nav_settings => 'Dejinta';
 
   @override
@@ -239,9 +236,6 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get connection_subtitle => 'Dooro goob, kadibna shid VPN-kaaga.';
-
-  @override
-  String get connection_prepare => 'Diyaar ma u tahay inaad ku xidhanto?';
 
   @override
   String get connection_advancedOptions => 'Doorashooyin horumarsan';
@@ -501,22 +495,10 @@ class AppLocalizationsSo extends AppLocalizations {
       'Marka barnaamijka la xidho, VPN-ku ma joogsado. Si aad u joojiso, isticmaal “Jooji”.';
 
   @override
-  String get locations_none => 'Hadda ma jiraan goobo la heli karo.';
-
-  @override
   String get locations_available => 'Dooro goobtaada xigta.';
 
   @override
   String get locations_selected => 'Goobta la doortay';
-
-  @override
-  String get locations_select => 'Dooro goobtan';
-
-  @override
-  String get locations_lockedTunnel => 'Jooji VPN-ka si aad goobta u beddesho.';
-
-  @override
-  String get locations_lockedMigration => 'Sug ilaa beddelka goobta dhammaado.';
 
   @override
   String get devices_title => 'Aaladahaaga';
@@ -610,18 +592,6 @@ class AppLocalizationsSo extends AppLocalizations {
   String get language_system => 'Luqadda aaladda';
 
   @override
-  String get language_fr => 'Français';
-
-  @override
-  String get language_en => 'English';
-
-  @override
-  String get language_es => 'Español';
-
-  @override
-  String get language_de => 'Deutsch';
-
-  @override
   String get dialog_removeDevice => 'Ka saar aaladdan?';
 
   @override
@@ -665,58 +635,15 @@ class AppLocalizationsSo extends AppLocalizations {
   String get notice_close => 'Xir farriinta';
 
   @override
-  String get notice_sessionExpired_title => 'Fadhigu wuu dhacay';
-
-  @override
   String get notice_sessionExpired_message =>
       'Fadhigaagu wuu dhacay. Mar kale soo gal.';
-
-  @override
-  String get notice_connectionFailed_title => 'Xidhiidhku wuu fashilmay';
 
   @override
   String get notice_invalidCredentials_message =>
       'Cinwaanka iimaylka ama erayga sirta ma sax aha.';
 
   @override
-  String get notice_emailVerification_title =>
-      'Xaqiijinta iimaylka ayaa loo baahan yahay';
-
-  @override
-  String get notice_emailVerification_message =>
-      'Xaqiiji cinwaanka iimaylkaaga ka hor intaadan aalad VPN ah ku darin.';
-
-  @override
-  String get notice_rateLimited_title => 'Isku dayo aad u badan';
-
-  @override
   String get notice_deviceLimit_title => 'Xadka aaladaha waa la gaaray';
-
-  @override
-  String get notice_deviceLimit_message =>
-      'Ka saar aalad hadda jirta ka hor intaadan mid kale ku darin.';
-
-  @override
-  String get notice_identityRenewal_title =>
-      'Aqoonsiga VPN waa in la cusboonaysiiyaa';
-
-  @override
-  String get notice_identityRenewal_message =>
-      'Aqoonsigan waa la tirtiray. Samee aqoonsi cusub oo maxalli ah.';
-
-  @override
-  String get notice_migrationPending_title => 'Beddelka goobta ayaa socda';
-
-  @override
-  String get notice_migrationPending_message =>
-      'Beddel goob ayaa hore u socda.';
-
-  @override
-  String get notice_migrationBlocked_title => 'Beddelka goobta waa la xannibay';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      'Beddelka goobta wuxuu u baahan yahay faragelin dhinaca server-ka ah. Mar dambe isku day ama la xiriir taageerada.';
 
   @override
   String get notice_targetUnavailable_title =>
@@ -727,43 +654,11 @@ class AppLocalizationsSo extends AppLocalizations {
       'Server-kan si ku meel gaar ah looma heli karo.';
 
   @override
-  String get notice_networkUnavailable_title =>
-      'Xidhiidhka internetka lama heli karo';
-
-  @override
-  String get notice_networkUnavailable_message =>
-      'Hubi xidhiidhkaaga, kadibna isku day mar kale.';
-
-  @override
   String get notice_permissionDenied_title => 'Oggolaanshaha VPN waa la diiday';
 
   @override
   String get notice_permissionDenied_message =>
       'Mar kale bilow xidhiidhka, kadibna aqbal codsiga oggolaanshaha Android.';
-
-  @override
-  String get notice_wireguardTimeout_title => 'Server-ku ma jawaabayo';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'Xidhiidhka WireGuard waqti badan ayuu qaatay. Isku day mar kale ama dooro goob kale.';
-
-  @override
-  String get notice_tlsFailed_title => 'Xidhiidhka ammaanka ah waa la diiday';
-
-  @override
-  String get notice_tlsFailed_message =>
-      'Server-ku ma aqbalin xidhiidhka OpenVPN. Isku day mar kale. Haddii dhibaatadu sii socoto, samee baaritaan.';
-
-  @override
-  String get notice_tunRejected_title => 'Android wuu diiday interface-ka VPN';
-
-  @override
-  String get notice_tunRejected_message =>
-      'Android wuxuu diiday habaynta shabakadda ee OpenVPN uu codsaday.';
-
-  @override
-  String get notice_openvpnStart_title => 'OpenVPN lama bilaabi karin';
 
   @override
   String get notice_openvpnStart_message =>
@@ -773,9 +668,6 @@ class AppLocalizationsSo extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return 'Koodhka baaritaanka: $code';
   }
-
-  @override
-  String get notice_generic_title => 'Xidhiidhka VPN wuu fashilmay';
 
   @override
   String get notice_generic_message =>
@@ -1511,10 +1403,6 @@ class AppLocalizationsSo extends AppLocalizations {
   String get protection_dialogTitle => 'Deji ilaalinta shabakadda';
 
   @override
-  String get protection_dialogMessage =>
-      'Android ayaa maamula “VPN had iyo jeer” iyo xannibidda xidhiidhada ka baxsan VPN-ka. Hubi in FuzeVPN la doortay, kadibna dejinta nidaamka ka shid xannibaadda.';
-
-  @override
   String get protection_dialogOpen => 'Fur dejinta';
 
   @override
@@ -1708,17 +1596,6 @@ class AppLocalizationsSo extends AppLocalizations {
   String get locations_noP2pHint => 'Hadda P2P lagama oggola server kasta.';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count goob',
-      one: '$count goob',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => 'Goob lama helin';
 
   @override
@@ -1772,18 +1649,6 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get diagnostics_heading => 'Garo dhibaatada xidhiidhka';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': 'La heli karo',
-      'pending': 'Diyaarinaya',
-      'revoked': 'La saaray',
-      'expired': 'Dhacay',
-      'other': 'Xaaladda lama heli karo',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => 'Doorashada lama kaydin';
@@ -1962,9 +1827,6 @@ class AppLocalizationsSo extends AppLocalizations {
   String get locations_automaticSelection => 'Doorasho toos ah';
 
   @override
-  String get locations_cities => 'Magaalooyin';
-
-  @override
   String get locations_servers => 'Serverro';
 
   @override
@@ -2072,9 +1934,6 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get billing_subscribe => 'Isdiiwaangeli';
-
-  @override
-  String get billing_choosePlan => 'Dooro qorshe si aad u sii waddo.';
 
   @override
   String get billing_monthly => 'Bille';
@@ -2293,10 +2152,6 @@ class AppLocalizationsSo extends AppLocalizations {
       'Iibsigan horeba waxaa lagu xiriiriyay akoon FuzeVPN ah. Soo gal akoonkaas si aad u gasho isdiiwaangelintaada.';
 
   @override
-  String get guest_signOutWarning =>
-      'Isdiiwaangelintaada waad dib u heli kartaa adigoo iibsiyada soo celinaya isla akoonka Google Play.';
-
-  @override
   String get guest_profileUnavailable =>
       'Akoonkaaga horeba waa la xiriiriyay. Soo gal si aad u aragto oo aad u maamusho macluumaadkaaga.';
 
@@ -2349,9 +2204,6 @@ class AppLocalizationsSo extends AppLocalizations {
       'Dooro isdiiwaangelin si aad VPN-kaaga u shido.';
 
   @override
-  String get welcome_viewPlans => 'Eeg qorshayaasha';
-
-  @override
   String get google_continue => 'Ku sii wad Google';
 
   @override
@@ -2401,9 +2253,6 @@ class AppLocalizationsSo extends AppLocalizations {
   String get google_confirmEmail => 'Xaqiiji koodhka';
 
   @override
-  String get google_restart => 'Dooro akoon Google kale';
-
-  @override
   String get google_resume => 'Hubi isku daygan';
 
   @override
@@ -2431,9 +2280,6 @@ class AppLocalizationsSo extends AppLocalizations {
       'Joojinta lama xaqiijin karin. Mar kale isku day inaad iska daayso ka hor intaadan shaashaddan ka bixin.';
 
   @override
-  String get google_cancelled => 'Soo galitaanka Google waa la joojiyay.';
-
-  @override
   String get google_selecting => 'Dooro akoonkaaga Google…';
 
   @override
@@ -2442,10 +2288,6 @@ class AppLocalizationsSo extends AppLocalizations {
   @override
   String get google_emailUnavailable =>
       'Iimaylka xaqiijinta lama diri karin. Mar dambe isku day.';
-
-  @override
-  String get google_emailSent =>
-      'Iimaylka xaqiijinta waa la diray. Hubi sanduuqa iimaylkaaga.';
 
   @override
   String get google_rateLimited =>

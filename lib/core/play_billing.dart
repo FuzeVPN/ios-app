@@ -351,6 +351,8 @@ class BillingSubscription {
     this.provider,
     this.expiresAt,
   });
+
+  /// May be unknown to this version: [hasAccess] alone decides the rights.
   final String status;
   final bool hasAccess;
   final String? provider;
@@ -361,15 +363,7 @@ class BillingSubscription {
     final access = json['has_access'];
     final provider = json['provider'];
     final expiry = json['expires_at'];
-    if (!const [
-          'inactive',
-          'active',
-          'past_due',
-          'expired',
-          'canceled',
-          'withdrawn',
-        ].contains(status) ||
-        access is! bool ||
+    if (access is! bool ||
         (provider != null && provider is! String) ||
         (expiry != null &&
             (expiry is! String || DateTime.tryParse(expiry) == null))) {

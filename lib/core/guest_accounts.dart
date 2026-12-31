@@ -83,7 +83,7 @@ class GuestSessionResult {
     final userId = json['user_id'];
     if ((now != null && !session.expiresAt.isAfter(now)) ||
         userId is! String ||
-        !RegExp(r'^[A-Za-z0-9_-]{3,128}$').hasMatch(userId) ||
+        !isVpnIdentifier(userId) ||
         json['identity_kind'] != 'guest') {
       throw const FormatException('invalid_guest_session');
     }

@@ -56,7 +56,9 @@ class DiagnosticReceipt {
   final bool duplicate;
 }
 
-class DiagnosticReport implements DiagnosticReportView {
+/// Private construction by the service fixes content/identity before any send.
+/// JSON is the only payload sent or exported; caller maps are never retained.
+class DiagnosticReport {
   DiagnosticReport._({
     required this.reportId,
     required this.json,
@@ -71,15 +73,10 @@ class DiagnosticReport implements DiagnosticReportView {
     required this._collectedAt,
   });
 
-  @override
   final String reportId;
-  @override
   final String json;
-  @override
   final int byteLength;
-  @override
   final DateTime createdAt;
-  @override
   final int eventCount;
   final String reportType;
   final bool automatic;
@@ -88,8 +85,14 @@ class DiagnosticReport implements DiagnosticReportView {
   final int _generation;
   final int _collectedAt;
   final _Delivery _delivery = _Delivery();
-  @override
-  Map<String, Object?> toJson() => diagnosticJsonCopy(json);
+
+  /// The checks of [json], decoded once: the preview reads them each time it
+  /// is rebuilt.
+  late final List<Object?> checks = List.unmodifiable(
+    toJson()['checks'] as List? ?? const [],
+  );
+
+  Map<String, Object?> toJson() => jsonDecode(json) as Map<String, dynamic>;
   @override
   String toString() =>
       'DiagnosticReport(type: $reportType, bytes: $byteLength)';
@@ -372,8 +375,6 @@ class DiagnosticService extends ChangeNotifier {
     String? code,
     int? httpStatus,
     int? durationMs,
-    int? spanId,
-    int? parentSpanId,
   }) {
     if (_disposed) return;
     final now = _tick();
@@ -388,8 +389,6 @@ class DiagnosticService extends ChangeNotifier {
           code: code,
           httpStatus: httpStatus,
           durationMs: durationMs,
-          spanId: spanId,
-          parentSpanId: parentSpanId,
         ),
       ),
     );
@@ -495,16 +494,10 @@ class DiagnosticService extends ChangeNotifier {
     final now = _tick();
     _pruneEvents(now);
     final events = <Map<String, Object?>>[];
-    final spans = <int, int>{};
     final windowStart = max(0, now - eventWindowMs);
     if (full) {
       for (final entry in _events) {
-        final value = entry.event.toJson(entry.at - windowStart);
-        for (final key in const ['span_id', 'parent_span_id']) {
-          final id = value[key];
-          if (id is int) value[key] = spans.putIfAbsent(id, () => spans.length);
-        }
-        events.add(value);
+        events.add(entry.event.toJson(entry.at - windowStart));
       }
     }
     final sanitizedSnapshot = DiagnosticSnapshot.fromJson(snapshot).toJson();
@@ -546,34 +539,25 @@ class DiagnosticService extends ChangeNotifier {
       'truncated': full && (_droppedEvents > 0 || checks.length > 64),
       'dropped_events': full ? _droppedEvents : 0,
     };
-    final limit = full ? 512 * 1024 : 8192;
-    while (true) {
-      final json = jsonEncode(payload);
-      final byteLength = utf8.encode(json).length;
-      if (byteLength <= limit) {
-        return DiagnosticReport._(
-          reportId: id,
-          json: json,
-          byteLength: byteLength,
-          createdAt: created,
-          eventCount: events.length,
-          reportType: full ? 'full' : 'simple',
-          automatic: automatic,
-          owner: _owner,
-          account: _account,
-          generation: _generation,
-          collectedAt: now,
-        );
-      }
-      if (events.isEmpty) throw const DiagnosticFailure('report_too_large');
-      events.removeAt(0);
-      payload['dropped_events'] = min(
-        1000000,
-        (payload['dropped_events']! as int) + 1,
-      );
-      payload['truncated'] = true;
-      if (events.isEmpty) payload.remove('events');
+    final json = jsonEncode(payload);
+    final byteLength = utf8.encode(json).length;
+    // The caps on events and checks keep every report far below its limit.
+    if (byteLength > (full ? 512 * 1024 : 8192)) {
+      throw const DiagnosticFailure('report_too_large');
     }
+    return DiagnosticReport._(
+      reportId: id,
+      json: json,
+      byteLength: byteLength,
+      createdAt: created,
+      eventCount: events.length,
+      reportType: full ? 'full' : 'simple',
+      automatic: automatic,
+      owner: _owner,
+      account: _account,
+      generation: _generation,
+      collectedAt: now,
+    );
   }
 
   Future<void> sendManual(DiagnosticReport report) async {

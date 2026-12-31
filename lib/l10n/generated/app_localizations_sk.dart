@@ -86,9 +86,6 @@ class AppLocalizationsSk extends AppLocalizations {
   String get nav_account => 'Účet';
 
   @override
-  String get nav_devices => 'Zariadenia';
-
-  @override
   String get nav_settings => 'Nastavenia';
 
   @override
@@ -238,9 +235,6 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get connection_subtitle => 'Vyberte lokalitu a potom zapnite VPN.';
-
-  @override
-  String get connection_prepare => 'Pripravení na pripojenie?';
 
   @override
   String get connection_advancedOptions => 'Rozšírené možnosti';
@@ -494,25 +488,10 @@ class AppLocalizationsSk extends AppLocalizations {
       'Zatvorenie aplikácie nezastaví VPN. Na zastavenie použite možnosť Odpojiť.';
 
   @override
-  String get locations_none =>
-      'Momentálne nie sú k dispozícii žiadne lokality.';
-
-  @override
   String get locations_available => 'Vyberte ďalšiu lokalitu.';
 
   @override
   String get locations_selected => 'Vybraná lokalita';
-
-  @override
-  String get locations_select => 'Vybrať túto lokalitu';
-
-  @override
-  String get locations_lockedTunnel =>
-      'Ak chcete zmeniť lokalitu, odpojte VPN.';
-
-  @override
-  String get locations_lockedMigration =>
-      'Počkajte, kým sa zmena lokality dokončí.';
 
   @override
   String get devices_title => 'Vaše zariadenia';
@@ -606,18 +585,6 @@ class AppLocalizationsSk extends AppLocalizations {
   String get language_system => 'Jazyk zariadenia';
 
   @override
-  String get language_fr => 'Français';
-
-  @override
-  String get language_en => 'English';
-
-  @override
-  String get language_es => 'Español';
-
-  @override
-  String get language_de => 'Deutsch';
-
-  @override
   String get dialog_removeDevice => 'Odstrániť toto zariadenie?';
 
   @override
@@ -661,55 +628,15 @@ class AppLocalizationsSk extends AppLocalizations {
   String get notice_close => 'Zavrieť správu';
 
   @override
-  String get notice_sessionExpired_title => 'Relácia vypršala';
-
-  @override
   String get notice_sessionExpired_message =>
       'Vaša relácia vypršala. Prihláste sa znova.';
-
-  @override
-  String get notice_connectionFailed_title => 'Pripojenie zlyhalo';
 
   @override
   String get notice_invalidCredentials_message =>
       'Nesprávna e-mailová adresa alebo heslo.';
 
   @override
-  String get notice_emailVerification_title => 'Vyžaduje sa potvrdenie e-mailu';
-
-  @override
-  String get notice_emailVerification_message =>
-      'Pred pridaním zariadenia VPN potvrďte svoju e-mailovú adresu.';
-
-  @override
-  String get notice_rateLimited_title => 'Príliš veľa pokusov';
-
-  @override
   String get notice_deviceLimit_title => 'Dosiahnutý limit zariadení';
-
-  @override
-  String get notice_deviceLimit_message =>
-      'Pred pridaním ďalšieho zariadenia odstráňte jedno existujúce.';
-
-  @override
-  String get notice_identityRenewal_title => 'Identitu VPN je potrebné obnoviť';
-
-  @override
-  String get notice_identityRenewal_message =>
-      'Táto identita bola odstránená. Vytvorte novú lokálnu identitu.';
-
-  @override
-  String get notice_migrationPending_title => 'Prebieha zmena lokality';
-
-  @override
-  String get notice_migrationPending_message => 'Zmena lokality už prebieha.';
-
-  @override
-  String get notice_migrationBlocked_title => 'Zmena lokality je zablokovaná';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      'Zmena lokality vyžaduje zásah na serveri. Skúste to neskôr alebo kontaktujte podporu.';
 
   @override
   String get notice_targetUnavailable_title => 'Server je dočasne nedostupný';
@@ -717,14 +644,6 @@ class AppLocalizationsSk extends AppLocalizations {
   @override
   String get notice_targetUnavailable_message =>
       'Tento server je dočasne nedostupný.';
-
-  @override
-  String get notice_networkUnavailable_title =>
-      'Internetové pripojenie nie je k dispozícii';
-
-  @override
-  String get notice_networkUnavailable_message =>
-      'Skontrolujte pripojenie a skúste to znova.';
 
   @override
   String get notice_permissionDenied_title =>
@@ -735,30 +654,6 @@ class AppLocalizationsSk extends AppLocalizations {
       'Spustite pripojenie znova a potvrďte žiadosť systému Android o oprávnenie.';
 
   @override
-  String get notice_wireguardTimeout_title => 'Server neodpovedá';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'Pripojenie WireGuard trvalo príliš dlho. Skúste to znova alebo vyberte inú lokalitu.';
-
-  @override
-  String get notice_tlsFailed_title => 'Zabezpečené pripojenie bolo odmietnuté';
-
-  @override
-  String get notice_tlsFailed_message =>
-      'Server neprijal pripojenie OpenVPN. Skúste to znova. Ak problém pretrváva, spustite diagnostiku.';
-
-  @override
-  String get notice_tunRejected_title => 'Android odmietol rozhranie VPN';
-
-  @override
-  String get notice_tunRejected_message =>
-      'Android odmietol sieťovú konfiguráciu, ktorú požadoval OpenVPN.';
-
-  @override
-  String get notice_openvpnStart_title => 'OpenVPN sa nepodarilo spustiť';
-
-  @override
   String get notice_openvpnStart_message =>
       'Modul OpenVPN sa nepodarilo úplne spustiť. Skúste to znova. Ak problém pretrváva, kontaktujte podporu.';
 
@@ -766,9 +661,6 @@ class AppLocalizationsSk extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return 'Diagnostický kód: $code';
   }
-
-  @override
-  String get notice_generic_title => 'VPN pripojenie zlyhalo';
 
   @override
   String get notice_generic_message => 'Došlo k chybe. Skúste to neskôr.';
@@ -1477,10 +1369,6 @@ class AppLocalizationsSk extends AppLocalizations {
   String get protection_dialogTitle => 'Nastavenie ochrany siete';
 
   @override
-  String get protection_dialogMessage =>
-      'Systém Android spravuje vždy zapnutú VPN a blokovanie pripojení bez VPN. Skontrolujte, či je vybraná aplikácia FuzeVPN, a v systémových nastaveniach zapnite blokovanie.';
-
-  @override
   String get protection_dialogOpen => 'Otvoriť nastavenia';
 
   @override
@@ -1676,18 +1564,6 @@ class AppLocalizationsSk extends AppLocalizations {
       'P2P momentálne nie je povolené na žiadnom serveri.';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count lokalít',
-      few: '$count lokality',
-      one: '$count lokalita',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => 'Nenašli sa žiadne lokality';
 
   @override
@@ -1741,18 +1617,6 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get diagnostics_heading => 'Zistite príčinu problému s pripojením';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': 'Dostupné',
-      'pending': 'Príprava',
-      'revoked': 'Odstránené',
-      'expired': 'Platnosť vypršala',
-      'other': 'Stav nie je k dispozícii',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => 'Nastavenie sa neuložilo';
@@ -1930,9 +1794,6 @@ class AppLocalizationsSk extends AppLocalizations {
   String get locations_automaticSelection => 'Automatický výber';
 
   @override
-  String get locations_cities => 'Mestá';
-
-  @override
   String get locations_servers => 'Servery';
 
   @override
@@ -2043,9 +1904,6 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get billing_subscribe => 'Predplatiť';
-
-  @override
-  String get billing_choosePlan => 'Ak chcete pokračovať, vyberte si plán.';
 
   @override
   String get billing_monthly => 'Mesačne';
@@ -2261,10 +2119,6 @@ class AppLocalizationsSk extends AppLocalizations {
       'Tento nákup je už prepojený s účtom FuzeVPN. Ak chcete získať prístup k predplatnému, prihláste sa do tohto účtu.';
 
   @override
-  String get guest_signOutWarning =>
-      'Predplatné získate späť obnovením nákupov pomocou rovnakého účtu Google Play.';
-
-  @override
   String get guest_profileUnavailable =>
       'Váš účet je už prepojený. Prihláste sa, aby ste si mohli zobraziť a spravovať svoje údaje.';
 
@@ -2317,9 +2171,6 @@ class AppLocalizationsSk extends AppLocalizations {
       'Ak chcete aktivovať VPN, vyberte si predplatné.';
 
   @override
-  String get welcome_viewPlans => 'Zobraziť plány';
-
-  @override
   String get google_continue => 'Pokračovať cez Google';
 
   @override
@@ -2369,9 +2220,6 @@ class AppLocalizationsSk extends AppLocalizations {
   String get google_confirmEmail => 'Potvrdiť kód';
 
   @override
-  String get google_restart => 'Vybrať iný účet Google';
-
-  @override
   String get google_resume => 'Skontrolovať tento pokus';
 
   @override
@@ -2399,9 +2247,6 @@ class AppLocalizationsSk extends AppLocalizations {
       'Zrušenie sa nepodarilo potvrdiť. Skúste zrušenie zopakovať, skôr než opustíte túto obrazovku.';
 
   @override
-  String get google_cancelled => 'Prihlásenie cez Google bolo zrušené.';
-
-  @override
   String get google_selecting => 'Vyberte si účet Google…';
 
   @override
@@ -2410,10 +2255,6 @@ class AppLocalizationsSk extends AppLocalizations {
   @override
   String get google_emailUnavailable =>
       'Potvrdzovací e-mail sa nepodarilo odoslať. Skúste to neskôr.';
-
-  @override
-  String get google_emailSent =>
-      'Potvrdzovací e-mail bol odoslaný. Skontrolujte si doručenú poštu.';
 
   @override
   String get google_rateLimited => 'Počkajte, prosím, a skúste to znova.';

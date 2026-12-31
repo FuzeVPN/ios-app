@@ -10,11 +10,6 @@ extension AppCopyContext on BuildContext {
     String key, {
     Map<String, Object?> arguments = const <String, Object?>{},
   }) => AppCopy.resolve(AppLocalizations.of(this), key, arguments: arguments);
-
-  String get billingDeleteAccountWarning =>
-      copy('billing.deleteAccountWarning');
-  String get billingDeleteAccountContinue =>
-      copy('billing.deleteAccountContinue');
 }
 
 abstract final class AppCopy {
@@ -30,7 +25,7 @@ abstract final class AppCopy {
     int count() => arguments['count'] as int? ?? 0;
 
     final text = switch (key) {
-      'google.conflict' || 'google.identityConflict' => l10n.google_conflict,
+      'google.conflict' => l10n.google_conflict,
       // What native code sees of the phone's network after an account
       // action failed outside a notice (Google, subscription): the texts of
       // the guest and notice messages, which need no title.
@@ -79,8 +74,6 @@ abstract final class AppCopy {
       'smartDns.nextChange' => l10n.smartDns_nextChange(string('date')),
       'locations.changeActive' => l10n.locations_changeActive(string('name')),
       'locations.changeIdle' => l10n.locations_changeIdle(string('name')),
-      'devices.profileStatus' => l10n.devices_profileStatus(string('status')),
-      'locations.results' => l10n.locations_results(count()),
       'locations.addFavorite' => l10n.locations_addFavorite(string('name')),
       'locations.removeFavorite' => l10n.locations_removeFavorite(
         string('name'),

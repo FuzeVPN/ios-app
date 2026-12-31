@@ -86,9 +86,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get nav_account => 'অ্যাকাউন্ট';
 
   @override
-  String get nav_devices => 'ডিভাইস';
-
-  @override
   String get nav_settings => 'সেটিংস';
 
   @override
@@ -239,9 +236,6 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get connection_subtitle =>
       'একটি অবস্থান বেছে নিন, তারপর আপনার VPN চালু করুন।';
-
-  @override
-  String get connection_prepare => 'সংযুক্ত হতে প্রস্তুত?';
 
   @override
   String get connection_advancedOptions => 'উন্নত বিকল্পসমূহ';
@@ -495,24 +489,10 @@ class AppLocalizationsBn extends AppLocalizations {
       'অ্যাপ বন্ধ করলে VPN বন্ধ হয় না। এটি বন্ধ করতে “সংযোগ বিচ্ছিন্ন করুন” ব্যবহার করুন।';
 
   @override
-  String get locations_none => 'এই মুহূর্তে কোনো অবস্থান উপলব্ধ নেই।';
-
-  @override
   String get locations_available => 'আপনার পরবর্তী অবস্থান বেছে নিন।';
 
   @override
   String get locations_selected => 'নির্বাচিত অবস্থান';
-
-  @override
-  String get locations_select => 'এই অবস্থান বেছে নিন';
-
-  @override
-  String get locations_lockedTunnel =>
-      'অবস্থান পরিবর্তন করতে VPN-এর সংযোগ বিচ্ছিন্ন করুন।';
-
-  @override
-  String get locations_lockedMigration =>
-      'অবস্থান পরিবর্তন শেষ হওয়া পর্যন্ত অপেক্ষা করুন।';
 
   @override
   String get devices_title => 'আপনার ডিভাইসসমূহ';
@@ -606,18 +586,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get language_system => 'ডিভাইসের ভাষা';
 
   @override
-  String get language_fr => 'Français';
-
-  @override
-  String get language_en => 'English';
-
-  @override
-  String get language_es => 'Español';
-
-  @override
-  String get language_de => 'Deutsch';
-
-  @override
   String get dialog_removeDevice => 'এই ডিভাইসটি সরাতে চান?';
 
   @override
@@ -661,56 +629,15 @@ class AppLocalizationsBn extends AppLocalizations {
   String get notice_close => 'বার্তাটি বন্ধ করুন';
 
   @override
-  String get notice_sessionExpired_title => 'সেশনের মেয়াদ শেষ হয়েছে';
-
-  @override
   String get notice_sessionExpired_message =>
       'আপনার সেশনের মেয়াদ শেষ হয়েছে। আবার সাইন ইন করুন।';
-
-  @override
-  String get notice_connectionFailed_title => 'সংযোগ ব্যর্থ হয়েছে';
 
   @override
   String get notice_invalidCredentials_message =>
       'ইমেল ঠিকানা বা পাসওয়ার্ড ভুল।';
 
   @override
-  String get notice_emailVerification_title => 'ইমেল নিশ্চিত করা প্রয়োজন';
-
-  @override
-  String get notice_emailVerification_message =>
-      'VPN ডিভাইস যোগ করার আগে আপনার ইমেল ঠিকানা নিশ্চিত করুন।';
-
-  @override
-  String get notice_rateLimited_title => 'অনেকবার চেষ্টা করা হয়েছে';
-
-  @override
   String get notice_deviceLimit_title => 'ডিভাইসের সীমা পূর্ণ হয়েছে';
-
-  @override
-  String get notice_deviceLimit_message =>
-      'অন্য একটি ডিভাইস যোগ করার আগে বিদ্যমান একটি ডিভাইস সরান।';
-
-  @override
-  String get notice_identityRenewal_title => 'VPN পরিচয় নবায়ন করতে হবে';
-
-  @override
-  String get notice_identityRenewal_message =>
-      'এই পরিচয়টি সরানো হয়েছে। একটি নতুন স্থানীয় পরিচয় তৈরি করুন।';
-
-  @override
-  String get notice_migrationPending_title => 'অবস্থান পরিবর্তন চলছে';
-
-  @override
-  String get notice_migrationPending_message =>
-      'একটি অবস্থান পরিবর্তন ইতিমধ্যে চলছে।';
-
-  @override
-  String get notice_migrationBlocked_title => 'অবস্থান পরিবর্তন আটকে গেছে';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      'অবস্থান পরিবর্তনের জন্য সার্ভারের হস্তক্ষেপ প্রয়োজন। পরে আবার চেষ্টা করুন বা সহায়তা টিমের সঙ্গে যোগাযোগ করুন।';
 
   @override
   String get notice_targetUnavailable_title => 'সার্ভার সাময়িকভাবে উপলব্ধ নেই';
@@ -718,13 +645,6 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get notice_targetUnavailable_message =>
       'এই সার্ভারটি সাময়িকভাবে উপলব্ধ নেই।';
-
-  @override
-  String get notice_networkUnavailable_title => 'ইন্টারনেট সংযোগ নেই';
-
-  @override
-  String get notice_networkUnavailable_message =>
-      'আপনার সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।';
 
   @override
   String get notice_permissionDenied_title =>
@@ -735,31 +655,6 @@ class AppLocalizationsBn extends AppLocalizations {
       'আবার সংযোগ শুরু করুন এবং Android-এর অনুমতির অনুরোধটি গ্রহণ করুন।';
 
   @override
-  String get notice_wireguardTimeout_title => 'সার্ভার সাড়া দিচ্ছে না';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'WireGuard সংযোগে অনেক সময় লেগেছে। আবার চেষ্টা করুন বা অন্য একটি অবস্থান বেছে নিন।';
-
-  @override
-  String get notice_tlsFailed_title => 'নিরাপদ সংযোগ প্রত্যাখ্যান করা হয়েছে';
-
-  @override
-  String get notice_tlsFailed_message =>
-      'সার্ভার OpenVPN সংযোগ গ্রহণ করেনি। আবার চেষ্টা করুন। সমস্যা চলতে থাকলে ডায়াগনস্টিকস চালান।';
-
-  @override
-  String get notice_tunRejected_title =>
-      'Android VPN ইন্টারফেস প্রত্যাখ্যান করেছে';
-
-  @override
-  String get notice_tunRejected_message =>
-      'OpenVPN-এর অনুরোধ করা নেটওয়ার্ক কনফিগারেশন Android প্রত্যাখ্যান করেছে।';
-
-  @override
-  String get notice_openvpnStart_title => 'OpenVPN শুরু করা যায়নি';
-
-  @override
   String get notice_openvpnStart_message =>
       'OpenVPN ইঞ্জিন চালু হওয়া শেষ করতে পারেনি। আবার চেষ্টা করুন। সমস্যা চলতে থাকলে সহায়তা টিমের সঙ্গে যোগাযোগ করুন।';
 
@@ -767,9 +662,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return 'ডায়াগনস্টিক কোড: $code';
   }
-
-  @override
-  String get notice_generic_title => 'VPN সংযোগ ব্যর্থ হয়েছে';
 
   @override
   String get notice_generic_message =>
@@ -1480,10 +1372,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get protection_dialogTitle => 'নেটওয়ার্ক সুরক্ষা সেট আপ করুন';
 
   @override
-  String get protection_dialogMessage =>
-      'Android সর্বদা-চালু VPN এবং VPN-এর বাইরের সংযোগ ব্লক করা পরিচালনা করে। FuzeVPN নির্বাচিত আছে কি না তা পরীক্ষা করুন এবং সিস্টেম সেটিংসে ব্লক করা চালু করুন।';
-
-  @override
   String get protection_dialogOpen => 'সেটিংস খুলুন';
 
   @override
@@ -1678,17 +1566,6 @@ class AppLocalizationsBn extends AppLocalizations {
       'এই মুহূর্তে কোনো সার্ভারে P2P অনুমোদিত নয়।';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$countটি অবস্থান',
-      one: '$countটি অবস্থান',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => 'কোনো অবস্থান পাওয়া যায়নি';
 
   @override
@@ -1741,18 +1618,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get diagnostics_heading => 'সংযোগের সমস্যা বুঝুন';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': 'উপলব্ধ',
-      'pending': 'প্রস্তুত হচ্ছে',
-      'revoked': 'সরানো হয়েছে',
-      'expired': 'মেয়াদ শেষ',
-      'other': 'অবস্থা উপলব্ধ নেই',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => 'পছন্দ সংরক্ষিত হয়নি';
@@ -1931,9 +1796,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get locations_automaticSelection => 'স্বয়ংক্রিয় নির্বাচন';
 
   @override
-  String get locations_cities => 'শহর';
-
-  @override
   String get locations_servers => 'সার্ভার';
 
   @override
@@ -2041,9 +1903,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get billing_subscribe => 'সাবস্ক্রাইব করুন';
-
-  @override
-  String get billing_choosePlan => 'চালিয়ে যেতে একটি প্ল্যান বেছে নিন।';
 
   @override
   String get billing_monthly => 'মাসিক';
@@ -2260,10 +2119,6 @@ class AppLocalizationsBn extends AppLocalizations {
       'এই কেনাকাটা ইতিমধ্যে একটি FuzeVPN অ্যাকাউন্টের সঙ্গে যুক্ত। সাবস্ক্রিপশন ব্যবহার করতে সেই অ্যাকাউন্টে সাইন ইন করুন।';
 
   @override
-  String get guest_signOutWarning =>
-      'একই Google Play অ্যাকাউন্ট দিয়ে কেনাকাটা পুনরুদ্ধার করে আপনি আপনার সাবস্ক্রিপশন ফিরে পেতে পারবেন।';
-
-  @override
   String get guest_profileUnavailable =>
       'আপনার অ্যাকাউন্ট ইতিমধ্যে যুক্ত। বিবরণ দেখতে ও পরিচালনা করতে সাইন ইন করুন।';
 
@@ -2316,9 +2171,6 @@ class AppLocalizationsBn extends AppLocalizations {
       'আপনার VPN সক্রিয় করতে একটি সাবস্ক্রিপশন বেছে নিন।';
 
   @override
-  String get welcome_viewPlans => 'প্ল্যান দেখুন';
-
-  @override
   String get google_continue => 'Google দিয়ে চালিয়ে যান';
 
   @override
@@ -2368,9 +2220,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get google_confirmEmail => 'কোড নিশ্চিত করুন';
 
   @override
-  String get google_restart => 'অন্য Google অ্যাকাউন্ট বেছে নিন';
-
-  @override
   String get google_resume => 'এই চেষ্টা যাচাই করুন';
 
   @override
@@ -2398,9 +2247,6 @@ class AppLocalizationsBn extends AppLocalizations {
       'বাতিল করা নিশ্চিত করা যায়নি। এই স্ক্রিন ছাড়ার আগে আবার বাতিল করার চেষ্টা করুন।';
 
   @override
-  String get google_cancelled => 'Google সাইন ইন বাতিল হয়েছে।';
-
-  @override
   String get google_selecting => 'আপনার Google অ্যাকাউন্ট বেছে নিন…';
 
   @override
@@ -2409,10 +2255,6 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get google_emailUnavailable =>
       'নিশ্চিতকরণ ইমেল পাঠানো যায়নি। পরে আবার চেষ্টা করুন।';
-
-  @override
-  String get google_emailSent =>
-      'নিশ্চিতকরণ ইমেল পাঠানো হয়েছে। আপনার ইনবক্স দেখুন।';
 
   @override
   String get google_rateLimited => 'আবার চেষ্টা করার আগে একটু অপেক্ষা করুন।';

@@ -31,8 +31,9 @@ abstract interface class AccountDeletionRepository {
 abstract interface class ApiConnectionReuse {
   /// Once a tunnel has stopped, a connection opened through it has no address
   /// left. iOS may report nothing: a request sent on it then waits for its
-  /// whole timeout. The next request opens a connection of its own; requests
-  /// in flight are left alone.
+  /// whole timeout. The same holds for a connection kept while iOS suspended
+  /// the app. The next request opens a connection of its own; requests in
+  /// flight are left alone.
   void dropIdleConnections();
 }
 

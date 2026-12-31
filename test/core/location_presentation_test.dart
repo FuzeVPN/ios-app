@@ -68,6 +68,38 @@ void main() {
     expect(normalizeLocationSearch('Mu\u0308nchen'), 'munchen');
     expect(normalizeLocationSearch('東京'), '東京');
   });
+  test('a search keeps exact country codes first, then every matching row', () {
+    final catalogue = [
+      for (final (id, country, city) in const [
+        ('ua', 'UA', 'Kyiv'),
+        ('gb', 'UK', 'London'),
+        ('br', 'BR', 'São Paulo'),
+        ('jp', 'JP', '東京'),
+        ('gb2', 'GB', 'Ukfield'),
+        ('fr', 'FR', 'Saint-Étienne'),
+        ('us', 'US', 'St. Paul'),
+      ])
+        Location(id: id, city: city, countryCode: country, displayName: id),
+    ];
+    for (final (query, ids) in const [
+      ('', 'ua gb br jp gb2 fr us'),
+      ('---', 'ua gb br jp gb2 fr us'),
+      ('UK', 'gb gb2 ua'),
+      ('paul', 'br us'),
+      ('paulo bresil', 'br'),
+      ('BRÉSIL, são', 'br'),
+      ('Sa\u0303o', 'br'),
+      ('étienne', 'fr'),
+      ('東京', 'jp'),
+      ('paul suisse', ''),
+    ]) {
+      expect(
+        searchLocations(catalogue, query, 'fr').map((row) => row.id).join(' '),
+        ids,
+        reason: query,
+      );
+    }
+  });
   test('every declared flag exists locally including all language flags', () {
     expect(
       bundledCountryFlags,

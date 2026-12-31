@@ -38,4 +38,12 @@ void main() {
       expect(reads, lessThanOrEqualTo(2 * (servers.length - 1)));
     },
   );
+
+  test('grouping normalizes each server label only once', () {
+    final servers = List.generate(256, (i) => _Server(256 - i));
+    final group = groupLocations(servers, languageCode: 'en').single;
+    final reads = [for (final server in servers) server.reads];
+    expect(group.servers, servers.reversed);
+    expect(reads, everyElement(lessThanOrEqualTo(1)));
+  });
 }

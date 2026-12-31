@@ -23,7 +23,6 @@
   "nav_connection": "การเชื่อมต่อ",
   "nav_locations": "ตำแหน่ง",
   "nav_account": "บัญชี",
-  "nav_devices": "อุปกรณ์",
   "nav_settings": "การตั้งค่า",
   "action_refresh": "รีเฟรช",
   "auth_tab_login": "เข้าสู่ระบบ",
@@ -81,7 +80,6 @@
   "passwordReset_send": "ส่งลิงก์",
   "connection_title": "การเชื่อมต่อของคุณ",
   "connection_subtitle": "เลือกตำแหน่ง แล้วเปิด VPN ของคุณ",
-  "connection_prepare": "พร้อมเชื่อมต่อหรือยัง",
   "connection_advancedOptions": "ตัวเลือกขั้นสูง",
   "splitTunnel_title": "แอปที่อยู่นอก VPN",
   "splitTunnel_allInVpn": "แอปทั้งหมดใช้ VPN",
@@ -155,12 +153,8 @@
   "status_idle": "ตัดการเชื่อมต่อแล้ว",
   "status_idleDetail": "เชื่อมต่อ VPN เพื่อปกป้องการเชื่อมต่อของคุณ",
   "trust_note": "การปิดแอปจะไม่หยุด VPN หากต้องการหยุด ให้เลือกตัดการเชื่อมต่อ",
-  "locations_none": "ขณะนี้ไม่มีตำแหน่งที่พร้อมใช้งาน",
   "locations_available": "เลือกตำแหน่งถัดไปของคุณ",
   "locations_selected": "ตำแหน่งที่เลือก",
-  "locations_select": "เลือกตำแหน่งนี้",
-  "locations_lockedTunnel": "ตัดการเชื่อมต่อ VPN เพื่อเปลี่ยนตำแหน่ง",
-  "locations_lockedMigration": "รอให้การเปลี่ยนตำแหน่งเสร็จสิ้น",
   "devices_title": "อุปกรณ์ของคุณ",
   "devices_used": "อุปกรณ์ {count} / {limit} เครื่อง",
   "devices_refresh": "รีเฟรชอุปกรณ์",
@@ -195,10 +189,6 @@
   "theme_light": "สว่าง",
   "theme_dark": "มืด",
   "language_system": "ภาษาของอุปกรณ์",
-  "language_fr": "Français",
-  "language_en": "English",
-  "language_es": "Español",
-  "language_de": "Deutsch",
   "dialog_removeDevice": "นำอุปกรณ์นี้ออกใช่ไหม",
   "dialog_removeCurrent": "อุปกรณ์นี้จะตัดการเชื่อมต่อจาก VPN และไม่สามารถเข้าถึงได้อีก ข้อมูลการเชื่อมต่อ VPN จะถูกลบหลังจากเซิร์ฟเวอร์ยืนยัน",
   "dialog_removeOther": "การเข้าถึง VPN ของ “{name}” จะถูกเพิกถอน การดำเนินการนี้ย้อนกลับไม่ได้",
@@ -212,37 +202,15 @@
   "action_update": "อัปเดต",
   "action_signOut": "ออกจากระบบ",
   "notice_close": "ปิดข้อความ",
-  "notice_sessionExpired_title": "เซสชันหมดอายุ",
   "notice_sessionExpired_message": "เซสชันของคุณหมดอายุแล้ว เข้าสู่ระบบอีกครั้ง",
-  "notice_connectionFailed_title": "เชื่อมต่อล้มเหลว",
   "notice_invalidCredentials_message": "ที่อยู่อีเมลหรือรหัสผ่านไม่ถูกต้อง",
-  "notice_emailVerification_title": "ต้องยืนยันอีเมล",
-  "notice_emailVerification_message": "ยืนยันที่อยู่อีเมลก่อนเพิ่มอุปกรณ์ VPN",
-  "notice_rateLimited_title": "พยายามมากเกินไป",
   "notice_deviceLimit_title": "ถึงขีดจำกัดอุปกรณ์แล้ว",
-  "notice_deviceLimit_message": "นำอุปกรณ์ที่มีอยู่ออกก่อนเพิ่มอุปกรณ์เครื่องอื่น",
-  "notice_identityRenewal_title": "ต้องต่ออายุข้อมูลระบุตัวตน VPN",
-  "notice_identityRenewal_message": "ข้อมูลระบุตัวตนนี้ถูกนำออกแล้ว สร้างข้อมูลระบุตัวตนภายในเครื่องใหม่",
-  "notice_migrationPending_title": "กำลังเปลี่ยนตำแหน่ง",
-  "notice_migrationPending_message": "การเปลี่ยนตำแหน่งกำลังดำเนินการอยู่",
-  "notice_migrationBlocked_title": "การเปลี่ยนตำแหน่งถูกบล็อก",
-  "notice_migrationBlocked_message": "การเปลี่ยนตำแหน่งต้องให้เซิร์ฟเวอร์ดำเนินการ ลองใหม่ภายหลังหรือติดต่อฝ่ายสนับสนุน",
   "notice_targetUnavailable_title": "เซิร์ฟเวอร์ไม่พร้อมใช้งานชั่วคราว",
   "notice_targetUnavailable_message": "เซิร์ฟเวอร์นี้ไม่พร้อมใช้งานชั่วคราว",
-  "notice_networkUnavailable_title": "การเชื่อมต่ออินเทอร์เน็ตไม่พร้อมใช้งาน",
-  "notice_networkUnavailable_message": "ตรวจสอบการเชื่อมต่อของคุณแล้วลองอีกครั้ง",
   "notice_permissionDenied_title": "ไม่ได้รับอนุญาตให้ใช้ VPN",
   "notice_permissionDenied_message": "เริ่มการเชื่อมต่ออีกครั้งและยอมรับคำขออนุญาตของ Android",
-  "notice_wireguardTimeout_title": "เซิร์ฟเวอร์ไม่ตอบสนอง",
-  "notice_wireguardTimeout_message": "การเชื่อมต่อ WireGuard ใช้เวลานานเกินไป ลองอีกครั้งหรือเลือกตำแหน่งอื่น",
-  "notice_tlsFailed_title": "การเชื่อมต่อที่ปลอดภัยถูกปฏิเสธ",
-  "notice_tlsFailed_message": "เซิร์ฟเวอร์ไม่ยอมรับการเชื่อมต่อ OpenVPN ลองอีกครั้ง หากยังมีปัญหา ให้เรียกใช้การวินิจฉัย",
-  "notice_tunRejected_title": "Android ปฏิเสธอินเทอร์เฟซ VPN",
-  "notice_tunRejected_message": "Android ปฏิเสธการกำหนดค่าเครือข่ายที่ OpenVPN ร้องขอ",
-  "notice_openvpnStart_title": "ไม่สามารถเริ่ม OpenVPN ได้",
   "notice_openvpnStart_message": "เอ็นจิน OpenVPN เริ่มทำงานไม่เสร็จ ลองอีกครั้ง หากยังมีปัญหา โปรดติดต่อฝ่ายสนับสนุน",
   "notice_diagnosticCode": "รหัสการวินิจฉัย: {code}",
-  "notice_generic_title": "การเชื่อมต่อ VPN ล้มเหลว",
   "notice_generic_message": "เกิดข้อผิดพลาด ลองใหม่ภายหลัง",
   "notice_controller_title": "{code, select, account_created_email_unavailable{สร้างบัญชีแล้ว} password_reset_sent{ได้รับคำขอรีเซ็ตรหัสผ่านแล้ว} verification_email_sent{ส่งอีเมลยืนยันแล้ว} location_migration_pending{กำลังเปลี่ยนตำแหน่ง} vpn_sign_in_required{ต้องเข้าสู่ระบบ} protocol_unavailable_at_location{โปรโตคอลไม่พร้อมใช้งาน} vpn_permission_denied{ไม่ได้รับอนุญาตให้ใช้ VPN} vpn_permission_other_vpn{มี VPN อื่นทำงานอยู่} revoked_identity_device_limit{ถึงขีดจำกัดอุปกรณ์แล้ว} tunnel_start_unexpected{ไม่สามารถเริ่ม VPN ได้} flutter_disconnect_timeout{ยังยืนยันการตัดการเชื่อมต่อไม่ได้} flutter_disconnect_unexpected{ไม่สามารถตัดการเชื่อมต่อได้} device_revoked{นำอุปกรณ์ออกแล้ว} revoke_unexpected{ไม่สามารถนำอุปกรณ์ออกได้} identity_renewal_unexpected{ไม่สามารถต่ออายุข้อมูลระบุตัวตนได้} openvpn_renewal_unexpected{ไม่สามารถต่ออายุ OpenVPN ได้} location_migration_blocked{การเปลี่ยนตำแหน่งถูกบล็อก} location_migration_slow{การเปลี่ยนตำแหน่งยังดำเนินการอยู่} location_migration_conflict{ต้องรีเฟรชการเปลี่ยนตำแหน่ง} location_migration_verification_failed{ยังยืนยันการเปลี่ยนตำแหน่งไม่ได้} location_migration_device_changed{อุปกรณ์เปลี่ยนระหว่างเปลี่ยนตำแหน่ง} tunnel_stop_failed{การเปลี่ยนตำแหน่งไม่พร้อมใช้งาน} device_clock_ahead{นาฬิกาของอุปกรณ์เดินเร็ว} stealth_preference_unavailable{Stealth ไม่พร้อมใช้งาน} stealth_update_required{ต้องอัปเดตเพื่อใช้ Stealth} other{ดำเนินการล้มเหลว}}",
   "@notice_controller_title": {
@@ -354,7 +322,6 @@
   "protection_unknown": "ตรวจสอบการปกป้องของระบบ",
   "protection_openSettings": "เปิดการตั้งค่า Android",
   "protection_dialogTitle": "ตั้งค่าการปกป้องเครือข่าย",
-  "protection_dialogMessage": "Android จัดการ VPN แบบเปิดตลอดเวลาและการบล็อกการเชื่อมต่อนอก VPN ตรวจสอบว่าเลือก FuzeVPN แล้ว และเปิดการบล็อกในการตั้งค่าระบบ",
   "protection_dialogOpen": "เปิดการตั้งค่า",
   "session_systemProtectionNote": "หาก Android ยังคงบล็อกการรับส่งข้อมูลนอก VPN ให้เปิดการตั้งค่าระบบเพื่อตรวจสอบหรือเปลี่ยนการปกป้องนี้",
   "diagnostics_title": "การวินิจฉัย",
@@ -445,7 +412,6 @@
   "locations_p2pBadge": "อนุญาต P2P",
   "locations_noP2p": "ยังไม่มีตำแหน่ง P2P",
   "locations_noP2pHint": "ขณะนี้ยังไม่มีเซิร์ฟเวอร์ใดอนุญาต P2P",
-  "locations_results": "{count, plural, one{{count} ตำแหน่ง} other{{count} ตำแหน่ง}}",
   "locations_noResults": "ไม่พบตำแหน่ง",
   "locations_noResultsHint": "ลองค้นหาเมืองหรือประเทศอื่น",
   "locations_noFavorites": "รายการโปรดของคุณอยู่ใกล้แค่เอื้อม",
@@ -462,13 +428,6 @@
   "settings_help": "ต้องการความช่วยเหลือใช่ไหม",
   "settings_about": "เกี่ยวกับ FuzeVPN",
   "diagnostics_heading": "ทำความเข้าใจปัญหาการเชื่อมต่อ",
-  "@locations_results": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "@locations_addFavorite": {
     "placeholders": {
       "name": {
@@ -479,14 +438,6 @@
   "@locations_removeFavorite": {
     "placeholders": {
       "name": {
-        "type": "String"
-      }
-    }
-  },
-  "devices_profileStatus": "{status, select, active{พร้อมใช้งาน} pending{กำลังเตรียม} revoked{นำออกแล้ว} expired{หมดอายุ} other{สถานะไม่พร้อมใช้งาน}}",
-  "@devices_profileStatus": {
-    "placeholders": {
-      "status": {
         "type": "String"
       }
     }
@@ -553,7 +504,6 @@
     }
   },
   "locations_automaticSelection": "เลือกอัตโนมัติ",
-  "locations_cities": "เมือง",
   "locations_servers": "เซิร์ฟเวอร์",
   "locations_viewCities": "ดูเมืองใน {name}",
   "@locations_viewCities": {
@@ -633,7 +583,6 @@
   "billing_title": "Fuze Premium",
   "billing_subtitle": "เลือกการสมัครใช้บริการ VPN ของคุณ",
   "billing_subscribe": "สมัครใช้บริการ",
-  "billing_choosePlan": "เลือกแพ็กเกจเพื่อดำเนินการต่อ",
   "billing_monthly": "รายเดือน",
   "billing_yearly": "รายปี",
   "billing_continue": "ดำเนินการต่อด้วย Google Play",
@@ -700,7 +649,6 @@
   "guest_activationDescription": "การสมัครสมาชิกของคุณพร้อมแล้ว ใช้ VPN และสร้างบัญชีเมื่อสะดวก",
   "guest_useVpn": "ใช้ VPN ของฉัน",
   "guest_loginRequired": "การซื้อนี้เชื่อมโยงกับบัญชี FuzeVPN แล้ว ลงชื่อเข้าใช้บัญชีนั้นเพื่อใช้การสมัครสมาชิก",
-  "guest_signOutWarning": "คุณสามารถกู้คืนการสมัครสมาชิกได้โดยกู้คืนการซื้อด้วยบัญชี Google Play เดิม",
   "guest_profileUnavailable": "บัญชีของคุณเชื่อมโยงแล้ว ลงชื่อเข้าใช้เพื่อดูและจัดการข้อมูล",
   "billing_acceptance": "เมื่อดำเนินการต่อ คุณยอมรับข้อกำหนดการใช้งานและนโยบายความเป็นส่วนตัว",
   "guest_verifyEmailReminder": "ยืนยันที่อยู่อีเมลเพื่อรักษาความปลอดภัยของบัญชี คุณยังใช้ VPN ต่อได้",
@@ -714,7 +662,6 @@
   "guest_claimError": "ไม่สามารถสร้างบัญชีได้ คุณยังใช้ VPN ต่อได้และลองอีกครั้งภายหลัง",
   "guest_secureStorageError": "ไม่สามารถบันทึกเซสชันอย่างปลอดภัยบนอุปกรณ์นี้ได้ โปรดลองอีกครั้ง",
   "guest_premiumRequired": "เลือกการสมัครสมาชิกเพื่อเปิดใช้งาน VPN ของคุณ",
-  "welcome_viewPlans": "ดูแพ็กเกจ",
   "google_continue": "ดำเนินการต่อด้วย Google",
   "google_or": "หรือ",
   "google_title": "บัญชี FuzeVPN ของคุณ",
@@ -730,7 +677,6 @@
   "google_emailInstructions": "เปิดอีเมลจาก FuzeVPN และป้อนรหัสยืนยัน",
   "google_emailCode": "รหัสยืนยันทางอีเมล",
   "google_confirmEmail": "ยืนยันรหัส",
-  "google_restart": "เลือกบัญชี Google อื่น",
   "google_resume": "ตรวจสอบความพยายามนี้",
   "google_unavailable": "ไม่สามารถลงชื่อเข้าใช้ Google ได้ คุณสามารถใช้อีเมลและรหัสผ่าน",
   "google_expired": "ความพยายามนี้หมดอายุแล้ว ยกเลิกแล้วเริ่มใหม่",
@@ -738,11 +684,9 @@
   "google_error": "ลงชื่อเข้าใช้ Google ไม่สำเร็จ ลองอีกครั้ง การเข้าถึงปัจจุบันจะยังคงอยู่",
   "google_uncertain": "ไม่สามารถยืนยันผลได้ ตรวจสอบความพยายามนี้หรือยกเลิกก่อนเริ่มใหม่",
   "google_cancelFailed": "ไม่สามารถยืนยันการยกเลิกได้ ลองยกเลิกอีกครั้งก่อนออกจากหน้าจอนี้",
-  "google_cancelled": "ยกเลิกการลงชื่อเข้าใช้ Google แล้ว",
   "google_selecting": "เลือกบัญชี Google ของคุณ…",
   "google_verifying": "กำลังตรวจสอบบัญชี…",
   "google_emailUnavailable": "ส่งอีเมลยืนยันไม่ได้ โปรดลองภายหลัง",
-  "google_emailSent": "ส่งอีเมลยืนยันแล้ว ตรวจสอบกล่องจดหมาย",
   "google_rateLimited": "โปรดรอก่อนลองอีกครั้ง",
   "google_busy": "ใช้ Google ไม่ได้ขณะที่มีการดำเนินการอื่นอยู่ (การเชื่อมต่อ VPN บัญชี หรือผู้เยี่ยมชม) ลองอีกครั้งเมื่อการดำเนินการนั้นเสร็จสิ้น สิทธิ์เข้าถึงปัจจุบันของคุณจะยังคงอยู่",
   "google_invalidPassword": "รหัสผ่าน FuzeVPN ไม่ถูกต้อง บัญชีปัจจุบันจะยังคงอยู่",

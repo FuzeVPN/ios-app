@@ -86,9 +86,6 @@ class AppLocalizationsKa extends AppLocalizations {
   String get nav_account => 'ანგარიში';
 
   @override
-  String get nav_devices => 'მოწყობილობები';
-
-  @override
   String get nav_settings => 'პარამეტრები';
 
   @override
@@ -238,9 +235,6 @@ class AppLocalizationsKa extends AppLocalizations {
 
   @override
   String get connection_subtitle => 'აირჩიეთ მდებარეობა და შემდეგ ჩართეთ VPN.';
-
-  @override
-  String get connection_prepare => 'მზად ხართ დასაკავშირებლად?';
 
   @override
   String get connection_advancedOptions => 'დამატებითი პარამეტრები';
@@ -494,23 +488,10 @@ class AppLocalizationsKa extends AppLocalizations {
       'აპის დახურვა VPN-ს არ გათიშავს. მის გასათიშად გამოიყენეთ „გათიშვა“.';
 
   @override
-  String get locations_none => 'ამჟამად მდებარეობები ხელმისაწვდომი არ არის.';
-
-  @override
   String get locations_available => 'აირჩიეთ შემდეგი მდებარეობა.';
 
   @override
   String get locations_selected => 'არჩეული მდებარეობა';
-
-  @override
-  String get locations_select => 'ამ მდებარეობის არჩევა';
-
-  @override
-  String get locations_lockedTunnel => 'მდებარეობის შესაცვლელად გათიშეთ VPN.';
-
-  @override
-  String get locations_lockedMigration =>
-      'დაელოდეთ მდებარეობის შეცვლის დასრულებას.';
 
   @override
   String get devices_title => 'თქვენი მოწყობილობები';
@@ -604,18 +585,6 @@ class AppLocalizationsKa extends AppLocalizations {
   String get language_system => 'მოწყობილობის ენა';
 
   @override
-  String get language_fr => 'Français';
-
-  @override
-  String get language_en => 'English';
-
-  @override
-  String get language_es => 'Español';
-
-  @override
-  String get language_de => 'Deutsch';
-
-  @override
   String get dialog_removeDevice => 'წაიშალოს ეს მოწყობილობა?';
 
   @override
@@ -659,56 +628,15 @@ class AppLocalizationsKa extends AppLocalizations {
   String get notice_close => 'შეტყობინების დახურვა';
 
   @override
-  String get notice_sessionExpired_title => 'სესიის ვადა ამოიწურა';
-
-  @override
   String get notice_sessionExpired_message =>
       'თქვენი სესიის ვადა ამოიწურა. ხელახლა შედით ანგარიშში.';
-
-  @override
-  String get notice_connectionFailed_title => 'კავშირი ვერ დამყარდა';
 
   @override
   String get notice_invalidCredentials_message =>
       'ელფოსტის მისამართი ან პაროლი არასწორია.';
 
   @override
-  String get notice_emailVerification_title => 'საჭიროა ელფოსტის დადასტურება';
-
-  @override
-  String get notice_emailVerification_message =>
-      'VPN მოწყობილობის დამატებამდე დაადასტურეთ თქვენი ელფოსტის მისამართი.';
-
-  @override
-  String get notice_rateLimited_title => 'ძალიან ბევრი მცდელობა';
-
-  @override
   String get notice_deviceLimit_title => 'მოწყობილობების ლიმიტი ამოიწურა';
-
-  @override
-  String get notice_deviceLimit_message =>
-      'სხვა მოწყობილობის დამატებამდე წაშალეთ არსებული მოწყობილობა.';
-
-  @override
-  String get notice_identityRenewal_title => 'VPN-ის იდენტობა უნდა განახლდეს';
-
-  @override
-  String get notice_identityRenewal_message =>
-      'ეს იდენტობა წაიშალა. შექმენით ახალი ლოკალური იდენტობა.';
-
-  @override
-  String get notice_migrationPending_title => 'მდებარეობის შეცვლა მიმდინარეობს';
-
-  @override
-  String get notice_migrationPending_message =>
-      'მდებარეობის შეცვლა უკვე მიმდინარეობს.';
-
-  @override
-  String get notice_migrationBlocked_title => 'მდებარეობის შეცვლა დაბლოკილია';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      'მდებარეობის შეცვლა სერვერის ჩარევას მოითხოვს. სცადეთ მოგვიანებით ან დაუკავშირდით მხარდაჭერას.';
 
   @override
   String get notice_targetUnavailable_title => 'სერვერი დროებით მიუწვდომელია';
@@ -718,42 +646,11 @@ class AppLocalizationsKa extends AppLocalizations {
       'ეს სერვერი დროებით მიუწვდომელია.';
 
   @override
-  String get notice_networkUnavailable_title => 'ინტერნეტ-კავშირი მიუწვდომელია';
-
-  @override
-  String get notice_networkUnavailable_message =>
-      'შეამოწმეთ კავშირი და სცადეთ ხელახლა.';
-
-  @override
   String get notice_permissionDenied_title => 'VPN-ის ნებართვა უარყოფილია';
 
   @override
   String get notice_permissionDenied_message =>
       'ხელახლა დაიწყეთ კავშირი და დაადასტურეთ Android-ის ნებართვის მოთხოვნა.';
-
-  @override
-  String get notice_wireguardTimeout_title => 'სერვერი არ პასუხობს';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'WireGuard კავშირის დამყარებას ზედმეტად დიდი დრო დასჭირდა. სცადეთ ხელახლა ან აირჩიეთ სხვა მდებარეობა.';
-
-  @override
-  String get notice_tlsFailed_title => 'უსაფრთხო კავშირი უარყოფილია';
-
-  @override
-  String get notice_tlsFailed_message =>
-      'სერვერმა არ მიიღო OpenVPN კავშირი. სცადეთ ხელახლა. თუ პრობლემა გრძელდება, გაუშვით დიაგნოსტიკა.';
-
-  @override
-  String get notice_tunRejected_title => 'Android-მა VPN ინტერფეისი უარყო';
-
-  @override
-  String get notice_tunRejected_message =>
-      'Android-მა უარყო OpenVPN-ის მიერ მოთხოვნილი ქსელის კონფიგურაცია.';
-
-  @override
-  String get notice_openvpnStart_title => 'OpenVPN-ის გაშვება ვერ მოხერხდა';
 
   @override
   String get notice_openvpnStart_message =>
@@ -763,9 +660,6 @@ class AppLocalizationsKa extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return 'დიაგნოსტიკის კოდი: $code';
   }
-
-  @override
-  String get notice_generic_title => 'VPN კავშირი ვერ დამყარდა';
 
   @override
   String get notice_generic_message => 'მოხდა შეცდომა. სცადეთ მოგვიანებით.';
@@ -1482,10 +1376,6 @@ class AppLocalizationsKa extends AppLocalizations {
   String get protection_dialogTitle => 'ქსელის დაცვის დაყენება';
 
   @override
-  String get protection_dialogMessage =>
-      'Android მართავს „ყოველთვის ჩართულ VPN-ს“ და VPN-ის გარეშე კავშირების დაბლოკვას. შეამოწმეთ, რომ არჩეულია FuzeVPN, და სისტემის პარამეტრებში ჩართეთ დაბლოკვა.';
-
-  @override
   String get protection_dialogOpen => 'პარამეტრების გახსნა';
 
   @override
@@ -1678,17 +1568,6 @@ class AppLocalizationsKa extends AppLocalizations {
       'ამჟამად P2P არცერთ სერვერზე არ არის დაშვებული.';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count მდებარეობა',
-      one: '$count მდებარეობა',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => 'მდებარეობები ვერ მოიძებნა';
 
   @override
@@ -1741,18 +1620,6 @@ class AppLocalizationsKa extends AppLocalizations {
 
   @override
   String get diagnostics_heading => 'კავშირის პრობლემის გარკვევა';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': 'ხელმისაწვდომია',
-      'pending': 'მზადდება',
-      'revoked': 'წაშლილია',
-      'expired': 'ვადაგასულია',
-      'other': 'სტატუსი მიუწვდომელია',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => 'პარამეტრი არ შენახულა';
@@ -1930,9 +1797,6 @@ class AppLocalizationsKa extends AppLocalizations {
   String get locations_automaticSelection => 'ავტომატური არჩევა';
 
   @override
-  String get locations_cities => 'ქალაქები';
-
-  @override
   String get locations_servers => 'სერვერები';
 
   @override
@@ -2040,9 +1904,6 @@ class AppLocalizationsKa extends AppLocalizations {
 
   @override
   String get billing_subscribe => 'გამოწერა';
-
-  @override
-  String get billing_choosePlan => 'გასაგრძელებლად აირჩიეთ გეგმა.';
 
   @override
   String get billing_monthly => 'ყოველთვიური';
@@ -2257,10 +2118,6 @@ class AppLocalizationsKa extends AppLocalizations {
       'ეს შესყიდვა უკვე მიბმულია FuzeVPN-ის ანგარიშზე. თქვენს გამოწერაზე წვდომისთვის შედით ამ ანგარიშში.';
 
   @override
-  String get guest_signOutWarning =>
-      'თქვენი გამოწერის აღდგენა შეგიძლიათ იმავე Google Play-ის ანგარიშით, შესყიდვების აღდგენის გზით.';
-
-  @override
   String get guest_profileUnavailable =>
       'თქვენი ანგარიში უკვე მიბმულია. შედით თქვენი მონაცემების სანახავად და სამართავად.';
 
@@ -2313,9 +2170,6 @@ class AppLocalizationsKa extends AppLocalizations {
       'თქვენი VPN-ის გასააქტიურებლად აირჩიეთ გამოწერა.';
 
   @override
-  String get welcome_viewPlans => 'გეგმების ნახვა';
-
-  @override
   String get google_continue => 'გაგრძელება Google-ით';
 
   @override
@@ -2365,9 +2219,6 @@ class AppLocalizationsKa extends AppLocalizations {
   String get google_confirmEmail => 'კოდის დადასტურება';
 
   @override
-  String get google_restart => 'სხვა Google ანგარიშის არჩევა';
-
-  @override
   String get google_resume => 'ამ მცდელობის შემოწმება';
 
   @override
@@ -2395,9 +2246,6 @@ class AppLocalizationsKa extends AppLocalizations {
       'გაუქმება ვერ დადასტურდა. ეკრანიდან გასვლამდე სცადეთ ხელახლა გაუქმება.';
 
   @override
-  String get google_cancelled => 'Google-ით შესვლა გაუქმდა.';
-
-  @override
   String get google_selecting => 'აირჩიეთ თქვენი Google ანგარიში…';
 
   @override
@@ -2406,10 +2254,6 @@ class AppLocalizationsKa extends AppLocalizations {
   @override
   String get google_emailUnavailable =>
       'დადასტურების ელფოსტის გაგზავნა ვერ მოხერხდა. სცადეთ მოგვიანებით.';
-
-  @override
-  String get google_emailSent =>
-      'დადასტურების ელფოსტა გაიგზავნა. შეამოწმეთ შემომავალი წერილები.';
 
   @override
   String get google_rateLimited =>

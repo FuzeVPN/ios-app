@@ -77,6 +77,17 @@ void main() {
     expect(tunnel, contains('openvpn as VpnMethodModule'));
   });
 
+  test('the disclosure status waits for no VPN preferences', () {
+    final tunnel = _source('ios/Runner/Tunnel/TunnelModule.swift');
+    final start = tunnel.indexOf('private func disclosureStatus(');
+    final body = tunnel.substring(
+      start,
+      tunnel.indexOf('private func requestPermission(', start),
+    );
+    expect(body, contains('"android_permission": self.manager.authorized'));
+    expect(body, isNot(contains('manager.load')));
+  });
+
   test('a change of device keeps the AmneziaWG key it enrolled', () {
     final storage = _source('ios/Runner/Storage/StorageModule.swift');
     expect(storage, contains('call.optionalString("amnezia_public_key")'));

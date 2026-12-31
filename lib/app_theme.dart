@@ -13,6 +13,7 @@ abstract final class FuzeVpnTheme {
   static const Color border = Color(0xFFD1C9BD);
   static const Color canvasDark = Color(0xFF101820);
   static const Color surfaceDark = Color(0xFF17242C);
+  static const Color mutedDark = Color(0xFFC6BEB2);
   static const Color successLight = Color(0xFF2F7058);
   static const Color errorLight = Color(0xFFAA3F38);
   static const Color successDark = Color(0xFF9AC7A8);
@@ -71,7 +72,7 @@ abstract final class FuzeVpnTheme {
     final Color surface = isLight ? surfaceLight : surfaceDark;
     final Color success = isLight ? successLight : successDark;
     final Color error = isLight ? errorLight : errorDark;
-    final Color subdued = isLight ? muted : const Color(0xFFC6BEB2);
+    final Color subdued = isLight ? muted : mutedDark;
     final Color outline = isLight ? border : const Color(0xFF3C4951);
     final Color controlOutline = isLight
         ? const Color(0xFF938878)

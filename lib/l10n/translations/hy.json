@@ -25,7 +25,6 @@
     "nav_connection": "Կապ",
     "nav_locations": "Վայրեր",
     "nav_account": "Հաշիվ",
-    "nav_devices": "Սարքեր",
     "nav_settings": "Կարգավորումներ",
     "action_refresh": "Թարմացնել",
     "auth_tab_login": "Մուտք գործել",
@@ -83,7 +82,6 @@
     "passwordReset_send": "Ուղարկել հղումը",
     "connection_title": "Ձեր կապը",
     "connection_subtitle": "Ընտրեք վայր, ապա միացրեք ձեր VPN-ը։",
-    "connection_prepare": "Պատրա՞ստ եք միանալ",
     "connection_advancedOptions": "Լրացուցիչ կարգավորումներ",
     "splitTunnel_title": "VPN-ից դուրս հավելվածներ",
     "splitTunnel_allInVpn": "Բոլոր հավելվածներն օգտագործում են VPN-ը։",
@@ -157,12 +155,8 @@
     "status_idle": "Անջատված է",
     "status_idleDetail": "Միացրեք VPN-ը՝ ձեր կապը պաշտպանելու համար։",
     "trust_note": "Հավելվածը փակելը VPN-ը չի անջատում։ Այն անջատելու համար օգտագործեք «Անջատել» կոճակը։",
-    "locations_none": "Այս պահին հասանելի վայրեր չկան։",
     "locations_available": "Ընտրեք հաջորդ վայրը։",
     "locations_selected": "Ընտրված վայր",
-    "locations_select": "Ընտրել այս վայրը",
-    "locations_lockedTunnel": "Վայրը փոխելու համար անջատեք VPN-ը։",
-    "locations_lockedMigration": "Սպասեք, մինչև վայրի փոփոխությունն ավարտվի։",
     "devices_title": "Ձեր սարքերը",
     "devices_used": "{count} / {limit} սարք",
     "devices_refresh": "Թարմացնել սարքերը",
@@ -197,10 +191,6 @@
     "theme_light": "Բաց",
     "theme_dark": "Մուգ",
     "language_system": "Սարքի լեզուն",
-    "language_fr": "Français",
-    "language_en": "English",
-    "language_es": "Español",
-    "language_de": "Deutsch",
     "dialog_removeDevice": "Հեռացնե՞լ այս սարքը",
     "dialog_removeCurrent": "Այս սարքը VPN-ից կանջատվի և կկորցնի հասանելիությունը։ Դրա VPN կապի տվյալները կհեռացվեն սերվերի հաստատումից հետո։",
     "dialog_removeOther": "«{name}» սարքի VPN հասանելիությունը կչեղարկվի։ Այս գործողությունը հնարավոր չէ հետարկել։",
@@ -214,37 +204,15 @@
     "action_update": "Թարմացնել",
     "action_signOut": "Դուրս գալ",
     "notice_close": "Փակել հաղորդագրությունը",
-    "notice_sessionExpired_title": "Սեսիայի ժամկետը լրացել է",
     "notice_sessionExpired_message": "Ձեր սեսիայի ժամկետը լրացել է։ Նորից մուտք գործեք։",
-    "notice_connectionFailed_title": "Չհաջողվեց միանալ",
     "notice_invalidCredentials_message": "Էլփոստի հասցեն կամ գաղտնաբառը սխալ է։",
-    "notice_emailVerification_title": "Պահանջվում է էլփոստի հաստատում",
-    "notice_emailVerification_message": "Նախքան VPN սարք ավելացնելը հաստատեք ձեր էլփոստի հասցեն։",
-    "notice_rateLimited_title": "Չափազանց շատ փորձեր",
     "notice_deviceLimit_title": "Սարքերի սահմանաչափը սպառվել է",
-    "notice_deviceLimit_message": "Նոր սարք ավելացնելուց առաջ հեռացրեք առկա սարքերից մեկը։",
-    "notice_identityRenewal_title": "VPN ինքնությունը պետք է թարմացվի",
-    "notice_identityRenewal_message": "Այս ինքնությունը հեռացվել է։ Ստեղծեք նոր տեղական ինքնություն։",
-    "notice_migrationPending_title": "Վայրի փոփոխությունն ընթացքի մեջ է",
-    "notice_migrationPending_message": "Վայրի փոփոխությունն արդեն ընթացքի մեջ է։",
-    "notice_migrationBlocked_title": "Վայրի փոփոխությունն արգելափակված է",
-    "notice_migrationBlocked_message": "Վայրի փոփոխությունը պահանջում է սերվերի միջամտություն։ Նորից փորձեք ավելի ուշ կամ դիմեք աջակցության ծառայությանը։",
     "notice_targetUnavailable_title": "Սերվերը ժամանակավորապես անհասանելի է",
     "notice_targetUnavailable_message": "Այս սերվերը ժամանակավորապես անհասանելի է։",
-    "notice_networkUnavailable_title": "Ինտերնետ կապը հասանելի չէ",
-    "notice_networkUnavailable_message": "Ստուգեք ձեր կապը և նորից փորձեք։",
     "notice_permissionDenied_title": "VPN-ի թույլտվությունը մերժվել է",
     "notice_permissionDenied_message": "Նորից սկսեք միացումը և ընդունեք Android-ի թույլտվության հարցումը։",
-    "notice_wireguardTimeout_title": "Սերվերը չի պատասխանում",
-    "notice_wireguardTimeout_message": "WireGuard կապը չափազանց երկար տևեց։ Նորից փորձեք կամ ընտրեք այլ վայր։",
-    "notice_tlsFailed_title": "Անվտանգ կապը մերժվել է",
-    "notice_tlsFailed_message": "Սերվերը չընդունեց OpenVPN կապը։ Նորից փորձեք։ Եթե խնդիրը շարունակվի, գործարկեք ախտորոշում։",
-    "notice_tunRejected_title": "Android-ը մերժել է VPN միջերեսը",
-    "notice_tunRejected_message": "Android-ը մերժել է OpenVPN-ի պահանջած ցանցի կազմաձևումը։",
-    "notice_openvpnStart_title": "OpenVPN-ը չհաջողվեց գործարկել",
     "notice_openvpnStart_message": "OpenVPN շարժիչը չկարողացավ ամբողջությամբ գործարկվել։ Նորից փորձեք։ Եթե խնդիրը շարունակվի, դիմեք աջակցության ծառայությանը։",
     "notice_diagnosticCode": "Ախտորոշման կոդ՝ {code}",
-    "notice_generic_title": "Չհաջողվեց միանալ VPN-ին",
     "notice_generic_message": "Սխալ է տեղի ունեցել։ Նորից փորձեք ավելի ուշ։",
     "notice_controller_title": "{code, select, account_created_email_unavailable{Հաշիվը ստեղծվել է} password_reset_sent{Գաղտնաբառի վերականգնման հարցումը ստացվել է} verification_email_sent{Հաստատման նամակն ուղարկվել է} location_migration_pending{Վայրի փոփոխությունն ընթացքի մեջ է} vpn_sign_in_required{Պահանջվում է մուտք գործել} protocol_unavailable_at_location{Պրոտոկոլն անհասանելի է} vpn_permission_denied{VPN-ի թույլտվությունը մերժվել է} vpn_permission_other_vpn{Մեկ այլ VPN ակտիվ է} revoked_identity_device_limit{Սարքերի սահմանաչափը սպառվել է} tunnel_start_unexpected{VPN-ը չհաջողվեց գործարկել} flutter_disconnect_timeout{Անջատումը չի հաստատվել} flutter_disconnect_unexpected{Չհաջողվեց անջատել} device_revoked{Սարքը հեռացվել է} revoke_unexpected{Սարքը չհաջողվեց հեռացնել} identity_renewal_unexpected{Ինքնությունը չհաջողվեց թարմացնել} openvpn_renewal_unexpected{OpenVPN պրոֆիլը չհաջողվեց թարմացնել} location_migration_blocked{Վայրի փոփոխությունն արգելափակված է} location_migration_slow{Վայրի փոփոխությունը դեռ ընթացքի մեջ է} location_migration_conflict{Վայրի փոփոխությունը պետք է թարմացվի} location_migration_verification_failed{Վայրի փոփոխությունը չի հաստատվել} location_migration_device_changed{Սարքը փոխվել է վայրի փոփոխության ընթացքում} tunnel_stop_failed{Վայրի փոփոխությունը հասանելի չէ} device_clock_ahead{Սարքի ժամացույցն առաջ է} stealth_preference_unavailable{Stealth-ը հասանելի չէ} stealth_update_required{Stealth-ի համար թարմացում է պետք} other{Գործողությունը չհաջողվեց}}",
     "@notice_controller_title": {
@@ -356,7 +324,6 @@
     "protection_unknown": "Ստուգեք համակարգի պաշտպանությունը",
     "protection_openSettings": "Բացել Android-ի կարգավորումները",
     "protection_dialogTitle": "Կարգավորեք ցանցի պաշտպանությունը",
-    "protection_dialogMessage": "Android-ը կառավարում է միշտ միացված VPN-ը և VPN-ից դուրս կապերի արգելափակումը։ Ստուգեք, որ FuzeVPN-ն ընտրված է, և համակարգի կարգավորումներում միացրեք արգելափակումը։",
     "protection_dialogOpen": "Բացել կարգավորումները",
     "session_systemProtectionNote": "Եթե Android-ը դեռ արգելափակում է VPN-ից դուրս տրաֆիկը, բացեք համակարգի կարգավորումները՝ այս պաշտպանությունը ստուգելու կամ փոխելու համար։",
     "diagnostics_title": "Ախտորոշում",
@@ -447,7 +414,6 @@
     "locations_p2pBadge": "P2P-ն թույլատրված է",
     "locations_noP2p": "P2P վայրեր դեռ չկան",
     "locations_noP2pHint": "Ներկայումս P2P-ն թույլատրված չէ ոչ մի սերվերում։",
-    "locations_results": "{count, plural, one{{count} վայր} other{{count} վայր}}",
     "locations_noResults": "Վայրեր չեն գտնվել",
     "locations_noResultsHint": "Փորձեք մեկ այլ քաղաք կամ երկիր։",
     "locations_noFavorites": "Ձեր ընտրյալները միշտ ձեռքի տակ",
@@ -464,13 +430,6 @@
     "settings_help": "Օգնության կարիք ունե՞ք",
     "settings_about": "FuzeVPN-ի մասին",
     "diagnostics_heading": "Հասկանալ միացման խնդիրը",
-    "@locations_results": {
-      "placeholders": {
-        "count": {
-          "type": "int"
-        }
-      }
-    },
     "@locations_addFavorite": {
       "placeholders": {
         "name": {
@@ -481,14 +440,6 @@
     "@locations_removeFavorite": {
       "placeholders": {
         "name": {
-          "type": "String"
-        }
-      }
-    },
-    "devices_profileStatus": "{status, select, active{Հասանելի} pending{Նախապատրաստվում է} revoked{Հեռացված} expired{Ժամկետն անցել է} other{Կարգավիճակը հասանելի չէ}}",
-    "@devices_profileStatus": {
-      "placeholders": {
-        "status": {
           "type": "String"
         }
       }
@@ -555,7 +506,6 @@
       }
     },
     "locations_automaticSelection": "Ավտոմատ ընտրություն",
-    "locations_cities": "Քաղաքներ",
     "locations_servers": "Սերվերներ",
     "locations_viewCities": "Տեսնել քաղաքները՝ {name}",
     "@locations_viewCities": {
@@ -635,7 +585,6 @@
     "billing_title": "Fuze Premium",
     "billing_subtitle": "Ընտրեք ձեր VPN բաժանորդագրությունը։",
     "billing_subscribe": "Բաժանորդագրվել",
-    "billing_choosePlan": "Շարունակելու համար ընտրեք սակագին։",
     "billing_monthly": "Ամսական",
     "billing_yearly": "Տարեկան",
     "billing_continue": "Շարունակել Google Play-ով",
@@ -702,7 +651,6 @@
     "guest_activationDescription": "Ձեր բաժանորդագրությունը պատրաստ է։ Օգտագործեք ձեր VPN-ը և ստեղծեք հաշիվ, երբ ցանկանաք։",
     "guest_useVpn": "Օգտագործել իմ VPN-ը",
     "guest_loginRequired": "Այս գնումն արդեն կապված է FuzeVPN հաշվի հետ։ Մուտք գործեք այդ հաշիվ՝ ձեր բաժանորդագրությունն օգտագործելու համար։",
-    "guest_signOutWarning": "Ձեր բաժանորդագրությունը կարող եք վերականգնել՝ նույն Google Play հաշվով գնումները վերականգնելով։",
     "guest_profileUnavailable": "Ձեր հաշիվն արդեն կապված է։ Մուտք գործեք՝ ձեր տվյալները դիտելու և կառավարելու համար։",
     "billing_acceptance": "Շարունակելով՝ դուք ընդունում եք օգտագործման պայմանները և գաղտնիության քաղաքականությունը։",
     "guest_verifyEmailReminder": "Հաստատեք ձեր էլփոստի հասցեն՝ հաշվի անվտանգությունն ապահովելու համար։ Կարող եք շարունակել օգտագործել ձեր VPN-ը։",
@@ -716,7 +664,6 @@
     "guest_claimError": "Ձեր հաշիվը չհաջողվեց ստեղծել։ Կարող եք շարունակել օգտվել ձեր VPN-ից և ավելի ուշ նորից փորձել։",
     "guest_secureStorageError": "Ձեր սեսիան չհաջողվեց անվտանգ պահպանել այս սարքում։ Նորից փորձեք։",
     "guest_premiumRequired": "Ընտրեք բաժանորդագրություն՝ ձեր VPN-ն ակտիվացնելու համար։",
-    "welcome_viewPlans": "Դիտել սակագները",
     "google_continue": "Շարունակել Google-ով",
     "google_or": "կամ",
     "google_title": "Ձեր FuzeVPN հաշիվը",
@@ -732,7 +679,6 @@
     "google_emailInstructions": "Բացեք FuzeVPN-ի նամակը և մուտքագրեք հաստատման կոդը։",
     "google_emailCode": "Էլփոստի հաստատման կոդ",
     "google_confirmEmail": "Հաստատել կոդը",
-    "google_restart": "Ընտրել այլ Google հաշիվ",
     "google_resume": "Ստուգել այս փորձը",
     "google_unavailable": "Google-ով մուտքը հասանելի չէ։ Կարող եք օգտագործել էլփոստն ու գաղտնաբառը։",
     "google_expired": "Այս փորձի ժամկետը լրացել է։ Չեղարկեք այն և նորից սկսեք։",
@@ -740,11 +686,9 @@
     "google_error": "Google-ով մուտքը չհաջողվեց։ Նորից փորձեք։ Ձեր ներկա հասանելիությունը պահպանվում է։",
     "google_uncertain": "Արդյունքը հաստատել չհաջողվեց։ Ստուգեք այս փորձը կամ չեղարկեք այն նորից սկսելուց առաջ։",
     "google_cancelFailed": "Չեղարկումը հաստատել չհաջողվեց։ Այս էկրանից դուրս գալուց առաջ նորից փորձեք չեղարկել։",
-    "google_cancelled": "Google-ով մուտքը չեղարկվեց։",
     "google_selecting": "Ընտրեք ձեր Google հաշիվը…",
     "google_verifying": "Ձեր հաշիվը ստուգվում է…",
     "google_emailUnavailable": "Հաստատման նամակը չհաջողվեց ուղարկել։ Նորից փորձեք ավելի ուշ։",
-    "google_emailSent": "Հաստատման նամակն ուղարկվել է։ Ստուգեք ձեր մուտքի արկղը։",
     "google_rateLimited": "Խնդրում ենք սպասել, նախքան նորից փորձելը։",
     "google_busy": "Google-ը հասանելի չէ, մինչ ընթանում է մեկ այլ գործողություն (VPN միացում, հաշիվ կամ հյուր)։ Նորից փորձեք, երբ այն ավարտվի։ Ձեր ներկա հասանելիությունը պահպանվում է։",
     "google_invalidPassword": "FuzeVPN գաղտնաբառը սխալ է։ Ձեր ներկա հաշիվը պահպանվում է։",

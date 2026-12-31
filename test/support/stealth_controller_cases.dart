@@ -338,7 +338,6 @@ void _expectStealthUnavailable(
   bool updateRequired = false,
 }) {
   expect(h.controller.protocolPreference, ProtocolPreference.stealth);
-  expect(h.controller.effectiveProtocolPreference, ProtocolPreference.stealth);
   expect(h.preferences.selectedProtocol, 'stealth');
   expect(h.tunnel.wireGuardConnections, isEmpty);
   expect(h.tunnel.openVpnConnections, isEmpty);
@@ -660,8 +659,7 @@ void stealthControllerTests() {
     test('the entries are asked once, then the cache serves', () async {
       final h = await _stealthHarness(preference: 'stealth');
       addTearDown(h.close);
-      expect(h.controller.effectiveProtocolPreference,
-          ProtocolPreference.stealth);
+      expect(h.controller.protocolPreference, ProtocolPreference.stealth);
       await h.controller.connect();
       await h.controller.connect();
       expect(h.api.entriesRequests, <String>['device-current']);
@@ -889,7 +887,7 @@ void stealthControllerTests() {
               'stealth_entries_unavailable', reason: reason);
           expect(h.controller.notice?.diagnosticCode,
               'WG-STEALTH · stealth_entries_unavailable', reason: reason);
-          expect(h.controller.effectiveProtocolPreference,
+          expect(h.controller.protocolPreference,
               ProtocolPreference.stealth, reason: reason);
           expect(h.preferences.selectedProtocol, 'stealth', reason: reason);
         }
@@ -949,7 +947,7 @@ void stealthControllerTests() {
         h.api.entriesAnswers.add(
           const ApiException(statusCode: 500, errorCode: 'server_error'),
         );
-        expect(h.controller.effectiveProtocolPreference,
+        expect(h.controller.protocolPreference,
             ProtocolPreference.stealth, reason: reason);
         await h.controller.connect();
         expect(h.api.entriesRequests, hasLength(offered ? 1 : 0),
@@ -962,7 +960,7 @@ void stealthControllerTests() {
             reason: reason);
         expect(h.controller.notice?.arguments['code'],
             'stealth_entries_unavailable', reason: reason);
-        expect(h.controller.effectiveProtocolPreference,
+        expect(h.controller.protocolPreference,
             ProtocolPreference.stealth, reason: reason);
         await h.close();
       }
@@ -998,8 +996,7 @@ void stealthControllerTests() {
       await h.controller.onAppResumed();
       await pumpEventQueue();
       expect(h.api.availabilityCalls, 2);
-      expect(h.controller.effectiveProtocolPreference,
-          ProtocolPreference.stealth);
+      expect(h.controller.protocolPreference, ProtocolPreference.stealth);
       h.api.hooks['registerDevice'] = () async {
         gate.complete();
         await pumpEventQueue();
@@ -1021,8 +1018,7 @@ void stealthControllerTests() {
         ),
       );
       addTearDown(h.close);
-      expect(h.controller.effectiveProtocolPreference,
-          ProtocolPreference.stealth);
+      expect(h.controller.protocolPreference, ProtocolPreference.stealth);
       // The connection's own read offers the mode, late.
       final Completer<void> gate = Completer<void>();
       addTearDown(() {
@@ -1040,8 +1036,7 @@ void stealthControllerTests() {
       expect(h.tunnel.wireGuardConnections, isEmpty);
       gate.complete();
       await connecting;
-      expect(h.controller.effectiveProtocolPreference,
-          ProtocolPreference.stealth);
+      expect(h.controller.protocolPreference, ProtocolPreference.stealth);
       expect(h.api.entriesRequests, <String>['device-current']);
       expect(h.tunnel.wireGuardConnections, isEmpty);
       expect(h.tunnel.transportConnections, isEmpty);
@@ -1062,8 +1057,7 @@ void stealthControllerTests() {
         ),
       );
       addTearDown(h.close);
-      expect(h.controller.effectiveProtocolPreference,
-          ProtocolPreference.stealth);
+      expect(h.controller.protocolPreference, ProtocolPreference.stealth);
       h.api.availabilityAnswer = _stealthOffered();
       h.tunnel.transportFailure = const NativeVpnException(
         'stealth_entries_unavailable',
@@ -1291,8 +1285,7 @@ void stealthControllerTests() {
       expect(h.controller.tunnelState.messageCode,
           'stealth_entries_unavailable');
       // The entries as known here stay: Stealth is still the choice shown.
-      expect(h.controller.effectiveProtocolPreference,
-          ProtocolPreference.stealth);
+      expect(h.controller.protocolPreference, ProtocolPreference.stealth);
     });
 
     test('the refusal native code publishes before answering stays the '
@@ -1337,8 +1330,7 @@ void stealthControllerTests() {
       final h = await _signedInHarness(withPreferences: preferences);
       addTearDown(h.close);
       await h.controller.connect();
-      expect(h.controller.effectiveProtocolPreference,
-          ProtocolPreference.stealth);
+      expect(h.controller.protocolPreference, ProtocolPreference.stealth);
       expect(h.tunnel.wireGuardConnections, isEmpty);
       expect(h.tunnel.openVpnConnections, isEmpty);
       expect(h.controller.tunnelState.phase, VpnRuntimePhase.error);
@@ -1672,8 +1664,7 @@ void stealthControllerTests() {
       expect(h.tunnel.wireGuardConnections, isEmpty);
       expect(h.tunnel.openVpnConnections, isEmpty);
       expect(h.controller.notice?.arguments['code'], 'api_unreachable');
-      expect(h.controller.effectiveProtocolPreference,
-          ProtocolPreference.stealth);
+      expect(h.controller.protocolPreference, ProtocolPreference.stealth);
       expect(h.preferences.selectedProtocol, 'stealth');
     });
 
@@ -1724,7 +1715,7 @@ void stealthControllerTests() {
           prepare: (api, tunnel) =>
               tunnel.keepEntries('device-current', locationId: 'frankfurt-02'),
         );
-        expect(h.controller.effectiveProtocolPreference,
+        expect(h.controller.protocolPreference,
             ProtocolPreference.stealth, reason: refusal);
         h.tunnel.cachedFailure = NativeVpnException(refusal);
         h.api.registerDeviceFailure = const ApiNetworkException(stage: 'tls');

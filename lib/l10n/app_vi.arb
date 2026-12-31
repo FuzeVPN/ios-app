@@ -23,7 +23,6 @@
   "nav_connection": "Kết nối",
   "nav_locations": "Vị trí",
   "nav_account": "Tài khoản",
-  "nav_devices": "Thiết bị",
   "nav_settings": "Cài đặt",
   "action_refresh": "Làm mới",
   "auth_tab_login": "Đăng nhập",
@@ -81,7 +80,6 @@
   "passwordReset_send": "Gửi liên kết",
   "connection_title": "Kết nối của bạn",
   "connection_subtitle": "Chọn một vị trí, sau đó bật VPN.",
-  "connection_prepare": "Sẵn sàng kết nối?",
   "connection_advancedOptions": "Tùy chọn nâng cao",
   "splitTunnel_title": "Ứng dụng ngoài VPN",
   "splitTunnel_allInVpn": "Tất cả ứng dụng đều dùng VPN.",
@@ -155,12 +153,8 @@
   "status_idle": "Đã ngắt kết nối",
   "status_idleDetail": "Kết nối VPN để bảo vệ kết nối của bạn.",
   "trust_note": "Đóng ứng dụng không dừng VPN. Để dừng VPN, hãy chọn Ngắt kết nối.",
-  "locations_none": "Hiện không có vị trí nào khả dụng.",
   "locations_available": "Chọn vị trí tiếp theo của bạn.",
   "locations_selected": "Vị trí đã chọn",
-  "locations_select": "Chọn vị trí này",
-  "locations_lockedTunnel": "Ngắt kết nối VPN để thay đổi vị trí.",
-  "locations_lockedMigration": "Chờ quá trình thay đổi vị trí hoàn tất.",
   "devices_title": "Các thiết bị của bạn",
   "devices_used": "{count} / {limit} thiết bị",
   "devices_refresh": "Làm mới thiết bị",
@@ -195,10 +189,6 @@
   "theme_light": "Sáng",
   "theme_dark": "Tối",
   "language_system": "Ngôn ngữ thiết bị",
-  "language_fr": "Tiếng Pháp",
-  "language_en": "Tiếng Anh",
-  "language_es": "Tiếng Tây Ban Nha",
-  "language_de": "Tiếng Đức",
   "dialog_removeDevice": "Xóa thiết bị này?",
   "dialog_removeCurrent": "Thiết bị này sẽ ngắt kết nối khỏi VPN và mất quyền truy cập. Dữ liệu kết nối VPN của thiết bị sẽ được xóa sau khi máy chủ xác nhận.",
   "dialog_removeOther": "Quyền truy cập VPN của “{name}” sẽ bị thu hồi. Bạn không thể hoàn tác thao tác này.",
@@ -212,37 +202,15 @@
   "action_update": "Cập nhật",
   "action_signOut": "Đăng xuất",
   "notice_close": "Bỏ qua thông báo",
-  "notice_sessionExpired_title": "Phiên đã hết hạn",
   "notice_sessionExpired_message": "Phiên của bạn đã hết hạn. Hãy đăng nhập lại.",
-  "notice_connectionFailed_title": "Kết nối thất bại",
   "notice_invalidCredentials_message": "Địa chỉ email hoặc mật khẩu không chính xác.",
-  "notice_emailVerification_title": "Cần xác nhận email",
-  "notice_emailVerification_message": "Hãy xác nhận địa chỉ email trước khi thêm thiết bị VPN.",
-  "notice_rateLimited_title": "Quá nhiều lần thử",
   "notice_deviceLimit_title": "Đã đạt giới hạn thiết bị",
-  "notice_deviceLimit_message": "Hãy xóa một thiết bị hiện có trước khi thêm thiết bị khác.",
-  "notice_identityRenewal_title": "Cần gia hạn danh tính VPN",
-  "notice_identityRenewal_message": "Danh tính này đã bị xóa. Hãy tạo một danh tính cục bộ mới.",
-  "notice_migrationPending_title": "Đang thay đổi vị trí",
-  "notice_migrationPending_message": "Một quá trình thay đổi vị trí đang diễn ra.",
-  "notice_migrationBlocked_title": "Thay đổi vị trí bị chặn",
-  "notice_migrationBlocked_message": "Việc thay đổi vị trí cần máy chủ can thiệp. Hãy thử lại sau hoặc liên hệ bộ phận hỗ trợ.",
   "notice_targetUnavailable_title": "Máy chủ tạm thời không khả dụng",
   "notice_targetUnavailable_message": "Máy chủ này tạm thời không khả dụng.",
-  "notice_networkUnavailable_title": "Kết nối Internet không khả dụng",
-  "notice_networkUnavailable_message": "Hãy kiểm tra kết nối của bạn rồi thử lại.",
   "notice_permissionDenied_title": "Quyền VPN bị từ chối",
   "notice_permissionDenied_message": "Hãy bắt đầu lại kết nối và chấp nhận yêu cầu cấp quyền của Android.",
-  "notice_wireguardTimeout_title": "Máy chủ không phản hồi",
-  "notice_wireguardTimeout_message": "Kết nối WireGuard mất quá nhiều thời gian. Hãy thử lại hoặc chọn vị trí khác.",
-  "notice_tlsFailed_title": "Kết nối bảo mật bị từ chối",
-  "notice_tlsFailed_message": "Máy chủ không chấp nhận kết nối OpenVPN. Hãy thử lại. Nếu vấn đề vẫn tiếp diễn, hãy chạy chẩn đoán.",
-  "notice_tunRejected_title": "Android từ chối giao diện VPN",
-  "notice_tunRejected_message": "Android từ chối cấu hình mạng mà OpenVPN yêu cầu.",
-  "notice_openvpnStart_title": "Không thể khởi động OpenVPN",
   "notice_openvpnStart_message": "Công cụ OpenVPN không thể hoàn tất quá trình khởi động. Hãy thử lại. Nếu vấn đề vẫn tiếp diễn, hãy liên hệ bộ phận hỗ trợ.",
   "notice_diagnosticCode": "Mã chẩn đoán: {code}",
-  "notice_generic_title": "Kết nối VPN thất bại",
   "notice_generic_message": "Đã xảy ra lỗi. Hãy thử lại sau.",
   "notice_controller_title": "{code, select, account_created_email_unavailable{Đã tạo tài khoản} password_reset_sent{Đã nhận yêu cầu đặt lại mật khẩu} verification_email_sent{Đã gửi email xác minh} location_migration_pending{Đang thay đổi vị trí} vpn_sign_in_required{Cần đăng nhập} protocol_unavailable_at_location{Giao thức không khả dụng} vpn_permission_denied{Quyền VPN bị từ chối} vpn_permission_other_vpn{Một VPN khác đang hoạt động} revoked_identity_device_limit{Đã đạt giới hạn thiết bị} tunnel_start_unexpected{Không thể khởi động VPN} flutter_disconnect_timeout{Chưa xác nhận ngắt kết nối} flutter_disconnect_unexpected{Không thể ngắt kết nối} device_revoked{Đã xóa thiết bị} revoke_unexpected{Không thể xóa thiết bị} identity_renewal_unexpected{Không thể gia hạn danh tính} openvpn_renewal_unexpected{Không thể gia hạn OpenVPN} location_migration_blocked{Thay đổi vị trí bị chặn} location_migration_slow{Quá trình thay đổi vị trí vẫn đang diễn ra} location_migration_conflict{Cần làm mới để thay đổi vị trí} location_migration_verification_failed{Chưa xác nhận thay đổi vị trí} location_migration_device_changed{Thiết bị đã thay đổi trong quá trình thay đổi vị trí} tunnel_stop_failed{Thay đổi vị trí không khả dụng} device_clock_ahead{Đồng hồ thiết bị chạy nhanh} stealth_preference_unavailable{Stealth không khả dụng} stealth_update_required{Cần cập nhật để dùng Stealth} other{Thao tác thất bại}}",
   "@notice_controller_title": {
@@ -354,7 +322,6 @@
   "protection_unknown": "Kiểm tra bảo vệ hệ thống",
   "protection_openSettings": "Mở cài đặt Android",
   "protection_dialogTitle": "Thiết lập bảo vệ mạng",
-  "protection_dialogMessage": "Android quản lý VPN luôn bật và việc chặn các kết nối bên ngoài VPN. Hãy kiểm tra FuzeVPN đã được chọn và bật tính năng chặn trong cài đặt hệ thống.",
   "protection_dialogOpen": "Mở cài đặt",
   "session_systemProtectionNote": "Nếu Android vẫn đang chặn lưu lượng bên ngoài VPN, hãy mở cài đặt hệ thống để kiểm tra hoặc thay đổi chế độ bảo vệ này.",
   "diagnostics_title": "Chẩn đoán",
@@ -445,7 +412,6 @@
   "locations_p2pBadge": "Cho phép P2P",
   "locations_noP2p": "Chưa có vị trí P2P nào",
   "locations_noP2pHint": "Hiện chưa có máy chủ nào cho phép P2P.",
-  "locations_results": "{count, plural, one{{count} vị trí} other{{count} vị trí}}",
   "locations_noResults": "Không tìm thấy vị trí nào",
   "locations_noResultsHint": "Hãy thử thành phố hoặc quốc gia khác.",
   "locations_noFavorites": "Mục yêu thích của bạn, luôn trong tầm tay",
@@ -462,13 +428,6 @@
   "settings_help": "Cần trợ giúp?",
   "settings_about": "Giới thiệu về FuzeVPN",
   "diagnostics_heading": "Tìm hiểu sự cố kết nối",
-  "@locations_results": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "@locations_addFavorite": {
     "placeholders": {
       "name": {
@@ -479,14 +438,6 @@
   "@locations_removeFavorite": {
     "placeholders": {
       "name": {
-        "type": "String"
-      }
-    }
-  },
-  "devices_profileStatus": "{status, select, active{Khả dụng} pending{Đang chuẩn bị} revoked{Đã xóa} expired{Đã hết hạn} other{Không có trạng thái}}",
-  "@devices_profileStatus": {
-    "placeholders": {
-      "status": {
         "type": "String"
       }
     }
@@ -553,7 +504,6 @@
     }
   },
   "locations_automaticSelection": "Tự động chọn",
-  "locations_cities": "Thành phố",
   "locations_servers": "Máy chủ",
   "locations_viewCities": "Xem các thành phố tại {name}",
   "@locations_viewCities": {
@@ -633,7 +583,6 @@
   "billing_title": "Fuze Premium",
   "billing_subtitle": "Chọn gói đăng ký VPN của bạn.",
   "billing_subscribe": "Đăng ký",
-  "billing_choosePlan": "Chọn một gói để tiếp tục.",
   "billing_monthly": "Hằng tháng",
   "billing_yearly": "Hằng năm",
   "billing_continue": "Tiếp tục với Google Play",
@@ -700,7 +649,6 @@
   "guest_activationDescription": "Gói đăng ký của bạn đã sẵn sàng. Hãy dùng VPN và tạo tài khoản bất cứ lúc nào.",
   "guest_useVpn": "Dùng VPN của tôi",
   "guest_loginRequired": "Giao dịch mua này đã liên kết với một tài khoản FuzeVPN. Đăng nhập vào tài khoản đó để truy cập gói đăng ký.",
-  "guest_signOutWarning": "Bạn có thể khôi phục gói đăng ký bằng cách khôi phục giao dịch mua bằng cùng tài khoản Google Play.",
   "guest_profileUnavailable": "Tài khoản của bạn đã được liên kết. Đăng nhập để xem và quản lý thông tin.",
   "billing_acceptance": "Bằng việc tiếp tục, bạn chấp nhận Điều khoản sử dụng và Chính sách quyền riêng tư.",
   "guest_verifyEmailReminder": "Xác nhận địa chỉ email để bảo vệ tài khoản. Bạn vẫn có thể tiếp tục dùng VPN.",
@@ -714,7 +662,6 @@
   "guest_claimError": "Không thể tạo tài khoản. Bạn có thể tiếp tục dùng VPN và thử lại sau.",
   "guest_secureStorageError": "Không thể lưu phiên một cách an toàn trên thiết bị này. Vui lòng thử lại.",
   "guest_premiumRequired": "Chọn một gói đăng ký để kích hoạt VPN.",
-  "welcome_viewPlans": "Xem các gói",
   "google_continue": "Tiếp tục với Google",
   "google_or": "hoặc",
   "google_title": "Tài khoản FuzeVPN của bạn",
@@ -730,7 +677,6 @@
   "google_emailInstructions": "Mở email FuzeVPN và nhập mã xác nhận.",
   "google_emailCode": "Mã xác nhận qua email",
   "google_confirmEmail": "Xác nhận mã",
-  "google_restart": "Chọn tài khoản Google khác",
   "google_resume": "Kiểm tra lần thử này",
   "google_unavailable": "Đăng nhập Google không khả dụng. Bạn có thể dùng email và mật khẩu.",
   "google_expired": "Lần thử này đã hết hạn. Hủy rồi bắt đầu lại.",
@@ -738,11 +684,9 @@
   "google_error": "Đăng nhập Google thất bại. Thử lại; quyền truy cập hiện tại được giữ nguyên.",
   "google_uncertain": "Chưa thể xác nhận kết quả. Kiểm tra lần thử này hoặc hủy trước khi bắt đầu lại.",
   "google_cancelFailed": "Chưa thể xác nhận việc hủy. Thử hủy lại trước khi rời màn hình này.",
-  "google_cancelled": "Đã hủy đăng nhập Google.",
   "google_selecting": "Chọn tài khoản Google…",
   "google_verifying": "Đang kiểm tra tài khoản…",
   "google_emailUnavailable": "Không thể gửi email xác nhận. Thử lại sau.",
-  "google_emailSent": "Đã gửi email xác nhận. Kiểm tra hộp thư đến.",
   "google_rateLimited": "Vui lòng đợi trước khi thử lại.",
   "google_busy": "Google không khả dụng khi một thao tác khác đang diễn ra (kết nối VPN, tài khoản hoặc khách). Hãy thử lại khi thao tác đó hoàn tất; quyền truy cập hiện tại của bạn vẫn được giữ.",
   "google_invalidPassword": "Mật khẩu FuzeVPN không đúng. Tài khoản hiện tại được giữ nguyên.",

@@ -86,9 +86,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get nav_account => 'Account';
 
   @override
-  String get nav_devices => 'Apparaten';
-
-  @override
   String get nav_settings => 'Instellingen';
 
   @override
@@ -239,9 +236,6 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get connection_subtitle =>
       'Kies een locatie en zet vervolgens je VPN aan.';
-
-  @override
-  String get connection_prepare => 'Klaar om verbinding te maken?';
 
   @override
   String get connection_advancedOptions => 'Geavanceerde opties';
@@ -495,24 +489,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Als je de app sluit, wordt de VPN niet gestopt. Gebruik Verbinding verbreken om de VPN te stoppen.';
 
   @override
-  String get locations_none => 'Er zijn momenteel geen locaties beschikbaar.';
-
-  @override
   String get locations_available => 'Kies je volgende locatie.';
 
   @override
   String get locations_selected => 'Geselecteerde locatie';
-
-  @override
-  String get locations_select => 'Deze locatie kiezen';
-
-  @override
-  String get locations_lockedTunnel =>
-      'Verbreek de VPN-verbinding om de locatie te wijzigen.';
-
-  @override
-  String get locations_lockedMigration =>
-      'Wacht tot de locatiewijziging is voltooid.';
 
   @override
   String get devices_title => 'Je apparaten';
@@ -606,18 +586,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get language_system => 'Apparaattaal';
 
   @override
-  String get language_fr => 'Français';
-
-  @override
-  String get language_en => 'English';
-
-  @override
-  String get language_es => 'Español';
-
-  @override
-  String get language_de => 'Deutsch';
-
-  @override
   String get dialog_removeDevice => 'Dit apparaat verwijderen?';
 
   @override
@@ -661,58 +629,15 @@ class AppLocalizationsNl extends AppLocalizations {
   String get notice_close => 'Melding sluiten';
 
   @override
-  String get notice_sessionExpired_title => 'Sessie verlopen';
-
-  @override
   String get notice_sessionExpired_message =>
       'Je sessie is verlopen. Meld je opnieuw aan.';
-
-  @override
-  String get notice_connectionFailed_title => 'Verbinding mislukt';
 
   @override
   String get notice_invalidCredentials_message =>
       'Het e-mailadres of wachtwoord is onjuist.';
 
   @override
-  String get notice_emailVerification_title => 'E-mailbevestiging vereist';
-
-  @override
-  String get notice_emailVerification_message =>
-      'Bevestig je e-mailadres voordat je een VPN-apparaat toevoegt.';
-
-  @override
-  String get notice_rateLimited_title => 'Te veel pogingen';
-
-  @override
   String get notice_deviceLimit_title => 'Apparaatlimiet bereikt';
-
-  @override
-  String get notice_deviceLimit_message =>
-      'Verwijder een bestaand apparaat voordat je een ander apparaat toevoegt.';
-
-  @override
-  String get notice_identityRenewal_title =>
-      'VPN-identiteit moet worden vernieuwd';
-
-  @override
-  String get notice_identityRenewal_message =>
-      'Deze identiteit is verwijderd. Maak een nieuwe lokale identiteit aan.';
-
-  @override
-  String get notice_migrationPending_title =>
-      'Locatiewijziging wordt uitgevoerd';
-
-  @override
-  String get notice_migrationPending_message =>
-      'Er wordt al een locatiewijziging uitgevoerd.';
-
-  @override
-  String get notice_migrationBlocked_title => 'Locatiewijziging geblokkeerd';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      'Voor de locatiewijziging is ingrijpen op de server nodig. Probeer het later opnieuw of neem contact op met de ondersteuning.';
 
   @override
   String get notice_targetUnavailable_title =>
@@ -723,44 +648,11 @@ class AppLocalizationsNl extends AppLocalizations {
       'Deze server is tijdelijk niet beschikbaar.';
 
   @override
-  String get notice_networkUnavailable_title =>
-      'Internetverbinding niet beschikbaar';
-
-  @override
-  String get notice_networkUnavailable_message =>
-      'Controleer je verbinding en probeer het opnieuw.';
-
-  @override
   String get notice_permissionDenied_title => 'VPN-toestemming geweigerd';
 
   @override
   String get notice_permissionDenied_message =>
       'Start de verbinding opnieuw en accepteer het Android-toestemmingsverzoek.';
-
-  @override
-  String get notice_wireguardTimeout_title => 'De server reageert niet';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'Het maken van de WireGuard-verbinding duurde te lang. Probeer het opnieuw of kies een andere locatie.';
-
-  @override
-  String get notice_tlsFailed_title => 'Beveiligde verbinding geweigerd';
-
-  @override
-  String get notice_tlsFailed_message =>
-      'De server heeft de OpenVPN-verbinding niet geaccepteerd. Probeer het opnieuw. Als het probleem blijft bestaan, voer dan een diagnose uit.';
-
-  @override
-  String get notice_tunRejected_title =>
-      'Android heeft de VPN-interface geweigerd';
-
-  @override
-  String get notice_tunRejected_message =>
-      'Android heeft de door OpenVPN aangevraagde netwerkconfiguratie geweigerd.';
-
-  @override
-  String get notice_openvpnStart_title => 'OpenVPN kon niet starten';
 
   @override
   String get notice_openvpnStart_message =>
@@ -770,9 +662,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return 'Diagnosecode: $code';
   }
-
-  @override
-  String get notice_generic_title => 'VPN-verbinding mislukt';
 
   @override
   String get notice_generic_message =>
@@ -1498,10 +1387,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get protection_dialogTitle => 'Netwerkbeveiliging instellen';
 
   @override
-  String get protection_dialogMessage =>
-      'Android beheert de altijd ingeschakelde VPN en het blokkeren van verbindingen buiten de VPN. Controleer of FuzeVPN is geselecteerd en schakel blokkeren in via de systeeminstellingen.';
-
-  @override
   String get protection_dialogOpen => 'Instellingen openen';
 
   @override
@@ -1695,17 +1580,6 @@ class AppLocalizationsNl extends AppLocalizations {
       'P2P is momenteel op geen enkele server toegestaan.';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count locaties',
-      one: '$count locatie',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => 'Geen locaties gevonden';
 
   @override
@@ -1760,18 +1634,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diagnostics_heading => 'Een verbindingsprobleem begrijpen';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': 'Beschikbaar',
-      'pending': 'Voorbereiden',
-      'revoked': 'Verwijderd',
-      'expired': 'Verlopen',
-      'other': 'Status niet beschikbaar',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => 'Voorkeur niet opgeslagen';
@@ -1950,9 +1812,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get locations_automaticSelection => 'Automatische selectie';
 
   @override
-  String get locations_cities => 'Steden';
-
-  @override
   String get locations_servers => 'Servers';
 
   @override
@@ -2060,9 +1919,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get billing_subscribe => 'Abonneren';
-
-  @override
-  String get billing_choosePlan => 'Kies een abonnement om door te gaan.';
 
   @override
   String get billing_monthly => 'Maandelijks';
@@ -2279,10 +2135,6 @@ class AppLocalizationsNl extends AppLocalizations {
       'Deze aankoop is al gekoppeld aan een FuzeVPN-account. Meld je aan bij dat account om je abonnement te gebruiken.';
 
   @override
-  String get guest_signOutWarning =>
-      'Je kunt je abonnement herstellen door je aankopen met hetzelfde Google Play-account te herstellen.';
-
-  @override
   String get guest_profileUnavailable =>
       'Je account is al gekoppeld. Meld je aan om je gegevens te bekijken en te beheren.';
 
@@ -2335,9 +2187,6 @@ class AppLocalizationsNl extends AppLocalizations {
       'Kies een abonnement om je VPN te activeren.';
 
   @override
-  String get welcome_viewPlans => 'Abonnementen bekijken';
-
-  @override
   String get google_continue => 'Doorgaan met Google';
 
   @override
@@ -2387,9 +2236,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get google_confirmEmail => 'Code bevestigen';
 
   @override
-  String get google_restart => 'Ander Google-account kiezen';
-
-  @override
   String get google_resume => 'Deze poging controleren';
 
   @override
@@ -2417,9 +2263,6 @@ class AppLocalizationsNl extends AppLocalizations {
       'De annulering kon niet worden bevestigd. Probeer opnieuw te annuleren voordat u dit scherm verlaat.';
 
   @override
-  String get google_cancelled => 'Aanmelden met Google geannuleerd.';
-
-  @override
   String get google_selecting => 'Kies uw Google-account…';
 
   @override
@@ -2428,10 +2271,6 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get google_emailUnavailable =>
       'De bevestigingsmail kon niet worden verzonden. Probeer later opnieuw.';
-
-  @override
-  String get google_emailSent =>
-      'Bevestigingsmail verzonden. Controleer uw inbox.';
 
   @override
   String get google_rateLimited => 'Wacht even voordat u opnieuw probeert.';

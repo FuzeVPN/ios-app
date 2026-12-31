@@ -25,7 +25,6 @@
     "nav_connection": "Қосылым",
     "nav_locations": "Орындар",
     "nav_account": "Аккаунт",
-    "nav_devices": "Құрылғылар",
     "nav_settings": "Параметрлер",
     "action_refresh": "Жаңарту",
     "auth_tab_login": "Кіру",
@@ -83,7 +82,6 @@
     "passwordReset_send": "Сілтемені жіберу",
     "connection_title": "Қосылымыңыз",
     "connection_subtitle": "Орынды таңдаңыз, содан кейін VPN-ді қосыңыз.",
-    "connection_prepare": "Қосылуға дайынсыз ба?",
     "connection_advancedOptions": "Қосымша параметрлер",
     "splitTunnel_title": "VPN-нен тыс қолданбалар",
     "splitTunnel_allInVpn": "Барлық қолданба VPN пайдаланады.",
@@ -157,12 +155,8 @@
     "status_idle": "Ажыратылды",
     "status_idleDetail": "Қосылымыңызды қорғау үшін VPN-ді қосыңыз.",
     "trust_note": "Қолданбаны жапқан кезде VPN тоқтамайды. Оны тоқтату үшін Ажырату түймесін пайдаланыңыз.",
-    "locations_none": "Қазір қолжетімді орындар жоқ.",
     "locations_available": "Келесі орныңызды таңдаңыз.",
     "locations_selected": "Таңдалған орын",
-    "locations_select": "Осы орынды таңдау",
-    "locations_lockedTunnel": "Орынды өзгерту үшін VPN-ді ажыратыңыз.",
-    "locations_lockedMigration": "Орынды өзгерту аяқталғанша күтіңіз.",
     "devices_title": "Құрылғыларыңыз",
     "devices_used": "{count} / {limit} құрылғы",
     "devices_refresh": "Құрылғыларды жаңарту",
@@ -197,10 +191,6 @@
     "theme_light": "Ашық",
     "theme_dark": "Қараңғы",
     "language_system": "Құрылғы тілі",
-    "language_fr": "Français",
-    "language_en": "English",
-    "language_es": "Español",
-    "language_de": "Deutsch",
     "dialog_removeDevice": "Осы құрылғыны алып тастайсыз ба?",
     "dialog_removeCurrent": "Бұл құрылғы VPN-нен ажырап, қолжетімділігін жоғалтады. Оның VPN қосылымының деректері сервер растағаннан кейін өшіріледі.",
     "dialog_removeOther": "«{name}» құрылғысының VPN қолжетімділігі жойылады. Бұл әрекетті болдырмау мүмкін емес.",
@@ -214,37 +204,15 @@
     "action_update": "Жаңарту",
     "action_signOut": "Шығу",
     "notice_close": "Хабарламаны жабу",
-    "notice_sessionExpired_title": "Сеанс мерзімі аяқталды",
     "notice_sessionExpired_message": "Сеансыңыздың мерзімі аяқталды. Қайтадан кіріңіз.",
-    "notice_connectionFailed_title": "Қосылым орнатылмады",
     "notice_invalidCredentials_message": "Электрондық пошта мекенжайы немесе құпия сөз дұрыс емес.",
-    "notice_emailVerification_title": "Электрондық поштаны растау қажет",
-    "notice_emailVerification_message": "VPN құрылғысын қосар алдында электрондық пошта мекенжайыңызды растаңыз.",
-    "notice_rateLimited_title": "Тым көп әрекет жасалды",
     "notice_deviceLimit_title": "Құрылғы шегіне жетті",
-    "notice_deviceLimit_message": "Басқа құрылғы қосар алдында бар құрылғыны алып тастаңыз.",
-    "notice_identityRenewal_title": "VPN сәйкестендіруін жаңарту қажет",
-    "notice_identityRenewal_message": "Бұл сәйкестендіру жойылды. Жаңа жергілікті сәйкестендіру жасаңыз.",
-    "notice_migrationPending_title": "Орынды өзгерту жүріп жатыр",
-    "notice_migrationPending_message": "Орынды өзгерту қазірдің өзінде жүріп жатыр.",
-    "notice_migrationBlocked_title": "Орынды өзгерту бұғатталды",
-    "notice_migrationBlocked_message": "Орынды өзгерту үшін сервер тарапынан араласу қажет. Кейінірек қайталап көріңіз немесе қолдау қызметіне хабарласыңыз.",
     "notice_targetUnavailable_title": "Сервер уақытша қолжетімсіз",
     "notice_targetUnavailable_message": "Бұл сервер уақытша қолжетімсіз.",
-    "notice_networkUnavailable_title": "Интернет қосылымы қолжетімсіз",
-    "notice_networkUnavailable_message": "Қосылымыңызды тексеріп, қайталап көріңіз.",
     "notice_permissionDenied_title": "VPN рұқсаты берілмеді",
     "notice_permissionDenied_message": "Қосылымды қайтадан бастап, Android рұқсат сұрауын қабылдаңыз.",
-    "notice_wireguardTimeout_title": "Сервер жауап бермейді",
-    "notice_wireguardTimeout_message": "WireGuard қосылымы тым ұзаққа созылды. Қайталап көріңіз немесе басқа орынды таңдаңыз.",
-    "notice_tlsFailed_title": "Қауіпсіз қосылым қабылданбады",
-    "notice_tlsFailed_message": "Сервер OpenVPN қосылымын қабылдамады. Қайталап көріңіз. Мәселе сақталса, диагностиканы іске қосыңыз.",
-    "notice_tunRejected_title": "Android VPN интерфейсін қабылдамады",
-    "notice_tunRejected_message": "Android OpenVPN сұраған желі конфигурациясын қабылдамады.",
-    "notice_openvpnStart_title": "OpenVPN іске қосылмады",
     "notice_openvpnStart_message": "OpenVPN қозғалтқышын толық іске қосу мүмкін болмады. Қайталап көріңіз. Мәселе сақталса, қолдау қызметіне хабарласыңыз.",
     "notice_diagnosticCode": "Диагностика коды: {code}",
-    "notice_generic_title": "VPN қосылымы орнатылмады",
     "notice_generic_message": "Қате орын алды. Кейінірек қайталап көріңіз.",
     "notice_controller_title": "{code, select, account_created_email_unavailable{Аккаунт жасалды} password_reset_sent{Құпия сөзді қалпына келтіру сұрауы қабылданды} verification_email_sent{Растау хаты жіберілді} location_migration_pending{Орынды өзгерту жүріп жатыр} vpn_sign_in_required{Кіру қажет} protocol_unavailable_at_location{Протокол қолжетімсіз} vpn_permission_denied{VPN рұқсаты берілмеді} vpn_permission_other_vpn{Басқа VPN белсенді} revoked_identity_device_limit{Құрылғы шегіне жетті} tunnel_start_unexpected{VPN іске қосылмады} flutter_disconnect_timeout{Ажырату расталмады} flutter_disconnect_unexpected{Ажырату мүмкін болмады} device_revoked{Құрылғы алынып тасталды} revoke_unexpected{Құрылғыны алып тастау мүмкін болмады} identity_renewal_unexpected{Сәйкестендіруді жаңарту мүмкін болмады} openvpn_renewal_unexpected{OpenVPN-ді жаңарту мүмкін болмады} location_migration_blocked{Орынды өзгерту бұғатталды} location_migration_slow{Орынды өзгерту әлі жүріп жатыр} location_migration_conflict{Орынды өзгертуді жаңарту қажет} location_migration_verification_failed{Орынды өзгерту расталмады} location_migration_device_changed{Орынды өзгерту кезінде құрылғы өзгерді} tunnel_stop_failed{Орынды өзгерту қолжетімсіз} device_clock_ahead{Құрылғы уақыты алға кеткен} stealth_preference_unavailable{Stealth қолжетімсіз} stealth_update_required{Stealth үшін жаңарту қажет} other{Операция орындалмады}}",
     "@notice_controller_title": {
@@ -356,7 +324,6 @@
     "protection_unknown": "Жүйелік қорғауды тексеріңіз",
     "protection_openSettings": "Android параметрлерін ашу",
     "protection_dialogTitle": "Желіні қорғауды орнату",
-    "protection_dialogMessage": "Android үнемі қосулы VPN-ді және VPN-сіз қосылымдарды бұғаттауды басқарады. FuzeVPN таңдалғанын тексеріп, жүйелік параметрлерде бұғаттауды қосыңыз.",
     "protection_dialogOpen": "Параметрлерді ашу",
     "session_systemProtectionNote": "Android VPN-сіз трафикті әлі де бұғаттап тұрса, бұл қорғанысты тексеру немесе өзгерту үшін жүйелік параметрлерді ашыңыз.",
     "diagnostics_title": "Диагностика",
@@ -447,7 +414,6 @@
     "locations_p2pBadge": "P2P рұқсат етілген",
     "locations_noP2p": "Әзірге P2P орындары жоқ",
     "locations_noP2pHint": "Қазір ешбір серверде P2P-ге рұқсат жоқ.",
-    "locations_results": "{count, plural, one{{count} орын} other{{count} орын}}",
     "locations_noResults": "Орын табылмады",
     "locations_noResultsHint": "Басқа қала немесе ел іздеп көріңіз.",
     "locations_noFavorites": "Таңдаулыларыңыз қолыңыздың ұшында",
@@ -464,13 +430,6 @@
     "settings_help": "Көмек қажет пе?",
     "settings_about": "FuzeVPN туралы",
     "diagnostics_heading": "Қосылым мәселесін түсіну",
-    "@locations_results": {
-      "placeholders": {
-        "count": {
-          "type": "int"
-        }
-      }
-    },
     "@locations_addFavorite": {
       "placeholders": {
         "name": {
@@ -481,14 +440,6 @@
     "@locations_removeFavorite": {
       "placeholders": {
         "name": {
-          "type": "String"
-        }
-      }
-    },
-    "devices_profileStatus": "{status, select, active{Қолжетімді} pending{Дайындалуда} revoked{Алып тасталды} expired{Мерзімі аяқталды} other{Күйі қолжетімсіз}}",
-    "@devices_profileStatus": {
-      "placeholders": {
-        "status": {
           "type": "String"
         }
       }
@@ -555,7 +506,6 @@
       }
     },
     "locations_automaticSelection": "Автоматты таңдау",
-    "locations_cities": "Қалалар",
     "locations_servers": "Серверлер",
     "locations_viewCities": "{name} қалаларын көру",
     "@locations_viewCities": {
@@ -635,7 +585,6 @@
     "billing_title": "Fuze Premium",
     "billing_subtitle": "VPN жазылымыңызды таңдаңыз.",
     "billing_subscribe": "Жазылу",
-    "billing_choosePlan": "Жалғастыру үшін тарифті таңдаңыз.",
     "billing_monthly": "Айлық",
     "billing_yearly": "Жылдық",
     "billing_continue": "Google Play арқылы жалғастыру",
@@ -702,7 +651,6 @@
     "guest_activationDescription": "Жазылымыңыз дайын. VPN-ді пайдаланыңыз және қалаған уақытта аккаунт жасаңыз.",
     "guest_useVpn": "VPN-ді пайдалану",
     "guest_loginRequired": "Бұл сатып алу бұрыннан FuzeVPN аккаунтына байланыстырылған. Жазылымыңызға қол жеткізу үшін сол аккаунтқа кіріңіз.",
-    "guest_signOutWarning": "Сол Google Play аккаунтымен сатып алуларыңызды қалпына келтіру арқылы жазылымыңызды қайта алуға болады.",
     "guest_profileUnavailable": "Аккаунтыңыз бұрыннан байланыстырылған. Мәліметтеріңізді көру және басқару үшін кіріңіз.",
     "billing_acceptance": "Жалғастыру арқылы Пайдалану шарттарын және Құпиялылық саясатын қабылдайсыз.",
     "guest_verifyEmailReminder": "Аккаунтыңызды қорғау үшін электрондық пошта мекенжайыңызды растаңыз. VPN-ді пайдалануды жалғастыра аласыз.",
@@ -716,7 +664,6 @@
     "guest_claimError": "Аккаунтыңызды жасау мүмкін болмады. VPN-ді пайдалануды жалғастыра аласыз және кейінірек қайталап көре аласыз.",
     "guest_secureStorageError": "Бұл құрылғыда сеансыңызды қорғау мүмкін болмады. Қайталап көріңіз.",
     "guest_premiumRequired": "VPN-ді белсендіру үшін жазылымды таңдаңыз.",
-    "welcome_viewPlans": "Тарифтерді көру",
     "google_continue": "Google арқылы жалғастыру",
     "google_or": "немесе",
     "google_title": "FuzeVPN аккаунтыңыз",
@@ -732,7 +679,6 @@
     "google_emailInstructions": "FuzeVPN хатын ашып, растау кодын енгізіңіз.",
     "google_emailCode": "Электрондық поштаны растау коды",
     "google_confirmEmail": "Кодты растау",
-    "google_restart": "Басқа Google аккаунтын таңдау",
     "google_resume": "Осы әрекетті тексеру",
     "google_unavailable": "Google арқылы кіру қолжетімсіз. Электрондық пошта мен құпия сөз арқылы кіре аласыз.",
     "google_expired": "Бұл әрекеттің мерзімі аяқталды. Бас тартып, қайтадан бастаңыз.",
@@ -740,11 +686,9 @@
     "google_error": "Google арқылы кіру сәтсіз аяқталды. Қайталап көріңіз; ағымдағы қолжетімділігіңіз сақталады.",
     "google_uncertain": "Нәтиже расталмады. Қайтадан бастамас бұрын осы әрекетті тексеріңіз немесе одан бас тартыңыз.",
     "google_cancelFailed": "Бас тарту расталмады. Осы экраннан шықпас бұрын қайтадан бас тартып көріңіз.",
-    "google_cancelled": "Google арқылы кіруден бас тартылды.",
     "google_selecting": "Google аккаунтыңызды таңдаңыз…",
     "google_verifying": "Аккаунтыңыз тексерілуде…",
     "google_emailUnavailable": "Растау хатын жіберу мүмкін болмады. Кейінірек қайталап көріңіз.",
-    "google_emailSent": "Растау хаты жіберілді. Кіріс хаттарыңызды тексеріңіз.",
     "google_rateLimited": "Қайтадан әрекет жасамас бұрын күтіңіз.",
     "google_busy": "Басқа операция орындалып жатқан кезде (VPN қосылымы, аккаунт немесе қонақ) Google қолжетімсіз. Ол аяқталғаннан кейін қайталап көріңіз; ағымдағы қолжетімділігіңіз сақталады.",
     "google_invalidPassword": "FuzeVPN құпия сөзі дұрыс емес. Ағымдағы аккаунтыңыз сақталады.",

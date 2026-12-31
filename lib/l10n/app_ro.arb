@@ -23,7 +23,6 @@
   "nav_connection": "Conexiune",
   "nav_locations": "Locații",
   "nav_account": "Cont",
-  "nav_devices": "Dispozitive",
   "nav_settings": "Setări",
   "action_refresh": "Reîmprospătează",
   "auth_tab_login": "Autentificare",
@@ -81,7 +80,6 @@
   "passwordReset_send": "Trimite linkul",
   "connection_title": "Conexiunea ta",
   "connection_subtitle": "Alege o locație, apoi pornește VPN-ul.",
-  "connection_prepare": "Ești gata să te conectezi?",
   "connection_advancedOptions": "Opțiuni avansate",
   "splitTunnel_title": "Aplicații în afara VPN-ului",
   "splitTunnel_allInVpn": "Toate aplicațiile folosesc VPN-ul.",
@@ -155,12 +153,8 @@
   "status_idle": "Deconectat",
   "status_idleDetail": "Conectează VPN-ul pentru a-ți proteja conexiunea.",
   "trust_note": "Închiderea aplicației nu oprește VPN-ul. Pentru a-l opri, folosește „Deconectează-te”.",
-  "locations_none": "Momentan nu există locații disponibile.",
   "locations_available": "Alege următoarea locație.",
   "locations_selected": "Locație selectată",
-  "locations_select": "Alege această locație",
-  "locations_lockedTunnel": "Deconectează VPN-ul pentru a schimba locația.",
-  "locations_lockedMigration": "Așteaptă finalizarea schimbării locației.",
   "devices_title": "Dispozitivele tale",
   "devices_used": "{count} / {limit} dispozitive",
   "devices_refresh": "Reîmprospătează dispozitivele",
@@ -195,10 +189,6 @@
   "theme_light": "Deschis",
   "theme_dark": "Închis",
   "language_system": "Limba dispozitivului",
-  "language_fr": "Franceză",
-  "language_en": "Engleză",
-  "language_es": "Spaniolă",
-  "language_de": "Germană",
   "dialog_removeDevice": "Elimini acest dispozitiv?",
   "dialog_removeCurrent": "Acest dispozitiv se va deconecta de la VPN și va pierde accesul. Datele conexiunii VPN vor fi eliminate după confirmarea serverului.",
   "dialog_removeOther": "Accesul VPN pentru „{name}” va fi revocat. Această acțiune nu poate fi anulată.",
@@ -212,37 +202,15 @@
   "action_update": "Actualizează",
   "action_signOut": "Deconectare",
   "notice_close": "Închide mesajul",
-  "notice_sessionExpired_title": "Sesiune expirată",
   "notice_sessionExpired_message": "Sesiunea ta a expirat. Autentifică-te din nou.",
-  "notice_connectionFailed_title": "Conexiunea a eșuat",
   "notice_invalidCredentials_message": "Adresa de e-mail sau parola este incorectă.",
-  "notice_emailVerification_title": "Este necesară confirmarea e-mailului",
-  "notice_emailVerification_message": "Confirmă-ți adresa de e-mail înainte de a adăuga un dispozitiv VPN.",
-  "notice_rateLimited_title": "Prea multe încercări",
   "notice_deviceLimit_title": "Limita de dispozitive a fost atinsă",
-  "notice_deviceLimit_message": "Elimină un dispozitiv existent înainte de a adăuga altul.",
-  "notice_identityRenewal_title": "Identitatea VPN trebuie reînnoită",
-  "notice_identityRenewal_message": "Această identitate a fost eliminată. Creează o identitate locală nouă.",
-  "notice_migrationPending_title": "Schimbarea locației este în curs",
-  "notice_migrationPending_message": "O schimbare a locației este deja în curs.",
-  "notice_migrationBlocked_title": "Schimbarea locației este blocată",
-  "notice_migrationBlocked_message": "Schimbarea locației necesită intervenția serverului. Încearcă din nou mai târziu sau contactează serviciul de asistență.",
   "notice_targetUnavailable_title": "Server indisponibil temporar",
   "notice_targetUnavailable_message": "Acest server este indisponibil temporar.",
-  "notice_networkUnavailable_title": "Conexiune la internet indisponibilă",
-  "notice_networkUnavailable_message": "Verifică-ți conexiunea și încearcă din nou.",
   "notice_permissionDenied_title": "Permisiunea VPN a fost refuzată",
   "notice_permissionDenied_message": "Pornește din nou conexiunea și acceptă solicitarea de permisiune Android.",
-  "notice_wireguardTimeout_title": "Serverul nu răspunde",
-  "notice_wireguardTimeout_message": "Conexiunea WireGuard a durat prea mult. Încearcă din nou sau alege o altă locație.",
-  "notice_tlsFailed_title": "Conexiunea securizată a fost refuzată",
-  "notice_tlsFailed_message": "Serverul nu a acceptat conexiunea OpenVPN. Încearcă din nou. Dacă problema continuă, rulează un diagnostic.",
-  "notice_tunRejected_title": "Android a respins interfața VPN",
-  "notice_tunRejected_message": "Android a respins configurația de rețea solicitată de OpenVPN.",
-  "notice_openvpnStart_title": "OpenVPN nu a putut porni",
   "notice_openvpnStart_message": "Motorul OpenVPN nu a putut finaliza pornirea. Încearcă din nou. Dacă problema persistă, contactează serviciul de asistență.",
   "notice_diagnosticCode": "Cod de diagnosticare: {code}",
-  "notice_generic_title": "Conexiunea VPN a eșuat",
   "notice_generic_message": "A apărut o eroare. Încearcă din nou mai târziu.",
   "notice_controller_title": "{code, select, account_created_email_unavailable{Cont creat} password_reset_sent{Solicitarea de resetare a parolei a fost primită} verification_email_sent{E-mailul de verificare a fost trimis} location_migration_pending{Schimbarea locației este în curs} vpn_sign_in_required{Este necesară autentificarea} protocol_unavailable_at_location{Protocol indisponibil} vpn_permission_denied{Permisiunea VPN a fost refuzată} vpn_permission_other_vpn{Un alt VPN este activ} revoked_identity_device_limit{Limita de dispozitive a fost atinsă} tunnel_start_unexpected{VPN-ul nu a putut porni} flutter_disconnect_timeout{Deconectarea nu este confirmată} flutter_disconnect_unexpected{Deconectarea nu a reușit} device_revoked{Dispozitiv eliminat} revoke_unexpected{Dispozitivul nu a putut fi eliminat} identity_renewal_unexpected{Identitatea nu a putut fi reînnoită} openvpn_renewal_unexpected{OpenVPN nu a putut fi reînnoit} location_migration_blocked{Schimbarea locației este blocată} location_migration_slow{Schimbarea locației este încă în curs} location_migration_conflict{Schimbarea locației necesită reîmprospătarea} location_migration_verification_failed{Schimbarea locației nu este confirmată} location_migration_device_changed{Dispozitivul s-a schimbat în timpul schimbării locației} tunnel_stop_failed{Schimbarea locației nu este disponibilă} device_clock_ahead{Ceasul dispozitivului este înainte} stealth_preference_unavailable{Stealth indisponibil} stealth_update_required{Actualizare necesară pentru Stealth} other{Operațiunea a eșuat}}",
   "@notice_controller_title": {
@@ -354,7 +322,6 @@
   "protection_unknown": "Verifică protecția sistemului",
   "protection_openSettings": "Deschide setările Android",
   "protection_dialogTitle": "Configurează protecția rețelei",
-  "protection_dialogMessage": "Android gestionează VPN-ul permanent și blocarea conexiunilor din afara VPN-ului. Verifică dacă FuzeVPN este selectat și activează blocarea în setările sistemului.",
   "protection_dialogOpen": "Deschide setările",
   "session_systemProtectionNote": "Dacă Android încă blochează traficul din afara VPN-ului, deschide setările sistemului pentru a verifica sau modifica această protecție.",
   "diagnostics_title": "Diagnosticare",
@@ -445,7 +412,6 @@
   "locations_p2pBadge": "P2P permis",
   "locations_noP2p": "Încă nu există locații P2P",
   "locations_noP2pHint": "P2P nu este permis pe niciun server momentan.",
-  "locations_results": "{count, plural, one{{count} locație} few{{count} locații} other{{count} de locații}}",
   "locations_noResults": "Nu a fost găsită nicio locație",
   "locations_noResultsHint": "Încearcă un alt oraș sau o altă țară.",
   "locations_noFavorites": "Preferatele tale, la îndemână",
@@ -462,13 +428,6 @@
   "settings_help": "Ai nevoie de ajutor?",
   "settings_about": "Despre FuzeVPN",
   "diagnostics_heading": "Înțelege o problemă de conexiune",
-  "@locations_results": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "@locations_addFavorite": {
     "placeholders": {
       "name": {
@@ -479,14 +438,6 @@
   "@locations_removeFavorite": {
     "placeholders": {
       "name": {
-        "type": "String"
-      }
-    }
-  },
-  "devices_profileStatus": "{status, select, active{Disponibil} pending{Se pregătește} revoked{Eliminat} expired{Expirat} other{Stare indisponibilă}}",
-  "@devices_profileStatus": {
-    "placeholders": {
-      "status": {
         "type": "String"
       }
     }
@@ -553,7 +504,6 @@
     }
   },
   "locations_automaticSelection": "Selecție automată",
-  "locations_cities": "Orașe",
   "locations_servers": "Servere",
   "locations_viewCities": "Vezi orașele din {name}",
   "@locations_viewCities": {
@@ -633,7 +583,6 @@
   "billing_title": "Fuze Premium",
   "billing_subtitle": "Alege abonamentul VPN.",
   "billing_subscribe": "Abonează-te",
-  "billing_choosePlan": "Alege un plan pentru a continua.",
   "billing_monthly": "Lunar",
   "billing_yearly": "Anual",
   "billing_continue": "Continuă cu Google Play",
@@ -700,7 +649,6 @@
   "guest_activationDescription": "Abonamentul tău este pregătit. Folosește VPN-ul și creează un cont când dorești.",
   "guest_useVpn": "Folosește VPN-ul meu",
   "guest_loginRequired": "Această achiziție este deja asociată unui cont FuzeVPN. Conectează-te la acel cont pentru a accesa abonamentul.",
-  "guest_signOutWarning": "Poți recupera abonamentul restaurând achizițiile cu același cont Google Play.",
   "guest_profileUnavailable": "Contul tău este deja asociat. Conectează-te pentru a vedea și gestiona informațiile tale.",
   "billing_acceptance": "Continuând, accepți Condițiile de utilizare și Politica de confidențialitate.",
   "guest_verifyEmailReminder": "Confirmă adresa de e-mail pentru a-ți proteja contul. Poți continua să folosești VPN-ul.",
@@ -714,7 +662,6 @@
   "guest_claimError": "Contul tău nu a putut fi creat. Poți continua să folosești VPN-ul și să încerci din nou mai târziu.",
   "guest_secureStorageError": "Sesiunea nu a putut fi salvată în siguranță pe acest dispozitiv. Încearcă din nou.",
   "guest_premiumRequired": "Alege un abonament pentru a activa VPN-ul.",
-  "welcome_viewPlans": "Vezi planurile",
   "google_continue": "Continuă cu Google",
   "google_or": "sau",
   "google_title": "Contul tău FuzeVPN",
@@ -730,7 +677,6 @@
   "google_emailInstructions": "Deschide e-mailul FuzeVPN și introdu codul de confirmare.",
   "google_emailCode": "Codul de confirmare din e-mail",
   "google_confirmEmail": "Confirmă codul",
-  "google_restart": "Alege alt cont Google",
   "google_resume": "Verifică această încercare",
   "google_unavailable": "Autentificarea Google nu este disponibilă. Poți folosi e-mailul și parola.",
   "google_expired": "Această încercare a expirat. Anuleaz-o și începe din nou.",
@@ -738,11 +684,9 @@
   "google_error": "Autentificarea Google a eșuat. Încearcă din nou; accesul actual este păstrat.",
   "google_uncertain": "Rezultatul nu a putut fi confirmat. Verifică această încercare sau anuleaz-o înainte de a reîncepe.",
   "google_cancelFailed": "Anularea nu a putut fi confirmată. Încearcă să anulezi din nou înainte de a părăsi ecranul.",
-  "google_cancelled": "Autentificare Google anulată.",
   "google_selecting": "Alege contul Google…",
   "google_verifying": "Se verifică contul…",
   "google_emailUnavailable": "E-mailul de confirmare nu a putut fi trimis. Încearcă mai târziu.",
-  "google_emailSent": "E-mail de confirmare trimis. Verifică mesajele primite.",
   "google_rateLimited": "Așteaptă înainte de a încerca din nou.",
   "google_busy": "Google nu este disponibil cât timp este în curs o altă operațiune (conexiune VPN, cont sau oaspete). Încearcă din nou după ce se termină; accesul tău actual este păstrat.",
   "google_invalidPassword": "Parola FuzeVPN este incorectă. Contul actual este păstrat.",

@@ -945,7 +945,7 @@ class GoogleAuthController extends ChangeNotifier {
     if (saved == null) return null;
     final _PendingGoogleIntent intent;
     try {
-      intent = _PendingGoogleIntent.decode(saved);
+      intent = _PendingGoogleIntent.decode(saved, apple: isApple);
     } on _GooglePublicFailure {
       await _dropUnusableTicket();
       throw const _GooglePublicFailure('google.error');
@@ -959,7 +959,8 @@ class GoogleAuthController extends ChangeNotifier {
 
   Future<void> _dropUnusableTicket() async {
     try {
-      await _clearPending();
+      await _store?.clearPendingAuthentication();
+      _clearBlocks();
     } catch (_) {
       // Nothing is loaded: a failed removal is retried by the next cancel.
     }
@@ -1018,13 +1019,6 @@ class GoogleAuthController extends ChangeNotifier {
         _settledIntents.add(settled.serverIntent);
       }
     }
-  }
-
-  Future<bool> _clearPending() async {
-    await _store?.clearPendingAuthentication();
-    _pending = null;
-    _clearBlocks();
-    return true;
   }
 
   void _clearBlocks() {
@@ -1412,66 +1406,26 @@ class _PendingGoogleIntent {
     if (userId != null) 'user_id': userId,
   });
 
-  factory _PendingGoogleIntent.decode(String payload) {
+  factory _PendingGoogleIntent.decode(String payload, {required bool apple}) {
     try {
-      if (payload.length > 16384) throw const FormatException();
-      final raw = jsonDecode(payload);
-      if (raw is! Map<String, dynamic> ||
-          raw['version'] != 1 ||
-          raw.keys.any(
-            (key) => !const <String>{
-              'version',
-              'request_id',
-              'purpose',
-              'stage',
-              'ticket',
-              'context',
-              'expires_at',
-              'challenge_id',
-              'user_id',
-              'generation',
-            }.contains(key),
-          )) {
+      if (!validPendingAuthentication(payload, apple: apple)) {
         throw const FormatException();
       }
-      String text(String key) {
-        final value = raw[key];
-        if (value is! String ||
-            value.isEmpty ||
-            value.length > 8192 ||
-            value.contains(RegExp(r'[\x00-\x1f]'))) {
-          throw const FormatException();
-        }
-        return value;
-      }
-
-      final purpose = GoogleAuthPurpose.values.byName(text('purpose'));
-      final stage = text('stage');
-      if (!const <String>{
-            'challenge',
-            'continuation',
-            'uncertain',
-          }.contains(stage) ||
-          raw['generation'] is! int ||
-          (raw['generation'] as int) < 1) {
-        throw const FormatException();
-      }
-      final expiry = DateTime.parse(text('expires_at'));
+      final raw = jsonDecode(payload) as Map<String, dynamic>;
+      final expiry = DateTime.parse(raw['expires_at'] as String);
       return _PendingGoogleIntent(
-        requestId: text('request_id'),
-        purpose: purpose,
-        stage: stage,
-        ticket: text('ticket'),
+        requestId: raw['request_id'] as String,
+        purpose: GoogleAuthPurpose.values.byName(raw['purpose'] as String),
+        stage: raw['stage'] as String,
+        ticket: raw['ticket'] as String,
         expiresAt: expiry,
         browser: GoogleBrowserContext(
-          browserContextToken: text('context'),
+          browserContextToken: raw['context'] as String,
           authGeneration: raw['generation'] as int,
           expiresAt: expiry,
         ),
-        challengeId: raw.containsKey('challenge_id')
-            ? text('challenge_id')
-            : null,
-        userId: raw.containsKey('user_id') ? text('user_id') : null,
+        challengeId: raw['challenge_id'] as String?,
+        userId: raw['user_id'] as String?,
       );
     } catch (_) {
       throw const _GooglePublicFailure('google.invalidResponse');

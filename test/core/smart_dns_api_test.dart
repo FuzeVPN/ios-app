@@ -339,6 +339,45 @@ void main() {
     }
   });
 
+  test('reads the same IPv4 addresses as the tunnel configuration', () {
+    for (final (String address, bool valid) in <(String, bool)>[
+      ('0.0.0.0', true),
+      ('255.255.255.255', true),
+      ('10.20.30.249', true),
+      ('256.1.1.1', false),
+      ('1.1.1.999', false),
+      ('01.2.3.4', false),
+      ('1.2.3.00', false),
+      ('1.2.3', false),
+      ('1.2.3.4.5', false),
+      ('1.2.3.', false),
+      ('+1.2.3.4', false),
+      (' 1.2.3.4', false),
+      ('1.2.3.4 ', false),
+      ('1.2.3.4\n', false),
+      ('::1', false),
+      ('', false),
+    ]) {
+      expect(
+        VpnNetworkConfiguration.isCanonicalIpv4Address(address),
+        valid,
+        reason: jsonEncode(address),
+      );
+      SmartDnsStatus read() => SmartDnsStatus.fromJson(
+        _answer(<String, Object?>{
+          'dns_servers': <String>[address],
+          'ip': address,
+          'current_ip': address,
+        }),
+      );
+      expect(
+        read,
+        valid ? returnsNormally : throwsFormatException,
+        reason: jsonEncode(address),
+      );
+    }
+  });
+
   test('refuses an answer that a cache may keep', () async {
     transport.headers = const <String, String>{};
 

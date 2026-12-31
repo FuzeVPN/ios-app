@@ -25,7 +25,6 @@
     "nav_connection": "Anslutning",
     "nav_locations": "Platser",
     "nav_account": "Konto",
-    "nav_devices": "Enheter",
     "nav_settings": "Inställningar",
     "action_refresh": "Uppdatera",
     "auth_tab_login": "Logga in",
@@ -83,7 +82,6 @@
     "passwordReset_send": "Skicka länk",
     "connection_title": "Din anslutning",
     "connection_subtitle": "Välj en plats och slå sedan på VPN.",
-    "connection_prepare": "Redo att ansluta?",
     "connection_advancedOptions": "Avancerade alternativ",
     "splitTunnel_title": "Appar utanför VPN",
     "splitTunnel_allInVpn": "Alla appar använder VPN.",
@@ -157,12 +155,8 @@
     "status_idle": "Frånkopplad",
     "status_idleDetail": "Anslut VPN för att skydda din anslutning.",
     "trust_note": "Att stänga appen stänger inte av VPN. Använd Koppla från för att stänga av det.",
-    "locations_none": "Inga platser är tillgängliga just nu.",
     "locations_available": "Välj din nästa plats.",
     "locations_selected": "Vald plats",
-    "locations_select": "Välj den här platsen",
-    "locations_lockedTunnel": "Koppla från VPN för att byta plats.",
-    "locations_lockedMigration": "Vänta tills platsbytet är klart.",
     "devices_title": "Dina enheter",
     "devices_used": "{count} / {limit} enheter",
     "devices_refresh": "Uppdatera enheter",
@@ -197,10 +191,6 @@
     "theme_light": "Ljust",
     "theme_dark": "Mörkt",
     "language_system": "Enhetens språk",
-    "language_fr": "Franska",
-    "language_en": "Engelska",
-    "language_es": "Spanska",
-    "language_de": "Tyska",
     "dialog_removeDevice": "Ta bort den här enheten?",
     "dialog_removeCurrent": "Den här enheten kopplas från VPN och förlorar åtkomsten. Enhetens VPN-anslutningsdata tas bort när servern har bekräftat det.",
     "dialog_removeOther": "VPN-åtkomsten för ”{name}” återkallas. Det går inte att ångra.",
@@ -214,37 +204,15 @@
     "action_update": "Uppdatera",
     "action_signOut": "Logga ut",
     "notice_close": "Stäng meddelandet",
-    "notice_sessionExpired_title": "Sessionen har löpt ut",
     "notice_sessionExpired_message": "Din session har löpt ut. Logga in igen.",
-    "notice_connectionFailed_title": "Anslutningen misslyckades",
     "notice_invalidCredentials_message": "E-postadressen eller lösenordet är felaktigt.",
-    "notice_emailVerification_title": "E-postbekräftelse krävs",
-    "notice_emailVerification_message": "Bekräfta din e-postadress innan du lägger till en VPN-enhet.",
-    "notice_rateLimited_title": "För många försök",
     "notice_deviceLimit_title": "Enhetsgränsen har nåtts",
-    "notice_deviceLimit_message": "Ta bort en befintlig enhet innan du lägger till en till.",
-    "notice_identityRenewal_title": "VPN-identiteten måste förnyas",
-    "notice_identityRenewal_message": "Den här identiteten har tagits bort. Skapa en ny lokal identitet.",
-    "notice_migrationPending_title": "Platsbyte pågår",
-    "notice_migrationPending_message": "Ett platsbyte pågår redan.",
-    "notice_migrationBlocked_title": "Platsbytet har blockerats",
-    "notice_migrationBlocked_message": "Platsbytet kräver en åtgärd på servern. Försök igen senare eller kontakta supporten.",
     "notice_targetUnavailable_title": "Servern är tillfälligt otillgänglig",
     "notice_targetUnavailable_message": "Den här servern är tillfälligt otillgänglig.",
-    "notice_networkUnavailable_title": "Internetanslutningen är inte tillgänglig",
-    "notice_networkUnavailable_message": "Kontrollera anslutningen och försök igen.",
     "notice_permissionDenied_title": "VPN-behörighet nekades",
     "notice_permissionDenied_message": "Starta anslutningen igen och godkänn Androids behörighetsbegäran.",
-    "notice_wireguardTimeout_title": "Servern svarar inte",
-    "notice_wireguardTimeout_message": "WireGuard-anslutningen tog för lång tid. Försök igen eller välj en annan plats.",
-    "notice_tlsFailed_title": "Den säkra anslutningen nekades",
-    "notice_tlsFailed_message": "Servern accepterade inte OpenVPN-anslutningen. Försök igen. Om problemet fortsätter, kör en diagnostik.",
-    "notice_tunRejected_title": "Android nekade VPN-gränssnittet",
-    "notice_tunRejected_message": "Android nekade nätverkskonfigurationen som begärdes av OpenVPN.",
-    "notice_openvpnStart_title": "OpenVPN kunde inte starta",
     "notice_openvpnStart_message": "OpenVPN-motorn kunde inte slutföra starten. Försök igen. Om problemet kvarstår, kontakta supporten.",
     "notice_diagnosticCode": "Diagnostikkod: {code}",
-    "notice_generic_title": "VPN-anslutningen misslyckades",
     "notice_generic_message": "Ett fel inträffade. Försök igen senare.",
     "notice_controller_title": "{code, select, account_created_email_unavailable{Kontot har skapats} password_reset_sent{Begäran om lösenordsåterställning har tagits emot} verification_email_sent{Verifieringsmeddelandet har skickats} location_migration_pending{Platsbyte pågår} vpn_sign_in_required{Inloggning krävs} protocol_unavailable_at_location{Protokollet är inte tillgängligt} vpn_permission_denied{VPN-behörighet nekades} vpn_permission_other_vpn{Ett annat VPN är aktivt} revoked_identity_device_limit{Enhetsgränsen har nåtts} tunnel_start_unexpected{VPN kunde inte starta} flutter_disconnect_timeout{Frånkopplingen har inte bekräftats} flutter_disconnect_unexpected{Det gick inte att koppla från} device_revoked{Enheten har tagits bort} revoke_unexpected{Det gick inte att ta bort enheten} identity_renewal_unexpected{Det gick inte att förnya identiteten} openvpn_renewal_unexpected{Det gick inte att förnya OpenVPN} location_migration_blocked{Platsbytet har blockerats} location_migration_slow{Platsbytet pågår fortfarande} location_migration_conflict{Platsbytet behöver uppdateras} location_migration_verification_failed{Platsbytet har inte bekräftats} location_migration_device_changed{Enheten ändrades under platsbytet} tunnel_stop_failed{Platsbyte är inte tillgängligt} device_clock_ahead{Enhetens klocka går före} stealth_preference_unavailable{Stealth är inte tillgängligt} stealth_update_required{Uppdatering krävs för Stealth} other{Åtgärden misslyckades}}",
     "@notice_controller_title": {
@@ -356,7 +324,6 @@
     "protection_unknown": "Kontrollera systemskyddet",
     "protection_openSettings": "Öppna Android-inställningar",
     "protection_dialogTitle": "Konfigurera nätverksskydd",
-    "protection_dialogMessage": "Android hanterar VPN alltid på och blockering av anslutningar utanför VPN. Kontrollera att FuzeVPN är valt och aktivera blockering i systeminställningarna.",
     "protection_dialogOpen": "Öppna inställningar",
     "session_systemProtectionNote": "Om Android fortfarande blockerar trafik utanför VPN kan du öppna systeminställningarna för att kontrollera eller ändra det här skyddet.",
     "diagnostics_title": "Diagnostik",
@@ -447,7 +414,6 @@
     "locations_p2pBadge": "P2P tillåtet",
     "locations_noP2p": "Inga P2P-platser ännu",
     "locations_noP2pHint": "P2P är inte tillåtet på någon server just nu.",
-    "locations_results": "{count, plural, one{{count} plats} other{{count} platser}}",
     "locations_noResults": "Inga platser hittades",
     "locations_noResultsHint": "Försök med en annan stad eller ett annat land.",
     "locations_noFavorites": "Dina favoriter nära till hands",
@@ -464,13 +430,6 @@
     "settings_help": "Behöver du hjälp?",
     "settings_about": "Om FuzeVPN",
     "diagnostics_heading": "Förstå ett anslutningsproblem",
-    "@locations_results": {
-      "placeholders": {
-        "count": {
-          "type": "int"
-        }
-      }
-    },
     "@locations_addFavorite": {
       "placeholders": {
         "name": {
@@ -481,14 +440,6 @@
     "@locations_removeFavorite": {
       "placeholders": {
         "name": {
-          "type": "String"
-        }
-      }
-    },
-    "devices_profileStatus": "{status, select, active{Tillgänglig} pending{Förbereder} revoked{Borttagen} expired{Utgången} other{Statusen är inte tillgänglig}}",
-    "@devices_profileStatus": {
-      "placeholders": {
-        "status": {
           "type": "String"
         }
       }
@@ -555,7 +506,6 @@
       }
     },
     "locations_automaticSelection": "Automatiskt val",
-    "locations_cities": "Städer",
     "locations_servers": "Servrar",
     "locations_viewCities": "Visa städer i {name}",
     "@locations_viewCities": {
@@ -635,7 +585,6 @@
     "billing_title": "Fuze Premium",
     "billing_subtitle": "Välj ditt VPN-abonnemang.",
     "billing_subscribe": "Prenumerera",
-    "billing_choosePlan": "Välj ett abonnemang för att fortsätta.",
     "billing_monthly": "Månadsvis",
     "billing_yearly": "Årsvis",
     "billing_continue": "Fortsätt med Google Play",
@@ -702,7 +651,6 @@
     "guest_activationDescription": "Din prenumeration är klar. Använd din VPN och skapa ett konto när du vill.",
     "guest_useVpn": "Använd min VPN",
     "guest_loginRequired": "Det här köpet är redan kopplat till ett FuzeVPN-konto. Logga in på det kontot för att använda din prenumeration.",
-    "guest_signOutWarning": "Du kan återfå din prenumeration genom att återställa köp med samma Google Play-konto.",
     "guest_profileUnavailable": "Ditt konto är redan kopplat. Logga in för att visa och hantera dina uppgifter.",
     "billing_acceptance": "Genom att fortsätta godkänner du Användarvillkoren och Integritetspolicyn.",
     "guest_verifyEmailReminder": "Bekräfta din e-postadress för att skydda ditt konto. Du kan fortsätta använda din VPN.",
@@ -716,7 +664,6 @@
     "guest_claimError": "Ditt konto kunde inte skapas. Du kan fortsätta använda din VPN och försöka igen senare.",
     "guest_secureStorageError": "Din session kunde inte sparas säkert på den här enheten. Försök igen.",
     "guest_premiumRequired": "Välj en prenumeration för att aktivera din VPN.",
-    "welcome_viewPlans": "Visa abonnemang",
     "google_continue": "Fortsätt med Google",
     "google_or": "eller",
     "google_title": "Ditt FuzeVPN-konto",
@@ -732,7 +679,6 @@
     "google_emailInstructions": "Öppna mejlet från FuzeVPN och ange bekräftelsekoden.",
     "google_emailCode": "Bekräftelsekod från mejlet",
     "google_confirmEmail": "Bekräfta koden",
-    "google_restart": "Välj ett annat Google-konto",
     "google_resume": "Kontrollera detta försök",
     "google_unavailable": "Google-inloggning är inte tillgänglig. Du kan använda e-post och lösenord.",
     "google_expired": "Detta försök har löpt ut. Avbryt och börja om.",
@@ -740,11 +686,9 @@
     "google_error": "Google-inloggningen misslyckades. Försök igen; din nuvarande åtkomst behålls.",
     "google_uncertain": "Resultatet kunde inte bekräftas. Kontrollera försöket eller avbryt innan du börjar om.",
     "google_cancelFailed": "Avbrottet kunde inte bekräftas. Försök avbryta igen innan du lämnar skärmen.",
-    "google_cancelled": "Google-inloggning avbruten.",
     "google_selecting": "Välj ditt Google-konto…",
     "google_verifying": "Kontrollerar ditt konto…",
     "google_emailUnavailable": "Bekräftelsemejlet kunde inte skickas. Försök senare.",
-    "google_emailSent": "Bekräftelsemejl skickat. Kontrollera din inkorg.",
     "google_rateLimited": "Vänta innan du försöker igen.",
     "google_busy": "Google är inte tillgängligt medan en annan åtgärd pågår (VPN-anslutning, konto eller gäst). Försök igen när den är klar; din nuvarande åtkomst behålls.",
     "google_invalidPassword": "FuzeVPN-lösenordet är fel. Ditt nuvarande konto behålls.",

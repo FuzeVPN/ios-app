@@ -41,9 +41,6 @@ flutter:
     - assets/fonts/GoogleSans-OFL.txt
     - assets/fonts/GoogleSans-TRADEMARKS.md
   fonts:
-    - family: Google Sans
-      fonts:
-        - asset: assets/fonts/GoogleSans-Variable.ttf
     - family: Archivo
       fonts:
         - asset: assets/fonts/Archivo-Variable.ttf

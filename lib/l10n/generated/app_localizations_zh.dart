@@ -82,9 +82,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nav_account => '账户';
 
   @override
-  String get nav_devices => '设备';
-
-  @override
   String get nav_settings => '设置';
 
   @override
@@ -226,9 +223,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get connection_subtitle => '选择位置，然后开启 VPN。';
-
-  @override
-  String get connection_prepare => '准备好连接了吗？';
 
   @override
   String get connection_advancedOptions => '高级选项';
@@ -469,22 +463,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trust_note => '关闭应用不会停止 VPN。如需停止，请使用“断开连接”。';
 
   @override
-  String get locations_none => '目前没有可用的位置。';
-
-  @override
   String get locations_available => '选择您的下一个位置。';
 
   @override
   String get locations_selected => '已选位置';
-
-  @override
-  String get locations_select => '选择此位置';
-
-  @override
-  String get locations_lockedTunnel => '请断开 VPN 后再更改位置。';
-
-  @override
-  String get locations_lockedMigration => '请等待位置更改完成。';
 
   @override
   String get devices_title => '您的设备';
@@ -575,18 +557,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get language_system => '设备语言';
 
   @override
-  String get language_fr => '法语';
-
-  @override
-  String get language_en => '英语';
-
-  @override
-  String get language_es => '西班牙语';
-
-  @override
-  String get language_de => '德语';
-
-  @override
   String get dialog_removeDevice => '要移除此设备吗？';
 
   @override
@@ -630,49 +600,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get notice_close => '关闭消息';
 
   @override
-  String get notice_sessionExpired_title => '会话已过期';
-
-  @override
   String get notice_sessionExpired_message => '您的会话已过期。请重新登录。';
-
-  @override
-  String get notice_connectionFailed_title => '连接失败';
 
   @override
   String get notice_invalidCredentials_message => '电子邮件地址或密码不正确。';
 
   @override
-  String get notice_emailVerification_title => '需要确认电子邮件';
-
-  @override
-  String get notice_emailVerification_message => '请先确认您的电子邮件地址，然后再添加 VPN 设备。';
-
-  @override
-  String get notice_rateLimited_title => '尝试次数过多';
-
-  @override
   String get notice_deviceLimit_title => '已达到设备上限';
-
-  @override
-  String get notice_deviceLimit_message => '请先移除现有设备，然后再添加其他设备。';
-
-  @override
-  String get notice_identityRenewal_title => '必须续订 VPN 身份';
-
-  @override
-  String get notice_identityRenewal_message => '此身份已被移除。请创建新的本地身份。';
-
-  @override
-  String get notice_migrationPending_title => '正在更改位置';
-
-  @override
-  String get notice_migrationPending_message => '位置更改已在进行中。';
-
-  @override
-  String get notice_migrationBlocked_title => '位置更改被阻止';
-
-  @override
-  String get notice_migrationBlocked_message => '更改位置需要服务器介入。请稍后重试或联系支持人员。';
 
   @override
   String get notice_targetUnavailable_title => '服务器暂时不可用';
@@ -681,38 +615,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get notice_targetUnavailable_message => '此服务器暂时不可用。';
 
   @override
-  String get notice_networkUnavailable_title => '互联网连接不可用';
-
-  @override
-  String get notice_networkUnavailable_message => '请检查您的连接，然后重试。';
-
-  @override
   String get notice_permissionDenied_title => 'VPN 权限被拒绝';
 
   @override
   String get notice_permissionDenied_message => '请重新开始连接，并接受 Android 权限请求。';
-
-  @override
-  String get notice_wireguardTimeout_title => '服务器没有响应';
-
-  @override
-  String get notice_wireguardTimeout_message => 'WireGuard 连接耗时过长。请重试或选择其他位置。';
-
-  @override
-  String get notice_tlsFailed_title => '安全连接被拒绝';
-
-  @override
-  String get notice_tlsFailed_message =>
-      '服务器未接受 OpenVPN 连接。请重试。如果问题持续存在，请运行诊断。';
-
-  @override
-  String get notice_tunRejected_title => 'Android 拒绝了 VPN 接口';
-
-  @override
-  String get notice_tunRejected_message => 'Android 拒绝了 OpenVPN 请求的网络配置。';
-
-  @override
-  String get notice_openvpnStart_title => 'OpenVPN 无法启动';
 
   @override
   String get notice_openvpnStart_message =>
@@ -722,9 +628,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return '诊断代码：$code';
   }
-
-  @override
-  String get notice_generic_title => 'VPN 连接失败';
 
   @override
   String get notice_generic_message => '发生错误。请稍后重试。';
@@ -1264,10 +1167,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get protection_dialogTitle => '设置网络保护';
 
   @override
-  String get protection_dialogMessage =>
-      'Android 管理始终开启的 VPN 以及 VPN 外部的连接阻止功能。请确认已选择 FuzeVPN，并在系统设置中启用阻止功能。';
-
-  @override
   String get protection_dialogOpen => '打开设置';
 
   @override
@@ -1450,17 +1349,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get locations_noP2pHint => '目前没有服务器允许 P2P。';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 个位置',
-      one: '$count 个位置',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => '未找到位置';
 
   @override
@@ -1511,18 +1399,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diagnostics_heading => '了解连接问题';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': '可用',
-      'pending': '正在准备',
-      'revoked': '已移除',
-      'expired': '已过期',
-      'other': '状态不可用',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => '偏好设置未保存';
@@ -1681,9 +1557,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get locations_automaticSelection => '自动选择';
 
   @override
-  String get locations_cities => '城市';
-
-  @override
   String get locations_servers => '服务器';
 
   @override
@@ -1785,9 +1658,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get billing_subscribe => '订阅';
-
-  @override
-  String get billing_choosePlan => '选择方案以继续。';
 
   @override
   String get billing_monthly => '月付';
@@ -1979,9 +1849,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get guest_loginRequired => '此购买已关联到一个 FuzeVPN 账户。请登录该账户以使用您的订阅。';
 
   @override
-  String get guest_signOutWarning => '您可以通过同一个 Google Play 账户恢复购买，找回您的订阅。';
-
-  @override
   String get guest_profileUnavailable => '您的账户已经关联。请登录以查看和管理您的信息。';
 
   @override
@@ -2020,9 +1887,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get guest_premiumRequired => '请选择订阅以激活您的 VPN。';
-
-  @override
-  String get welcome_viewPlans => '查看套餐';
 
   @override
   String get google_continue => '使用 Google 继续';
@@ -2071,9 +1935,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get google_confirmEmail => '确认代码';
 
   @override
-  String get google_restart => '选择其他 Google 账户';
-
-  @override
   String get google_resume => '检查此次尝试';
 
   @override
@@ -2095,9 +1956,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get google_cancelFailed => '无法确认取消操作。请在离开此页面前再次尝试取消。';
 
   @override
-  String get google_cancelled => '已取消 Google 登录。';
-
-  @override
   String get google_selecting => '请选择 Google 账户…';
 
   @override
@@ -2105,9 +1963,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get google_emailUnavailable => '无法发送确认邮件。请稍后重试。';
-
-  @override
-  String get google_emailSent => '已发送确认邮件。请检查收件箱。';
 
   @override
   String get google_rateLimited => '请稍等后重试。';
@@ -2410,9 +2265,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get nav_account => '账户';
 
   @override
-  String get nav_devices => '设备';
-
-  @override
   String get nav_settings => '设置';
 
   @override
@@ -2554,9 +2406,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get connection_subtitle => '选择位置，然后开启 VPN。';
-
-  @override
-  String get connection_prepare => '准备好连接了吗？';
 
   @override
   String get connection_advancedOptions => '高级选项';
@@ -2797,22 +2646,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get trust_note => '关闭应用不会停止 VPN。如需停止，请使用“断开连接”。';
 
   @override
-  String get locations_none => '目前没有可用的位置。';
-
-  @override
   String get locations_available => '选择您的下一个位置。';
 
   @override
   String get locations_selected => '已选位置';
-
-  @override
-  String get locations_select => '选择此位置';
-
-  @override
-  String get locations_lockedTunnel => '请断开 VPN 后再更改位置。';
-
-  @override
-  String get locations_lockedMigration => '请等待位置更改完成。';
 
   @override
   String get devices_title => '您的设备';
@@ -2903,18 +2740,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get language_system => '设备语言';
 
   @override
-  String get language_fr => '法语';
-
-  @override
-  String get language_en => '英语';
-
-  @override
-  String get language_es => '西班牙语';
-
-  @override
-  String get language_de => '德语';
-
-  @override
   String get dialog_removeDevice => '要移除此设备吗？';
 
   @override
@@ -2958,49 +2783,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get notice_close => '关闭消息';
 
   @override
-  String get notice_sessionExpired_title => '会话已过期';
-
-  @override
   String get notice_sessionExpired_message => '您的会话已过期。请重新登录。';
-
-  @override
-  String get notice_connectionFailed_title => '连接失败';
 
   @override
   String get notice_invalidCredentials_message => '电子邮件地址或密码不正确。';
 
   @override
-  String get notice_emailVerification_title => '需要确认电子邮件';
-
-  @override
-  String get notice_emailVerification_message => '请先确认您的电子邮件地址，然后再添加 VPN 设备。';
-
-  @override
-  String get notice_rateLimited_title => '尝试次数过多';
-
-  @override
   String get notice_deviceLimit_title => '已达到设备上限';
-
-  @override
-  String get notice_deviceLimit_message => '请先移除现有设备，然后再添加其他设备。';
-
-  @override
-  String get notice_identityRenewal_title => '必须续订 VPN 身份';
-
-  @override
-  String get notice_identityRenewal_message => '此身份已被移除。请创建新的本地身份。';
-
-  @override
-  String get notice_migrationPending_title => '正在更改位置';
-
-  @override
-  String get notice_migrationPending_message => '位置更改已在进行中。';
-
-  @override
-  String get notice_migrationBlocked_title => '位置更改被阻止';
-
-  @override
-  String get notice_migrationBlocked_message => '更改位置需要服务器介入。请稍后重试或联系支持人员。';
 
   @override
   String get notice_targetUnavailable_title => '服务器暂时不可用';
@@ -3009,38 +2798,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get notice_targetUnavailable_message => '此服务器暂时不可用。';
 
   @override
-  String get notice_networkUnavailable_title => '互联网连接不可用';
-
-  @override
-  String get notice_networkUnavailable_message => '请检查您的连接，然后重试。';
-
-  @override
   String get notice_permissionDenied_title => 'VPN 权限被拒绝';
 
   @override
   String get notice_permissionDenied_message => '请重新开始连接，并接受 Android 权限请求。';
-
-  @override
-  String get notice_wireguardTimeout_title => '服务器没有响应';
-
-  @override
-  String get notice_wireguardTimeout_message => 'WireGuard 连接耗时过长。请重试或选择其他位置。';
-
-  @override
-  String get notice_tlsFailed_title => '安全连接被拒绝';
-
-  @override
-  String get notice_tlsFailed_message =>
-      '服务器未接受 OpenVPN 连接。请重试。如果问题持续存在，请运行诊断。';
-
-  @override
-  String get notice_tunRejected_title => 'Android 拒绝了 VPN 接口';
-
-  @override
-  String get notice_tunRejected_message => 'Android 拒绝了 OpenVPN 请求的网络配置。';
-
-  @override
-  String get notice_openvpnStart_title => 'OpenVPN 无法启动';
 
   @override
   String get notice_openvpnStart_message =>
@@ -3050,9 +2811,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String notice_diagnosticCode(Object code) {
     return '诊断代码：$code';
   }
-
-  @override
-  String get notice_generic_title => 'VPN 连接失败';
 
   @override
   String get notice_generic_message => '发生错误。请稍后重试。';
@@ -3592,10 +3350,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get protection_dialogTitle => '设置网络保护';
 
   @override
-  String get protection_dialogMessage =>
-      'Android 管理始终开启的 VPN 以及 VPN 外部的连接阻止功能。请确认已选择 FuzeVPN，并在系统设置中启用阻止功能。';
-
-  @override
   String get protection_dialogOpen => '打开设置';
 
   @override
@@ -3778,17 +3532,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get locations_noP2pHint => '目前没有服务器允许 P2P。';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 个位置',
-      one: '$count 个位置',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => '未找到位置';
 
   @override
@@ -3839,18 +3582,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get diagnostics_heading => '了解连接问题';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': '可用',
-      'pending': '正在准备',
-      'revoked': '已移除',
-      'expired': '已过期',
-      'other': '状态不可用',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => '偏好设置未保存';
@@ -4009,9 +3740,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get locations_automaticSelection => '自动选择';
 
   @override
-  String get locations_cities => '城市';
-
-  @override
   String get locations_servers => '服务器';
 
   @override
@@ -4113,9 +3841,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get billing_subscribe => '订阅';
-
-  @override
-  String get billing_choosePlan => '选择方案以继续。';
 
   @override
   String get billing_monthly => '月付';
@@ -4307,9 +4032,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get guest_loginRequired => '此购买已关联到一个 FuzeVPN 账户。请登录该账户以使用您的订阅。';
 
   @override
-  String get guest_signOutWarning => '您可以通过同一个 Google Play 账户恢复购买，找回您的订阅。';
-
-  @override
   String get guest_profileUnavailable => '您的账户已经关联。请登录以查看和管理您的信息。';
 
   @override
@@ -4348,9 +4070,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get guest_premiumRequired => '请选择订阅以激活您的 VPN。';
-
-  @override
-  String get welcome_viewPlans => '查看套餐';
 
   @override
   String get google_continue => '使用 Google 继续';
@@ -4399,9 +4118,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get google_confirmEmail => '确认代码';
 
   @override
-  String get google_restart => '选择其他 Google 账户';
-
-  @override
   String get google_resume => '检查此次尝试';
 
   @override
@@ -4423,9 +4139,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get google_cancelFailed => '无法确认取消操作。请在离开此页面前再次尝试取消。';
 
   @override
-  String get google_cancelled => '已取消 Google 登录。';
-
-  @override
   String get google_selecting => '请选择 Google 账户…';
 
   @override
@@ -4433,9 +4146,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get google_emailUnavailable => '无法发送确认邮件。请稍后重试。';
-
-  @override
-  String get google_emailSent => '已发送确认邮件。请检查收件箱。';
 
   @override
   String get google_rateLimited => '请稍等后重试。';
@@ -4738,9 +4448,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get nav_account => '帳戶';
 
   @override
-  String get nav_devices => '裝置';
-
-  @override
   String get nav_settings => '設定';
 
   @override
@@ -4882,9 +4589,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get connection_subtitle => '選擇位置，然後開啟 VPN。';
-
-  @override
-  String get connection_prepare => '準備好連線了嗎？';
 
   @override
   String get connection_advancedOptions => '進階選項';
@@ -5125,22 +4829,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get trust_note => '關閉應用程式不會停止 VPN。若要停止 VPN，請使用「中斷連線」。';
 
   @override
-  String get locations_none => '目前沒有可用的位置。';
-
-  @override
   String get locations_available => '選擇您的下一個位置。';
 
   @override
   String get locations_selected => '已選取的位置';
-
-  @override
-  String get locations_select => '選擇此位置';
-
-  @override
-  String get locations_lockedTunnel => '請中斷 VPN 連線以變更位置。';
-
-  @override
-  String get locations_lockedMigration => '請等待位置變更完成。';
 
   @override
   String get devices_title => '您的裝置';
@@ -5231,18 +4923,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get language_system => '裝置語言';
 
   @override
-  String get language_fr => '法文';
-
-  @override
-  String get language_en => '英文';
-
-  @override
-  String get language_es => '西班牙文';
-
-  @override
-  String get language_de => '德文';
-
-  @override
   String get dialog_removeDevice => '要移除此裝置嗎？';
 
   @override
@@ -5286,49 +4966,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get notice_close => '關閉訊息';
 
   @override
-  String get notice_sessionExpired_title => '工作階段已過期';
-
-  @override
   String get notice_sessionExpired_message => '您的工作階段已過期。請再次登入。';
-
-  @override
-  String get notice_connectionFailed_title => '連線失敗';
 
   @override
   String get notice_invalidCredentials_message => '電子郵件地址或密碼不正確。';
 
   @override
-  String get notice_emailVerification_title => '需要確認電子郵件';
-
-  @override
-  String get notice_emailVerification_message => '請先確認您的電子郵件地址，再新增 VPN 裝置。';
-
-  @override
-  String get notice_rateLimited_title => '嘗試次數過多';
-
-  @override
   String get notice_deviceLimit_title => '已達裝置上限';
-
-  @override
-  String get notice_deviceLimit_message => '請先移除現有裝置，再新增其他裝置。';
-
-  @override
-  String get notice_identityRenewal_title => '必須更新 VPN 身分';
-
-  @override
-  String get notice_identityRenewal_message => '此身分已被移除。請建立新的本機身分。';
-
-  @override
-  String get notice_migrationPending_title => '位置變更進行中';
-
-  @override
-  String get notice_migrationPending_message => '位置變更已在進行中。';
-
-  @override
-  String get notice_migrationBlocked_title => '位置變更遭封鎖';
-
-  @override
-  String get notice_migrationBlocked_message => '變更位置需要伺服器介入。請稍後再試或聯絡支援人員。';
 
   @override
   String get notice_targetUnavailable_title => '伺服器暫時無法使用';
@@ -5337,39 +4981,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get notice_targetUnavailable_message => '此伺服器暫時無法使用。';
 
   @override
-  String get notice_networkUnavailable_title => '網際網路連線無法使用';
-
-  @override
-  String get notice_networkUnavailable_message => '請檢查您的連線並再試一次。';
-
-  @override
   String get notice_permissionDenied_title => 'VPN 權限遭拒';
 
   @override
   String get notice_permissionDenied_message => '請重新開始連線並接受 Android 權限要求。';
-
-  @override
-  String get notice_wireguardTimeout_title => '伺服器沒有回應';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'WireGuard 連線耗時過長。請再試一次或選擇其他位置。';
-
-  @override
-  String get notice_tlsFailed_title => '安全連線遭拒';
-
-  @override
-  String get notice_tlsFailed_message =>
-      '伺服器不接受 OpenVPN 連線。請再試一次。如果問題持續，請執行診斷。';
-
-  @override
-  String get notice_tunRejected_title => 'Android 拒絕了 VPN 介面';
-
-  @override
-  String get notice_tunRejected_message => 'Android 拒絕了 OpenVPN 要求的網路設定。';
-
-  @override
-  String get notice_openvpnStart_title => 'OpenVPN 無法啟動';
 
   @override
   String get notice_openvpnStart_message =>
@@ -5379,9 +4994,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String notice_diagnosticCode(Object code) {
     return '診斷代碼：$code';
   }
-
-  @override
-  String get notice_generic_title => 'VPN 連線失敗';
 
   @override
   String get notice_generic_message => '發生錯誤。請稍後再試。';
@@ -5927,10 +5539,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get protection_dialogTitle => '設定網路保護';
 
   @override
-  String get protection_dialogMessage =>
-      'Android 會管理永遠開啟的 VPN，以及 VPN 外部的連線封鎖。請確認已選取 FuzeVPN，並在系統設定中啟用封鎖功能。';
-
-  @override
   String get protection_dialogOpen => '開啟設定';
 
   @override
@@ -6113,17 +5721,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get locations_noP2pHint => '目前沒有伺服器允許 P2P。';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 個位置',
-      one: '$count 個位置',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => '找不到位置';
 
   @override
@@ -6174,18 +5771,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get diagnostics_heading => '了解連線問題';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': '可用',
-      'pending': '準備中',
-      'revoked': '已移除',
-      'expired': '已過期',
-      'other': '狀態無法使用',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => '偏好設定未儲存';
@@ -6344,9 +5929,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get locations_automaticSelection => '自動選擇';
 
   @override
-  String get locations_cities => '城市';
-
-  @override
   String get locations_servers => '伺服器';
 
   @override
@@ -6448,9 +6030,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get billing_subscribe => '訂閱';
-
-  @override
-  String get billing_choosePlan => '選擇方案以繼續。';
 
   @override
   String get billing_monthly => '月付';
@@ -6641,9 +6220,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get guest_loginRequired => '此購買項目已連結至一個 FuzeVPN 帳戶。請登入該帳戶以使用您的訂閱。';
 
   @override
-  String get guest_signOutWarning => '您可以透過同一個 Google Play 帳戶還原購買項目，找回您的訂閱。';
-
-  @override
   String get guest_profileUnavailable => '您的帳戶已經連結。請登入以檢視和管理您的資訊。';
 
   @override
@@ -6682,9 +6258,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get guest_premiumRequired => '請選擇訂閱以啟用您的 VPN。';
-
-  @override
-  String get welcome_viewPlans => '查看方案';
 
   @override
   String get google_continue => '使用 Google 繼續';
@@ -6733,9 +6306,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get google_confirmEmail => '確認代碼';
 
   @override
-  String get google_restart => '選擇其他 Google 帳戶';
-
-  @override
   String get google_resume => '檢查此次嘗試';
 
   @override
@@ -6757,9 +6327,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get google_cancelFailed => '無法確認取消操作。請在離開此頁面前再次嘗試取消。';
 
   @override
-  String get google_cancelled => '已取消 Google 登入。';
-
-  @override
   String get google_selecting => '請選擇 Google 帳戶…';
 
   @override
@@ -6767,9 +6334,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get google_emailUnavailable => '無法傳送確認郵件。請稍後重試。';
-
-  @override
-  String get google_emailSent => '已傳送確認郵件。請檢查收件匣。';
 
   @override
   String get google_rateLimited => '請稍候再重試。';

@@ -86,9 +86,6 @@ class AppLocalizationsSl extends AppLocalizations {
   String get nav_account => 'Račun';
 
   @override
-  String get nav_devices => 'Naprave';
-
-  @override
   String get nav_settings => 'Nastavitve';
 
   @override
@@ -237,9 +234,6 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get connection_subtitle => 'Izberite lokacijo in nato vklopite VPN.';
-
-  @override
-  String get connection_prepare => 'Ste pripravljeni na povezavo?';
 
   @override
   String get connection_advancedOptions => 'Napredne možnosti';
@@ -492,24 +486,10 @@ class AppLocalizationsSl extends AppLocalizations {
       'Zapiranje aplikacije ne ustavi VPN-ja. Če ga želite ustaviti, uporabite možnost Prekini povezavo.';
 
   @override
-  String get locations_none => 'Trenutno ni na voljo nobene lokacije.';
-
-  @override
   String get locations_available => 'Izberite naslednjo lokacijo.';
 
   @override
   String get locations_selected => 'Izbrana lokacija';
-
-  @override
-  String get locations_select => 'Izberi to lokacijo';
-
-  @override
-  String get locations_lockedTunnel =>
-      'Za spremembo lokacije prekinite povezavo VPN.';
-
-  @override
-  String get locations_lockedMigration =>
-      'Počakajte, da se sprememba lokacije konča.';
 
   @override
   String get devices_title => 'Vaše naprave';
@@ -603,18 +583,6 @@ class AppLocalizationsSl extends AppLocalizations {
   String get language_system => 'Jezik naprave';
 
   @override
-  String get language_fr => 'Français';
-
-  @override
-  String get language_en => 'English';
-
-  @override
-  String get language_es => 'Español';
-
-  @override
-  String get language_de => 'Deutsch';
-
-  @override
   String get dialog_removeDevice => 'Želite odstraniti to napravo?';
 
   @override
@@ -658,56 +626,15 @@ class AppLocalizationsSl extends AppLocalizations {
   String get notice_close => 'Zapri sporočilo';
 
   @override
-  String get notice_sessionExpired_title => 'Seja je potekla';
-
-  @override
   String get notice_sessionExpired_message =>
       'Vaša seja je potekla. Znova se prijavite.';
-
-  @override
-  String get notice_connectionFailed_title => 'Povezava ni uspela';
 
   @override
   String get notice_invalidCredentials_message =>
       'Napačen e-poštni naslov ali geslo.';
 
   @override
-  String get notice_emailVerification_title =>
-      'Potrebna je potrditev e-poštnega naslova';
-
-  @override
-  String get notice_emailVerification_message =>
-      'Pred dodajanjem naprave VPN potrdite svoj e-poštni naslov.';
-
-  @override
-  String get notice_rateLimited_title => 'Preveč poskusov';
-
-  @override
   String get notice_deviceLimit_title => 'Dosežena omejitev naprav';
-
-  @override
-  String get notice_deviceLimit_message =>
-      'Pred dodajanjem nove naprave odstranite eno obstoječo.';
-
-  @override
-  String get notice_identityRenewal_title => 'Identiteto VPN je treba obnoviti';
-
-  @override
-  String get notice_identityRenewal_message =>
-      'Ta identiteta je bila odstranjena. Ustvarite novo lokalno identiteto.';
-
-  @override
-  String get notice_migrationPending_title => 'Sprememba lokacije poteka';
-
-  @override
-  String get notice_migrationPending_message => 'Sprememba lokacije že poteka.';
-
-  @override
-  String get notice_migrationBlocked_title => 'Sprememba lokacije je blokirana';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      'Za spremembo lokacije je potreben poseg na strežniku. Poskusite znova pozneje ali se obrnite na podporo.';
 
   @override
   String get notice_targetUnavailable_title => 'Strežnik začasno ni na voljo';
@@ -717,43 +644,11 @@ class AppLocalizationsSl extends AppLocalizations {
       'Ta strežnik začasno ni na voljo.';
 
   @override
-  String get notice_networkUnavailable_title =>
-      'Internetna povezava ni na voljo';
-
-  @override
-  String get notice_networkUnavailable_message =>
-      'Preverite povezavo in poskusite znova.';
-
-  @override
   String get notice_permissionDenied_title => 'Dovoljenje za VPN je zavrnjeno';
 
   @override
   String get notice_permissionDenied_message =>
       'Znova vzpostavite povezavo in sprejmite zahtevo za dovoljenje sistema Android.';
-
-  @override
-  String get notice_wireguardTimeout_title => 'Strežnik se ne odziva';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'Povezava WireGuard je trajala predolgo. Poskusite znova ali izberite drugo lokacijo.';
-
-  @override
-  String get notice_tlsFailed_title => 'Varna povezava je zavrnjena';
-
-  @override
-  String get notice_tlsFailed_message =>
-      'Strežnik ni sprejel povezave OpenVPN. Poskusite znova. Če težava ostaja, zaženite diagnostiko.';
-
-  @override
-  String get notice_tunRejected_title => 'Android je zavrnil vmesnik VPN';
-
-  @override
-  String get notice_tunRejected_message =>
-      'Android je zavrnil omrežno konfiguracijo, ki jo je zahteval OpenVPN.';
-
-  @override
-  String get notice_openvpnStart_title => 'OpenVPN se ni mogel zagnati';
 
   @override
   String get notice_openvpnStart_message =>
@@ -763,9 +658,6 @@ class AppLocalizationsSl extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return 'Diagnostična koda: $code';
   }
-
-  @override
-  String get notice_generic_title => 'Povezava VPN ni uspela';
 
   @override
   String get notice_generic_message =>
@@ -1483,10 +1375,6 @@ class AppLocalizationsSl extends AppLocalizations {
   String get protection_dialogTitle => 'Nastavite zaščito omrežja';
 
   @override
-  String get protection_dialogMessage =>
-      'Android upravlja vedno vklopljen VPN in blokiranje povezav zunaj VPN-ja. Preverite, ali je izbran FuzeVPN, nato pa v sistemskih nastavitvah vklopite blokiranje.';
-
-  @override
   String get protection_dialogOpen => 'Odpri nastavitve';
 
   @override
@@ -1683,19 +1571,6 @@ class AppLocalizationsSl extends AppLocalizations {
       'P2P trenutno ni dovoljen na nobenem strežniku.';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count lokacij',
-      few: '$count lokacije',
-      two: '$count lokaciji',
-      one: '$count lokacija',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => 'Ni najdenih lokacij';
 
   @override
@@ -1748,18 +1623,6 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get diagnostics_heading => 'Razumevanje težav s povezavo';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': 'Na voljo',
-      'pending': 'Priprava',
-      'revoked': 'Odstranjeno',
-      'expired': 'Poteklo',
-      'other': 'Stanje ni na voljo',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => 'Nastavitev ni shranjena';
@@ -1937,9 +1800,6 @@ class AppLocalizationsSl extends AppLocalizations {
   String get locations_automaticSelection => 'Samodejna izbira';
 
   @override
-  String get locations_cities => 'Mesta';
-
-  @override
   String get locations_servers => 'Strežniki';
 
   @override
@@ -2053,9 +1913,6 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get billing_subscribe => 'Naroči se';
-
-  @override
-  String get billing_choosePlan => 'Za nadaljevanje izberite paket.';
 
   @override
   String get billing_monthly => 'Mesečno';
@@ -2271,10 +2128,6 @@ class AppLocalizationsSl extends AppLocalizations {
       'Ta nakup je že povezan z računom FuzeVPN. Prijavite se v ta račun za dostop do naročnine.';
 
   @override
-  String get guest_signOutWarning =>
-      'Naročnino lahko obnovite tako, da z istim računom Google Play obnovite nakupe.';
-
-  @override
   String get guest_profileUnavailable =>
       'Vaš račun je že povezan. Prijavite se, da si ogledate in upravljate svoje podatke.';
 
@@ -2327,9 +2180,6 @@ class AppLocalizationsSl extends AppLocalizations {
       'Za aktivacijo VPN-ja izberite naročnino.';
 
   @override
-  String get welcome_viewPlans => 'Oglej si pakete';
-
-  @override
   String get google_continue => 'Nadaljuj z računom Google';
 
   @override
@@ -2379,9 +2229,6 @@ class AppLocalizationsSl extends AppLocalizations {
   String get google_confirmEmail => 'Potrdi kodo';
 
   @override
-  String get google_restart => 'Izberi drug račun Google';
-
-  @override
   String get google_resume => 'Preveri ta poskus';
 
   @override
@@ -2409,9 +2256,6 @@ class AppLocalizationsSl extends AppLocalizations {
       'Preklica ni bilo mogoče potrditi. Poskusite preklicati še enkrat, preden zapustite ta zaslon.';
 
   @override
-  String get google_cancelled => 'Prijava z računom Google je preklicana.';
-
-  @override
   String get google_selecting => 'Izberite svoj račun Google…';
 
   @override
@@ -2420,10 +2264,6 @@ class AppLocalizationsSl extends AppLocalizations {
   @override
   String get google_emailUnavailable =>
       'Potrditvene e-pošte ni bilo mogoče poslati. Poskusite znova pozneje.';
-
-  @override
-  String get google_emailSent =>
-      'Potrditvena e-pošta je poslana. Preverite nabiralnik.';
 
   @override
   String get google_rateLimited => 'Počakajte, preden poskusite znova.';

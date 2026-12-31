@@ -395,8 +395,8 @@ PY
         with (self.work / ".fuzeengine.lock").open() as stream:
             fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
 
-    @unittest.skipIf(sys.platform == "win32", "SDK installation requires POSIX locks and executable bits")
-    def test_partial_go_sdk_is_preserved_and_replaced_once(self):
+    def go_install(self, path_version):
+        """The SDK in the archive, and a script that installs it while PATH has another go."""
         import tarfile
         begin = self.builder.index('exec 8>"$FUZE_TOOLCHAIN/.go-install.lock"')
         install = self.builder[begin:self.builder.index('exec 8>&-', begin)] + 'exec 8>&-\n'
@@ -412,12 +412,47 @@ FUZE_TOOLCHAIN="$PWD"
 go_host=arm64
 go_version=1.2.3
 expected="go version go1.2.3 darwin/arm64"
-go() { echo 'go version go1.0 darwin/arm64'; }
+go() { echo 'go version %s darwin/arm64'; }
 fuze_pin() { echo sdk.tar.gz; }
 fuze_fetch() { test -s "$3"; }
 fuze_die() { echo "$*" >&2; exit 1; }
 fuze_log() { :; }
-""" + install
+""" % path_version + install
+        return source, script
+
+    @unittest.skipIf(sys.platform == "win32", "SDK installation requires POSIX locks and executable bits")
+    def test_a_go_of_the_pinned_version_in_path_is_not_the_verified_sdk(self):
+        source, script = self.go_install("go1.2.3")
+        self.assertEqual("go1.2.3/bin/go", self.shell(script + 'echo "${go#"$PWD"/}"\n'))
+        self.assertEqual(source.read_bytes(), (self.work / "go1.2.3/bin/go").read_bytes())
+
+    def test_govulncheck_scans_with_the_verified_sdk_only(self):
+        script = read("tools/govulncheck-engine.sh")
+        begin = script.index('go="$FUZE_TOOLCHAIN/go$go_version/bin/go"')
+        choose = script[begin:script.index('\ntools="$FUZE_TOOLCHAIN', begin)]
+        (self.work / "tools").mkdir()
+        (self.work / "tools/build-engine.sh").write_bytes(b"""[[ "$*" == --initialize ]] || exit 1
+mkdir -p go1.2.3/bin
+printf '%s\\n' '#!/bin/sh' "echo 'go version go1.2.3 darwin/arm64'" > go1.2.3/bin/go
+chmod +x go1.2.3/bin/go
+echo installed >> installs
+""")
+        setup = """
+FUZE_ROOT=.
+FUZE_TOOLCHAIN=.
+go_version=1.2.3
+expected="go version go1.2.3 darwin/arm64"
+go() { echo "$expected"; }
+fuze_die() { echo "$*" >&2; exit 1; }
+"""
+        # The second scan finds the SDK the first one installed.
+        for _ in range(2):
+            self.assertEqual("./go1.2.3/bin/go", self.shell(setup + choose + '\necho "$go"\n'))
+        self.assertEqual("installed\n", (self.work / "installs").read_text())
+
+    @unittest.skipIf(sys.platform == "win32", "SDK installation requires POSIX locks and executable bits")
+    def test_partial_go_sdk_is_preserved_and_replaced_once(self):
+        source, script = self.go_install("go1.0")
         sdk = self.work / "go1.2.3"
         go = sdk / "bin/go"
         self.shell(script)

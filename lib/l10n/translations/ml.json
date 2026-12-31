@@ -25,7 +25,6 @@
     "nav_connection": "കണക്ഷൻ",
     "nav_locations": "ലൊക്കേഷനുകൾ",
     "nav_account": "അക്കൗണ്ട്",
-    "nav_devices": "ഉപകരണങ്ങൾ",
     "nav_settings": "ക്രമീകരണങ്ങൾ",
     "action_refresh": "പുതുക്കുക",
     "auth_tab_login": "സൈൻ ഇൻ",
@@ -83,7 +82,6 @@
     "passwordReset_send": "ലിങ്ക് അയയ്ക്കുക",
     "connection_title": "നിങ്ങളുടെ കണക്ഷൻ",
     "connection_subtitle": "ഒരു ലൊക്കേഷൻ തിരഞ്ഞെടുക്കുക, തുടർന്ന് നിങ്ങളുടെ VPN ഓണാക്കുക.",
-    "connection_prepare": "ബന്ധിപ്പിക്കാൻ തയ്യാറാണോ?",
     "connection_advancedOptions": "വിപുലമായ ഓപ്‌ഷനുകൾ",
     "splitTunnel_title": "VPN-ന് പുറത്തുള്ള ആപ്പുകൾ",
     "splitTunnel_allInVpn": "എല്ലാ ആപ്പുകളും VPN ഉപയോഗിക്കുന്നു.",
@@ -157,12 +155,8 @@
     "status_idle": "വിച്ഛേദിച്ചു",
     "status_idleDetail": "നിങ്ങളുടെ കണക്ഷൻ സംരക്ഷിക്കാൻ VPN ബന്ധിപ്പിക്കുക.",
     "trust_note": "ആപ്പ് അടയ്ക്കുന്നത് VPN നിർത്തില്ല. VPN നിർത്താൻ “വിച്ഛേദിക്കുക” ഉപയോഗിക്കുക.",
-    "locations_none": "നിലവിൽ ലൊക്കേഷനുകളൊന്നും ലഭ്യമല്ല.",
     "locations_available": "നിങ്ങളുടെ അടുത്ത ലൊക്കേഷൻ തിരഞ്ഞെടുക്കുക.",
     "locations_selected": "തിരഞ്ഞെടുത്ത ലൊക്കേഷൻ",
-    "locations_select": "ഈ ലൊക്കേഷൻ തിരഞ്ഞെടുക്കുക",
-    "locations_lockedTunnel": "ലൊക്കേഷൻ മാറ്റാൻ VPN വിച്ഛേദിക്കുക.",
-    "locations_lockedMigration": "ലൊക്കേഷൻ മാറ്റം പൂർത്തിയാകുന്നതുവരെ കാത്തിരിക്കുക.",
     "devices_title": "നിങ്ങളുടെ ഉപകരണങ്ങൾ",
     "devices_used": "{count} / {limit} ഉപകരണങ്ങൾ",
     "devices_refresh": "ഉപകരണങ്ങൾ പുതുക്കുക",
@@ -197,10 +191,6 @@
     "theme_light": "ലൈറ്റ്",
     "theme_dark": "ഡാർക്ക്",
     "language_system": "ഉപകരണത്തിന്റെ ഭാഷ",
-    "language_fr": "Français",
-    "language_en": "English",
-    "language_es": "Español",
-    "language_de": "Deutsch",
     "dialog_removeDevice": "ഈ ഉപകരണം നീക്കം ചെയ്യണോ?",
     "dialog_removeCurrent": "ഈ ഉപകരണം VPN-ൽ നിന്ന് വിച്ഛേദിക്കപ്പെടുകയും ആക്‌സസ് നഷ്ടപ്പെടുകയും ചെയ്യും. സെർവർ സ്ഥിരീകരിച്ച ശേഷം അതിന്റെ VPN കണക്ഷൻ ഡാറ്റ നീക്കം ചെയ്യും.",
     "dialog_removeOther": "“{name}”-ന്റെ VPN ആക്‌സസ് റദ്ദാക്കും. ഇത് പഴയപടിയാക്കാനാവില്ല.",
@@ -214,37 +204,15 @@
     "action_update": "അപ്ഡേറ്റ് ചെയ്യുക",
     "action_signOut": "സൈൻ ഔട്ട് ചെയ്യുക",
     "notice_close": "സന്ദേശം അടയ്ക്കുക",
-    "notice_sessionExpired_title": "സെഷൻ കാലഹരണപ്പെട്ടു",
     "notice_sessionExpired_message": "നിങ്ങളുടെ സെഷൻ കാലഹരണപ്പെട്ടു. വീണ്ടും സൈൻ ഇൻ ചെയ്യുക.",
-    "notice_connectionFailed_title": "കണക്ഷൻ പരാജയപ്പെട്ടു",
     "notice_invalidCredentials_message": "ഇമെയിൽ വിലാസമോ പാസ്‌വേഡോ തെറ്റാണ്.",
-    "notice_emailVerification_title": "ഇമെയിൽ സ്ഥിരീകരണം ആവശ്യമാണ്",
-    "notice_emailVerification_message": "VPN ഉപകരണം ചേർക്കുന്നതിന് മുമ്പ് നിങ്ങളുടെ ഇമെയിൽ വിലാസം സ്ഥിരീകരിക്കുക.",
-    "notice_rateLimited_title": "വളരെയധികം ശ്രമങ്ങൾ നടത്തി",
     "notice_deviceLimit_title": "ഉപകരണ പരിധിയിലെത്തി",
-    "notice_deviceLimit_message": "മറ്റൊന്ന് ചേർക്കുന്നതിന് മുമ്പ് നിലവിലുള്ള ഒരു ഉപകരണം നീക്കം ചെയ്യുക.",
-    "notice_identityRenewal_title": "VPN ഐഡന്റിറ്റി പുതുക്കേണ്ടതുണ്ട്",
-    "notice_identityRenewal_message": "ഈ ഐഡന്റിറ്റി നീക്കം ചെയ്തു. ഉപകരണത്തിൽ ഒരു പുതിയ ഐഡന്റിറ്റി സൃഷ്ടിക്കുക.",
-    "notice_migrationPending_title": "ലൊക്കേഷൻ മാറ്റം പുരോഗമിക്കുന്നു",
-    "notice_migrationPending_message": "ഒരു ലൊക്കേഷൻ മാറ്റം ഇതിനകം പുരോഗമിക്കുന്നുണ്ട്.",
-    "notice_migrationBlocked_title": "ലൊക്കേഷൻ മാറ്റം തടഞ്ഞു",
-    "notice_migrationBlocked_message": "ലൊക്കേഷൻ മാറ്റത്തിന് സെർവർ ഇടപെടൽ ആവശ്യമാണ്. പിന്നീട് വീണ്ടും ശ്രമിക്കുക അല്ലെങ്കിൽ പിന്തുണയുമായി ബന്ധപ്പെടുക.",
     "notice_targetUnavailable_title": "സെർവർ താൽക്കാലികമായി ലഭ്യമല്ല",
     "notice_targetUnavailable_message": "ഈ സെർവർ താൽക്കാലികമായി ലഭ്യമല്ല.",
-    "notice_networkUnavailable_title": "ഇന്റർനെറ്റ് കണക്ഷൻ ലഭ്യമല്ല",
-    "notice_networkUnavailable_message": "നിങ്ങളുടെ കണക്ഷൻ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.",
     "notice_permissionDenied_title": "VPN അനുമതി നിരസിച്ചു",
     "notice_permissionDenied_message": "കണക്ഷൻ വീണ്ടും ആരംഭിച്ച് Android അനുമതി അഭ്യർത്ഥന സ്വീകരിക്കുക.",
-    "notice_wireguardTimeout_title": "സെർവർ പ്രതികരിക്കുന്നില്ല",
-    "notice_wireguardTimeout_message": "WireGuard കണക്ഷന് വളരെ സമയമെടുത്തു. വീണ്ടും ശ്രമിക്കുക അല്ലെങ്കിൽ മറ്റൊരു ലൊക്കേഷൻ തിരഞ്ഞെടുക്കുക.",
-    "notice_tlsFailed_title": "സുരക്ഷിത കണക്ഷൻ നിരസിച്ചു",
-    "notice_tlsFailed_message": "സെർവർ OpenVPN കണക്ഷൻ സ്വീകരിച്ചില്ല. വീണ്ടും ശ്രമിക്കുക. പ്രശ്നം തുടരുകയാണെങ്കിൽ ഡയഗ്നോസ്റ്റിക്‌സ് പ്രവർത്തിപ്പിക്കുക.",
-    "notice_tunRejected_title": "VPN ഇന്റർഫേസ് Android നിരസിച്ചു",
-    "notice_tunRejected_message": "OpenVPN ആവശ്യപ്പെട്ട നെറ്റ്‌വർക്ക് കോൺഫിഗറേഷൻ Android നിരസിച്ചു.",
-    "notice_openvpnStart_title": "OpenVPN-ന് ആരംഭിക്കാനായില്ല",
     "notice_openvpnStart_message": "OpenVPN എഞ്ചിന് പൂർണ്ണമായി ആരംഭിക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക. പ്രശ്നം തുടരുകയാണെങ്കിൽ പിന്തുണയുമായി ബന്ധപ്പെടുക.",
     "notice_diagnosticCode": "ഡയഗ്നോസ്റ്റിക് കോഡ്: {code}",
-    "notice_generic_title": "VPN കണക്ഷൻ പരാജയപ്പെട്ടു",
     "notice_generic_message": "ഒരു പിശക് സംഭവിച്ചു. പിന്നീട് വീണ്ടും ശ്രമിക്കുക.",
     "notice_controller_title": "{code, select, account_created_email_unavailable{അക്കൗണ്ട് സൃഷ്ടിച്ചു} password_reset_sent{പാസ്‌വേഡ് പുനഃസജ്ജമാക്കാനുള്ള അഭ്യർത്ഥന ലഭിച്ചു} verification_email_sent{സ്ഥിരീകരണ ഇമെയിൽ അയച്ചു} location_migration_pending{ലൊക്കേഷൻ മാറ്റം പുരോഗമിക്കുന്നു} vpn_sign_in_required{സൈൻ ഇൻ ആവശ്യമാണ്} protocol_unavailable_at_location{പ്രോട്ടോക്കോൾ ലഭ്യമല്ല} vpn_permission_denied{VPN അനുമതി നിരസിച്ചു} vpn_permission_other_vpn{മറ്റൊരു VPN സജീവമാണ്} revoked_identity_device_limit{ഉപകരണ പരിധിയിലെത്തി} tunnel_start_unexpected{VPN ആരംഭിക്കാനായില്ല} flutter_disconnect_timeout{വിച്ഛേദിക്കൽ സ്ഥിരീകരിച്ചില്ല} flutter_disconnect_unexpected{വിച്ഛേദിക്കാനായില്ല} device_revoked{ഉപകരണം നീക്കം ചെയ്തു} revoke_unexpected{ഉപകരണം നീക്കം ചെയ്യാനായില്ല} identity_renewal_unexpected{ഐഡന്റിറ്റി പുതുക്കാനായില്ല} openvpn_renewal_unexpected{OpenVPN പുതുക്കാനായില്ല} location_migration_blocked{ലൊക്കേഷൻ മാറ്റം തടഞ്ഞു} location_migration_slow{ലൊക്കേഷൻ മാറ്റം ഇപ്പോഴും പുരോഗമിക്കുന്നു} location_migration_conflict{ലൊക്കേഷൻ മാറ്റം പുതുക്കേണ്ടതുണ്ട്} location_migration_verification_failed{ലൊക്കേഷൻ മാറ്റം സ്ഥിരീകരിച്ചില്ല} location_migration_device_changed{ലൊക്കേഷൻ മാറ്റത്തിനിടെ ഉപകരണം മാറി} tunnel_stop_failed{ലൊക്കേഷൻ മാറ്റം ലഭ്യമല്ല} device_clock_ahead{ഉപകരണ ക്ലോക്ക് മുന്നിലാണ്} stealth_preference_unavailable{Stealth ലഭ്യമല്ല} stealth_update_required{Stealth-ന് അപ്ഡേറ്റ് ആവശ്യമാണ്} other{പ്രവർത്തനം പരാജയപ്പെട്ടു}}",
     "@notice_controller_title": {
@@ -356,7 +324,6 @@
     "protection_unknown": "സിസ്റ്റം സംരക്ഷണം പരിശോധിക്കുക",
     "protection_openSettings": "Android ക്രമീകരണങ്ങൾ തുറക്കുക",
     "protection_dialogTitle": "നെറ്റ്‌വർക്ക് സംരക്ഷണം സജ്ജീകരിക്കുക",
-    "protection_dialogMessage": "എല്ലായ്‌പ്പോഴും ഓണായിരിക്കുന്ന VPN, VPN ഇല്ലാതെയുള്ള കണക്ഷനുകൾ തടയൽ എന്നിവ Android ആണ് നിയന്ത്രിക്കുന്നത്. FuzeVPN തിരഞ്ഞെടുത്തിട്ടുണ്ടോ എന്ന് പരിശോധിച്ച്, സിസ്റ്റം ക്രമീകരണങ്ങളിൽ തടയൽ ഓണാക്കുക.",
     "protection_dialogOpen": "ക്രമീകരണങ്ങൾ തുറക്കുക",
     "session_systemProtectionNote": "VPN-ന് പുറത്തുള്ള ട്രാഫിക് Android ഇപ്പോഴും തടയുന്നുണ്ടെങ്കിൽ, ഈ സംരക്ഷണം പരിശോധിക്കുന്നതിനോ മാറ്റുന്നതിനോ സിസ്റ്റം ക്രമീകരണങ്ങൾ തുറക്കുക.",
     "diagnostics_title": "ഡയഗ്നോസ്റ്റിക്‌സ്",
@@ -447,7 +414,6 @@
     "locations_p2pBadge": "P2P അനുവദനീയം",
     "locations_noP2p": "ഇതുവരെ P2P ലൊക്കേഷനുകളൊന്നുമില്ല",
     "locations_noP2pHint": "നിലവിൽ ഒരു സെർവറിലും P2P അനുവദിച്ചിട്ടില്ല.",
-    "locations_results": "{count, plural, one{{count} ലൊക്കേഷൻ} other{{count} ലൊക്കേഷനുകൾ}}",
     "locations_noResults": "ലൊക്കേഷനുകളൊന്നും കണ്ടെത്തിയില്ല",
     "locations_noResultsHint": "മറ്റൊരു നഗരമോ രാജ്യമോ തിരയാൻ ശ്രമിക്കുക.",
     "locations_noFavorites": "നിങ്ങളുടെ പ്രിയപ്പെട്ടവ, കൈയെത്തും ദൂരത്ത്",
@@ -464,13 +430,6 @@
     "settings_help": "സഹായം വേണോ?",
     "settings_about": "FuzeVPN-നെക്കുറിച്ച്",
     "diagnostics_heading": "ഒരു കണക്ഷൻ പ്രശ്നം മനസ്സിലാക്കുക",
-    "@locations_results": {
-      "placeholders": {
-        "count": {
-          "type": "int"
-        }
-      }
-    },
     "@locations_addFavorite": {
       "placeholders": {
         "name": {
@@ -481,14 +440,6 @@
     "@locations_removeFavorite": {
       "placeholders": {
         "name": {
-          "type": "String"
-        }
-      }
-    },
-    "devices_profileStatus": "{status, select, active{ലഭ്യമാണ്} pending{തയ്യാറാക്കുന്നു} revoked{നീക്കം ചെയ്തു} expired{കാലഹരണപ്പെട്ടു} other{നില ലഭ്യമല്ല}}",
-    "@devices_profileStatus": {
-      "placeholders": {
-        "status": {
           "type": "String"
         }
       }
@@ -555,7 +506,6 @@
       }
     },
     "locations_automaticSelection": "സ്വയമേവ തിരഞ്ഞെടുക്കൽ",
-    "locations_cities": "നഗരങ്ങൾ",
     "locations_servers": "സെർവറുകൾ",
     "locations_viewCities": "{name}-ലെ നഗരങ്ങൾ കാണുക",
     "@locations_viewCities": {
@@ -635,7 +585,6 @@
     "billing_title": "Fuze Premium",
     "billing_subtitle": "നിങ്ങളുടെ VPN സബ്‌സ്‌ക്രിപ്‌ഷൻ തിരഞ്ഞെടുക്കുക.",
     "billing_subscribe": "സബ്‌സ്‌ക്രൈബ് ചെയ്യുക",
-    "billing_choosePlan": "തുടരാൻ ഒരു പ്ലാൻ തിരഞ്ഞെടുക്കുക.",
     "billing_monthly": "പ്രതിമാസം",
     "billing_yearly": "വാർഷികം",
     "billing_continue": "Google Play ഉപയോഗിച്ച് തുടരുക",
@@ -702,7 +651,6 @@
     "guest_activationDescription": "നിങ്ങളുടെ സബ്‌സ്‌ക്രിപ്‌ഷൻ തയ്യാറാണ്. നിങ്ങളുടെ VPN ഉപയോഗിക്കുകയും ഇഷ്ടമുള്ളപ്പോൾ അക്കൗണ്ട് സൃഷ്ടിക്കുകയും ചെയ്യാം.",
     "guest_useVpn": "എന്റെ VPN ഉപയോഗിക്കുക",
     "guest_loginRequired": "ഈ വാങ്ങൽ ഇതിനകം ഒരു FuzeVPN അക്കൗണ്ടുമായി ബന്ധിപ്പിച്ചിട്ടുണ്ട്. നിങ്ങളുടെ സബ്‌സ്‌ക്രിപ്‌ഷൻ ആക്‌സസ് ചെയ്യാൻ ആ അക്കൗണ്ടിൽ സൈൻ ഇൻ ചെയ്യുക.",
-    "guest_signOutWarning": "അതേ Google Play അക്കൗണ്ട് ഉപയോഗിച്ച് വാങ്ങലുകൾ പുനഃസ്ഥാപിച്ച് നിങ്ങളുടെ സബ്‌സ്‌ക്രിപ്‌ഷൻ വീണ്ടെടുക്കാം.",
     "guest_profileUnavailable": "നിങ്ങളുടെ അക്കൗണ്ട് ഇതിനകം ബന്ധിപ്പിച്ചിട്ടുണ്ട്. നിങ്ങളുടെ വിവരങ്ങൾ കാണാനും മാനേജ് ചെയ്യാനും സൈൻ ഇൻ ചെയ്യുക.",
     "billing_acceptance": "തുടരുന്നതിലൂടെ, നിങ്ങൾ ഉപയോഗ നിബന്ധനകളും സ്വകാര്യതാ നയവും അംഗീകരിക്കുന്നു.",
     "guest_verifyEmailReminder": "അക്കൗണ്ട് സുരക്ഷിതമാക്കാൻ നിങ്ങളുടെ ഇമെയിൽ വിലാസം സ്ഥിരീകരിക്കുക. VPN ഉപയോഗിക്കുന്നത് തുടരാം.",
@@ -716,7 +664,6 @@
     "guest_claimError": "നിങ്ങളുടെ അക്കൗണ്ട് സൃഷ്ടിക്കാനായില്ല. നിങ്ങൾക്ക് VPN ഉപയോഗം തുടരാം; പിന്നീട് വീണ്ടും ശ്രമിക്കുക.",
     "guest_secureStorageError": "ഈ ഉപകരണത്തിൽ നിങ്ങളുടെ സെഷൻ സുരക്ഷിതമാക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.",
     "guest_premiumRequired": "നിങ്ങളുടെ VPN സജീവമാക്കാൻ ഒരു സബ്‌സ്‌ക്രിപ്‌ഷൻ തിരഞ്ഞെടുക്കുക.",
-    "welcome_viewPlans": "പ്ലാനുകൾ കാണുക",
     "google_continue": "Google ഉപയോഗിച്ച് തുടരുക",
     "google_or": "അല്ലെങ്കിൽ",
     "google_title": "നിങ്ങളുടെ FuzeVPN അക്കൗണ്ട്",
@@ -732,7 +679,6 @@
     "google_emailInstructions": "FuzeVPN-ൽ നിന്നുള്ള ഇമെയിൽ തുറന്ന് സ്ഥിരീകരണ കോഡ് നൽകുക.",
     "google_emailCode": "ഇമെയിൽ സ്ഥിരീകരണ കോഡ്",
     "google_confirmEmail": "കോഡ് സ്ഥിരീകരിക്കുക",
-    "google_restart": "മറ്റൊരു Google അക്കൗണ്ട് തിരഞ്ഞെടുക്കുക",
     "google_resume": "ഈ ശ്രമം പരിശോധിക്കുക",
     "google_unavailable": "Google സൈൻ ഇൻ ലഭ്യമല്ല. ഇമെയിലും പാസ്‌വേഡും ഉപയോഗിക്കാം.",
     "google_expired": "ഈ ശ്രമത്തിന്റെ സമയം കഴിഞ്ഞു. ഇത് റദ്ദാക്കി വീണ്ടും ആരംഭിക്കുക.",
@@ -740,11 +686,9 @@
     "google_error": "Google സൈൻ ഇൻ പരാജയപ്പെട്ടു. വീണ്ടും ശ്രമിക്കുക; നിലവിലെ ആക്‌സസ് നിലനിർത്തിയിട്ടുണ്ട്.",
     "google_uncertain": "ഫലം സ്ഥിരീകരിക്കാനായില്ല. വീണ്ടും ആരംഭിക്കുന്നതിന് മുമ്പ് ഈ ശ്രമം പരിശോധിക്കുക അല്ലെങ്കിൽ റദ്ദാക്കുക.",
     "google_cancelFailed": "റദ്ദാക്കൽ സ്ഥിരീകരിക്കാനായില്ല. ഈ സ്ക്രീൻ വിടുന്നതിന് മുമ്പ് വീണ്ടും റദ്ദാക്കാൻ ശ്രമിക്കുക.",
-    "google_cancelled": "Google സൈൻ ഇൻ റദ്ദാക്കി.",
     "google_selecting": "നിങ്ങളുടെ Google അക്കൗണ്ട് തിരഞ്ഞെടുക്കുക…",
     "google_verifying": "നിങ്ങളുടെ അക്കൗണ്ട് പരിശോധിക്കുന്നു…",
     "google_emailUnavailable": "സ്ഥിരീകരണ ഇമെയിൽ അയയ്ക്കാനായില്ല. പിന്നീട് വീണ്ടും ശ്രമിക്കുക.",
-    "google_emailSent": "സ്ഥിരീകരണ ഇമെയിൽ അയച്ചു. നിങ്ങളുടെ ഇൻബോക്‌സ് പരിശോധിക്കുക.",
     "google_rateLimited": "വീണ്ടും ശ്രമിക്കുന്നതിന് മുമ്പ് ദയവായി കാത്തിരിക്കുക.",
     "google_busy": "മറ്റൊരു പ്രവർത്തനം നടക്കുന്നതിനാൽ (VPN കണക്ഷൻ, അക്കൗണ്ട് അല്ലെങ്കിൽ അതിഥി) Google ഇപ്പോൾ ലഭ്യമല്ല. ഇത് പൂർത്തിയായ ശേഷം വീണ്ടും ശ്രമിക്കുക; നിലവിലെ ആക്‌സസ് നിലനിർത്തിയിട്ടുണ്ട്.",
     "google_invalidPassword": "FuzeVPN പാസ്‌വേഡ് തെറ്റാണ്. നിങ്ങളുടെ നിലവിലെ അക്കൗണ്ട് നിലനിർത്തിയിട്ടുണ്ട്.",

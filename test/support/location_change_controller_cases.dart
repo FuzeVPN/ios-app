@@ -284,10 +284,6 @@ void locationChangeControllerTests() {
     }) {
       expect(h.controller.selectedLocation?.id, _frankfurt.id);
       expect(h.controller.protocolPreference, ProtocolPreference.stealth);
-      expect(
-        h.controller.effectiveProtocolPreference,
-        ProtocolPreference.stealth,
-      );
       expect(h.preferences.selectedProtocol, 'stealth');
       expect(h.api.registerDeviceCalls, isEmpty);
       expect(h.api.entriesRequests, isEmpty);
@@ -376,10 +372,7 @@ void locationChangeControllerTests() {
         await pumpEventQueue();
         expect(h.api.availabilityCalls, 2);
         expect(h.controller.stealthProposable, isFalse);
-        expect(
-          h.controller.effectiveProtocolPreference,
-          ProtocolPreference.stealth,
-        );
+        expect(h.controller.protocolPreference, ProtocolPreference.stealth);
         expect(h.controller.tunnelState.transport, VpnTransport.stealth);
 
         await h.controller.changeLocationAndConnect(

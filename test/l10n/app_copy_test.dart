@@ -53,7 +53,6 @@ void main() {
         }
         for (final key in [
           'automaticSelection',
-          'cities',
           'servers',
           'allCountries',
           'backToCountries',
@@ -157,19 +156,6 @@ void main() {
       );
       expect(stop, isNot(contains('bridge')));
       expect(stop, contains('VPN'));
-    });
-    test('location result counts are rendered in $language', () {
-      final l = lookupAppLocalizations(Locale(language));
-      for (final count in [0, 1, 2, 18]) {
-        final result = AppCopy.resolve(
-          l,
-          'locations.results',
-          arguments: {'count': count},
-        );
-        expect(result, contains('$count'));
-        expect(result, isNot(contains('#')));
-        expect(result, isNot(contains('{count}')));
-      }
     });
     test('IPv6 labels and diagnostics translated in $language', () {
       final l = lookupAppLocalizations(Locale(language));

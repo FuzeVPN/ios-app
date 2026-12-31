@@ -22,10 +22,8 @@ extension VpnDiagnostics on VpnAppController {
   bool get diagnosticCanRetry => _diagnostics?.canRetry ?? false;
   bool get diagnosticNeedsSupport =>
       _diagnostics?.lastFailure?.code == 'diagnostic_content_unavailable';
-  DiagnosticPlatformGateway? get _diagnosticPlatform {
-    final Object tunnel = _tunnel;
-    return tunnel is DiagnosticPlatformGateway ? tunnel : null;
-  }
+  DiagnosticPlatformGateway? get _diagnosticPlatform =>
+      _capability<DiagnosticPlatformGateway>(_tunnel);
 
   bool get canExportDiagnosticReport =>
       diagnosticReport != null && _diagnosticPlatform != null;

@@ -254,7 +254,6 @@ class BillingController extends ChangeNotifier {
   BillingSubscription? subscription;
   List<PlaySubscriptionPlan> plans = const [];
   int accountRevision = 0;
-  int _entitlementRevision = 0;
   int _subscriptionReadRevision = 0;
   int _appliedSubscriptionReadRevision = 0;
   bool catalogLoaded = false;
@@ -622,7 +621,6 @@ class BillingController extends ChangeNotifier {
     _entitlementQueue = Future.value();
     _entitlementSequence = 0;
     _appliedEntitlementSequence = 0;
-    _entitlementRevision = 0;
     _subscriptionReadRevision = 0;
     _appliedSubscriptionReadRevision = 0;
     _invalidateNativePreparation();
@@ -817,7 +815,6 @@ class BillingController extends ChangeNotifier {
     // The guest endpoint supplied the subscription, not approval to finish
     // a StoreKit transaction. Keep its snapshot until purchases/verify replies.
     _appliedEntitlementSequence = ++_entitlementSequence;
-    _entitlementRevision++;
     subscription = recovered;
     _rememberTransaction(purchase);
     _storeRefusals.remove(purchase.verificationKey);
@@ -872,7 +869,7 @@ class BillingController extends ChangeNotifier {
     if (!_disposed && !isBusy && _revocationPending) {
       _revocationPending = false;
       final revision = accountRevision;
-      scheduleMicrotask(() => _refreshSubscription(revokedRevision: revision));
+      scheduleMicrotask(() => _refreshSubscription(silentRevision: revision));
     }
     // A timer may have fired while a sheet, a restore or another retry was
     // busy. Keep its deadline instead of waiting the entire delay again.
@@ -999,12 +996,14 @@ class BillingController extends ChangeNotifier {
 
   /// What the phone's network shows after [error], when the request may
   /// have failed on it: the operation then says that rather than its own
-  /// message. Null (no future) without an error or a probe.
-  Future<String?>? _networkFailure(Object? error) {
+  /// message. Null without an error, a probe or an answer from it.
+  Future<String?> _networkFailure(Object? error) async {
     if (error == null) return null;
-    return _networkMessage
-        ?.call(error)
-        ?.then<String?>((String? key) => key, onError: (Object _) => null);
+    try {
+      return await _networkMessage?.call(error);
+    } catch (_) {
+      return null;
+    }
   }
 
   /// The message of a failed entitlement or context read when the phone's
@@ -1036,14 +1035,12 @@ class BillingController extends ChangeNotifier {
     try {
       final read = _queueEntitlement(revision, () async {
         final sequence = ++_entitlementSequence;
-        final entitlementRevision = _entitlementRevision;
         final subscriptionResult = await _api.getSubscription(
           _account!.accessToken,
         );
         if (!_current(revision)) return false;
         // Recovery can publish an already verified snapshot outside this queue.
-        if (entitlementRevision == _entitlementRevision &&
-            readRevision > _appliedSubscriptionReadRevision) {
+        if (sequence > _appliedEntitlementSequence) {
           subscription = subscriptionResult;
           _appliedSubscriptionReadRevision = readRevision;
           _appliedEntitlementSequence = sequence;
@@ -1124,8 +1121,7 @@ class BillingController extends ChangeNotifier {
             onFailure: (Object error) => failure = error,
           ) &&
           !_accessJustConfirmed) {
-        final Future<String?>? network = _networkFailure(failure);
-        final String? networkMessage = network == null ? null : await network;
+        final networkMessage = await _networkFailure(failure);
         if (_current(revision)) {
           messageRevision = _publishOutcome(
             messageRevision,
@@ -1183,11 +1179,11 @@ class BillingController extends ChangeNotifier {
 
   Future<void> refreshSubscription() => _refreshSubscription();
 
-  Future<void> _refreshSubscription({int? revokedRevision}) async {
+  Future<void> _refreshSubscription({int? silentRevision}) async {
     syncAccount();
     if (_disposed || _account == null) return;
-    final silent = revokedRevision != null;
-    if (silent && revokedRevision != accountRevision) return;
+    final silent = silentRevision != null;
+    if (silent && silentRevision != accountRevision) return;
     if (!canRefreshSubscription) {
       if (silent) _revocationPending = true;
       return;
@@ -1205,10 +1201,9 @@ class BillingController extends ChangeNotifier {
           onFailure: (Object error) => failure = error,
         ) ||
         _accessJustConfirmed;
-    final Future<String?>? network = answered || silent
+    final networkMessage = answered || silent
         ? null
-        : _networkFailure(failure);
-    final String? networkMessage = network == null ? null : await network;
+        : await _networkFailure(failure);
     if (!_current(revision)) return;
     _endOperation(_BillingOperation.checkingAccess);
     if (!answered && !silent) {
@@ -1269,8 +1264,7 @@ class BillingController extends ChangeNotifier {
             onFailure: (Object error) => failure = error,
           ) ||
           !_current(revision)) {
-        final Future<String?>? network = _networkFailure(failure);
-        final String? networkMessage = network == null ? null : await network;
+        final networkMessage = await _networkFailure(failure);
         if (_current(revision)) {
           _publishOutcome(
             messageRevision,
@@ -1368,8 +1362,7 @@ class BillingController extends ChangeNotifier {
         await restorePurchases();
       }
     } catch (error) {
-      final Future<String?>? network = _networkFailure(error);
-      final String? networkMessage = network == null ? null : await network;
+      final networkMessage = await _networkFailure(error);
       if (_current(revision)) {
         _publishOutcome(
           messageRevision,
@@ -1502,7 +1495,7 @@ class BillingController extends ChangeNotifier {
       final owner = event.obfuscatedAccountId;
       if (_storeKit == null) return;
       if (owner == null) {
-        await _refreshSubscription(revokedRevision: revision);
+        await _refreshSubscription(silentRevision: revision);
         return;
       }
       if (!validBillingAccountId(owner)) return;
@@ -1511,7 +1504,7 @@ class BillingController extends ChangeNotifier {
       final context =
           _context ?? await _api.getPurchaseContext(_account!.accessToken);
       if (_current(revision) && context.obfuscatedAccountId == owner) {
-        await _refreshSubscription(revokedRevision: revision);
+        await _refreshSubscription(silentRevision: revision);
       }
       return;
     }
@@ -1678,7 +1671,6 @@ class BillingController extends ChangeNotifier {
         _appliedEntitlementSequence = sequence;
         // Apply before resolving this future or admitting a later read/write.
         // A shared waiter must never reapply this snapshot after a newer one.
-        _entitlementRevision++;
         subscription = result.subscription;
         _forgetLapsedLinkedReceipt();
       }
@@ -1950,7 +1942,11 @@ class BillingController extends ChangeNotifier {
   }) async {
     syncAccount();
     if (isBusy || _account == null) return;
-    if (!supportsPlay) return refreshSubscription();
+    if (!supportsPlay) {
+      return reason == _RestoreReason.resume && subscription?.hasAccess == true
+          ? _refreshSubscription(silentRevision: accountRevision)
+          : refreshSubscription();
+    }
     final userInitiated = reason == _RestoreReason.user;
     final announce = reason != _RestoreReason.resume;
     final startup = reason == _RestoreReason.startup;
@@ -2006,8 +2002,7 @@ class BillingController extends ChangeNotifier {
         revision,
         onFailure: (Object error) => failure = error,
       )) {
-        final Future<String?>? network = _networkFailure(failure);
-        final String? networkMessage = network == null ? null : await network;
+        final networkMessage = await _networkFailure(failure);
         if (_current(revision)) {
           if (failure
               case ApiFailure(statusCode: 401) ||
@@ -2162,8 +2157,7 @@ class BillingController extends ChangeNotifier {
         }
         return;
       }
-      final Future<String?>? network = _networkFailure(error);
-      final String? networkMessage = network == null ? null : await network;
+      final networkMessage = await _networkFailure(error);
       if (_current(revision)) {
         publishFailure(networkMessage ?? 'billing.restoreError');
       }

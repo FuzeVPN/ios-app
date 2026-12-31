@@ -85,9 +85,6 @@ class AppLocalizationsAm extends AppLocalizations {
   String get nav_account => 'መለያ';
 
   @override
-  String get nav_devices => 'መሣሪያዎች';
-
-  @override
   String get nav_settings => 'ቅንብሮች';
 
   @override
@@ -233,9 +230,6 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get connection_subtitle => 'አካባቢ ይምረጡ፣ ከዚያም VPNዎን ያብሩ።';
-
-  @override
-  String get connection_prepare => 'ለመገናኘት ዝግጁ ነዎት?';
 
   @override
   String get connection_advancedOptions => 'የላቁ አማራጮች';
@@ -482,22 +476,10 @@ class AppLocalizationsAm extends AppLocalizations {
       'መተግበሪያውን መዝጋት VPNን አያቆምም። ለማቆም “ግንኙነት ያቋርጡ” የሚለውን ይጠቀሙ።';
 
   @override
-  String get locations_none => 'በአሁኑ ጊዜ ምንም አካባቢ አይገኝም።';
-
-  @override
   String get locations_available => 'ቀጣይ አካባቢዎን ይምረጡ።';
 
   @override
   String get locations_selected => 'የተመረጠ አካባቢ';
-
-  @override
-  String get locations_select => 'ይህን አካባቢ ይምረጡ';
-
-  @override
-  String get locations_lockedTunnel => 'አካባቢ ለመቀየር የVPN ግንኙነቱን ያቋርጡ።';
-
-  @override
-  String get locations_lockedMigration => 'የአካባቢ ለውጡ እስኪጠናቀቅ ይጠብቁ።';
 
   @override
   String get devices_title => 'መሣሪያዎችዎ';
@@ -588,18 +570,6 @@ class AppLocalizationsAm extends AppLocalizations {
   String get language_system => 'የመሣሪያ ቋንቋ';
 
   @override
-  String get language_fr => 'Français';
-
-  @override
-  String get language_en => 'English';
-
-  @override
-  String get language_es => 'Español';
-
-  @override
-  String get language_de => 'Deutsch';
-
-  @override
   String get dialog_removeDevice => 'ይህን መሣሪያ ማስወገድ ይፈልጋሉ?';
 
   @override
@@ -643,66 +613,20 @@ class AppLocalizationsAm extends AppLocalizations {
   String get notice_close => 'መልዕክቱን ይዝጉ';
 
   @override
-  String get notice_sessionExpired_title => 'ክፍለ ጊዜው አብቅቷል';
-
-  @override
   String get notice_sessionExpired_message => 'ክፍለ ጊዜዎ አብቅቷል። እንደገና ይግቡ።';
-
-  @override
-  String get notice_connectionFailed_title => 'ግንኙነት አልተሳካም';
 
   @override
   String get notice_invalidCredentials_message =>
       'የኢሜይል አድራሻው ወይም የይለፍ ቃሉ ትክክል አይደለም።';
 
   @override
-  String get notice_emailVerification_title => 'የኢሜይል ማረጋገጫ ያስፈልጋል';
-
-  @override
-  String get notice_emailVerification_message =>
-      'VPN መሣሪያ ከማከልዎ በፊት የኢሜይል አድራሻዎን ያረጋግጡ።';
-
-  @override
-  String get notice_rateLimited_title => 'በጣም ብዙ ሙከራዎች';
-
-  @override
   String get notice_deviceLimit_title => 'የመሣሪያ ገደብ ላይ ደርሷል';
-
-  @override
-  String get notice_deviceLimit_message => 'ሌላ ከማከልዎ በፊት ያለን መሣሪያ ያስወግዱ።';
-
-  @override
-  String get notice_identityRenewal_title => 'የVPN ማንነት መታደስ አለበት';
-
-  @override
-  String get notice_identityRenewal_message =>
-      'ይህ ማንነት ተወግዷል። በዚህ መሣሪያ ላይ አዲስ ማንነት ይፍጠሩ።';
-
-  @override
-  String get notice_migrationPending_title => 'የአካባቢ ለውጥ በሂደት ላይ ነው';
-
-  @override
-  String get notice_migrationPending_message => 'የአካባቢ ለውጥ ቀድሞውኑ በሂደት ላይ ነው።';
-
-  @override
-  String get notice_migrationBlocked_title => 'የአካባቢ ለውጥ ታግዷል';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      'የአካባቢ ለውጡ የአገልጋይ ጣልቃ ገብነት ይፈልጋል። ቆይተው እንደገና ይሞክሩ ወይም የድጋፍ ቡድኑን ያነጋግሩ።';
 
   @override
   String get notice_targetUnavailable_title => 'አገልጋዩ ለጊዜው አይገኝም';
 
   @override
   String get notice_targetUnavailable_message => 'ይህ አገልጋይ ለጊዜው አይገኝም።';
-
-  @override
-  String get notice_networkUnavailable_title => 'የኢንተርኔት ግንኙነት አይገኝም';
-
-  @override
-  String get notice_networkUnavailable_message =>
-      'ግንኙነትዎን ያረጋግጡ እና እንደገና ይሞክሩ።';
 
   @override
   String get notice_permissionDenied_title => 'የVPN ፈቃድ ተከልክሏል';
@@ -712,30 +636,6 @@ class AppLocalizationsAm extends AppLocalizations {
       'ግንኙነቱን እንደገና ይጀምሩ እና የAndroid ፈቃድ ጥያቄውን ይቀበሉ።';
 
   @override
-  String get notice_wireguardTimeout_title => 'አገልጋዩ ምላሽ እየሰጠ አይደለም';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'የWireGuard ግንኙነቱ ከመጠን በላይ ጊዜ ወሰደ። እንደገና ይሞክሩ ወይም ሌላ አካባቢ ይምረጡ።';
-
-  @override
-  String get notice_tlsFailed_title => 'ደህንነቱ የተጠበቀ ግንኙነት ውድቅ ተደርጓል';
-
-  @override
-  String get notice_tlsFailed_message =>
-      'አገልጋዩ የOpenVPN ግንኙነቱን አልተቀበለም። እንደገና ይሞክሩ። ችግሩ ከቀጠለ ምርመራ ያሂዱ።';
-
-  @override
-  String get notice_tunRejected_title => 'Android የVPN በይነገጹን ውድቅ አድርጓል';
-
-  @override
-  String get notice_tunRejected_message =>
-      'Android በOpenVPN የተጠየቀውን የአውታረ መረብ ውቅር ውድቅ አድርጓል።';
-
-  @override
-  String get notice_openvpnStart_title => 'OpenVPN መጀመር አልቻለም';
-
-  @override
   String get notice_openvpnStart_message =>
       'የOpenVPN ሞተር መጀመርን ማጠናቀቅ አልቻለም። እንደገና ይሞክሩ። ችግሩ ከቀጠለ የድጋፍ ቡድኑን ያነጋግሩ።';
 
@@ -743,9 +643,6 @@ class AppLocalizationsAm extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return 'የምርመራ ኮድ፦ $code';
   }
-
-  @override
-  String get notice_generic_title => 'የVPN ግንኙነት አልተሳካም';
 
   @override
   String get notice_generic_message => 'ስህተት ተፈጥሯል። ቆይተው እንደገና ይሞክሩ።';
@@ -1393,10 +1290,6 @@ class AppLocalizationsAm extends AppLocalizations {
   String get protection_dialogTitle => 'የአውታረ መረብ ጥበቃን ያዋቅሩ';
 
   @override
-  String get protection_dialogMessage =>
-      'Android ሁልጊዜ የበራ VPN እና ከVPN ውጭ ያሉ ግንኙነቶችን ማገድን ያስተዳድራል። FuzeVPN መመረጡን ያረጋግጡ እና በስርዓት ቅንብሮች ውስጥ ማገድን ያንቁ።';
-
-  @override
   String get protection_dialogOpen => 'ቅንብሮችን ይክፈቱ';
 
   @override
@@ -1585,17 +1478,6 @@ class AppLocalizationsAm extends AppLocalizations {
   String get locations_noP2pHint => 'በአሁኑ ጊዜ በማንኛውም አገልጋይ ላይ P2P አይፈቀድም።';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count አካባቢዎች',
-      one: '$count አካባቢ',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => 'ምንም አካባቢ አልተገኘም';
 
   @override
@@ -1646,18 +1528,6 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get diagnostics_heading => 'የግንኙነት ችግርን መረዳት';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': 'ይገኛል',
-      'pending': 'በዝግጅት ላይ',
-      'revoked': 'ተወግዷል',
-      'expired': 'ጊዜው አልፎበታል',
-      'other': 'ሁኔታው አይገኝም',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => 'ምርጫው አልተቀመጠም';
@@ -1831,9 +1701,6 @@ class AppLocalizationsAm extends AppLocalizations {
   String get locations_automaticSelection => 'ራስ-ሰር ምርጫ';
 
   @override
-  String get locations_cities => 'ከተሞች';
-
-  @override
   String get locations_servers => 'አገልጋዮች';
 
   @override
@@ -1937,9 +1804,6 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get billing_subscribe => 'በደንበኝነት ይመዝገቡ';
-
-  @override
-  String get billing_choosePlan => 'ለመቀጠል ዕቅድ ይምረጡ።';
 
   @override
   String get billing_monthly => 'ወርሃዊ';
@@ -2144,10 +2008,6 @@ class AppLocalizationsAm extends AppLocalizations {
       'ይህ ግዢ ቀድሞውኑ ከFuzeVPN መለያ ጋር ተያይዟል። የደንበኝነት ምዝገባዎን ለማግኘት ወደዚያ መለያ ይግቡ።';
 
   @override
-  String get guest_signOutWarning =>
-      'ግዢዎችን በተመሳሳዩ የGoogle Play መለያ ወደነበሩበት በመመለስ የደንበኝነት ምዝገባዎን ማግኘት ይችላሉ።';
-
-  @override
   String get guest_profileUnavailable =>
       'የእርስዎ መለያ ቀድሞውኑ ተያይዟል። ዝርዝሮችዎን ለማየት እና ለማስተዳደር ይግቡ።';
 
@@ -2196,9 +2056,6 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get guest_premiumRequired => 'VPNዎን ለማንቃት የደንበኝነት ምዝገባ ይምረጡ።';
-
-  @override
-  String get welcome_viewPlans => 'ዕቅዶችን ይመልከቱ';
 
   @override
   String get google_continue => 'በGoogle ይቀጥሉ';
@@ -2250,9 +2107,6 @@ class AppLocalizationsAm extends AppLocalizations {
   String get google_confirmEmail => 'ኮዱን ያረጋግጡ';
 
   @override
-  String get google_restart => 'ሌላ የGoogle መለያ ይምረጡ';
-
-  @override
   String get google_resume => 'ይህን ሙከራ ያረጋግጡ';
 
   @override
@@ -2279,9 +2133,6 @@ class AppLocalizationsAm extends AppLocalizations {
       'ሙከራውን መሰረዝ ሊረጋገጥ አልቻለም። ይህን ማያ ገጽ ከመልቀቅዎ በፊት እንደገና ለመሰረዝ ይሞክሩ።';
 
   @override
-  String get google_cancelled => 'የGoogle መግቢያ ተሰርዟል።';
-
-  @override
   String get google_selecting => 'የእርስዎን የGoogle መለያ ይምረጡ…';
 
   @override
@@ -2290,9 +2141,6 @@ class AppLocalizationsAm extends AppLocalizations {
   @override
   String get google_emailUnavailable =>
       'የማረጋገጫ ኢሜይሉ ሊላክ አልቻለም። ቆይተው እንደገና ይሞክሩ።';
-
-  @override
-  String get google_emailSent => 'የማረጋገጫ ኢሜይል ተልኳል። የገቢ መልዕክት ሳጥንዎን ይመልከቱ።';
 
   @override
   String get google_rateLimited => 'እባክዎ እንደገና ከመሞከርዎ በፊት ይጠብቁ።';

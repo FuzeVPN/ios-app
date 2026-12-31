@@ -372,12 +372,6 @@ abstract class AppLocalizations {
   /// **'Compte'**
   String get nav_account;
 
-  /// No description provided for @nav_devices.
-  ///
-  /// In fr, this message translates to:
-  /// **'Appareils'**
-  String get nav_devices;
-
   /// No description provided for @nav_settings.
   ///
   /// In fr, this message translates to:
@@ -659,12 +653,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Choisissez une destination, puis activez votre VPN.'**
   String get connection_subtitle;
-
-  /// No description provided for @connection_prepare.
-  ///
-  /// In fr, this message translates to:
-  /// **'Prêt à vous connecter ?'**
-  String get connection_prepare;
 
   /// No description provided for @connection_advancedOptions.
   ///
@@ -1104,12 +1092,6 @@ abstract class AppLocalizations {
   /// **'Fermer l’application ne coupe pas le VPN. Pour l’arrêter, utilisez Se déconnecter.'**
   String get trust_note;
 
-  /// No description provided for @locations_none.
-  ///
-  /// In fr, this message translates to:
-  /// **'Aucun emplacement disponible pour le moment.'**
-  String get locations_none;
-
   /// No description provided for @locations_available.
   ///
   /// In fr, this message translates to:
@@ -1121,24 +1103,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Emplacement sélectionné'**
   String get locations_selected;
-
-  /// No description provided for @locations_select.
-  ///
-  /// In fr, this message translates to:
-  /// **'Choisir cet emplacement'**
-  String get locations_select;
-
-  /// No description provided for @locations_lockedTunnel.
-  ///
-  /// In fr, this message translates to:
-  /// **'Déconnectez le VPN pour changer d’emplacement.'**
-  String get locations_lockedTunnel;
-
-  /// No description provided for @locations_lockedMigration.
-  ///
-  /// In fr, this message translates to:
-  /// **'Patientez jusqu’à la fin du changement d’emplacement.'**
-  String get locations_lockedMigration;
 
   /// No description provided for @devices_title.
   ///
@@ -1302,30 +1266,6 @@ abstract class AppLocalizations {
   /// **'Langue de l’appareil'**
   String get language_system;
 
-  /// No description provided for @language_fr.
-  ///
-  /// In fr, this message translates to:
-  /// **'Français'**
-  String get language_fr;
-
-  /// No description provided for @language_en.
-  ///
-  /// In fr, this message translates to:
-  /// **'English'**
-  String get language_en;
-
-  /// No description provided for @language_es.
-  ///
-  /// In fr, this message translates to:
-  /// **'Español'**
-  String get language_es;
-
-  /// No description provided for @language_de.
-  ///
-  /// In fr, this message translates to:
-  /// **'Deutsch'**
-  String get language_de;
-
   /// No description provided for @dialog_removeDevice.
   ///
   /// In fr, this message translates to:
@@ -1404,23 +1344,11 @@ abstract class AppLocalizations {
   /// **'Fermer le message'**
   String get notice_close;
 
-  /// No description provided for @notice_sessionExpired_title.
-  ///
-  /// In fr, this message translates to:
-  /// **'Session expirée'**
-  String get notice_sessionExpired_title;
-
   /// No description provided for @notice_sessionExpired_message.
   ///
   /// In fr, this message translates to:
   /// **'Votre session a expiré. Connectez-vous de nouveau.'**
   String get notice_sessionExpired_message;
-
-  /// No description provided for @notice_connectionFailed_title.
-  ///
-  /// In fr, this message translates to:
-  /// **'Connexion impossible'**
-  String get notice_connectionFailed_title;
 
   /// No description provided for @notice_invalidCredentials_message.
   ///
@@ -1428,71 +1356,11 @@ abstract class AppLocalizations {
   /// **'L’adresse e-mail ou le mot de passe est incorrect.'**
   String get notice_invalidCredentials_message;
 
-  /// No description provided for @notice_emailVerification_title.
-  ///
-  /// In fr, this message translates to:
-  /// **'Adresse e-mail à confirmer'**
-  String get notice_emailVerification_title;
-
-  /// No description provided for @notice_emailVerification_message.
-  ///
-  /// In fr, this message translates to:
-  /// **'Confirmez votre adresse e-mail avant d’ajouter un appareil VPN.'**
-  String get notice_emailVerification_message;
-
-  /// No description provided for @notice_rateLimited_title.
-  ///
-  /// In fr, this message translates to:
-  /// **'Trop de tentatives'**
-  String get notice_rateLimited_title;
-
   /// No description provided for @notice_deviceLimit_title.
   ///
   /// In fr, this message translates to:
   /// **'Limite d’appareils atteinte'**
   String get notice_deviceLimit_title;
-
-  /// No description provided for @notice_deviceLimit_message.
-  ///
-  /// In fr, this message translates to:
-  /// **'Retirez un appareil existant avant d’en ajouter un autre.'**
-  String get notice_deviceLimit_message;
-
-  /// No description provided for @notice_identityRenewal_title.
-  ///
-  /// In fr, this message translates to:
-  /// **'Identité VPN à renouveler'**
-  String get notice_identityRenewal_title;
-
-  /// No description provided for @notice_identityRenewal_message.
-  ///
-  /// In fr, this message translates to:
-  /// **'Cette identité a été retirée. Créez une nouvelle identité locale.'**
-  String get notice_identityRenewal_message;
-
-  /// No description provided for @notice_migrationPending_title.
-  ///
-  /// In fr, this message translates to:
-  /// **'Changement d’emplacement en cours'**
-  String get notice_migrationPending_title;
-
-  /// No description provided for @notice_migrationPending_message.
-  ///
-  /// In fr, this message translates to:
-  /// **'Un changement d’emplacement est déjà en cours.'**
-  String get notice_migrationPending_message;
-
-  /// No description provided for @notice_migrationBlocked_title.
-  ///
-  /// In fr, this message translates to:
-  /// **'Changement d’emplacement bloqué'**
-  String get notice_migrationBlocked_title;
-
-  /// No description provided for @notice_migrationBlocked_message.
-  ///
-  /// In fr, this message translates to:
-  /// **'Le changement d’emplacement nécessite une intervention serveur. Réessayez plus tard ou contactez le support.'**
-  String get notice_migrationBlocked_message;
 
   /// No description provided for @notice_targetUnavailable_title.
   ///
@@ -1506,18 +1374,6 @@ abstract class AppLocalizations {
   /// **'Ce serveur est temporairement indisponible.'**
   String get notice_targetUnavailable_message;
 
-  /// No description provided for @notice_networkUnavailable_title.
-  ///
-  /// In fr, this message translates to:
-  /// **'Connexion Internet indisponible'**
-  String get notice_networkUnavailable_title;
-
-  /// No description provided for @notice_networkUnavailable_message.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vérifiez votre connexion puis réessayez.'**
-  String get notice_networkUnavailable_message;
-
   /// No description provided for @notice_permissionDenied_title.
   ///
   /// In fr, this message translates to:
@@ -1530,48 +1386,6 @@ abstract class AppLocalizations {
   /// **'Relancez la connexion et acceptez la demande d’autorisation Android.'**
   String get notice_permissionDenied_message;
 
-  /// No description provided for @notice_wireguardTimeout_title.
-  ///
-  /// In fr, this message translates to:
-  /// **'Le serveur ne répond pas'**
-  String get notice_wireguardTimeout_title;
-
-  /// No description provided for @notice_wireguardTimeout_message.
-  ///
-  /// In fr, this message translates to:
-  /// **'La connexion WireGuard n’a pas abouti à temps. Réessayez ou choisissez un autre emplacement.'**
-  String get notice_wireguardTimeout_message;
-
-  /// No description provided for @notice_tlsFailed_title.
-  ///
-  /// In fr, this message translates to:
-  /// **'Connexion sécurisée refusée'**
-  String get notice_tlsFailed_title;
-
-  /// No description provided for @notice_tlsFailed_message.
-  ///
-  /// In fr, this message translates to:
-  /// **'Le serveur n’a pas accepté la connexion OpenVPN. Réessayez. Si le problème persiste, lancez un diagnostic.'**
-  String get notice_tlsFailed_message;
-
-  /// No description provided for @notice_tunRejected_title.
-  ///
-  /// In fr, this message translates to:
-  /// **'Interface VPN refusée par Android'**
-  String get notice_tunRejected_title;
-
-  /// No description provided for @notice_tunRejected_message.
-  ///
-  /// In fr, this message translates to:
-  /// **'Android a refusé la configuration réseau demandée par OpenVPN.'**
-  String get notice_tunRejected_message;
-
-  /// No description provided for @notice_openvpnStart_title.
-  ///
-  /// In fr, this message translates to:
-  /// **'Démarrage OpenVPN impossible'**
-  String get notice_openvpnStart_title;
-
   /// No description provided for @notice_openvpnStart_message.
   ///
   /// In fr, this message translates to:
@@ -1583,12 +1397,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Code diagnostic : {code}'**
   String notice_diagnosticCode(Object code);
-
-  /// No description provided for @notice_generic_title.
-  ///
-  /// In fr, this message translates to:
-  /// **'Connexion VPN impossible'**
-  String get notice_generic_title;
 
   /// No description provided for @notice_generic_message.
   ///
@@ -1823,12 +1631,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Configurer la protection réseau'**
   String get protection_dialogTitle;
-
-  /// No description provided for @protection_dialogMessage.
-  ///
-  /// In fr, this message translates to:
-  /// **'Android gère le VPN permanent et le blocage des connexions hors VPN. Vérifiez que FuzeVPN est sélectionné et activez le blocage dans les réglages système.'**
-  String get protection_dialogMessage;
 
   /// No description provided for @protection_dialogOpen.
   ///
@@ -2118,12 +1920,6 @@ abstract class AppLocalizations {
   /// **'Le P2P n’est autorisé sur aucun serveur pour le moment.'**
   String get locations_noP2pHint;
 
-  /// No description provided for @locations_results.
-  ///
-  /// In fr, this message translates to:
-  /// **'{count, plural, one{{count} destination} other{{count} destinations}}'**
-  String locations_results(int count);
-
   /// No description provided for @locations_noResults.
   ///
   /// In fr, this message translates to:
@@ -2219,12 +2015,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Comprendre un problème de connexion'**
   String get diagnostics_heading;
-
-  /// No description provided for @devices_profileStatus.
-  ///
-  /// In fr, this message translates to:
-  /// **'{status, select, active{Disponible} pending{En préparation} revoked{Retiré} expired{Expiré} other{Statut indisponible}}'**
-  String devices_profileStatus(String status);
 
   /// No description provided for @notice_preferenceSave_title.
   ///
@@ -2514,12 +2304,6 @@ abstract class AppLocalizations {
   /// **'Sélection automatique'**
   String get locations_automaticSelection;
 
-  /// No description provided for @locations_cities.
-  ///
-  /// In fr, this message translates to:
-  /// **'Villes'**
-  String get locations_cities;
-
   /// No description provided for @locations_servers.
   ///
   /// In fr, this message translates to:
@@ -2657,12 +2441,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'S’abonner'**
   String get billing_subscribe;
-
-  /// No description provided for @billing_choosePlan.
-  ///
-  /// In fr, this message translates to:
-  /// **'Choisissez une formule pour continuer.'**
-  String get billing_choosePlan;
 
   /// No description provided for @billing_monthly.
   ///
@@ -3018,12 +2796,6 @@ abstract class AppLocalizations {
   /// **'Cet achat est déjà rattaché à un compte FuzeVPN. Connectez-vous à ce compte pour retrouver votre abonnement.'**
   String get guest_loginRequired;
 
-  /// No description provided for @guest_signOutWarning.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vous pourrez retrouver votre abonnement en restaurant vos achats avec le même compte Google Play.'**
-  String get guest_signOutWarning;
-
   /// No description provided for @guest_profileUnavailable.
   ///
   /// In fr, this message translates to:
@@ -3101,12 +2873,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Choisissez un abonnement pour activer votre VPN.'**
   String get guest_premiumRequired;
-
-  /// No description provided for @welcome_viewPlans.
-  ///
-  /// In fr, this message translates to:
-  /// **'Voir les formules'**
-  String get welcome_viewPlans;
 
   /// No description provided for @google_continue.
   ///
@@ -3198,12 +2964,6 @@ abstract class AppLocalizations {
   /// **'Confirmer le code'**
   String get google_confirmEmail;
 
-  /// No description provided for @google_restart.
-  ///
-  /// In fr, this message translates to:
-  /// **'Choisir un autre compte Google'**
-  String get google_restart;
-
   /// No description provided for @google_resume.
   ///
   /// In fr, this message translates to:
@@ -3246,12 +3006,6 @@ abstract class AppLocalizations {
   /// **'L’annulation n’a pas pu être confirmée. Réessayez d’annuler avant de quitter cet écran.'**
   String get google_cancelFailed;
 
-  /// No description provided for @google_cancelled.
-  ///
-  /// In fr, this message translates to:
-  /// **'Connexion Google annulée.'**
-  String get google_cancelled;
-
   /// No description provided for @google_selecting.
   ///
   /// In fr, this message translates to:
@@ -3269,12 +3023,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'L’e-mail de confirmation n’a pas pu être envoyé. Réessayez plus tard.'**
   String get google_emailUnavailable;
-
-  /// No description provided for @google_emailSent.
-  ///
-  /// In fr, this message translates to:
-  /// **'E-mail de confirmation envoyé. Consultez votre messagerie.'**
-  String get google_emailSent;
 
   /// No description provided for @google_rateLimited.
   ///

@@ -86,9 +86,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get nav_account => 'Akaun';
 
   @override
-  String get nav_devices => 'Peranti';
-
-  @override
   String get nav_settings => 'Tetapan';
 
   @override
@@ -238,9 +235,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get connection_subtitle => 'Pilih lokasi, kemudian hidupkan VPN anda.';
-
-  @override
-  String get connection_prepare => 'Bersedia untuk bersambung?';
 
   @override
   String get connection_advancedOptions => 'Pilihan lanjutan';
@@ -494,23 +488,10 @@ class AppLocalizationsMs extends AppLocalizations {
       'Menutup aplikasi tidak menghentikan VPN. Untuk menghentikannya, gunakan Putuskan sambungan.';
 
   @override
-  String get locations_none => 'Tiada lokasi yang tersedia pada masa ini.';
-
-  @override
   String get locations_available => 'Pilih lokasi anda yang seterusnya.';
 
   @override
   String get locations_selected => 'Lokasi dipilih';
-
-  @override
-  String get locations_select => 'Pilih lokasi ini';
-
-  @override
-  String get locations_lockedTunnel => 'Putuskan VPN untuk menukar lokasi.';
-
-  @override
-  String get locations_lockedMigration =>
-      'Tunggu sehingga perubahan lokasi selesai.';
 
   @override
   String get devices_title => 'Peranti anda';
@@ -605,18 +586,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get language_system => 'Bahasa peranti';
 
   @override
-  String get language_fr => 'Bahasa Perancis';
-
-  @override
-  String get language_en => 'Bahasa Inggeris';
-
-  @override
-  String get language_es => 'Bahasa Sepanyol';
-
-  @override
-  String get language_de => 'Bahasa Jerman';
-
-  @override
   String get dialog_removeDevice => 'Alih keluar peranti ini?';
 
   @override
@@ -660,57 +629,15 @@ class AppLocalizationsMs extends AppLocalizations {
   String get notice_close => 'Tutup mesej';
 
   @override
-  String get notice_sessionExpired_title => 'Sesi tamat tempoh';
-
-  @override
   String get notice_sessionExpired_message =>
       'Sesi anda telah tamat tempoh. Log masuk semula.';
-
-  @override
-  String get notice_connectionFailed_title => 'Sambungan gagal';
 
   @override
   String get notice_invalidCredentials_message =>
       'Alamat e-mel atau kata laluan tidak betul.';
 
   @override
-  String get notice_emailVerification_title => 'Pengesahan e-mel diperlukan';
-
-  @override
-  String get notice_emailVerification_message =>
-      'Sahkan alamat e-mel anda sebelum menambah peranti VPN.';
-
-  @override
-  String get notice_rateLimited_title => 'Terlalu banyak percubaan';
-
-  @override
   String get notice_deviceLimit_title => 'Had peranti dicapai';
-
-  @override
-  String get notice_deviceLimit_message =>
-      'Alih keluar peranti sedia ada sebelum menambah peranti lain.';
-
-  @override
-  String get notice_identityRenewal_title => 'Identiti VPN mesti diperbaharui';
-
-  @override
-  String get notice_identityRenewal_message =>
-      'Identiti ini telah dialih keluar. Cipta identiti setempat baharu.';
-
-  @override
-  String get notice_migrationPending_title =>
-      'Perubahan lokasi sedang dijalankan';
-
-  @override
-  String get notice_migrationPending_message =>
-      'Perubahan lokasi sedang dijalankan.';
-
-  @override
-  String get notice_migrationBlocked_title => 'Perubahan lokasi disekat';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      'Perubahan lokasi memerlukan campur tangan pelayan. Cuba lagi kemudian atau hubungi sokongan.';
 
   @override
   String get notice_targetUnavailable_title =>
@@ -721,43 +648,11 @@ class AppLocalizationsMs extends AppLocalizations {
       'Pelayan ini tidak tersedia buat sementara.';
 
   @override
-  String get notice_networkUnavailable_title =>
-      'Sambungan Internet tidak tersedia';
-
-  @override
-  String get notice_networkUnavailable_message =>
-      'Semak sambungan anda dan cuba lagi.';
-
-  @override
   String get notice_permissionDenied_title => 'Kebenaran VPN ditolak';
 
   @override
   String get notice_permissionDenied_message =>
       'Mulakan semula sambungan dan terima permintaan kebenaran Android.';
-
-  @override
-  String get notice_wireguardTimeout_title => 'Pelayan tidak memberi respons';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'Sambungan WireGuard mengambil masa terlalu lama. Cuba lagi atau pilih lokasi lain.';
-
-  @override
-  String get notice_tlsFailed_title => 'Sambungan selamat ditolak';
-
-  @override
-  String get notice_tlsFailed_message =>
-      'Pelayan tidak menerima sambungan OpenVPN. Cuba lagi. Jika masalah berterusan, jalankan diagnostik.';
-
-  @override
-  String get notice_tunRejected_title => 'Android menolak antara muka VPN';
-
-  @override
-  String get notice_tunRejected_message =>
-      'Android menolak konfigurasi rangkaian yang diminta oleh OpenVPN.';
-
-  @override
-  String get notice_openvpnStart_title => 'OpenVPN tidak dapat dimulakan';
 
   @override
   String get notice_openvpnStart_message =>
@@ -767,9 +662,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return 'Kod diagnostik: $code';
   }
-
-  @override
-  String get notice_generic_title => 'Sambungan VPN gagal';
 
   @override
   String get notice_generic_message => 'Ralat berlaku. Cuba lagi kemudian.';
@@ -1480,10 +1372,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get protection_dialogTitle => 'Sediakan perlindungan rangkaian';
 
   @override
-  String get protection_dialogMessage =>
-      'Android mengurus VPN sentiasa hidup dan penyekatan sambungan di luar VPN. Pastikan FuzeVPN dipilih dan hidupkan penyekatan dalam tetapan sistem.';
-
-  @override
   String get protection_dialogOpen => 'Buka tetapan';
 
   @override
@@ -1677,17 +1565,6 @@ class AppLocalizationsMs extends AppLocalizations {
       'P2P tidak dibenarkan pada mana-mana pelayan buat masa ini.';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count lokasi',
-      one: '$count lokasi',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => 'Tiada lokasi ditemui';
 
   @override
@@ -1740,18 +1617,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get diagnostics_heading => 'Fahami masalah sambungan';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': 'Tersedia',
-      'pending': 'Menyediakan',
-      'revoked': 'Dialih keluar',
-      'expired': 'Tamat tempoh',
-      'other': 'Status tidak tersedia',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => 'Keutamaan tidak disimpan';
@@ -1929,9 +1794,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get locations_automaticSelection => 'Pemilihan automatik';
 
   @override
-  String get locations_cities => 'Bandar';
-
-  @override
   String get locations_servers => 'Pelayan';
 
   @override
@@ -2038,9 +1900,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get billing_subscribe => 'Langgan';
-
-  @override
-  String get billing_choosePlan => 'Pilih pelan untuk meneruskan.';
 
   @override
   String get billing_monthly => 'Bulanan';
@@ -2256,10 +2115,6 @@ class AppLocalizationsMs extends AppLocalizations {
       'Pembelian ini sudah dipautkan kepada akaun FuzeVPN. Log masuk ke akaun tersebut untuk mengakses langganan anda.';
 
   @override
-  String get guest_signOutWarning =>
-      'Anda boleh mendapatkan semula langganan dengan memulihkan pembelian menggunakan akaun Google Play yang sama.';
-
-  @override
   String get guest_profileUnavailable =>
       'Akaun anda sudah dipautkan. Log masuk untuk melihat dan mengurus maklumat anda.';
 
@@ -2312,9 +2167,6 @@ class AppLocalizationsMs extends AppLocalizations {
       'Pilih langganan untuk mengaktifkan VPN anda.';
 
   @override
-  String get welcome_viewPlans => 'Lihat pelan';
-
-  @override
   String get google_continue => 'Teruskan dengan Google';
 
   @override
@@ -2364,9 +2216,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get google_confirmEmail => 'Sahkan kod';
 
   @override
-  String get google_restart => 'Pilih akaun Google lain';
-
-  @override
   String get google_resume => 'Semak percubaan ini';
 
   @override
@@ -2394,9 +2243,6 @@ class AppLocalizationsMs extends AppLocalizations {
       'Pembatalan tidak dapat disahkan. Cuba batalkan lagi sebelum meninggalkan skrin ini.';
 
   @override
-  String get google_cancelled => 'Log masuk Google dibatalkan.';
-
-  @override
   String get google_selecting => 'Pilih akaun Google anda…';
 
   @override
@@ -2405,10 +2251,6 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get google_emailUnavailable =>
       'E-mel pengesahan tidak dapat dihantar. Cuba lagi kemudian.';
-
-  @override
-  String get google_emailSent =>
-      'E-mel pengesahan dihantar. Semak peti masuk anda.';
 
   @override
   String get google_rateLimited => 'Sila tunggu sebelum mencuba lagi.';
