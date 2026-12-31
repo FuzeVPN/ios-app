@@ -959,7 +959,8 @@ class GoogleAuthController extends ChangeNotifier {
 
   Future<void> _dropUnusableTicket() async {
     try {
-      await _clearPending();
+      await _store?.clearPendingAuthentication();
+      _clearBlocks();
     } catch (_) {
       // Nothing is loaded: a failed removal is retried by the next cancel.
     }
@@ -1018,13 +1019,6 @@ class GoogleAuthController extends ChangeNotifier {
         _settledIntents.add(settled.serverIntent);
       }
     }
-  }
-
-  Future<bool> _clearPending() async {
-    await _store?.clearPendingAuthentication();
-    _pending = null;
-    _clearBlocks();
-    return true;
   }
 
   void _clearBlocks() {
