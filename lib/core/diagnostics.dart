@@ -56,7 +56,9 @@ class DiagnosticReceipt {
   final bool duplicate;
 }
 
-class DiagnosticReport implements DiagnosticReportView {
+/// Private construction by the service fixes content/identity before any send.
+/// JSON is the only payload sent or exported; caller maps are never retained.
+class DiagnosticReport {
   DiagnosticReport._({
     required this.reportId,
     required this.json,
@@ -71,15 +73,10 @@ class DiagnosticReport implements DiagnosticReportView {
     required this._collectedAt,
   });
 
-  @override
   final String reportId;
-  @override
   final String json;
-  @override
   final int byteLength;
-  @override
   final DateTime createdAt;
-  @override
   final int eventCount;
   final String reportType;
   final bool automatic;
@@ -88,8 +85,14 @@ class DiagnosticReport implements DiagnosticReportView {
   final int _generation;
   final int _collectedAt;
   final _Delivery _delivery = _Delivery();
-  @override
-  Map<String, Object?> toJson() => diagnosticJsonCopy(json);
+
+  /// The checks of [json], decoded once: the preview reads them each time it
+  /// is rebuilt.
+  late final List<Object?> checks = List.unmodifiable(
+    toJson()['checks'] as List? ?? const [],
+  );
+
+  Map<String, Object?> toJson() => jsonDecode(json) as Map<String, dynamic>;
   @override
   String toString() =>
       'DiagnosticReport(type: $reportType, bytes: $byteLength)';

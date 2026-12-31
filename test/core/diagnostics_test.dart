@@ -857,6 +857,25 @@ void main() {
     expect(expired.byteLength, lessThanOrEqualTo(524288));
   });
 
+  test('the previewed checks are those of the report, decoded once', () {
+    final service = _service(_Transport(), _Clock());
+    expect(_full(service).checks, isEmpty);
+    final report = service.prepareFull(
+      snapshot: const {},
+      state: 'connected',
+      checks: const [
+        {'id': 'dns', 'result': 'passed'},
+        {'id': 'routing', 'result': 'failed', 'duration_ms': 12},
+      ],
+    );
+    expect(report.checks, hasLength(2));
+    expect(report.checks, report.toJson()['checks']);
+    expect(report.checks, same(report.checks));
+    expect(() => report.checks.clear(), throwsUnsupportedError);
+    // Any other reader still gets a copy of its own.
+    expect(report.toJson(), isNot(same(report.toJson())));
+  });
+
   test('a session expired while queued cannot send via retry', () async {
     final clock = _Clock();
     final transport = _Transport()
