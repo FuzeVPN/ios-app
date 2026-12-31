@@ -514,7 +514,7 @@ struct TunnelSessionStatus: Codable, Equatable {
     /// nil while no engine runs or before the first observation.
     var peerHealthy: Bool?
     var connectInFlight: Bool
-    /// Loopback port of the API relay while it runs (see resolveApiAddresses).
+    /// Port of a relay the extension no longer has: always nil.
     var relayPort: Int?
     /// Optional samples allow one status round trip per refresh.
     var received: Int? = nil

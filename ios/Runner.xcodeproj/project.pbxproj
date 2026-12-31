@@ -98,7 +98,6 @@
 		D4526C4B3E5DBA73CAB5199A /* BootstrapDNS.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31935A5A006CC1080C4B8FBE /* BootstrapDNS.swift */; };
 		D6D3AD7D8F32DFCE18C808B8 /* Network.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F1CF7AEAFEBC743CDFD5F0F8 /* Network.framework */; };
 		D72A3AFDC5DC6CFA83184741 /* ChannelSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84CC02D2964A7462621B3B24 /* ChannelSupport.swift */; };
-		DB91F91172A7EBFA33313D45 /* ApiRelay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4627701CDEFDC5BCD99E4E53 /* ApiRelay.swift */; };
 		E0C4AA65B7DA3DB3519E281A /* CSRBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F8401565A885B45C845F8A4 /* CSRBuilder.swift */; };
 		E22488D418F0E529C50BD05D /* OpenVpnActivation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B029F320DB2E54049AEBD00 /* OpenVpnActivation.swift */; };
 		E354E70F92EA7C499D444442 /* NetworkExtension.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D71420FCB1A6646A8FCB0F64 /* NetworkExtension.framework */; };
@@ -185,7 +184,6 @@
 		3F2651C46A86F539458837ED /* VpnBridge.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = VpnBridge.swift; sourceTree = "<group>"; };
 		41974B0D5964F5D41AD4EE27 /* WireProfile.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WireProfile.swift; sourceTree = "<group>"; };
 		434C76FAA272CE8D26C99126 /* ProviderClient.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ProviderClient.swift; sourceTree = "<group>"; };
-		4627701CDEFDC5BCD99E4E53 /* ApiRelay.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ApiRelay.swift; sourceTree = "<group>"; };
 		468D352849B1056CEE96962B /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		4E2C1904C8A685BA93801381 /* ServerAuthorization.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ServerAuthorization.swift; sourceTree = "<group>"; };
 		5106419FF5F7E8B156528852 /* TunnelHost.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TunnelHost.swift; sourceTree = "<group>"; };
@@ -347,7 +345,6 @@
 		3F17989F1AA64B7581E15C14 /* Core */ = {
 			isa = PBXGroup;
 			children = (
-				4627701CDEFDC5BCD99E4E53 /* ApiRelay.swift */,
 				31935A5A006CC1080C4B8FBE /* BootstrapDNS.swift */,
 				A62CC403A171A8D932B90A14 /* ConnectCancellation.swift */,
 				85BAC39F45177A54DDCAC9A3 /* DirectResolver.swift */,
@@ -790,7 +787,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				DB91F91172A7EBFA33313D45 /* ApiRelay.swift in Sources */,
 				D4526C4B3E5DBA73CAB5199A /* BootstrapDNS.swift in Sources */,
 				E5E82923ADB2A5F190523AF2 /* ConnectCancellation.swift in Sources */,
 				E9F4D84123CB5C3CBD4193D3 /* DirectResolver.swift in Sources */,

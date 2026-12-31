@@ -1,15 +1,14 @@
 // SPDX-License-Identifier: MPL-2.0
 //
-// Minimal DNS client logic used before a tunnel exists: the API bootstrap
-// host, WireGuard endpoint names and split-tunnel domains. Port of the
-// Windows api_bootstrap_dns.h and direct_dns_lookup.h state machines; the
-// socket exchange lives in DirectResolver. This is intentionally not a
-// general-purpose DNS client or proxy.
+// Minimal DNS client logic used before a tunnel exists: WireGuard endpoint
+// names and split-tunnel domains. Port of the Windows api_bootstrap_dns.h and
+// direct_dns_lookup.h state machines; the socket exchange lives in
+// DirectResolver. This is intentionally not a general-purpose DNS client or
+// proxy.
 
 import Foundation
 
 enum BootstrapDNS {
-    static let apiHost = "api.fuzevpn.com"
     static let maximumResponse = 8192
     static let maximumAddresses = 8
 
@@ -134,7 +133,7 @@ enum BootstrapDNS {
 
     // MARK: Address policies
 
-    /// API bootstrap: global unicast only.
+    /// Global unicast only.
     static func isPublicAddress(_ address: Address) -> Bool {
         let b = address.bytes
         if address.ipv6 { return (b[0] & 0xe0) == 0x20 }
@@ -255,7 +254,7 @@ enum BootstrapDNS {
 
     /// LookupServer: one configured server, both families unless restricted.
     static func lookupServer(
-        host: String, publicOnly: Bool, deadline: UInt64, family: LookupFamily,
+        host: String, deadline: UInt64, family: LookupFamily,
         maximumAddresses: Int, exchange: Exchange, addresses: inout [Address]
     ) -> Bool {
         for ipv6 in [false, true] {
@@ -273,16 +272,15 @@ enum BootstrapDNS {
                 guard var response = exchange(message, false,
                                               min(deadline, MonotonicClock.nowMs() + 1000)) else { break }
                 var alias = ""
-                var parsed = parse(response, id: id, ipv6: ipv6, host: name, publicOnly: publicOnly,
+                var parsed = parse(response, id: id, ipv6: ipv6, host: name, publicOnly: false,
                                    maximumAddresses: maximumAddresses, addresses: &addresses, alias: &alias)
                 if parsed == .truncated && MonotonicClock.nowMs() < deadline,
                    let retried = exchange(message, true, min(deadline, MonotonicClock.nowMs() + 1000)) {
                     response = retried
-                    parsed = parse(response, id: id, ipv6: ipv6, host: name, publicOnly: publicOnly,
+                    parsed = parse(response, id: id, ipv6: ipv6, host: name, publicOnly: false,
                                    maximumAddresses: maximumAddresses, addresses: &addresses, alias: &alias)
                 }
-                // Only an endpoint lookup follows an incomplete CNAME answer.
-                if parsed != .valid || alias.isEmpty || publicOnly { break }
+                if parsed != .valid || alias.isEmpty { break }
                 name = alias
             }
         }
@@ -293,17 +291,17 @@ enum BootstrapDNS {
     /// first; an endpoint lookup then checks AAAA to tell an IPv6-only name
     /// from a failure.
     static func lookupServers<Server>(
-        _ servers: [Server], host: String, publicOnly: Bool, ipv4Only: Bool, deadline: UInt64,
+        _ servers: [Server], host: String, ipv4Only: Bool, deadline: UInt64,
         maximumAddresses: Int = BootstrapDNS.maximumAddresses,
         exchange: (Server, [UInt8], Bool, UInt64) -> [UInt8]?
     ) -> [Address]? {
         var addresses: [Address] = []
         for family in [ipv4Only ? LookupFamily.ipv4 : LookupFamily.both, LookupFamily.ipv6] {
-            if family == .ipv6 && (!ipv4Only || publicOnly) { break }
+            if family == .ipv6 && !ipv4Only { break }
             for server in servers {
                 if MonotonicClock.nowMs() >= deadline { return nil }
                 let completed = lookupServer(
-                    host: host, publicOnly: publicOnly, deadline: deadline, family: family,
+                    host: host, deadline: deadline, family: family,
                     maximumAddresses: maximumAddresses,
                     exchange: { message, tcp, attemptDeadline in exchange(server, message, tcp, attemptDeadline) },
                     addresses: &addresses)

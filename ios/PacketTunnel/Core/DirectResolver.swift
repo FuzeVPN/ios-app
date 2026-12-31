@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 //
 // Bounded DNS bootstrap over the physical interface. This is reserved for
-// explicit endpoint and control-plane lookups. The app supplies numeric
-// endpoints, and normal DNS traffic always goes to the VPN resolvers.
+// explicit endpoint lookups. The app supplies numeric endpoints, and normal
+// DNS traffic always goes to the VPN resolvers.
 
 import Darwin
 import Foundation
@@ -29,27 +29,21 @@ final class DirectResolver {
 
     // MARK: Public lookups
 
-    /// ResolveApiBootstrapAddresses: public unicast addresses of the API host.
-    func resolveApiAddresses(ipv4Only: Bool) -> [String]? {
-        resolve(host: BootstrapDNS.apiHost, publicOnly: true, ipv4Only: ipv4Only,
-                connectionDeadline: 0, maximumAddresses: BootstrapDNS.maximumAddresses)
-    }
-
     /// ResolveWireGuardEndpointAddresses.
     func resolveEndpoint(host: String, ipv4Only: Bool, connectionDeadline: UInt64) -> [String]? {
-        resolve(host: host, publicOnly: false, ipv4Only: ipv4Only,
+        resolve(host: host, ipv4Only: ipv4Only,
                 connectionDeadline: connectionDeadline, maximumAddresses: BootstrapDNS.maximumAddresses)
     }
 
     /// Split-tunnel domain: at most `maximumAddresses` endpoint-class addresses.
     func resolveDomain(_ name: String, ipv4Only: Bool, deadline: UInt64, maximumAddresses: Int) -> [String] {
-        resolve(host: name, publicOnly: false, ipv4Only: ipv4Only, connectionDeadline: deadline,
+        resolve(host: name, ipv4Only: ipv4Only, connectionDeadline: deadline,
                 maximumAddresses: maximumAddresses) ?? []
     }
 
     /// ResolveDirectAddresses: A and AAAA from the first server that answers
     /// (A only with IPv4 only, except the AAAA check of endpoint lookups).
-    private func resolve(host: String, publicOnly: Bool, ipv4Only: Bool, connectionDeadline: UInt64,
+    private func resolve(host: String, ipv4Only: Bool, connectionDeadline: UInt64,
                          maximumAddresses: Int) -> [String]? {
         guard let canonical = BootstrapDNS.canonicalHost(host) else { return nil }
         let started = MonotonicClock.nowMs()
@@ -59,7 +53,7 @@ final class DirectResolver {
         let servers = physicalServers(ipv4Only: ipv4Only)
         guard !servers.isEmpty else { return nil }
         let resolved = BootstrapDNS.lookupServers(
-            servers, host: canonical, publicOnly: publicOnly, ipv4Only: ipv4Only,
+            servers, host: canonical, ipv4Only: ipv4Only,
             deadline: deadline, maximumAddresses: maximumAddresses
         ) { server, message, tcp, attemptDeadline in
             DirectResolver.exchange(server: server, query: message, tcp: tcp, deadline: attemptDeadline)

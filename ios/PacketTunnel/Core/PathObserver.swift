@@ -92,7 +92,6 @@ final class PathObserver {
     private let queue = DispatchQueue(label: "com.fuzevpn.ios.tunnel.path")
     private let lock = NSLock()
     private var state = State()
-    private var interface: NWInterface?
     private var observed = false
     private var onChange: ((State, State) -> Void)?
 
@@ -122,7 +121,6 @@ final class PathObserver {
         monitor = nil
         observed = false
         state = State()
-        interface = nil
         onChange = nil
         lock.unlock()
         current?.cancel()
@@ -132,13 +130,6 @@ final class PathObserver {
         lock.lock()
         defer { lock.unlock() }
         return state
-    }
-
-    /// Physical interface for NWParameters.requiredInterface.
-    var physicalInterface: NWInterface? {
-        lock.lock()
-        defer { lock.unlock() }
-        return interface
     }
 
     private static func isTunnel(_ interface: NWInterface) -> Bool {
@@ -173,7 +164,6 @@ final class PathObserver {
         let hadPath = observed
         observed = true
         state = next
-        interface = physical
         let handler = onChange
         lock.unlock()
         if hadPath && previous != next {

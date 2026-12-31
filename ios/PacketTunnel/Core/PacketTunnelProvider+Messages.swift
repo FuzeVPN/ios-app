@@ -12,8 +12,6 @@ extension PacketTunnelProvider {
     static let maximumQueuedRequests = 64
     /// Upper bound of one engine call; the application gives up after 80 s.
     static let engineCallTimeout: TimeInterval = 150
-    /// Provider-resolved API addresses are reused for this long.
-    static let apiAddressLifetimeMs: UInt64 = 300_000
 
     /// IsCancellableConnectMethod.
     static let cancellableMethods: Set<String> = [
@@ -48,8 +46,7 @@ extension PacketTunnelProvider {
     /// connect (WT:2933-2936).
     func isConcurrent(_ method: String) -> Bool {
         switch method {
-        case TunnelMethod.sessionStatus, TunnelMethod.sessionSnapshot,
-             TunnelMethod.wireguard("resolveApiAddresses"):
+        case TunnelMethod.sessionStatus, TunnelMethod.sessionSnapshot:
             return true
         default:
             if method.hasSuffix(".cancelConnect") || method.hasSuffix(".trafficStatistics") { return true }
@@ -312,8 +309,6 @@ extension PacketTunnelProvider {
             return .success(request.id, sessionStatusValue())
         case TunnelMethod.sessionSnapshot:
             return .success(request.id, sessionSnapshot())
-        case TunnelMethod.wireguard("resolveApiAddresses"):
-            return resolveApiAddresses(request)
         default:
             if method.hasSuffix(".cancelConnect") { return cancelConnect(request) }
             guard let controller = controller(for: method) else { return PacketTunnelProvider.unknownMethod(request.id) }
@@ -355,7 +350,7 @@ extension PacketTunnelProvider {
             engineRunning: running,
             peerHealthy: running ? healthy : nil,
             connectInFlight: inFlight || cancellation.isInFlight,
-            relayPort: relay.activePort
+            relayPort: nil
         )
         status.replacedOwner = replaced
         blocked.report(to: &status)
@@ -391,38 +386,5 @@ extension PacketTunnelProvider {
             if reply.ok, reply.result?["cancelled"]?.boolValue == true { cancelled = true }
         }
         return .success(request.id, .object(["cancelled": .bool(cancelled)]))
-    }
-
-    /// wireguard.resolveApiAddresses (spec 14.5 #21, 14.11): while the kill
-    /// switch blocks the session, the provider resolves the API host through
-    /// the physical network and offers the loopback relay.
-    private func resolveApiAddresses(_ request: TunnelRequest) -> TunnelReply {
-        if currentPhase == .tunnel { return .success(request.id, .array([])) }
-        let now = MonotonicClock.nowMs()
-        stateLock.lock()
-        var addresses: [String]?
-        if let cached = apiAddresses, now &- cached.at < PacketTunnelProvider.apiAddressLifetimeMs {
-            addresses = cached.addresses
-        }
-        stateLock.unlock()
-        if addresses == nil {
-            guard let resolved = resolver.resolveApiAddresses(ipv4Only: options.current.ipv4Only),
-                  !resolved.isEmpty else {
-                return .failure(request.id, TunnelError.stage("api_bootstrap_unavailable", "resolution"))
-            }
-            stateLock.lock()
-            apiAddresses = (addresses: resolved, at: MonotonicClock.nowMs())
-            stateLock.unlock()
-            addresses = resolved
-        }
-        guard let port = relay.activate(addresses: addresses ?? []) else {
-            return .failure(request.id, TunnelError.stage("api_bootstrap_unavailable", "relay"))
-        }
-        // A tunnel that came up meanwhile carries the API itself.
-        if currentPhase == .tunnel {
-            relay.deactivate()
-            return .success(request.id, .array([]))
-        }
-        return .success(request.id, .array([.string("127.0.0.1:\(port)")]))
     }
 }
