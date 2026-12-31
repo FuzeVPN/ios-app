@@ -7,10 +7,10 @@
 // in WireGuardConnect.swift.
 //
 // Threading: requests arrive on the provider's serial work queue (connect,
-// reconnect, disconnect, suspend, identity notifications) or on its
-// concurrent status queue (trafficStatistics). Engine handles and runtime
-// state are guarded by `lock`; a generation counter makes every runtime
-// observation that raced with a stop harmless.
+// disconnect, suspend, identity notifications) or on its concurrent status
+// queue (trafficStatistics). Engine handles and runtime state are guarded by
+// `lock`; a generation counter makes every runtime observation that raced
+// with a stop harmless.
 
 import Foundation
 import os
@@ -49,16 +49,6 @@ extension WireGuardPeerStats {
 }
 
 final class WireGuardController: EngineController {
-    struct ReconnectCache {
-        var configuration: WireGuardConfiguration
-        var binding: IdentityBinding
-    }
-
-    struct AmneziaWgCache {
-        var configuration: AmneziaWgConfiguration
-        var binding: IdentityBinding
-    }
-
     static let runtimePeriod: TimeInterval = 1
     static let settingsTimeout: TimeInterval = 20
 
@@ -79,8 +69,6 @@ final class WireGuardController: EngineController {
     var peerHealthy: Bool?
     var lastStatus: EngineStatus?
     var generation: UInt64 = 0
-    var reconnectCache: ReconnectCache?
-    var amneziaWgCache: AmneziaWgCache?
     var runtimeTimer: DispatchSourceTimer?
     var tunnelAddressing: TunnelAddressing?
     /// Path of the engine's last rebind decision (set at its start).
@@ -127,28 +115,16 @@ final class WireGuardController: EngineController {
             reply(connect(request, stealth: name == "connectStealth"))
         case "connectAmneziaWg":
             reply(connectAmneziaWg(request))
-        case "reconnect":
-            reply(reconnect(request))
         case "disconnect", "suspendForMigration":
             reply(enterStandby(request, migrating: name == "suspendForMigration"))
         case "trafficStatistics":
             reply(.success(request.id, trafficStatistics()))
         case "resetIdentity", "recreateIdentityForAccount", "prepareIdentityForAccount":
-            // The application changed the WireGuard identity: a cached
-            // configuration must never reconnect with another key.
-            if name != "prepareIdentityForAccount" {
-                lock.lock()
-                reconnectCache = nil
-                lock.unlock()
-            }
             reply(.success(request.id))
         case "resetAmneziaWgIdentity":
             if isAmneziaWgRunning {
                 reply(.failure(request.id, WireGuardFailure.tunnelActive.error()))
             } else {
-                lock.lock()
-                amneziaWgCache = nil
-                lock.unlock()
                 reply(.success(request.id))
             }
         case "prepareConnection", "prepareAmneziaWgConnection":
@@ -551,13 +527,9 @@ final class WireGuardController: EngineController {
 
     // MARK: Disconnect and suspend
 
-    /// Both commands stop the engine and clear cached profiles. Only a
-    /// migration keeps ownership while the session is in standby.
+    /// Both commands stop the engine. Only a migration keeps ownership while
+    /// the session is in standby.
     private func enterStandby(_ request: TunnelRequest, migrating: Bool) -> TunnelReply {
-        lock.lock()
-        reconnectCache = nil
-        amneziaWgCache = nil
-        lock.unlock()
         stopEngines()
         services.domainRoutes.clear()
         host.updatePeerHealth(nil)

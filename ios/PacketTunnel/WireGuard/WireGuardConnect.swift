@@ -88,88 +88,13 @@ extension WireGuardController {
               let configuration = AmneziaWgConfiguration.decode(arguments) else {
             return .failure(request.id, WireGuardFailure.invalidConfiguration.error())
         }
-        guard var secret = SecretKey.amneziaWg(request.secret, account: configuration.account),
-              let binding = secret.binding else {
+        guard var secret = SecretKey.amneziaWg(request.secret) else {
             return .failure(request.id, WireGuardFailure.keyUnavailable.error())
         }
         defer { secret.wipe() }
         let failure = runAmneziaWg(configuration, ipv4Only: configuration.protection.ipv4Only, secret: secret)
         if failure != .none { return .failure(request.id, failure.error(amneziaWg: true)) }
-        lock.lock()
-        amneziaWgCache = AmneziaWgCache(configuration: configuration, binding: binding)
-        lock.unlock()
         return .success(request.id)
-    }
-
-    /// Reconnect from the in-memory caches (WT reconnect): AmneziaWG first,
-    /// then WireGuard; `false` when no binding matches.
-    func reconnect(_ request: TunnelRequest) -> TunnelReply {
-        let arguments = ArgumentMap(request.args)
-        let secretMap = request.secret?.objectValue
-        let user = IdentityBinding(secretMap?["binding"])?.user ?? ""
-
-        // 1. AmneziaWG: in-memory cache, or the application's saved profile
-        //    when the session belongs to AmneziaWG.
-        lock.lock()
-        var cache = amneziaWgCache
-        lock.unlock()
-        let profile = secretMap?["amneziaWgProfile"]?.objectValue
-        if cache == nil, services.sessionOwner() == .amneziawg, let profile = profile,
-           let profileArguments = ArgumentMap(profile["args"]),
-           let configuration = AmneziaWgConfiguration.decode(profileArguments),
-           ServerAuthorization.authorize(configuration.authorizationRequest,
-                                         policy: ServerAuthorization.productionPolicy()).rejection == .none,
-           let key = profile["privateKey"]?.stringValue,
-           let publicKey = KeyMaterial.publicKey(forPrivateKey: key), KeyMaterial.isAmneziaWgKey(key) {
-            cache = AmneziaWgCache(configuration: configuration,
-                                   binding: IdentityBinding(user: user, account: configuration.account,
-                                                            publicKey: publicKey))
-        }
-        if var cached = cache {
-            // The identity must still exist and match the cached profile.
-            let account = cached.configuration.account
-            let profileAccount = profile.flatMap { ArgumentMap($0["args"])?.string("accountId") }
-            guard var key = profile.flatMap({ SecretKey.amneziaWg($0["privateKey"], account: account) }),
-                  let derived = key.binding,
-                  profileAccount == account,
-                  derived.account == cached.binding.account, derived.publicKey == cached.binding.publicKey,
-                  cached.binding.user.isEmpty || user.isEmpty || cached.binding.user == user else {
-                lock.lock()
-                amneziaWgCache = nil
-                lock.unlock()
-                return .success(request.id, .bool(false))
-            }
-            defer { key.wipe() }
-            let ipv4Only = arguments?.bool("ipv4Only", default: cached.configuration.protection.ipv4Only)
-                ?? cached.configuration.protection.ipv4Only
-            let failure = runAmneziaWg(cached.configuration, ipv4Only: ipv4Only, secret: key)
-            if failure != .none { return .failure(request.id, failure.error(amneziaWg: true)) }
-            cached.configuration.protection.ipv4Only = ipv4Only
-            lock.lock()
-            amneziaWgCache = cached
-            lock.unlock()
-            return .success(request.id, .bool(true))
-        }
-
-        // 2. WireGuard: in-memory cache with the same binding.
-        lock.lock()
-        let wireGuardCache = reconnectCache
-        lock.unlock()
-        guard var cached = wireGuardCache, var secret = SecretKey.wireGuard(request.secret),
-              let binding = secret.binding, cached.binding.matches(binding) else {
-            lock.lock()
-            reconnectCache = nil
-            lock.unlock()
-            return .success(request.id, .bool(false))
-        }
-        defer { secret.wipe() }
-        if let arguments = arguments {
-            cached.configuration.protection.ipv4Only = arguments.bool(
-                "ipv4Only", default: cached.configuration.protection.ipv4Only)
-        }
-        let failure = runTunnel(cached.configuration, secret: secret, stealth: nil)
-        if failure != .none { return .failure(request.id, failure.error()) }
-        return .success(request.id, .bool(true))
     }
 
     // MARK: Plain WireGuard and Stealth
@@ -220,10 +145,6 @@ extension WireGuardController {
         committed = true
         stopEngines()
         services.domainRoutes.clear()
-        lock.lock()
-        amneziaWgCache = nil
-        if stealth != nil { reconnectCache = nil }
-        lock.unlock()
         services.options.current = protection
         host.updateSession(owner: owner, phase: .standby, engineRunning: false)
         if let error = enterStandbyAndWait() {
@@ -316,9 +237,6 @@ extension WireGuardController {
         peerHealthy = true
         tunnelAddressing = addressing
         watchInitialTrafficLocked(resolvers: effectiveDns, nowMs: now)
-        if stealth == nil {
-            reconnectCache = ReconnectCache(configuration: configuration, binding: secret.binding!)
-        }
         lock.unlock()
         host.updateSession(owner: owner, phase: .tunnel, engineRunning: true)
         host.updatePeerHealth(true)
@@ -563,9 +481,6 @@ extension WireGuardController {
         // AmneziaWG has no split tunnel: whatever a previous WireGuard tunnel
         // learned is removed.
         services.domainRoutes.clear()
-        lock.lock()
-        reconnectCache = nil
-        lock.unlock()
         services.options.current = protection
         host.updateSession(owner: .amneziawg, phase: .standby, engineRunning: false)
         if let error = enterStandbyAndWait() {

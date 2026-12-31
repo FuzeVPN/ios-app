@@ -15,13 +15,13 @@ extension PacketTunnelProvider {
 
     /// IsCancellableConnectMethod.
     static let cancellableMethods: Set<String> = [
-        "wireguard.connect", "wireguard.reconnect", "wireguard.connectAmneziaWg",
-        "wireguard.connectStealth", "openvpn.importAndConnect", "openvpn.reconnect",
+        "wireguard.connect", "wireguard.connectAmneziaWg",
+        "wireguard.connectStealth", "openvpn.importAndConnect",
     ]
 
     /// Refused while AmneziaWG runs (PB Dispatch).
     static let amneziaWgExclusiveMethods: Set<String> = [
-        "openvpn.importAndConnect", "openvpn.reconnect", "openvpn.prepareConnection",
+        "openvpn.importAndConnect", "openvpn.prepareConnection",
     ]
 
     static func unknownMethod(_ id: String) -> TunnelReply {
@@ -188,11 +188,6 @@ extension PacketTunnelProvider {
             return prepareProtection(request)
         case "openvpn.importAndConnect":
             return prepareOpenVpnConnect(request)
-        case "openvpn.reconnect":
-            if let ipv4Only = ArgumentMap(request.args)?.values["ipv4Only"]?.boolValue {
-                options.setIpv4Only(ipv4Only)
-            }
-            return nil
         default:
             return nil
         }

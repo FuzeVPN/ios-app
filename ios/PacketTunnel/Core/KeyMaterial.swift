@@ -76,8 +76,7 @@ enum KeyMaterial {
     }
 }
 
-/// `{user, account, publicKey}` of the identity a key belongs to (Windows
-/// VpnReconnectBinding: every field non-empty and equal).
+/// `{user, account, publicKey}` of the identity a key belongs to.
 struct IdentityBinding: Equatable {
     var user: String
     var account: String
@@ -97,10 +96,6 @@ struct IdentityBinding: Equatable {
             return nil
         }
         self.init(user: user, account: account, publicKey: publicKey)
-    }
-
-    func matches(_ other: IdentityBinding) -> Bool {
-        !user.isEmpty && !account.isEmpty && !publicKey.isEmpty && self == other
     }
 }
 
@@ -132,24 +127,16 @@ struct SecretKey {
         return SecretKey(privateKey: key, binding: binding)
     }
 
-    /// AmneziaWG: the bare key string, or `{"privateKey", "binding"?}`. The
-    /// binding of an AmneziaWG key is rebuilt from the account of the
-    /// arguments and the public key derived here; only the `user` of a
-    /// supplied binding is used.
-    static func amneziaWg(_ secret: JSONValue?, account: String) -> SecretKey? {
+    /// AmneziaWG: the bare key string, or `{"privateKey"}`.
+    static func amneziaWg(_ secret: JSONValue?) -> SecretKey? {
         var key: String?
-        var user = ""
         if let text = secret?.stringValue {
             key = text
         } else if let map = secret?.objectValue {
             key = map["privateKey"]?.stringValue
-            if let bound = map["binding"]?.objectValue?["user"]?.stringValue, bound.utf8.count <= 256 {
-                user = bound
-            }
         }
         guard let privateKey = key, KeyMaterial.isAmneziaWgKey(privateKey),
-              let publicKey = KeyMaterial.publicKey(forPrivateKey: privateKey) else { return nil }
-        return SecretKey(privateKey: privateKey,
-                         binding: IdentityBinding(user: user, account: account, publicKey: publicKey))
+              KeyMaterial.publicKey(forPrivateKey: privateKey) != nil else { return nil }
+        return SecretKey(privateKey: privateKey, binding: nil)
     }
 }
