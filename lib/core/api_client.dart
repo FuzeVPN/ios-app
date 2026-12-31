@@ -1061,7 +1061,7 @@ class ApiClient
     }
     final ApiHttpResponse response = await _request(
       'POST',
-      'v1/devices/${Uri.encodeComponent(deviceId)}/stealth',
+      '${_devicePath(deviceId)}/stealth',
       token: token,
       body: <String, Object?>{
         'transports': transports,
@@ -1211,12 +1211,16 @@ class ApiClient
     required String deviceId,
   }) => _amneziaProfile(token: token, deviceId: deviceId);
 
-  static String _profilePath(String deviceId, VpnProtocol protocol) {
+  /// Every device route: a device identifier can never leave its path segment.
+  static String _devicePath(String deviceId) {
     if (!isVpnIdentifier(deviceId)) {
       throw const ApiProtocolException();
     }
-    return 'v1/devices/$deviceId/profiles/${protocol.apiValue}';
+    return 'v1/devices/$deviceId';
   }
+
+  static String _profilePath(String deviceId, VpnProtocol protocol) =>
+      '${_devicePath(deviceId)}/profiles/${protocol.apiValue}';
 
   static Map<String, Object> _enrollment(
     String publicKey,
@@ -1369,7 +1373,7 @@ class ApiClient
   }) async {
     final ApiHttpResponse response = await _request(
       'POST',
-      'v1/devices/${Uri.encodeComponent(deviceId)}/location-migrations',
+      '${_devicePath(deviceId)}/location-migrations',
       token: token,
       body: <String, Object?>{'location_id': locationId},
       expectedStatusCodes: const <int>{200, 202},
@@ -1386,7 +1390,7 @@ class ApiClient
   }) async {
     final ApiHttpResponse response = await _request(
       'GET',
-      'v1/devices/${Uri.encodeComponent(deviceId)}/location-migrations/${Uri.encodeComponent(migrationId)}',
+      '${_devicePath(deviceId)}/location-migrations/${Uri.encodeComponent(migrationId)}',
       token: token,
       expectedStatusCodes: const <int>{200},
       requireNoStore: true,
@@ -1408,7 +1412,7 @@ class ApiClient
   }) async {
     await _request(
       'DELETE',
-      'v1/devices/${Uri.encodeComponent(deviceId)}',
+      _devicePath(deviceId),
       token: token,
       expectedStatusCodes: const <int>{204},
       requireNoStore: true,
@@ -1422,7 +1426,7 @@ class ApiClient
   }) async {
     final ApiHttpResponse response = await _request(
       'GET',
-      'v1/devices/${Uri.encodeComponent(deviceId)}/profiles',
+      '${_devicePath(deviceId)}/profiles',
       token: token,
       expectedStatusCodes: const <int>{200},
       requireNoStore: true,
@@ -1440,8 +1444,8 @@ class ApiClient
     required String deviceId,
     required String csrPem,
     bool requestIpv6 = false,
-  }) => _openVpnActivation(
-    path: 'v1/devices/${Uri.encodeComponent(deviceId)}/profiles/openvpn',
+  }) async => _openVpnActivation(
+    path: _profilePath(deviceId, VpnProtocol.openVpn),
     token: token,
     deviceId: deviceId,
     csrPem: csrPem,
@@ -1454,8 +1458,8 @@ class ApiClient
     required String deviceId,
     required String csrPem,
     bool requestIpv6 = false,
-  }) => _openVpnActivation(
-    path: 'v1/devices/${Uri.encodeComponent(deviceId)}/profiles/openvpn/renew',
+  }) async => _openVpnActivation(
+    path: '${_profilePath(deviceId, VpnProtocol.openVpn)}/renew',
     token: token,
     deviceId: deviceId,
     csrPem: csrPem,
@@ -1469,7 +1473,7 @@ class ApiClient
   }) async {
     await _request(
       'DELETE',
-      'v1/devices/${Uri.encodeComponent(deviceId)}/profiles/openvpn',
+      _profilePath(deviceId, VpnProtocol.openVpn),
       token: token,
       expectedStatusCodes: const <int>{204},
       requireNoStore: true,
