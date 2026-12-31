@@ -92,26 +92,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get action_refresh => 'Uppdatera';
 
   @override
-  String get auth_tab_login => 'Logga in';
-
-  @override
-  String get auth_tab_register => 'Registrera dig';
-
-  @override
-  String get auth_stepAccount => 'Konto';
-
-  @override
-  String get auth_stepIdentity => 'Identitet';
-
-  @override
-  String get auth_stepAddress => 'Adress och avtal';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'Steg $current av $total';
-  }
-
-  @override
   String get auth_tagline => 'Ditt VPN, enkelt gjort.';
 
   @override
@@ -135,52 +115,13 @@ class AppLocalizationsSv extends AppLocalizations {
       '8–72 UTF-8-byte. Vissa tecken använder mer än en byte.';
 
   @override
-  String get form_firstName => 'Förnamn';
-
-  @override
-  String get form_lastName => 'Efternamn';
-
-  @override
-  String get form_phone => 'Telefon (+33612345678)';
-
-  @override
-  String get form_address => 'Adress';
-
-  @override
-  String get form_address2 => 'Adressrad 2 (valfritt)';
-
-  @override
-  String get form_postalCode => 'Postnummer';
-
-  @override
-  String get form_city => 'Ort';
-
-  @override
-  String get form_country => 'Landskod (t.ex. FR)';
-
-  @override
   String get action_login => 'Logga in';
-
-  @override
-  String get action_createAccount => 'Skapa ett konto';
 
   @override
   String get action_createMyAccount => 'Skapa mitt konto';
 
   @override
-  String get action_next => 'Fortsätt';
-
-  @override
-  String get action_previous => 'Tillbaka';
-
-  @override
   String get action_forgotPassword => 'Glömt lösenordet?';
-
-  @override
-  String get auth_noAccount => 'Har du inget konto än?';
-
-  @override
-  String get auth_requiredInformation => 'Skapa ditt konto i tre steg.';
 
   @override
   String get auth_termsPrefix => 'Jag godkänner ';
@@ -211,10 +152,6 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'Lösenordet är för långt: högst 72 UTF-8-byte.';
-
-  @override
-  String get validation_phone =>
-      'Använd internationellt format, till exempel +33612345678.';
 
   @override
   String get validation_country =>

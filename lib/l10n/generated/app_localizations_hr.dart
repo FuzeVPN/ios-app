@@ -92,26 +92,6 @@ class AppLocalizationsHr extends AppLocalizations {
   String get action_refresh => 'Osvježi';
 
   @override
-  String get auth_tab_login => 'Prijava';
-
-  @override
-  String get auth_tab_register => 'Registracija';
-
-  @override
-  String get auth_stepAccount => 'Račun';
-
-  @override
-  String get auth_stepIdentity => 'Identitet';
-
-  @override
-  String get auth_stepAddress => 'Adresa i suglasnosti';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'Korak $current od $total';
-  }
-
-  @override
   String get auth_tagline => 'Vaš VPN, jednostavno.';
 
   @override
@@ -135,52 +115,13 @@ class AppLocalizationsHr extends AppLocalizations {
       'Od 8 do 72 UTF-8 bajta. Neki znakovi zauzimaju više bajtova.';
 
   @override
-  String get form_firstName => 'Ime';
-
-  @override
-  String get form_lastName => 'Prezime';
-
-  @override
-  String get form_phone => 'Telefon (+33612345678)';
-
-  @override
-  String get form_address => 'Adresa';
-
-  @override
-  String get form_address2 => 'Dodatak adresi (neobavezno)';
-
-  @override
-  String get form_postalCode => 'Poštanski broj';
-
-  @override
-  String get form_city => 'Grad';
-
-  @override
-  String get form_country => 'Kôd države (npr. FR)';
-
-  @override
   String get action_login => 'Prijavi se';
-
-  @override
-  String get action_createAccount => 'Izradi račun';
 
   @override
   String get action_createMyAccount => 'Izradi moj račun';
 
   @override
-  String get action_next => 'Nastavi';
-
-  @override
-  String get action_previous => 'Natrag';
-
-  @override
   String get action_forgotPassword => 'Zaboravili ste lozinku?';
-
-  @override
-  String get auth_noAccount => 'Još nemate račun?';
-
-  @override
-  String get auth_requiredInformation => 'Izradite račun u tri koraka.';
 
   @override
   String get auth_termsPrefix => 'Prihvaćam ';
@@ -211,10 +152,6 @@ class AppLocalizationsHr extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'Lozinka je predugačka: najviše 72 UTF-8 bajta.';
-
-  @override
-  String get validation_phone =>
-      'Upotrijebite međunarodni format, na primjer +33612345678.';
 
   @override
   String get validation_country =>

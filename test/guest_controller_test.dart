@@ -1152,7 +1152,7 @@ void main() {
   );
 
   test(
-    'email and registration cannot overlap an automatic guest recovery already in flight',
+    'an email sign-in cannot overlap an automatic guest recovery already in flight',
     () async {
       final h = _Harness();
       addTearDown(h.close);
@@ -1175,24 +1175,6 @@ void main() {
         await h.controller.signIn(
           email: 'existing@example.test',
           password: 'fixture-password',
-        ),
-        isFalse,
-      );
-      expect(
-        await h.controller.register(
-          const RegisterAccountRequest(
-            email: 'new@example.test',
-            password: 'fixture-password',
-            firstName: '',
-            lastName: '',
-            phone: '',
-            addressLine1: '',
-            postalCode: '',
-            city: '',
-            countryCode: 'FR',
-            termsAccepted: true,
-            privacyAccepted: true,
-          ),
         ),
         isFalse,
       );

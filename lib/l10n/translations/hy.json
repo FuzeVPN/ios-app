@@ -27,22 +27,6 @@
     "nav_account": "Հաշիվ",
     "nav_settings": "Կարգավորումներ",
     "action_refresh": "Թարմացնել",
-    "auth_tab_login": "Մուտք գործել",
-    "auth_tab_register": "Գրանցվել",
-    "auth_stepAccount": "Հաշիվ",
-    "auth_stepIdentity": "Ինքնություն",
-    "auth_stepAddress": "Հասցե և համաձայնություններ",
-    "auth_stepProgress": "Քայլ {current} / {total}",
-    "@auth_stepProgress": {
-      "placeholders": {
-        "current": {
-          "type": "Object"
-        },
-        "total": {
-          "type": "Object"
-        }
-      }
-    },
     "auth_tagline": "Ձեր VPN-ը՝ պարզ և հարմար։",
     "auth_keysLocal": "Ձեր գաղտնի VPN բանալիները մնում են այս սարքում։",
     "form_email": "Էլփոստի հասցե",
@@ -50,22 +34,9 @@
     "form_showPassword": "Ցույց տալ գաղտնաբառը",
     "form_hidePassword": "Թաքցնել գաղտնաբառը",
     "form_passwordMin": "8–72 UTF-8 բայթ։ Որոշ նիշեր զբաղեցնում են մեկից ավելի բայթ։",
-    "form_firstName": "Անուն",
-    "form_lastName": "Ազգանուն",
-    "form_phone": "Հեռախոս (+33612345678)",
-    "form_address": "Հասցե",
-    "form_address2": "Հասցեի լրացուցիչ տող (ոչ պարտադիր)",
-    "form_postalCode": "Փոստային ինդեքս",
-    "form_city": "Քաղաք",
-    "form_country": "Երկրի կոդ (օրինակ՝ FR)",
     "action_login": "Մուտք գործել",
-    "action_createAccount": "Ստեղծել հաշիվ",
     "action_createMyAccount": "Ստեղծել իմ հաշիվը",
-    "action_next": "Շարունակել",
-    "action_previous": "Հետ",
     "action_forgotPassword": "Մոռացե՞լ եք գաղտնաբառը",
-    "auth_noAccount": "Դեռ հաշիվ չունե՞ք",
-    "auth_requiredInformation": "Ստեղծեք ձեր հաշիվը երեք քայլով։",
     "auth_termsPrefix": "Ես ընդունում եմ ",
     "auth_termsLink": "օգտագործման պայմանները",
     "auth_privacyPrefix": "Ես ընդունում եմ ",
@@ -75,7 +46,6 @@
     "validation_email": "Մուտքագրեք վավեր էլփոստի հասցե։",
     "validation_password": "Գաղտնաբառը շատ կարճ է։ Անհրաժեշտ է առնվազն 8 UTF-8 բայթ։",
     "validation_passwordTooLong": "Գաղտնաբառը շատ երկար է։ Թույլատրվում է առավելագույնը 72 UTF-8 բայթ։",
-    "validation_phone": "Օգտագործեք միջազգային ձևաչափ, օրինակ՝ +33612345678։",
     "validation_country": "Օգտագործեք երկու տառից բաղկացած երկրի կոդ, օրինակ՝ FR։",
     "passwordReset_title": "Գաղտնաբառի վերականգնում",
     "passwordReset_description": "Մուտքագրեք ձեր հաշվի էլփոստի հասցեն՝ գաղտնաբառի վերականգնման հղում ստանալու համար։",

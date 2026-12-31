@@ -3290,7 +3290,7 @@ void main() {
   );
 
   group('parcours widgets Android en français', () {
-    testWidgets('affiche la connexion puis le formulaire d’inscription', (
+    testWidgets('affiche le formulaire de connexion', (
       WidgetTester tester,
     ) async {
       final _UiHarness harness = _UiHarness();
@@ -3301,19 +3301,9 @@ void main() {
       await tester.pumpWidget(_legacyAuthentication(harness.controller));
 
       expect(find.text('FuzeVPN'), findsOneWidget);
-      expect(find.text('Connexion'), findsOneWidget);
-      expect(find.text('Inscription'), findsOneWidget);
       expect(find.text('Adresse e-mail'), findsOneWidget);
-      expect(find.text('Se connecter'), findsOneWidget);
-
-      await tester.tap(find.text('Inscription'));
-      await tester.pump(const Duration(milliseconds: 300));
-
-      expect(find.text('Créez votre compte en trois étapes.'), findsOneWidget);
-      expect(find.text('Compte'), findsOneWidget);
-      expect(find.text('Étape 1 sur 3'), findsOneWidget);
-      expect(find.text('Continuer'), findsOneWidget);
-      expect(find.text('conditions d’utilisation'), findsNothing);
+      expect(find.widgetWithText(AppBar, 'Se connecter'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Se connecter'), findsOneWidget);
     });
 
     testWidgets(
@@ -4210,9 +4200,7 @@ void main() {
       expect(tester.takeException(), isNull);
     }, tags: 'golden');
 
-    testWidgets('goldens inscription complète et réinitialisation', (
-      tester,
-    ) async {
+    testWidgets('goldens réinitialisation du mot de passe', (tester) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(412, 915);
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -4222,66 +4210,6 @@ void main() {
       await h.controller.initialize();
       await h.controller.setLocale(const Locale('fr'));
       await tester.pumpWidget(_legacyAuthentication(h.controller));
-      await tester.pumpAndSettle();
-      await _reviewScrollTo(tester, find.text('Inscription'));
-      await tester.tap(find.text('Inscription'));
-      await tester.pumpAndSettle();
-      expect(find.text('Compte'), findsOneWidget);
-      expect(find.byType(TextFormField), findsNWidgets(2));
-      await _reviewScrollTo(tester, find.byType(TabBar));
-      await _captureReview(tester, 'registration_account.png');
-
-      await tester.enterText(
-        find.byType(TextFormField).at(0),
-        'client@example.test',
-      );
-      await tester.enterText(
-        find.byType(TextFormField).at(1),
-        'mot-de-passe-solide',
-      );
-      await _reviewScrollTo(tester, find.text('Continuer'));
-      await tester.tap(find.text('Continuer'));
-      await tester.pumpAndSettle();
-      expect(find.text('Identité'), findsOneWidget);
-      expect(find.byType(TextFormField), findsNWidgets(3));
-      await _reviewScrollTo(tester, find.byType(TabBar));
-      await _captureReview(tester, 'registration_identity.png');
-
-      await tester.enterText(find.byType(TextFormField).at(0), 'Camille');
-      await tester.enterText(find.byType(TextFormField).at(1), 'Martin');
-      await tester.enterText(find.byType(TextFormField).at(2), '+33612345678');
-      await _reviewScrollTo(tester, find.text('Continuer'));
-      await tester.tap(find.text('Continuer'));
-      await tester.pumpAndSettle();
-      expect(find.text('Adresse et accords'), findsOneWidget);
-      await _reviewScrollTo(tester, find.byType(TabBar));
-      await _captureReview(tester, 'registration_address.png');
-      await _reviewScrollTo(
-        tester,
-        find.byKey(const ValueKey('registration-terms-consent')),
-      );
-      expect(find.byType(Checkbox), findsNWidgets(2));
-      expect(
-        tester
-            .widgetList<Checkbox>(find.byType(Checkbox))
-            .every((checkbox) => checkbox.value == false),
-        isTrue,
-      );
-      await _captureReview(tester, 'registration_agreements.png');
-
-      await _reviewScrollTo(
-        tester,
-        find.descendant(
-          of: find.byType(TabBar),
-          matching: find.text('Connexion'),
-        ),
-      );
-      await tester.tap(
-        find.descendant(
-          of: find.byType(TabBar),
-          matching: find.text('Connexion'),
-        ),
-      );
       await tester.pumpAndSettle();
       await _reviewScrollTo(tester, find.text('Mot de passe oublié ?'));
       await tester.tap(find.text('Mot de passe oublié ?'));
@@ -5216,14 +5144,6 @@ class _UiApi implements VpnApiRepository, DnsFilterApiRepository {
       allowedIps: ['0.0.0.0/0'],
     );
   }
-
-  @override
-  Future<RegistrationResult> register(RegisterAccountRequest request) async =>
-      RegistrationResult(
-        accessToken: _session.accessToken,
-        expiresAt: _session.expiresAt,
-        verificationEmailSent: true,
-      );
 
   @override
   Future<OpenVpnActivation> renewOpenVpnProfile({

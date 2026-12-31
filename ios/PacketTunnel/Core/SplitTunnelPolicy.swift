@@ -265,11 +265,4 @@ final class SessionOptionsStore {
             lock.unlock()
         }
     }
-
-    /// Overrides the IPv4-only flag (reconnect argument).
-    func setIpv4Only(_ ipv4Only: Bool) {
-        lock.lock()
-        value.ipv4Only = ipv4Only
-        lock.unlock()
-    }
 }

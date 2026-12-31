@@ -27,22 +27,6 @@
     "nav_account": "Compte",
     "nav_settings": "Réglages",
     "action_refresh": "Actualiser",
-    "auth_tab_login": "Connexion",
-    "auth_tab_register": "Inscription",
-    "auth_stepAccount": "Compte",
-    "auth_stepIdentity": "Identité",
-    "auth_stepAddress": "Adresse et accords",
-    "auth_stepProgress": "Étape {current} sur {total}",
-    "@auth_stepProgress": {
-      "placeholders": {
-        "current": {
-          "type": "Object"
-        },
-        "total": {
-          "type": "Object"
-        }
-      }
-    },
     "auth_tagline": "Votre VPN, simplement.",
     "auth_keysLocal": "Vos clés privées VPN restent sur cet appareil.",
     "form_email": "Adresse e-mail",
@@ -50,22 +34,9 @@
     "form_showPassword": "Afficher le mot de passe",
     "form_hidePassword": "Masquer le mot de passe",
     "form_passwordMin": "8 à 72 octets UTF-8. Certains caractères occupent plusieurs octets.",
-    "form_firstName": "Prénom",
-    "form_lastName": "Nom",
-    "form_phone": "Téléphone (+33612345678)",
-    "form_address": "Adresse",
-    "form_address2": "Complément d’adresse (facultatif)",
-    "form_postalCode": "Code postal",
-    "form_city": "Ville",
-    "form_country": "Code pays (ex. FR)",
     "action_login": "Se connecter",
-    "action_createAccount": "Créer un compte",
     "action_createMyAccount": "Créer mon compte",
-    "action_next": "Continuer",
-    "action_previous": "Retour",
     "action_forgotPassword": "Mot de passe oublié ?",
-    "auth_noAccount": "Vous n’avez pas encore de compte ?",
-    "auth_requiredInformation": "Créez votre compte en trois étapes.",
     "auth_termsPrefix": "J’accepte les ",
     "auth_termsLink": "conditions d’utilisation",
     "auth_privacyPrefix": "J’accepte la ",
@@ -75,7 +46,6 @@
     "validation_email": "Saisissez une adresse e-mail valide.",
     "validation_password": "Mot de passe trop court : au moins 8 octets UTF-8.",
     "validation_passwordTooLong": "Mot de passe trop long : au maximum 72 octets UTF-8.",
-    "validation_phone": "Utilisez le format international, par exemple +33612345678.",
     "validation_country": "Utilisez un code pays à deux lettres, par exemple FR.",
     "passwordReset_title": "Réinitialiser le mot de passe",
     "passwordReset_description": "Saisissez l’adresse e-mail de votre compte pour demander un lien de réinitialisation.",

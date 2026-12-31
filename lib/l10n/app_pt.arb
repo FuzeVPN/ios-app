@@ -25,22 +25,6 @@
   "nav_account": "Conta",
   "nav_settings": "Configurações",
   "action_refresh": "Atualizar",
-  "auth_tab_login": "Entrar",
-  "auth_tab_register": "Cadastrar-se",
-  "auth_stepAccount": "Conta",
-  "auth_stepIdentity": "Identidade",
-  "auth_stepAddress": "Endereço e acordos",
-  "auth_stepProgress": "Etapa {current} de {total}",
-  "@auth_stepProgress": {
-    "placeholders": {
-      "current": {
-        "type": "Object"
-      },
-      "total": {
-        "type": "Object"
-      }
-    }
-  },
   "auth_tagline": "Sua VPN, de forma simples.",
   "auth_keysLocal": "Suas chaves privadas da VPN permanecem neste dispositivo.",
   "form_email": "Endereço de e-mail",
@@ -48,22 +32,9 @@
   "form_showPassword": "Mostrar senha",
   "form_hidePassword": "Ocultar senha",
   "form_passwordMin": "8–72 bytes UTF-8. Alguns caracteres usam mais de um byte.",
-  "form_firstName": "Nome",
-  "form_lastName": "Sobrenome",
-  "form_phone": "Telefone (+33612345678)",
-  "form_address": "Endereço",
-  "form_address2": "Complemento do endereço (opcional)",
-  "form_postalCode": "CEP",
-  "form_city": "Cidade",
-  "form_country": "Código do país (por exemplo, FR)",
   "action_login": "Entrar",
-  "action_createAccount": "Criar uma conta",
   "action_createMyAccount": "Criar minha conta",
-  "action_next": "Continuar",
-  "action_previous": "Voltar",
   "action_forgotPassword": "Esqueceu a senha?",
-  "auth_noAccount": "Ainda não tem uma conta?",
-  "auth_requiredInformation": "Crie sua conta em três etapas.",
   "auth_termsPrefix": "Aceito os ",
   "auth_termsLink": "termos de uso",
   "auth_privacyPrefix": "Aceito a ",
@@ -73,7 +44,6 @@
   "validation_email": "Insira um endereço de e-mail válido.",
   "validation_password": "A senha é curta demais: pelo menos 8 bytes UTF-8.",
   "validation_passwordTooLong": "A senha é longa demais: no máximo 72 bytes UTF-8.",
-  "validation_phone": "Use o formato internacional, por exemplo +33612345678.",
   "validation_country": "Use um código de país de duas letras, por exemplo FR.",
   "passwordReset_title": "Redefinir senha",
   "passwordReset_description": "Insira o endereço de e-mail da sua conta para solicitar um link de redefinição de senha.",

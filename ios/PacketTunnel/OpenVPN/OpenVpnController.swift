@@ -2,8 +2,8 @@
 //
 // The app owns OpenVPN identities and handles enrollment and renewal.
 // The provider receives a private key only in the `secret` of a live
-// importAndConnect or reconnect message. It clears the mutable key buffer
-// once OpenVPN 3 Core holds its own copy.
+// importAndConnect message. It clears the mutable key buffer once OpenVPN 3
+// Core holds its own copy.
 //
 // FZOpenVPNCore.cpp runs profile validation, then standby with the new
 // protection options (fail closed), then the stop of the previous session,
@@ -24,7 +24,7 @@
 // for requests that did not pass through the dispatcher.
 //
 // Threading: connect-class requests arrive on the provider's serial work
-// queue; trafficStatistics and isConnected on its concurrent status queue.
+// queue; trafficStatistics on its concurrent status queue.
 // State shared with Core's callbacks is guarded by `lock`.
 
 import Foundation
@@ -104,41 +104,12 @@ struct OpenVpnActivationArguments: Equatable {
     }
 }
 
-/// `{user, account, csr, device}` of the identity whose key a request
-/// carries (Windows VpnReconnectBinding).
-struct OpenVpnIdentityBinding: Equatable {
-    var user: String
-    var account: String
-    var csr: String
-    var device: String
-
-    init?(_ value: JSONValue?) {
-        guard let map = value?.objectValue,
-              let user = map["user"]?.stringValue, user.utf8.count <= 256,
-              let account = map["account"]?.stringValue, account.utf8.count <= 256,
-              let csr = map["csr"]?.stringValue, csr.utf8.count <= 16 * 1024,
-              let device = map["device"]?.stringValue, device.utf8.count <= 256 else {
-            return nil
-        }
-        self.user = user
-        self.account = account
-        self.csr = csr
-        self.device = device
-    }
-
-    /// Matches: every field non-empty and equal.
-    func matches(_ other: OpenVpnIdentityBinding) -> Bool {
-        !user.isEmpty && !account.isEmpty && !csr.isEmpty && !device.isEmpty && self == other
-    }
-}
-
-/// Secret of importAndConnect and reconnect: `{"privateKeyPem", "binding"}`.
-/// The key is held as bytes so that it can be wiped.
+/// Secret of importAndConnect; only its `privateKeyPem` is read here. The key
+/// is held as bytes so that it can be wiped.
 struct OpenVpnSecret {
     static let maximumKeyBytes = 64 * 1024
 
     private(set) var privateKeyPem: [UInt8]
-    let binding: OpenVpnIdentityBinding?
 
     init?(_ secret: JSONValue?) {
         guard let map = secret?.objectValue, let key = map["privateKeyPem"]?.stringValue,
@@ -146,7 +117,6 @@ struct OpenVpnSecret {
             return nil
         }
         privateKeyPem = Array(key.utf8)
-        binding = OpenVpnIdentityBinding(map["binding"])
     }
 
     /// Moves the key into the buffer that the bridge consumes (and zeroes);
@@ -188,13 +158,6 @@ enum OpenVpnReply {
 // MARK: - Controller
 
 final class OpenVpnController: EngineController {
-    /// In-memory reconnect cache (Windows reconnect_cache): the activation of
-    /// the last successful connect and the identity it used.
-    struct ReconnectCache {
-        var arguments: OpenVpnActivationArguments
-        var binding: OpenVpnIdentityBinding
-    }
-
     /// The attempt whose settings Core establishes.
     struct Attempt {
         var arguments: OpenVpnActivationArguments
@@ -209,10 +172,7 @@ final class OpenVpnController: EngineController {
     let methodPrefix = TunnelMethod.openvpnPrefix
     /// cancelConnect is not listed: the provider answers it with its
     /// family-checked token, which a controller-level request would bypass.
-    let concurrentMethods: Set<String> = [
-        TunnelMethod.openvpn("trafficStatistics"),
-        TunnelMethod.openvpn("isConnected"),
-    ]
+    let concurrentMethods: Set<String> = [TunnelMethod.openvpn("trafficStatistics")]
 
     unowned let host: TunnelHost
 
@@ -222,13 +182,10 @@ final class OpenVpnController: EngineController {
     private let fallbackOptions = SessionOptionsStore(SessionProtection.failClosed)
 
     // Guarded by `lock`.
-    private var reconnectCache: ReconnectCache?
     private var attempt: Attempt?
     private var committedGeneration: UInt64?
     /// End of a Core session reported before the controller's commit.
     private var pendingEnd: (code: String, generation: UInt64)?
-    private var connectedAt: UInt64 = 0
-    private var reconnectCount = 0
     private var diagnosticPhase = "unknown"
     private var transportReconnect: DispatchWorkItem?
     private var clientStorage: FZOpenVPNClient?
@@ -280,12 +237,8 @@ final class OpenVpnController: EngineController {
             reply(prepareConnection(request))
         case "importAndConnect":
             reply(importAndConnect(request))
-        case "reconnect":
-            reply(reconnect(request))
-        case "disconnect", "suspendForMigration":
-            reply(enterStandby(request, migrating: name == "suspendForMigration"))
-        case "deleteProfile":
-            reply(deleteProfile(request))
+        case "disconnect":
+            reply(enterStandby(request))
         case "cancelConnect":
             // Reached only without the provider, whose token is shared by
             // every engine family.
@@ -293,8 +246,6 @@ final class OpenVpnController: EngineController {
             reply(.success(request.id, .object(["cancelled": .bool(cancelled)])))
         case "trafficStatistics":
             reply(.success(request.id, trafficStatistics()))
-        case "isConnected":
-            reply(.success(request.id, .bool(isConnected)))
         default:
             reply(.failure(request.id, TunnelError("invalid_request", details: ["stage": .string("unknown_method")])))
         }
@@ -307,9 +258,6 @@ final class OpenVpnController: EngineController {
                 return
             }
             let wasRunning = self.isEngineRunning
-            self.lock.lock()
-            self.reconnectCache = nil
-            self.lock.unlock()
             if self.stopCore() != nil {
                 self.log.error("openvpn stop_unconfirmed")
             }
@@ -373,50 +321,7 @@ final class OpenVpnController: EngineController {
         return path.interfaceIndex
     }
 
-    func diagnosticSnapshot() -> [String: JSONValue] {
-        lock.lock()
-        var result: [String: JSONValue] = [
-            "phase": .string(diagnosticPhase),
-            "reconnect_count": .int(Int64(min(reconnectCount, 1_000_000))),
-        ]
-        let since = connectedAt
-        let committed = committedGeneration != nil
-        lock.unlock()
-        guard let client = existingClient() else {
-            result["protocol"] = .string("unknown")
-            return result
-        }
-        let values = client.diagnostics
-        for key in ["stage", "last_event", "first_error", "last_error", "tun_failure"] {
-            if let text = values[key] as? String, LocalTrace.isIdentifier(text) {
-                result[key] = .string(text)
-            }
-        }
-        if let reconnects = values["reconnects"] as? NSNumber {
-            result["core_reconnects"] = .int(min(reconnects.int64Value, 1_000_000))
-        }
-        let running = (values["running"] as? NSNumber)?.boolValue ?? false
-        result["protocol"] = .string(running ? "openvpn" : "unknown")
-        if committed && client.isConnected {
-            let limit: UInt64 = 604_800_000
-            let duration = MonotonicClock.nowMs() &- since
-            if since != 0 && duration <= limit { result["connection_duration_ms"] = .int(Int64(duration)) }
-            var received: Int64 = 0
-            var sent: Int64 = 0
-            if client.trafficStatistics(received: &received, sent: &sent) {
-                result["bytes_received"] = .int(max(0, received))
-                result["bytes_sent"] = .int(max(0, sent))
-            }
-        }
-        return result
-    }
-
     // MARK: Status
-
-    private var isConnected: Bool {
-        guard let client = existingClient(), client.isConnected else { return false }
-        return (provider?.currentPhase ?? .tunnel) == .tunnel
-    }
 
     /// `{received, sent}` while connected, else null.
     private func trafficStatistics() -> JSONValue {
@@ -453,58 +358,17 @@ final class OpenVpnController: EngineController {
         guard var secret = OpenVpnSecret(request.secret) else {
             return .failure(request.id, OpenVpnReply.error("openvpn_local_identity_failed"))
         }
-        let binding = secret.binding
         let key = secret.takePrivateKey()
         if let error = runConnect(arguments, key: key) {
             return .failure(request.id, error)
         }
-        lock.lock()
-        // Commit: the reconnect cache follows the last successful connect.
-        reconnectCache = binding.map { ReconnectCache(arguments: arguments, binding: $0) }
-        lock.unlock()
         return .success(request.id, arguments.protection.split.connectReply(fullTunnel: arguments.fullTunnel))
     }
 
-    // MARK: reconnect
+    // MARK: disconnect
 
-    /// OpenVpnCoreReconnect: `false` (a success) without a cache, a secret
-    /// or a matching identity binding; then the cached activation, with the
-    /// IPv4-only override, through the same sequence. Server authorization is
-    /// not re-run (Windows checks it for importAndConnect only).
-    private func reconnect(_ request: TunnelRequest) -> TunnelReply {
-        if isAmneziaWgRunning { return .failure(request.id, OpenVpnReply.tunnelActive) }
-        let ipv4Only = ArgumentMap(request.args)?.values["ipv4Only"]?.boolValue
-        lock.lock()
-        let cache = reconnectCache
-        lock.unlock()
-        var secret = OpenVpnSecret(request.secret)
-        guard var cached = cache, let binding = secret?.binding, cached.binding.matches(binding),
-              let key = secret?.takePrivateKey() else {
-            secret?.wipe()
-            lock.lock()
-            reconnectCache = nil
-            lock.unlock()
-            return .success(request.id, .bool(false))
-        }
-        if let ipv4Only = ipv4Only { cached.arguments.protection.ipv4Only = ipv4Only }
-        if let error = runConnect(cached.arguments, key: key) {
-            return .failure(request.id, error)
-        }
-        lock.lock()
-        reconnectCache = cached
-        reconnectCount += 1
-        lock.unlock()
-        return .success(request.id, .bool(true))
-    }
-
-    // MARK: disconnect, suspendForMigration, deleteProfile
-
-    /// Both commands stop the engine and clear cached profiles. Only a
-    /// migration keeps ownership while the session is in standby.
-    private func enterStandby(_ request: TunnelRequest, migrating: Bool) -> TunnelReply {
-        lock.lock()
-        reconnectCache = nil
-        lock.unlock()
+    /// Stops the engine and releases the session, back in standby.
+    private func enterStandby(_ request: TunnelRequest) -> TunnelReply {
         let owned = ownsSession
         if let code = stopCore() {
             return .failure(request.id, OpenVpnReply.error(code, message: OpenVpnReply.shutdownUnconfirmed))
@@ -512,33 +376,9 @@ final class OpenVpnController: EngineController {
         guard owned else { return .success(request.id) }
         domainRoutes?.clear()
         host.updatePeerHealth(nil)
-        host.updateSession(owner: migrating ? .openvpn : .none,
-                           phase: .standby, engineRunning: false)
+        host.updateSession(owner: .none, phase: .standby, engineRunning: false)
         if let error = enterStandbyAndWait() {
             return .failure(request.id, OpenVpnReply.error(error, message: OpenVpnReply.shutdownUnconfirmed))
-        }
-        return .success(request.id)
-    }
-
-    /// OpenVpnCoreDeleteIdentity, engine part: drop the cache and stop Core
-    /// (storage_error when the stop is not confirmed). The application
-    /// deletes the identity records.
-    private func deleteProfile(_ request: TunnelRequest) -> TunnelReply {
-        lock.lock()
-        reconnectCache = nil
-        lock.unlock()
-        let wasRunning = isEngineRunning
-        let owned = ownsSession
-        if stopCore() != nil {
-            return .failure(request.id, OpenVpnReply.error("storage_error"))
-        }
-        if wasRunning && owned {
-            domainRoutes?.clear()
-            host.updatePeerHealth(nil)
-            host.updateSession(owner: .openvpn, phase: .standby, engineRunning: false)
-            if enterStandbyAndWait() != nil {
-                log.error("openvpn standby_after_delete_failed")
-            }
         }
         return .success(request.id)
     }
@@ -718,21 +558,18 @@ final class OpenVpnController: EngineController {
                 // shared with healthChanged so a newer event always wins.
                 let healthy = client.isConnected
                 host.updatePeerHealth(healthy)
-                if !healthy { reconnectCount = min(reconnectCount + 1, 1_000_000) }
                 // A change of network during the negotiation found no session
                 // to reconnect. The path is read under this lock: a later
                 // change finds the session committed.
                 let path = currentPath
                 moved = path.requiresReconnect(socketPath: transportPath)
                 observedPath = path
-                connectedAt = MonotonicClock.nowMs()
                 diagnosticPhase = healthy ? "connected" : "handshake"
                 startWatchdog(client)
             }
             lock.unlock()
             if let code = endedCode {
                 // Core ended between its commit and this one.
-                host.trace(area: "openvpn", event: "connect_failed", code: code)
                 lock.lock()
                 attempt = nil
                 lock.unlock()
@@ -741,7 +578,6 @@ final class OpenVpnController: EngineController {
             // It takes the lock again: never call it under the lock.
             if moved { scheduleTransportReconnect() }
             startDomainRefresh(arguments, generation: generation)
-            host.trace(area: "openvpn", event: "connect_succeeded", code: nil)
             return nil
         }
 
@@ -750,7 +586,6 @@ final class OpenVpnController: EngineController {
         if code == "network_protection_failed", let commitError = commitError {
             error = OpenVpnReply.error(commitError)
         }
-        host.trace(area: "openvpn", event: "connect_failed", code: code)
         if outcome.attemptStarted {
             lock.lock()
             attempt = nil
@@ -827,9 +662,6 @@ final class OpenVpnController: EngineController {
         guard committedGeneration != nil, diagnosticPhase != "cleanup" else {
             lock.unlock()
             return
-        }
-        if !healthy && diagnosticPhase != "handshake" {
-            reconnectCount = min(reconnectCount + 1, 1_000_000)
         }
         diagnosticPhase = healthy ? "connected" : "handshake"
         host.updatePeerHealth(healthy)
@@ -926,11 +758,9 @@ final class OpenVpnController: EngineController {
             (client?.generation ?? generation) != generation
         lock.unlock()
         log.error("openvpn engine_stopped \(code, privacy: .public)")
-        host.trace(area: "openvpn", event: "engine_stopped", code: code)
         if !superseded {
             domainRoutes?.clear()
             host.updatePeerHealth(nil)
-            // The cache is kept: the application may reconnect.
             host.engineDidStopUnexpectedly(owner: .openvpn, error: OpenVpnReply.error(code))
         }
         // Reclaims Core's worker; a newer attempt is never touched.

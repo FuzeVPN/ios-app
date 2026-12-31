@@ -25,22 +25,6 @@
   "nav_account": "חשבון",
   "nav_settings": "הגדרות",
   "action_refresh": "רענן",
-  "auth_tab_login": "כניסה",
-  "auth_tab_register": "הרשמה",
-  "auth_stepAccount": "חשבון",
-  "auth_stepIdentity": "זהות",
-  "auth_stepAddress": "כתובת והסכמות",
-  "auth_stepProgress": "שלב {current} מתוך {total}",
-  "@auth_stepProgress": {
-    "placeholders": {
-      "current": {
-        "type": "Object"
-      },
-      "total": {
-        "type": "Object"
-      }
-    }
-  },
   "auth_tagline": "ה-VPN שלך, בפשטות.",
   "auth_keysLocal": "מפתחות ה-VPN הפרטיים שלך נשארים במכשיר הזה.",
   "form_email": "כתובת אימייל",
@@ -48,22 +32,9 @@
   "form_showPassword": "הצג סיסמה",
   "form_hidePassword": "הסתר סיסמה",
   "form_passwordMin": "בין 8 ל-72 בייטים ב-UTF-8. יש תווים שתופסים יותר מבייט אחד.",
-  "form_firstName": "שם פרטי",
-  "form_lastName": "שם משפחה",
-  "form_phone": "טלפון (‎+33612345678)",
-  "form_address": "כתובת",
-  "form_address2": "שורה נוספת בכתובת (אופציונלי)",
-  "form_postalCode": "מיקוד",
-  "form_city": "עיר",
-  "form_country": "קוד מדינה (לדוגמה FR)",
   "action_login": "היכנס",
-  "action_createAccount": "צור חשבון",
   "action_createMyAccount": "צור את החשבון שלי",
-  "action_next": "המשך",
-  "action_previous": "חזור",
   "action_forgotPassword": "שכחת סיסמה?",
-  "auth_noAccount": "אין לך עדיין חשבון?",
-  "auth_requiredInformation": "צור את החשבון שלך בשלושה שלבים.",
   "auth_termsPrefix": "אני מאשר/ת את ",
   "auth_termsLink": "תנאי השימוש",
   "auth_privacyPrefix": "אני מאשר/ת את ",
@@ -73,7 +44,6 @@
   "validation_email": "הזן כתובת אימייל תקינה.",
   "validation_password": "הסיסמה קצרה מדי: לפחות 8 בייטים ב-UTF-8.",
   "validation_passwordTooLong": "הסיסמה ארוכה מדי: לכל היותר 72 בייטים ב-UTF-8.",
-  "validation_phone": "השתמש בפורמט בינלאומי, לדוגמה ‎+33612345678.",
   "validation_country": "השתמש בקוד מדינה בן שתי אותיות, לדוגמה FR.",
   "passwordReset_title": "איפוס סיסמה",
   "passwordReset_description": "הזן את כתובת האימייל של החשבון שלך כדי לבקש קישור לאיפוס סיסמה.",

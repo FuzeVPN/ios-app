@@ -140,16 +140,9 @@ void main() {
     );
 
     test(
-      'couvre inscription, session, vérification et réinitialisation',
+      'couvre session, vérification et réinitialisation',
       () async {
         final RecordingTransport transport = RecordingTransport()
-          ..respond(
-            201,
-            body: <String, dynamic>{
-              ...sessionJson(),
-              'verification_email_sent': false,
-            },
-          )
           ..respond(204)
           ..respond(204)
           ..respond(202)
@@ -158,21 +151,6 @@ void main() {
           ..respond(200, body: profileJson())
           ..respond(200, body: profileJson());
         final ApiClient client = ApiClient(transport: transport);
-        const RegisterAccountRequest registration = RegisterAccountRequest(
-          email: 'client@example.test',
-          password: 'mot-de-passe-secret',
-          firstName: 'Client',
-          lastName: 'Example',
-          phone: '+33600000000',
-          addressLine1: '1 rue Exemple',
-          postalCode: '75001',
-          city: 'Paris',
-          countryCode: 'FR',
-          termsAccepted: true,
-          privacyAccepted: true,
-        );
-
-        final RegistrationResult result = await client.register(registration);
         await client.logout('session-token');
         await client.resendVerification('session-token');
         await client.requestPasswordReset('client@example.test');
@@ -198,11 +176,9 @@ void main() {
           'client@example.test',
         );
 
-        expect(result.verificationEmailSent, isFalse);
         expect(
           transport.requests.map((ApiHttpRequest request) => request.uri.path),
           <String>[
-            '/v1/auth/register',
             '/v1/auth/logout',
             '/v1/auth/email/resend',
             '/v1/auth/password/reset/request',
@@ -213,15 +189,15 @@ void main() {
           ],
         );
         expect(
-          transport.requests[1].headers['authorization'],
+          transport.requests[0].headers['authorization'],
           'Bearer session-token',
         );
         expect(
-          transport.requests[2].headers['authorization'],
+          transport.requests[1].headers['authorization'],
           'Bearer session-token',
         );
-        expect(transport.requests[6].method, 'GET');
-        expect(transport.requests[7].method, 'PUT');
+        expect(transport.requests[5].method, 'GET');
+        expect(transport.requests[6].method, 'PUT');
       },
     );
   });

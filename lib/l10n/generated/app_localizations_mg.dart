@@ -94,26 +94,6 @@ class AppLocalizationsMg extends AppLocalizations {
   String get action_refresh => 'Havaozy';
 
   @override
-  String get auth_tab_login => 'Hiditra';
-
-  @override
-  String get auth_tab_register => 'Hisoratra anarana';
-
-  @override
-  String get auth_stepAccount => 'Kaonty';
-
-  @override
-  String get auth_stepIdentity => 'Mombamomba anareo';
-
-  @override
-  String get auth_stepAddress => 'Adiresy sy fifanarahana';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'Dingana $current amin’ny $total';
-  }
-
-  @override
   String get auth_tagline => 'Ny VPN-nareo, natao ho tsotra.';
 
   @override
@@ -137,53 +117,13 @@ class AppLocalizationsMg extends AppLocalizations {
       '8–72 oktety UTF-8. Misy litera mampiasa oktety mihoatra ny iray.';
 
   @override
-  String get form_firstName => 'Anarana manokana';
-
-  @override
-  String get form_lastName => 'Anarana fianakaviana';
-
-  @override
-  String get form_phone => 'Telefaona (+33612345678)';
-
-  @override
-  String get form_address => 'Adiresy';
-
-  @override
-  String get form_address2 => 'Adiresy, andalana faharoa (tsy voatery)';
-
-  @override
-  String get form_postalCode => 'Kaody posta';
-
-  @override
-  String get form_city => 'Tanàna';
-
-  @override
-  String get form_country => 'Kaody firenena (ohatra: FR)';
-
-  @override
   String get action_login => 'Hiditra';
-
-  @override
-  String get action_createAccount => 'Mamorona kaonty';
 
   @override
   String get action_createMyAccount => 'Mamorona ny kaontiko';
 
   @override
-  String get action_next => 'Hanohy';
-
-  @override
-  String get action_previous => 'Hiverina';
-
-  @override
   String get action_forgotPassword => 'Very ny teny miafina?';
-
-  @override
-  String get auth_noAccount => 'Tsy mbola manana kaonty ve ianareo?';
-
-  @override
-  String get auth_requiredInformation =>
-      'Mamorona ny kaontinareo amin’ny dingana telo.';
 
   @override
   String get auth_termsPrefix => 'Manaiky ny ';
@@ -213,10 +153,6 @@ class AppLocalizationsMg extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'Lava loatra ny teny miafina: 72 oktety UTF-8 farafahabetsany.';
-
-  @override
-  String get validation_phone =>
-      'Ampiasao ny endrika iraisam-pirenena, ohatra: +33612345678.';
 
   @override
   String get validation_country =>

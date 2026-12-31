@@ -25,22 +25,6 @@
   "nav_account": "Акаунт",
   "nav_settings": "Настройки",
   "action_refresh": "Обновяване",
-  "auth_tab_login": "Вход в акаунт",
-  "auth_tab_register": "Регистрация",
-  "auth_stepAccount": "Акаунт",
-  "auth_stepIdentity": "Лични данни",
-  "auth_stepAddress": "Адрес и съгласия",
-  "auth_stepProgress": "Стъпка {current} от {total}",
-  "@auth_stepProgress": {
-    "placeholders": {
-      "current": {
-        "type": "Object"
-      },
-      "total": {
-        "type": "Object"
-      }
-    }
-  },
   "auth_tagline": "Вашият VPN – просто и лесно.",
   "auth_keysLocal": "Вашите частни VPN ключове остават на това устройство.",
   "form_email": "Имейл адрес",
@@ -48,22 +32,9 @@
   "form_showPassword": "Показване на паролата",
   "form_hidePassword": "Скриване на паролата",
   "form_passwordMin": "От 8 до 72 байта в UTF-8. Някои знаци заемат повече от един байт.",
-  "form_firstName": "Собствено име",
-  "form_lastName": "Фамилия",
-  "form_phone": "Телефон (+33612345678)",
-  "form_address": "Адрес",
-  "form_address2": "Допълнение към адреса (по избор)",
-  "form_postalCode": "Пощенски код",
-  "form_city": "Град",
-  "form_country": "Код на държава (напр. FR)",
   "action_login": "Вход в акаунт",
-  "action_createAccount": "Създаване на акаунт",
   "action_createMyAccount": "Създайте акаунта си",
-  "action_next": "Продължете",
-  "action_previous": "Назад",
   "action_forgotPassword": "Забравена парола?",
-  "auth_noAccount": "Все още нямате акаунт?",
-  "auth_requiredInformation": "Създайте акаунта си в три стъпки.",
   "auth_termsPrefix": "Приемам ",
   "auth_termsLink": "условията за ползване",
   "auth_privacyPrefix": "Приемам ",
@@ -73,7 +44,6 @@
   "validation_email": "Въведете валиден имейл адрес.",
   "validation_password": "Паролата е твърде кратка: поне 8 байта в UTF-8.",
   "validation_passwordTooLong": "Паролата е твърде дълга: най-много 72 байта в UTF-8.",
-  "validation_phone": "Използвайте международен формат, например +33612345678.",
   "validation_country": "Използвайте двубуквен код на държава, например FR.",
   "passwordReset_title": "Нулиране на паролата",
   "passwordReset_description": "Въведете имейл адреса на акаунта си, за да заявите линк за нулиране на паролата.",

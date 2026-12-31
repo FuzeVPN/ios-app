@@ -92,26 +92,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get action_refresh => 'Жаңарту';
 
   @override
-  String get auth_tab_login => 'Кіру';
-
-  @override
-  String get auth_tab_register => 'Тіркелу';
-
-  @override
-  String get auth_stepAccount => 'Аккаунт';
-
-  @override
-  String get auth_stepIdentity => 'Жеке деректер';
-
-  @override
-  String get auth_stepAddress => 'Мекенжай және келісімдер';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'Қадам $current / $total';
-  }
-
-  @override
   String get auth_tagline => 'Сіздің VPN — қарапайым әрі оңай.';
 
   @override
@@ -134,52 +114,13 @@ class AppLocalizationsKk extends AppLocalizations {
       '8–72 UTF-8 байт. Кейбір таңбалар бірнеше байт алады.';
 
   @override
-  String get form_firstName => 'Аты';
-
-  @override
-  String get form_lastName => 'Тегі';
-
-  @override
-  String get form_phone => 'Телефон (+33612345678)';
-
-  @override
-  String get form_address => 'Мекенжай';
-
-  @override
-  String get form_address2 => 'Мекенжай, 2-жол (міндетті емес)';
-
-  @override
-  String get form_postalCode => 'Пошта индексі';
-
-  @override
-  String get form_city => 'Қала';
-
-  @override
-  String get form_country => 'Ел коды (мысалы, FR)';
-
-  @override
   String get action_login => 'Кіру';
-
-  @override
-  String get action_createAccount => 'Аккаунт жасау';
 
   @override
   String get action_createMyAccount => 'Аккаунтымды жасау';
 
   @override
-  String get action_next => 'Жалғастыру';
-
-  @override
-  String get action_previous => 'Артқа';
-
-  @override
   String get action_forgotPassword => 'Құпия сөзді ұмыттыңыз ба?';
-
-  @override
-  String get auth_noAccount => 'Әлі аккаунтыңыз жоқ па?';
-
-  @override
-  String get auth_requiredInformation => 'Аккаунтыңызды үш қадамда жасаңыз.';
 
   @override
   String get auth_termsPrefix => 'Мен келісемін: ';
@@ -210,10 +151,6 @@ class AppLocalizationsKk extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'Құпия сөз тым ұзын: ең көбі 72 UTF-8 байт болуы керек.';
-
-  @override
-  String get validation_phone =>
-      'Халықаралық пішімді пайдаланыңыз, мысалы, +33612345678.';
 
   @override
   String get validation_country =>

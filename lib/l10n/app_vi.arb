@@ -25,22 +25,6 @@
   "nav_account": "Tài khoản",
   "nav_settings": "Cài đặt",
   "action_refresh": "Làm mới",
-  "auth_tab_login": "Đăng nhập",
-  "auth_tab_register": "Đăng ký",
-  "auth_stepAccount": "Tài khoản",
-  "auth_stepIdentity": "Danh tính",
-  "auth_stepAddress": "Địa chỉ và thỏa thuận",
-  "auth_stepProgress": "Bước {current} trên {total}",
-  "@auth_stepProgress": {
-    "placeholders": {
-      "current": {
-        "type": "Object"
-      },
-      "total": {
-        "type": "Object"
-      }
-    }
-  },
   "auth_tagline": "VPN của bạn, đơn giản hơn.",
   "auth_keysLocal": "Các khóa VPN riêng tư của bạn được lưu trên thiết bị này.",
   "form_email": "Địa chỉ email",
@@ -48,22 +32,9 @@
   "form_showPassword": "Hiện mật khẩu",
   "form_hidePassword": "Ẩn mật khẩu",
   "form_passwordMin": "8–72 byte UTF-8. Một số ký tự sử dụng nhiều hơn một byte.",
-  "form_firstName": "Tên",
-  "form_lastName": "Họ",
-  "form_phone": "Số điện thoại (+33612345678)",
-  "form_address": "Địa chỉ",
-  "form_address2": "Dòng địa chỉ 2 (không bắt buộc)",
-  "form_postalCode": "Mã bưu chính",
-  "form_city": "Thành phố",
-  "form_country": "Mã quốc gia (ví dụ: FR)",
   "action_login": "Đăng nhập",
-  "action_createAccount": "Tạo tài khoản",
   "action_createMyAccount": "Tạo tài khoản của tôi",
-  "action_next": "Tiếp tục",
-  "action_previous": "Quay lại",
   "action_forgotPassword": "Quên mật khẩu?",
-  "auth_noAccount": "Bạn chưa có tài khoản?",
-  "auth_requiredInformation": "Tạo tài khoản của bạn qua ba bước.",
   "auth_termsPrefix": "Tôi chấp nhận ",
   "auth_termsLink": "điều khoản sử dụng",
   "auth_privacyPrefix": "Tôi chấp nhận ",
@@ -73,7 +44,6 @@
   "validation_email": "Hãy nhập một địa chỉ email hợp lệ.",
   "validation_password": "Mật khẩu quá ngắn: tối thiểu 8 byte UTF-8.",
   "validation_passwordTooLong": "Mật khẩu quá dài: tối đa 72 byte UTF-8.",
-  "validation_phone": "Hãy sử dụng định dạng quốc tế, ví dụ: +33612345678.",
   "validation_country": "Hãy sử dụng mã quốc gia gồm hai chữ cái, ví dụ: FR.",
   "passwordReset_title": "Đặt lại mật khẩu",
   "passwordReset_description": "Nhập địa chỉ email tài khoản của bạn để yêu cầu liên kết đặt lại mật khẩu.",

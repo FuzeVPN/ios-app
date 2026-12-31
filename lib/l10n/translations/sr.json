@@ -27,22 +27,6 @@
     "nav_account": "Налог",
     "nav_settings": "Подешавања",
     "action_refresh": "Освежи",
-    "auth_tab_login": "Пријави се",
-    "auth_tab_register": "Региструј се",
-    "auth_stepAccount": "Налог",
-    "auth_stepIdentity": "Идентитет",
-    "auth_stepAddress": "Адреса и сагласности",
-    "auth_stepProgress": "Корак {current} од {total}",
-    "@auth_stepProgress": {
-      "placeholders": {
-        "current": {
-          "type": "Object"
-        },
-        "total": {
-          "type": "Object"
-        }
-      }
-    },
     "auth_tagline": "Ваш VPN, једноставно.",
     "auth_keysLocal": "Ваши приватни VPN кључеви остају на овом уређају.",
     "form_email": "Имејл адреса",
@@ -50,22 +34,9 @@
     "form_showPassword": "Прикажи лозинку",
     "form_hidePassword": "Сакриј лозинку",
     "form_passwordMin": "8–72 UTF-8 бајта. Неки знакови заузимају више од једног бајта.",
-    "form_firstName": "Име",
-    "form_lastName": "Презиме",
-    "form_phone": "Телефон (+33612345678)",
-    "form_address": "Адреса",
-    "form_address2": "Адреса, ред 2 (необавезно)",
-    "form_postalCode": "Поштански број",
-    "form_city": "Град",
-    "form_country": "Код државе (нпр. FR)",
     "action_login": "Пријави се",
-    "action_createAccount": "Креирај налог",
     "action_createMyAccount": "Креирај мој налог",
-    "action_next": "Настави",
-    "action_previous": "Назад",
     "action_forgotPassword": "Заборавили сте лозинку?",
-    "auth_noAccount": "Још немате налог?",
-    "auth_requiredInformation": "Креирајте налог у три корака.",
     "auth_termsPrefix": "Прихватам ",
     "auth_termsLink": "услове коришћења",
     "auth_privacyPrefix": "Прихватам ",
@@ -75,7 +46,6 @@
     "validation_email": "Унесите важећу имејл адресу.",
     "validation_password": "Лозинка је прекратка: најмање 8 UTF-8 бајтова.",
     "validation_passwordTooLong": "Лозинка је предуга: највише 72 UTF-8 бајта.",
-    "validation_phone": "Користите међународни формат, на пример +33612345678.",
     "validation_country": "Користите двословни код државе, на пример FR.",
     "passwordReset_title": "Ресетовање лозинке",
     "passwordReset_description": "Унесите имејл адресу налога да бисте затражили линк за ресетовање лозинке.",

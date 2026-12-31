@@ -25,22 +25,6 @@
   "nav_account": "Account",
   "nav_settings": "Settings",
   "action_refresh": "Refresh",
-  "auth_tab_login": "Sign in",
-  "auth_tab_register": "Sign up",
-  "auth_stepAccount": "Account",
-  "auth_stepIdentity": "Identity",
-  "auth_stepAddress": "Address and agreements",
-  "auth_stepProgress": "Step {current} of {total}",
-  "@auth_stepProgress": {
-    "placeholders": {
-      "current": {
-        "type": "Object"
-      },
-      "total": {
-        "type": "Object"
-      }
-    }
-  },
   "auth_tagline": "Your VPN, made simple.",
   "auth_keysLocal": "Your private VPN keys stay on this device.",
   "form_email": "Email address",
@@ -48,22 +32,9 @@
   "form_showPassword": "Show password",
   "form_hidePassword": "Hide password",
   "form_passwordMin": "8–72 UTF-8 bytes. Some characters use more than one byte.",
-  "form_firstName": "First name",
-  "form_lastName": "Last name",
-  "form_phone": "Phone (+33612345678)",
-  "form_address": "Address",
-  "form_address2": "Address line 2 (optional)",
-  "form_postalCode": "Postal code",
-  "form_city": "City",
-  "form_country": "Country code (e.g. FR)",
   "action_login": "Sign in",
-  "action_createAccount": "Create an account",
   "action_createMyAccount": "Create my account",
-  "action_next": "Continue",
-  "action_previous": "Back",
   "action_forgotPassword": "Forgot password?",
-  "auth_noAccount": "Don’t have an account yet?",
-  "auth_requiredInformation": "Create your account in three steps.",
   "auth_termsPrefix": "I accept the ",
   "auth_termsLink": "terms of use",
   "auth_privacyPrefix": "I accept the ",
@@ -73,7 +44,6 @@
   "validation_email": "Enter a valid email address.",
   "validation_password": "Password is too short: at least 8 UTF-8 bytes.",
   "validation_passwordTooLong": "Password is too long: at most 72 UTF-8 bytes.",
-  "validation_phone": "Use international format, for example +33612345678.",
   "validation_country": "Use a two-letter country code, for example FR.",
   "passwordReset_title": "Reset password",
   "passwordReset_description": "Enter your account email address to request a password reset link.",

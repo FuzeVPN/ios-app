@@ -25,22 +25,6 @@
   "nav_account": "Račun",
   "nav_settings": "Postavke",
   "action_refresh": "Osvježi",
-  "auth_tab_login": "Prijava",
-  "auth_tab_register": "Registracija",
-  "auth_stepAccount": "Račun",
-  "auth_stepIdentity": "Identitet",
-  "auth_stepAddress": "Adresa i suglasnosti",
-  "auth_stepProgress": "Korak {current} od {total}",
-  "@auth_stepProgress": {
-    "placeholders": {
-      "current": {
-        "type": "Object"
-      },
-      "total": {
-        "type": "Object"
-      }
-    }
-  },
   "auth_tagline": "Vaš VPN, jednostavno.",
   "auth_keysLocal": "Vaši privatni VPN ključevi ostaju na ovom uređaju.",
   "form_email": "Adresa e-pošte",
@@ -48,22 +32,9 @@
   "form_showPassword": "Prikaži lozinku",
   "form_hidePassword": "Sakrij lozinku",
   "form_passwordMin": "Od 8 do 72 UTF-8 bajta. Neki znakovi zauzimaju više bajtova.",
-  "form_firstName": "Ime",
-  "form_lastName": "Prezime",
-  "form_phone": "Telefon (+33612345678)",
-  "form_address": "Adresa",
-  "form_address2": "Dodatak adresi (neobavezno)",
-  "form_postalCode": "Poštanski broj",
-  "form_city": "Grad",
-  "form_country": "Kôd države (npr. FR)",
   "action_login": "Prijavi se",
-  "action_createAccount": "Izradi račun",
   "action_createMyAccount": "Izradi moj račun",
-  "action_next": "Nastavi",
-  "action_previous": "Natrag",
   "action_forgotPassword": "Zaboravili ste lozinku?",
-  "auth_noAccount": "Još nemate račun?",
-  "auth_requiredInformation": "Izradite račun u tri koraka.",
   "auth_termsPrefix": "Prihvaćam ",
   "auth_termsLink": "uvjete korištenja",
   "auth_privacyPrefix": "Prihvaćam ",
@@ -73,7 +44,6 @@
   "validation_email": "Unesite valjanu adresu e-pošte.",
   "validation_password": "Lozinka je prekratka: potrebno je najmanje 8 UTF-8 bajtova.",
   "validation_passwordTooLong": "Lozinka je predugačka: najviše 72 UTF-8 bajta.",
-  "validation_phone": "Upotrijebite međunarodni format, na primjer +33612345678.",
   "validation_country": "Upotrijebite dvoslovni kôd države, na primjer FR.",
   "passwordReset_title": "Poništavanje lozinke",
   "passwordReset_description": "Unesite adresu e-pošte svog računa da biste zatražili poveznicu za poništavanje lozinke.",

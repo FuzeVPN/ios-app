@@ -88,85 +88,6 @@ void main() {
     variant: TargetPlatformVariant.only(TargetPlatform.iOS),
   );
 
-  testWidgets('phone and country correction instructions wrap at 200%', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(320, 640);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    final controller = _UiController();
-    addTearDown(controller.dispose);
-    await tester.pumpWidget(
-      _app(
-        controller,
-        const TextScaler.linear(2),
-        home: AuthenticationPage(controller: controller),
-      ),
-    );
-    Future<void> reveal(Finder finder) async {
-      if (finder.evaluate().isEmpty) {
-        await tester.scrollUntilVisible(
-          finder,
-          200,
-          scrollable: find.byType(Scrollable).first,
-        );
-      } else {
-        await tester.ensureVisible(finder);
-      }
-      await tester.pumpAndSettle();
-    }
-
-    Future<void> enter(int index, String text) async {
-      final field = find.byType(TextFormField).at(index);
-      await reveal(field);
-      await tester.enterText(field, text);
-    }
-
-    Future<void> next() async {
-      final button = find.text('Continuer');
-      await reveal(button);
-      await tester.tap(button);
-      await tester.pumpAndSettle();
-    }
-
-    await reveal(find.text('Inscription'));
-    await tester.tap(find.text('Inscription'));
-    await tester.pumpAndSettle();
-    await enter(0, 'audit@example.invalid');
-    await enter(1, 'audit-password');
-    await next();
-    await enter(0, 'Audit');
-    await enter(1, 'Fixture');
-    await enter(2, '123');
-    await next();
-    final copy = AppLocalizations.of(
-      tester.element(find.byType(AuthenticationPage)),
-    );
-    final phone = tester.renderObject<RenderParagraph>(
-      find.text(copy.validation_phone),
-    );
-    expect(phone.didExceedMaxLines, isFalse);
-    await enter(2, '+33123456789');
-    await next();
-    await enter(0, 'audit fixture');
-    await enter(2, '00000');
-    await enter(3, 'audit');
-    await enter(4, 'France');
-    final submit = find.widgetWithText(
-      FilledButton,
-      copy.action_createMyAccount,
-    );
-    await reveal(submit);
-    await tester.tap(submit);
-    await tester.pumpAndSettle();
-    final country = tester.renderObject<RenderParagraph>(
-      find.text(copy.validation_country),
-    );
-    expect(country.didExceedMaxLines, isFalse);
-    expect(tester.takeException(), isNull);
-  });
-
   testWidgets(
     'Back is blocked until email login ends and can leave after failure',
     (tester) async {
@@ -184,8 +105,7 @@ void main() {
       unawaited(
         navigator.currentState!.push<void>(
           MaterialPageRoute<void>(
-            builder: (_) =>
-                AuthenticationPage(controller: controller, loginOnly: true),
+            builder: (_) => AuthenticationPage(controller: controller),
           ),
         ),
       );
@@ -247,8 +167,7 @@ void main() {
     unawaited(
       navigator.currentState!.push<void>(
         MaterialPageRoute<void>(
-          builder: (_) =>
-              AuthenticationPage(controller: controller, loginOnly: true),
+          builder: (_) => AuthenticationPage(controller: controller),
         ),
       ),
     );
@@ -313,224 +232,6 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
-
-    testWidgets(
-      'registration keeps all steps and consents across resize from $initialWidth',
-      (tester) async {
-        tester.view.devicePixelRatio = 1;
-        tester.view.physicalSize = Size(initialWidth, 1000);
-        addTearDown(tester.view.resetPhysicalSize);
-        addTearDown(tester.view.resetDevicePixelRatio);
-        final controller = _UiController();
-        addTearDown(controller.dispose);
-        await tester.pumpWidget(
-          _app(
-            controller,
-            TextScaler.noScaling,
-            home: AuthenticationPage(controller: controller),
-          ),
-        );
-        final copy = AppLocalizations.of(
-          tester.element(find.byType(AuthenticationPage)),
-        );
-        Future<void> tapText(String text) async {
-          final target = find.text(text);
-          await _reveal(tester, target);
-          await tester.tap(target);
-          await tester.pumpAndSettle();
-        }
-
-        Future<void> enter(int index, String text) async {
-          final field = find.byType(TextFormField).at(index);
-          await _reveal(tester, field);
-          await tester.enterText(field, text);
-        }
-
-        Future<void> resize(double width) async {
-          tester.view.physicalSize = Size(width, 600);
-          await tester.pumpAndSettle();
-          expect(
-            tester.getSize(find.byType(ListView)).width,
-            closeTo(width >= 840 ? width / 2 : width, .01),
-          );
-          expect(tester.takeException(), isNull);
-        }
-
-        void expectFields(List<String> expected) {
-          expect(find.byType(TextFormField), findsNWidgets(expected.length));
-          for (var index = 0; index < expected.length; index++) {
-            expect(
-              tester
-                  .widget<TextFormField>(find.byType(TextFormField).at(index))
-                  .controller!
-                  .text,
-              expected[index],
-            );
-          }
-        }
-
-        await tapText(copy.auth_tab_register);
-        await enter(0, 'audit@example.invalid');
-        await enter(1, 'audit-password');
-        final accountControllers = find
-            .byType(TextFormField)
-            .evaluate()
-            .map((element) => (element.widget as TextFormField).controller)
-            .toList();
-        final oppositeWidth = initialWidth == 600 ? 1000.0 : 600.0;
-        await resize(oppositeWidth);
-        expectFields(['audit@example.invalid', 'audit-password']);
-        await tapText(copy.action_next);
-        await enter(0, 'Audit');
-        await enter(1, 'Fixture');
-        await enter(2, '+33123456789');
-        await resize(initialWidth);
-        expectFields(['Audit', 'Fixture', '+33123456789']);
-        await tapText(copy.action_next);
-        final address = [
-          'audit street',
-          'audit suite',
-          '00000',
-          'audit city',
-          'FR',
-        ];
-        for (var index = 0; index < address.length; index++) {
-          await enter(index, address[index]);
-        }
-        for (final id in ['terms', 'privacy']) {
-          final consent = find.byKey(ValueKey('registration-$id-consent'));
-          await _reveal(tester, consent);
-          await tester.tap(consent);
-          await tester.pump();
-        }
-        await resize(oppositeWidth);
-        expectFields(address);
-        for (final id in ['terms', 'privacy']) {
-          expect(
-            tester
-                .widget<Checkbox>(
-                  find.byKey(ValueKey('registration-$id-consent')),
-                )
-                .value,
-            isTrue,
-          );
-        }
-        final submit = find.widgetWithText(
-          FilledButton,
-          copy.action_createMyAccount,
-        );
-        await _reveal(tester, submit);
-        await tester.tap(submit);
-        await tester.pump();
-        expect(controller.isAuthenticating, isTrue);
-        await tester.binding.handlePopRoute();
-        await tester.pump();
-        expectFields(address);
-        controller.registration.complete(false);
-        await tester.pumpAndSettle();
-        await tapText(copy.action_previous);
-        expectFields(['Audit', 'Fixture', '+33123456789']);
-        await tapText(copy.action_previous);
-        expectFields(['audit@example.invalid', 'audit-password']);
-        for (var index = 0; index < accountControllers.length; index++) {
-          expect(
-            tester
-                .widget<TextFormField>(find.byType(TextFormField).at(index))
-                .controller,
-            same(accountControllers[index]),
-          );
-        }
-        expect(tester.takeException(), isNull);
-      },
-    );
-  }
-
-  // Audit of 9/12/2026, B9: as the login, the registration offers its fields
-  // to Android's password manager only once the account is created; leaving
-  // the page otherwise drops the autofill context of both its forms.
-  for (final created in <bool>[false, true]) {
-    testWidgets(
-      'leaving the registration (${created ? 'created' : 'unsent'}) offers '
-      'its credentials only once the account is created',
-      (tester) async {
-        tester.view.devicePixelRatio = 1;
-        tester.view.physicalSize = const Size(600, 1000);
-        addTearDown(tester.view.resetPhysicalSize);
-        addTearDown(tester.view.resetDevicePixelRatio);
-        final controller = _UiController();
-        addTearDown(controller.dispose);
-        await tester.pumpWidget(
-          _app(
-            controller,
-            TextScaler.noScaling,
-            home: AuthenticationPage(controller: controller),
-          ),
-        );
-        final copy = AppLocalizations.of(
-          tester.element(find.byType(AuthenticationPage)),
-        );
-        Future<void> tapText(String text) async {
-          final target = find.text(text);
-          await _reveal(tester, target);
-          await tester.tap(target);
-          await tester.pumpAndSettle();
-        }
-
-        Future<void> enter(int index, String text) async {
-          final field = find.byType(TextFormField).at(index);
-          await _reveal(tester, field);
-          await tester.enterText(field, text);
-        }
-
-        await tapText(copy.auth_tab_register);
-        await enter(0, 'audit@example.invalid');
-        await enter(1, 'audit-password');
-        tester.testTextInput.log.clear();
-        if (created) {
-          await tapText(copy.action_next);
-          await enter(0, 'Audit');
-          await enter(1, 'Fixture');
-          await enter(2, '+33123456789');
-          await tapText(copy.action_next);
-          final address = [
-            'audit street',
-            'audit suite',
-            '00000',
-            'audit city',
-            'FR',
-          ];
-          for (var index = 0; index < address.length; index++) {
-            await enter(index, address[index]);
-          }
-          for (final id in ['terms', 'privacy']) {
-            final consent = find.byKey(ValueKey('registration-$id-consent'));
-            await _reveal(tester, consent);
-            await tester.tap(consent);
-            await tester.pump();
-          }
-          final submit = find.widgetWithText(
-            FilledButton,
-            copy.action_createMyAccount,
-          );
-          await _reveal(tester, submit);
-          await tester.tap(submit);
-          await tester.pump();
-          expect(controller.isAuthenticating, isTrue);
-          expect(_autofillEnds(tester), isEmpty);
-          controller.registration.complete(true);
-          await tester.pumpAndSettle();
-          expect(_autofillEnds(tester), <Object?>[true]);
-        }
-        await tester.pumpWidget(const SizedBox());
-        // Each of the page's two forms drops its context as it goes away.
-        expect(_autofillEnds(tester), <Object?>[
-          if (created) true,
-          false,
-          false,
-        ]);
-        expect(tester.takeException(), isNull);
-      },
-    );
   }
 
   testWidgets('login waits for final admission before closing its route', (
@@ -550,8 +251,7 @@ void main() {
     unawaited(
       navigator.currentState!.push<void>(
         MaterialPageRoute<void>(
-          builder: (_) =>
-              AuthenticationPage(controller: controller, loginOnly: true),
+          builder: (_) => AuthenticationPage(controller: controller),
         ),
       ),
     );
@@ -631,13 +331,21 @@ void main() {
         home: GuestClaimPage(controller: controller),
       ),
     );
+    final copy = AppLocalizations.of(
+      tester.element(find.byType(GuestClaimPage)),
+    );
+    final password = find.byKey(const ValueKey('guest-claim-password'));
+    await _reveal(tester, password);
+    expect(
+      tester
+          .renderObject<RenderParagraph>(find.text(copy.form_passwordMin))
+          .didExceedMaxLines,
+      isFalse,
+    );
     final submit = find.byKey(const ValueKey('guest-claim-submit'));
     await _reveal(tester, submit);
     await tester.tap(submit);
     await tester.pumpAndSettle();
-    final copy = AppLocalizations.of(
-      tester.element(find.byType(GuestClaimPage)),
-    );
     for (final message in [copy.validation_email, copy.validation_password]) {
       expect(
         tester
@@ -646,16 +354,21 @@ void main() {
         isFalse,
       );
     }
+    await _reveal(tester, password);
+    await tester.enterText(password, 'é' * 37);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .renderObject<RenderParagraph>(
+            find.text(copy.validation_passwordTooLong),
+          )
+          .didExceedMaxLines,
+      isFalse,
+    );
     expect(tester.takeException(), isNull);
   });
 }
-
-/// How each autofill context sent to Android ended: true offers its fields
-/// to the password manager (commit), false drops them (cancel).
-List<Object?> _autofillEnds(WidgetTester tester) => tester.testTextInput.log
-    .where((call) => call.method == 'TextInput.finishAutofillContext')
-    .map((call) => call.arguments)
-    .toList();
 
 Future<void> _reveal(WidgetTester tester, Finder finder) async {
   if (finder.evaluate().isEmpty) {
@@ -686,7 +399,7 @@ Widget _app(
     data: MediaQuery.of(context).copyWith(textScaler: scaler),
     child: child!,
   ),
-  home: home ?? AuthenticationPage(controller: controller, loginOnly: true),
+  home: home ?? AuthenticationPage(controller: controller),
 );
 
 class _UiController extends ChangeNotifier implements VpnAppController {
@@ -694,7 +407,6 @@ class _UiController extends ChangeNotifier implements VpnAppController {
   bool get canManageUnlinkedGuestReceipt => false;
 
   final login = Completer<bool>();
-  final registration = Completer<bool>();
   @override
   final googleAuth = GoogleAuthController();
   @override
@@ -745,20 +457,6 @@ class _UiController extends ChangeNotifier implements VpnAppController {
     if (result) onCredentialsAccepted?.call();
     _busy = false;
     _signedIn = result;
-    notifyListeners();
-    return result;
-  }
-
-  @override
-  Future<bool> register(
-    RegisterAccountRequest request, {
-    VoidCallback? onCredentialsAccepted,
-  }) async {
-    _busy = true;
-    notifyListeners();
-    final result = await registration.future;
-    if (result) onCredentialsAccepted?.call();
-    _busy = false;
     notifyListeners();
     return result;
   }

@@ -93,26 +93,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get action_refresh => 'Оновити';
 
   @override
-  String get auth_tab_login => 'Увійти';
-
-  @override
-  String get auth_tab_register => 'Зареєструватися';
-
-  @override
-  String get auth_stepAccount => 'Обліковий запис';
-
-  @override
-  String get auth_stepIdentity => 'Ідентифікація';
-
-  @override
-  String get auth_stepAddress => 'Адреса та угоди';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'Крок $current із $total';
-  }
-
-  @override
   String get auth_tagline => 'Ваш VPN — просто й зрозуміло.';
 
   @override
@@ -136,53 +116,13 @@ class AppLocalizationsUk extends AppLocalizations {
       '8–72 байти UTF-8. Деякі символи займають більше одного байта.';
 
   @override
-  String get form_firstName => 'Ім’я';
-
-  @override
-  String get form_lastName => 'Прізвище';
-
-  @override
-  String get form_phone => 'Телефон (+33612345678)';
-
-  @override
-  String get form_address => 'Адреса';
-
-  @override
-  String get form_address2 => 'Рядок адреси 2 (необов’язково)';
-
-  @override
-  String get form_postalCode => 'Поштовий індекс';
-
-  @override
-  String get form_city => 'Місто';
-
-  @override
-  String get form_country => 'Код країни (наприклад, FR)';
-
-  @override
   String get action_login => 'Увійти';
-
-  @override
-  String get action_createAccount => 'Створити обліковий запис';
 
   @override
   String get action_createMyAccount => 'Створити мій обліковий запис';
 
   @override
-  String get action_next => 'Продовжити';
-
-  @override
-  String get action_previous => 'Назад';
-
-  @override
   String get action_forgotPassword => 'Забули пароль?';
-
-  @override
-  String get auth_noAccount => 'Ще не маєте облікового запису?';
-
-  @override
-  String get auth_requiredInformation =>
-      'Створіть обліковий запис у три кроки.';
 
   @override
   String get auth_termsPrefix => 'Я приймаю ';
@@ -213,10 +153,6 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'Пароль надто довгий: щонайбільше 72 байти UTF-8.';
-
-  @override
-  String get validation_phone =>
-      'Використовуйте міжнародний формат, наприклад +33612345678.';
 
   @override
   String get validation_country =>

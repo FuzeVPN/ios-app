@@ -27,22 +27,6 @@
     "nav_account": "એકાઉન્ટ",
     "nav_settings": "સેટિંગ્સ",
     "action_refresh": "રિફ્રેશ કરો",
-    "auth_tab_login": "સાઇન ઇન કરો",
-    "auth_tab_register": "સાઇન અપ કરો",
-    "auth_stepAccount": "એકાઉન્ટ",
-    "auth_stepIdentity": "ઓળખ",
-    "auth_stepAddress": "સરનામું અને સંમતિ",
-    "auth_stepProgress": "{total} માંથી પગલું {current}",
-    "@auth_stepProgress": {
-      "placeholders": {
-        "current": {
-          "type": "Object"
-        },
-        "total": {
-          "type": "Object"
-        }
-      }
-    },
     "auth_tagline": "તમારું VPN, હવે સરળ.",
     "auth_keysLocal": "તમારી ખાનગી VPN કી આ ડિવાઇસ પર જ રહે છે.",
     "form_email": "ઇ-મેઇલ સરનામું",
@@ -50,22 +34,9 @@
     "form_showPassword": "પાસવર્ડ બતાવો",
     "form_hidePassword": "પાસવર્ડ છુપાવો",
     "form_passwordMin": "8 થી 72 UTF-8 બાઇટ. કેટલાક અક્ષરો એક કરતાં વધુ બાઇટ વાપરે છે.",
-    "form_firstName": "પ્રથમ નામ",
-    "form_lastName": "અટક",
-    "form_phone": "ફોન (+33612345678)",
-    "form_address": "સરનામું",
-    "form_address2": "સરનામાની બીજી લાઇન (વૈકલ્પિક)",
-    "form_postalCode": "પોસ્ટલ કોડ",
-    "form_city": "શહેર",
-    "form_country": "દેશનો કોડ (દા.ત. FR)",
     "action_login": "સાઇન ઇન કરો",
-    "action_createAccount": "એકાઉન્ટ બનાવો",
     "action_createMyAccount": "મારું એકાઉન્ટ બનાવો",
-    "action_next": "ચાલુ રાખો",
-    "action_previous": "પાછળ",
     "action_forgotPassword": "પાસવર્ડ ભૂલી ગયા?",
-    "auth_noAccount": "હજી સુધી એકાઉન્ટ નથી?",
-    "auth_requiredInformation": "ત્રણ પગલાંમાં તમારું એકાઉન્ટ બનાવો.",
     "auth_termsPrefix": "હું સ્વીકારું છું: ",
     "auth_termsLink": "ઉપયોગની શરતો",
     "auth_privacyPrefix": "હું સ્વીકારું છું: ",
@@ -75,7 +46,6 @@
     "validation_email": "માન્ય ઇ-મેઇલ સરનામું દાખલ કરો.",
     "validation_password": "પાસવર્ડ ખૂબ ટૂંકો છે: ઓછામાં ઓછા 8 UTF-8 બાઇટ હોવા જોઈએ.",
     "validation_passwordTooLong": "પાસવર્ડ ખૂબ લાંબો છે: વધુમાં વધુ 72 UTF-8 બાઇટ હોવા જોઈએ.",
-    "validation_phone": "આંતરરાષ્ટ્રીય ફોર્મેટનો ઉપયોગ કરો, દા.ત. +33612345678.",
     "validation_country": "બે અક્ષરનો દેશ કોડ વાપરો, દા.ત. FR.",
     "passwordReset_title": "પાસવર્ડ રીસેટ કરો",
     "passwordReset_description": "પાસવર્ડ રીસેટ લિંકની વિનંતી કરવા માટે તમારા એકાઉન્ટનું ઇ-મેઇલ સરનામું દાખલ કરો.",

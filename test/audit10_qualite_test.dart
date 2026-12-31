@@ -107,7 +107,6 @@ void main() {
         await tester.pumpAndSettle();
         final page = find.byType(AuthenticationPage);
         expect(page, findsOneWidget);
-        expect(tester.widget<AuthenticationPage>(page).loginOnly, isTrue);
         expect(h.api.registered, isEmpty);
         expect(h.controller.isConnected, isFalse);
         // A network change and a back gesture must leave the account intact.

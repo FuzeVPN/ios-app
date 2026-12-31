@@ -384,42 +384,6 @@ abstract class AppLocalizations {
   /// **'Actualiser'**
   String get action_refresh;
 
-  /// No description provided for @auth_tab_login.
-  ///
-  /// In fr, this message translates to:
-  /// **'Connexion'**
-  String get auth_tab_login;
-
-  /// No description provided for @auth_tab_register.
-  ///
-  /// In fr, this message translates to:
-  /// **'Inscription'**
-  String get auth_tab_register;
-
-  /// No description provided for @auth_stepAccount.
-  ///
-  /// In fr, this message translates to:
-  /// **'Compte'**
-  String get auth_stepAccount;
-
-  /// No description provided for @auth_stepIdentity.
-  ///
-  /// In fr, this message translates to:
-  /// **'Identité'**
-  String get auth_stepIdentity;
-
-  /// No description provided for @auth_stepAddress.
-  ///
-  /// In fr, this message translates to:
-  /// **'Adresse et accords'**
-  String get auth_stepAddress;
-
-  /// No description provided for @auth_stepProgress.
-  ///
-  /// In fr, this message translates to:
-  /// **'Étape {current} sur {total}'**
-  String auth_stepProgress(Object current, Object total);
-
   /// No description provided for @auth_tagline.
   ///
   /// In fr, this message translates to:
@@ -462,65 +426,11 @@ abstract class AppLocalizations {
   /// **'8 à 72 octets UTF-8. Certains caractères occupent plusieurs octets.'**
   String get form_passwordMin;
 
-  /// No description provided for @form_firstName.
-  ///
-  /// In fr, this message translates to:
-  /// **'Prénom'**
-  String get form_firstName;
-
-  /// No description provided for @form_lastName.
-  ///
-  /// In fr, this message translates to:
-  /// **'Nom'**
-  String get form_lastName;
-
-  /// No description provided for @form_phone.
-  ///
-  /// In fr, this message translates to:
-  /// **'Téléphone (+33612345678)'**
-  String get form_phone;
-
-  /// No description provided for @form_address.
-  ///
-  /// In fr, this message translates to:
-  /// **'Adresse'**
-  String get form_address;
-
-  /// No description provided for @form_address2.
-  ///
-  /// In fr, this message translates to:
-  /// **'Complément d’adresse (facultatif)'**
-  String get form_address2;
-
-  /// No description provided for @form_postalCode.
-  ///
-  /// In fr, this message translates to:
-  /// **'Code postal'**
-  String get form_postalCode;
-
-  /// No description provided for @form_city.
-  ///
-  /// In fr, this message translates to:
-  /// **'Ville'**
-  String get form_city;
-
-  /// No description provided for @form_country.
-  ///
-  /// In fr, this message translates to:
-  /// **'Code pays (ex. FR)'**
-  String get form_country;
-
   /// No description provided for @action_login.
   ///
   /// In fr, this message translates to:
   /// **'Se connecter'**
   String get action_login;
-
-  /// No description provided for @action_createAccount.
-  ///
-  /// In fr, this message translates to:
-  /// **'Créer un compte'**
-  String get action_createAccount;
 
   /// No description provided for @action_createMyAccount.
   ///
@@ -528,35 +438,11 @@ abstract class AppLocalizations {
   /// **'Créer mon compte'**
   String get action_createMyAccount;
 
-  /// No description provided for @action_next.
-  ///
-  /// In fr, this message translates to:
-  /// **'Continuer'**
-  String get action_next;
-
-  /// No description provided for @action_previous.
-  ///
-  /// In fr, this message translates to:
-  /// **'Retour'**
-  String get action_previous;
-
   /// No description provided for @action_forgotPassword.
   ///
   /// In fr, this message translates to:
   /// **'Mot de passe oublié ?'**
   String get action_forgotPassword;
-
-  /// No description provided for @auth_noAccount.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vous n’avez pas encore de compte ?'**
-  String get auth_noAccount;
-
-  /// No description provided for @auth_requiredInformation.
-  ///
-  /// In fr, this message translates to:
-  /// **'Créez votre compte en trois étapes.'**
-  String get auth_requiredInformation;
 
   /// No description provided for @auth_termsPrefix.
   ///
@@ -611,12 +497,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Mot de passe trop long : au maximum 72 octets UTF-8.'**
   String get validation_passwordTooLong;
-
-  /// No description provided for @validation_phone.
-  ///
-  /// In fr, this message translates to:
-  /// **'Utilisez le format international, par exemple +33612345678.'**
-  String get validation_phone;
 
   /// No description provided for @validation_country.
   ///

@@ -92,26 +92,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get action_refresh => 'รีเฟรช';
 
   @override
-  String get auth_tab_login => 'เข้าสู่ระบบ';
-
-  @override
-  String get auth_tab_register => 'สมัครสมาชิก';
-
-  @override
-  String get auth_stepAccount => 'บัญชี';
-
-  @override
-  String get auth_stepIdentity => 'ข้อมูลระบุตัวตน';
-
-  @override
-  String get auth_stepAddress => 'ที่อยู่และข้อตกลง';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'ขั้นที่ $current จาก $total';
-  }
-
-  @override
   String get auth_tagline => 'VPN ของคุณ ใช้งานง่าย';
 
   @override
@@ -134,52 +114,13 @@ class AppLocalizationsTh extends AppLocalizations {
       '8–72 ไบต์ UTF-8 อักขระบางตัวใช้มากกว่าหนึ่งไบต์';
 
   @override
-  String get form_firstName => 'ชื่อ';
-
-  @override
-  String get form_lastName => 'นามสกุล';
-
-  @override
-  String get form_phone => 'โทรศัพท์ (+33612345678)';
-
-  @override
-  String get form_address => 'ที่อยู่';
-
-  @override
-  String get form_address2 => 'ที่อยู่บรรทัดที่ 2 (ไม่บังคับ)';
-
-  @override
-  String get form_postalCode => 'รหัสไปรษณีย์';
-
-  @override
-  String get form_city => 'เมือง';
-
-  @override
-  String get form_country => 'รหัสประเทศ (เช่น FR)';
-
-  @override
   String get action_login => 'เข้าสู่ระบบ';
-
-  @override
-  String get action_createAccount => 'สร้างบัญชี';
 
   @override
   String get action_createMyAccount => 'สร้างบัญชีของฉัน';
 
   @override
-  String get action_next => 'ดำเนินการต่อ';
-
-  @override
-  String get action_previous => 'ย้อนกลับ';
-
-  @override
   String get action_forgotPassword => 'ลืมรหัสผ่านใช่ไหม';
-
-  @override
-  String get auth_noAccount => 'ยังไม่มีบัญชีใช่ไหม';
-
-  @override
-  String get auth_requiredInformation => 'สร้างบัญชีของคุณในสามขั้นตอน';
 
   @override
   String get auth_termsPrefix => 'ฉันยอมรับ';
@@ -210,9 +151,6 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'รหัสผ่านยาวเกินไป: ต้องมีไม่เกิน 72 ไบต์ UTF-8';
-
-  @override
-  String get validation_phone => 'ใช้รูปแบบสากล เช่น +33612345678';
 
   @override
   String get validation_country => 'ใช้รหัสประเทศสองตัวอักษร เช่น FR';

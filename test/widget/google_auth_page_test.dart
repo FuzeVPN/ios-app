@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:ui' show CheckedState, SemanticsAction;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fuzevpn_ios/core/api_exception.dart';
@@ -49,10 +51,7 @@ void main() {
       final app = WelcomeUiController(googleAuth: auth);
       addTearDown(app.dispose);
       await tester.pumpWidget(
-        welcomeUiTestApp(
-          app,
-          AuthenticationPage(controller: app, loginOnly: true),
-        ),
+        welcomeUiTestApp(app, AuthenticationPage(controller: app)),
       );
       await tester.pumpAndSettle();
       expect(auth.begins, 0);
@@ -271,6 +270,84 @@ void main() {
       expect(find.byKey(const ValueKey('google-privacy-link')), findsOneWidget);
     },
   );
+
+  testWidgets('a screen reader opens the consent links without accepting them '
+      'at 200 percent', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final semantics = tester.ensureSemantics();
+    const launcher = MethodChannel('plugins.flutter.io/url_launcher');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    final opened = <Object?>[];
+    messenger.setMockMethodCallHandler(launcher, (call) async {
+      if (call.method != 'launch') return null;
+      opened.add((call.arguments as Map)['url']);
+      return true;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(launcher, null));
+    final auth = _GoogleUiFake();
+    final app = WelcomeUiController(googleAuth: auth);
+    addTearDown(app.dispose);
+    await _open(tester, app);
+
+    bool accepted(String id) => tester
+        .widget<Checkbox>(find.byKey(ValueKey('google-$id-consent')))
+        .value!;
+    // The accessibility action itself, as a screen reader sends it: tapping
+    // the visible text would only test pointer input.
+    Future<void> activate(Finder target) async {
+      final node = tester.getSemantics(target);
+      node.owner!.performAction(node.id, SemanticsAction.tap);
+      await tester.pumpAndSettle();
+    }
+
+    for (final id in ['terms', 'privacy']) {
+      final consent = find.byKey(ValueKey('google-$id-consent'));
+      await _reveal(tester, consent);
+      final box = tester.getSemantics(consent);
+      final boxData = box.getSemanticsData();
+      expect(boxData.flagsCollection.isChecked, CheckedState.isFalse);
+      expect(boxData.hasAction(SemanticsAction.tap), isTrue);
+      final link = find.byKey(ValueKey('google-$id-link'));
+      await _reveal(tester, link);
+      final node = tester.getSemantics(link);
+      expect(node.id, isNot(box.id));
+      expect(
+        node.getSemanticsData().flagsCollection.isChecked,
+        CheckedState.none,
+      );
+      await activate(link);
+      expect(opened.last, 'https://fuzevpn.com/fr/$id.html');
+      expect(accepted('terms'), isFalse);
+      expect(accepted('privacy'), isFalse);
+    }
+    final terms = find.byKey(const ValueKey('google-terms-consent'));
+    await _reveal(tester, terms);
+    await activate(terms);
+    expect(accepted('terms'), isTrue);
+    expect(accepted('privacy'), isFalse);
+    // The correction asked for the missing country stays complete too.
+    final submit = find.byKey(const ValueKey('google-profile-submit'));
+    await _reveal(tester, submit);
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+    expect(auth.profileCalls, 0);
+    final copy = AppLocalizations.of(
+      tester.element(find.byType(GoogleAuthenticationPage)),
+    );
+    expect(
+      tester
+          .renderObject<RenderParagraph>(find.text(copy.validation_country))
+          .didExceedMaxLines,
+      isFalse,
+    );
+    expect(tester.takeException(), isNull);
+    semantics.dispose();
+  });
 
   testWidgets('invalid Fuze password preserves the input and guest identity', (
     tester,

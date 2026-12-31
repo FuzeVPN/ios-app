@@ -141,7 +141,7 @@ void main() {
         await tester.pumpWidget(
           welcomeUiTestApp(
             controller,
-            AuthenticationPage(controller: controller, loginOnly: true),
+            AuthenticationPage(controller: controller),
             dark: dark,
           ),
         );
@@ -362,7 +362,7 @@ void main() {
         await tester.pumpWidget(
           welcomeUiTestApp(
             controller,
-            AuthenticationPage(controller: controller, loginOnly: true),
+            AuthenticationPage(controller: controller),
             dark: dark,
           ),
         );

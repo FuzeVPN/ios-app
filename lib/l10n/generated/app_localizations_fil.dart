@@ -93,26 +93,6 @@ class AppLocalizationsFil extends AppLocalizations {
   String get action_refresh => 'I-refresh';
 
   @override
-  String get auth_tab_login => 'Mag-sign in';
-
-  @override
-  String get auth_tab_register => 'Mag-sign up';
-
-  @override
-  String get auth_stepAccount => 'Account';
-
-  @override
-  String get auth_stepIdentity => 'Pagkakakilanlan';
-
-  @override
-  String get auth_stepAddress => 'Address at mga kasunduan';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'Hakbang $current sa $total';
-  }
-
-  @override
   String get auth_tagline => 'Pinadali ang iyong VPN.';
 
   @override
@@ -136,53 +116,13 @@ class AppLocalizationsFil extends AppLocalizations {
       '8–72 UTF-8 byte. May ilang character na gumagamit ng higit sa isang byte.';
 
   @override
-  String get form_firstName => 'Pangalan';
-
-  @override
-  String get form_lastName => 'Apelyido';
-
-  @override
-  String get form_phone => 'Telepono (+33612345678)';
-
-  @override
-  String get form_address => 'Address';
-
-  @override
-  String get form_address2 => 'Ikalawang linya ng address (opsyonal)';
-
-  @override
-  String get form_postalCode => 'Postal code';
-
-  @override
-  String get form_city => 'Lungsod';
-
-  @override
-  String get form_country => 'Code ng bansa (hal. FR)';
-
-  @override
   String get action_login => 'Mag-sign in';
-
-  @override
-  String get action_createAccount => 'Gumawa ng account';
 
   @override
   String get action_createMyAccount => 'Gawin ang aking account';
 
   @override
-  String get action_next => 'Magpatuloy';
-
-  @override
-  String get action_previous => 'Bumalik';
-
-  @override
   String get action_forgotPassword => 'Nakalimutan ang password?';
-
-  @override
-  String get auth_noAccount => 'Wala ka pa bang account?';
-
-  @override
-  String get auth_requiredInformation =>
-      'Gawin ang iyong account sa tatlong hakbang.';
 
   @override
   String get auth_termsPrefix => 'Tinatanggap ko ang ';
@@ -213,10 +153,6 @@ class AppLocalizationsFil extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'Masyadong mahaba ang password: hanggang 72 UTF-8 byte lamang.';
-
-  @override
-  String get validation_phone =>
-      'Gamitin ang internasyonal na format, halimbawa +33612345678.';
 
   @override
   String get validation_country =>

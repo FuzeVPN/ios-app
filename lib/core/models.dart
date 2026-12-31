@@ -722,30 +722,6 @@ class AuthSession {
   String toString() => 'AuthSession(redacted: true, expiresAt: $expiresAt)';
 }
 
-class RegistrationResult extends AuthSession {
-  const RegistrationResult({
-    required super.accessToken,
-    required super.expiresAt,
-    required this.verificationEmailSent,
-  });
-
-  /// `false` means account creation succeeded but SMTP was unavailable.
-  final bool verificationEmailSent;
-
-  factory RegistrationResult.fromJson(Map<String, dynamic> json) {
-    final AuthSession session = AuthSession.fromJson(json);
-    final Object? emailSent = json['verification_email_sent'];
-    if (emailSent is! bool) {
-      throw const FormatException('Réponse d’inscription invalide.');
-    }
-    return RegistrationResult(
-      accessToken: session.accessToken,
-      expiresAt: session.expiresAt,
-      verificationEmailSent: emailSent,
-    );
-  }
-}
-
 /// Identity and session permissions are independent. A restored Play session
 /// can see a registered identity while its personal profile remains redacted.
 /// `emailVerified == null` means unknown, never an implicit denial.
@@ -973,54 +949,6 @@ class UserProfile {
 
   @override
   String toString() => 'UserProfile(userId: $userId, redacted: true)';
-}
-
-class RegisterAccountRequest {
-  const RegisterAccountRequest({
-    required this.email,
-    required this.password,
-    required this.firstName,
-    required this.lastName,
-    required this.phone,
-    required this.addressLine1,
-    this.addressLine2 = '',
-    required this.postalCode,
-    required this.city,
-    required this.countryCode,
-    required this.termsAccepted,
-    required this.privacyAccepted,
-  });
-
-  final String email;
-  final String password;
-  final String firstName;
-  final String lastName;
-  final String phone;
-  final String addressLine1;
-  final String addressLine2;
-  final String postalCode;
-  final String city;
-  final String countryCode;
-  final bool termsAccepted;
-  final bool privacyAccepted;
-
-  Map<String, Object> toJson() => <String, Object>{
-    'email': email,
-    'password': password,
-    'first_name': firstName,
-    'last_name': lastName,
-    'phone': phone,
-    'address_line1': addressLine1,
-    'address_line2': addressLine2,
-    'postal_code': postalCode,
-    'city': city,
-    'country_code': countryCode,
-    'terms_accepted': termsAccepted,
-    'privacy_accepted': privacyAccepted,
-  };
-
-  @override
-  String toString() => 'RegisterAccountRequest(redacted: true)';
 }
 
 class UpdateProfileRequest {

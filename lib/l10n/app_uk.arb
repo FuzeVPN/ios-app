@@ -25,22 +25,6 @@
   "nav_account": "Обліковий запис",
   "nav_settings": "Налаштування",
   "action_refresh": "Оновити",
-  "auth_tab_login": "Увійти",
-  "auth_tab_register": "Зареєструватися",
-  "auth_stepAccount": "Обліковий запис",
-  "auth_stepIdentity": "Ідентифікація",
-  "auth_stepAddress": "Адреса та угоди",
-  "auth_stepProgress": "Крок {current} із {total}",
-  "@auth_stepProgress": {
-    "placeholders": {
-      "current": {
-        "type": "Object"
-      },
-      "total": {
-        "type": "Object"
-      }
-    }
-  },
   "auth_tagline": "Ваш VPN — просто й зрозуміло.",
   "auth_keysLocal": "Ваші приватні ключі VPN залишаються на цьому пристрої.",
   "form_email": "Електронна адреса",
@@ -48,22 +32,9 @@
   "form_showPassword": "Показати пароль",
   "form_hidePassword": "Приховати пароль",
   "form_passwordMin": "8–72 байти UTF-8. Деякі символи займають більше одного байта.",
-  "form_firstName": "Ім’я",
-  "form_lastName": "Прізвище",
-  "form_phone": "Телефон (+33612345678)",
-  "form_address": "Адреса",
-  "form_address2": "Рядок адреси 2 (необов’язково)",
-  "form_postalCode": "Поштовий індекс",
-  "form_city": "Місто",
-  "form_country": "Код країни (наприклад, FR)",
   "action_login": "Увійти",
-  "action_createAccount": "Створити обліковий запис",
   "action_createMyAccount": "Створити мій обліковий запис",
-  "action_next": "Продовжити",
-  "action_previous": "Назад",
   "action_forgotPassword": "Забули пароль?",
-  "auth_noAccount": "Ще не маєте облікового запису?",
-  "auth_requiredInformation": "Створіть обліковий запис у три кроки.",
   "auth_termsPrefix": "Я приймаю ",
   "auth_termsLink": "умови використання",
   "auth_privacyPrefix": "Я приймаю ",
@@ -73,7 +44,6 @@
   "validation_email": "Введіть дійсну електронну адресу.",
   "validation_password": "Пароль надто короткий: щонайменше 8 байтів UTF-8.",
   "validation_passwordTooLong": "Пароль надто довгий: щонайбільше 72 байти UTF-8.",
-  "validation_phone": "Використовуйте міжнародний формат, наприклад +33612345678.",
   "validation_country": "Використовуйте дволітерний код країни, наприклад FR.",
   "passwordReset_title": "Скидання пароля",
   "passwordReset_description": "Введіть електронну адресу свого облікового запису, щоб запросити посилання для скидання пароля.",

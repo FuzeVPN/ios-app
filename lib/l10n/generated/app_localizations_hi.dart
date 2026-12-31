@@ -92,26 +92,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get action_refresh => 'रिफ्रेश करें';
 
   @override
-  String get auth_tab_login => 'साइन इन करें';
-
-  @override
-  String get auth_tab_register => 'साइन अप करें';
-
-  @override
-  String get auth_stepAccount => 'खाता';
-
-  @override
-  String get auth_stepIdentity => 'पहचान';
-
-  @override
-  String get auth_stepAddress => 'पता और सहमतियां';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'चरण $current, कुल $total में से';
-  }
-
-  @override
   String get auth_tagline => 'आपका VPN, सरल बनाया गया।';
 
   @override
@@ -134,52 +114,13 @@ class AppLocalizationsHi extends AppLocalizations {
       '8–72 UTF-8 बाइट। कुछ वर्ण एक से अधिक बाइट लेते हैं।';
 
   @override
-  String get form_firstName => 'पहला नाम';
-
-  @override
-  String get form_lastName => 'उपनाम';
-
-  @override
-  String get form_phone => 'फ़ोन (+33612345678)';
-
-  @override
-  String get form_address => 'पता';
-
-  @override
-  String get form_address2 => 'पते की दूसरी पंक्ति (वैकल्पिक)';
-
-  @override
-  String get form_postalCode => 'पिन कोड';
-
-  @override
-  String get form_city => 'शहर';
-
-  @override
-  String get form_country => 'देश का कोड (जैसे FR)';
-
-  @override
   String get action_login => 'साइन इन करें';
-
-  @override
-  String get action_createAccount => 'खाता बनाएं';
 
   @override
   String get action_createMyAccount => 'मेरा खाता बनाएं';
 
   @override
-  String get action_next => 'जारी रखें';
-
-  @override
-  String get action_previous => 'वापस';
-
-  @override
   String get action_forgotPassword => 'पासवर्ड भूल गए?';
-
-  @override
-  String get auth_noAccount => 'अभी तक खाता नहीं है?';
-
-  @override
-  String get auth_requiredInformation => 'तीन चरणों में अपना खाता बनाएं।';
 
   @override
   String get auth_termsPrefix => 'मैं इन शर्तों से सहमत हूं: ';
@@ -209,10 +150,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'पासवर्ड बहुत लंबा है: अधिकतम 72 UTF-8 बाइट हो सकते हैं।';
-
-  @override
-  String get validation_phone =>
-      'अंतरराष्ट्रीय प्रारूप का उपयोग करें, जैसे +33612345678।';
 
   @override
   String get validation_country =>

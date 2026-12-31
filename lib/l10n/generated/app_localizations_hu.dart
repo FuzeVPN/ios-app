@@ -92,26 +92,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get action_refresh => 'Frissítés';
 
   @override
-  String get auth_tab_login => 'Bejelentkezés';
-
-  @override
-  String get auth_tab_register => 'Regisztráció';
-
-  @override
-  String get auth_stepAccount => 'Fiók';
-
-  @override
-  String get auth_stepIdentity => 'Személyes adatok';
-
-  @override
-  String get auth_stepAddress => 'Cím és hozzájárulások';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return '$current. lépés / $total';
-  }
-
-  @override
   String get auth_tagline => 'Az Ön VPN-je, egyszerűen.';
 
   @override
@@ -135,52 +115,13 @@ class AppLocalizationsHu extends AppLocalizations {
       '8–72 UTF-8 bájt. Egyes karakterek több bájtot foglalnak el.';
 
   @override
-  String get form_firstName => 'Keresztnév';
-
-  @override
-  String get form_lastName => 'Vezetéknév';
-
-  @override
-  String get form_phone => 'Telefonszám (+33612345678)';
-
-  @override
-  String get form_address => 'Cím';
-
-  @override
-  String get form_address2 => 'Cím kiegészítése (nem kötelező)';
-
-  @override
-  String get form_postalCode => 'Irányítószám';
-
-  @override
-  String get form_city => 'Város';
-
-  @override
-  String get form_country => 'Országkód (pl. FR)';
-
-  @override
   String get action_login => 'Bejelentkezés';
-
-  @override
-  String get action_createAccount => 'Fiók létrehozása';
 
   @override
   String get action_createMyAccount => 'Fiókom létrehozása';
 
   @override
-  String get action_next => 'Folytatás';
-
-  @override
-  String get action_previous => 'Vissza';
-
-  @override
   String get action_forgotPassword => 'Elfelejtette a jelszavát?';
-
-  @override
-  String get auth_noAccount => 'Még nincs fiókja?';
-
-  @override
-  String get auth_requiredInformation => 'Hozza létre fiókját három lépésben.';
 
   @override
   String get auth_termsPrefix => 'Elfogadom a ';
@@ -211,10 +152,6 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'A jelszó túl hosszú: legfeljebb 72 UTF-8 bájt lehet.';
-
-  @override
-  String get validation_phone =>
-      'Használjon nemzetközi formátumot, például +33612345678.';
 
   @override
   String get validation_country =>

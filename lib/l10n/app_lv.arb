@@ -25,22 +25,6 @@
   "nav_account": "Konts",
   "nav_settings": "Iestatījumi",
   "action_refresh": "Atsvaidzināt",
-  "auth_tab_login": "Pierakstīties",
-  "auth_tab_register": "Reģistrēties",
-  "auth_stepAccount": "Konts",
-  "auth_stepIdentity": "Identitāte",
-  "auth_stepAddress": "Adrese un piekrišana",
-  "auth_stepProgress": "Solis {current} no {total}",
-  "@auth_stepProgress": {
-    "placeholders": {
-      "current": {
-        "type": "Object"
-      },
-      "total": {
-        "type": "Object"
-      }
-    }
-  },
   "auth_tagline": "Jūsu VPN — vienkārši.",
   "auth_keysLocal": "Jūsu privātās VPN atslēgas paliek šajā ierīcē.",
   "form_email": "E-pasta adrese",
@@ -48,22 +32,9 @@
   "form_showPassword": "Rādīt paroli",
   "form_hidePassword": "Paslēpt paroli",
   "form_passwordMin": "8–72 UTF-8 baiti. Dažas rakstzīmes aizņem vairāk nekā vienu baitu.",
-  "form_firstName": "Vārds",
-  "form_lastName": "Uzvārds",
-  "form_phone": "Tālrunis (+33612345678)",
-  "form_address": "Adrese",
-  "form_address2": "Adreses 2. rindiņa (neobligāti)",
-  "form_postalCode": "Pasta indekss",
-  "form_city": "Pilsēta",
-  "form_country": "Valsts kods (piem., FR)",
   "action_login": "Pierakstīties",
-  "action_createAccount": "Izveidot kontu",
   "action_createMyAccount": "Izveidot manu kontu",
-  "action_next": "Turpināt",
-  "action_previous": "Atpakaļ",
   "action_forgotPassword": "Aizmirsāt paroli?",
-  "auth_noAccount": "Vēl nav konta?",
-  "auth_requiredInformation": "Izveidojiet kontu trīs soļos.",
   "auth_termsPrefix": "Piekrītu ",
   "auth_termsLink": "lietošanas noteikumiem",
   "auth_privacyPrefix": "Piekrītu ",
@@ -73,7 +44,6 @@
   "validation_email": "Ievadiet derīgu e-pasta adresi.",
   "validation_password": "Parole ir pārāk īsa: vismaz 8 UTF-8 baiti.",
   "validation_passwordTooLong": "Parole ir pārāk gara: ne vairāk kā 72 UTF-8 baiti.",
-  "validation_phone": "Izmantojiet starptautisko formātu, piemēram, +33612345678.",
   "validation_country": "Izmantojiet divburtu valsts kodu, piemēram, FR.",
   "passwordReset_title": "Atiestatīt paroli",
   "passwordReset_description": "Ievadiet konta e-pasta adresi, lai pieprasītu paroles atiestatīšanas saiti.",

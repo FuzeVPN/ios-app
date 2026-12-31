@@ -147,11 +147,6 @@ typedef uint32_t (^FZOpenVPNInterfaceIndexProvider)(void);
 /// handler (split-tunnel domains learned new addresses).
 - (void)reapplyTunnelSettings;
 
-/// Fixed-vocabulary diagnostics: stage, last_event, first_error,
-/// last_error, tun_failure (strings), reconnects (number), connected,
-/// running (booleans).
-@property (nonatomic, readonly, copy) NSDictionary<NSString *, id> *diagnostics;
-
 @end
 
 NS_ASSUME_NONNULL_END

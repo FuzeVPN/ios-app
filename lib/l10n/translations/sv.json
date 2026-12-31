@@ -27,22 +27,6 @@
     "nav_account": "Konto",
     "nav_settings": "Inställningar",
     "action_refresh": "Uppdatera",
-    "auth_tab_login": "Logga in",
-    "auth_tab_register": "Registrera dig",
-    "auth_stepAccount": "Konto",
-    "auth_stepIdentity": "Identitet",
-    "auth_stepAddress": "Adress och avtal",
-    "auth_stepProgress": "Steg {current} av {total}",
-    "@auth_stepProgress": {
-      "placeholders": {
-        "current": {
-          "type": "Object"
-        },
-        "total": {
-          "type": "Object"
-        }
-      }
-    },
     "auth_tagline": "Ditt VPN, enkelt gjort.",
     "auth_keysLocal": "Dina privata VPN-nycklar stannar på den här enheten.",
     "form_email": "E-postadress",
@@ -50,22 +34,9 @@
     "form_showPassword": "Visa lösenord",
     "form_hidePassword": "Dölj lösenord",
     "form_passwordMin": "8–72 UTF-8-byte. Vissa tecken använder mer än en byte.",
-    "form_firstName": "Förnamn",
-    "form_lastName": "Efternamn",
-    "form_phone": "Telefon (+33612345678)",
-    "form_address": "Adress",
-    "form_address2": "Adressrad 2 (valfritt)",
-    "form_postalCode": "Postnummer",
-    "form_city": "Ort",
-    "form_country": "Landskod (t.ex. FR)",
     "action_login": "Logga in",
-    "action_createAccount": "Skapa ett konto",
     "action_createMyAccount": "Skapa mitt konto",
-    "action_next": "Fortsätt",
-    "action_previous": "Tillbaka",
     "action_forgotPassword": "Glömt lösenordet?",
-    "auth_noAccount": "Har du inget konto än?",
-    "auth_requiredInformation": "Skapa ditt konto i tre steg.",
     "auth_termsPrefix": "Jag godkänner ",
     "auth_termsLink": "användarvillkoren",
     "auth_privacyPrefix": "Jag godkänner ",
@@ -75,7 +46,6 @@
     "validation_email": "Ange en giltig e-postadress.",
     "validation_password": "Lösenordet är för kort: minst 8 UTF-8-byte.",
     "validation_passwordTooLong": "Lösenordet är för långt: högst 72 UTF-8-byte.",
-    "validation_phone": "Använd internationellt format, till exempel +33612345678.",
     "validation_country": "Använd en landskod med två bokstäver, till exempel FR.",
     "passwordReset_title": "Återställ lösenord",
     "passwordReset_description": "Ange e-postadressen till ditt konto för att begära en länk för återställning av lösenordet.",

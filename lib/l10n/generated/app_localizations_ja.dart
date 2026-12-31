@@ -90,26 +90,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get action_refresh => '更新';
 
   @override
-  String get auth_tab_login => 'サインイン';
-
-  @override
-  String get auth_tab_register => '登録';
-
-  @override
-  String get auth_stepAccount => 'アカウント';
-
-  @override
-  String get auth_stepIdentity => '本人確認';
-
-  @override
-  String get auth_stepAddress => '住所と同意事項';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return '$current/$totalステップ';
-  }
-
-  @override
   String get auth_tagline => 'あなたのVPNを、もっとシンプルに。';
 
   @override
@@ -131,52 +111,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get form_passwordMin => 'UTF-8で8～72バイト。一部の文字は複数バイトを使用します。';
 
   @override
-  String get form_firstName => '名';
-
-  @override
-  String get form_lastName => '姓';
-
-  @override
-  String get form_phone => '電話番号（+33612345678）';
-
-  @override
-  String get form_address => '住所';
-
-  @override
-  String get form_address2 => '住所2（任意）';
-
-  @override
-  String get form_postalCode => '郵便番号';
-
-  @override
-  String get form_city => '市区町村';
-
-  @override
-  String get form_country => '国コード（例：FR）';
-
-  @override
   String get action_login => 'サインイン';
-
-  @override
-  String get action_createAccount => 'アカウントを作成';
 
   @override
   String get action_createMyAccount => '自分のアカウントを作成';
 
   @override
-  String get action_next => '続行';
-
-  @override
-  String get action_previous => '戻る';
-
-  @override
   String get action_forgotPassword => 'パスワードをお忘れですか？';
-
-  @override
-  String get auth_noAccount => 'まだアカウントをお持ちではありませんか？';
-
-  @override
-  String get auth_requiredInformation => '3つのステップでアカウントを作成します。';
 
   @override
   String get auth_termsPrefix => '次に同意します：';
@@ -204,9 +145,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get validation_passwordTooLong => 'パスワードが長すぎます：UTF-8で72バイト以下にしてください。';
-
-  @override
-  String get validation_phone => '国際形式を使用してください（例：+33612345678）。';
 
   @override
   String get validation_country => '2文字の国コードを使用してください（例：FR）。';

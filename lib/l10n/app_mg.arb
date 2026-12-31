@@ -25,22 +25,6 @@
   "nav_account": "Kaonty",
   "nav_settings": "Fikirana",
   "action_refresh": "Havaozy",
-  "auth_tab_login": "Hiditra",
-  "auth_tab_register": "Hisoratra anarana",
-  "auth_stepAccount": "Kaonty",
-  "auth_stepIdentity": "Mombamomba anareo",
-  "auth_stepAddress": "Adiresy sy fifanarahana",
-  "auth_stepProgress": "Dingana {current} amin’ny {total}",
-  "@auth_stepProgress": {
-    "placeholders": {
-      "current": {
-        "type": "Object"
-      },
-      "total": {
-        "type": "Object"
-      }
-    }
-  },
   "auth_tagline": "Ny VPN-nareo, natao ho tsotra.",
   "auth_keysLocal": "Ny fanalahidy VPN manokana dia mijanona amin’ity fitaovana ity ihany.",
   "form_email": "Adiresy e-mail",
@@ -48,22 +32,9 @@
   "form_showPassword": "Asehoy ny teny miafina",
   "form_hidePassword": "Afeno ny teny miafina",
   "form_passwordMin": "8–72 oktety UTF-8. Misy litera mampiasa oktety mihoatra ny iray.",
-  "form_firstName": "Anarana manokana",
-  "form_lastName": "Anarana fianakaviana",
-  "form_phone": "Telefaona (+33612345678)",
-  "form_address": "Adiresy",
-  "form_address2": "Adiresy, andalana faharoa (tsy voatery)",
-  "form_postalCode": "Kaody posta",
-  "form_city": "Tanàna",
-  "form_country": "Kaody firenena (ohatra: FR)",
   "action_login": "Hiditra",
-  "action_createAccount": "Mamorona kaonty",
   "action_createMyAccount": "Mamorona ny kaontiko",
-  "action_next": "Hanohy",
-  "action_previous": "Hiverina",
   "action_forgotPassword": "Very ny teny miafina?",
-  "auth_noAccount": "Tsy mbola manana kaonty ve ianareo?",
-  "auth_requiredInformation": "Mamorona ny kaontinareo amin’ny dingana telo.",
   "auth_termsPrefix": "Manaiky ny ",
   "auth_termsLink": "fepetra fampiasana",
   "auth_privacyPrefix": "Manaiky ny ",
@@ -73,7 +44,6 @@
   "validation_email": "Ampidiro adiresy e-mail mety.",
   "validation_password": "Fohy loatra ny teny miafina: 8 oktety UTF-8 farafahakeliny.",
   "validation_passwordTooLong": "Lava loatra ny teny miafina: 72 oktety UTF-8 farafahabetsany.",
-  "validation_phone": "Ampiasao ny endrika iraisam-pirenena, ohatra: +33612345678.",
   "validation_country": "Ampiasao kaody firenena misy litera roa, ohatra: FR.",
   "passwordReset_title": "Hamerina ny teny miafina",
   "passwordReset_description": "Ampidiro ny adiresy e-mail amin’ny kaonty mba hangatahana rohy hamerenana ny teny miafina.",

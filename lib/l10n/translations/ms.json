@@ -27,22 +27,6 @@
     "nav_account": "Akaun",
     "nav_settings": "Tetapan",
     "action_refresh": "Muat semula",
-    "auth_tab_login": "Log masuk",
-    "auth_tab_register": "Daftar",
-    "auth_stepAccount": "Akaun",
-    "auth_stepIdentity": "Identiti",
-    "auth_stepAddress": "Alamat dan perjanjian",
-    "auth_stepProgress": "Langkah {current} daripada {total}",
-    "@auth_stepProgress": {
-      "placeholders": {
-        "current": {
-          "type": "Object"
-        },
-        "total": {
-          "type": "Object"
-        }
-      }
-    },
     "auth_tagline": "VPN anda, dipermudahkan.",
     "auth_keysLocal": "Kunci VPN peribadi anda kekal pada peranti ini.",
     "form_email": "Alamat e-mel",
@@ -50,22 +34,9 @@
     "form_showPassword": "Tunjukkan kata laluan",
     "form_hidePassword": "Sembunyikan kata laluan",
     "form_passwordMin": "8–72 bait UTF-8. Sesetengah aksara menggunakan lebih daripada satu bait.",
-    "form_firstName": "Nama pertama",
-    "form_lastName": "Nama keluarga",
-    "form_phone": "Telefon (+33612345678)",
-    "form_address": "Alamat",
-    "form_address2": "Baris alamat 2 (pilihan)",
-    "form_postalCode": "Poskod",
-    "form_city": "Bandar",
-    "form_country": "Kod negara (contohnya FR)",
     "action_login": "Log masuk",
-    "action_createAccount": "Cipta akaun",
     "action_createMyAccount": "Cipta akaun saya",
-    "action_next": "Teruskan",
-    "action_previous": "Kembali",
     "action_forgotPassword": "Lupa kata laluan?",
-    "auth_noAccount": "Belum mempunyai akaun?",
-    "auth_requiredInformation": "Cipta akaun anda dalam tiga langkah.",
     "auth_termsPrefix": "Saya menerima ",
     "auth_termsLink": "syarat penggunaan",
     "auth_privacyPrefix": "Saya menerima ",
@@ -75,7 +46,6 @@
     "validation_email": "Masukkan alamat e-mel yang sah.",
     "validation_password": "Kata laluan terlalu pendek: sekurang-kurangnya 8 bait UTF-8.",
     "validation_passwordTooLong": "Kata laluan terlalu panjang: maksimum 72 bait UTF-8.",
-    "validation_phone": "Gunakan format antarabangsa, contohnya +33612345678.",
     "validation_country": "Gunakan kod negara dua huruf, contohnya FR.",
     "passwordReset_title": "Tetapkan semula kata laluan",
     "passwordReset_description": "Masukkan alamat e-mel akaun anda untuk meminta pautan tetapan semula kata laluan.",

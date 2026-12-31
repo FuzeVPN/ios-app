@@ -90,26 +90,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get action_refresh => '새로 고침';
 
   @override
-  String get auth_tab_login => '로그인';
-
-  @override
-  String get auth_tab_register => '가입';
-
-  @override
-  String get auth_stepAccount => '계정';
-
-  @override
-  String get auth_stepIdentity => '신원';
-
-  @override
-  String get auth_stepAddress => '주소 및 약관';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return '$current단계 / $total단계';
-  }
-
-  @override
   String get auth_tagline => '간편한 나만의 VPN.';
 
   @override
@@ -131,52 +111,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get form_passwordMin => 'UTF-8 기준 8~72바이트입니다. 일부 문자는 두 바이트 이상을 사용합니다.';
 
   @override
-  String get form_firstName => '이름';
-
-  @override
-  String get form_lastName => '성';
-
-  @override
-  String get form_phone => '전화번호 (+33612345678)';
-
-  @override
-  String get form_address => '주소';
-
-  @override
-  String get form_address2 => '주소 입력란 2(선택 사항)';
-
-  @override
-  String get form_postalCode => '우편번호';
-
-  @override
-  String get form_city => '도시';
-
-  @override
-  String get form_country => '국가 코드(예: FR)';
-
-  @override
   String get action_login => '로그인';
-
-  @override
-  String get action_createAccount => '계정 만들기';
 
   @override
   String get action_createMyAccount => '내 계정 만들기';
 
   @override
-  String get action_next => '계속';
-
-  @override
-  String get action_previous => '뒤로';
-
-  @override
   String get action_forgotPassword => '비밀번호를 잊으셨나요?';
-
-  @override
-  String get auth_noAccount => '아직 계정이 없으신가요?';
-
-  @override
-  String get auth_requiredInformation => '세 단계로 계정을 만드세요.';
 
   @override
   String get auth_termsPrefix => '다음에 동의합니다: ';
@@ -205,9 +146,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       '비밀번호가 너무 깁니다. UTF-8 기준 72바이트 이하여야 합니다.';
-
-  @override
-  String get validation_phone => '국제 형식을 사용하세요. 예: +33612345678';
 
   @override
   String get validation_country => '두 글자 국가 코드를 사용하세요. 예: FR';

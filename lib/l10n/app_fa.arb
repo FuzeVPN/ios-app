@@ -25,22 +25,6 @@
   "nav_account": "حساب",
   "nav_settings": "تنظیمات",
   "action_refresh": "تازه‌سازی",
-  "auth_tab_login": "ورود",
-  "auth_tab_register": "ثبت‌نام",
-  "auth_stepAccount": "حساب",
-  "auth_stepIdentity": "هویت",
-  "auth_stepAddress": "نشانی و توافق‌ها",
-  "auth_stepProgress": "مرحله {current} از {total}",
-  "@auth_stepProgress": {
-    "placeholders": {
-      "current": {
-        "type": "Object"
-      },
-      "total": {
-        "type": "Object"
-      }
-    }
-  },
   "auth_tagline": "وی‌پی‌ان شما، ساده و بی‌دردسر.",
   "auth_keysLocal": "کلیدهای خصوصی وی‌پی‌ان شما روی همین دستگاه باقی می‌مانند.",
   "form_email": "نشانی ایمیل",
@@ -48,22 +32,9 @@
   "form_showPassword": "نمایش گذرواژه",
   "form_hidePassword": "پنهان کردن گذرواژه",
   "form_passwordMin": "۸ تا ۷۲ بایت UTF-8. بعضی نویسه‌ها بیش از یک بایت مصرف می‌کنند.",
-  "form_firstName": "نام",
-  "form_lastName": "نام خانوادگی",
-  "form_phone": "تلفن (+33612345678)",
-  "form_address": "نشانی",
-  "form_address2": "خط دوم نشانی (اختیاری)",
-  "form_postalCode": "کد پستی",
-  "form_city": "شهر",
-  "form_country": "کد کشور (برای نمونه FR)",
   "action_login": "ورود",
-  "action_createAccount": "ایجاد حساب",
   "action_createMyAccount": "ایجاد حساب من",
-  "action_next": "ادامه",
-  "action_previous": "بازگشت",
   "action_forgotPassword": "گذرواژه را فراموش کرده‌اید؟",
-  "auth_noAccount": "هنوز حسابی ندارید؟",
-  "auth_requiredInformation": "حساب خود را در سه مرحله ایجاد کنید.",
   "auth_termsPrefix": "من موافقم با ",
   "auth_termsLink": "شرایط استفاده",
   "auth_privacyPrefix": "من موافقم با ",
@@ -73,7 +44,6 @@
   "validation_email": "یک نشانی ایمیل معتبر وارد کنید.",
   "validation_password": "گذرواژه بیش از حد کوتاه است: حداقل ۸ بایت UTF-8 لازم است.",
   "validation_passwordTooLong": "گذرواژه بیش از حد طولانی است: حداکثر ۷۲ بایت UTF-8 مجاز است.",
-  "validation_phone": "از قالب بین‌المللی استفاده کنید؛ برای نمونه +33612345678.",
   "validation_country": "از کد دوحرفی کشور استفاده کنید؛ برای نمونه FR.",
   "passwordReset_title": "بازنشانی گذرواژه",
   "passwordReset_description": "نشانی ایمیل حساب خود را وارد کنید تا پیوند بازنشانی گذرواژه برایتان ارسال شود.",

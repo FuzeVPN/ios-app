@@ -92,26 +92,6 @@ class AppLocalizationsAz extends AppLocalizations {
   String get action_refresh => 'Yeniləyin';
 
   @override
-  String get auth_tab_login => 'Daxil olun';
-
-  @override
-  String get auth_tab_register => 'Qeydiyyatdan keçin';
-
-  @override
-  String get auth_stepAccount => 'Hesab';
-
-  @override
-  String get auth_stepIdentity => 'Şəxsi məlumatlar';
-
-  @override
-  String get auth_stepAddress => 'Ünvan və razılıqlar';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'Addım $current / $total';
-  }
-
-  @override
   String get auth_tagline => 'VPN-iniz sadə və rahatdır.';
 
   @override
@@ -134,52 +114,13 @@ class AppLocalizationsAz extends AppLocalizations {
       '8–72 UTF-8 bayt. Bəzi simvollar birdən çox bayt tutur.';
 
   @override
-  String get form_firstName => 'Ad';
-
-  @override
-  String get form_lastName => 'Soyad';
-
-  @override
-  String get form_phone => 'Telefon (+33612345678)';
-
-  @override
-  String get form_address => 'Ünvan';
-
-  @override
-  String get form_address2 => 'Ünvanın 2-ci sətri (ixtiyari)';
-
-  @override
-  String get form_postalCode => 'Poçt indeksi';
-
-  @override
-  String get form_city => 'Şəhər';
-
-  @override
-  String get form_country => 'Ölkə kodu (məs., FR)';
-
-  @override
   String get action_login => 'Daxil olun';
-
-  @override
-  String get action_createAccount => 'Hesab yaradın';
 
   @override
   String get action_createMyAccount => 'Hesabımı yaradın';
 
   @override
-  String get action_next => 'Davam edin';
-
-  @override
-  String get action_previous => 'Geri';
-
-  @override
   String get action_forgotPassword => 'Parolu unutmusunuz?';
-
-  @override
-  String get auth_noAccount => 'Hələ hesabınız yoxdur?';
-
-  @override
-  String get auth_requiredInformation => 'Hesabınızı üç addımda yaradın.';
 
   @override
   String get auth_termsPrefix => 'Qəbul edirəm: ';
@@ -210,10 +151,6 @@ class AppLocalizationsAz extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'Parol çox uzundur: ən çox 72 UTF-8 bayt ola bilər.';
-
-  @override
-  String get validation_phone =>
-      'Beynəlxalq formatdan istifadə edin, məsələn, +33612345678.';
 
   @override
   String get validation_country =>

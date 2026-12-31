@@ -398,22 +398,6 @@ struct AmneziaWgConfiguration {
     func engineAllowedIps(ipv4Only: Bool) -> [String] {
         isDualStack && !ipv4Only ? ["0.0.0.0/0", "::/0"] : ["0.0.0.0/0"]
     }
-
-    /// The AuthorizeServer request of an AmneziaWG reconnect profile.
-    var authorizationRequest: ServerAuthorization.Request {
-        var request = ServerAuthorization.Request()
-        request.protocolKind = .wireguard
-        request.endpoint = endpoint
-        request.serverIdentity = serverPublicKey
-        request.addresses = [address]
-        request.allowedIps = ["0.0.0.0/0"]
-        if isDualStack {
-            request.addresses.append(addressIpv6)
-            request.allowedIps.append("::/0")
-        }
-        request.dns = dns
-        return request
-    }
 }
 
 // MARK: - Engine profiles

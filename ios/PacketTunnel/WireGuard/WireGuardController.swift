@@ -7,10 +7,9 @@
 // in WireGuardConnect.swift.
 //
 // Threading: requests arrive on the provider's serial work queue (connect,
-// reconnect, disconnect, suspend, identity notifications) or on its
-// concurrent status queue (trafficStatistics). Engine handles and runtime
-// state are guarded by `lock`; a generation counter makes every runtime
-// observation that raced with a stop harmless.
+// disconnect) or on its concurrent status queue (trafficStatistics). Engine
+// handles and runtime state are guarded by `lock`; a generation counter makes
+// every runtime observation that raced with a stop harmless.
 
 import Foundation
 import os
@@ -18,7 +17,6 @@ import NetworkExtension
 
 /// Provider services the controller relies on.
 struct WireGuardServices {
-    let trace: LocalTrace
     let resolver: DirectResolver
     let domainRoutes: SplitDomainRoutes
     let options: SessionOptionsStore
@@ -50,16 +48,6 @@ extension WireGuardPeerStats {
 }
 
 final class WireGuardController: EngineController {
-    struct ReconnectCache {
-        var configuration: WireGuardConfiguration
-        var binding: IdentityBinding
-    }
-
-    struct AmneziaWgCache {
-        var configuration: AmneziaWgConfiguration
-        var binding: IdentityBinding
-    }
-
     static let runtimePeriod: TimeInterval = 1
     static let settingsTimeout: TimeInterval = 20
 
@@ -79,14 +67,7 @@ final class WireGuardController: EngineController {
     var activePeer = WireGuardActivePeer()
     var peerHealthy: Bool?
     var lastStatus: EngineStatus?
-    var lastStatusAt: UInt64 = 0
-    var connectedAt: UInt64 = 0
-    var reconnectCount = 0
     var generation: UInt64 = 0
-    var diagnosticPhase = "unknown"
-    var cleanupState = "not_requested"
-    var reconnectCache: ReconnectCache?
-    var amneziaWgCache: AmneziaWgCache?
     var runtimeTimer: DispatchSourceTimer?
     var tunnelAddressing: TunnelAddressing?
     /// Path of the engine's last rebind decision (set at its start).
@@ -133,30 +114,10 @@ final class WireGuardController: EngineController {
             reply(connect(request, stealth: name == "connectStealth"))
         case "connectAmneziaWg":
             reply(connectAmneziaWg(request))
-        case "reconnect":
-            reply(reconnect(request))
-        case "disconnect", "suspendForMigration":
-            reply(enterStandby(request, migrating: name == "suspendForMigration"))
+        case "disconnect":
+            reply(enterStandby(request))
         case "trafficStatistics":
             reply(.success(request.id, trafficStatistics()))
-        case "resetIdentity", "recreateIdentityForAccount", "prepareIdentityForAccount":
-            // The application changed the WireGuard identity: a cached
-            // configuration must never reconnect with another key.
-            if name != "prepareIdentityForAccount" {
-                lock.lock()
-                reconnectCache = nil
-                lock.unlock()
-            }
-            reply(.success(request.id))
-        case "resetAmneziaWgIdentity":
-            if isAmneziaWgRunning {
-                reply(.failure(request.id, WireGuardFailure.tunnelActive.error()))
-            } else {
-                lock.lock()
-                amneziaWgCache = nil
-                lock.unlock()
-                reply(.success(request.id))
-            }
         case "prepareConnection", "prepareAmneziaWgConnection":
             // Handled by the provider (protection options and standby).
             reply(.success(request.id))
@@ -248,42 +209,6 @@ final class WireGuardController: EngineController {
         lock.unlock()
     }
 
-    func diagnosticSnapshot() -> [String: JSONValue] {
-        lock.lock()
-        defer { lock.unlock() }
-        let now = MonotonicClock.nowMs()
-        var result: [String: JSONValue] = [
-            "phase": .string(diagnosticPhase),
-            "cleanup_state": .string(cleanupState),
-            "reconnect_count": .int(Int64(min(reconnectCount, 1_000_000))),
-        ]
-        let running = tunnelHandle >= 0
-        // The version-1 report cannot name AmneziaWG.
-        result["protocol"] = .string(running && activeKind != .amneziawg ? "wireguard" : "unknown")
-        result["amneziawg"] = .bool(activeKind == .amneziawg)
-        var checks: [JSONValue] = []
-        if running, let status = lastStatus {
-            let limit: UInt64 = 604_800_000
-            let freshness = now &- lastStatusAt
-            if freshness <= limit { result["freshness_ms"] = .int(Int64(freshness)) }
-            let duration = now &- connectedAt
-            if connectedAt != 0 && duration <= limit { result["connection_duration_ms"] = .int(Int64(duration)) }
-            let maximumBytes: UInt64 = 9_007_199_254_740_991
-            if status.txBytes <= maximumBytes { result["bytes_sent"] = .int(Int64(status.txBytes)) }
-            if status.rxBytes <= maximumBytes { result["bytes_received"] = .int(Int64(status.rxBytes)) }
-            if status.handshake > 0 {
-                let nowUnix = UInt64(max(0, Date().timeIntervalSince1970))
-                let age = nowUnix >= status.handshake ? (nowUnix - status.handshake) * 1000 : 0
-                if age <= limit {
-                    result["handshake_age_ms"] = .int(Int64(age))
-                    checks.append(.object(["id": .string("handshake"), "result": .string("passed")]))
-                }
-            }
-        }
-        if !checks.isEmpty { result["checks"] = .array(checks) }
-        return result
-    }
-
     // MARK: Engine state
 
     /// Stops the WireGuard-family engines (tunnel first, then relay).
@@ -324,10 +249,6 @@ final class WireGuardController: EngineController {
         silentHandshakes = WireGuardSilentHandshakes()
         endInitialWatchLocked()
         generation &+= 1
-        if result.tunnel >= 0 || result.relay >= 0 {
-            cleanupState = "completed"
-            diagnosticPhase = "cleanup"
-        }
         return result
     }
 
@@ -412,7 +333,6 @@ final class WireGuardController: EngineController {
             }
             let now = MonotonicClock.nowMs()
             lastStatus = sample
-            lastStatusAt = now
             let healthy = activePeer.observe(stats, nowMs: now)
             peerHealthy = healthy
             // An initial freeze may already have started recovery. A local
@@ -523,7 +443,6 @@ final class WireGuardController: EngineController {
         }
         let now = MonotonicClock.nowMs()
         lastStatus = sample
-        lastStatusAt = now
         let healthy = activePeer.observe(stats, nowMs: now)
         peerHealthy = healthy
         return (healthy, sample)
@@ -597,20 +516,14 @@ final class WireGuardController: EngineController {
         }
     }
 
-    // MARK: Disconnect and suspend
+    // MARK: Disconnect
 
-    /// Both commands stop the engine and clear cached profiles. Only a
-    /// migration keeps ownership while the session is in standby.
-    private func enterStandby(_ request: TunnelRequest, migrating: Bool) -> TunnelReply {
-        lock.lock()
-        reconnectCache = nil
-        amneziaWgCache = nil
-        lock.unlock()
+    /// Stops the engine and releases the session, back in standby.
+    private func enterStandby(_ request: TunnelRequest) -> TunnelReply {
         stopEngines()
         services.domainRoutes.clear()
         host.updatePeerHealth(nil)
-        host.updateSession(owner: migrating ? services.sessionOwner() : .none,
-                           phase: .standby, engineRunning: false)
+        host.updateSession(owner: .none, phase: .standby, engineRunning: false)
         if let error = enterStandbyAndWait() {
             return .failure(request.id, WireGuardFailure.networkProtectionFailure(
                 osError: WireGuardController.osError(of: error)).error())

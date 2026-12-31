@@ -25,22 +25,6 @@
   "nav_account": "Akoon",
   "nav_settings": "Dejinta",
   "action_refresh": "Cusboonaysii",
-  "auth_tab_login": "Soo gal",
-  "auth_tab_register": "Samee akoon",
-  "auth_stepAccount": "Akoon",
-  "auth_stepIdentity": "Aqoonsi",
-  "auth_stepAddress": "Cinwaan iyo heshiisyo",
-  "auth_stepProgress": "Tallaabada {current} ka mid ah {total}",
-  "@auth_stepProgress": {
-    "placeholders": {
-      "current": {
-        "type": "Object"
-      },
-      "total": {
-        "type": "Object"
-      }
-    }
-  },
   "auth_tagline": "VPN-kaaga, si fudud.",
   "auth_keysLocal": "Furayaasha gaarka ah ee VPN-kaaga waxay ku sii jiraan aaladdan.",
   "form_email": "Cinwaanka iimaylka",
@@ -48,22 +32,9 @@
   "form_showPassword": "Muuji erayga sirta",
   "form_hidePassword": "Qari erayga sirta",
   "form_passwordMin": "8–72 bayt oo UTF-8 ah. Xarfaha qaarkood waxay isticmaalaan in ka badan hal bayt.",
-  "form_firstName": "Magaca koowaad",
-  "form_lastName": "Magaca dambe",
-  "form_phone": "Taleefan (+33612345678)",
-  "form_address": "Cinwaan",
-  "form_address2": "Cinwaanka khadka 2 (ikhtiyaari)",
-  "form_postalCode": "Koodhka boostada",
-  "form_city": "Magaalada",
-  "form_country": "Koodhka dalka (tusaale ahaan FR)",
   "action_login": "Soo gal",
-  "action_createAccount": "Samee akoon",
   "action_createMyAccount": "Samee akoonkayga",
-  "action_next": "Sii wad",
-  "action_previous": "Dib u noqo",
   "action_forgotPassword": "Ma illowday erayga sirta?",
-  "auth_noAccount": "Weli akoon ma lihid?",
-  "auth_requiredInformation": "Akoonkaaga ku samee saddex tallaabo.",
   "auth_termsPrefix": "Waan aqbalay ",
   "auth_termsLink": "shuruudaha isticmaalka",
   "auth_privacyPrefix": "Waan aqbalay ",
@@ -73,7 +44,6 @@
   "validation_email": "Geli cinwaan iimayl oo sax ah.",
   "validation_password": "Erayga sirta wuu gaaban yahay: ugu yaraan 8 bayt oo UTF-8 ah.",
   "validation_passwordTooLong": "Erayga sirta wuu dheer yahay: ugu badnaan 72 bayt oo UTF-8 ah.",
-  "validation_phone": "Isticmaal qaabka caalamiga ah, tusaale ahaan +33612345678.",
   "validation_country": "Isticmaal koodh dal oo laba xaraf ah, tusaale ahaan FR.",
   "passwordReset_title": "Dib u deji erayga sirta",
   "passwordReset_description": "Geli cinwaanka iimaylka ee akoonkaaga si aad u codsato xiriir lagu dib u dejiyo erayga sirta.",

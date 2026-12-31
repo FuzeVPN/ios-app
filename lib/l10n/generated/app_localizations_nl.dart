@@ -92,26 +92,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get action_refresh => 'Vernieuwen';
 
   @override
-  String get auth_tab_login => 'Aanmelden';
-
-  @override
-  String get auth_tab_register => 'Registreren';
-
-  @override
-  String get auth_stepAccount => 'Account';
-
-  @override
-  String get auth_stepIdentity => 'Identiteit';
-
-  @override
-  String get auth_stepAddress => 'Adres en overeenkomsten';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'Stap $current van $total';
-  }
-
-  @override
   String get auth_tagline => 'Je VPN, eenvoudig gemaakt.';
 
   @override
@@ -135,52 +115,13 @@ class AppLocalizationsNl extends AppLocalizations {
       '8–72 UTF-8-bytes. Sommige tekens gebruiken meer dan één byte.';
 
   @override
-  String get form_firstName => 'Voornaam';
-
-  @override
-  String get form_lastName => 'Achternaam';
-
-  @override
-  String get form_phone => 'Telefoon (+33612345678)';
-
-  @override
-  String get form_address => 'Adres';
-
-  @override
-  String get form_address2 => 'Adresregel 2 (optioneel)';
-
-  @override
-  String get form_postalCode => 'Postcode';
-
-  @override
-  String get form_city => 'Plaats';
-
-  @override
-  String get form_country => 'Landcode (bijv. FR)';
-
-  @override
   String get action_login => 'Aanmelden';
-
-  @override
-  String get action_createAccount => 'Account aanmaken';
 
   @override
   String get action_createMyAccount => 'Mijn account aanmaken';
 
   @override
-  String get action_next => 'Doorgaan';
-
-  @override
-  String get action_previous => 'Terug';
-
-  @override
   String get action_forgotPassword => 'Wachtwoord vergeten?';
-
-  @override
-  String get auth_noAccount => 'Heb je nog geen account?';
-
-  @override
-  String get auth_requiredInformation => 'Maak je account aan in drie stappen.';
 
   @override
   String get auth_termsPrefix => 'Ik accepteer de ';
@@ -211,10 +152,6 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'Wachtwoord is te lang: maximaal 72 UTF-8-bytes.';
-
-  @override
-  String get validation_phone =>
-      'Gebruik de internationale notatie, bijvoorbeeld +33612345678.';
 
   @override
   String get validation_country =>

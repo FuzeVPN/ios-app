@@ -80,3 +80,12 @@ final class WireGuardProbe {
         lock.unlock()
     }
 }
+
+/// Numeric address text to a Network.framework host.
+enum IPAddressParser {
+    static func address(_ text: String) -> Network.NWEndpoint.Host? {
+        if let v4 = IPv4Address(text) { return .ipv4(v4) }
+        if let v6 = IPv6Address(text) { return .ipv6(v6) }
+        return nil
+    }
+}

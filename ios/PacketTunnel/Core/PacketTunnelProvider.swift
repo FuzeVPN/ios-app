@@ -7,7 +7,6 @@
 
 import Darwin
 import Foundation
-import Network
 import NetworkExtension
 import os
 
@@ -15,7 +14,6 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
     static let settingsTimeout: TimeInterval = 20
     static let stopTimeout: TimeInterval = 10
 
-    let localTrace: LocalTrace
     let options = SessionOptionsStore(SessionProtection.failClosed)
     let cancellation = ConnectCancellation()
     let recovery = WireGuardRecovery()
@@ -27,8 +25,6 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
     private let settingsQueue = TunnelSettingsQueue()
 
     // Created once in init, after super.init (they refer to the provider).
-    private(set) var resolver: DirectResolver!
-    private(set) var relay: ApiRelay!
     private(set) var domainRoutes: SplitDomainRoutes!
     private(set) var wireGuard: WireGuardController!
     private(set) var openVpn: OpenVpnController!
@@ -53,28 +49,19 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
     private var lastStandbyPlan: RoutePlan?
     private var settingsGeneration: UInt64 = 0
     private var prepared = false
-    private(set) var appliedDns: [String] = []
-    /// Interface addresses of the last settings applied without error.
-    private(set) var appliedIpv4: [String] = []
-    private(set) var appliedIpv6: [String] = []
     private var cachedUtun: Int32 = -1
-    var apiAddresses: (addresses: [String], at: UInt64)?
     /// "wireguard" or "openvpn" while a cancellable request is served.
     var cancellableFamily: String?
 
     override init() {
         // Some engine sockets are written from native threads.
         _ = signal(SIGPIPE, SIG_IGN)
-        let directory = ExtensionStorage.directory()
-        localTrace = LocalTrace(directory: directory)
         super.init()
+        Self.removeConnectionHistory()
         let resolver = DirectResolver(interfaceIndex: { [unowned self] in self.physicalInterfaceIndex() })
-        self.resolver = resolver
-        relay = ApiRelay(physicalInterface: { [unowned self] in self.pathObserver.physicalInterface })
         domainRoutes = SplitDomainRoutes(resolver: resolver)
         openVpn = OpenVpnController(host: self)
         wireGuard = WireGuardController(host: self, services: WireGuardServices(
-            trace: localTrace,
             resolver: resolver,
             domainRoutes: domainRoutes,
             options: options,
@@ -89,6 +76,18 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
             recoverFrozen: { [unowned self] in self.recoverFrozen($0, $1, $2) },
             unblockOwner: { [unowned self] in self.unblockOwner($0) }
         ))
+    }
+
+    /// Earlier versions left a history of connections there that nothing
+    /// read. The folder next to it is the store of the application.
+    private static func removeConnectionHistory() {
+        DispatchQueue.global(qos: .utility).async {
+            let manager = FileManager.default
+            guard let group = Bundle.main.object(forInfoDictionaryKey: "FuzeAppGroup") as? String, !group.isEmpty,
+                  let base = manager.containerURL(forSecurityApplicationGroupIdentifier: group) else { return }
+            try? manager.removeItem(at: base.appendingPathComponent(
+                "Library/Application Support/FuzeTunnel", isDirectory: true))
+        }
     }
 
     var controllers: [EngineController] { [wireGuard, openVpn] }
@@ -159,11 +158,6 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
         }
     }
 
-    func utunInterfaceName() -> String? {
-        guard let fd = utunFileDescriptor() else { return nil }
-        return PacketTunnelProvider.interfaceName(of: fd)
-    }
-
     func applyNetworkSettings(_ settings: NEPacketTunnelNetworkSettings?, completion: @escaping (Error?) -> Void) {
         applySerialized(settings, completion: completion)
     }
@@ -225,9 +219,6 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
                 completion(cancelled)
                 return
             }
-            self.appliedDns = settings?.dnsSettings?.servers ?? []
-            self.appliedIpv4 = settings?.ipv4Settings?.addresses ?? []
-            self.appliedIpv6 = settings?.ipv6Settings?.addresses ?? []
             self.lastStandbyPlan = standby
             if standby != nil {
                 self.phase = .standby
@@ -285,11 +276,6 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
             if let fd = utunFileDescriptor() { drain.start(fileDescriptor: fd) }
         } else {
             drain.stop()
-        }
-        if newPhase == .tunnel {
-            // The control plane is reachable through the tunnel again.
-            relay.deactivate()
-            clearApiAddresses()
         }
     }
 
@@ -374,10 +360,6 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
         if stalled { recoverSilence() }
     }
 
-    func trace(area: String, event: String, code: String?) {
-        localTrace.record(area: area, event: event, code: code)
-    }
-
     func engineDidStopUnexpectedly(owner stoppedOwner: TunnelOwner, error: TunnelError) {
         stateLock.lock()
         guard !stopping, owner == stoppedOwner, engineRunning else {
@@ -444,16 +426,12 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
             return
         }
         FuzeEngine.installLogger()
-        localTrace.stage("broker_ready")
         stateLock.lock()
         stopping = false
         settingsGeneration &+= 1
         prepared = false
         cachedUtun = -1
         lastStandbyPlan = nil
-        appliedDns = []
-        appliedIpv4 = []
-        appliedIpv6 = []
         owner = .none
         phase = .standby
         engineRunning = false
@@ -466,7 +444,6 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
             // A change of IPv6 support alone keeps the WireGuard family's
             // sockets and Stealth's connections: no rebind, no recovery.
             if self.wireGuard.pathDidChange(wake: false) { self.recoverPath() }
-            self.clearApiAddresses()
         }
         workQueue.async { [weak self] in
             guard let self = self else {
@@ -497,7 +474,6 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
     }
 
     override func stopTunnel(with reason: NEProviderStopReason, completionHandler: @escaping () -> Void) {
-        localTrace.stage("shutdown_pending")
         stateLock.lock()
         stopping = true
         stateLock.unlock()
@@ -510,9 +486,8 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
         DispatchQueue.global(qos: .userInitiated).async { [self] in
             let stage = TunnelShutdown.finalStage(controllers, timeout: Self.stopTimeout, cleanup: FuzeEngine.stopAll)
             drain.stop()
-            relay.deactivate(release: true)
             domainRoutes.clear()
-            localTrace.stage(stage)
+            TunnelLog.provider.notice("provider \(stage, privacy: .public)")
             completionHandler()
         }
     }
@@ -529,7 +504,6 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
     }
 
     override func wake() {
-        clearApiAddresses()
         openVpn.systemDidWake()
         // A wake on the same network keeps the WireGuard family's sockets
         // and Stealth's REALITY connections: no rebind, no recovery, unless
@@ -543,13 +517,5 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
         receiveAppMessage(messageData) { reply in
             completionHandler?(reply.encoded())
         }
-    }
-
-    // MARK: API addresses
-
-    func clearApiAddresses() {
-        stateLock.lock()
-        apiAddresses = nil
-        stateLock.unlock()
     }
 }

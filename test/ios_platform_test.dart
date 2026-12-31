@@ -439,10 +439,7 @@ void main() {
         });
         final profile = await DeviceProfile.load();
         await tester.pumpWidget(
-          _app(
-            AuthenticationPage(controller: controller, loginOnly: true),
-            device: profile,
-          ),
+          _app(AuthenticationPage(controller: controller), device: profile),
         );
         await tester.pumpAndSettle();
         expect(find.text('iOS'), findsOneWidget);

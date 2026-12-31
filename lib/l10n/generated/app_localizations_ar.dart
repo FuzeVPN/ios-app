@@ -92,26 +92,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get action_refresh => 'تحديث';
 
   @override
-  String get auth_tab_login => 'تسجيل الدخول';
-
-  @override
-  String get auth_tab_register => 'إنشاء حساب';
-
-  @override
-  String get auth_stepAccount => 'الحساب';
-
-  @override
-  String get auth_stepIdentity => 'الهوية';
-
-  @override
-  String get auth_stepAddress => 'العنوان والموافقات';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'الخطوة $current من $total';
-  }
-
-  @override
   String get auth_tagline => 'VPN الخاص بك، أصبح بسيطًا.';
 
   @override
@@ -134,52 +114,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'من 8 إلى 72 بايتًا بترميز UTF-8. تستخدم بعض الأحرف أكثر من بايت واحد.';
 
   @override
-  String get form_firstName => 'الاسم الأول';
-
-  @override
-  String get form_lastName => 'اسم العائلة';
-
-  @override
-  String get form_phone => 'الهاتف (+33612345678)';
-
-  @override
-  String get form_address => 'العنوان';
-
-  @override
-  String get form_address2 => 'سطر العنوان 2 (اختياري)';
-
-  @override
-  String get form_postalCode => 'الرمز البريدي';
-
-  @override
-  String get form_city => 'المدينة';
-
-  @override
-  String get form_country => 'رمز الدولة (مثل FR)';
-
-  @override
   String get action_login => 'تسجيل الدخول';
-
-  @override
-  String get action_createAccount => 'إنشاء حساب';
 
   @override
   String get action_createMyAccount => 'إنشاء حسابي';
 
   @override
-  String get action_next => 'متابعة';
-
-  @override
-  String get action_previous => 'رجوع';
-
-  @override
   String get action_forgotPassword => 'هل نسيت كلمة المرور؟';
-
-  @override
-  String get auth_noAccount => 'أليس لديك حساب بعد؟';
-
-  @override
-  String get auth_requiredInformation => 'أنشئ حسابك في ثلاث خطوات.';
 
   @override
   String get auth_termsPrefix => 'أوافق على ';
@@ -209,9 +150,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'كلمة المرور طويلة جدًا: يجب ألا تزيد على 72 بايتًا بترميز UTF-8.';
-
-  @override
-  String get validation_phone => 'استخدم الصيغة الدولية، مثل ‎+33612345678.';
 
   @override
   String get validation_country => 'استخدم رمز دولة من حرفين، مثل FR.';

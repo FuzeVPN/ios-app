@@ -92,26 +92,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get action_refresh => 'Segarkan';
 
   @override
-  String get auth_tab_login => 'Masuk';
-
-  @override
-  String get auth_tab_register => 'Daftar';
-
-  @override
-  String get auth_stepAccount => 'Akun';
-
-  @override
-  String get auth_stepIdentity => 'Identitas';
-
-  @override
-  String get auth_stepAddress => 'Alamat dan persetujuan';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'Langkah $current dari $total';
-  }
-
-  @override
   String get auth_tagline => 'VPN Anda, dibuat sederhana.';
 
   @override
@@ -135,52 +115,13 @@ class AppLocalizationsId extends AppLocalizations {
       '8–72 byte UTF-8. Beberapa karakter menggunakan lebih dari satu byte.';
 
   @override
-  String get form_firstName => 'Nama depan';
-
-  @override
-  String get form_lastName => 'Nama belakang';
-
-  @override
-  String get form_phone => 'Telepon (+33612345678)';
-
-  @override
-  String get form_address => 'Alamat';
-
-  @override
-  String get form_address2 => 'Baris alamat 2 (opsional)';
-
-  @override
-  String get form_postalCode => 'Kode pos';
-
-  @override
-  String get form_city => 'Kota';
-
-  @override
-  String get form_country => 'Kode negara (misalnya FR)';
-
-  @override
   String get action_login => 'Masuk';
-
-  @override
-  String get action_createAccount => 'Buat akun';
 
   @override
   String get action_createMyAccount => 'Buat akun saya';
 
   @override
-  String get action_next => 'Lanjutkan';
-
-  @override
-  String get action_previous => 'Kembali';
-
-  @override
   String get action_forgotPassword => 'Lupa kata sandi?';
-
-  @override
-  String get auth_noAccount => 'Belum memiliki akun?';
-
-  @override
-  String get auth_requiredInformation => 'Buat akun Anda dalam tiga langkah.';
 
   @override
   String get auth_termsPrefix => 'Saya menerima ';
@@ -211,10 +152,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'Kata sandi terlalu panjang: maksimal 72 byte UTF-8.';
-
-  @override
-  String get validation_phone =>
-      'Gunakan format internasional, misalnya +33612345678.';
 
   @override
   String get validation_country =>

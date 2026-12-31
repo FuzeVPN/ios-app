@@ -27,22 +27,6 @@
     "nav_account": "Hesab",
     "nav_settings": "Ayarlar",
     "action_refresh": "Yeniləyin",
-    "auth_tab_login": "Daxil olun",
-    "auth_tab_register": "Qeydiyyatdan keçin",
-    "auth_stepAccount": "Hesab",
-    "auth_stepIdentity": "Şəxsi məlumatlar",
-    "auth_stepAddress": "Ünvan və razılıqlar",
-    "auth_stepProgress": "Addım {current} / {total}",
-    "@auth_stepProgress": {
-      "placeholders": {
-        "current": {
-          "type": "Object"
-        },
-        "total": {
-          "type": "Object"
-        }
-      }
-    },
     "auth_tagline": "VPN-iniz sadə və rahatdır.",
     "auth_keysLocal": "Şəxsi VPN açarlarınız bu cihazda qalır.",
     "form_email": "E-poçt ünvanı",
@@ -50,22 +34,9 @@
     "form_showPassword": "Parolu göstərin",
     "form_hidePassword": "Parolu gizlədin",
     "form_passwordMin": "8–72 UTF-8 bayt. Bəzi simvollar birdən çox bayt tutur.",
-    "form_firstName": "Ad",
-    "form_lastName": "Soyad",
-    "form_phone": "Telefon (+33612345678)",
-    "form_address": "Ünvan",
-    "form_address2": "Ünvanın 2-ci sətri (ixtiyari)",
-    "form_postalCode": "Poçt indeksi",
-    "form_city": "Şəhər",
-    "form_country": "Ölkə kodu (məs., FR)",
     "action_login": "Daxil olun",
-    "action_createAccount": "Hesab yaradın",
     "action_createMyAccount": "Hesabımı yaradın",
-    "action_next": "Davam edin",
-    "action_previous": "Geri",
     "action_forgotPassword": "Parolu unutmusunuz?",
-    "auth_noAccount": "Hələ hesabınız yoxdur?",
-    "auth_requiredInformation": "Hesabınızı üç addımda yaradın.",
     "auth_termsPrefix": "Qəbul edirəm: ",
     "auth_termsLink": "istifadə şərtləri",
     "auth_privacyPrefix": "Qəbul edirəm: ",
@@ -75,7 +46,6 @@
     "validation_email": "Düzgün e-poçt ünvanı daxil edin.",
     "validation_password": "Parol çox qısadır: ən azı 8 UTF-8 bayt olmalıdır.",
     "validation_passwordTooLong": "Parol çox uzundur: ən çox 72 UTF-8 bayt ola bilər.",
-    "validation_phone": "Beynəlxalq formatdan istifadə edin, məsələn, +33612345678.",
     "validation_country": "İki hərfli ölkə kodundan istifadə edin, məsələn, FR.",
     "passwordReset_title": "Parolu sıfırlayın",
     "passwordReset_description": "Parol sıfırlama keçidini istəmək üçün hesabınızın e-poçt ünvanını daxil edin.",

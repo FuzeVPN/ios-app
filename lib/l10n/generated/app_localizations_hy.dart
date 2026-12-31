@@ -92,26 +92,6 @@ class AppLocalizationsHy extends AppLocalizations {
   String get action_refresh => 'Թարմացնել';
 
   @override
-  String get auth_tab_login => 'Մուտք գործել';
-
-  @override
-  String get auth_tab_register => 'Գրանցվել';
-
-  @override
-  String get auth_stepAccount => 'Հաշիվ';
-
-  @override
-  String get auth_stepIdentity => 'Ինքնություն';
-
-  @override
-  String get auth_stepAddress => 'Հասցե և համաձայնություններ';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'Քայլ $current / $total';
-  }
-
-  @override
   String get auth_tagline => 'Ձեր VPN-ը՝ պարզ և հարմար։';
 
   @override
@@ -135,52 +115,13 @@ class AppLocalizationsHy extends AppLocalizations {
       '8–72 UTF-8 բայթ։ Որոշ նիշեր զբաղեցնում են մեկից ավելի բայթ։';
 
   @override
-  String get form_firstName => 'Անուն';
-
-  @override
-  String get form_lastName => 'Ազգանուն';
-
-  @override
-  String get form_phone => 'Հեռախոս (+33612345678)';
-
-  @override
-  String get form_address => 'Հասցե';
-
-  @override
-  String get form_address2 => 'Հասցեի լրացուցիչ տող (ոչ պարտադիր)';
-
-  @override
-  String get form_postalCode => 'Փոստային ինդեքս';
-
-  @override
-  String get form_city => 'Քաղաք';
-
-  @override
-  String get form_country => 'Երկրի կոդ (օրինակ՝ FR)';
-
-  @override
   String get action_login => 'Մուտք գործել';
-
-  @override
-  String get action_createAccount => 'Ստեղծել հաշիվ';
 
   @override
   String get action_createMyAccount => 'Ստեղծել իմ հաշիվը';
 
   @override
-  String get action_next => 'Շարունակել';
-
-  @override
-  String get action_previous => 'Հետ';
-
-  @override
   String get action_forgotPassword => 'Մոռացե՞լ եք գաղտնաբառը';
-
-  @override
-  String get auth_noAccount => 'Դեռ հաշիվ չունե՞ք';
-
-  @override
-  String get auth_requiredInformation => 'Ստեղծեք ձեր հաշիվը երեք քայլով։';
 
   @override
   String get auth_termsPrefix => 'Ես ընդունում եմ ';
@@ -211,10 +152,6 @@ class AppLocalizationsHy extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'Գաղտնաբառը շատ երկար է։ Թույլատրվում է առավելագույնը 72 UTF-8 բայթ։';
-
-  @override
-  String get validation_phone =>
-      'Օգտագործեք միջազգային ձևաչափ, օրինակ՝ +33612345678։';
 
   @override
   String get validation_country =>

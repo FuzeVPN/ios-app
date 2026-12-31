@@ -27,22 +27,6 @@
     "nav_account": "Cont",
     "nav_settings": "Setări",
     "action_refresh": "Reîmprospătează",
-    "auth_tab_login": "Autentificare",
-    "auth_tab_register": "Înregistrare",
-    "auth_stepAccount": "Cont",
-    "auth_stepIdentity": "Identitate",
-    "auth_stepAddress": "Adresă și acorduri",
-    "auth_stepProgress": "Pasul {current} din {total}",
-    "@auth_stepProgress": {
-      "placeholders": {
-        "current": {
-          "type": "Object"
-        },
-        "total": {
-          "type": "Object"
-        }
-      }
-    },
     "auth_tagline": "VPN-ul tău, simplificat.",
     "auth_keysLocal": "Cheile tale VPN private rămân pe acest dispozitiv.",
     "form_email": "Adresă de e-mail",
@@ -50,22 +34,9 @@
     "form_showPassword": "Afișează parola",
     "form_hidePassword": "Ascunde parola",
     "form_passwordMin": "8–72 de octeți UTF-8. Unele caractere folosesc mai mult de un octet.",
-    "form_firstName": "Prenume",
-    "form_lastName": "Nume",
-    "form_phone": "Telefon (+33612345678)",
-    "form_address": "Adresă",
-    "form_address2": "A doua linie a adresei (opțional)",
-    "form_postalCode": "Cod poștal",
-    "form_city": "Oraș",
-    "form_country": "Codul țării (de ex. FR)",
     "action_login": "Autentificare",
-    "action_createAccount": "Creează un cont",
     "action_createMyAccount": "Creează-mi contul",
-    "action_next": "Continuă",
-    "action_previous": "Înapoi",
     "action_forgotPassword": "Ai uitat parola?",
-    "auth_noAccount": "Nu ai încă un cont?",
-    "auth_requiredInformation": "Creează-ți contul în trei pași.",
     "auth_termsPrefix": "Accept ",
     "auth_termsLink": "termenii de utilizare",
     "auth_privacyPrefix": "Accept ",
@@ -75,7 +46,6 @@
     "validation_email": "Introdu o adresă de e-mail validă.",
     "validation_password": "Parola este prea scurtă: cel puțin 8 octeți UTF-8.",
     "validation_passwordTooLong": "Parola este prea lungă: cel mult 72 de octeți UTF-8.",
-    "validation_phone": "Folosește formatul internațional, de exemplu +33612345678.",
     "validation_country": "Folosește un cod de țară din două litere, de exemplu FR.",
     "passwordReset_title": "Resetează parola",
     "passwordReset_description": "Introdu adresa de e-mail a contului pentru a solicita un link de resetare a parolei.",

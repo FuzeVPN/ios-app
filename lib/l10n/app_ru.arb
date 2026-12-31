@@ -25,22 +25,6 @@
   "nav_account": "Учётная запись",
   "nav_settings": "Настройки",
   "action_refresh": "Обновить",
-  "auth_tab_login": "Войти",
-  "auth_tab_register": "Зарегистрироваться",
-  "auth_stepAccount": "Учётная запись",
-  "auth_stepIdentity": "Личность",
-  "auth_stepAddress": "Адрес и соглашения",
-  "auth_stepProgress": "Шаг {current} из {total}",
-  "@auth_stepProgress": {
-    "placeholders": {
-      "current": {
-        "type": "Object"
-      },
-      "total": {
-        "type": "Object"
-      }
-    }
-  },
   "auth_tagline": "Ваш VPN — это просто.",
   "auth_keysLocal": "Ваши закрытые ключи VPN остаются на этом устройстве.",
   "form_email": "Адрес электронной почты",
@@ -48,22 +32,9 @@
   "form_showPassword": "Показать пароль",
   "form_hidePassword": "Скрыть пароль",
   "form_passwordMin": "8–72 байта UTF-8. Некоторые символы занимают больше одного байта.",
-  "form_firstName": "Имя",
-  "form_lastName": "Фамилия",
-  "form_phone": "Телефон (+33612345678)",
-  "form_address": "Адрес",
-  "form_address2": "Дополнительная строка адреса (необязательно)",
-  "form_postalCode": "Почтовый индекс",
-  "form_city": "Город",
-  "form_country": "Код страны (например, FR)",
   "action_login": "Войти",
-  "action_createAccount": "Создать учётную запись",
   "action_createMyAccount": "Создать мою учётную запись",
-  "action_next": "Продолжить",
-  "action_previous": "Назад",
   "action_forgotPassword": "Забыли пароль?",
-  "auth_noAccount": "У вас ещё нет учётной записи?",
-  "auth_requiredInformation": "Создайте учётную запись за три шага.",
   "auth_termsPrefix": "Я принимаю ",
   "auth_termsLink": "условия использования",
   "auth_privacyPrefix": "Я принимаю ",
@@ -73,7 +44,6 @@
   "validation_email": "Введите действительный адрес электронной почты.",
   "validation_password": "Пароль слишком короткий: не менее 8 байт UTF-8.",
   "validation_passwordTooLong": "Пароль слишком длинный: не более 72 байт UTF-8.",
-  "validation_phone": "Используйте международный формат, например +33612345678.",
   "validation_country": "Используйте двухбуквенный код страны, например FR.",
   "passwordReset_title": "Сброс пароля",
   "passwordReset_description": "Введите адрес электронной почты своей учётной записи, чтобы запросить ссылку для сброса пароля.",

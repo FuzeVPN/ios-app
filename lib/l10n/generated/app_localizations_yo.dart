@@ -92,26 +92,6 @@ class AppLocalizationsYo extends AppLocalizations {
   String get action_refresh => 'Sọdọ̀tun';
 
   @override
-  String get auth_tab_login => 'Wọlé';
-
-  @override
-  String get auth_tab_register => 'Forúkọsílẹ̀';
-
-  @override
-  String get auth_stepAccount => 'Àkántì';
-
-  @override
-  String get auth_stepIdentity => 'Ìdánimọ̀';
-
-  @override
-  String get auth_stepAddress => 'Àdírẹ́sì àti àwọn àdéhùn';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'Ìgbésẹ̀ $current nínú $total';
-  }
-
-  @override
   String get auth_tagline => 'VPN yín, ní ọ̀nà tó rọrùn.';
 
   @override
@@ -135,52 +115,13 @@ class AppLocalizationsYo extends AppLocalizations {
       '8 sí 72 báìtì UTF-8. Àwọn àmì kan gba ju báìtì kan lọ.';
 
   @override
-  String get form_firstName => 'Orúkọ àkọ́kọ́';
-
-  @override
-  String get form_lastName => 'Orúkọ ìdílé';
-
-  @override
-  String get form_phone => 'Fóònù (+33612345678)';
-
-  @override
-  String get form_address => 'Àdírẹ́sì';
-
-  @override
-  String get form_address2 => 'Àfikún àdírẹ́sì (kò ṣe dandan)';
-
-  @override
-  String get form_postalCode => 'Kóòdù ìfìwéránṣẹ́';
-
-  @override
-  String get form_city => 'Ìlú';
-
-  @override
-  String get form_country => 'Kóòdù orílẹ̀-èdè (fún àpẹẹrẹ FR)';
-
-  @override
   String get action_login => 'Wọlé';
-
-  @override
-  String get action_createAccount => 'Ṣẹ̀dá àkántì';
 
   @override
   String get action_createMyAccount => 'Ṣẹ̀dá àkántì mi';
 
   @override
-  String get action_next => 'Tẹ̀síwájú';
-
-  @override
-  String get action_previous => 'Padà';
-
-  @override
   String get action_forgotPassword => 'Ṣé ẹ ti gbàgbé ọ̀rọ̀ aṣínà?';
-
-  @override
-  String get auth_noAccount => 'Ẹ ò tíì ní àkántì?';
-
-  @override
-  String get auth_requiredInformation => 'Ẹ ṣẹ̀dá àkántì yín ní ìgbésẹ̀ mẹ́ta.';
 
   @override
   String get auth_termsPrefix => 'Mo gbà ';
@@ -211,9 +152,6 @@ class AppLocalizationsYo extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'Ọ̀rọ̀ aṣínà gùn jù: kò ju 72 báìtì UTF-8 lọ.';
-
-  @override
-  String get validation_phone => 'Ẹ lo ìlànà àgbáyé, fún àpẹẹrẹ +33612345678.';
 
   @override
   String get validation_country =>

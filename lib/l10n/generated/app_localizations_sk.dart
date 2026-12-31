@@ -92,26 +92,6 @@ class AppLocalizationsSk extends AppLocalizations {
   String get action_refresh => 'Obnoviť';
 
   @override
-  String get auth_tab_login => 'Prihlásiť sa';
-
-  @override
-  String get auth_tab_register => 'Registrácia';
-
-  @override
-  String get auth_stepAccount => 'Účet';
-
-  @override
-  String get auth_stepIdentity => 'Identita';
-
-  @override
-  String get auth_stepAddress => 'Adresa a súhlasy';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'Krok $current z $total';
-  }
-
-  @override
   String get auth_tagline => 'Vaša VPN, jednoducho.';
 
   @override
@@ -135,52 +115,13 @@ class AppLocalizationsSk extends AppLocalizations {
       '8–72 bajtov UTF-8. Niektoré znaky zaberajú viac ako jeden bajt.';
 
   @override
-  String get form_firstName => 'Meno';
-
-  @override
-  String get form_lastName => 'Priezvisko';
-
-  @override
-  String get form_phone => 'Telefón (+33612345678)';
-
-  @override
-  String get form_address => 'Adresa';
-
-  @override
-  String get form_address2 => 'Doplnok k adrese (nepovinné)';
-
-  @override
-  String get form_postalCode => 'PSČ';
-
-  @override
-  String get form_city => 'Mesto';
-
-  @override
-  String get form_country => 'Kód krajiny (napr. FR)';
-
-  @override
   String get action_login => 'Prihlásiť sa';
-
-  @override
-  String get action_createAccount => 'Vytvoriť účet';
 
   @override
   String get action_createMyAccount => 'Vytvoriť môj účet';
 
   @override
-  String get action_next => 'Pokračovať';
-
-  @override
-  String get action_previous => 'Späť';
-
-  @override
   String get action_forgotPassword => 'Zabudli ste heslo?';
-
-  @override
-  String get auth_noAccount => 'Ešte nemáte účet?';
-
-  @override
-  String get auth_requiredInformation => 'Vytvorte si účet v troch krokoch.';
 
   @override
   String get auth_termsPrefix => 'Súhlasím s ';
@@ -211,10 +152,6 @@ class AppLocalizationsSk extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'Heslo je príliš dlhé: môže mať najviac 72 bajtov UTF-8.';
-
-  @override
-  String get validation_phone =>
-      'Použite medzinárodný formát, napríklad +33612345678.';
 
   @override
   String get validation_country =>

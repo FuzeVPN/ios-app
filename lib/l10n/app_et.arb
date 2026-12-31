@@ -25,22 +25,6 @@
   "nav_account": "Konto",
   "nav_settings": "Seaded",
   "action_refresh": "Värskenda",
-  "auth_tab_login": "Logi sisse",
-  "auth_tab_register": "Registreeru",
-  "auth_stepAccount": "Konto",
-  "auth_stepIdentity": "Isikuandmed",
-  "auth_stepAddress": "Aadress ja nõusolekud",
-  "auth_stepProgress": "Samm {current} / {total}",
-  "@auth_stepProgress": {
-    "placeholders": {
-      "current": {
-        "type": "Object"
-      },
-      "total": {
-        "type": "Object"
-      }
-    }
-  },
   "auth_tagline": "Sinu VPN, lihtsaks tehtud.",
   "auth_keysLocal": "Sinu privaatsed VPN-võtmed jäävad sellesse seadmesse.",
   "form_email": "E-posti aadress",
@@ -48,22 +32,9 @@
   "form_showPassword": "Näita parooli",
   "form_hidePassword": "Peida parool",
   "form_passwordMin": "8–72 UTF-8 baiti. Mõned märgid kasutavad rohkem kui ühte baiti.",
-  "form_firstName": "Eesnimi",
-  "form_lastName": "Perekonnanimi",
-  "form_phone": "Telefon (+33612345678)",
-  "form_address": "Aadress",
-  "form_address2": "Aadressi 2. rida (valikuline)",
-  "form_postalCode": "Postiindeks",
-  "form_city": "Linn",
-  "form_country": "Riigikood (nt FR)",
   "action_login": "Logi sisse",
-  "action_createAccount": "Loo konto",
   "action_createMyAccount": "Loo oma konto",
-  "action_next": "Jätka",
-  "action_previous": "Tagasi",
   "action_forgotPassword": "Unustasid parooli?",
-  "auth_noAccount": "Kas sul pole veel kontot?",
-  "auth_requiredInformation": "Loo oma konto kolme sammuga.",
   "auth_termsPrefix": "Nõustun ",
   "auth_termsLink": "kasutustingimustega",
   "auth_privacyPrefix": "Nõustun ",
@@ -73,7 +44,6 @@
   "validation_email": "Sisesta kehtiv e-posti aadress.",
   "validation_password": "Parool on liiga lühike: vähemalt 8 UTF-8 baiti.",
   "validation_passwordTooLong": "Parool on liiga pikk: kuni 72 UTF-8 baiti.",
-  "validation_phone": "Kasuta rahvusvahelist vormingut, näiteks +33612345678.",
   "validation_country": "Kasuta kahetähelist riigikoodi, näiteks FR.",
   "passwordReset_title": "Lähtesta parool",
   "passwordReset_description": "Parooli lähtestamise lingi taotlemiseks sisesta oma konto e-posti aadress.",

@@ -86,13 +86,6 @@ abstract final class AppCopy {
       'diagnostics.checkResult' => l10n.diagnostics_checkResult(
         string('result'),
       ),
-      'auth.step.account' => l10n.auth_stepAccount,
-      'auth.step.identity' => l10n.auth_stepIdentity,
-      'auth.step.address' => l10n.auth_stepAddress,
-      'auth.step.progress' => l10n.auth_stepProgress(
-        value('current'),
-        value('total'),
-      ),
       'connection.locationUnavailable' => l10n.connection_locationUnavailable(
         string('name'),
       ),

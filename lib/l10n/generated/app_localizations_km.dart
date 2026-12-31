@@ -91,26 +91,6 @@ class AppLocalizationsKm extends AppLocalizations {
   String get action_refresh => 'ធ្វើបច្ចុប្បន្នភាព';
 
   @override
-  String get auth_tab_login => 'ចូលគណនី';
-
-  @override
-  String get auth_tab_register => 'ចុះឈ្មោះ';
-
-  @override
-  String get auth_stepAccount => 'គណនី';
-
-  @override
-  String get auth_stepIdentity => 'អត្តសញ្ញាណ';
-
-  @override
-  String get auth_stepAddress => 'អាសយដ្ឋាន និងកិច្ចព្រមព្រៀង';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'ជំហានទី $current នៃ $total';
-  }
-
-  @override
   String get auth_tagline => 'VPN របស់អ្នក ធ្វើឱ្យសាមញ្ញ។';
 
   @override
@@ -133,52 +113,13 @@ class AppLocalizationsKm extends AppLocalizations {
       '8–72 បៃ UTF-8។ តួអក្សរមួយចំនួនប្រើច្រើនជាងមួយបៃ។';
 
   @override
-  String get form_firstName => 'នាមខ្លួន';
-
-  @override
-  String get form_lastName => 'នាមត្រកូល';
-
-  @override
-  String get form_phone => 'ទូរស័ព្ទ (+33612345678)';
-
-  @override
-  String get form_address => 'អាសយដ្ឋាន';
-
-  @override
-  String get form_address2 => 'បន្ទាត់អាសយដ្ឋានទី 2 (ស្រេចចិត្ត)';
-
-  @override
-  String get form_postalCode => 'លេខកូដប្រៃសណីយ៍';
-
-  @override
-  String get form_city => 'ទីក្រុង';
-
-  @override
-  String get form_country => 'លេខកូដប្រទេស (ឧទាហរណ៍ FR)';
-
-  @override
   String get action_login => 'ចូលគណនី';
-
-  @override
-  String get action_createAccount => 'បង្កើតគណនី';
 
   @override
   String get action_createMyAccount => 'បង្កើតគណនីរបស់ខ្ញុំ';
 
   @override
-  String get action_next => 'បន្ត';
-
-  @override
-  String get action_previous => 'ថយក្រោយ';
-
-  @override
   String get action_forgotPassword => 'ភ្លេចពាក្យសម្ងាត់?';
-
-  @override
-  String get auth_noAccount => 'មិនទាន់មានគណនីទេ?';
-
-  @override
-  String get auth_requiredInformation => 'បង្កើតគណនីរបស់អ្នកក្នុងបីជំហាន។';
 
   @override
   String get auth_termsPrefix => 'ខ្ញុំទទួលយក ';
@@ -208,9 +149,6 @@ class AppLocalizationsKm extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'ពាក្យសម្ងាត់វែងពេក៖ យ៉ាងច្រើនបំផុត 72 បៃ UTF-8។';
-
-  @override
-  String get validation_phone => 'សូមប្រើទម្រង់អន្តរជាតិ ឧទាហរណ៍ +33612345678។';
 
   @override
   String get validation_country => 'សូមប្រើលេខកូដប្រទេសពីរតួអក្សរ ឧទាហរណ៍ FR។';

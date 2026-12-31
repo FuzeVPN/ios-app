@@ -25,22 +25,6 @@
   "nav_account": "መለያ",
   "nav_settings": "ቅንብሮች",
   "action_refresh": "ያድሱ",
-  "auth_tab_login": "ይግቡ",
-  "auth_tab_register": "ይመዝገቡ",
-  "auth_stepAccount": "መለያ",
-  "auth_stepIdentity": "ማንነት",
-  "auth_stepAddress": "አድራሻ እና ስምምነቶች",
-  "auth_stepProgress": "ደረጃ {current} ከ{total}",
-  "@auth_stepProgress": {
-    "placeholders": {
-      "current": {
-        "type": "Object"
-      },
-      "total": {
-        "type": "Object"
-      }
-    }
-  },
   "auth_tagline": "የእርስዎ VPN፣ ቀላል ተደርጓል።",
   "auth_keysLocal": "የግል VPN ቁልፎችዎ በዚህ መሣሪያ ላይ ይቆያሉ።",
   "form_email": "የኢሜይል አድራሻ",
@@ -48,22 +32,9 @@
   "form_showPassword": "የይለፍ ቃሉን ያሳዩ",
   "form_hidePassword": "የይለፍ ቃሉን ይደብቁ",
   "form_passwordMin": "ከ8 እስከ 72 UTF-8 ባይት። አንዳንድ ቁምፊዎች ከአንድ በላይ ባይት ይጠቀማሉ።",
-  "form_firstName": "የመጀመሪያ ስም",
-  "form_lastName": "የአያት ስም",
-  "form_phone": "ስልክ ቁጥር (+33612345678)",
-  "form_address": "አድራሻ",
-  "form_address2": "ተጨማሪ የአድራሻ መስመር (አማራጭ)",
-  "form_postalCode": "የፖስታ ኮድ",
-  "form_city": "ከተማ",
-  "form_country": "የአገር ኮድ (ለምሳሌ FR)",
   "action_login": "ይግቡ",
-  "action_createAccount": "መለያ ይፍጠሩ",
   "action_createMyAccount": "መለያዬን ይፍጠሩ",
-  "action_next": "ይቀጥሉ",
-  "action_previous": "ይመለሱ",
   "action_forgotPassword": "የይለፍ ቃልዎን ረሱ?",
-  "auth_noAccount": "ገና መለያ የለዎትም?",
-  "auth_requiredInformation": "መለያዎን በሶስት ደረጃዎች ይፍጠሩ።",
   "auth_termsPrefix": "እቀበላለሁ፦ ",
   "auth_termsLink": "የአጠቃቀም ውሎች",
   "auth_privacyPrefix": "እቀበላለሁ፦ ",
@@ -73,7 +44,6 @@
   "validation_email": "ትክክለኛ የኢሜይል አድራሻ ያስገቡ።",
   "validation_password": "የይለፍ ቃሉ በጣም አጭር ነው፦ ቢያንስ 8 UTF-8 ባይት መሆን አለበት።",
   "validation_passwordTooLong": "የይለፍ ቃሉ በጣም ረጅም ነው፦ ከ72 UTF-8 ባይት መብለጥ የለበትም።",
-  "validation_phone": "ዓለም አቀፍ ቅርጸት ይጠቀሙ፣ ለምሳሌ +33612345678።",
   "validation_country": "ባለ ሁለት ፊደል የአገር ኮድ ይጠቀሙ፣ ለምሳሌ FR።",
   "passwordReset_title": "የይለፍ ቃል ዳግም ማስጀመር",
   "passwordReset_description": "የይለፍ ቃልዎን ዳግም ለማስጀመር አገናኝ ለመጠየቅ የመለያዎን የኢሜይል አድራሻ ያስገቡ።",

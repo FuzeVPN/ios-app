@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """A16-ui-l10n-08 / A18-tooling-evidence-01: pack validation survives python -O.
 
-Synthetic packs in a private copy. Exercise iOS and optional Android outputs
-without touching the repository packs, including optimized Python runs.
+Synthetic packs in a private copy, without touching the repository packs,
+including optimized Python runs.
 """
 import ast
 import importlib.util
@@ -73,7 +73,7 @@ class TranslationPackValidationTests(unittest.TestCase):
 
     def outputs(self):
         return {path: path.read_bytes() for path in sorted(self.root.rglob("*"))
-                if path.is_file() and "translations" not in path.parts and path.suffix in {".arb", ".xml", ".dart"}}
+                if path.is_file() and "translations" not in path.parts and path.suffix in {".arb", ".dart"}}
 
     def mutations(self):
         def edit(language, change):
@@ -130,36 +130,9 @@ class TranslationPackValidationTests(unittest.TestCase):
                 self.assertEqual(1, result.returncode, result.stdout + result.stderr)
                 self.assertIn("Missing translation: el", result.stderr)
 
-    def test_android_resources_keep_legacy_indonesian_and_hebrew_codes(self):
-        self.assertEqual(0, self.run_tool("normal", "--android").returncode)
-        resources = self.root / "android/app/src/main/res"
-        for legacy, canonical in (("in", "id"), ("iw", "he")):
-            with self.subTest(language=canonical):
-                self.assertTrue((resources / f"values-{legacy}/strings.xml").exists())
-                self.assertFalse((resources / f"values-{canonical}").exists())
-
-    def test_android_is_opt_in_and_checked_independently(self):
-        resources = self.root / "android/app/src/main/res"
-        self.assertFalse((self.root / "android").exists())
-        common = self.outputs()
-        self.assertEqual(71, sum(path.suffix == ".arb" for path in common))
-        self.assertEqual(1, self.run_tool("normal", "--check", "--android").returncode)
-        self.assertFalse((self.root / "android").exists())
-        self.assertEqual(0, self.run_tool("-O", "--android", "--require-all").returncode)
-        self.assertEqual(70, len(list(resources.glob("*/strings.xml"))))
-        self.assertTrue((resources / "values/strings.xml").exists())
-        self.assertTrue((resources / "values-b+zh+Hant/strings.xml").exists())
-        self.assertEqual(0, self.run_tool("-O", "--android", "--check").returncode)
-        self.assertEqual(common, {p: p.read_bytes() for p in common})
-        xml = resources / "values-en/strings.xml"
-        xml.write_text("stale", encoding="utf-8")
-        self.assertEqual(0, self.run_tool("normal", "--check").returncode)
-        self.assertEqual(0, self.run_tool("normal").returncode)
-        self.assertEqual("stale", xml.read_text(encoding="utf-8"))
-        self.assertEqual(1, self.run_tool("normal", "--check", "--android").returncode)
-
     def test_derived_keys_and_stale_common_outputs(self):
         l10n = self.root / "lib/l10n"
+        self.assertEqual(71, sum(path.suffix == ".arb" for path in self.outputs()))
         plain = l10n / "app_copy.g.dart"
         self.assertEqual(["'status.sample' => l10n.status_sample,", "_ => key,"],
                          [s.strip() for s in plain.read_text(encoding="utf-8").splitlines()

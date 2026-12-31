@@ -92,26 +92,6 @@ class AppLocalizationsLo extends AppLocalizations {
   String get action_refresh => 'ໂຫຼດໃໝ່';
 
   @override
-  String get auth_tab_login => 'ເຂົ້າສູ່ລະບົບ';
-
-  @override
-  String get auth_tab_register => 'ລົງທະບຽນ';
-
-  @override
-  String get auth_stepAccount => 'ບັນຊີ';
-
-  @override
-  String get auth_stepIdentity => 'ຂໍ້ມູນຕົວຕົນ';
-
-  @override
-  String get auth_stepAddress => 'ທີ່ຢູ່ ແລະ ຂໍ້ຕົກລົງ';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'ຂັ້ນຕອນທີ່ $current ຈາກ $total';
-  }
-
-  @override
   String get auth_tagline => 'ເຮັດໃຫ້ VPN ຂອງທ່ານງ່າຍດາຍ.';
 
   @override
@@ -134,52 +114,13 @@ class AppLocalizationsLo extends AppLocalizations {
       '8–72 ໄບຕ໌ UTF-8. ບາງຕົວອັກສອນໃຊ້ຫຼາຍກວ່າໜຶ່ງໄບຕ໌.';
 
   @override
-  String get form_firstName => 'ຊື່';
-
-  @override
-  String get form_lastName => 'ນາມສະກຸນ';
-
-  @override
-  String get form_phone => 'ເບີໂທລະສັບ (+33612345678)';
-
-  @override
-  String get form_address => 'ທີ່ຢູ່';
-
-  @override
-  String get form_address2 => 'ທີ່ຢູ່ແຖວທີ 2 (ບໍ່ບັງຄັບ)';
-
-  @override
-  String get form_postalCode => 'ລະຫັດໄປສະນີ';
-
-  @override
-  String get form_city => 'ເມືອງ';
-
-  @override
-  String get form_country => 'ລະຫັດປະເທດ (ເຊັ່ນ FR)';
-
-  @override
   String get action_login => 'ເຂົ້າສູ່ລະບົບ';
-
-  @override
-  String get action_createAccount => 'ສ້າງບັນຊີ';
 
   @override
   String get action_createMyAccount => 'ສ້າງບັນຊີຂອງຂ້ອຍ';
 
   @override
-  String get action_next => 'ສືບຕໍ່';
-
-  @override
-  String get action_previous => 'ກັບຄືນ';
-
-  @override
   String get action_forgotPassword => 'ລືມລະຫັດຜ່ານ?';
-
-  @override
-  String get auth_noAccount => 'ຍັງບໍ່ມີບັນຊີບໍ?';
-
-  @override
-  String get auth_requiredInformation => 'ສ້າງບັນຊີຂອງທ່ານໃນສາມຂັ້ນຕອນ.';
 
   @override
   String get auth_termsPrefix => 'ຂ້ອຍຍອມຮັບ ';
@@ -210,9 +151,6 @@ class AppLocalizationsLo extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'ລະຫັດຜ່ານຍາວເກີນໄປ: ສູງສຸດ 72 ໄບຕ໌ UTF-8.';
-
-  @override
-  String get validation_phone => 'ກະລຸນາໃຊ້ຮູບແບບສາກົນ, ເຊັ່ນ +33612345678.';
 
   @override
   String get validation_country => 'ກະລຸນາໃຊ້ລະຫັດປະເທດ 2 ຕົວອັກສອນ ເຊັ່ນ FR.';

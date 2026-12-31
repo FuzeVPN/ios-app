@@ -27,22 +27,6 @@
     "nav_account": "Konti",
     "nav_settings": "Igenamiterere",
     "action_refresh": "Kuvugurura",
-    "auth_tab_login": "Kwinjira",
-    "auth_tab_register": "Kwiyandikisha",
-    "auth_stepAccount": "Konti",
-    "auth_stepIdentity": "Umwirondoro",
-    "auth_stepAddress": "Aderesi n’amasezerano",
-    "auth_stepProgress": "Intambwe ya {current} kuri {total}",
-    "@auth_stepProgress": {
-      "placeholders": {
-        "current": {
-          "type": "Object"
-        },
-        "total": {
-          "type": "Object"
-        }
-      }
-    },
     "auth_tagline": "VPN yanyu, mu buryo bworoshye.",
     "auth_keysLocal": "Imfunguzo zanyu z’ibanga za VPN ziguma kuri iki gikoresho.",
     "form_email": "Aderesi y’imeyili",
@@ -50,22 +34,9 @@
     "form_showPassword": "Kwerekana ijambobanga",
     "form_hidePassword": "Guhisha ijambobanga",
     "form_passwordMin": "Bayiti 8–72 za UTF-8. Inyuguti zimwe zikoresha bayiti zirenze imwe.",
-    "form_firstName": "Izina rya mbere",
-    "form_lastName": "Izina ry’umuryango",
-    "form_phone": "Telefoni (+33612345678)",
-    "form_address": "Aderesi",
-    "form_address2": "Umurongo wa kabiri wa aderesi (si ngombwa)",
-    "form_postalCode": "Kode y’iposita",
-    "form_city": "Umujyi",
-    "form_country": "Kode y’igihugu (urugero: FR)",
     "action_login": "Kwinjira",
-    "action_createAccount": "Gukora konti",
     "action_createMyAccount": "Gukora konti yanjye",
-    "action_next": "Gukomeza",
-    "action_previous": "Gusubira inyuma",
     "action_forgotPassword": "Mwibagiwe ijambobanga?",
-    "auth_noAccount": "Nta konti mufite?",
-    "auth_requiredInformation": "Mukore konti yanyu mu ntambwe eshatu.",
     "auth_termsPrefix": "Nemera ",
     "auth_termsLink": "amabwiriza yo gukoresha",
     "auth_privacyPrefix": "Nemera ",
@@ -75,7 +46,6 @@
     "validation_email": "Mwinjize aderesi y’imeyili yemewe.",
     "validation_password": "Ijambobanga rigufi cyane: nibura bayiti 8 za UTF-8.",
     "validation_passwordTooLong": "Ijambobanga rirerire cyane: ntirigomba kurenza bayiti 72 za UTF-8.",
-    "validation_phone": "Mukoreshe imiterere mpuzamahanga, urugero: +33612345678.",
     "validation_country": "Mukoreshe kode y’igihugu y’inyuguti ebyiri, urugero: FR.",
     "passwordReset_title": "Gushyiraho ijambobanga rishya",
     "passwordReset_description": "Mwinjize aderesi y’imeyili ya konti yanyu kugira ngo musabe umurongo wo gushyiraho ijambobanga rishya.",

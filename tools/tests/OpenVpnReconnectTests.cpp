@@ -77,7 +77,6 @@ struct Engine {
 struct CoreClient : openvpn::ClientAPI::OpenVPNClient {
     Engine::Impl &impl_;
     const std::uint64_t attempt_;
-    std::shared_ptr<OpenVpnDiagnosticState> diagnostics_ = std::make_shared<OpenVpnDiagnosticState>();
     mutable std::mutex mutex_;
     std::condition_variable condition_;
     OpenVpnConnectionState connection_;

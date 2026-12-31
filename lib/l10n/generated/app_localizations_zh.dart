@@ -88,26 +88,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get action_refresh => '刷新';
 
   @override
-  String get auth_tab_login => '登录';
-
-  @override
-  String get auth_tab_register => '注册';
-
-  @override
-  String get auth_stepAccount => '账户';
-
-  @override
-  String get auth_stepIdentity => '身份';
-
-  @override
-  String get auth_stepAddress => '地址和协议';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return '第 $current 步，共 $total 步';
-  }
-
-  @override
   String get auth_tagline => '让您的 VPN 变得简单。';
 
   @override
@@ -129,52 +109,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get form_passwordMin => '8–72 个 UTF-8 字节。某些字符会占用多个字节。';
 
   @override
-  String get form_firstName => '名';
-
-  @override
-  String get form_lastName => '姓';
-
-  @override
-  String get form_phone => '电话（+33612345678）';
-
-  @override
-  String get form_address => '地址';
-
-  @override
-  String get form_address2 => '地址第 2 行（可选）';
-
-  @override
-  String get form_postalCode => '邮政编码';
-
-  @override
-  String get form_city => '城市';
-
-  @override
-  String get form_country => '国家代码（例如 FR）';
-
-  @override
   String get action_login => '登录';
-
-  @override
-  String get action_createAccount => '创建账户';
 
   @override
   String get action_createMyAccount => '创建我的账户';
 
   @override
-  String get action_next => '继续';
-
-  @override
-  String get action_previous => '返回';
-
-  @override
   String get action_forgotPassword => '忘记密码？';
-
-  @override
-  String get auth_noAccount => '还没有账户？';
-
-  @override
-  String get auth_requiredInformation => '只需三步即可创建账户。';
 
   @override
   String get auth_termsPrefix => '我接受';
@@ -202,9 +143,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get validation_passwordTooLong => '密码太长：最多只能有 72 个 UTF-8 字节。';
-
-  @override
-  String get validation_phone => '请使用国际格式，例如 +33612345678。';
 
   @override
   String get validation_country => '请使用两位国家代码，例如 FR。';
@@ -2271,26 +2209,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get action_refresh => '刷新';
 
   @override
-  String get auth_tab_login => '登录';
-
-  @override
-  String get auth_tab_register => '注册';
-
-  @override
-  String get auth_stepAccount => '账户';
-
-  @override
-  String get auth_stepIdentity => '身份';
-
-  @override
-  String get auth_stepAddress => '地址和协议';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return '第 $current 步，共 $total 步';
-  }
-
-  @override
   String get auth_tagline => '让您的 VPN 变得简单。';
 
   @override
@@ -2312,52 +2230,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get form_passwordMin => '8–72 个 UTF-8 字节。某些字符会占用多个字节。';
 
   @override
-  String get form_firstName => '名';
-
-  @override
-  String get form_lastName => '姓';
-
-  @override
-  String get form_phone => '电话（+33612345678）';
-
-  @override
-  String get form_address => '地址';
-
-  @override
-  String get form_address2 => '地址第 2 行（可选）';
-
-  @override
-  String get form_postalCode => '邮政编码';
-
-  @override
-  String get form_city => '城市';
-
-  @override
-  String get form_country => '国家代码（例如 FR）';
-
-  @override
   String get action_login => '登录';
-
-  @override
-  String get action_createAccount => '创建账户';
 
   @override
   String get action_createMyAccount => '创建我的账户';
 
   @override
-  String get action_next => '继续';
-
-  @override
-  String get action_previous => '返回';
-
-  @override
   String get action_forgotPassword => '忘记密码？';
-
-  @override
-  String get auth_noAccount => '还没有账户？';
-
-  @override
-  String get auth_requiredInformation => '只需三步即可创建账户。';
 
   @override
   String get auth_termsPrefix => '我接受';
@@ -2385,9 +2264,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get validation_passwordTooLong => '密码太长：最多只能有 72 个 UTF-8 字节。';
-
-  @override
-  String get validation_phone => '请使用国际格式，例如 +33612345678。';
 
   @override
   String get validation_country => '请使用两位国家代码，例如 FR。';
@@ -4454,26 +4330,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get action_refresh => '重新整理';
 
   @override
-  String get auth_tab_login => '登入';
-
-  @override
-  String get auth_tab_register => '註冊';
-
-  @override
-  String get auth_stepAccount => '帳戶';
-
-  @override
-  String get auth_stepIdentity => '身分';
-
-  @override
-  String get auth_stepAddress => '地址與協議';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return '第 $current 步，共 $total 步';
-  }
-
-  @override
   String get auth_tagline => '讓您的 VPN 變得簡單。';
 
   @override
@@ -4495,52 +4351,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get form_passwordMin => '8–72 個 UTF-8 位元組。某些字元會使用多個位元組。';
 
   @override
-  String get form_firstName => '名字';
-
-  @override
-  String get form_lastName => '姓氏';
-
-  @override
-  String get form_phone => '電話（+33612345678）';
-
-  @override
-  String get form_address => '地址';
-
-  @override
-  String get form_address2 => '地址第 2 行（選填）';
-
-  @override
-  String get form_postalCode => '郵遞區號';
-
-  @override
-  String get form_city => '城市';
-
-  @override
-  String get form_country => '國家代碼（例如 FR）';
-
-  @override
   String get action_login => '登入';
-
-  @override
-  String get action_createAccount => '建立帳戶';
 
   @override
   String get action_createMyAccount => '建立我的帳戶';
 
   @override
-  String get action_next => '繼續';
-
-  @override
-  String get action_previous => '返回';
-
-  @override
   String get action_forgotPassword => '忘記密碼？';
-
-  @override
-  String get auth_noAccount => '還沒有帳戶嗎？';
-
-  @override
-  String get auth_requiredInformation => '只需三個步驟即可建立帳戶。';
 
   @override
   String get auth_termsPrefix => '我接受';
@@ -4568,9 +4385,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get validation_passwordTooLong => '密碼太長：最多只能有 72 個 UTF-8 位元組。';
-
-  @override
-  String get validation_phone => '請使用國際格式，例如 +33612345678。';
 
   @override
   String get validation_country => '請使用兩個字母的國家代碼，例如 FR。';

@@ -25,22 +25,6 @@
   "nav_account": "アカウント",
   "nav_settings": "設定",
   "action_refresh": "更新",
-  "auth_tab_login": "サインイン",
-  "auth_tab_register": "登録",
-  "auth_stepAccount": "アカウント",
-  "auth_stepIdentity": "本人確認",
-  "auth_stepAddress": "住所と同意事項",
-  "auth_stepProgress": "{current}/{total}ステップ",
-  "@auth_stepProgress": {
-    "placeholders": {
-      "current": {
-        "type": "Object"
-      },
-      "total": {
-        "type": "Object"
-      }
-    }
-  },
   "auth_tagline": "あなたのVPNを、もっとシンプルに。",
   "auth_keysLocal": "VPNの秘密鍵はこのデバイスに保存されます。",
   "form_email": "メールアドレス",
@@ -48,22 +32,9 @@
   "form_showPassword": "パスワードを表示",
   "form_hidePassword": "パスワードを非表示",
   "form_passwordMin": "UTF-8で8～72バイト。一部の文字は複数バイトを使用します。",
-  "form_firstName": "名",
-  "form_lastName": "姓",
-  "form_phone": "電話番号（+33612345678）",
-  "form_address": "住所",
-  "form_address2": "住所2（任意）",
-  "form_postalCode": "郵便番号",
-  "form_city": "市区町村",
-  "form_country": "国コード（例：FR）",
   "action_login": "サインイン",
-  "action_createAccount": "アカウントを作成",
   "action_createMyAccount": "自分のアカウントを作成",
-  "action_next": "続行",
-  "action_previous": "戻る",
   "action_forgotPassword": "パスワードをお忘れですか？",
-  "auth_noAccount": "まだアカウントをお持ちではありませんか？",
-  "auth_requiredInformation": "3つのステップでアカウントを作成します。",
   "auth_termsPrefix": "次に同意します：",
   "auth_termsLink": "利用規約",
   "auth_privacyPrefix": "次に同意します：",
@@ -73,7 +44,6 @@
   "validation_email": "有効なメールアドレスを入力してください。",
   "validation_password": "パスワードが短すぎます：UTF-8で8バイト以上必要です。",
   "validation_passwordTooLong": "パスワードが長すぎます：UTF-8で72バイト以下にしてください。",
-  "validation_phone": "国際形式を使用してください（例：+33612345678）。",
   "validation_country": "2文字の国コードを使用してください（例：FR）。",
   "passwordReset_title": "パスワードをリセット",
   "passwordReset_description": "パスワードリセット用リンクをリクエストするには、アカウントのメールアドレスを入力してください。",

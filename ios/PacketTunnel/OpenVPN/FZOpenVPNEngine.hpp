@@ -155,14 +155,6 @@ struct Outcome {
     bool attempt_started = false;
 };
 
-struct EngineDiagnostics {
-    OpenVpnDiagnosticSnapshot attempt;
-    bool connected = false;
-    bool running = false;
-    std::uint64_t generation = 0;
-    const char *tun_failure = "none";
-};
-
 class Engine {
   public:
     struct Impl;
@@ -200,7 +192,6 @@ class Engine {
     // settings.
     void ReapplySettings();
     std::uint64_t Generation() const;
-    EngineDiagnostics Diagnostics() const;
 
   private:
     std::unique_ptr<Impl> impl_;

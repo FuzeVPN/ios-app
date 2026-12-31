@@ -92,26 +92,6 @@ class AppLocalizationsLv extends AppLocalizations {
   String get action_refresh => 'Atsvaidzināt';
 
   @override
-  String get auth_tab_login => 'Pierakstīties';
-
-  @override
-  String get auth_tab_register => 'Reģistrēties';
-
-  @override
-  String get auth_stepAccount => 'Konts';
-
-  @override
-  String get auth_stepIdentity => 'Identitāte';
-
-  @override
-  String get auth_stepAddress => 'Adrese un piekrišana';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'Solis $current no $total';
-  }
-
-  @override
   String get auth_tagline => 'Jūsu VPN — vienkārši.';
 
   @override
@@ -134,52 +114,13 @@ class AppLocalizationsLv extends AppLocalizations {
       '8–72 UTF-8 baiti. Dažas rakstzīmes aizņem vairāk nekā vienu baitu.';
 
   @override
-  String get form_firstName => 'Vārds';
-
-  @override
-  String get form_lastName => 'Uzvārds';
-
-  @override
-  String get form_phone => 'Tālrunis (+33612345678)';
-
-  @override
-  String get form_address => 'Adrese';
-
-  @override
-  String get form_address2 => 'Adreses 2. rindiņa (neobligāti)';
-
-  @override
-  String get form_postalCode => 'Pasta indekss';
-
-  @override
-  String get form_city => 'Pilsēta';
-
-  @override
-  String get form_country => 'Valsts kods (piem., FR)';
-
-  @override
   String get action_login => 'Pierakstīties';
-
-  @override
-  String get action_createAccount => 'Izveidot kontu';
 
   @override
   String get action_createMyAccount => 'Izveidot manu kontu';
 
   @override
-  String get action_next => 'Turpināt';
-
-  @override
-  String get action_previous => 'Atpakaļ';
-
-  @override
   String get action_forgotPassword => 'Aizmirsāt paroli?';
-
-  @override
-  String get auth_noAccount => 'Vēl nav konta?';
-
-  @override
-  String get auth_requiredInformation => 'Izveidojiet kontu trīs soļos.';
 
   @override
   String get auth_termsPrefix => 'Piekrītu ';
@@ -210,10 +151,6 @@ class AppLocalizationsLv extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'Parole ir pārāk gara: ne vairāk kā 72 UTF-8 baiti.';
-
-  @override
-  String get validation_phone =>
-      'Izmantojiet starptautisko formātu, piemēram, +33612345678.';
 
   @override
   String get validation_country =>

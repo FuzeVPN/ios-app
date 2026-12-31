@@ -81,7 +81,7 @@ void main() {
     addTearDown(client.close);
 
     final contracts = _contracts(client);
-    expect(contracts, hasLength(54));
+    expect(contracts, hasLength(53));
     const successStatuses = {200, 201, 202, 204};
     for (final entry in contracts.entries) {
       final contract = entry.value;
@@ -388,32 +388,6 @@ Map<String, _Contract> _contracts(ApiClient client) {
         turnstileToken: 'turnstile',
       ),
       body: const {...credentials, 'turnstile_token': 'turnstile'},
-    ),
-    'register': _Contract(
-      'POST',
-      '/v1/auth/register',
-      {201},
-      call: () => client.register(
-        const RegisterAccountRequest(
-          email: email,
-          password: password,
-          firstName: 'Alex',
-          lastName: 'Martin',
-          phone: '',
-          addressLine1: '',
-          postalCode: '',
-          city: '',
-          countryCode: 'FR',
-          termsAccepted: true,
-          privacyAccepted: true,
-        ),
-      ),
-      body: const {
-        ...profile,
-        ...credentials,
-        'privacy_accepted': true,
-        'terms_accepted': true,
-      },
     ),
     'logout': _Contract(
       'POST',

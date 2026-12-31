@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fuzevpn_ios/app_controller.dart';
 import 'package:fuzevpn_ios/core/device_profile.dart';
 import 'package:fuzevpn_ios/core/models.dart';
+import 'package:fuzevpn_ios/core/password_policy.dart';
 import 'package:fuzevpn_ios/features/auth/auth_page.dart';
 import 'package:fuzevpn_ios/features/auth/guest_claim_page.dart';
 import 'package:fuzevpn_ios/features/auth/welcome_page.dart';
@@ -355,6 +356,52 @@ void main() {
       expect(find.text(localizations.validation_password), findsOneWidget);
     },
   );
+
+  for (final (description, value, issue)
+      in <(String, String, PasswordLengthIssue?)>[
+        ('ASCII 7 bytes', 'a' * 7, PasswordLengthIssue.tooShort),
+        ('ASCII 8 bytes', 'a' * 8, null),
+        ('ASCII 72 bytes', 'a' * 72, null),
+        ('ASCII 73 bytes', 'a' * 73, PasswordLengthIssue.tooLong),
+        ('accented 8 bytes', 'é' * 4, null),
+        ('accented 74 bytes', 'é' * 37, PasswordLengthIssue.tooLong),
+        ('combining 72 bytes', 'e\u0301' * 24, null),
+        ('emoji 76 bytes', '🚀' * 19, PasswordLengthIssue.tooLong),
+        ('outer spaces', ' é e\u0301 🚀 ', null),
+      ]) {
+    testWidgets('guest claim checks a password of $description, then sends it '
+        'unchanged', (tester) async {
+      final controller = WelcomeUiController()
+        ..profile = guestUiProfile(canUseVpn: true);
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        welcomeUiTestApp(controller, GuestClaimPage(controller: controller)),
+      );
+      final copy = AppLocalizations.of(
+        tester.element(find.byType(GuestClaimPage)),
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('guest-claim-email')),
+        'fixture@example.invalid',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('guest-claim-password')),
+        value,
+      );
+      final submit = find.byKey(const ValueKey('guest-claim-submit'));
+      await _reveal(tester, submit);
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+      expect(controller.claimedPassword, issue == null ? value : isNull);
+      for (final (message, shown) in [
+        (copy.validation_password, issue == PasswordLengthIssue.tooShort),
+        (copy.validation_passwordTooLong, issue == PasswordLengthIssue.tooLong),
+      ]) {
+        expect(find.text(message), shown ? findsOneWidget : findsNothing);
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('guest claim keeps both fields when correcting a long email', (
     tester,

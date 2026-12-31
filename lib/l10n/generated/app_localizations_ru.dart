@@ -92,26 +92,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get action_refresh => 'Обновить';
 
   @override
-  String get auth_tab_login => 'Войти';
-
-  @override
-  String get auth_tab_register => 'Зарегистрироваться';
-
-  @override
-  String get auth_stepAccount => 'Учётная запись';
-
-  @override
-  String get auth_stepIdentity => 'Личность';
-
-  @override
-  String get auth_stepAddress => 'Адрес и соглашения';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'Шаг $current из $total';
-  }
-
-  @override
   String get auth_tagline => 'Ваш VPN — это просто.';
 
   @override
@@ -135,52 +115,13 @@ class AppLocalizationsRu extends AppLocalizations {
       '8–72 байта UTF-8. Некоторые символы занимают больше одного байта.';
 
   @override
-  String get form_firstName => 'Имя';
-
-  @override
-  String get form_lastName => 'Фамилия';
-
-  @override
-  String get form_phone => 'Телефон (+33612345678)';
-
-  @override
-  String get form_address => 'Адрес';
-
-  @override
-  String get form_address2 => 'Дополнительная строка адреса (необязательно)';
-
-  @override
-  String get form_postalCode => 'Почтовый индекс';
-
-  @override
-  String get form_city => 'Город';
-
-  @override
-  String get form_country => 'Код страны (например, FR)';
-
-  @override
   String get action_login => 'Войти';
-
-  @override
-  String get action_createAccount => 'Создать учётную запись';
 
   @override
   String get action_createMyAccount => 'Создать мою учётную запись';
 
   @override
-  String get action_next => 'Продолжить';
-
-  @override
-  String get action_previous => 'Назад';
-
-  @override
   String get action_forgotPassword => 'Забыли пароль?';
-
-  @override
-  String get auth_noAccount => 'У вас ещё нет учётной записи?';
-
-  @override
-  String get auth_requiredInformation => 'Создайте учётную запись за три шага.';
 
   @override
   String get auth_termsPrefix => 'Я принимаю ';
@@ -212,10 +153,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'Пароль слишком длинный: не более 72 байт UTF-8.';
-
-  @override
-  String get validation_phone =>
-      'Используйте международный формат, например +33612345678.';
 
   @override
   String get validation_country =>

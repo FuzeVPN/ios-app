@@ -147,9 +147,6 @@ protocol TunnelHost: AnyObject {
     /// or nil when none is found. The descriptor stays owned by the system.
     func utunFileDescriptor() -> Int32?
 
-    /// Name of the utun interface ("utunN") once settings are applied.
-    func utunInterfaceName() -> String?
-
     /// Applies tunnel network settings; nil removes them. The completion runs
     /// on an arbitrary queue.
     func applyNetworkSettings(
@@ -159,8 +156,8 @@ protocol TunnelHost: AnyObject {
 
     /// Returns the session to standby: stops draining nothing, re-applies the
     /// standby settings for the current protection options and sets the
-    /// owner phase to `standby`. Used after a failed or cancelled connect, a
-    /// migration suspend or an engine stop that keeps the protection.
+    /// owner phase to `standby`. Used after a failed or cancelled connect or
+    /// an engine stop that keeps the protection.
     func enterStandby(completion: @escaping (TunnelError?) -> Void)
 
     /// Protection options currently applied to the session.
@@ -172,10 +169,6 @@ protocol TunnelHost: AnyObject {
 
     /// Peer health of the running engine (nil = unknown), for `session.status`.
     func updatePeerHealth(_ healthy: Bool?)
-
-    /// Appends a fixed-vocabulary event to the native local trace. Never pass
-    /// addresses, keys, profile text or system error strings.
-    func trace(area: String, event: String, code: String?)
 
     /// An engine stopped without being asked to (peer loss is not a stop).
     /// The provider ends the session and reports the error to the app.
@@ -244,7 +237,4 @@ protocol EngineController: EngineStopping {
 
     /// The default network path changed (interface switch, wake).
     func defaultPathDidChange()
-
-    /// Diagnostic fragment for `session.snapshot` (no secrets).
-    func diagnosticSnapshot() -> [String: JSONValue]
 }

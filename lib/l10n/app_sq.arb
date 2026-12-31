@@ -25,22 +25,6 @@
   "nav_account": "Llogaria",
   "nav_settings": "Cilësimet",
   "action_refresh": "Përditëso",
-  "auth_tab_login": "Hyr",
-  "auth_tab_register": "Regjistrohu",
-  "auth_stepAccount": "Llogaria",
-  "auth_stepIdentity": "Identiteti",
-  "auth_stepAddress": "Adresa dhe marrëveshjet",
-  "auth_stepProgress": "Hapi {current} nga {total}",
-  "@auth_stepProgress": {
-    "placeholders": {
-      "current": {
-        "type": "Object"
-      },
-      "total": {
-        "type": "Object"
-      }
-    }
-  },
   "auth_tagline": "VPN-ja juaj, e thjeshtë.",
   "auth_keysLocal": "Çelësat tuaj privatë të VPN-së mbeten në këtë pajisje.",
   "form_email": "Adresa e emailit",
@@ -48,22 +32,9 @@
   "form_showPassword": "Shfaq fjalëkalimin",
   "form_hidePassword": "Fshih fjalëkalimin",
   "form_passwordMin": "8–72 bajt UTF-8. Disa karaktere përdorin më shumë se një bajt.",
-  "form_firstName": "Emri",
-  "form_lastName": "Mbiemri",
-  "form_phone": "Telefoni (+33612345678)",
-  "form_address": "Adresa",
-  "form_address2": "Rreshti 2 i adresës (opsional)",
-  "form_postalCode": "Kodi postar",
-  "form_city": "Qyteti",
-  "form_country": "Kodi i vendit (p.sh. FR)",
   "action_login": "Hyr",
-  "action_createAccount": "Krijo një llogari",
   "action_createMyAccount": "Krijo llogarinë time",
-  "action_next": "Vazhdo",
-  "action_previous": "Kthehu",
   "action_forgotPassword": "Keni harruar fjalëkalimin?",
-  "auth_noAccount": "Nuk keni ende një llogari?",
-  "auth_requiredInformation": "Krijoni llogarinë tuaj në tri hapa.",
   "auth_termsPrefix": "Pranoj ",
   "auth_termsLink": "kushtet e përdorimit",
   "auth_privacyPrefix": "Pranoj ",
@@ -73,7 +44,6 @@
   "validation_email": "Shkruani një adresë emaili të vlefshme.",
   "validation_password": "Fjalëkalimi është shumë i shkurtër: të paktën 8 bajt UTF-8.",
   "validation_passwordTooLong": "Fjalëkalimi është shumë i gjatë: jo më shumë se 72 bajt UTF-8.",
-  "validation_phone": "Përdorni formatin ndërkombëtar, për shembull +33612345678.",
   "validation_country": "Përdorni një kod vendi me dy shkronja, për shembull FR.",
   "passwordReset_title": "Rivendos fjalëkalimin",
   "passwordReset_description": "Shkruani adresën e emailit të llogarisë tuaj për të kërkuar një lidhje për rivendosjen e fjalëkalimit.",

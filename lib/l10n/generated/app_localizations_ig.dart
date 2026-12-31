@@ -92,26 +92,6 @@ class AppLocalizationsIg extends AppLocalizations {
   String get action_refresh => 'Melite';
 
   @override
-  String get auth_tab_login => 'Banye n’akaụntụ';
-
-  @override
-  String get auth_tab_register => 'Debanye aha';
-
-  @override
-  String get auth_stepAccount => 'Akaụntụ';
-
-  @override
-  String get auth_stepIdentity => 'Njirimara';
-
-  @override
-  String get auth_stepAddress => 'Adreesị na nkwekọrịta';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'Nzọụkwụ $current n’ime $total';
-  }
-
-  @override
   String get auth_tagline => 'VPN gị, dị mfe.';
 
   @override
@@ -134,53 +114,13 @@ class AppLocalizationsIg extends AppLocalizations {
       '8–72 byte UTF-8. Mkpụrụedemede ụfọdụ na-eji karịa otu byte.';
 
   @override
-  String get form_firstName => 'Aha mbụ';
-
-  @override
-  String get form_lastName => 'Aha ikpeazụ';
-
-  @override
-  String get form_phone => 'Ekwentị (+33612345678)';
-
-  @override
-  String get form_address => 'Adreesị';
-
-  @override
-  String get form_address2 => 'Ahịrị adreesị nke abụọ (nhọrọ)';
-
-  @override
-  String get form_postalCode => 'Koodu ozi';
-
-  @override
-  String get form_city => 'Obodo';
-
-  @override
-  String get form_country => 'Koodu mba (dịka ọmụmaatụ FR)';
-
-  @override
   String get action_login => 'Banye n’akaụntụ';
-
-  @override
-  String get action_createAccount => 'Mepụta akaụntụ';
 
   @override
   String get action_createMyAccount => 'Mepụta akaụntụ m';
 
   @override
-  String get action_next => 'Gaa n’ihu';
-
-  @override
-  String get action_previous => 'Laghachi azụ';
-
-  @override
   String get action_forgotPassword => 'Chefuru paswọọdụ?';
-
-  @override
-  String get auth_noAccount => 'Ị nwebeghị akaụntụ?';
-
-  @override
-  String get auth_requiredInformation =>
-      'Mepụta akaụntụ gị site na nzọụkwụ atọ.';
 
   @override
   String get auth_termsPrefix => 'Anabatara m ';
@@ -210,10 +150,6 @@ class AppLocalizationsIg extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'Paswọọdụ dị ogologo nke ukwuu: byte UTF-8 dị 72 kachasị.';
-
-  @override
-  String get validation_phone =>
-      'Jiri usoro mba ụwa niile, dịka ọmụmaatụ +33612345678.';
 
   @override
   String get validation_country =>

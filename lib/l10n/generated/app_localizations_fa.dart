@@ -92,26 +92,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get action_refresh => 'تازه‌سازی';
 
   @override
-  String get auth_tab_login => 'ورود';
-
-  @override
-  String get auth_tab_register => 'ثبت‌نام';
-
-  @override
-  String get auth_stepAccount => 'حساب';
-
-  @override
-  String get auth_stepIdentity => 'هویت';
-
-  @override
-  String get auth_stepAddress => 'نشانی و توافق‌ها';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'مرحله $current از $total';
-  }
-
-  @override
   String get auth_tagline => 'وی‌پی‌ان شما، ساده و بی‌دردسر.';
 
   @override
@@ -135,52 +115,13 @@ class AppLocalizationsFa extends AppLocalizations {
       '۸ تا ۷۲ بایت UTF-8. بعضی نویسه‌ها بیش از یک بایت مصرف می‌کنند.';
 
   @override
-  String get form_firstName => 'نام';
-
-  @override
-  String get form_lastName => 'نام خانوادگی';
-
-  @override
-  String get form_phone => 'تلفن (+33612345678)';
-
-  @override
-  String get form_address => 'نشانی';
-
-  @override
-  String get form_address2 => 'خط دوم نشانی (اختیاری)';
-
-  @override
-  String get form_postalCode => 'کد پستی';
-
-  @override
-  String get form_city => 'شهر';
-
-  @override
-  String get form_country => 'کد کشور (برای نمونه FR)';
-
-  @override
   String get action_login => 'ورود';
-
-  @override
-  String get action_createAccount => 'ایجاد حساب';
 
   @override
   String get action_createMyAccount => 'ایجاد حساب من';
 
   @override
-  String get action_next => 'ادامه';
-
-  @override
-  String get action_previous => 'بازگشت';
-
-  @override
   String get action_forgotPassword => 'گذرواژه را فراموش کرده‌اید؟';
-
-  @override
-  String get auth_noAccount => 'هنوز حسابی ندارید؟';
-
-  @override
-  String get auth_requiredInformation => 'حساب خود را در سه مرحله ایجاد کنید.';
 
   @override
   String get auth_termsPrefix => 'من موافقم با ';
@@ -210,10 +151,6 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'گذرواژه بیش از حد طولانی است: حداکثر ۷۲ بایت UTF-8 مجاز است.';
-
-  @override
-  String get validation_phone =>
-      'از قالب بین‌المللی استفاده کنید؛ برای نمونه +33612345678.';
 
   @override
   String get validation_country =>

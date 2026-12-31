@@ -4,68 +4,43 @@ part of '../app_controller_test.dart';
 // These assert the corrected behavior; historical reports remain unchanged.
 void auditRegressionTests() {
   group('Android audit regressions', () {
-    for (final register in [false, true]) {
-      test(
-        'initial secure write failure is handled for ${register ? 'registration' : 'login'}',
-        () async {
-          final api = _FakeApi()
-            ..profilesByToken['session-a'] = _profile('user-a');
-          final store = _FakeSessionStore();
-          final tunnel = _FakeTunnel();
-          final controller = _controller(
-            api: api,
-            store: store,
-            preferences: _FakePreferences(),
-            tunnel: tunnel,
-          );
-          addTearDown(() async {
-            controller.dispose();
-            await tunnel.close();
-          });
-          await controller.initialize();
-          store.beforeWrite = () async {
-            throw const NativeVpnException('secure_storage_write_failed');
-          };
-          final result = register
-              ? await controller.register(
-                  const RegisterAccountRequest(
-                    email: 'a@example.test',
-                    password: 'fixture',
-                    firstName: 'A',
-                    lastName: 'Test',
-                    phone: '+33123456789',
-                    addressLine1: '1 rue Test',
-                    postalCode: '75001',
-                    city: 'Paris',
-                    countryCode: 'FR',
-                    termsAccepted: true,
-                    privacyAccepted: true,
-                  ),
-                )
-              : await controller.signIn(
-                  email: 'a@example.test',
-                  password: 'fixture',
-                );
-          expect(result, isFalse);
-          expect(controller.isAuthenticating, isFalse);
-          expect(controller.isSignedIn, isFalse);
-          expect(controller.token, isNull);
-          expect(store.clearSessionCalls, 1);
-          expect(
-            controller.notice?.arguments['code'],
-            'secure_storage_write_failed',
-          );
-          store.beforeWrite = null;
-          expect(
-            await controller.signIn(
-              email: 'a@example.test',
-              password: 'fixture',
-            ),
-            isTrue,
-          );
-        },
+    test('initial secure write failure is handled for login', () async {
+      final api = _FakeApi()..profilesByToken['session-a'] = _profile('user-a');
+      final store = _FakeSessionStore();
+      final tunnel = _FakeTunnel();
+      final controller = _controller(
+        api: api,
+        store: store,
+        preferences: _FakePreferences(),
+        tunnel: tunnel,
       );
-    }
+      addTearDown(() async {
+        controller.dispose();
+        await tunnel.close();
+      });
+      await controller.initialize();
+      store.beforeWrite = () async {
+        throw const NativeVpnException('secure_storage_write_failed');
+      };
+      final result = await controller.signIn(
+        email: 'a@example.test',
+        password: 'fixture',
+      );
+      expect(result, isFalse);
+      expect(controller.isAuthenticating, isFalse);
+      expect(controller.isSignedIn, isFalse);
+      expect(controller.token, isNull);
+      expect(store.clearSessionCalls, 1);
+      expect(
+        controller.notice?.arguments['code'],
+        'secure_storage_write_failed',
+      );
+      store.beforeWrite = null;
+      expect(
+        await controller.signIn(email: 'a@example.test', password: 'fixture'),
+        isTrue,
+      );
+    });
 
     test(
       'failed secure account binding keeps account unpublished and can retry the same token',

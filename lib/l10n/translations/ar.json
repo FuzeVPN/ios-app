@@ -27,22 +27,6 @@
     "nav_account": "الحساب",
     "nav_settings": "الإعدادات",
     "action_refresh": "تحديث",
-    "auth_tab_login": "تسجيل الدخول",
-    "auth_tab_register": "إنشاء حساب",
-    "auth_stepAccount": "الحساب",
-    "auth_stepIdentity": "الهوية",
-    "auth_stepAddress": "العنوان والموافقات",
-    "auth_stepProgress": "الخطوة {current} من {total}",
-    "@auth_stepProgress": {
-      "placeholders": {
-        "current": {
-          "type": "Object"
-        },
-        "total": {
-          "type": "Object"
-        }
-      }
-    },
     "auth_tagline": "VPN الخاص بك، أصبح بسيطًا.",
     "auth_keysLocal": "تبقى مفاتيح VPN الخاصة بك على هذا الجهاز.",
     "form_email": "عنوان البريد الإلكتروني",
@@ -50,22 +34,9 @@
     "form_showPassword": "إظهار كلمة المرور",
     "form_hidePassword": "إخفاء كلمة المرور",
     "form_passwordMin": "من 8 إلى 72 بايتًا بترميز UTF-8. تستخدم بعض الأحرف أكثر من بايت واحد.",
-    "form_firstName": "الاسم الأول",
-    "form_lastName": "اسم العائلة",
-    "form_phone": "الهاتف (+33612345678)",
-    "form_address": "العنوان",
-    "form_address2": "سطر العنوان 2 (اختياري)",
-    "form_postalCode": "الرمز البريدي",
-    "form_city": "المدينة",
-    "form_country": "رمز الدولة (مثل FR)",
     "action_login": "تسجيل الدخول",
-    "action_createAccount": "إنشاء حساب",
     "action_createMyAccount": "إنشاء حسابي",
-    "action_next": "متابعة",
-    "action_previous": "رجوع",
     "action_forgotPassword": "هل نسيت كلمة المرور؟",
-    "auth_noAccount": "أليس لديك حساب بعد؟",
-    "auth_requiredInformation": "أنشئ حسابك في ثلاث خطوات.",
     "auth_termsPrefix": "أوافق على ",
     "auth_termsLink": "شروط الاستخدام",
     "auth_privacyPrefix": "أوافق على ",
@@ -75,7 +46,6 @@
     "validation_email": "أدخل عنوان بريد إلكتروني صالحًا.",
     "validation_password": "كلمة المرور قصيرة جدًا: يجب ألا تقل عن 8 بايتات بترميز UTF-8.",
     "validation_passwordTooLong": "كلمة المرور طويلة جدًا: يجب ألا تزيد على 72 بايتًا بترميز UTF-8.",
-    "validation_phone": "استخدم الصيغة الدولية، مثل ‎+33612345678.",
     "validation_country": "استخدم رمز دولة من حرفين، مثل FR.",
     "passwordReset_title": "إعادة تعيين كلمة المرور",
     "passwordReset_description": "أدخل عنوان البريد الإلكتروني لحسابك لطلب رابط إعادة تعيين كلمة المرور.",

@@ -92,26 +92,6 @@ class AppLocalizationsPa extends AppLocalizations {
   String get action_refresh => 'ਤਾਜ਼ਾ ਕਰੋ';
 
   @override
-  String get auth_tab_login => 'ਸਾਈਨ ਇਨ ਕਰੋ';
-
-  @override
-  String get auth_tab_register => 'ਸਾਈਨ ਅੱਪ ਕਰੋ';
-
-  @override
-  String get auth_stepAccount => 'ਖਾਤਾ';
-
-  @override
-  String get auth_stepIdentity => 'ਪਛਾਣ';
-
-  @override
-  String get auth_stepAddress => 'ਪਤਾ ਅਤੇ ਸਹਿਮਤੀਆਂ';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return '$total ਵਿੱਚੋਂ ਕਦਮ $current';
-  }
-
-  @override
   String get auth_tagline => 'ਤੁਹਾਡਾ VPN, ਹੁਣ ਬਹੁਤ ਸੌਖਾ।';
 
   @override
@@ -135,52 +115,13 @@ class AppLocalizationsPa extends AppLocalizations {
       '8–72 UTF-8 ਬਾਈਟ। ਕੁਝ ਅੱਖਰ ਇੱਕ ਤੋਂ ਵੱਧ ਬਾਈਟ ਵਰਤਦੇ ਹਨ।';
 
   @override
-  String get form_firstName => 'ਪਹਿਲਾ ਨਾਮ';
-
-  @override
-  String get form_lastName => 'ਆਖ਼ਰੀ ਨਾਮ';
-
-  @override
-  String get form_phone => 'ਫ਼ੋਨ ਨੰਬਰ (+33612345678)';
-
-  @override
-  String get form_address => 'ਪਤਾ';
-
-  @override
-  String get form_address2 => 'ਪਤੇ ਦੀ ਲਾਈਨ 2 (ਵਿਕਲਪਿਕ)';
-
-  @override
-  String get form_postalCode => 'ਡਾਕ ਕੋਡ';
-
-  @override
-  String get form_city => 'ਸ਼ਹਿਰ';
-
-  @override
-  String get form_country => 'ਦੇਸ਼ ਕੋਡ (ਜਿਵੇਂ FR)';
-
-  @override
   String get action_login => 'ਸਾਈਨ ਇਨ ਕਰੋ';
-
-  @override
-  String get action_createAccount => 'ਖਾਤਾ ਬਣਾਓ';
 
   @override
   String get action_createMyAccount => 'ਮੇਰਾ ਖਾਤਾ ਬਣਾਓ';
 
   @override
-  String get action_next => 'ਜਾਰੀ ਰੱਖੋ';
-
-  @override
-  String get action_previous => 'ਪਿੱਛੇ';
-
-  @override
   String get action_forgotPassword => 'ਪਾਸਵਰਡ ਭੁੱਲ ਗਏ ਹੋ?';
-
-  @override
-  String get auth_noAccount => 'ਤੁਹਾਡੇ ਕੋਲ ਅਜੇ ਖਾਤਾ ਨਹੀਂ ਹੈ?';
-
-  @override
-  String get auth_requiredInformation => 'ਤਿੰਨ ਕਦਮਾਂ ਵਿੱਚ ਆਪਣਾ ਖਾਤਾ ਬਣਾਓ।';
 
   @override
   String get auth_termsPrefix => 'ਮੈਂ ਇਨ੍ਹਾਂ ਨਾਲ ਸਹਿਮਤ ਹਾਂ: ';
@@ -210,10 +151,6 @@ class AppLocalizationsPa extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'ਪਾਸਵਰਡ ਬਹੁਤ ਲੰਬਾ ਹੈ: ਵੱਧ ਤੋਂ ਵੱਧ 72 UTF-8 ਬਾਈਟ ਹੋ ਸਕਦੇ ਹਨ।';
-
-  @override
-  String get validation_phone =>
-      'ਅੰਤਰਰਾਸ਼ਟਰੀ ਫ਼ਾਰਮੈਟ ਵਰਤੋ, ਜਿਵੇਂ ਕਿ +33612345678।';
 
   @override
   String get validation_country => 'ਦੋ ਅੱਖਰਾਂ ਦਾ ਦੇਸ਼ ਕੋਡ ਵਰਤੋ, ਜਿਵੇਂ ਕਿ FR।';

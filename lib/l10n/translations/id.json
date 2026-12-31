@@ -27,22 +27,6 @@
     "nav_account": "Akun",
     "nav_settings": "Pengaturan",
     "action_refresh": "Segarkan",
-    "auth_tab_login": "Masuk",
-    "auth_tab_register": "Daftar",
-    "auth_stepAccount": "Akun",
-    "auth_stepIdentity": "Identitas",
-    "auth_stepAddress": "Alamat dan persetujuan",
-    "auth_stepProgress": "Langkah {current} dari {total}",
-    "@auth_stepProgress": {
-      "placeholders": {
-        "current": {
-          "type": "Object"
-        },
-        "total": {
-          "type": "Object"
-        }
-      }
-    },
     "auth_tagline": "VPN Anda, dibuat sederhana.",
     "auth_keysLocal": "Kunci VPN pribadi Anda tetap berada di perangkat ini.",
     "form_email": "Alamat email",
@@ -50,22 +34,9 @@
     "form_showPassword": "Tampilkan kata sandi",
     "form_hidePassword": "Sembunyikan kata sandi",
     "form_passwordMin": "8–72 byte UTF-8. Beberapa karakter menggunakan lebih dari satu byte.",
-    "form_firstName": "Nama depan",
-    "form_lastName": "Nama belakang",
-    "form_phone": "Telepon (+33612345678)",
-    "form_address": "Alamat",
-    "form_address2": "Baris alamat 2 (opsional)",
-    "form_postalCode": "Kode pos",
-    "form_city": "Kota",
-    "form_country": "Kode negara (misalnya FR)",
     "action_login": "Masuk",
-    "action_createAccount": "Buat akun",
     "action_createMyAccount": "Buat akun saya",
-    "action_next": "Lanjutkan",
-    "action_previous": "Kembali",
     "action_forgotPassword": "Lupa kata sandi?",
-    "auth_noAccount": "Belum memiliki akun?",
-    "auth_requiredInformation": "Buat akun Anda dalam tiga langkah.",
     "auth_termsPrefix": "Saya menerima ",
     "auth_termsLink": "ketentuan penggunaan",
     "auth_privacyPrefix": "Saya menerima ",
@@ -75,7 +46,6 @@
     "validation_email": "Masukkan alamat email yang valid.",
     "validation_password": "Kata sandi terlalu pendek: minimal 8 byte UTF-8.",
     "validation_passwordTooLong": "Kata sandi terlalu panjang: maksimal 72 byte UTF-8.",
-    "validation_phone": "Gunakan format internasional, misalnya +33612345678.",
     "validation_country": "Gunakan kode negara dua huruf, misalnya FR.",
     "passwordReset_title": "Atur ulang kata sandi",
     "passwordReset_description": "Masukkan alamat email akun Anda untuk meminta tautan pengaturan ulang kata sandi.",

@@ -141,7 +141,7 @@ void main() {
                       ),
                     ),
                   )
-                : AuthenticationPage(controller: h.controller, loginOnly: true),
+                : AuthenticationPage(controller: h.controller),
           ),
         );
         await tester.pumpAndSettle();

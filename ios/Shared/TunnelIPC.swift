@@ -58,10 +58,6 @@ enum TunnelPhase: String, Codable {
 enum TunnelMethod {
     // Session-wide, answered on the concurrent status queue.
     static let sessionStatus = "session.status"
-    static let sessionSnapshot = "session.snapshot"   // diagnostics snapshot
-    static let sessionTrace = "session.trace"         // native local trace
-    // Standby without a running engine.
-    static let sessionStandby = "session.standby"
 
     static let wireguardPrefix = "wireguard."
     static let openvpnPrefix = "openvpn."
@@ -174,11 +170,6 @@ enum JSONValue: Equatable {
         if case .int(let value) = self { return value }
         return nil
     }
-
-    var isNull: Bool {
-        if case .null = self { return true }
-        return false
-    }
 }
 
 extension JSONValue: Codable {
@@ -236,20 +227,16 @@ struct TunnelRequest: Codable {
         guard secret == nil, UUID(uuidString: id) != nil else { return false }
         switch method {
         case "wireguard.prepareConnection", "wireguard.prepareAmneziaWgConnection",
-             "openvpn.prepareConnection", TunnelMethod.sessionStandby:
+             "openvpn.prepareConnection":
             break
         default:
             return false
         }
-        guard let fields = args?.objectValue else {
-            return method == TunnelMethod.sessionStandby && (args == nil || args == .null)
-        }
+        guard let fields = args?.objectValue else { return false }
         for (key, value) in fields {
             switch key {
             case "killSwitch", "dnsProtection", "webRtcProtection", "ipv4Only", "stealth":
                 guard value.boolValue != nil else { return false }
-            case "owner" where method == TunnelMethod.sessionStandby:
-                guard let owner = value.stringValue, TunnelOwner(rawValue: owner) != nil else { return false }
             default:
                 return false
             }
@@ -515,7 +502,7 @@ struct TunnelSessionStatus: Codable, Equatable {
     /// nil while no engine runs or before the first observation.
     var peerHealthy: Bool?
     var connectInFlight: Bool
-    /// Loopback port of the API relay while it runs (see resolveApiAddresses).
+    /// Port of a relay the extension no longer has: always nil.
     var relayPort: Int?
     /// Optional samples allow one status round trip per refresh.
     var received: Int? = nil

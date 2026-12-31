@@ -25,22 +25,6 @@
   "nav_account": "Fiók",
   "nav_settings": "Beállítások",
   "action_refresh": "Frissítés",
-  "auth_tab_login": "Bejelentkezés",
-  "auth_tab_register": "Regisztráció",
-  "auth_stepAccount": "Fiók",
-  "auth_stepIdentity": "Személyes adatok",
-  "auth_stepAddress": "Cím és hozzájárulások",
-  "auth_stepProgress": "{current}. lépés / {total}",
-  "@auth_stepProgress": {
-    "placeholders": {
-      "current": {
-        "type": "Object"
-      },
-      "total": {
-        "type": "Object"
-      }
-    }
-  },
   "auth_tagline": "Az Ön VPN-je, egyszerűen.",
   "auth_keysLocal": "Az Ön privát VPN-kulcsai ezen az eszközön maradnak.",
   "form_email": "E-mail-cím",
@@ -48,22 +32,9 @@
   "form_showPassword": "Jelszó megjelenítése",
   "form_hidePassword": "Jelszó elrejtése",
   "form_passwordMin": "8–72 UTF-8 bájt. Egyes karakterek több bájtot foglalnak el.",
-  "form_firstName": "Keresztnév",
-  "form_lastName": "Vezetéknév",
-  "form_phone": "Telefonszám (+33612345678)",
-  "form_address": "Cím",
-  "form_address2": "Cím kiegészítése (nem kötelező)",
-  "form_postalCode": "Irányítószám",
-  "form_city": "Város",
-  "form_country": "Országkód (pl. FR)",
   "action_login": "Bejelentkezés",
-  "action_createAccount": "Fiók létrehozása",
   "action_createMyAccount": "Fiókom létrehozása",
-  "action_next": "Folytatás",
-  "action_previous": "Vissza",
   "action_forgotPassword": "Elfelejtette a jelszavát?",
-  "auth_noAccount": "Még nincs fiókja?",
-  "auth_requiredInformation": "Hozza létre fiókját három lépésben.",
   "auth_termsPrefix": "Elfogadom a ",
   "auth_termsLink": "felhasználási feltételeket",
   "auth_privacyPrefix": "Elfogadom az ",
@@ -73,7 +44,6 @@
   "validation_email": "Adjon meg egy érvényes e-mail-címet.",
   "validation_password": "A jelszó túl rövid: legalább 8 UTF-8 bájt szükséges.",
   "validation_passwordTooLong": "A jelszó túl hosszú: legfeljebb 72 UTF-8 bájt lehet.",
-  "validation_phone": "Használjon nemzetközi formátumot, például +33612345678.",
   "validation_country": "Használjon kétbetűs országkódot, például FR.",
   "passwordReset_title": "Jelszó visszaállítása",
   "passwordReset_description": "Adja meg fiókja e-mail-címét, és kérjen jelszó-visszaállító hivatkozást.",

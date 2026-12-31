@@ -14,7 +14,6 @@ enum TunnelLog {
     static let provider = Logger(subsystem: subsystem, category: "provider")
     static let engine = Logger(subsystem: subsystem, category: "engine")
     static let wireguard = Logger(subsystem: subsystem, category: "wireguard")
-    static let relay = Logger(subsystem: subsystem, category: "relay")
 }
 
 /// Return codes of the engine. Declared here instead of importing the

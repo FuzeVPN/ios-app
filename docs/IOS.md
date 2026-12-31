@@ -738,6 +738,7 @@ python3 -B tools/tests/test_openvpn_build.py
 python3 -B tools/tests/test_ios_release_checks.py
 python3 -B tools/tests/test_ipa_export.py
 python3 -B tools/tests/test_check_source_url.py
+python3 -B tools/tests/test_markdown_links.py
 plutil -lint ios/Runner.xcodeproj/project.pbxproj
 plutil -lint ios/{Runner,PacketTunnel}/{Info.plist,*.entitlements,PrivacyInfo.xcprivacy}
 for script in tools/tests/*.sh; do bash "$script" || exit 1; done
@@ -766,8 +767,9 @@ des packs, lancer `python3 -B tools/generate_translations.py` puis
 `flutter gen-l10n`. Le premier génère les catalogues ARB, les noms de pays
 et les correspondances simples de `lib/l10n/app_copy.g.dart`. Les cas
 particuliers de `app_copy.dart` restent manuels. `test/l10n/copy_keys_test.dart`
-échoue si un texte n'a pas de lecteur ou si une clé n'existe pas. Les ressources XML Android
-sont produites uniquement avec `--android`. Faire relire séparément les textes.
+échoue si un texte n'a pas de lecteur ou si une clé n'existe pas. La section
+`android` des packs est contrôlée, mais ne produit aucun fichier dans ce dépôt.
+Faire relire séparément les textes.
 
 | Contrôle | Portée |
 |---|---|
@@ -1194,11 +1196,9 @@ peut être transmis après ouverture de la connexion Apple ou Google.
 
 L’app ne demande ni téléphone ni adresse postale. L’accès invité ne demande
 rien, la conversion d’un invité demande une adresse e-mail et un mot de passe,
-et la conversion ou l’inscription avec Apple ou Google ajoute le pays. Le formulaire
-d’inscription complet, repris du client Android, est encore dans le code mais
-aucune page iOS ne l’ouvre : toutes passent `loginOnly: true`. L’ouvrir
-obligerait à déclarer `PhoneNumber` et `PhysicalAddress` dans le manifeste et
-dans l’étiquette.
+et la conversion ou l’inscription avec Apple ou Google ajoute le pays. Demander
+un téléphone ou une adresse obligerait à déclarer `PhoneNumber` ou
+`PhysicalAddress` dans le manifeste et dans l’étiquette.
 Les tests du manifeste contrôlent ces deux points.
 
 La [règle 5.4 d’Apple](https://developer.apple.com/app-store/review/guidelines/#vpn-apps)

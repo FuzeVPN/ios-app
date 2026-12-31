@@ -275,15 +275,6 @@ abstract final class FuzeVpnTheme {
         ),
       ),
       dividerTheme: DividerThemeData(color: outline, thickness: 1, space: 1),
-      tabBarTheme: TabBarThemeData(
-        dividerColor: outline,
-        indicatorColor: scheme.secondary,
-        indicatorSize: TabBarIndicatorSize.tab,
-        labelColor: foreground,
-        unselectedLabelColor: subdued,
-        labelStyle: textTheme.labelLarge,
-        unselectedLabelStyle: textTheme.labelLarge,
-      ),
       navigationBarTheme: NavigationBarThemeData(
         height: 78,
         backgroundColor: background,

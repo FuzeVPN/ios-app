@@ -92,26 +92,6 @@ class AppLocalizationsNb extends AppLocalizations {
   String get action_refresh => 'Oppdater';
 
   @override
-  String get auth_tab_login => 'Logg inn';
-
-  @override
-  String get auth_tab_register => 'Registrer deg';
-
-  @override
-  String get auth_stepAccount => 'Konto';
-
-  @override
-  String get auth_stepIdentity => 'Identitet';
-
-  @override
-  String get auth_stepAddress => 'Adresse og avtaler';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'Trinn $current av $total';
-  }
-
-  @override
   String get auth_tagline => 'VPN-en din, gjort enkelt.';
 
   @override
@@ -135,52 +115,13 @@ class AppLocalizationsNb extends AppLocalizations {
       '8–72 UTF-8-byte. Noen tegn bruker mer enn én byte.';
 
   @override
-  String get form_firstName => 'Fornavn';
-
-  @override
-  String get form_lastName => 'Etternavn';
-
-  @override
-  String get form_phone => 'Telefon (+33612345678)';
-
-  @override
-  String get form_address => 'Adresse';
-
-  @override
-  String get form_address2 => 'Adresselinje 2 (valgfritt)';
-
-  @override
-  String get form_postalCode => 'Postnummer';
-
-  @override
-  String get form_city => 'By';
-
-  @override
-  String get form_country => 'Landskode (f.eks. FR)';
-
-  @override
   String get action_login => 'Logg inn';
-
-  @override
-  String get action_createAccount => 'Opprett en konto';
 
   @override
   String get action_createMyAccount => 'Opprett kontoen min';
 
   @override
-  String get action_next => 'Fortsett';
-
-  @override
-  String get action_previous => 'Tilbake';
-
-  @override
   String get action_forgotPassword => 'Glemt passordet?';
-
-  @override
-  String get auth_noAccount => 'Har du ikke en konto ennå?';
-
-  @override
-  String get auth_requiredInformation => 'Opprett kontoen din i tre trinn.';
 
   @override
   String get auth_termsPrefix => 'Jeg godtar ';
@@ -210,10 +151,6 @@ class AppLocalizationsNb extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'Passordet er for langt: høyst 72 UTF-8-byte.';
-
-  @override
-  String get validation_phone =>
-      'Bruk internasjonalt format, for eksempel +33612345678.';
 
   @override
   String get validation_country =>

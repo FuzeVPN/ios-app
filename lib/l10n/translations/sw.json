@@ -27,22 +27,6 @@
     "nav_account": "Akaunti",
     "nav_settings": "Mipangilio",
     "action_refresh": "Onyesha upya",
-    "auth_tab_login": "Ingia",
-    "auth_tab_register": "Jisajili",
-    "auth_stepAccount": "Akaunti",
-    "auth_stepIdentity": "Utambulisho",
-    "auth_stepAddress": "Anwani na makubaliano",
-    "auth_stepProgress": "Hatua {current} kati ya {total}",
-    "@auth_stepProgress": {
-      "placeholders": {
-        "current": {
-          "type": "Object"
-        },
-        "total": {
-          "type": "Object"
-        }
-      }
-    },
     "auth_tagline": "VPN yako, kwa urahisi.",
     "auth_keysLocal": "Funguo zako za faragha za VPN hubaki kwenye kifaa hiki.",
     "form_email": "Anwani ya barua pepe",
@@ -50,22 +34,9 @@
     "form_showPassword": "Onyesha nenosiri",
     "form_hidePassword": "Ficha nenosiri",
     "form_passwordMin": "Baiti 8–72 za UTF-8. Baadhi ya herufi hutumia zaidi ya baiti moja.",
-    "form_firstName": "Jina la kwanza",
-    "form_lastName": "Jina la ukoo",
-    "form_phone": "Nambari ya simu (+33612345678)",
-    "form_address": "Anwani",
-    "form_address2": "Mstari wa pili wa anwani (hiari)",
-    "form_postalCode": "Msimbo wa posta",
-    "form_city": "Mji",
-    "form_country": "Msimbo wa nchi (kwa mfano FR)",
     "action_login": "Ingia",
-    "action_createAccount": "Unda akaunti",
     "action_createMyAccount": "Unda akaunti yangu",
-    "action_next": "Endelea",
-    "action_previous": "Rudi",
     "action_forgotPassword": "Umesahau nenosiri?",
-    "auth_noAccount": "Bado huna akaunti?",
-    "auth_requiredInformation": "Unda akaunti yako katika hatua tatu.",
     "auth_termsPrefix": "Ninakubali ",
     "auth_termsLink": "masharti ya matumizi",
     "auth_privacyPrefix": "Ninakubali ",
@@ -75,7 +46,6 @@
     "validation_email": "Weka anwani sahihi ya barua pepe.",
     "validation_password": "Nenosiri ni fupi mno: angalau baiti 8 za UTF-8.",
     "validation_passwordTooLong": "Nenosiri ni refu mno: kiwango cha juu ni baiti 72 za UTF-8.",
-    "validation_phone": "Tumia muundo wa kimataifa, kwa mfano +33612345678.",
     "validation_country": "Tumia msimbo wa nchi wa herufi mbili, kwa mfano FR.",
     "passwordReset_title": "Weka upya nenosiri",
     "passwordReset_description": "Weka anwani ya barua pepe ya akaunti yako ili kuomba kiungo cha kuweka upya nenosiri.",

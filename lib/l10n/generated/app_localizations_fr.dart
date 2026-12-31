@@ -92,26 +92,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get action_refresh => 'Actualiser';
 
   @override
-  String get auth_tab_login => 'Connexion';
-
-  @override
-  String get auth_tab_register => 'Inscription';
-
-  @override
-  String get auth_stepAccount => 'Compte';
-
-  @override
-  String get auth_stepIdentity => 'Identité';
-
-  @override
-  String get auth_stepAddress => 'Adresse et accords';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'Étape $current sur $total';
-  }
-
-  @override
   String get auth_tagline => 'Votre VPN, simplement.';
 
   @override
@@ -134,52 +114,13 @@ class AppLocalizationsFr extends AppLocalizations {
       '8 à 72 octets UTF-8. Certains caractères occupent plusieurs octets.';
 
   @override
-  String get form_firstName => 'Prénom';
-
-  @override
-  String get form_lastName => 'Nom';
-
-  @override
-  String get form_phone => 'Téléphone (+33612345678)';
-
-  @override
-  String get form_address => 'Adresse';
-
-  @override
-  String get form_address2 => 'Complément d’adresse (facultatif)';
-
-  @override
-  String get form_postalCode => 'Code postal';
-
-  @override
-  String get form_city => 'Ville';
-
-  @override
-  String get form_country => 'Code pays (ex. FR)';
-
-  @override
   String get action_login => 'Se connecter';
-
-  @override
-  String get action_createAccount => 'Créer un compte';
 
   @override
   String get action_createMyAccount => 'Créer mon compte';
 
   @override
-  String get action_next => 'Continuer';
-
-  @override
-  String get action_previous => 'Retour';
-
-  @override
   String get action_forgotPassword => 'Mot de passe oublié ?';
-
-  @override
-  String get auth_noAccount => 'Vous n’avez pas encore de compte ?';
-
-  @override
-  String get auth_requiredInformation => 'Créez votre compte en trois étapes.';
 
   @override
   String get auth_termsPrefix => 'J’accepte les ';
@@ -210,10 +151,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'Mot de passe trop long : au maximum 72 octets UTF-8.';
-
-  @override
-  String get validation_phone =>
-      'Utilisez le format international, par exemple +33612345678.';
 
   @override
   String get validation_country =>

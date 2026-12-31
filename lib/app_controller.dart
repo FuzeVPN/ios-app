@@ -2028,27 +2028,12 @@ class VpnAppController extends ChangeNotifier {
       );
     }
     return _authenticateEmail(
-      (owner, operation) => _emailLogin(
-        email: email,
-        password: password,
-        confirm: confirmChallenge,
-        owner: owner,
-        operation: operation,
-      ),
-      onCredentialsAccepted,
-      verificationNeeded: false,
+      email: email,
+      password: password,
+      onCredentialsAccepted: onCredentialsAccepted,
+      confirmChallenge: confirmChallenge,
     );
   }
-
-  /// [onCredentialsAccepted]: as for [signIn], once the account is created.
-  Future<bool> register(
-    RegisterAccountRequest request, {
-    VoidCallback? onCredentialsAccepted,
-  }) => _authenticateEmail(
-    (_, _) => _api.register(request),
-    onCredentialsAccepted,
-    verificationNeeded: true,
-  );
 
   bool get canSwitchForRestore =>
       !canRestoreWithFreshGuestCredential ||
@@ -2063,12 +2048,12 @@ class VpnAppController extends ChangeNotifier {
   bool get _authenticationBlocked =>
       _disposed || isAuthenticating || isGuestActionBusy;
 
-  // Both entry points own the same session scope. Only a separate sign-in
-  // from a guest account first ends another session.
-  Future<bool> _authenticateEmail(
-    Future<AuthSession?> Function(Object, SessionOperation) authenticate,
-    VoidCallback? onCredentialsAccepted, {
-    required bool verificationNeeded,
+  // Only a separate sign-in from a guest account first ends another session.
+  Future<bool> _authenticateEmail({
+    required String email,
+    required String password,
+    VoidCallback? onCredentialsAccepted,
+    Future<String> Function()? confirmChallenge,
   }) async {
     if (_authenticationBlocked ||
         sessionTermination != null ||
@@ -2086,16 +2071,17 @@ class VpnAppController extends ChangeNotifier {
       notice = null;
       notifyListeners();
       try {
-        final session = await authenticate(authenticationOwner, operation);
+        final session = await _emailLogin(
+          email: email,
+          password: password,
+          confirm: confirmChallenge,
+          owner: authenticationOwner,
+          operation: operation,
+        );
         operation.check();
         if (session == null) return false;
         onCredentialsAccepted?.call();
-        final restored = await _setSession(
-          session,
-          verificationNeeded: verificationNeeded,
-          verificationEmailUnsent:
-              session is RegistrationResult && !session.verificationEmailSent,
-        );
+        final restored = await _setSession(session, verificationNeeded: false);
         operation.check();
         return restored;
       } on ApiFailure catch (error) {
@@ -4964,8 +4950,8 @@ class VpnAppController extends ChangeNotifier {
     return outcome;
   }
 
-  /// Converts a personal session once it is established (sign-in,
-  /// registration, Google admission, restoration). No rotation interrupts an
+  /// Converts a personal session once it is established (sign-in, Google
+  /// admission, restoration). No rotation interrupts an
   /// interactive security flow: behind a pending Google intent (and its
   /// Turnstile challenge) it waits for the intent to end (_googleChanged).
   void _scheduleSessionUpgrade() {
