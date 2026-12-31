@@ -25,22 +25,6 @@
   "nav_account": "အကောင့်",
   "nav_settings": "ဆက်တင်များ",
   "action_refresh": "ပြန်လည်ဆန်းသစ်ရန်",
-  "auth_tab_login": "အကောင့်ဝင်ရန်",
-  "auth_tab_register": "အကောင့်ဖွင့်ရန်",
-  "auth_stepAccount": "အကောင့်",
-  "auth_stepIdentity": "ကိုယ်ရေးအချက်အလက်",
-  "auth_stepAddress": "လိပ်စာနှင့် သဘောတူညီချက်များ",
-  "auth_stepProgress": "အဆင့် {current} / {total}",
-  "@auth_stepProgress": {
-    "placeholders": {
-      "current": {
-        "type": "Object"
-      },
-      "total": {
-        "type": "Object"
-      }
-    }
-  },
   "auth_tagline": "သင့် VPN၊ ရိုးရှင်းစွာ။",
   "auth_keysLocal": "သင့်ကိုယ်ပိုင် VPN သော့များသည် ဤစက်ပစ္စည်းပေါ်တွင်သာ ရှိနေပါမည်။",
   "form_email": "အီးမေးလ်လိပ်စာ",
@@ -48,22 +32,9 @@
   "form_showPassword": "စကားဝှက် ပြရန်",
   "form_hidePassword": "စကားဝှက် ဖျောက်ရန်",
   "form_passwordMin": "8 မှ 72 UTF-8 ဘိုက်အထိ။ အက္ခရာအချို့သည် ဘိုက်တစ်ခုထက် ပိုသုံးပါသည်။",
-  "form_firstName": "အမည်",
-  "form_lastName": "မျိုးရိုးအမည်",
-  "form_phone": "ဖုန်းနံပါတ် (+33612345678)",
-  "form_address": "လိပ်စာ",
-  "form_address2": "လိပ်စာ စာကြောင်း 2 (မဖြည့်လည်း ရပါသည်)",
-  "form_postalCode": "စာတိုက်ကုဒ်",
-  "form_city": "မြို့",
-  "form_country": "နိုင်ငံကုဒ် (ဥပမာ FR)",
   "action_login": "အကောင့်ဝင်ရန်",
-  "action_createAccount": "အကောင့် ဖန်တီးရန်",
   "action_createMyAccount": "ကျွန်ုပ်၏ အကောင့်ကို ဖန်တီးရန်",
-  "action_next": "ဆက်လုပ်ရန်",
-  "action_previous": "နောက်သို့",
   "action_forgotPassword": "စကားဝှက် မေ့နေပါသလား?",
-  "auth_noAccount": "အကောင့် မရှိသေးပါသလား?",
-  "auth_requiredInformation": "အဆင့်သုံးဆင့်ဖြင့် သင့်အကောင့်ကို ဖန်တီးပါ။",
   "auth_termsPrefix": "ကျွန်ုပ်သည် ",
   "auth_termsLink": "အသုံးပြုမှု စည်းမျဉ်းများကို လက်ခံပါသည်",
   "auth_privacyPrefix": "ကျွန်ုပ်သည် ",
@@ -73,7 +44,6 @@
   "validation_email": "မှန်ကန်သော အီးမေးလ်လိပ်စာကို ရိုက်ထည့်ပါ။",
   "validation_password": "စကားဝှက် တိုလွန်းပါသည်: အနည်းဆုံး UTF-8 ဘိုက် 8 ခု လိုအပ်ပါသည်။",
   "validation_passwordTooLong": "စကားဝှက် ရှည်လွန်းပါသည်: အများဆုံး UTF-8 ဘိုက် 72 ခုသာ ခွင့်ပြုပါသည်။",
-  "validation_phone": "နိုင်ငံတကာ ပုံစံ သုံးပါ၊ ဥပမာ +33612345678။",
   "validation_country": "အက္ခရာ 2 လုံးပါ နိုင်ငံကုဒ်ကို အသုံးပြုပါ၊ ဥပမာ FR။",
   "passwordReset_title": "စကားဝှက် ပြန်သတ်မှတ်ရန်",
   "passwordReset_description": "စကားဝှက် ပြန်သတ်မှတ်ရန် လင့်ခ် တောင်းဆိုရန် သင့်အကောင့် အီးမေးလ်လိပ်စာကို ရိုက်ထည့်ပါ။",

@@ -25,22 +25,6 @@
   "nav_account": "അക്കൗണ്ട്",
   "nav_settings": "ക്രമീകരണങ്ങൾ",
   "action_refresh": "പുതുക്കുക",
-  "auth_tab_login": "സൈൻ ഇൻ",
-  "auth_tab_register": "സൈൻ അപ്പ്",
-  "auth_stepAccount": "അക്കൗണ്ട്",
-  "auth_stepIdentity": "ഐഡന്റിറ്റി",
-  "auth_stepAddress": "വിലാസവും കരാറുകളും",
-  "auth_stepProgress": "ഘട്ടം {current} / {total}",
-  "@auth_stepProgress": {
-    "placeholders": {
-      "current": {
-        "type": "Object"
-      },
-      "total": {
-        "type": "Object"
-      }
-    }
-  },
   "auth_tagline": "നിങ്ങളുടെ VPN, ലളിതമായി.",
   "auth_keysLocal": "നിങ്ങളുടെ സ്വകാര്യ VPN കീകൾ ഈ ഉപകരണത്തിൽ തന്നെ തുടരും.",
   "form_email": "ഇമെയിൽ വിലാസം",
@@ -48,22 +32,9 @@
   "form_showPassword": "പാസ്‌വേഡ് കാണിക്കുക",
   "form_hidePassword": "പാസ്‌വേഡ് മറയ്ക്കുക",
   "form_passwordMin": "8 മുതൽ 72 വരെ UTF-8 ബൈറ്റുകൾ. ചില അക്ഷരങ്ങൾ ഒന്നിലധികം ബൈറ്റുകൾ ഉപയോഗിക്കുന്നു.",
-  "form_firstName": "ആദ്യ പേര്",
-  "form_lastName": "അവസാന പേര്",
-  "form_phone": "ഫോൺ (+33612345678)",
-  "form_address": "വിലാസം",
-  "form_address2": "വിലാസത്തിന്റെ രണ്ടാം വരി (ഓപ്‌ഷണൽ)",
-  "form_postalCode": "പോസ്റ്റൽ കോഡ്",
-  "form_city": "നഗരം",
-  "form_country": "രാജ്യ കോഡ് (ഉദാ. FR)",
   "action_login": "സൈൻ ഇൻ ചെയ്യുക",
-  "action_createAccount": "അക്കൗണ്ട് സൃഷ്ടിക്കുക",
   "action_createMyAccount": "എന്റെ അക്കൗണ്ട് സൃഷ്ടിക്കുക",
-  "action_next": "തുടരുക",
-  "action_previous": "മടങ്ങുക",
   "action_forgotPassword": "പാസ്‌വേഡ് മറന്നോ?",
-  "auth_noAccount": "ഇതുവരെ അക്കൗണ്ട് ഇല്ലേ?",
-  "auth_requiredInformation": "മൂന്ന് ഘട്ടങ്ങളിലായി നിങ്ങളുടെ അക്കൗണ്ട് സൃഷ്ടിക്കുക.",
   "auth_termsPrefix": "ഞാൻ അംഗീകരിക്കുന്നു: ",
   "auth_termsLink": "ഉപയോഗ നിബന്ധനകൾ",
   "auth_privacyPrefix": "ഞാൻ അംഗീകരിക്കുന്നു: ",
@@ -73,7 +44,6 @@
   "validation_email": "സാധുവായ ഇമെയിൽ വിലാസം നൽകുക.",
   "validation_password": "പാസ്‌വേഡ് വളരെ ചെറുതാണ്: കുറഞ്ഞത് 8 UTF-8 ബൈറ്റുകൾ വേണം.",
   "validation_passwordTooLong": "പാസ്‌വേഡ് വളരെ നീളമുള്ളതാണ്: പരമാവധി 72 UTF-8 ബൈറ്റുകൾ മാത്രം.",
-  "validation_phone": "അന്താരാഷ്ട്ര ഫോർമാറ്റ് ഉപയോഗിക്കുക, ഉദാഹരണത്തിന് +33612345678.",
   "validation_country": "രണ്ടക്ഷര രാജ്യ കോഡ് ഉപയോഗിക്കുക, ഉദാഹരണത്തിന് FR.",
   "passwordReset_title": "പാസ്‌വേഡ് പുനഃസജ്ജമാക്കുക",
   "passwordReset_description": "പാസ്‌വേഡ് പുനഃസജ്ജമാക്കൽ ലിങ്ക് അഭ്യർത്ഥിക്കാൻ നിങ്ങളുടെ അക്കൗണ്ടിന്റെ ഇമെയിൽ വിലാസം നൽകുക.",

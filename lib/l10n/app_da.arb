@@ -25,22 +25,6 @@
   "nav_account": "Konto",
   "nav_settings": "Indstillinger",
   "action_refresh": "Opdater",
-  "auth_tab_login": "Log ind",
-  "auth_tab_register": "Opret konto",
-  "auth_stepAccount": "Konto",
-  "auth_stepIdentity": "Identitet",
-  "auth_stepAddress": "Adresse og aftaler",
-  "auth_stepProgress": "Trin {current} af {total}",
-  "@auth_stepProgress": {
-    "placeholders": {
-      "current": {
-        "type": "Object"
-      },
-      "total": {
-        "type": "Object"
-      }
-    }
-  },
   "auth_tagline": "Din VPN gjort enkel.",
   "auth_keysLocal": "Dine private VPN-nøgler bliver på denne enhed.",
   "form_email": "E-mailadresse",
@@ -48,22 +32,9 @@
   "form_showPassword": "Vis adgangskode",
   "form_hidePassword": "Skjul adgangskode",
   "form_passwordMin": "8–72 UTF-8-bytes. Nogle tegn bruger mere end én byte.",
-  "form_firstName": "Fornavn",
-  "form_lastName": "Efternavn",
-  "form_phone": "Telefon (+33612345678)",
-  "form_address": "Adresse",
-  "form_address2": "Adresselinje 2 (valgfri)",
-  "form_postalCode": "Postnummer",
-  "form_city": "By",
-  "form_country": "Landekode (f.eks. FR)",
   "action_login": "Log ind",
-  "action_createAccount": "Opret en konto",
   "action_createMyAccount": "Opret min konto",
-  "action_next": "Fortsæt",
-  "action_previous": "Tilbage",
   "action_forgotPassword": "Glemt adgangskode?",
-  "auth_noAccount": "Har du ikke en konto endnu?",
-  "auth_requiredInformation": "Opret din konto i tre trin.",
   "auth_termsPrefix": "Jeg accepterer ",
   "auth_termsLink": "brugsbetingelserne",
   "auth_privacyPrefix": "Jeg accepterer ",
@@ -73,7 +44,6 @@
   "validation_email": "Indtast en gyldig e-mailadresse.",
   "validation_password": "Adgangskoden er for kort: mindst 8 UTF-8-bytes.",
   "validation_passwordTooLong": "Adgangskoden er for lang: højst 72 UTF-8-bytes.",
-  "validation_phone": "Brug internationalt format, f.eks. +33612345678.",
   "validation_country": "Brug en landekode på to bogstaver, f.eks. FR.",
   "passwordReset_title": "Nulstil adgangskode",
   "passwordReset_description": "Indtast e-mailadressen til din konto for at anmode om et link til nulstilling af adgangskoden.",

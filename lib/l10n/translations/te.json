@@ -27,22 +27,6 @@
     "nav_account": "ఖాతా",
     "nav_settings": "సెట్టింగ్‌లు",
     "action_refresh": "రిఫ్రెష్ చేయండి",
-    "auth_tab_login": "సైన్ ఇన్",
-    "auth_tab_register": "సైన్ అప్",
-    "auth_stepAccount": "ఖాతా",
-    "auth_stepIdentity": "గుర్తింపు",
-    "auth_stepAddress": "చిరునామా మరియు ఒప్పందాలు",
-    "auth_stepProgress": "దశ {current} / {total}",
-    "@auth_stepProgress": {
-      "placeholders": {
-        "current": {
-          "type": "Object"
-        },
-        "total": {
-          "type": "Object"
-        }
-      }
-    },
     "auth_tagline": "మీ VPN, సరళంగా.",
     "auth_keysLocal": "మీ ప్రైవేట్ VPN కీలు ఈ పరికరంలోనే ఉంటాయి.",
     "form_email": "ఇమెయిల్ చిరునామా",
@@ -50,22 +34,9 @@
     "form_showPassword": "పాస్‌వర్డ్‌ను చూపించండి",
     "form_hidePassword": "పాస్‌వర్డ్‌ను దాచండి",
     "form_passwordMin": "8–72 UTF-8 బైట్‌లు. కొన్ని అక్షరాలు ఒకటి కంటే ఎక్కువ బైట్‌లను ఉపయోగిస్తాయి.",
-    "form_firstName": "మొదటి పేరు",
-    "form_lastName": "ఇంటిపేరు",
-    "form_phone": "ఫోన్ (+33612345678)",
-    "form_address": "చిరునామా",
-    "form_address2": "చిరునామా లైన్ 2 (ఐచ్ఛికం)",
-    "form_postalCode": "పోస్టల్ కోడ్",
-    "form_city": "నగరం",
-    "form_country": "దేశ కోడ్ (ఉదా. FR)",
     "action_login": "సైన్ ఇన్ చేయండి",
-    "action_createAccount": "ఖాతాను సృష్టించండి",
     "action_createMyAccount": "నా ఖాతాను సృష్టించండి",
-    "action_next": "కొనసాగించండి",
-    "action_previous": "వెనుకకు",
     "action_forgotPassword": "పాస్‌వర్డ్ మర్చిపోయారా?",
-    "auth_noAccount": "ఇంకా ఖాతా లేదా?",
-    "auth_requiredInformation": "మూడు దశల్లో మీ ఖాతాను సృష్టించండి.",
     "auth_termsPrefix": "నేను అంగీకరిస్తున్నాను: ",
     "auth_termsLink": "ఉపయోగ నిబంధనలు",
     "auth_privacyPrefix": "నేను అంగీకరిస్తున్నాను: ",
@@ -75,7 +46,6 @@
     "validation_email": "సరైన ఇమెయిల్ చిరునామాను నమోదు చేయండి.",
     "validation_password": "పాస్‌వర్డ్ చాలా చిన్నది: కనీసం 8 UTF-8 బైట్‌లు ఉండాలి.",
     "validation_passwordTooLong": "పాస్‌వర్డ్ చాలా పొడవుగా ఉంది: గరిష్ఠంగా 72 UTF-8 బైట్‌లు మాత్రమే ఉండాలి.",
-    "validation_phone": "అంతర్జాతీయ ఫార్మాట్‌ను ఉపయోగించండి, ఉదాహరణకు +33612345678.",
     "validation_country": "రెండు అక్షరాల దేశ కోడ్‌ను ఉపయోగించండి, ఉదాహరణకు FR.",
     "passwordReset_title": "పాస్‌వర్డ్‌ను రీసెట్ చేయండి",
     "passwordReset_description": "పాస్‌వర్డ్ రీసెట్ లింక్‌ను పొందడానికి మీ ఖాతా ఇమెయిల్ చిరునామాను నమోదు చేయండి.",

@@ -92,26 +92,6 @@ class AppLocalizationsEt extends AppLocalizations {
   String get action_refresh => 'Värskenda';
 
   @override
-  String get auth_tab_login => 'Logi sisse';
-
-  @override
-  String get auth_tab_register => 'Registreeru';
-
-  @override
-  String get auth_stepAccount => 'Konto';
-
-  @override
-  String get auth_stepIdentity => 'Isikuandmed';
-
-  @override
-  String get auth_stepAddress => 'Aadress ja nõusolekud';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'Samm $current / $total';
-  }
-
-  @override
   String get auth_tagline => 'Sinu VPN, lihtsaks tehtud.';
 
   @override
@@ -135,52 +115,13 @@ class AppLocalizationsEt extends AppLocalizations {
       '8–72 UTF-8 baiti. Mõned märgid kasutavad rohkem kui ühte baiti.';
 
   @override
-  String get form_firstName => 'Eesnimi';
-
-  @override
-  String get form_lastName => 'Perekonnanimi';
-
-  @override
-  String get form_phone => 'Telefon (+33612345678)';
-
-  @override
-  String get form_address => 'Aadress';
-
-  @override
-  String get form_address2 => 'Aadressi 2. rida (valikuline)';
-
-  @override
-  String get form_postalCode => 'Postiindeks';
-
-  @override
-  String get form_city => 'Linn';
-
-  @override
-  String get form_country => 'Riigikood (nt FR)';
-
-  @override
   String get action_login => 'Logi sisse';
-
-  @override
-  String get action_createAccount => 'Loo konto';
 
   @override
   String get action_createMyAccount => 'Loo oma konto';
 
   @override
-  String get action_next => 'Jätka';
-
-  @override
-  String get action_previous => 'Tagasi';
-
-  @override
   String get action_forgotPassword => 'Unustasid parooli?';
-
-  @override
-  String get auth_noAccount => 'Kas sul pole veel kontot?';
-
-  @override
-  String get auth_requiredInformation => 'Loo oma konto kolme sammuga.';
 
   @override
   String get auth_termsPrefix => 'Nõustun ';
@@ -210,10 +151,6 @@ class AppLocalizationsEt extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'Parool on liiga pikk: kuni 72 UTF-8 baiti.';
-
-  @override
-  String get validation_phone =>
-      'Kasuta rahvusvahelist vormingut, näiteks +33612345678.';
 
   @override
   String get validation_country =>

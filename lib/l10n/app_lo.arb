@@ -25,22 +25,6 @@
   "nav_account": "ບັນຊີ",
   "nav_settings": "ການຕັ້ງຄ່າ",
   "action_refresh": "ໂຫຼດໃໝ່",
-  "auth_tab_login": "ເຂົ້າສູ່ລະບົບ",
-  "auth_tab_register": "ລົງທະບຽນ",
-  "auth_stepAccount": "ບັນຊີ",
-  "auth_stepIdentity": "ຂໍ້ມູນຕົວຕົນ",
-  "auth_stepAddress": "ທີ່ຢູ່ ແລະ ຂໍ້ຕົກລົງ",
-  "auth_stepProgress": "ຂັ້ນຕອນທີ່ {current} ຈາກ {total}",
-  "@auth_stepProgress": {
-    "placeholders": {
-      "current": {
-        "type": "Object"
-      },
-      "total": {
-        "type": "Object"
-      }
-    }
-  },
   "auth_tagline": "ເຮັດໃຫ້ VPN ຂອງທ່ານງ່າຍດາຍ.",
   "auth_keysLocal": "ກະແຈ VPN ສ່ວນຕົວຂອງທ່ານຈະຢູ່ໃນອຸປະກອນນີ້.",
   "form_email": "ທີ່ຢູ່ອີເມວ",
@@ -48,22 +32,9 @@
   "form_showPassword": "ສະແດງລະຫັດຜ່ານ",
   "form_hidePassword": "ເຊື່ອງລະຫັດຜ່ານ",
   "form_passwordMin": "8–72 ໄບຕ໌ UTF-8. ບາງຕົວອັກສອນໃຊ້ຫຼາຍກວ່າໜຶ່ງໄບຕ໌.",
-  "form_firstName": "ຊື່",
-  "form_lastName": "ນາມສະກຸນ",
-  "form_phone": "ເບີໂທລະສັບ (+33612345678)",
-  "form_address": "ທີ່ຢູ່",
-  "form_address2": "ທີ່ຢູ່ແຖວທີ 2 (ບໍ່ບັງຄັບ)",
-  "form_postalCode": "ລະຫັດໄປສະນີ",
-  "form_city": "ເມືອງ",
-  "form_country": "ລະຫັດປະເທດ (ເຊັ່ນ FR)",
   "action_login": "ເຂົ້າສູ່ລະບົບ",
-  "action_createAccount": "ສ້າງບັນຊີ",
   "action_createMyAccount": "ສ້າງບັນຊີຂອງຂ້ອຍ",
-  "action_next": "ສືບຕໍ່",
-  "action_previous": "ກັບຄືນ",
   "action_forgotPassword": "ລືມລະຫັດຜ່ານ?",
-  "auth_noAccount": "ຍັງບໍ່ມີບັນຊີບໍ?",
-  "auth_requiredInformation": "ສ້າງບັນຊີຂອງທ່ານໃນສາມຂັ້ນຕອນ.",
   "auth_termsPrefix": "ຂ້ອຍຍອມຮັບ ",
   "auth_termsLink": "ເງື່ອນໄຂການໃຊ້ງານ",
   "auth_privacyPrefix": "ຂ້ອຍຍອມຮັບ ",
@@ -73,7 +44,6 @@
   "validation_email": "ກະລຸນາປ້ອນທີ່ຢູ່ອີເມວທີ່ຖືກຕ້ອງ.",
   "validation_password": "ລະຫັດຜ່ານສັ້ນເກີນໄປ: ຢ່າງໜ້ອຍ 8 ໄບຕ໌ UTF-8.",
   "validation_passwordTooLong": "ລະຫັດຜ່ານຍາວເກີນໄປ: ສູງສຸດ 72 ໄບຕ໌ UTF-8.",
-  "validation_phone": "ກະລຸນາໃຊ້ຮູບແບບສາກົນ, ເຊັ່ນ +33612345678.",
   "validation_country": "ກະລຸນາໃຊ້ລະຫັດປະເທດ 2 ຕົວອັກສອນ ເຊັ່ນ FR.",
   "passwordReset_title": "ຕັ້ງລະຫັດຜ່ານໃໝ່",
   "passwordReset_description": "ກະລຸນາປ້ອນທີ່ຢູ່ອີເມວຂອງບັນຊີຂອງທ່ານ ເພື່ອຂໍລິ້ງຕັ້ງລະຫັດຜ່ານໃໝ່.",

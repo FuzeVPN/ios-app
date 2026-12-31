@@ -27,22 +27,6 @@
     "nav_account": "Paskyra",
     "nav_settings": "Nustatymai",
     "action_refresh": "Atnaujinti",
-    "auth_tab_login": "Prisijungimas",
-    "auth_tab_register": "Registracija",
-    "auth_stepAccount": "Paskyra",
-    "auth_stepIdentity": "Tapatybė",
-    "auth_stepAddress": "Adresas ir sutikimai",
-    "auth_stepProgress": "Žingsnis {current} iš {total}",
-    "@auth_stepProgress": {
-      "placeholders": {
-        "current": {
-          "type": "Object"
-        },
-        "total": {
-          "type": "Object"
-        }
-      }
-    },
     "auth_tagline": "Jūsų VPN – paprasta.",
     "auth_keysLocal": "Jūsų privatūs VPN raktai lieka šiame įrenginyje.",
     "form_email": "El. pašto adresas",
@@ -50,22 +34,9 @@
     "form_showPassword": "Rodyti slaptažodį",
     "form_hidePassword": "Slėpti slaptažodį",
     "form_passwordMin": "8–72 UTF-8 baitai. Kai kurie simboliai užima daugiau nei vieną baitą.",
-    "form_firstName": "Vardas",
-    "form_lastName": "Pavardė",
-    "form_phone": "Telefono numeris (+33612345678)",
-    "form_address": "Adresas",
-    "form_address2": "Adreso 2 eilutė (neprivaloma)",
-    "form_postalCode": "Pašto kodas",
-    "form_city": "Miestas",
-    "form_country": "Šalies kodas (pvz., FR)",
     "action_login": "Prisijungti prie paskyros",
-    "action_createAccount": "Sukurti paskyrą",
     "action_createMyAccount": "Sukurti mano paskyrą",
-    "action_next": "Tęsti",
-    "action_previous": "Atgal",
     "action_forgotPassword": "Pamiršote slaptažodį?",
-    "auth_noAccount": "Dar neturite paskyros?",
-    "auth_requiredInformation": "Sukurkite paskyrą per tris žingsnius.",
     "auth_termsPrefix": "Sutinku su ",
     "auth_termsLink": "naudojimo sąlygomis",
     "auth_privacyPrefix": "Sutinku su ",
@@ -75,7 +46,6 @@
     "validation_email": "Įveskite tinkamą el. pašto adresą.",
     "validation_password": "Slaptažodis per trumpas: reikia bent 8 UTF-8 baitų.",
     "validation_passwordTooLong": "Slaptažodis per ilgas: ne daugiau kaip 72 UTF-8 baitų.",
-    "validation_phone": "Naudokite tarptautinį formatą, pvz., +33612345678.",
     "validation_country": "Naudokite dviejų raidžių šalies kodą, pvz., FR.",
     "passwordReset_title": "Slaptažodžio atkūrimas",
     "passwordReset_description": "Įveskite savo paskyros el. pašto adresą, kad gautumėte slaptažodžio atkūrimo nuorodą.",

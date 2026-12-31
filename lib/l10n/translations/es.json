@@ -27,22 +27,6 @@
     "nav_account": "Cuenta",
     "nav_settings": "Ajustes",
     "action_refresh": "Actualizar",
-    "auth_tab_login": "Iniciar sesión",
-    "auth_tab_register": "Registrarse",
-    "auth_stepAccount": "Cuenta",
-    "auth_stepIdentity": "Identidad",
-    "auth_stepAddress": "Dirección y acuerdos",
-    "auth_stepProgress": "Paso {current} de {total}",
-    "@auth_stepProgress": {
-      "placeholders": {
-        "current": {
-          "type": "Object"
-        },
-        "total": {
-          "type": "Object"
-        }
-      }
-    },
     "auth_tagline": "Tu VPN, sin complicaciones.",
     "auth_keysLocal": "Tus claves privadas de VPN permanecen en este dispositivo.",
     "form_email": "Correo electrónico",
@@ -50,22 +34,9 @@
     "form_showPassword": "Mostrar contraseña",
     "form_hidePassword": "Ocultar contraseña",
     "form_passwordMin": "De 8 a 72 bytes UTF-8. Algunos caracteres ocupan varios bytes.",
-    "form_firstName": "Nombre",
-    "form_lastName": "Apellido",
-    "form_phone": "Teléfono (+33612345678)",
-    "form_address": "Dirección",
-    "form_address2": "Complemento de dirección (opcional)",
-    "form_postalCode": "Código postal",
-    "form_city": "Ciudad",
-    "form_country": "Código de país (p. ej., ES)",
     "action_login": "Iniciar sesión",
-    "action_createAccount": "Crear una cuenta",
     "action_createMyAccount": "Crear mi cuenta",
-    "action_next": "Continuar",
-    "action_previous": "Atrás",
     "action_forgotPassword": "¿Olvidaste la contraseña?",
-    "auth_noAccount": "¿Aún no tienes cuenta?",
-    "auth_requiredInformation": "Crea tu cuenta en tres pasos.",
     "auth_termsPrefix": "Acepto los ",
     "auth_termsLink": "términos de uso",
     "auth_privacyPrefix": "Acepto la ",
@@ -75,7 +46,6 @@
     "validation_email": "Introduce una dirección de correo válida.",
     "validation_password": "La contraseña es demasiado corta: al menos 8 bytes UTF-8.",
     "validation_passwordTooLong": "La contraseña es demasiado larga: como máximo 72 bytes UTF-8.",
-    "validation_phone": "Usa el formato internacional, por ejemplo +33612345678.",
     "validation_country": "Usa un código de país de dos letras, por ejemplo FR.",
     "passwordReset_title": "Restablecer contraseña",
     "passwordReset_description": "Introduce el correo de tu cuenta para solicitar un enlace de recuperación.",

@@ -27,22 +27,6 @@
     "nav_account": "账户",
     "nav_settings": "设置",
     "action_refresh": "刷新",
-    "auth_tab_login": "登录",
-    "auth_tab_register": "注册",
-    "auth_stepAccount": "账户",
-    "auth_stepIdentity": "身份",
-    "auth_stepAddress": "地址和协议",
-    "auth_stepProgress": "第 {current} 步，共 {total} 步",
-    "@auth_stepProgress": {
-      "placeholders": {
-        "current": {
-          "type": "Object"
-        },
-        "total": {
-          "type": "Object"
-        }
-      }
-    },
     "auth_tagline": "让您的 VPN 变得简单。",
     "auth_keysLocal": "您的私有 VPN 密钥会保留在此设备上。",
     "form_email": "电子邮件地址",
@@ -50,22 +34,9 @@
     "form_showPassword": "显示密码",
     "form_hidePassword": "隐藏密码",
     "form_passwordMin": "8–72 个 UTF-8 字节。某些字符会占用多个字节。",
-    "form_firstName": "名",
-    "form_lastName": "姓",
-    "form_phone": "电话（+33612345678）",
-    "form_address": "地址",
-    "form_address2": "地址第 2 行（可选）",
-    "form_postalCode": "邮政编码",
-    "form_city": "城市",
-    "form_country": "国家代码（例如 FR）",
     "action_login": "登录",
-    "action_createAccount": "创建账户",
     "action_createMyAccount": "创建我的账户",
-    "action_next": "继续",
-    "action_previous": "返回",
     "action_forgotPassword": "忘记密码？",
-    "auth_noAccount": "还没有账户？",
-    "auth_requiredInformation": "只需三步即可创建账户。",
     "auth_termsPrefix": "我接受",
     "auth_termsLink": "使用条款",
     "auth_privacyPrefix": "我接受",
@@ -75,7 +46,6 @@
     "validation_email": "请输入有效的电子邮件地址。",
     "validation_password": "密码太短：至少需要 8 个 UTF-8 字节。",
     "validation_passwordTooLong": "密码太长：最多只能有 72 个 UTF-8 字节。",
-    "validation_phone": "请使用国际格式，例如 +33612345678。",
     "validation_country": "请使用两位国家代码，例如 FR。",
     "passwordReset_title": "重置密码",
     "passwordReset_description": "请输入账户电子邮件地址以请求密码重置链接。",

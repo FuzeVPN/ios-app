@@ -92,26 +92,6 @@ class AppLocalizationsSi extends AppLocalizations {
   String get action_refresh => 'නැවුම් කරන්න';
 
   @override
-  String get auth_tab_login => 'ගිණුමට පිවිසෙන්න';
-
-  @override
-  String get auth_tab_register => 'ලියාපදිංචි වන්න';
-
-  @override
-  String get auth_stepAccount => 'ගිණුම';
-
-  @override
-  String get auth_stepIdentity => 'අනන්‍යතාව';
-
-  @override
-  String get auth_stepAddress => 'ලිපිනය සහ එකඟතා';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'පියවර $current/$total';
-  }
-
-  @override
   String get auth_tagline => 'ඔබේ VPN, සරලව.';
 
   @override
@@ -134,52 +114,13 @@ class AppLocalizationsSi extends AppLocalizations {
       '8–72 UTF-8 බයිට්. සමහර අක්ෂර එකකට වඩා බයිට් භාවිත කරයි.';
 
   @override
-  String get form_firstName => 'මුල් නම';
-
-  @override
-  String get form_lastName => 'අවසාන නම';
-
-  @override
-  String get form_phone => 'දුරකථන අංකය (+33612345678)';
-
-  @override
-  String get form_address => 'ලිපිනය';
-
-  @override
-  String get form_address2 => 'ලිපින පේළිය 2 (විකල්පයි)';
-
-  @override
-  String get form_postalCode => 'තැපැල් කේතය';
-
-  @override
-  String get form_city => 'නගරය';
-
-  @override
-  String get form_country => 'රට කේතය (උදා: FR)';
-
-  @override
   String get action_login => 'ගිණුමට පිවිසෙන්න';
-
-  @override
-  String get action_createAccount => 'ගිණුමක් සාදන්න';
 
   @override
   String get action_createMyAccount => 'මගේ ගිණුම සාදන්න';
 
   @override
-  String get action_next => 'ඉදිරියට';
-
-  @override
-  String get action_previous => 'ආපසු';
-
-  @override
   String get action_forgotPassword => 'මුරපදය අමතක වුණාද?';
-
-  @override
-  String get auth_noAccount => 'තවමත් ගිණුමක් නැද්ද?';
-
-  @override
-  String get auth_requiredInformation => 'පියවර තුනකින් ඔබේ ගිණුම සාදන්න.';
 
   @override
   String get auth_termsPrefix => 'මම පිළිගනිමි: ';
@@ -209,10 +150,6 @@ class AppLocalizationsSi extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'මුරපදය ඉතා දිගයි: උපරිම UTF-8 බයිට් 72ක් තිබිය යුතුයි.';
-
-  @override
-  String get validation_phone =>
-      'ජාත්‍යන්තර ආකෘතිය භාවිත කරන්න, උදාහරණයක් ලෙස +33612345678.';
 
   @override
   String get validation_country =>

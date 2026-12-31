@@ -19,7 +19,7 @@ PAIRED_SELECTS = (('notice_native_title', 'notice_native_message'),)
 # Accessed directly by widgets or resolved specially by AppCopy (aliases,
 # platform-dependent content, native messages). They have no automatic key.
 EXPLICIT_GETTERS = frozenset("""
-    appTitle google_conflict auth_stepAccount auth_stepIdentity auth_stepAddress
+    appTitle google_conflict
     vpnDisclosure_title vpnDisclosure_body vpnDisclosure_dataBody vpnDisclosure_statusBody
     vpnDisclosure_privacy vpnDisclosure_accept vpnDisclosure_decline
     notice_permissionRequestInProgress_title notice_permissionRequestInProgress_message

@@ -27,22 +27,6 @@
     "nav_account": "Účet",
     "nav_settings": "Nastavenia",
     "action_refresh": "Obnoviť",
-    "auth_tab_login": "Prihlásiť sa",
-    "auth_tab_register": "Registrácia",
-    "auth_stepAccount": "Účet",
-    "auth_stepIdentity": "Identita",
-    "auth_stepAddress": "Adresa a súhlasy",
-    "auth_stepProgress": "Krok {current} z {total}",
-    "@auth_stepProgress": {
-      "placeholders": {
-        "current": {
-          "type": "Object"
-        },
-        "total": {
-          "type": "Object"
-        }
-      }
-    },
     "auth_tagline": "Vaša VPN, jednoducho.",
     "auth_keysLocal": "Vaše súkromné kľúče VPN zostávajú v tomto zariadení.",
     "form_email": "E-mailová adresa",
@@ -50,22 +34,9 @@
     "form_showPassword": "Zobraziť heslo",
     "form_hidePassword": "Skryť heslo",
     "form_passwordMin": "8–72 bajtov UTF-8. Niektoré znaky zaberajú viac ako jeden bajt.",
-    "form_firstName": "Meno",
-    "form_lastName": "Priezvisko",
-    "form_phone": "Telefón (+33612345678)",
-    "form_address": "Adresa",
-    "form_address2": "Doplnok k adrese (nepovinné)",
-    "form_postalCode": "PSČ",
-    "form_city": "Mesto",
-    "form_country": "Kód krajiny (napr. FR)",
     "action_login": "Prihlásiť sa",
-    "action_createAccount": "Vytvoriť účet",
     "action_createMyAccount": "Vytvoriť môj účet",
-    "action_next": "Pokračovať",
-    "action_previous": "Späť",
     "action_forgotPassword": "Zabudli ste heslo?",
-    "auth_noAccount": "Ešte nemáte účet?",
-    "auth_requiredInformation": "Vytvorte si účet v troch krokoch.",
     "auth_termsPrefix": "Súhlasím s ",
     "auth_termsLink": "podmienkami používania",
     "auth_privacyPrefix": "Súhlasím so ",
@@ -75,7 +46,6 @@
     "validation_email": "Zadajte platnú e-mailovú adresu.",
     "validation_password": "Heslo je príliš krátke: musí mať aspoň 8 bajtov UTF-8.",
     "validation_passwordTooLong": "Heslo je príliš dlhé: môže mať najviac 72 bajtov UTF-8.",
-    "validation_phone": "Použite medzinárodný formát, napríklad +33612345678.",
     "validation_country": "Použite dvojpísmenový kód krajiny, napríklad FR.",
     "passwordReset_title": "Obnovenie hesla",
     "passwordReset_description": "Zadajte e-mailovú adresu svojho účtu a požiadajte o odkaz na obnovenie hesla.",

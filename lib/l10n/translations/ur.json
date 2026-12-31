@@ -27,22 +27,6 @@
     "nav_account": "اکاؤنٹ",
     "nav_settings": "ترتیبات",
     "action_refresh": "تازہ کریں",
-    "auth_tab_login": "سائن اِن کریں",
-    "auth_tab_register": "سائن اپ کریں",
-    "auth_stepAccount": "اکاؤنٹ",
-    "auth_stepIdentity": "شناخت",
-    "auth_stepAddress": "پتہ اور معاہدے",
-    "auth_stepProgress": "مرحلہ {current} از {total}",
-    "@auth_stepProgress": {
-      "placeholders": {
-        "current": {
-          "type": "Object"
-        },
-        "total": {
-          "type": "Object"
-        }
-      }
-    },
     "auth_tagline": "آپ کا VPN، آسان انداز میں۔",
     "auth_keysLocal": "آپ کی نجی VPN کلیدیں اسی ڈیوائس پر رہتی ہیں۔",
     "form_email": "ای میل پتہ",
@@ -50,22 +34,9 @@
     "form_showPassword": "پاس ورڈ دکھائیں",
     "form_hidePassword": "پاس ورڈ چھپائیں",
     "form_passwordMin": "8–72 UTF-8 بائٹس۔ کچھ حروف ایک سے زیادہ بائٹس استعمال کرتے ہیں۔",
-    "form_firstName": "پہلا نام",
-    "form_lastName": "آخری نام",
-    "form_phone": "فون (+33612345678)",
-    "form_address": "پتہ",
-    "form_address2": "پتے کی دوسری سطر (اختیاری)",
-    "form_postalCode": "پوسٹل کوڈ",
-    "form_city": "شہر",
-    "form_country": "ملکی کوڈ (مثلاً FR)",
     "action_login": "سائن اِن کریں",
-    "action_createAccount": "اکاؤنٹ بنائیں",
     "action_createMyAccount": "میرا اکاؤنٹ بنائیں",
-    "action_next": "جاری رکھیں",
-    "action_previous": "واپس",
     "action_forgotPassword": "پاس ورڈ بھول گئے؟",
-    "auth_noAccount": "ابھی تک اکاؤنٹ نہیں ہے؟",
-    "auth_requiredInformation": "تین مرحلوں میں اپنا اکاؤنٹ بنائیں۔",
     "auth_termsPrefix": "میں استعمال کی ",
     "auth_termsLink": "شرائط قبول کرتا ہوں",
     "auth_privacyPrefix": "میں رازداری کی ",
@@ -75,7 +46,6 @@
     "validation_email": "درست ای میل پتہ درج کریں۔",
     "validation_password": "پاس ورڈ بہت مختصر ہے: کم از کم 8 UTF-8 بائٹس درکار ہیں۔",
     "validation_passwordTooLong": "پاس ورڈ بہت طویل ہے: زیادہ سے زیادہ 72 UTF-8 بائٹس کی اجازت ہے۔",
-    "validation_phone": "بین الاقوامی فارمیٹ استعمال کریں، مثلاً +33612345678۔",
     "validation_country": "دو حروف پر مشتمل ملکی کوڈ استعمال کریں، مثلاً FR۔",
     "passwordReset_title": "پاس ورڈ دوبارہ ترتیب دیں",
     "passwordReset_description": "پاس ورڈ دوبارہ ترتیب دینے کا لنک حاصل کرنے کے لیے اپنے اکاؤنٹ کا ای میل پتہ درج کریں۔",

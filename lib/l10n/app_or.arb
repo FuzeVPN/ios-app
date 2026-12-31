@@ -25,22 +25,6 @@
   "nav_account": "ଆକାଉଣ୍ଟ",
   "nav_settings": "ସେଟିଂସ୍",
   "action_refresh": "ରିଫ୍ରେଶ୍ କରନ୍ତୁ",
-  "auth_tab_login": "ସାଇନ୍ ଇନ୍",
-  "auth_tab_register": "ସାଇନ୍ ଅପ୍",
-  "auth_stepAccount": "ଆକାଉଣ୍ଟ",
-  "auth_stepIdentity": "ପରିଚୟ",
-  "auth_stepAddress": "ଠିକଣା ଓ ସମ୍ମତି",
-  "auth_stepProgress": "ପଦକ୍ଷେପ {current} / {total}",
-  "@auth_stepProgress": {
-    "placeholders": {
-      "current": {
-        "type": "Object"
-      },
-      "total": {
-        "type": "Object"
-      }
-    }
-  },
   "auth_tagline": "ଆପଣଙ୍କ VPN, ସହଜ ଓ ସରଳ।",
   "auth_keysLocal": "ଆପଣଙ୍କ ବ୍ୟକ୍ତିଗତ VPN ଚାବି ଏହି ଡିଭାଇସ୍‌ରେ ହିଁ ରହେ।",
   "form_email": "ଇମେଲ ଠିକଣା",
@@ -48,22 +32,9 @@
   "form_showPassword": "ପାସୱାର୍ଡ ଦେଖାନ୍ତୁ",
   "form_hidePassword": "ପାସୱାର୍ଡ ଲୁଚାନ୍ତୁ",
   "form_passwordMin": "8ରୁ 72 UTF-8 ବାଇଟ୍। କେତେକ ଅକ୍ଷରରେ ଏକରୁ ଅଧିକ ବାଇଟ୍ ଲାଗେ।",
-  "form_firstName": "ପ୍ରଥମ ନାମ",
-  "form_lastName": "ଶେଷ ନାମ",
-  "form_phone": "ଫୋନ୍ (+33612345678)",
-  "form_address": "ଠିକଣା",
-  "form_address2": "ଠିକଣା ଧାଡ଼ି 2 (ଇଚ୍ଛାଧୀନ)",
-  "form_postalCode": "ପୋଷ୍ଟାଲ୍ କୋଡ୍",
-  "form_city": "ସହର",
-  "form_country": "ଦେଶ କୋଡ୍ (ଯଥା FR)",
   "action_login": "ସାଇନ୍ ଇନ୍ କରନ୍ତୁ",
-  "action_createAccount": "ଆକାଉଣ୍ଟ ତିଆରି କରନ୍ତୁ",
   "action_createMyAccount": "ମୋ ଆକାଉଣ୍ଟ ତିଆରି କରନ୍ତୁ",
-  "action_next": "ଜାରି ରଖନ୍ତୁ",
-  "action_previous": "ଫେରନ୍ତୁ",
   "action_forgotPassword": "ପାସୱାର୍ଡ ଭୁଲିଯାଇଛନ୍ତି କି?",
-  "auth_noAccount": "ଆପଣଙ୍କର ଏପର୍ଯ୍ୟନ୍ତ ଆକାଉଣ୍ଟ ନାହିଁ କି?",
-  "auth_requiredInformation": "ତିନି ପଦକ୍ଷେପରେ ଆପଣଙ୍କ ଆକାଉଣ୍ଟ ତିଆରି କରନ୍ତୁ।",
   "auth_termsPrefix": "ମୁଁ ସ୍ୱୀକାର କରୁଛି: ",
   "auth_termsLink": "ବ୍ୟବହାରର ସର୍ତ୍ତାବଳୀ",
   "auth_privacyPrefix": "ମୁଁ ସ୍ୱୀକାର କରୁଛି: ",
@@ -73,7 +44,6 @@
   "validation_email": "ଏକ ବୈଧ ଇମେଲ ଠିକଣା ଲେଖନ୍ତୁ।",
   "validation_password": "ପାସୱାର୍ଡ ବହୁତ ଛୋଟ: ଅତି କମରେ 8 UTF-8 ବାଇଟ୍ ଦରକାର।",
   "validation_passwordTooLong": "ପାସୱାର୍ଡ ବହୁତ ଲମ୍ବା: ସର୍ବାଧିକ 72 UTF-8 ବାଇଟ୍ ହୋଇପାରିବ।",
-  "validation_phone": "ଆନ୍ତର୍ଜାତୀୟ ଫର୍ମାଟ୍ ବ୍ୟବହାର କରନ୍ତୁ, ଯଥା +33612345678।",
   "validation_country": "ଦୁଇ ଅକ୍ଷରର ଦେଶ କୋଡ୍ ବ୍ୟବହାର କରନ୍ତୁ, ଯଥା FR।",
   "passwordReset_title": "ପାସୱାର୍ଡ ରିସେଟ୍ କରନ୍ତୁ",
   "passwordReset_description": "ପାସୱାର୍ଡ ରିସେଟ୍ ଲିଙ୍କ୍ ପାଇଁ ଅନୁରୋଧ କରିବାକୁ ଆପଣଙ୍କ ଆକାଉଣ୍ଟର ଇମେଲ ଠିକଣା ଲେଖନ୍ତୁ।",

@@ -27,22 +27,6 @@
     "nav_account": "บัญชี",
     "nav_settings": "การตั้งค่า",
     "action_refresh": "รีเฟรช",
-    "auth_tab_login": "เข้าสู่ระบบ",
-    "auth_tab_register": "สมัครสมาชิก",
-    "auth_stepAccount": "บัญชี",
-    "auth_stepIdentity": "ข้อมูลระบุตัวตน",
-    "auth_stepAddress": "ที่อยู่และข้อตกลง",
-    "auth_stepProgress": "ขั้นที่ {current} จาก {total}",
-    "@auth_stepProgress": {
-      "placeholders": {
-        "current": {
-          "type": "Object"
-        },
-        "total": {
-          "type": "Object"
-        }
-      }
-    },
     "auth_tagline": "VPN ของคุณ ใช้งานง่าย",
     "auth_keysLocal": "คีย์ VPN ส่วนตัวของคุณจะอยู่ในอุปกรณ์นี้",
     "form_email": "ที่อยู่อีเมล",
@@ -50,22 +34,9 @@
     "form_showPassword": "แสดงรหัสผ่าน",
     "form_hidePassword": "ซ่อนรหัสผ่าน",
     "form_passwordMin": "8–72 ไบต์ UTF-8 อักขระบางตัวใช้มากกว่าหนึ่งไบต์",
-    "form_firstName": "ชื่อ",
-    "form_lastName": "นามสกุล",
-    "form_phone": "โทรศัพท์ (+33612345678)",
-    "form_address": "ที่อยู่",
-    "form_address2": "ที่อยู่บรรทัดที่ 2 (ไม่บังคับ)",
-    "form_postalCode": "รหัสไปรษณีย์",
-    "form_city": "เมือง",
-    "form_country": "รหัสประเทศ (เช่น FR)",
     "action_login": "เข้าสู่ระบบ",
-    "action_createAccount": "สร้างบัญชี",
     "action_createMyAccount": "สร้างบัญชีของฉัน",
-    "action_next": "ดำเนินการต่อ",
-    "action_previous": "ย้อนกลับ",
     "action_forgotPassword": "ลืมรหัสผ่านใช่ไหม",
-    "auth_noAccount": "ยังไม่มีบัญชีใช่ไหม",
-    "auth_requiredInformation": "สร้างบัญชีของคุณในสามขั้นตอน",
     "auth_termsPrefix": "ฉันยอมรับ",
     "auth_termsLink": "ข้อกำหนดการใช้งาน",
     "auth_privacyPrefix": "ฉันยอมรับ",
@@ -75,7 +46,6 @@
     "validation_email": "ป้อนที่อยู่อีเมลที่ถูกต้อง",
     "validation_password": "รหัสผ่านสั้นเกินไป: ต้องมีอย่างน้อย 8 ไบต์ UTF-8",
     "validation_passwordTooLong": "รหัสผ่านยาวเกินไป: ต้องมีไม่เกิน 72 ไบต์ UTF-8",
-    "validation_phone": "ใช้รูปแบบสากล เช่น +33612345678",
     "validation_country": "ใช้รหัสประเทศสองตัวอักษร เช่น FR",
     "passwordReset_title": "รีเซ็ตรหัสผ่าน",
     "passwordReset_description": "ป้อนที่อยู่อีเมลของบัญชีเพื่อขอลิงก์รีเซ็ตรหัสผ่าน",

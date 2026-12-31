@@ -92,26 +92,6 @@ class AppLocalizationsOr extends AppLocalizations {
   String get action_refresh => 'ରିଫ୍ରେଶ୍ କରନ୍ତୁ';
 
   @override
-  String get auth_tab_login => 'ସାଇନ୍ ଇନ୍';
-
-  @override
-  String get auth_tab_register => 'ସାଇନ୍ ଅପ୍';
-
-  @override
-  String get auth_stepAccount => 'ଆକାଉଣ୍ଟ';
-
-  @override
-  String get auth_stepIdentity => 'ପରିଚୟ';
-
-  @override
-  String get auth_stepAddress => 'ଠିକଣା ଓ ସମ୍ମତି';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'ପଦକ୍ଷେପ $current / $total';
-  }
-
-  @override
   String get auth_tagline => 'ଆପଣଙ୍କ VPN, ସହଜ ଓ ସରଳ।';
 
   @override
@@ -135,53 +115,13 @@ class AppLocalizationsOr extends AppLocalizations {
       '8ରୁ 72 UTF-8 ବାଇଟ୍। କେତେକ ଅକ୍ଷରରେ ଏକରୁ ଅଧିକ ବାଇଟ୍ ଲାଗେ।';
 
   @override
-  String get form_firstName => 'ପ୍ରଥମ ନାମ';
-
-  @override
-  String get form_lastName => 'ଶେଷ ନାମ';
-
-  @override
-  String get form_phone => 'ଫୋନ୍ (+33612345678)';
-
-  @override
-  String get form_address => 'ଠିକଣା';
-
-  @override
-  String get form_address2 => 'ଠିକଣା ଧାଡ଼ି 2 (ଇଚ୍ଛାଧୀନ)';
-
-  @override
-  String get form_postalCode => 'ପୋଷ୍ଟାଲ୍ କୋଡ୍';
-
-  @override
-  String get form_city => 'ସହର';
-
-  @override
-  String get form_country => 'ଦେଶ କୋଡ୍ (ଯଥା FR)';
-
-  @override
   String get action_login => 'ସାଇନ୍ ଇନ୍ କରନ୍ତୁ';
-
-  @override
-  String get action_createAccount => 'ଆକାଉଣ୍ଟ ତିଆରି କରନ୍ତୁ';
 
   @override
   String get action_createMyAccount => 'ମୋ ଆକାଉଣ୍ଟ ତିଆରି କରନ୍ତୁ';
 
   @override
-  String get action_next => 'ଜାରି ରଖନ୍ତୁ';
-
-  @override
-  String get action_previous => 'ଫେରନ୍ତୁ';
-
-  @override
   String get action_forgotPassword => 'ପାସୱାର୍ଡ ଭୁଲିଯାଇଛନ୍ତି କି?';
-
-  @override
-  String get auth_noAccount => 'ଆପଣଙ୍କର ଏପର୍ଯ୍ୟନ୍ତ ଆକାଉଣ୍ଟ ନାହିଁ କି?';
-
-  @override
-  String get auth_requiredInformation =>
-      'ତିନି ପଦକ୍ଷେପରେ ଆପଣଙ୍କ ଆକାଉଣ୍ଟ ତିଆରି କରନ୍ତୁ।';
 
   @override
   String get auth_termsPrefix => 'ମୁଁ ସ୍ୱୀକାର କରୁଛି: ';
@@ -212,10 +152,6 @@ class AppLocalizationsOr extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'ପାସୱାର୍ଡ ବହୁତ ଲମ୍ବା: ସର୍ବାଧିକ 72 UTF-8 ବାଇଟ୍ ହୋଇପାରିବ।';
-
-  @override
-  String get validation_phone =>
-      'ଆନ୍ତର୍ଜାତୀୟ ଫର୍ମାଟ୍ ବ୍ୟବହାର କରନ୍ତୁ, ଯଥା +33612345678।';
 
   @override
   String get validation_country =>

@@ -25,22 +25,6 @@
   "nav_account": "Akaụntụ",
   "nav_settings": "Ntọala",
   "action_refresh": "Melite",
-  "auth_tab_login": "Banye n’akaụntụ",
-  "auth_tab_register": "Debanye aha",
-  "auth_stepAccount": "Akaụntụ",
-  "auth_stepIdentity": "Njirimara",
-  "auth_stepAddress": "Adreesị na nkwekọrịta",
-  "auth_stepProgress": "Nzọụkwụ {current} n’ime {total}",
-  "@auth_stepProgress": {
-    "placeholders": {
-      "current": {
-        "type": "Object"
-      },
-      "total": {
-        "type": "Object"
-      }
-    }
-  },
   "auth_tagline": "VPN gị, dị mfe.",
   "auth_keysLocal": "Igodo VPN nzuzo gị na-anọgide na ngwaọrụ a.",
   "form_email": "Adreesị e-mail",
@@ -48,22 +32,9 @@
   "form_showPassword": "Gosi paswọọdụ",
   "form_hidePassword": "Zoo paswọọdụ",
   "form_passwordMin": "8–72 byte UTF-8. Mkpụrụedemede ụfọdụ na-eji karịa otu byte.",
-  "form_firstName": "Aha mbụ",
-  "form_lastName": "Aha ikpeazụ",
-  "form_phone": "Ekwentị (+33612345678)",
-  "form_address": "Adreesị",
-  "form_address2": "Ahịrị adreesị nke abụọ (nhọrọ)",
-  "form_postalCode": "Koodu ozi",
-  "form_city": "Obodo",
-  "form_country": "Koodu mba (dịka ọmụmaatụ FR)",
   "action_login": "Banye n’akaụntụ",
-  "action_createAccount": "Mepụta akaụntụ",
   "action_createMyAccount": "Mepụta akaụntụ m",
-  "action_next": "Gaa n’ihu",
-  "action_previous": "Laghachi azụ",
   "action_forgotPassword": "Chefuru paswọọdụ?",
-  "auth_noAccount": "Ị nwebeghị akaụntụ?",
-  "auth_requiredInformation": "Mepụta akaụntụ gị site na nzọụkwụ atọ.",
   "auth_termsPrefix": "Anabatara m ",
   "auth_termsLink": "ụkpụrụ ojiji",
   "auth_privacyPrefix": "Anabatara m ",
@@ -73,7 +44,6 @@
   "validation_email": "Tinye adreesị e-mail ziri ezi.",
   "validation_password": "Paswọọdụ dị mkpụmkpụ nke ukwuu: opekata mpe byte UTF-8 dị 8.",
   "validation_passwordTooLong": "Paswọọdụ dị ogologo nke ukwuu: byte UTF-8 dị 72 kachasị.",
-  "validation_phone": "Jiri usoro mba ụwa niile, dịka ọmụmaatụ +33612345678.",
   "validation_country": "Jiri koodu mba nwere mkpụrụedemede abụọ, dịka ọmụmaatụ FR.",
   "passwordReset_title": "Tọgharịa paswọọdụ",
   "passwordReset_description": "Tinye adreesị e-mail akaụntụ gị iji rịọ njikọ ịtọgharị paswọọdụ.",

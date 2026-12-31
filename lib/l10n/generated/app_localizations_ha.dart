@@ -92,26 +92,6 @@ class AppLocalizationsHa extends AppLocalizations {
   String get action_refresh => 'Sabunta';
 
   @override
-  String get auth_tab_login => 'Shiga asusu';
-
-  @override
-  String get auth_tab_register => 'Yi rajista';
-
-  @override
-  String get auth_stepAccount => 'Asusu';
-
-  @override
-  String get auth_stepIdentity => 'Bayanan kai';
-
-  @override
-  String get auth_stepAddress => 'Adireshi da yarjejeniyoyi';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'Mataki na $current cikin $total';
-  }
-
-  @override
   String get auth_tagline => 'VPN ɗinku, cikin sauƙi.';
 
   @override
@@ -135,53 +115,13 @@ class AppLocalizationsHa extends AppLocalizations {
       'Byte 8–72 na UTF-8. Wasu haruffa suna amfani da fiye da byte ɗaya.';
 
   @override
-  String get form_firstName => 'Sunan farko';
-
-  @override
-  String get form_lastName => 'Sunan ƙarshe';
-
-  @override
-  String get form_phone => 'Lambar waya (+33612345678)';
-
-  @override
-  String get form_address => 'Adireshi';
-
-  @override
-  String get form_address2 => 'Layin adireshi na 2 (na zaɓi)';
-
-  @override
-  String get form_postalCode => 'Lambar gidan waya';
-
-  @override
-  String get form_city => 'Birni';
-
-  @override
-  String get form_country => 'Lambar ƙasa (misali FR)';
-
-  @override
   String get action_login => 'Shiga asusu';
-
-  @override
-  String get action_createAccount => 'Ƙirƙiri asusu';
 
   @override
   String get action_createMyAccount => 'Ƙirƙiri asusuna';
 
   @override
-  String get action_next => 'Ci gaba';
-
-  @override
-  String get action_previous => 'Koma baya';
-
-  @override
   String get action_forgotPassword => 'Kun manta kalmar sirri?';
-
-  @override
-  String get auth_noAccount => 'Ba ku da asusu tukuna?';
-
-  @override
-  String get auth_requiredInformation =>
-      'Ku ƙirƙiri asusunku cikin matakai uku.';
 
   @override
   String get auth_termsPrefix => 'Na amince da ';
@@ -212,10 +152,6 @@ class AppLocalizationsHa extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'Kalmar sirri ta yi tsawo: iyakar byte 72 na UTF-8.';
-
-  @override
-  String get validation_phone =>
-      'Yi amfani da tsarin ƙasa da ƙasa, misali +33612345678.';
 
   @override
   String get validation_country =>

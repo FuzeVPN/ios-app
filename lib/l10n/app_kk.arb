@@ -25,22 +25,6 @@
   "nav_account": "Аккаунт",
   "nav_settings": "Параметрлер",
   "action_refresh": "Жаңарту",
-  "auth_tab_login": "Кіру",
-  "auth_tab_register": "Тіркелу",
-  "auth_stepAccount": "Аккаунт",
-  "auth_stepIdentity": "Жеке деректер",
-  "auth_stepAddress": "Мекенжай және келісімдер",
-  "auth_stepProgress": "Қадам {current} / {total}",
-  "@auth_stepProgress": {
-    "placeholders": {
-      "current": {
-        "type": "Object"
-      },
-      "total": {
-        "type": "Object"
-      }
-    }
-  },
   "auth_tagline": "Сіздің VPN — қарапайым әрі оңай.",
   "auth_keysLocal": "Жеке VPN кілттеріңіз осы құрылғыда қалады.",
   "form_email": "Электрондық пошта мекенжайы",
@@ -48,22 +32,9 @@
   "form_showPassword": "Құпия сөзді көрсету",
   "form_hidePassword": "Құпия сөзді жасыру",
   "form_passwordMin": "8–72 UTF-8 байт. Кейбір таңбалар бірнеше байт алады.",
-  "form_firstName": "Аты",
-  "form_lastName": "Тегі",
-  "form_phone": "Телефон (+33612345678)",
-  "form_address": "Мекенжай",
-  "form_address2": "Мекенжай, 2-жол (міндетті емес)",
-  "form_postalCode": "Пошта индексі",
-  "form_city": "Қала",
-  "form_country": "Ел коды (мысалы, FR)",
   "action_login": "Кіру",
-  "action_createAccount": "Аккаунт жасау",
   "action_createMyAccount": "Аккаунтымды жасау",
-  "action_next": "Жалғастыру",
-  "action_previous": "Артқа",
   "action_forgotPassword": "Құпия сөзді ұмыттыңыз ба?",
-  "auth_noAccount": "Әлі аккаунтыңыз жоқ па?",
-  "auth_requiredInformation": "Аккаунтыңызды үш қадамда жасаңыз.",
   "auth_termsPrefix": "Мен келісемін: ",
   "auth_termsLink": "пайдалану шарттары",
   "auth_privacyPrefix": "Мен келісемін: ",
@@ -73,7 +44,6 @@
   "validation_email": "Жарамды электрондық пошта мекенжайын енгізіңіз.",
   "validation_password": "Құпия сөз тым қысқа: кемінде 8 UTF-8 байт болуы керек.",
   "validation_passwordTooLong": "Құпия сөз тым ұзын: ең көбі 72 UTF-8 байт болуы керек.",
-  "validation_phone": "Халықаралық пішімді пайдаланыңыз, мысалы, +33612345678.",
   "validation_country": "Екі әріптен тұратын ел кодын пайдаланыңыз, мысалы, FR.",
   "passwordReset_title": "Құпия сөзді қалпына келтіру",
   "passwordReset_description": "Құпия сөзді қалпына келтіру сілтемесін сұрау үшін аккаунтыңыздың электрондық пошта мекенжайын енгізіңіз.",

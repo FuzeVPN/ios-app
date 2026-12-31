@@ -92,26 +92,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get action_refresh => 'تازہ کریں';
 
   @override
-  String get auth_tab_login => 'سائن اِن کریں';
-
-  @override
-  String get auth_tab_register => 'سائن اپ کریں';
-
-  @override
-  String get auth_stepAccount => 'اکاؤنٹ';
-
-  @override
-  String get auth_stepIdentity => 'شناخت';
-
-  @override
-  String get auth_stepAddress => 'پتہ اور معاہدے';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'مرحلہ $current از $total';
-  }
-
-  @override
   String get auth_tagline => 'آپ کا VPN، آسان انداز میں۔';
 
   @override
@@ -134,52 +114,13 @@ class AppLocalizationsUr extends AppLocalizations {
       '8–72 UTF-8 بائٹس۔ کچھ حروف ایک سے زیادہ بائٹس استعمال کرتے ہیں۔';
 
   @override
-  String get form_firstName => 'پہلا نام';
-
-  @override
-  String get form_lastName => 'آخری نام';
-
-  @override
-  String get form_phone => 'فون (+33612345678)';
-
-  @override
-  String get form_address => 'پتہ';
-
-  @override
-  String get form_address2 => 'پتے کی دوسری سطر (اختیاری)';
-
-  @override
-  String get form_postalCode => 'پوسٹل کوڈ';
-
-  @override
-  String get form_city => 'شہر';
-
-  @override
-  String get form_country => 'ملکی کوڈ (مثلاً FR)';
-
-  @override
   String get action_login => 'سائن اِن کریں';
-
-  @override
-  String get action_createAccount => 'اکاؤنٹ بنائیں';
 
   @override
   String get action_createMyAccount => 'میرا اکاؤنٹ بنائیں';
 
   @override
-  String get action_next => 'جاری رکھیں';
-
-  @override
-  String get action_previous => 'واپس';
-
-  @override
   String get action_forgotPassword => 'پاس ورڈ بھول گئے؟';
-
-  @override
-  String get auth_noAccount => 'ابھی تک اکاؤنٹ نہیں ہے؟';
-
-  @override
-  String get auth_requiredInformation => 'تین مرحلوں میں اپنا اکاؤنٹ بنائیں۔';
 
   @override
   String get auth_termsPrefix => 'میں استعمال کی ';
@@ -210,10 +151,6 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'پاس ورڈ بہت طویل ہے: زیادہ سے زیادہ 72 UTF-8 بائٹس کی اجازت ہے۔';
-
-  @override
-  String get validation_phone =>
-      'بین الاقوامی فارمیٹ استعمال کریں، مثلاً +33612345678۔';
 
   @override
   String get validation_country =>

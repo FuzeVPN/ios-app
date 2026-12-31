@@ -17,27 +17,6 @@ const _unread = {
   'notice.generic.message',
   'notice.permissionDenied.title',
   'notice.sessionExpired.message',
-  // Read by no client.
-  'action.createAccount',
-  'action.next',
-  'action.previous',
-  'auth.noAccount',
-  'auth.requiredInformation',
-  'auth.step.account',
-  'auth.step.address',
-  'auth.step.identity',
-  'auth.step.progress',
-  'auth.tab.login',
-  'auth.tab.register',
-  'form.address',
-  'form.address2',
-  'form.city',
-  'form.country',
-  'form.firstName',
-  'form.lastName',
-  'form.phone',
-  'form.postalCode',
-  'validation.phone',
 };
 
 /// Steps timed by the diagnostics, named like the texts of a migration.

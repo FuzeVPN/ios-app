@@ -92,26 +92,6 @@ class AppLocalizationsTe extends AppLocalizations {
   String get action_refresh => 'రిఫ్రెష్ చేయండి';
 
   @override
-  String get auth_tab_login => 'సైన్ ఇన్';
-
-  @override
-  String get auth_tab_register => 'సైన్ అప్';
-
-  @override
-  String get auth_stepAccount => 'ఖాతా';
-
-  @override
-  String get auth_stepIdentity => 'గుర్తింపు';
-
-  @override
-  String get auth_stepAddress => 'చిరునామా మరియు ఒప్పందాలు';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'దశ $current / $total';
-  }
-
-  @override
   String get auth_tagline => 'మీ VPN, సరళంగా.';
 
   @override
@@ -134,52 +114,13 @@ class AppLocalizationsTe extends AppLocalizations {
       '8–72 UTF-8 బైట్‌లు. కొన్ని అక్షరాలు ఒకటి కంటే ఎక్కువ బైట్‌లను ఉపయోగిస్తాయి.';
 
   @override
-  String get form_firstName => 'మొదటి పేరు';
-
-  @override
-  String get form_lastName => 'ఇంటిపేరు';
-
-  @override
-  String get form_phone => 'ఫోన్ (+33612345678)';
-
-  @override
-  String get form_address => 'చిరునామా';
-
-  @override
-  String get form_address2 => 'చిరునామా లైన్ 2 (ఐచ్ఛికం)';
-
-  @override
-  String get form_postalCode => 'పోస్టల్ కోడ్';
-
-  @override
-  String get form_city => 'నగరం';
-
-  @override
-  String get form_country => 'దేశ కోడ్ (ఉదా. FR)';
-
-  @override
   String get action_login => 'సైన్ ఇన్ చేయండి';
-
-  @override
-  String get action_createAccount => 'ఖాతాను సృష్టించండి';
 
   @override
   String get action_createMyAccount => 'నా ఖాతాను సృష్టించండి';
 
   @override
-  String get action_next => 'కొనసాగించండి';
-
-  @override
-  String get action_previous => 'వెనుకకు';
-
-  @override
   String get action_forgotPassword => 'పాస్‌వర్డ్ మర్చిపోయారా?';
-
-  @override
-  String get auth_noAccount => 'ఇంకా ఖాతా లేదా?';
-
-  @override
-  String get auth_requiredInformation => 'మూడు దశల్లో మీ ఖాతాను సృష్టించండి.';
 
   @override
   String get auth_termsPrefix => 'నేను అంగీకరిస్తున్నాను: ';
@@ -209,10 +150,6 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'పాస్‌వర్డ్ చాలా పొడవుగా ఉంది: గరిష్ఠంగా 72 UTF-8 బైట్‌లు మాత్రమే ఉండాలి.';
-
-  @override
-  String get validation_phone =>
-      'అంతర్జాతీయ ఫార్మాట్‌ను ఉపయోగించండి, ఉదాహరణకు +33612345678.';
 
   @override
   String get validation_country =>

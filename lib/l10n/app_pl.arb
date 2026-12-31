@@ -25,22 +25,6 @@
   "nav_account": "Konto",
   "nav_settings": "Ustawienia",
   "action_refresh": "Odśwież",
-  "auth_tab_login": "Zaloguj się",
-  "auth_tab_register": "Zarejestruj się",
-  "auth_stepAccount": "Konto",
-  "auth_stepIdentity": "Tożsamość",
-  "auth_stepAddress": "Adres i zgody",
-  "auth_stepProgress": "Krok {current} z {total}",
-  "@auth_stepProgress": {
-    "placeholders": {
-      "current": {
-        "type": "Object"
-      },
-      "total": {
-        "type": "Object"
-      }
-    }
-  },
   "auth_tagline": "Twój VPN, po prostu.",
   "auth_keysLocal": "Twoje prywatne klucze VPN pozostają na tym urządzeniu.",
   "form_email": "Adres e-mail",
@@ -48,22 +32,9 @@
   "form_showPassword": "Pokaż hasło",
   "form_hidePassword": "Ukryj hasło",
   "form_passwordMin": "8–72 bajty UTF-8. Niektóre znaki zajmują więcej niż jeden bajt.",
-  "form_firstName": "Imię",
-  "form_lastName": "Nazwisko",
-  "form_phone": "Telefon (+33612345678)",
-  "form_address": "Adres",
-  "form_address2": "Drugi wiersz adresu (opcjonalnie)",
-  "form_postalCode": "Kod pocztowy",
-  "form_city": "Miasto",
-  "form_country": "Kod kraju (np. PL)",
   "action_login": "Zaloguj się",
-  "action_createAccount": "Utwórz konto",
   "action_createMyAccount": "Utwórz moje konto",
-  "action_next": "Dalej",
-  "action_previous": "Wstecz",
   "action_forgotPassword": "Nie pamiętasz hasła?",
-  "auth_noAccount": "Nie masz jeszcze konta?",
-  "auth_requiredInformation": "Utwórz konto w trzech krokach.",
   "auth_termsPrefix": "Akceptuję ",
   "auth_termsLink": "warunki korzystania",
   "auth_privacyPrefix": "Akceptuję ",
@@ -73,7 +44,6 @@
   "validation_email": "Wpisz prawidłowy adres e-mail.",
   "validation_password": "Hasło jest za krótkie: musi mieć co najmniej 8 bajtów UTF-8.",
   "validation_passwordTooLong": "Hasło jest za długie: może mieć najwyżej 72 bajty UTF-8.",
-  "validation_phone": "Użyj formatu międzynarodowego, na przykład +33612345678.",
   "validation_country": "Użyj dwuliterowego kodu kraju, na przykład PL.",
   "passwordReset_title": "Resetowanie hasła",
   "passwordReset_description": "Wpisz adres e-mail powiązany z kontem, aby poprosić o link do zresetowania hasła.",

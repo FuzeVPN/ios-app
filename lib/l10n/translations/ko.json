@@ -27,22 +27,6 @@
     "nav_account": "계정",
     "nav_settings": "설정",
     "action_refresh": "새로 고침",
-    "auth_tab_login": "로그인",
-    "auth_tab_register": "가입",
-    "auth_stepAccount": "계정",
-    "auth_stepIdentity": "신원",
-    "auth_stepAddress": "주소 및 약관",
-    "auth_stepProgress": "{current}단계 / {total}단계",
-    "@auth_stepProgress": {
-      "placeholders": {
-        "current": {
-          "type": "Object"
-        },
-        "total": {
-          "type": "Object"
-        }
-      }
-    },
     "auth_tagline": "간편한 나만의 VPN.",
     "auth_keysLocal": "개인 VPN 키는 이 기기에 보관됩니다.",
     "form_email": "이메일 주소",
@@ -50,22 +34,9 @@
     "form_showPassword": "비밀번호 표시",
     "form_hidePassword": "비밀번호 숨기기",
     "form_passwordMin": "UTF-8 기준 8~72바이트입니다. 일부 문자는 두 바이트 이상을 사용합니다.",
-    "form_firstName": "이름",
-    "form_lastName": "성",
-    "form_phone": "전화번호 (+33612345678)",
-    "form_address": "주소",
-    "form_address2": "주소 입력란 2(선택 사항)",
-    "form_postalCode": "우편번호",
-    "form_city": "도시",
-    "form_country": "국가 코드(예: FR)",
     "action_login": "로그인",
-    "action_createAccount": "계정 만들기",
     "action_createMyAccount": "내 계정 만들기",
-    "action_next": "계속",
-    "action_previous": "뒤로",
     "action_forgotPassword": "비밀번호를 잊으셨나요?",
-    "auth_noAccount": "아직 계정이 없으신가요?",
-    "auth_requiredInformation": "세 단계로 계정을 만드세요.",
     "auth_termsPrefix": "다음에 동의합니다: ",
     "auth_termsLink": "이용 약관",
     "auth_privacyPrefix": "다음에 동의합니다: ",
@@ -75,7 +46,6 @@
     "validation_email": "유효한 이메일 주소를 입력하세요.",
     "validation_password": "비밀번호가 너무 짧습니다. UTF-8 기준 8바이트 이상이어야 합니다.",
     "validation_passwordTooLong": "비밀번호가 너무 깁니다. UTF-8 기준 72바이트 이하여야 합니다.",
-    "validation_phone": "국제 형식을 사용하세요. 예: +33612345678",
     "validation_country": "두 글자 국가 코드를 사용하세요. 예: FR",
     "passwordReset_title": "비밀번호 재설정",
     "passwordReset_description": "비밀번호 재설정 링크를 요청하려면 계정 이메일 주소를 입력하세요.",

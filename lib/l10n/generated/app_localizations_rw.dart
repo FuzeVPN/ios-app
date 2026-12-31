@@ -93,26 +93,6 @@ class AppLocalizationsRw extends AppLocalizations {
   String get action_refresh => 'Kuvugurura';
 
   @override
-  String get auth_tab_login => 'Kwinjira';
-
-  @override
-  String get auth_tab_register => 'Kwiyandikisha';
-
-  @override
-  String get auth_stepAccount => 'Konti';
-
-  @override
-  String get auth_stepIdentity => 'Umwirondoro';
-
-  @override
-  String get auth_stepAddress => 'Aderesi n’amasezerano';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'Intambwe ya $current kuri $total';
-  }
-
-  @override
   String get auth_tagline => 'VPN yanyu, mu buryo bworoshye.';
 
   @override
@@ -136,53 +116,13 @@ class AppLocalizationsRw extends AppLocalizations {
       'Bayiti 8–72 za UTF-8. Inyuguti zimwe zikoresha bayiti zirenze imwe.';
 
   @override
-  String get form_firstName => 'Izina rya mbere';
-
-  @override
-  String get form_lastName => 'Izina ry’umuryango';
-
-  @override
-  String get form_phone => 'Telefoni (+33612345678)';
-
-  @override
-  String get form_address => 'Aderesi';
-
-  @override
-  String get form_address2 => 'Umurongo wa kabiri wa aderesi (si ngombwa)';
-
-  @override
-  String get form_postalCode => 'Kode y’iposita';
-
-  @override
-  String get form_city => 'Umujyi';
-
-  @override
-  String get form_country => 'Kode y’igihugu (urugero: FR)';
-
-  @override
   String get action_login => 'Kwinjira';
-
-  @override
-  String get action_createAccount => 'Gukora konti';
 
   @override
   String get action_createMyAccount => 'Gukora konti yanjye';
 
   @override
-  String get action_next => 'Gukomeza';
-
-  @override
-  String get action_previous => 'Gusubira inyuma';
-
-  @override
   String get action_forgotPassword => 'Mwibagiwe ijambobanga?';
-
-  @override
-  String get auth_noAccount => 'Nta konti mufite?';
-
-  @override
-  String get auth_requiredInformation =>
-      'Mukore konti yanyu mu ntambwe eshatu.';
 
   @override
   String get auth_termsPrefix => 'Nemera ';
@@ -213,10 +153,6 @@ class AppLocalizationsRw extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'Ijambobanga rirerire cyane: ntirigomba kurenza bayiti 72 za UTF-8.';
-
-  @override
-  String get validation_phone =>
-      'Mukoreshe imiterere mpuzamahanga, urugero: +33612345678.';
 
   @override
   String get validation_country =>

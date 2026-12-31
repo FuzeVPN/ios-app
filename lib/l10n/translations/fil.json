@@ -27,22 +27,6 @@
     "nav_account": "Account",
     "nav_settings": "Mga setting",
     "action_refresh": "I-refresh",
-    "auth_tab_login": "Mag-sign in",
-    "auth_tab_register": "Mag-sign up",
-    "auth_stepAccount": "Account",
-    "auth_stepIdentity": "Pagkakakilanlan",
-    "auth_stepAddress": "Address at mga kasunduan",
-    "auth_stepProgress": "Hakbang {current} sa {total}",
-    "@auth_stepProgress": {
-      "placeholders": {
-        "current": {
-          "type": "Object"
-        },
-        "total": {
-          "type": "Object"
-        }
-      }
-    },
     "auth_tagline": "Pinadali ang iyong VPN.",
     "auth_keysLocal": "Nananatili sa device na ito ang iyong mga pribadong VPN key.",
     "form_email": "Email address",
@@ -50,22 +34,9 @@
     "form_showPassword": "Ipakita ang password",
     "form_hidePassword": "Itago ang password",
     "form_passwordMin": "8–72 UTF-8 byte. May ilang character na gumagamit ng higit sa isang byte.",
-    "form_firstName": "Pangalan",
-    "form_lastName": "Apelyido",
-    "form_phone": "Telepono (+33612345678)",
-    "form_address": "Address",
-    "form_address2": "Ikalawang linya ng address (opsyonal)",
-    "form_postalCode": "Postal code",
-    "form_city": "Lungsod",
-    "form_country": "Code ng bansa (hal. FR)",
     "action_login": "Mag-sign in",
-    "action_createAccount": "Gumawa ng account",
     "action_createMyAccount": "Gawin ang aking account",
-    "action_next": "Magpatuloy",
-    "action_previous": "Bumalik",
     "action_forgotPassword": "Nakalimutan ang password?",
-    "auth_noAccount": "Wala ka pa bang account?",
-    "auth_requiredInformation": "Gawin ang iyong account sa tatlong hakbang.",
     "auth_termsPrefix": "Tinatanggap ko ang ",
     "auth_termsLink": "mga tuntunin ng paggamit",
     "auth_privacyPrefix": "Tinatanggap ko ang ",
@@ -75,7 +46,6 @@
     "validation_email": "Maglagay ng wastong email address.",
     "validation_password": "Masyadong maikli ang password: hindi bababa sa 8 UTF-8 byte.",
     "validation_passwordTooLong": "Masyadong mahaba ang password: hanggang 72 UTF-8 byte lamang.",
-    "validation_phone": "Gamitin ang internasyonal na format, halimbawa +33612345678.",
     "validation_country": "Gumamit ng dalawang titik na code ng bansa, halimbawa FR.",
     "passwordReset_title": "I-reset ang password",
     "passwordReset_description": "Ilagay ang email address ng iyong account upang humiling ng link para i-reset ang password.",

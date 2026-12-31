@@ -27,22 +27,6 @@
     "nav_account": "ಖಾತೆ",
     "nav_settings": "ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
     "action_refresh": "ರಿಫ್ರೆಶ್ ಮಾಡಿ",
-    "auth_tab_login": "ಸೈನ್ ಇನ್",
-    "auth_tab_register": "ಸೈನ್ ಅಪ್",
-    "auth_stepAccount": "ಖಾತೆ",
-    "auth_stepIdentity": "ಗುರುತು",
-    "auth_stepAddress": "ವಿಳಾಸ ಮತ್ತು ಒಪ್ಪಂದಗಳು",
-    "auth_stepProgress": "ಹಂತ {current} / {total}",
-    "@auth_stepProgress": {
-      "placeholders": {
-        "current": {
-          "type": "Object"
-        },
-        "total": {
-          "type": "Object"
-        }
-      }
-    },
     "auth_tagline": "ನಿಮ್ಮ VPN, ಈಗ ಸರಳ.",
     "auth_keysLocal": "ನಿಮ್ಮ ಖಾಸಗಿ VPN ಕೀಗಳು ಈ ಸಾಧನದಲ್ಲಿಯೇ ಉಳಿಯುತ್ತವೆ.",
     "form_email": "ಇಮೇಲ್ ವಿಳಾಸ",
@@ -50,22 +34,9 @@
     "form_showPassword": "ಪಾಸ್‌ವರ್ಡ್ ತೋರಿಸಿ",
     "form_hidePassword": "ಪಾಸ್‌ವರ್ಡ್ ಮರೆಮಾಡಿ",
     "form_passwordMin": "8–72 UTF-8 ಬೈಟ್‌ಗಳು. ಕೆಲವು ಅಕ್ಷರಗಳು ಒಂದಕ್ಕಿಂತ ಹೆಚ್ಚು ಬೈಟ್ ಬಳಸುತ್ತವೆ.",
-    "form_firstName": "ಮೊದಲ ಹೆಸರು",
-    "form_lastName": "ಕೊನೆಯ ಹೆಸರು",
-    "form_phone": "ಫೋನ್ (+33612345678)",
-    "form_address": "ವಿಳಾಸ",
-    "form_address2": "ವಿಳಾಸದ ಎರಡನೇ ಸಾಲು (ಐಚ್ಛಿಕ)",
-    "form_postalCode": "ಅಂಚೆ ಕೋಡ್",
-    "form_city": "ನಗರ",
-    "form_country": "ದೇಶದ ಕೋಡ್ (ಉದಾ. FR)",
     "action_login": "ಸೈನ್ ಇನ್",
-    "action_createAccount": "ಖಾತೆ ರಚಿಸಿ",
     "action_createMyAccount": "ನನ್ನ ಖಾತೆ ರಚಿಸಿ",
-    "action_next": "ಮುಂದುವರಿಸಿ",
-    "action_previous": "ಹಿಂದೆ",
     "action_forgotPassword": "ಪಾಸ್‌ವರ್ಡ್ ಮರೆತಿರಾ?",
-    "auth_noAccount": "ಇನ್ನೂ ಖಾತೆ ಇಲ್ಲವೇ?",
-    "auth_requiredInformation": "ಮೂರು ಹಂತಗಳಲ್ಲಿ ನಿಮ್ಮ ಖಾತೆಯನ್ನು ರಚಿಸಿ.",
     "auth_termsPrefix": "ನಾನು ಒಪ್ಪುತ್ತೇನೆ: ",
     "auth_termsLink": "ಬಳಕೆಯ ನಿಯಮಗಳು",
     "auth_privacyPrefix": "ನಾನು ಒಪ್ಪುತ್ತೇನೆ: ",
@@ -75,7 +46,6 @@
     "validation_email": "ಮಾನ್ಯವಾದ ಇಮೇಲ್ ವಿಳಾಸವನ್ನು ನಮೂದಿಸಿ.",
     "validation_password": "ಪಾಸ್‌ವರ್ಡ್ ತುಂಬಾ ಚಿಕ್ಕದಾಗಿದೆ: ಕನಿಷ್ಠ 8 UTF-8 ಬೈಟ್‌ಗಳಿರಬೇಕು.",
     "validation_passwordTooLong": "ಪಾಸ್‌ವರ್ಡ್ ತುಂಬಾ ಉದ್ದವಾಗಿದೆ: ಗರಿಷ್ಠ 72 UTF-8 ಬೈಟ್‌ಗಳಿರಬೇಕು.",
-    "validation_phone": "ಅಂತರರಾಷ್ಟ್ರೀಯ ಸ್ವರೂಪವನ್ನು ಬಳಸಿ, ಉದಾಹರಣೆಗೆ +33612345678.",
     "validation_country": "ಎರಡು ಅಕ್ಷರಗಳ ದೇಶದ ಕೋಡ್ ಬಳಸಿ, ಉದಾಹರಣೆಗೆ FR.",
     "passwordReset_title": "ಪಾಸ್‌ವರ್ಡ್ ಮರುಹೊಂದಿಸಿ",
     "passwordReset_description": "ಪಾಸ್‌ವರ್ಡ್ ಮರುಹೊಂದಿಸುವ ಲಿಂಕ್ ಪಡೆಯಲು ನಿಮ್ಮ ಖಾತೆಯ ಇಮೇಲ್ ವಿಳಾಸವನ್ನು ನಮೂದಿಸಿ.",

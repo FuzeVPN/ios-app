@@ -25,22 +25,6 @@
   "nav_account": "Àkántì",
   "nav_settings": "Ìṣètò",
   "action_refresh": "Sọdọ̀tun",
-  "auth_tab_login": "Wọlé",
-  "auth_tab_register": "Forúkọsílẹ̀",
-  "auth_stepAccount": "Àkántì",
-  "auth_stepIdentity": "Ìdánimọ̀",
-  "auth_stepAddress": "Àdírẹ́sì àti àwọn àdéhùn",
-  "auth_stepProgress": "Ìgbésẹ̀ {current} nínú {total}",
-  "@auth_stepProgress": {
-    "placeholders": {
-      "current": {
-        "type": "Object"
-      },
-      "total": {
-        "type": "Object"
-      }
-    }
-  },
   "auth_tagline": "VPN yín, ní ọ̀nà tó rọrùn.",
   "auth_keysLocal": "Àwọn kọ́kọ́rọ́ VPN ìkọ̀kọ̀ yín wà lórí ẹ̀rọ yìí.",
   "form_email": "Àdírẹ́sì ímẹ́lì",
@@ -48,22 +32,9 @@
   "form_showPassword": "Fi ọ̀rọ̀ aṣínà hàn",
   "form_hidePassword": "Fi ọ̀rọ̀ aṣínà pamọ́",
   "form_passwordMin": "8 sí 72 báìtì UTF-8. Àwọn àmì kan gba ju báìtì kan lọ.",
-  "form_firstName": "Orúkọ àkọ́kọ́",
-  "form_lastName": "Orúkọ ìdílé",
-  "form_phone": "Fóònù (+33612345678)",
-  "form_address": "Àdírẹ́sì",
-  "form_address2": "Àfikún àdírẹ́sì (kò ṣe dandan)",
-  "form_postalCode": "Kóòdù ìfìwéránṣẹ́",
-  "form_city": "Ìlú",
-  "form_country": "Kóòdù orílẹ̀-èdè (fún àpẹẹrẹ FR)",
   "action_login": "Wọlé",
-  "action_createAccount": "Ṣẹ̀dá àkántì",
   "action_createMyAccount": "Ṣẹ̀dá àkántì mi",
-  "action_next": "Tẹ̀síwájú",
-  "action_previous": "Padà",
   "action_forgotPassword": "Ṣé ẹ ti gbàgbé ọ̀rọ̀ aṣínà?",
-  "auth_noAccount": "Ẹ ò tíì ní àkántì?",
-  "auth_requiredInformation": "Ẹ ṣẹ̀dá àkántì yín ní ìgbésẹ̀ mẹ́ta.",
   "auth_termsPrefix": "Mo gbà ",
   "auth_termsLink": "àwọn ìlànà lílo",
   "auth_privacyPrefix": "Mo gbà ",
@@ -73,7 +44,6 @@
   "validation_email": "Ẹ tẹ̀ àdírẹ́sì ímẹ́lì tó tọ́ wọlé.",
   "validation_password": "Ọ̀rọ̀ aṣínà kéré jù: ó kéré tán 8 báìtì UTF-8.",
   "validation_passwordTooLong": "Ọ̀rọ̀ aṣínà gùn jù: kò ju 72 báìtì UTF-8 lọ.",
-  "validation_phone": "Ẹ lo ìlànà àgbáyé, fún àpẹẹrẹ +33612345678.",
   "validation_country": "Ẹ lo kóòdù orílẹ̀-èdè onílẹ́tà méjì, fún àpẹẹrẹ FR.",
   "passwordReset_title": "Tún ọ̀rọ̀ aṣínà ṣe",
   "passwordReset_description": "Ẹ tẹ̀ àdírẹ́sì ímẹ́lì àkántì yín wọlé láti béèrè ìjápọ̀ ìtúnṣe ọ̀rọ̀ aṣínà.",

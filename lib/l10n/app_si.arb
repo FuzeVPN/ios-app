@@ -25,22 +25,6 @@
   "nav_account": "ගිණුම",
   "nav_settings": "සැකසුම්",
   "action_refresh": "නැවුම් කරන්න",
-  "auth_tab_login": "ගිණුමට පිවිසෙන්න",
-  "auth_tab_register": "ලියාපදිංචි වන්න",
-  "auth_stepAccount": "ගිණුම",
-  "auth_stepIdentity": "අනන්‍යතාව",
-  "auth_stepAddress": "ලිපිනය සහ එකඟතා",
-  "auth_stepProgress": "පියවර {current}/{total}",
-  "@auth_stepProgress": {
-    "placeholders": {
-      "current": {
-        "type": "Object"
-      },
-      "total": {
-        "type": "Object"
-      }
-    }
-  },
   "auth_tagline": "ඔබේ VPN, සරලව.",
   "auth_keysLocal": "ඔබේ පෞද්ගලික VPN යතුරු මෙම උපාංගයේම රැඳී පවතී.",
   "form_email": "ඊමේල් ලිපිනය",
@@ -48,22 +32,9 @@
   "form_showPassword": "මුරපදය පෙන්වන්න",
   "form_hidePassword": "මුරපදය සඟවන්න",
   "form_passwordMin": "8–72 UTF-8 බයිට්. සමහර අක්ෂර එකකට වඩා බයිට් භාවිත කරයි.",
-  "form_firstName": "මුල් නම",
-  "form_lastName": "අවසාන නම",
-  "form_phone": "දුරකථන අංකය (+33612345678)",
-  "form_address": "ලිපිනය",
-  "form_address2": "ලිපින පේළිය 2 (විකල්පයි)",
-  "form_postalCode": "තැපැල් කේතය",
-  "form_city": "නගරය",
-  "form_country": "රට කේතය (උදා: FR)",
   "action_login": "ගිණුමට පිවිසෙන්න",
-  "action_createAccount": "ගිණුමක් සාදන්න",
   "action_createMyAccount": "මගේ ගිණුම සාදන්න",
-  "action_next": "ඉදිරියට",
-  "action_previous": "ආපසු",
   "action_forgotPassword": "මුරපදය අමතක වුණාද?",
-  "auth_noAccount": "තවමත් ගිණුමක් නැද්ද?",
-  "auth_requiredInformation": "පියවර තුනකින් ඔබේ ගිණුම සාදන්න.",
   "auth_termsPrefix": "මම පිළිගනිමි: ",
   "auth_termsLink": "භාවිත නියමයන්",
   "auth_privacyPrefix": "මම පිළිගනිමි: ",
@@ -73,7 +44,6 @@
   "validation_email": "වලංගු ඊමේල් ලිපිනයක් ඇතුළු කරන්න.",
   "validation_password": "මුරපදය ඉතා කෙටියි: අවම වශයෙන් UTF-8 බයිට් 8ක් තිබිය යුතුයි.",
   "validation_passwordTooLong": "මුරපදය ඉතා දිගයි: උපරිම UTF-8 බයිට් 72ක් තිබිය යුතුයි.",
-  "validation_phone": "ජාත්‍යන්තර ආකෘතිය භාවිත කරන්න, උදාහරණයක් ලෙස +33612345678.",
   "validation_country": "අක්ෂර දෙකේ රට කේතයක් භාවිත කරන්න, උදාහරණයක් ලෙස FR.",
   "passwordReset_title": "මුරපදය යළි සකසන්න",
   "passwordReset_description": "මුරපද යළි සැකසීමේ සබැඳිය ඉල්ලා සිටීමට ඔබේ ගිණුමේ ඊමේල් ලිපිනය ඇතුළු කරන්න.",

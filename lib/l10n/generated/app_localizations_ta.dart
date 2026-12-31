@@ -92,26 +92,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get action_refresh => 'புதுப்பிக்கவும்';
 
   @override
-  String get auth_tab_login => 'உள்நுழையவும்';
-
-  @override
-  String get auth_tab_register => 'பதிவு செய்யவும்';
-
-  @override
-  String get auth_stepAccount => 'கணக்கு';
-
-  @override
-  String get auth_stepIdentity => 'அடையாளம்';
-
-  @override
-  String get auth_stepAddress => 'முகவரி மற்றும் ஒப்பந்தங்கள்';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'படி $current / $total';
-  }
-
-  @override
   String get auth_tagline => 'உங்கள் VPN, எளிமையாக.';
 
   @override
@@ -135,53 +115,13 @@ class AppLocalizationsTa extends AppLocalizations {
       '8–72 UTF-8 பைட்டுகள். சில எழுத்துகள் ஒன்றுக்கும் மேற்பட்ட பைட்டுகளைப் பயன்படுத்தும்.';
 
   @override
-  String get form_firstName => 'முதல் பெயர்';
-
-  @override
-  String get form_lastName => 'கடைசிப் பெயர்';
-
-  @override
-  String get form_phone => 'தொலைபேசி (+33612345678)';
-
-  @override
-  String get form_address => 'முகவரி';
-
-  @override
-  String get form_address2 => 'முகவரி வரி 2 (விருப்பத்தேர்வு)';
-
-  @override
-  String get form_postalCode => 'அஞ்சல் குறியீடு';
-
-  @override
-  String get form_city => 'நகரம்';
-
-  @override
-  String get form_country => 'நாட்டுக் குறியீடு (எ.கா. FR)';
-
-  @override
   String get action_login => 'உள்நுழையவும்';
-
-  @override
-  String get action_createAccount => 'கணக்கை உருவாக்கவும்';
 
   @override
   String get action_createMyAccount => 'எனது கணக்கை உருவாக்கவும்';
 
   @override
-  String get action_next => 'தொடரவும்';
-
-  @override
-  String get action_previous => 'பின்செல்லவும்';
-
-  @override
   String get action_forgotPassword => 'கடவுச்சொல்லை மறந்துவிட்டீர்களா?';
-
-  @override
-  String get auth_noAccount => 'இன்னும் கணக்கு இல்லையா?';
-
-  @override
-  String get auth_requiredInformation =>
-      'மூன்று படிகளில் உங்கள் கணக்கை உருவாக்கவும்.';
 
   @override
   String get auth_termsPrefix => 'நான் ஏற்கிறேன்: ';
@@ -211,10 +151,6 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'கடவுச்சொல் மிக நீளமானது: அதிகபட்சம் 72 UTF-8 பைட்டுகள் மட்டுமே.';
-
-  @override
-  String get validation_phone =>
-      'சர்வதேச வடிவத்தைப் பயன்படுத்தவும், எடுத்துக்காட்டாக +33612345678.';
 
   @override
   String get validation_country =>

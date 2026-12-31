@@ -27,22 +27,6 @@
     "nav_account": "帳戶",
     "nav_settings": "設定",
     "action_refresh": "重新整理",
-    "auth_tab_login": "登入",
-    "auth_tab_register": "註冊",
-    "auth_stepAccount": "帳戶",
-    "auth_stepIdentity": "身分",
-    "auth_stepAddress": "地址與協議",
-    "auth_stepProgress": "第 {current} 步，共 {total} 步",
-    "@auth_stepProgress": {
-      "placeholders": {
-        "current": {
-          "type": "Object"
-        },
-        "total": {
-          "type": "Object"
-        }
-      }
-    },
     "auth_tagline": "讓您的 VPN 變得簡單。",
     "auth_keysLocal": "您的私人 VPN 金鑰會留在此裝置上。",
     "form_email": "電子郵件地址",
@@ -50,22 +34,9 @@
     "form_showPassword": "顯示密碼",
     "form_hidePassword": "隱藏密碼",
     "form_passwordMin": "8–72 個 UTF-8 位元組。某些字元會使用多個位元組。",
-    "form_firstName": "名字",
-    "form_lastName": "姓氏",
-    "form_phone": "電話（+33612345678）",
-    "form_address": "地址",
-    "form_address2": "地址第 2 行（選填）",
-    "form_postalCode": "郵遞區號",
-    "form_city": "城市",
-    "form_country": "國家代碼（例如 FR）",
     "action_login": "登入",
-    "action_createAccount": "建立帳戶",
     "action_createMyAccount": "建立我的帳戶",
-    "action_next": "繼續",
-    "action_previous": "返回",
     "action_forgotPassword": "忘記密碼？",
-    "auth_noAccount": "還沒有帳戶嗎？",
-    "auth_requiredInformation": "只需三個步驟即可建立帳戶。",
     "auth_termsPrefix": "我接受",
     "auth_termsLink": "使用條款",
     "auth_privacyPrefix": "我接受",
@@ -75,7 +46,6 @@
     "validation_email": "請輸入有效的電子郵件地址。",
     "validation_password": "密碼太短：至少需要 8 個 UTF-8 位元組。",
     "validation_passwordTooLong": "密碼太長：最多只能有 72 個 UTF-8 位元組。",
-    "validation_phone": "請使用國際格式，例如 +33612345678。",
     "validation_country": "請使用兩個字母的國家代碼，例如 FR。",
     "passwordReset_title": "重設密碼",
     "passwordReset_description": "輸入您帳戶的電子郵件地址，以要求取得密碼重設連結。",

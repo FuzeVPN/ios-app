@@ -27,22 +27,6 @@
     "nav_account": "ਖਾਤਾ",
     "nav_settings": "ਸੈਟਿੰਗਾਂ",
     "action_refresh": "ਤਾਜ਼ਾ ਕਰੋ",
-    "auth_tab_login": "ਸਾਈਨ ਇਨ ਕਰੋ",
-    "auth_tab_register": "ਸਾਈਨ ਅੱਪ ਕਰੋ",
-    "auth_stepAccount": "ਖਾਤਾ",
-    "auth_stepIdentity": "ਪਛਾਣ",
-    "auth_stepAddress": "ਪਤਾ ਅਤੇ ਸਹਿਮਤੀਆਂ",
-    "auth_stepProgress": "{total} ਵਿੱਚੋਂ ਕਦਮ {current}",
-    "@auth_stepProgress": {
-      "placeholders": {
-        "current": {
-          "type": "Object"
-        },
-        "total": {
-          "type": "Object"
-        }
-      }
-    },
     "auth_tagline": "ਤੁਹਾਡਾ VPN, ਹੁਣ ਬਹੁਤ ਸੌਖਾ।",
     "auth_keysLocal": "ਤੁਹਾਡੀਆਂ ਨਿੱਜੀ VPN ਕੁੰਜੀਆਂ ਇਸ ਡੀਵਾਈਸ ’ਤੇ ਹੀ ਰਹਿੰਦੀਆਂ ਹਨ।",
     "form_email": "ਈਮੇਲ ਪਤਾ",
@@ -50,22 +34,9 @@
     "form_showPassword": "ਪਾਸਵਰਡ ਦਿਖਾਓ",
     "form_hidePassword": "ਪਾਸਵਰਡ ਲੁਕਾਓ",
     "form_passwordMin": "8–72 UTF-8 ਬਾਈਟ। ਕੁਝ ਅੱਖਰ ਇੱਕ ਤੋਂ ਵੱਧ ਬਾਈਟ ਵਰਤਦੇ ਹਨ।",
-    "form_firstName": "ਪਹਿਲਾ ਨਾਮ",
-    "form_lastName": "ਆਖ਼ਰੀ ਨਾਮ",
-    "form_phone": "ਫ਼ੋਨ ਨੰਬਰ (+33612345678)",
-    "form_address": "ਪਤਾ",
-    "form_address2": "ਪਤੇ ਦੀ ਲਾਈਨ 2 (ਵਿਕਲਪਿਕ)",
-    "form_postalCode": "ਡਾਕ ਕੋਡ",
-    "form_city": "ਸ਼ਹਿਰ",
-    "form_country": "ਦੇਸ਼ ਕੋਡ (ਜਿਵੇਂ FR)",
     "action_login": "ਸਾਈਨ ਇਨ ਕਰੋ",
-    "action_createAccount": "ਖਾਤਾ ਬਣਾਓ",
     "action_createMyAccount": "ਮੇਰਾ ਖਾਤਾ ਬਣਾਓ",
-    "action_next": "ਜਾਰੀ ਰੱਖੋ",
-    "action_previous": "ਪਿੱਛੇ",
     "action_forgotPassword": "ਪਾਸਵਰਡ ਭੁੱਲ ਗਏ ਹੋ?",
-    "auth_noAccount": "ਤੁਹਾਡੇ ਕੋਲ ਅਜੇ ਖਾਤਾ ਨਹੀਂ ਹੈ?",
-    "auth_requiredInformation": "ਤਿੰਨ ਕਦਮਾਂ ਵਿੱਚ ਆਪਣਾ ਖਾਤਾ ਬਣਾਓ।",
     "auth_termsPrefix": "ਮੈਂ ਇਨ੍ਹਾਂ ਨਾਲ ਸਹਿਮਤ ਹਾਂ: ",
     "auth_termsLink": "ਵਰਤੋਂ ਦੀਆਂ ਸ਼ਰਤਾਂ",
     "auth_privacyPrefix": "ਮੈਂ ਇਸ ਨਾਲ ਸਹਿਮਤ ਹਾਂ: ",
@@ -75,7 +46,6 @@
     "validation_email": "ਵੈਧ ਈਮੇਲ ਪਤਾ ਦਰਜ ਕਰੋ।",
     "validation_password": "ਪਾਸਵਰਡ ਬਹੁਤ ਛੋਟਾ ਹੈ: ਘੱਟੋ-ਘੱਟ 8 UTF-8 ਬਾਈਟ ਹੋਣੇ ਚਾਹੀਦੇ ਹਨ।",
     "validation_passwordTooLong": "ਪਾਸਵਰਡ ਬਹੁਤ ਲੰਬਾ ਹੈ: ਵੱਧ ਤੋਂ ਵੱਧ 72 UTF-8 ਬਾਈਟ ਹੋ ਸਕਦੇ ਹਨ।",
-    "validation_phone": "ਅੰਤਰਰਾਸ਼ਟਰੀ ਫ਼ਾਰਮੈਟ ਵਰਤੋ, ਜਿਵੇਂ ਕਿ +33612345678।",
     "validation_country": "ਦੋ ਅੱਖਰਾਂ ਦਾ ਦੇਸ਼ ਕੋਡ ਵਰਤੋ, ਜਿਵੇਂ ਕਿ FR।",
     "passwordReset_title": "ਪਾਸਵਰਡ ਰੀਸੈੱਟ ਕਰੋ",
     "passwordReset_description": "ਪਾਸਵਰਡ ਰੀਸੈੱਟ ਲਿੰਕ ਮੰਗਣ ਲਈ ਆਪਣੇ ਖਾਤੇ ਦਾ ਈਮੇਲ ਪਤਾ ਦਰਜ ਕਰੋ।",

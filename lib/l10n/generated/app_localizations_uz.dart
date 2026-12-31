@@ -92,26 +92,6 @@ class AppLocalizationsUz extends AppLocalizations {
   String get action_refresh => 'Yangilash';
 
   @override
-  String get auth_tab_login => 'Hisobga kirish';
-
-  @override
-  String get auth_tab_register => 'Roʻyxatdan oʻtish';
-
-  @override
-  String get auth_stepAccount => 'Hisob';
-
-  @override
-  String get auth_stepIdentity => 'Shaxsiy maʼlumot';
-
-  @override
-  String get auth_stepAddress => 'Manzil va roziliklar';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return '$total qadamdan $current-qadam';
-  }
-
-  @override
   String get auth_tagline => 'VPN’ingiz — sodda va qulay.';
 
   @override
@@ -135,52 +115,13 @@ class AppLocalizationsUz extends AppLocalizations {
       '8–72 ta UTF-8 bayt. Baʼzi belgilar bir necha bayt egallaydi.';
 
   @override
-  String get form_firstName => 'Ism';
-
-  @override
-  String get form_lastName => 'Familiya';
-
-  @override
-  String get form_phone => 'Telefon raqami (+33612345678)';
-
-  @override
-  String get form_address => 'Manzil';
-
-  @override
-  String get form_address2 => 'Manzilning 2-qatori (ixtiyoriy)';
-
-  @override
-  String get form_postalCode => 'Pochta indeksi';
-
-  @override
-  String get form_city => 'Shahar';
-
-  @override
-  String get form_country => 'Mamlakat kodi (masalan, FR)';
-
-  @override
   String get action_login => 'Hisobga kirish';
-
-  @override
-  String get action_createAccount => 'Hisob yaratish';
 
   @override
   String get action_createMyAccount => 'Hisobimni yaratish';
 
   @override
-  String get action_next => 'Davom etish';
-
-  @override
-  String get action_previous => 'Orqaga';
-
-  @override
   String get action_forgotPassword => 'Parolni unutdingizmi?';
-
-  @override
-  String get auth_noAccount => 'Hali hisobingiz yoʻqmi?';
-
-  @override
-  String get auth_requiredInformation => 'Hisobingizni uch qadamda yarating.';
 
   @override
   String get auth_termsPrefix => 'Men ';
@@ -211,10 +152,6 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'Parol juda uzun: eng koʻpi bilan 72 ta UTF-8 bayt boʻlishi kerak.';
-
-  @override
-  String get validation_phone =>
-      'Xalqaro formatdan foydalaning, masalan, +33612345678.';
 
   @override
   String get validation_country =>

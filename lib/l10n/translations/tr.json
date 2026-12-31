@@ -27,22 +27,6 @@
     "nav_account": "Hesap",
     "nav_settings": "Ayarlar",
     "action_refresh": "Yenile",
-    "auth_tab_login": "Oturum aç",
-    "auth_tab_register": "Kaydol",
-    "auth_stepAccount": "Hesap",
-    "auth_stepIdentity": "Kimlik",
-    "auth_stepAddress": "Adres ve sözleşmeler",
-    "auth_stepProgress": "{current}/{total}. adım",
-    "@auth_stepProgress": {
-      "placeholders": {
-        "current": {
-          "type": "Object"
-        },
-        "total": {
-          "type": "Object"
-        }
-      }
-    },
     "auth_tagline": "VPN'inizi kullanmak artık çok kolay.",
     "auth_keysLocal": "Özel VPN anahtarlarınız bu cihazda kalır.",
     "form_email": "E-posta adresi",
@@ -50,22 +34,9 @@
     "form_showPassword": "Şifreyi göster",
     "form_hidePassword": "Şifreyi gizle",
     "form_passwordMin": "8–72 UTF-8 baytı. Bazı karakterler birden fazla bayt kullanır.",
-    "form_firstName": "Ad",
-    "form_lastName": "Soyadı",
-    "form_phone": "Telefon (+33612345678)",
-    "form_address": "Adres",
-    "form_address2": "Adres satırı 2 (isteğe bağlı)",
-    "form_postalCode": "Posta kodu",
-    "form_city": "Şehir",
-    "form_country": "Ülke kodu (örn. FR)",
     "action_login": "Oturum aç",
-    "action_createAccount": "Hesap oluştur",
     "action_createMyAccount": "Hesabımı oluştur",
-    "action_next": "Devam et",
-    "action_previous": "Geri",
     "action_forgotPassword": "Şifrenizi mi unuttunuz?",
-    "auth_noAccount": "Henüz hesabınız yok mu?",
-    "auth_requiredInformation": "Hesabınızı üç adımda oluşturun.",
     "auth_termsPrefix": "Şunları kabul ediyorum: ",
     "auth_termsLink": "kullanım koşulları",
     "auth_privacyPrefix": "Şunu kabul ediyorum: ",
@@ -75,7 +46,6 @@
     "validation_email": "Geçerli bir e-posta adresi girin.",
     "validation_password": "Şifre çok kısa: en az 8 UTF-8 baytı olmalıdır.",
     "validation_passwordTooLong": "Şifre çok uzun: en fazla 72 UTF-8 baytı olabilir.",
-    "validation_phone": "Uluslararası biçimi kullanın; örneğin +33612345678.",
     "validation_country": "İki harfli ülke kodunu kullanın; örneğin FR.",
     "passwordReset_title": "Şifreyi sıfırla",
     "passwordReset_description": "Şifre sıfırlama bağlantısı istemek için hesap e-posta adresinizi girin.",

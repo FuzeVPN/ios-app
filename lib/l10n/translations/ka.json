@@ -27,22 +27,6 @@
     "nav_account": "ანგარიში",
     "nav_settings": "პარამეტრები",
     "action_refresh": "განახლება",
-    "auth_tab_login": "შესვლა",
-    "auth_tab_register": "რეგისტრაცია",
-    "auth_stepAccount": "ანგარიში",
-    "auth_stepIdentity": "პირადი მონაცემები",
-    "auth_stepAddress": "მისამართი და შეთანხმებები",
-    "auth_stepProgress": "ნაბიჯი {current} {total}-დან",
-    "@auth_stepProgress": {
-      "placeholders": {
-        "current": {
-          "type": "Object"
-        },
-        "total": {
-          "type": "Object"
-        }
-      }
-    },
     "auth_tagline": "თქვენი VPN, მარტივად.",
     "auth_keysLocal": "თქვენი პირადი VPN გასაღებები ამ მოწყობილობაზე რჩება.",
     "form_email": "ელფოსტის მისამართი",
@@ -50,22 +34,9 @@
     "form_showPassword": "პაროლის ჩვენება",
     "form_hidePassword": "პაროლის დამალვა",
     "form_passwordMin": "8–72 UTF-8 ბაიტი. ზოგიერთი სიმბოლო ერთზე მეტ ბაიტს იკავებს.",
-    "form_firstName": "სახელი",
-    "form_lastName": "გვარი",
-    "form_phone": "ტელეფონი (+33612345678)",
-    "form_address": "მისამართი",
-    "form_address2": "მისამართის მე-2 სტრიქონი (არასავალდებულო)",
-    "form_postalCode": "საფოსტო ინდექსი",
-    "form_city": "ქალაქი",
-    "form_country": "ქვეყნის კოდი (მაგ. FR)",
     "action_login": "შესვლა",
-    "action_createAccount": "ანგარიშის შექმნა",
     "action_createMyAccount": "ჩემი ანგარიშის შექმნა",
-    "action_next": "გაგრძელება",
-    "action_previous": "უკან",
     "action_forgotPassword": "დაგავიწყდათ პაროლი?",
-    "auth_noAccount": "ჯერ არ გაქვთ ანგარიში?",
-    "auth_requiredInformation": "შექმენით ანგარიში სამ ნაბიჯში.",
     "auth_termsPrefix": "ვეთანხმები ",
     "auth_termsLink": "გამოყენების პირობებს",
     "auth_privacyPrefix": "ვეთანხმები ",
@@ -75,7 +46,6 @@
     "validation_email": "შეიყვანეთ სწორი ელფოსტის მისამართი.",
     "validation_password": "პაროლი ძალიან მოკლეა: მინიმუმ 8 UTF-8 ბაიტი.",
     "validation_passwordTooLong": "პაროლი ძალიან გრძელია: მაქსიმუმ 72 UTF-8 ბაიტი.",
-    "validation_phone": "გამოიყენეთ საერთაშორისო ფორმატი, მაგალითად +33612345678.",
     "validation_country": "გამოიყენეთ ორასოიანი ქვეყნის კოდი, მაგალითად FR.",
     "passwordReset_title": "პაროლის აღდგენა",
     "passwordReset_description": "შეიყვანეთ თქვენი ანგარიშის ელფოსტის მისამართი პაროლის აღდგენის ბმულის მოსათხოვნად.",

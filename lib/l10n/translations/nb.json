@@ -27,22 +27,6 @@
     "nav_account": "Konto",
     "nav_settings": "Innstillinger",
     "action_refresh": "Oppdater",
-    "auth_tab_login": "Logg inn",
-    "auth_tab_register": "Registrer deg",
-    "auth_stepAccount": "Konto",
-    "auth_stepIdentity": "Identitet",
-    "auth_stepAddress": "Adresse og avtaler",
-    "auth_stepProgress": "Trinn {current} av {total}",
-    "@auth_stepProgress": {
-      "placeholders": {
-        "current": {
-          "type": "Object"
-        },
-        "total": {
-          "type": "Object"
-        }
-      }
-    },
     "auth_tagline": "VPN-en din, gjort enkelt.",
     "auth_keysLocal": "De private VPN-nøklene dine forblir på denne enheten.",
     "form_email": "E-postadresse",
@@ -50,22 +34,9 @@
     "form_showPassword": "Vis passord",
     "form_hidePassword": "Skjul passord",
     "form_passwordMin": "8–72 UTF-8-byte. Noen tegn bruker mer enn én byte.",
-    "form_firstName": "Fornavn",
-    "form_lastName": "Etternavn",
-    "form_phone": "Telefon (+33612345678)",
-    "form_address": "Adresse",
-    "form_address2": "Adresselinje 2 (valgfritt)",
-    "form_postalCode": "Postnummer",
-    "form_city": "By",
-    "form_country": "Landskode (f.eks. FR)",
     "action_login": "Logg inn",
-    "action_createAccount": "Opprett en konto",
     "action_createMyAccount": "Opprett kontoen min",
-    "action_next": "Fortsett",
-    "action_previous": "Tilbake",
     "action_forgotPassword": "Glemt passordet?",
-    "auth_noAccount": "Har du ikke en konto ennå?",
-    "auth_requiredInformation": "Opprett kontoen din i tre trinn.",
     "auth_termsPrefix": "Jeg godtar ",
     "auth_termsLink": "bruksvilkårene",
     "auth_privacyPrefix": "Jeg godtar ",
@@ -75,7 +46,6 @@
     "validation_email": "Skriv inn en gyldig e-postadresse.",
     "validation_password": "Passordet er for kort: minst 8 UTF-8-byte.",
     "validation_passwordTooLong": "Passordet er for langt: høyst 72 UTF-8-byte.",
-    "validation_phone": "Bruk internasjonalt format, for eksempel +33612345678.",
     "validation_country": "Bruk en landskode med to bokstaver, for eksempel FR.",
     "passwordReset_title": "Tilbakestill passordet",
     "passwordReset_description": "Skriv inn e-postadressen til kontoen din for å be om en lenke for tilbakestilling av passordet.",

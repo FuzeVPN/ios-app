@@ -93,26 +93,6 @@ class AppLocalizationsFi extends AppLocalizations {
   String get action_refresh => 'Päivitä';
 
   @override
-  String get auth_tab_login => 'Kirjaudu sisään';
-
-  @override
-  String get auth_tab_register => 'Rekisteröidy';
-
-  @override
-  String get auth_stepAccount => 'Tili';
-
-  @override
-  String get auth_stepIdentity => 'Henkilötiedot';
-
-  @override
-  String get auth_stepAddress => 'Osoite ja hyväksynnät';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'Vaihe $current / $total';
-  }
-
-  @override
   String get auth_tagline => 'VPN-palvelusi, yksinkertaisesti.';
 
   @override
@@ -136,52 +116,13 @@ class AppLocalizationsFi extends AppLocalizations {
       '8–72 tavua UTF-8-koodauksella. Osa merkeistä vie useamman kuin yhden tavun.';
 
   @override
-  String get form_firstName => 'Etunimi';
-
-  @override
-  String get form_lastName => 'Sukunimi';
-
-  @override
-  String get form_phone => 'Puhelinnumero (+33612345678)';
-
-  @override
-  String get form_address => 'Osoite';
-
-  @override
-  String get form_address2 => 'Osoitteen lisärivi (valinnainen)';
-
-  @override
-  String get form_postalCode => 'Postinumero';
-
-  @override
-  String get form_city => 'Kaupunki';
-
-  @override
-  String get form_country => 'Maakoodi (esim. FR)';
-
-  @override
   String get action_login => 'Kirjaudu sisään';
-
-  @override
-  String get action_createAccount => 'Luo tili';
 
   @override
   String get action_createMyAccount => 'Luo tilini';
 
   @override
-  String get action_next => 'Jatka';
-
-  @override
-  String get action_previous => 'Takaisin';
-
-  @override
   String get action_forgotPassword => 'Unohditko salasanasi?';
-
-  @override
-  String get auth_noAccount => 'Eikö sinulla ole vielä tiliä?';
-
-  @override
-  String get auth_requiredInformation => 'Luo tilisi kolmessa vaiheessa.';
 
   @override
   String get auth_termsPrefix => 'Hyväksyn ';
@@ -211,10 +152,6 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'Salasana on liian pitkä: enintään 72 tavua UTF-8-koodauksella.';
-
-  @override
-  String get validation_phone =>
-      'Käytä kansainvälistä muotoa, esimerkiksi +33612345678.';
 
   @override
   String get validation_country =>

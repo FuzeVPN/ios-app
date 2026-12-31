@@ -92,26 +92,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get action_refresh => 'Yenile';
 
   @override
-  String get auth_tab_login => 'Oturum aç';
-
-  @override
-  String get auth_tab_register => 'Kaydol';
-
-  @override
-  String get auth_stepAccount => 'Hesap';
-
-  @override
-  String get auth_stepIdentity => 'Kimlik';
-
-  @override
-  String get auth_stepAddress => 'Adres ve sözleşmeler';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return '$current/$total. adım';
-  }
-
-  @override
   String get auth_tagline => 'VPN\'inizi kullanmak artık çok kolay.';
 
   @override
@@ -134,52 +114,13 @@ class AppLocalizationsTr extends AppLocalizations {
       '8–72 UTF-8 baytı. Bazı karakterler birden fazla bayt kullanır.';
 
   @override
-  String get form_firstName => 'Ad';
-
-  @override
-  String get form_lastName => 'Soyadı';
-
-  @override
-  String get form_phone => 'Telefon (+33612345678)';
-
-  @override
-  String get form_address => 'Adres';
-
-  @override
-  String get form_address2 => 'Adres satırı 2 (isteğe bağlı)';
-
-  @override
-  String get form_postalCode => 'Posta kodu';
-
-  @override
-  String get form_city => 'Şehir';
-
-  @override
-  String get form_country => 'Ülke kodu (örn. FR)';
-
-  @override
   String get action_login => 'Oturum aç';
-
-  @override
-  String get action_createAccount => 'Hesap oluştur';
 
   @override
   String get action_createMyAccount => 'Hesabımı oluştur';
 
   @override
-  String get action_next => 'Devam et';
-
-  @override
-  String get action_previous => 'Geri';
-
-  @override
   String get action_forgotPassword => 'Şifrenizi mi unuttunuz?';
-
-  @override
-  String get auth_noAccount => 'Henüz hesabınız yok mu?';
-
-  @override
-  String get auth_requiredInformation => 'Hesabınızı üç adımda oluşturun.';
 
   @override
   String get auth_termsPrefix => 'Şunları kabul ediyorum: ';
@@ -210,10 +151,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'Şifre çok uzun: en fazla 72 UTF-8 baytı olabilir.';
-
-  @override
-  String get validation_phone =>
-      'Uluslararası biçimi kullanın; örneğin +33612345678.';
 
   @override
   String get validation_country =>

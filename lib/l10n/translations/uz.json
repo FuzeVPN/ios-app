@@ -27,22 +27,6 @@
     "nav_account": "Hisob",
     "nav_settings": "Sozlamalar",
     "action_refresh": "Yangilash",
-    "auth_tab_login": "Hisobga kirish",
-    "auth_tab_register": "Roʻyxatdan oʻtish",
-    "auth_stepAccount": "Hisob",
-    "auth_stepIdentity": "Shaxsiy maʼlumot",
-    "auth_stepAddress": "Manzil va roziliklar",
-    "auth_stepProgress": "{total} qadamdan {current}-qadam",
-    "@auth_stepProgress": {
-      "placeholders": {
-        "current": {
-          "type": "Object"
-        },
-        "total": {
-          "type": "Object"
-        }
-      }
-    },
     "auth_tagline": "VPN’ingiz — sodda va qulay.",
     "auth_keysLocal": "Shaxsiy VPN kalitlaringiz shu qurilmada saqlanadi.",
     "form_email": "E-pochta manzili",
@@ -50,22 +34,9 @@
     "form_showPassword": "Parolni koʻrsatish",
     "form_hidePassword": "Parolni yashirish",
     "form_passwordMin": "8–72 ta UTF-8 bayt. Baʼzi belgilar bir necha bayt egallaydi.",
-    "form_firstName": "Ism",
-    "form_lastName": "Familiya",
-    "form_phone": "Telefon raqami (+33612345678)",
-    "form_address": "Manzil",
-    "form_address2": "Manzilning 2-qatori (ixtiyoriy)",
-    "form_postalCode": "Pochta indeksi",
-    "form_city": "Shahar",
-    "form_country": "Mamlakat kodi (masalan, FR)",
     "action_login": "Hisobga kirish",
-    "action_createAccount": "Hisob yaratish",
     "action_createMyAccount": "Hisobimni yaratish",
-    "action_next": "Davom etish",
-    "action_previous": "Orqaga",
     "action_forgotPassword": "Parolni unutdingizmi?",
-    "auth_noAccount": "Hali hisobingiz yoʻqmi?",
-    "auth_requiredInformation": "Hisobingizni uch qadamda yarating.",
     "auth_termsPrefix": "Men ",
     "auth_termsLink": "foydalanish shartlarini qabul qilaman",
     "auth_privacyPrefix": "Men ",
@@ -75,7 +46,6 @@
     "validation_email": "Toʻgʻri e-pochta manzilini kiriting.",
     "validation_password": "Parol juda qisqa: kamida 8 ta UTF-8 bayt boʻlishi kerak.",
     "validation_passwordTooLong": "Parol juda uzun: eng koʻpi bilan 72 ta UTF-8 bayt boʻlishi kerak.",
-    "validation_phone": "Xalqaro formatdan foydalaning, masalan, +33612345678.",
     "validation_country": "Ikki harfli mamlakat kodidan foydalaning, masalan, FR.",
     "passwordReset_title": "Parolni tiklash",
     "passwordReset_description": "Parolni tiklash havolasini olish uchun hisobingizga bogʻlangan e-pochta manzilini kiriting.",

@@ -92,26 +92,6 @@ class AppLocalizationsLt extends AppLocalizations {
   String get action_refresh => 'Atnaujinti';
 
   @override
-  String get auth_tab_login => 'Prisijungimas';
-
-  @override
-  String get auth_tab_register => 'Registracija';
-
-  @override
-  String get auth_stepAccount => 'Paskyra';
-
-  @override
-  String get auth_stepIdentity => 'Tapatybė';
-
-  @override
-  String get auth_stepAddress => 'Adresas ir sutikimai';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'Žingsnis $current iš $total';
-  }
-
-  @override
   String get auth_tagline => 'Jūsų VPN – paprasta.';
 
   @override
@@ -135,53 +115,13 @@ class AppLocalizationsLt extends AppLocalizations {
       '8–72 UTF-8 baitai. Kai kurie simboliai užima daugiau nei vieną baitą.';
 
   @override
-  String get form_firstName => 'Vardas';
-
-  @override
-  String get form_lastName => 'Pavardė';
-
-  @override
-  String get form_phone => 'Telefono numeris (+33612345678)';
-
-  @override
-  String get form_address => 'Adresas';
-
-  @override
-  String get form_address2 => 'Adreso 2 eilutė (neprivaloma)';
-
-  @override
-  String get form_postalCode => 'Pašto kodas';
-
-  @override
-  String get form_city => 'Miestas';
-
-  @override
-  String get form_country => 'Šalies kodas (pvz., FR)';
-
-  @override
   String get action_login => 'Prisijungti prie paskyros';
-
-  @override
-  String get action_createAccount => 'Sukurti paskyrą';
 
   @override
   String get action_createMyAccount => 'Sukurti mano paskyrą';
 
   @override
-  String get action_next => 'Tęsti';
-
-  @override
-  String get action_previous => 'Atgal';
-
-  @override
   String get action_forgotPassword => 'Pamiršote slaptažodį?';
-
-  @override
-  String get auth_noAccount => 'Dar neturite paskyros?';
-
-  @override
-  String get auth_requiredInformation =>
-      'Sukurkite paskyrą per tris žingsnius.';
 
   @override
   String get auth_termsPrefix => 'Sutinku su ';
@@ -212,10 +152,6 @@ class AppLocalizationsLt extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'Slaptažodis per ilgas: ne daugiau kaip 72 UTF-8 baitų.';
-
-  @override
-  String get validation_phone =>
-      'Naudokite tarptautinį formatą, pvz., +33612345678.';
 
   @override
   String get validation_country =>

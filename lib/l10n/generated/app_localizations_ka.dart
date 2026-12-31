@@ -92,26 +92,6 @@ class AppLocalizationsKa extends AppLocalizations {
   String get action_refresh => 'განახლება';
 
   @override
-  String get auth_tab_login => 'შესვლა';
-
-  @override
-  String get auth_tab_register => 'რეგისტრაცია';
-
-  @override
-  String get auth_stepAccount => 'ანგარიში';
-
-  @override
-  String get auth_stepIdentity => 'პირადი მონაცემები';
-
-  @override
-  String get auth_stepAddress => 'მისამართი და შეთანხმებები';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'ნაბიჯი $current $total-დან';
-  }
-
-  @override
   String get auth_tagline => 'თქვენი VPN, მარტივად.';
 
   @override
@@ -135,52 +115,13 @@ class AppLocalizationsKa extends AppLocalizations {
       '8–72 UTF-8 ბაიტი. ზოგიერთი სიმბოლო ერთზე მეტ ბაიტს იკავებს.';
 
   @override
-  String get form_firstName => 'სახელი';
-
-  @override
-  String get form_lastName => 'გვარი';
-
-  @override
-  String get form_phone => 'ტელეფონი (+33612345678)';
-
-  @override
-  String get form_address => 'მისამართი';
-
-  @override
-  String get form_address2 => 'მისამართის მე-2 სტრიქონი (არასავალდებულო)';
-
-  @override
-  String get form_postalCode => 'საფოსტო ინდექსი';
-
-  @override
-  String get form_city => 'ქალაქი';
-
-  @override
-  String get form_country => 'ქვეყნის კოდი (მაგ. FR)';
-
-  @override
   String get action_login => 'შესვლა';
-
-  @override
-  String get action_createAccount => 'ანგარიშის შექმნა';
 
   @override
   String get action_createMyAccount => 'ჩემი ანგარიშის შექმნა';
 
   @override
-  String get action_next => 'გაგრძელება';
-
-  @override
-  String get action_previous => 'უკან';
-
-  @override
   String get action_forgotPassword => 'დაგავიწყდათ პაროლი?';
-
-  @override
-  String get auth_noAccount => 'ჯერ არ გაქვთ ანგარიში?';
-
-  @override
-  String get auth_requiredInformation => 'შექმენით ანგარიში სამ ნაბიჯში.';
 
   @override
   String get auth_termsPrefix => 'ვეთანხმები ';
@@ -211,10 +152,6 @@ class AppLocalizationsKa extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'პაროლი ძალიან გრძელია: მაქსიმუმ 72 UTF-8 ბაიტი.';
-
-  @override
-  String get validation_phone =>
-      'გამოიყენეთ საერთაშორისო ფორმატი, მაგალითად +33612345678.';
 
   @override
   String get validation_country =>

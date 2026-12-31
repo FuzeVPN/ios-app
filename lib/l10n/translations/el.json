@@ -27,22 +27,6 @@
     "nav_account": "Λογαριασμός",
     "nav_settings": "Ρυθμίσεις",
     "action_refresh": "Ανανέωση",
-    "auth_tab_login": "Σύνδεση",
-    "auth_tab_register": "Εγγραφή",
-    "auth_stepAccount": "Λογαριασμός",
-    "auth_stepIdentity": "Ταυτότητα",
-    "auth_stepAddress": "Διεύθυνση και συμφωνίες",
-    "auth_stepProgress": "Βήμα {current} από {total}",
-    "@auth_stepProgress": {
-      "placeholders": {
-        "current": {
-          "type": "Object"
-        },
-        "total": {
-          "type": "Object"
-        }
-      }
-    },
     "auth_tagline": "Το VPN σας, απλά.",
     "auth_keysLocal": "Τα ιδιωτικά κλειδιά VPN σας παραμένουν σε αυτή τη συσκευή.",
     "form_email": "Διεύθυνση ηλεκτρονικού ταχυδρομείου",
@@ -50,22 +34,9 @@
     "form_showPassword": "Εμφάνιση κωδικού πρόσβασης",
     "form_hidePassword": "Απόκρυψη κωδικού πρόσβασης",
     "form_passwordMin": "8–72 byte UTF-8. Ορισμένοι χαρακτήρες καταλαμβάνουν περισσότερα από ένα byte.",
-    "form_firstName": "Όνομα",
-    "form_lastName": "Επώνυμο",
-    "form_phone": "Τηλέφωνο (+33612345678)",
-    "form_address": "Διεύθυνση",
-    "form_address2": "Γραμμή διεύθυνσης 2 (προαιρετικό)",
-    "form_postalCode": "Ταχυδρομικός κώδικας",
-    "form_city": "Πόλη",
-    "form_country": "Κωδικός χώρας (π.χ. FR)",
     "action_login": "Σύνδεση",
-    "action_createAccount": "Δημιουργία λογαριασμού",
     "action_createMyAccount": "Δημιουργία του λογαριασμού μου",
-    "action_next": "Συνέχεια",
-    "action_previous": "Πίσω",
     "action_forgotPassword": "Ξεχάσατε τον κωδικό πρόσβασης;",
-    "auth_noAccount": "Δεν έχετε ακόμη λογαριασμό;",
-    "auth_requiredInformation": "Δημιουργήστε τον λογαριασμό σας σε τρία βήματα.",
     "auth_termsPrefix": "Αποδέχομαι τους ",
     "auth_termsLink": "όρους χρήσης",
     "auth_privacyPrefix": "Αποδέχομαι την ",
@@ -75,7 +46,6 @@
     "validation_email": "Εισαγάγετε έγκυρη διεύθυνση ηλεκτρονικού ταχυδρομείου.",
     "validation_password": "Ο κωδικός πρόσβασης είναι πολύ σύντομος: τουλάχιστον 8 byte UTF-8.",
     "validation_passwordTooLong": "Ο κωδικός πρόσβασης είναι πολύ μεγάλος: έως 72 byte UTF-8.",
-    "validation_phone": "Χρησιμοποιήστε διεθνή μορφή, για παράδειγμα +33612345678.",
     "validation_country": "Χρησιμοποιήστε διγράμματο κωδικό χώρας, για παράδειγμα FR.",
     "passwordReset_title": "Επαναφορά κωδικού πρόσβασης",
     "passwordReset_description": "Εισαγάγετε τη διεύθυνση ηλεκτρονικού ταχυδρομείου του λογαριασμού σας για να ζητήσετε σύνδεσμο επαναφοράς κωδικού πρόσβασης.",

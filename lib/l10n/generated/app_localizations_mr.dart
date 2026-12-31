@@ -92,26 +92,6 @@ class AppLocalizationsMr extends AppLocalizations {
   String get action_refresh => 'रीफ्रेश करा';
 
   @override
-  String get auth_tab_login => 'साइन इन करा';
-
-  @override
-  String get auth_tab_register => 'साइन अप करा';
-
-  @override
-  String get auth_stepAccount => 'खाते';
-
-  @override
-  String get auth_stepIdentity => 'ओळख';
-
-  @override
-  String get auth_stepAddress => 'पत्ता आणि करार';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return '$total पैकी पायरी $current';
-  }
-
-  @override
   String get auth_tagline => 'तुमचे VPN, अगदी सोपे.';
 
   @override
@@ -134,53 +114,13 @@ class AppLocalizationsMr extends AppLocalizations {
       '8 ते 72 UTF-8 बाइट्स. काही अक्षरांना एकापेक्षा जास्त बाइट लागतात.';
 
   @override
-  String get form_firstName => 'पहिले नाव';
-
-  @override
-  String get form_lastName => 'आडनाव';
-
-  @override
-  String get form_phone => 'फोन (+33612345678)';
-
-  @override
-  String get form_address => 'पत्ता';
-
-  @override
-  String get form_address2 => 'पत्त्याची दुसरी ओळ (ऐच्छिक)';
-
-  @override
-  String get form_postalCode => 'पोस्टल कोड';
-
-  @override
-  String get form_city => 'शहर';
-
-  @override
-  String get form_country => 'देश कोड (उदा. FR)';
-
-  @override
   String get action_login => 'साइन इन करा';
-
-  @override
-  String get action_createAccount => 'खाते तयार करा';
 
   @override
   String get action_createMyAccount => 'माझे खाते तयार करा';
 
   @override
-  String get action_next => 'सुरू ठेवा';
-
-  @override
-  String get action_previous => 'मागे';
-
-  @override
   String get action_forgotPassword => 'पासवर्ड विसरलात?';
-
-  @override
-  String get auth_noAccount => 'अजून खाते नाही?';
-
-  @override
-  String get auth_requiredInformation =>
-      'तीन पायऱ्यांमध्ये तुमचे खाते तयार करा.';
 
   @override
   String get auth_termsPrefix => 'मी ';
@@ -211,10 +151,6 @@ class AppLocalizationsMr extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'पासवर्ड खूप मोठा आहे: जास्तीत जास्त 72 UTF-8 बाइट्स असू शकतात.';
-
-  @override
-  String get validation_phone =>
-      'आंतरराष्ट्रीय स्वरूप वापरा, उदाहरणार्थ +33612345678.';
 
   @override
   String get validation_country => 'दोन अक्षरी देश कोड वापरा, उदाहरणार्थ FR.';

@@ -93,26 +93,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get action_refresh => 'Ανανέωση';
 
   @override
-  String get auth_tab_login => 'Σύνδεση';
-
-  @override
-  String get auth_tab_register => 'Εγγραφή';
-
-  @override
-  String get auth_stepAccount => 'Λογαριασμός';
-
-  @override
-  String get auth_stepIdentity => 'Ταυτότητα';
-
-  @override
-  String get auth_stepAddress => 'Διεύθυνση και συμφωνίες';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'Βήμα $current από $total';
-  }
-
-  @override
   String get auth_tagline => 'Το VPN σας, απλά.';
 
   @override
@@ -136,53 +116,13 @@ class AppLocalizationsEl extends AppLocalizations {
       '8–72 byte UTF-8. Ορισμένοι χαρακτήρες καταλαμβάνουν περισσότερα από ένα byte.';
 
   @override
-  String get form_firstName => 'Όνομα';
-
-  @override
-  String get form_lastName => 'Επώνυμο';
-
-  @override
-  String get form_phone => 'Τηλέφωνο (+33612345678)';
-
-  @override
-  String get form_address => 'Διεύθυνση';
-
-  @override
-  String get form_address2 => 'Γραμμή διεύθυνσης 2 (προαιρετικό)';
-
-  @override
-  String get form_postalCode => 'Ταχυδρομικός κώδικας';
-
-  @override
-  String get form_city => 'Πόλη';
-
-  @override
-  String get form_country => 'Κωδικός χώρας (π.χ. FR)';
-
-  @override
   String get action_login => 'Σύνδεση';
-
-  @override
-  String get action_createAccount => 'Δημιουργία λογαριασμού';
 
   @override
   String get action_createMyAccount => 'Δημιουργία του λογαριασμού μου';
 
   @override
-  String get action_next => 'Συνέχεια';
-
-  @override
-  String get action_previous => 'Πίσω';
-
-  @override
   String get action_forgotPassword => 'Ξεχάσατε τον κωδικό πρόσβασης;';
-
-  @override
-  String get auth_noAccount => 'Δεν έχετε ακόμη λογαριασμό;';
-
-  @override
-  String get auth_requiredInformation =>
-      'Δημιουργήστε τον λογαριασμό σας σε τρία βήματα.';
 
   @override
   String get auth_termsPrefix => 'Αποδέχομαι τους ';
@@ -214,10 +154,6 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'Ο κωδικός πρόσβασης είναι πολύ μεγάλος: έως 72 byte UTF-8.';
-
-  @override
-  String get validation_phone =>
-      'Χρησιμοποιήστε διεθνή μορφή, για παράδειγμα +33612345678.';
 
   @override
   String get validation_country =>

@@ -25,22 +25,6 @@
   "nav_account": "खाता",
   "nav_settings": "सेटिंग",
   "action_refresh": "रिफ्रेश करें",
-  "auth_tab_login": "साइन इन करें",
-  "auth_tab_register": "साइन अप करें",
-  "auth_stepAccount": "खाता",
-  "auth_stepIdentity": "पहचान",
-  "auth_stepAddress": "पता और सहमतियां",
-  "auth_stepProgress": "चरण {current}, कुल {total} में से",
-  "@auth_stepProgress": {
-    "placeholders": {
-      "current": {
-        "type": "Object"
-      },
-      "total": {
-        "type": "Object"
-      }
-    }
-  },
   "auth_tagline": "आपका VPN, सरल बनाया गया।",
   "auth_keysLocal": "आपकी निजी VPN कुंजियां इसी डिवाइस पर रहती हैं।",
   "form_email": "ईमेल पता",
@@ -48,22 +32,9 @@
   "form_showPassword": "पासवर्ड दिखाएं",
   "form_hidePassword": "पासवर्ड छिपाएं",
   "form_passwordMin": "8–72 UTF-8 बाइट। कुछ वर्ण एक से अधिक बाइट लेते हैं।",
-  "form_firstName": "पहला नाम",
-  "form_lastName": "उपनाम",
-  "form_phone": "फ़ोन (+33612345678)",
-  "form_address": "पता",
-  "form_address2": "पते की दूसरी पंक्ति (वैकल्पिक)",
-  "form_postalCode": "पिन कोड",
-  "form_city": "शहर",
-  "form_country": "देश का कोड (जैसे FR)",
   "action_login": "साइन इन करें",
-  "action_createAccount": "खाता बनाएं",
   "action_createMyAccount": "मेरा खाता बनाएं",
-  "action_next": "जारी रखें",
-  "action_previous": "वापस",
   "action_forgotPassword": "पासवर्ड भूल गए?",
-  "auth_noAccount": "अभी तक खाता नहीं है?",
-  "auth_requiredInformation": "तीन चरणों में अपना खाता बनाएं।",
   "auth_termsPrefix": "मैं इन शर्तों से सहमत हूं: ",
   "auth_termsLink": "उपयोग की शर्तें",
   "auth_privacyPrefix": "मैं इस नीति से सहमत हूं: ",
@@ -73,7 +44,6 @@
   "validation_email": "मान्य ईमेल पता दर्ज करें।",
   "validation_password": "पासवर्ड बहुत छोटा है: कम से कम 8 UTF-8 बाइट आवश्यक हैं।",
   "validation_passwordTooLong": "पासवर्ड बहुत लंबा है: अधिकतम 72 UTF-8 बाइट हो सकते हैं।",
-  "validation_phone": "अंतरराष्ट्रीय प्रारूप का उपयोग करें, जैसे +33612345678।",
   "validation_country": "दो अक्षरों वाला देश कोड उपयोग करें, जैसे FR।",
   "passwordReset_title": "पासवर्ड रीसेट करें",
   "passwordReset_description": "पासवर्ड रीसेट लिंक का अनुरोध करने के लिए अपने खाते का ईमेल पता दर्ज करें।",

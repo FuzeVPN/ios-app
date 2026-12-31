@@ -92,26 +92,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get action_refresh => 'Làm mới';
 
   @override
-  String get auth_tab_login => 'Đăng nhập';
-
-  @override
-  String get auth_tab_register => 'Đăng ký';
-
-  @override
-  String get auth_stepAccount => 'Tài khoản';
-
-  @override
-  String get auth_stepIdentity => 'Danh tính';
-
-  @override
-  String get auth_stepAddress => 'Địa chỉ và thỏa thuận';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'Bước $current trên $total';
-  }
-
-  @override
   String get auth_tagline => 'VPN của bạn, đơn giản hơn.';
 
   @override
@@ -135,52 +115,13 @@ class AppLocalizationsVi extends AppLocalizations {
       '8–72 byte UTF-8. Một số ký tự sử dụng nhiều hơn một byte.';
 
   @override
-  String get form_firstName => 'Tên';
-
-  @override
-  String get form_lastName => 'Họ';
-
-  @override
-  String get form_phone => 'Số điện thoại (+33612345678)';
-
-  @override
-  String get form_address => 'Địa chỉ';
-
-  @override
-  String get form_address2 => 'Dòng địa chỉ 2 (không bắt buộc)';
-
-  @override
-  String get form_postalCode => 'Mã bưu chính';
-
-  @override
-  String get form_city => 'Thành phố';
-
-  @override
-  String get form_country => 'Mã quốc gia (ví dụ: FR)';
-
-  @override
   String get action_login => 'Đăng nhập';
-
-  @override
-  String get action_createAccount => 'Tạo tài khoản';
 
   @override
   String get action_createMyAccount => 'Tạo tài khoản của tôi';
 
   @override
-  String get action_next => 'Tiếp tục';
-
-  @override
-  String get action_previous => 'Quay lại';
-
-  @override
   String get action_forgotPassword => 'Quên mật khẩu?';
-
-  @override
-  String get auth_noAccount => 'Bạn chưa có tài khoản?';
-
-  @override
-  String get auth_requiredInformation => 'Tạo tài khoản của bạn qua ba bước.';
 
   @override
   String get auth_termsPrefix => 'Tôi chấp nhận ';
@@ -210,10 +151,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'Mật khẩu quá dài: tối đa 72 byte UTF-8.';
-
-  @override
-  String get validation_phone =>
-      'Hãy sử dụng định dạng quốc tế, ví dụ: +33612345678.';
 
   @override
   String get validation_country =>

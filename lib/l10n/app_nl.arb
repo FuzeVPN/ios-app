@@ -25,22 +25,6 @@
   "nav_account": "Account",
   "nav_settings": "Instellingen",
   "action_refresh": "Vernieuwen",
-  "auth_tab_login": "Aanmelden",
-  "auth_tab_register": "Registreren",
-  "auth_stepAccount": "Account",
-  "auth_stepIdentity": "Identiteit",
-  "auth_stepAddress": "Adres en overeenkomsten",
-  "auth_stepProgress": "Stap {current} van {total}",
-  "@auth_stepProgress": {
-    "placeholders": {
-      "current": {
-        "type": "Object"
-      },
-      "total": {
-        "type": "Object"
-      }
-    }
-  },
   "auth_tagline": "Je VPN, eenvoudig gemaakt.",
   "auth_keysLocal": "Je persoonlijke VPN-sleutels blijven op dit apparaat.",
   "form_email": "E-mailadres",
@@ -48,22 +32,9 @@
   "form_showPassword": "Wachtwoord tonen",
   "form_hidePassword": "Wachtwoord verbergen",
   "form_passwordMin": "8–72 UTF-8-bytes. Sommige tekens gebruiken meer dan één byte.",
-  "form_firstName": "Voornaam",
-  "form_lastName": "Achternaam",
-  "form_phone": "Telefoon (+33612345678)",
-  "form_address": "Adres",
-  "form_address2": "Adresregel 2 (optioneel)",
-  "form_postalCode": "Postcode",
-  "form_city": "Plaats",
-  "form_country": "Landcode (bijv. FR)",
   "action_login": "Aanmelden",
-  "action_createAccount": "Account aanmaken",
   "action_createMyAccount": "Mijn account aanmaken",
-  "action_next": "Doorgaan",
-  "action_previous": "Terug",
   "action_forgotPassword": "Wachtwoord vergeten?",
-  "auth_noAccount": "Heb je nog geen account?",
-  "auth_requiredInformation": "Maak je account aan in drie stappen.",
   "auth_termsPrefix": "Ik accepteer de ",
   "auth_termsLink": "gebruiksvoorwaarden",
   "auth_privacyPrefix": "Ik accepteer het ",
@@ -73,7 +44,6 @@
   "validation_email": "Voer een geldig e-mailadres in.",
   "validation_password": "Wachtwoord is te kort: minimaal 8 UTF-8-bytes.",
   "validation_passwordTooLong": "Wachtwoord is te lang: maximaal 72 UTF-8-bytes.",
-  "validation_phone": "Gebruik de internationale notatie, bijvoorbeeld +33612345678.",
   "validation_country": "Gebruik een tweeletterige landcode, bijvoorbeeld FR.",
   "passwordReset_title": "Wachtwoord opnieuw instellen",
   "passwordReset_description": "Voer het e-mailadres van je account in om een link voor het opnieuw instellen van je wachtwoord aan te vragen.",

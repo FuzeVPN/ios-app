@@ -25,22 +25,6 @@
   "nav_account": "Račun",
   "nav_settings": "Nastavitve",
   "action_refresh": "Osveži",
-  "auth_tab_login": "Prijava",
-  "auth_tab_register": "Registracija",
-  "auth_stepAccount": "Račun",
-  "auth_stepIdentity": "Identiteta",
-  "auth_stepAddress": "Naslov in soglasja",
-  "auth_stepProgress": "Korak {current} od {total}",
-  "@auth_stepProgress": {
-    "placeholders": {
-      "current": {
-        "type": "Object"
-      },
-      "total": {
-        "type": "Object"
-      }
-    }
-  },
   "auth_tagline": "Vaš VPN, brez zapletov.",
   "auth_keysLocal": "Vaši zasebni ključi VPN ostanejo v tej napravi.",
   "form_email": "E-poštni naslov",
@@ -48,22 +32,9 @@
   "form_showPassword": "Prikaži geslo",
   "form_hidePassword": "Skrij geslo",
   "form_passwordMin": "8–72 bajtov UTF-8. Nekateri znaki zasedejo več bajtov.",
-  "form_firstName": "Ime",
-  "form_lastName": "Priimek",
-  "form_phone": "Telefon (+33612345678)",
-  "form_address": "Naslov",
-  "form_address2": "Dodatek k naslovu (neobvezno)",
-  "form_postalCode": "Poštna številka",
-  "form_city": "Mesto",
-  "form_country": "Oznaka države (npr. FR)",
   "action_login": "Prijava",
-  "action_createAccount": "Ustvari račun",
   "action_createMyAccount": "Ustvari moj račun",
-  "action_next": "Nadaljuj",
-  "action_previous": "Nazaj",
   "action_forgotPassword": "Ste pozabili geslo?",
-  "auth_noAccount": "Še nimate računa?",
-  "auth_requiredInformation": "Ustvarite račun v treh korakih.",
   "auth_termsPrefix": "Sprejemam ",
   "auth_termsLink": "pogoje uporabe",
   "auth_privacyPrefix": "Sprejemam ",
@@ -73,7 +44,6 @@
   "validation_email": "Vnesite veljaven e-poštni naslov.",
   "validation_password": "Geslo je prekratko: vsaj 8 bajtov UTF-8.",
   "validation_passwordTooLong": "Geslo je predolgo: največ 72 bajtov UTF-8.",
-  "validation_phone": "Uporabite mednarodno obliko, na primer +33612345678.",
   "validation_country": "Uporabite dvočrkovno oznako države, na primer FR.",
   "passwordReset_title": "Ponastavitev gesla",
   "passwordReset_description": "Vnesite e-poštni naslov svojega računa, da zahtevate povezavo za ponastavitev gesla.",

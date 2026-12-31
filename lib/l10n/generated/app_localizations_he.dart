@@ -91,26 +91,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get action_refresh => 'רענן';
 
   @override
-  String get auth_tab_login => 'כניסה';
-
-  @override
-  String get auth_tab_register => 'הרשמה';
-
-  @override
-  String get auth_stepAccount => 'חשבון';
-
-  @override
-  String get auth_stepIdentity => 'זהות';
-
-  @override
-  String get auth_stepAddress => 'כתובת והסכמות';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'שלב $current מתוך $total';
-  }
-
-  @override
   String get auth_tagline => 'ה-VPN שלך, בפשטות.';
 
   @override
@@ -133,52 +113,13 @@ class AppLocalizationsHe extends AppLocalizations {
       'בין 8 ל-72 בייטים ב-UTF-8. יש תווים שתופסים יותר מבייט אחד.';
 
   @override
-  String get form_firstName => 'שם פרטי';
-
-  @override
-  String get form_lastName => 'שם משפחה';
-
-  @override
-  String get form_phone => 'טלפון (‎+33612345678)';
-
-  @override
-  String get form_address => 'כתובת';
-
-  @override
-  String get form_address2 => 'שורה נוספת בכתובת (אופציונלי)';
-
-  @override
-  String get form_postalCode => 'מיקוד';
-
-  @override
-  String get form_city => 'עיר';
-
-  @override
-  String get form_country => 'קוד מדינה (לדוגמה FR)';
-
-  @override
   String get action_login => 'היכנס';
-
-  @override
-  String get action_createAccount => 'צור חשבון';
 
   @override
   String get action_createMyAccount => 'צור את החשבון שלי';
 
   @override
-  String get action_next => 'המשך';
-
-  @override
-  String get action_previous => 'חזור';
-
-  @override
   String get action_forgotPassword => 'שכחת סיסמה?';
-
-  @override
-  String get auth_noAccount => 'אין לך עדיין חשבון?';
-
-  @override
-  String get auth_requiredInformation => 'צור את החשבון שלך בשלושה שלבים.';
 
   @override
   String get auth_termsPrefix => 'אני מאשר/ת את ';
@@ -207,9 +148,6 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'הסיסמה ארוכה מדי: לכל היותר 72 בייטים ב-UTF-8.';
-
-  @override
-  String get validation_phone => 'השתמש בפורמט בינלאומי, לדוגמה ‎+33612345678.';
 
   @override
   String get validation_country => 'השתמש בקוד מדינה בן שתי אותיות, לדוגמה FR.';

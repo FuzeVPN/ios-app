@@ -27,22 +27,6 @@
     "nav_account": "គណនី",
     "nav_settings": "ការកំណត់",
     "action_refresh": "ធ្វើបច្ចុប្បន្នភាព",
-    "auth_tab_login": "ចូលគណនី",
-    "auth_tab_register": "ចុះឈ្មោះ",
-    "auth_stepAccount": "គណនី",
-    "auth_stepIdentity": "អត្តសញ្ញាណ",
-    "auth_stepAddress": "អាសយដ្ឋាន និងកិច្ចព្រមព្រៀង",
-    "auth_stepProgress": "ជំហានទី {current} នៃ {total}",
-    "@auth_stepProgress": {
-      "placeholders": {
-        "current": {
-          "type": "Object"
-        },
-        "total": {
-          "type": "Object"
-        }
-      }
-    },
     "auth_tagline": "VPN របស់អ្នក ធ្វើឱ្យសាមញ្ញ។",
     "auth_keysLocal": "កូនសោ VPN ឯកជនរបស់អ្នកនៅតែស្ថិតនៅលើឧបករណ៍នេះ។",
     "form_email": "អាសយដ្ឋានអ៊ីមែល",
@@ -50,22 +34,9 @@
     "form_showPassword": "បង្ហាញពាក្យសម្ងាត់",
     "form_hidePassword": "លាក់ពាក្យសម្ងាត់",
     "form_passwordMin": "8–72 បៃ UTF-8។ តួអក្សរមួយចំនួនប្រើច្រើនជាងមួយបៃ។",
-    "form_firstName": "នាមខ្លួន",
-    "form_lastName": "នាមត្រកូល",
-    "form_phone": "ទូរស័ព្ទ (+33612345678)",
-    "form_address": "អាសយដ្ឋាន",
-    "form_address2": "បន្ទាត់អាសយដ្ឋានទី 2 (ស្រេចចិត្ត)",
-    "form_postalCode": "លេខកូដប្រៃសណីយ៍",
-    "form_city": "ទីក្រុង",
-    "form_country": "លេខកូដប្រទេស (ឧទាហរណ៍ FR)",
     "action_login": "ចូលគណនី",
-    "action_createAccount": "បង្កើតគណនី",
     "action_createMyAccount": "បង្កើតគណនីរបស់ខ្ញុំ",
-    "action_next": "បន្ត",
-    "action_previous": "ថយក្រោយ",
     "action_forgotPassword": "ភ្លេចពាក្យសម្ងាត់?",
-    "auth_noAccount": "មិនទាន់មានគណនីទេ?",
-    "auth_requiredInformation": "បង្កើតគណនីរបស់អ្នកក្នុងបីជំហាន។",
     "auth_termsPrefix": "ខ្ញុំទទួលយក ",
     "auth_termsLink": "លក្ខខណ្ឌប្រើប្រាស់",
     "auth_privacyPrefix": "ខ្ញុំទទួលយក ",
@@ -75,7 +46,6 @@
     "validation_email": "សូមបញ្ចូលអាសយដ្ឋានអ៊ីមែលឱ្យត្រឹមត្រូវ។",
     "validation_password": "ពាក្យសម្ងាត់ខ្លីពេក៖ យ៉ាងតិច 8 បៃ UTF-8។",
     "validation_passwordTooLong": "ពាក្យសម្ងាត់វែងពេក៖ យ៉ាងច្រើនបំផុត 72 បៃ UTF-8។",
-    "validation_phone": "សូមប្រើទម្រង់អន្តរជាតិ ឧទាហរណ៍ +33612345678។",
     "validation_country": "សូមប្រើលេខកូដប្រទេសពីរតួអក្សរ ឧទាហរណ៍ FR។",
     "passwordReset_title": "កំណត់ពាក្យសម្ងាត់ឡើងវិញ",
     "passwordReset_description": "សូមបញ្ចូលអាសយដ្ឋានអ៊ីមែលគណនីរបស់អ្នក ដើម្បីស្នើសុំតំណកំណត់ពាក្យសម្ងាត់ឡើងវិញ។",

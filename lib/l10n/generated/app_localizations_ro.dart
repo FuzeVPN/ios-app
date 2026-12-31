@@ -92,26 +92,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get action_refresh => 'Reîmprospătează';
 
   @override
-  String get auth_tab_login => 'Autentificare';
-
-  @override
-  String get auth_tab_register => 'Înregistrare';
-
-  @override
-  String get auth_stepAccount => 'Cont';
-
-  @override
-  String get auth_stepIdentity => 'Identitate';
-
-  @override
-  String get auth_stepAddress => 'Adresă și acorduri';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'Pasul $current din $total';
-  }
-
-  @override
   String get auth_tagline => 'VPN-ul tău, simplificat.';
 
   @override
@@ -135,52 +115,13 @@ class AppLocalizationsRo extends AppLocalizations {
       '8–72 de octeți UTF-8. Unele caractere folosesc mai mult de un octet.';
 
   @override
-  String get form_firstName => 'Prenume';
-
-  @override
-  String get form_lastName => 'Nume';
-
-  @override
-  String get form_phone => 'Telefon (+33612345678)';
-
-  @override
-  String get form_address => 'Adresă';
-
-  @override
-  String get form_address2 => 'A doua linie a adresei (opțional)';
-
-  @override
-  String get form_postalCode => 'Cod poștal';
-
-  @override
-  String get form_city => 'Oraș';
-
-  @override
-  String get form_country => 'Codul țării (de ex. FR)';
-
-  @override
   String get action_login => 'Autentificare';
-
-  @override
-  String get action_createAccount => 'Creează un cont';
 
   @override
   String get action_createMyAccount => 'Creează-mi contul';
 
   @override
-  String get action_next => 'Continuă';
-
-  @override
-  String get action_previous => 'Înapoi';
-
-  @override
   String get action_forgotPassword => 'Ai uitat parola?';
-
-  @override
-  String get auth_noAccount => 'Nu ai încă un cont?';
-
-  @override
-  String get auth_requiredInformation => 'Creează-ți contul în trei pași.';
 
   @override
   String get auth_termsPrefix => 'Accept ';
@@ -211,10 +152,6 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'Parola este prea lungă: cel mult 72 de octeți UTF-8.';
-
-  @override
-  String get validation_phone =>
-      'Folosește formatul internațional, de exemplu +33612345678.';
 
   @override
   String get validation_country =>

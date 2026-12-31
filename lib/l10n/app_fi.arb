@@ -25,22 +25,6 @@
   "nav_account": "Tili",
   "nav_settings": "Asetukset",
   "action_refresh": "Päivitä",
-  "auth_tab_login": "Kirjaudu sisään",
-  "auth_tab_register": "Rekisteröidy",
-  "auth_stepAccount": "Tili",
-  "auth_stepIdentity": "Henkilötiedot",
-  "auth_stepAddress": "Osoite ja hyväksynnät",
-  "auth_stepProgress": "Vaihe {current} / {total}",
-  "@auth_stepProgress": {
-    "placeholders": {
-      "current": {
-        "type": "Object"
-      },
-      "total": {
-        "type": "Object"
-      }
-    }
-  },
   "auth_tagline": "VPN-palvelusi, yksinkertaisesti.",
   "auth_keysLocal": "Yksityiset VPN-avaimesi pysyvät tällä laitteella.",
   "form_email": "Sähköpostiosoite",
@@ -48,22 +32,9 @@
   "form_showPassword": "Näytä salasana",
   "form_hidePassword": "Piilota salasana",
   "form_passwordMin": "8–72 tavua UTF-8-koodauksella. Osa merkeistä vie useamman kuin yhden tavun.",
-  "form_firstName": "Etunimi",
-  "form_lastName": "Sukunimi",
-  "form_phone": "Puhelinnumero (+33612345678)",
-  "form_address": "Osoite",
-  "form_address2": "Osoitteen lisärivi (valinnainen)",
-  "form_postalCode": "Postinumero",
-  "form_city": "Kaupunki",
-  "form_country": "Maakoodi (esim. FR)",
   "action_login": "Kirjaudu sisään",
-  "action_createAccount": "Luo tili",
   "action_createMyAccount": "Luo tilini",
-  "action_next": "Jatka",
-  "action_previous": "Takaisin",
   "action_forgotPassword": "Unohditko salasanasi?",
-  "auth_noAccount": "Eikö sinulla ole vielä tiliä?",
-  "auth_requiredInformation": "Luo tilisi kolmessa vaiheessa.",
   "auth_termsPrefix": "Hyväksyn ",
   "auth_termsLink": "käyttöehdot",
   "auth_privacyPrefix": "Hyväksyn ",
@@ -73,7 +44,6 @@
   "validation_email": "Anna kelvollinen sähköpostiosoite.",
   "validation_password": "Salasana on liian lyhyt: vähintään 8 tavua UTF-8-koodauksella.",
   "validation_passwordTooLong": "Salasana on liian pitkä: enintään 72 tavua UTF-8-koodauksella.",
-  "validation_phone": "Käytä kansainvälistä muotoa, esimerkiksi +33612345678.",
   "validation_country": "Käytä kaksikirjaimista maakoodia, esimerkiksi FR.",
   "passwordReset_title": "Nollaa salasana",
   "passwordReset_description": "Anna tilisi sähköpostiosoite, jotta voit pyytää salasanan nollauslinkin.",

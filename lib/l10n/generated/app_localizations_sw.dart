@@ -92,26 +92,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get action_refresh => 'Onyesha upya';
 
   @override
-  String get auth_tab_login => 'Ingia';
-
-  @override
-  String get auth_tab_register => 'Jisajili';
-
-  @override
-  String get auth_stepAccount => 'Akaunti';
-
-  @override
-  String get auth_stepIdentity => 'Utambulisho';
-
-  @override
-  String get auth_stepAddress => 'Anwani na makubaliano';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'Hatua $current kati ya $total';
-  }
-
-  @override
   String get auth_tagline => 'VPN yako, kwa urahisi.';
 
   @override
@@ -135,52 +115,13 @@ class AppLocalizationsSw extends AppLocalizations {
       'Baiti 8–72 za UTF-8. Baadhi ya herufi hutumia zaidi ya baiti moja.';
 
   @override
-  String get form_firstName => 'Jina la kwanza';
-
-  @override
-  String get form_lastName => 'Jina la ukoo';
-
-  @override
-  String get form_phone => 'Nambari ya simu (+33612345678)';
-
-  @override
-  String get form_address => 'Anwani';
-
-  @override
-  String get form_address2 => 'Mstari wa pili wa anwani (hiari)';
-
-  @override
-  String get form_postalCode => 'Msimbo wa posta';
-
-  @override
-  String get form_city => 'Mji';
-
-  @override
-  String get form_country => 'Msimbo wa nchi (kwa mfano FR)';
-
-  @override
   String get action_login => 'Ingia';
-
-  @override
-  String get action_createAccount => 'Unda akaunti';
 
   @override
   String get action_createMyAccount => 'Unda akaunti yangu';
 
   @override
-  String get action_next => 'Endelea';
-
-  @override
-  String get action_previous => 'Rudi';
-
-  @override
   String get action_forgotPassword => 'Umesahau nenosiri?';
-
-  @override
-  String get auth_noAccount => 'Bado huna akaunti?';
-
-  @override
-  String get auth_requiredInformation => 'Unda akaunti yako katika hatua tatu.';
 
   @override
   String get auth_termsPrefix => 'Ninakubali ';
@@ -211,10 +152,6 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'Nenosiri ni refu mno: kiwango cha juu ni baiti 72 za UTF-8.';
-
-  @override
-  String get validation_phone =>
-      'Tumia muundo wa kimataifa, kwa mfano +33612345678.';
 
   @override
   String get validation_country =>

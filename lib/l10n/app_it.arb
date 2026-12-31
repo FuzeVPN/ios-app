@@ -25,22 +25,6 @@
   "nav_account": "Account",
   "nav_settings": "Impostazioni",
   "action_refresh": "Aggiorna",
-  "auth_tab_login": "Accedi",
-  "auth_tab_register": "Registrati",
-  "auth_stepAccount": "Account",
-  "auth_stepIdentity": "Identità",
-  "auth_stepAddress": "Indirizzo e accordi",
-  "auth_stepProgress": "Passaggio {current} di {total}",
-  "@auth_stepProgress": {
-    "placeholders": {
-      "current": {
-        "type": "Object"
-      },
-      "total": {
-        "type": "Object"
-      }
-    }
-  },
   "auth_tagline": "La tua VPN, resa semplice.",
   "auth_keysLocal": "Le tue chiavi VPN private restano su questo dispositivo.",
   "form_email": "Indirizzo email",
@@ -48,22 +32,9 @@
   "form_showPassword": "Mostra password",
   "form_hidePassword": "Nascondi password",
   "form_passwordMin": "8–72 byte UTF-8. Alcuni caratteri occupano più di un byte.",
-  "form_firstName": "Nome",
-  "form_lastName": "Cognome",
-  "form_phone": "Telefono (+33612345678)",
-  "form_address": "Indirizzo",
-  "form_address2": "Seconda riga dell'indirizzo (facoltativa)",
-  "form_postalCode": "Codice postale",
-  "form_city": "Città",
-  "form_country": "Codice del Paese (ad es. FR)",
   "action_login": "Accedi",
-  "action_createAccount": "Crea un account",
   "action_createMyAccount": "Crea il mio account",
-  "action_next": "Continua",
-  "action_previous": "Indietro",
   "action_forgotPassword": "Hai dimenticato la password?",
-  "auth_noAccount": "Non hai ancora un account?",
-  "auth_requiredInformation": "Crea il tuo account in tre passaggi.",
   "auth_termsPrefix": "Accetto i ",
   "auth_termsLink": "termini di utilizzo",
   "auth_privacyPrefix": "Accetto la ",
@@ -73,7 +44,6 @@
   "validation_email": "Inserisci un indirizzo email valido.",
   "validation_password": "La password è troppo corta: deve contenere almeno 8 byte UTF-8.",
   "validation_passwordTooLong": "La password è troppo lunga: può contenere al massimo 72 byte UTF-8.",
-  "validation_phone": "Usa il formato internazionale, ad esempio +33612345678.",
   "validation_country": "Usa un codice del Paese di due lettere, ad esempio FR.",
   "passwordReset_title": "Reimposta la password",
   "passwordReset_description": "Inserisci l'indirizzo email del tuo account per richiedere un link di reimpostazione della password.",

@@ -93,26 +93,6 @@ class AppLocalizationsSo extends AppLocalizations {
   String get action_refresh => 'Cusboonaysii';
 
   @override
-  String get auth_tab_login => 'Soo gal';
-
-  @override
-  String get auth_tab_register => 'Samee akoon';
-
-  @override
-  String get auth_stepAccount => 'Akoon';
-
-  @override
-  String get auth_stepIdentity => 'Aqoonsi';
-
-  @override
-  String get auth_stepAddress => 'Cinwaan iyo heshiisyo';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'Tallaabada $current ka mid ah $total';
-  }
-
-  @override
   String get auth_tagline => 'VPN-kaaga, si fudud.';
 
   @override
@@ -136,52 +116,13 @@ class AppLocalizationsSo extends AppLocalizations {
       '8–72 bayt oo UTF-8 ah. Xarfaha qaarkood waxay isticmaalaan in ka badan hal bayt.';
 
   @override
-  String get form_firstName => 'Magaca koowaad';
-
-  @override
-  String get form_lastName => 'Magaca dambe';
-
-  @override
-  String get form_phone => 'Taleefan (+33612345678)';
-
-  @override
-  String get form_address => 'Cinwaan';
-
-  @override
-  String get form_address2 => 'Cinwaanka khadka 2 (ikhtiyaari)';
-
-  @override
-  String get form_postalCode => 'Koodhka boostada';
-
-  @override
-  String get form_city => 'Magaalada';
-
-  @override
-  String get form_country => 'Koodhka dalka (tusaale ahaan FR)';
-
-  @override
   String get action_login => 'Soo gal';
-
-  @override
-  String get action_createAccount => 'Samee akoon';
 
   @override
   String get action_createMyAccount => 'Samee akoonkayga';
 
   @override
-  String get action_next => 'Sii wad';
-
-  @override
-  String get action_previous => 'Dib u noqo';
-
-  @override
   String get action_forgotPassword => 'Ma illowday erayga sirta?';
-
-  @override
-  String get auth_noAccount => 'Weli akoon ma lihid?';
-
-  @override
-  String get auth_requiredInformation => 'Akoonkaaga ku samee saddex tallaabo.';
 
   @override
   String get auth_termsPrefix => 'Waan aqbalay ';
@@ -212,10 +153,6 @@ class AppLocalizationsSo extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'Erayga sirta wuu dheer yahay: ugu badnaan 72 bayt oo UTF-8 ah.';
-
-  @override
-  String get validation_phone =>
-      'Isticmaal qaabka caalamiga ah, tusaale ahaan +33612345678.';
 
   @override
   String get validation_country =>

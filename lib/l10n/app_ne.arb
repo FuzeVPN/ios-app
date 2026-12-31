@@ -25,22 +25,6 @@
   "nav_account": "खाता",
   "nav_settings": "सेटिङ",
   "action_refresh": "ताजा गर्नुहोस्",
-  "auth_tab_login": "साइन इन गर्नुहोस्",
-  "auth_tab_register": "साइन अप गर्नुहोस्",
-  "auth_stepAccount": "खाता",
-  "auth_stepIdentity": "पहिचान",
-  "auth_stepAddress": "ठेगाना र सहमति",
-  "auth_stepProgress": "चरण {current} / {total}",
-  "@auth_stepProgress": {
-    "placeholders": {
-      "current": {
-        "type": "Object"
-      },
-      "total": {
-        "type": "Object"
-      }
-    }
-  },
   "auth_tagline": "तपाईंको VPN, सरल तरिकाले।",
   "auth_keysLocal": "तपाईंका निजी VPN कुञ्जीहरू यही डिभाइसमा रहन्छन्।",
   "form_email": "इमेल ठेगाना",
@@ -48,22 +32,9 @@
   "form_showPassword": "पासवर्ड देखाउनुहोस्",
   "form_hidePassword": "पासवर्ड लुकाउनुहोस्",
   "form_passwordMin": "8–72 UTF-8 बाइट। केही वर्णहरूले एकभन्दा बढी बाइट लिन्छन्।",
-  "form_firstName": "पहिलो नाम",
-  "form_lastName": "थर",
-  "form_phone": "फोन (+33612345678)",
-  "form_address": "ठेगाना",
-  "form_address2": "ठेगानाको दोस्रो लाइन (वैकल्पिक)",
-  "form_postalCode": "पोस्टल कोड",
-  "form_city": "शहर",
-  "form_country": "देशको कोड (जस्तै FR)",
   "action_login": "साइन इन गर्नुहोस्",
-  "action_createAccount": "खाता बनाउनुहोस्",
   "action_createMyAccount": "मेरो खाता बनाउनुहोस्",
-  "action_next": "जारी राख्नुहोस्",
-  "action_previous": "पछाडि",
   "action_forgotPassword": "पासवर्ड बिर्सनुभयो?",
-  "auth_noAccount": "तपाईंसँग अझै खाता छैन?",
-  "auth_requiredInformation": "तीन चरणमा आफ्नो खाता बनाउनुहोस्।",
   "auth_termsPrefix": "म स्वीकार गर्छु: ",
   "auth_termsLink": "प्रयोगका सर्तहरू",
   "auth_privacyPrefix": "म स्वीकार गर्छु: ",
@@ -73,7 +44,6 @@
   "validation_email": "मान्य इमेल ठेगाना प्रविष्ट गर्नुहोस्।",
   "validation_password": "पासवर्ड धेरै छोटो छ: कम्तीमा 8 UTF-8 बाइट हुनुपर्छ।",
   "validation_passwordTooLong": "पासवर्ड धेरै लामो छ: बढीमा 72 UTF-8 बाइट हुनुपर्छ।",
-  "validation_phone": "अन्तर्राष्ट्रिय ढाँचा प्रयोग गर्नुहोस्, उदाहरणका लागि +33612345678।",
   "validation_country": "दुई अक्षरको देश कोड प्रयोग गर्नुहोस्, उदाहरणका लागि FR।",
   "passwordReset_title": "पासवर्ड रिसेट गर्नुहोस्",
   "passwordReset_description": "पासवर्ड रिसेट लिङ्कको अनुरोध गर्न आफ्नो खाताको इमेल ठेगाना प्रविष्ट गर्नुहोस्।",

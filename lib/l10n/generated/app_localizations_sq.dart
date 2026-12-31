@@ -92,26 +92,6 @@ class AppLocalizationsSq extends AppLocalizations {
   String get action_refresh => 'Përditëso';
 
   @override
-  String get auth_tab_login => 'Hyr';
-
-  @override
-  String get auth_tab_register => 'Regjistrohu';
-
-  @override
-  String get auth_stepAccount => 'Llogaria';
-
-  @override
-  String get auth_stepIdentity => 'Identiteti';
-
-  @override
-  String get auth_stepAddress => 'Adresa dhe marrëveshjet';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'Hapi $current nga $total';
-  }
-
-  @override
   String get auth_tagline => 'VPN-ja juaj, e thjeshtë.';
 
   @override
@@ -135,52 +115,13 @@ class AppLocalizationsSq extends AppLocalizations {
       '8–72 bajt UTF-8. Disa karaktere përdorin më shumë se një bajt.';
 
   @override
-  String get form_firstName => 'Emri';
-
-  @override
-  String get form_lastName => 'Mbiemri';
-
-  @override
-  String get form_phone => 'Telefoni (+33612345678)';
-
-  @override
-  String get form_address => 'Adresa';
-
-  @override
-  String get form_address2 => 'Rreshti 2 i adresës (opsional)';
-
-  @override
-  String get form_postalCode => 'Kodi postar';
-
-  @override
-  String get form_city => 'Qyteti';
-
-  @override
-  String get form_country => 'Kodi i vendit (p.sh. FR)';
-
-  @override
   String get action_login => 'Hyr';
-
-  @override
-  String get action_createAccount => 'Krijo një llogari';
 
   @override
   String get action_createMyAccount => 'Krijo llogarinë time';
 
   @override
-  String get action_next => 'Vazhdo';
-
-  @override
-  String get action_previous => 'Kthehu';
-
-  @override
   String get action_forgotPassword => 'Keni harruar fjalëkalimin?';
-
-  @override
-  String get auth_noAccount => 'Nuk keni ende një llogari?';
-
-  @override
-  String get auth_requiredInformation => 'Krijoni llogarinë tuaj në tri hapa.';
 
   @override
   String get auth_termsPrefix => 'Pranoj ';
@@ -211,10 +152,6 @@ class AppLocalizationsSq extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'Fjalëkalimi është shumë i gjatë: jo më shumë se 72 bajt UTF-8.';
-
-  @override
-  String get validation_phone =>
-      'Përdorni formatin ndërkombëtar, për shembull +33612345678.';
 
   @override
   String get validation_country =>

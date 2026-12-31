@@ -27,22 +27,6 @@
     "nav_account": "खाते",
     "nav_settings": "सेटिंग्ज",
     "action_refresh": "रीफ्रेश करा",
-    "auth_tab_login": "साइन इन करा",
-    "auth_tab_register": "साइन अप करा",
-    "auth_stepAccount": "खाते",
-    "auth_stepIdentity": "ओळख",
-    "auth_stepAddress": "पत्ता आणि करार",
-    "auth_stepProgress": "{total} पैकी पायरी {current}",
-    "@auth_stepProgress": {
-      "placeholders": {
-        "current": {
-          "type": "Object"
-        },
-        "total": {
-          "type": "Object"
-        }
-      }
-    },
     "auth_tagline": "तुमचे VPN, अगदी सोपे.",
     "auth_keysLocal": "तुमच्या खासगी VPN कीज या डिव्हाइसवरच राहतात.",
     "form_email": "ईमेल पत्ता",
@@ -50,22 +34,9 @@
     "form_showPassword": "पासवर्ड दाखवा",
     "form_hidePassword": "पासवर्ड लपवा",
     "form_passwordMin": "8 ते 72 UTF-8 बाइट्स. काही अक्षरांना एकापेक्षा जास्त बाइट लागतात.",
-    "form_firstName": "पहिले नाव",
-    "form_lastName": "आडनाव",
-    "form_phone": "फोन (+33612345678)",
-    "form_address": "पत्ता",
-    "form_address2": "पत्त्याची दुसरी ओळ (ऐच्छिक)",
-    "form_postalCode": "पोस्टल कोड",
-    "form_city": "शहर",
-    "form_country": "देश कोड (उदा. FR)",
     "action_login": "साइन इन करा",
-    "action_createAccount": "खाते तयार करा",
     "action_createMyAccount": "माझे खाते तयार करा",
-    "action_next": "सुरू ठेवा",
-    "action_previous": "मागे",
     "action_forgotPassword": "पासवर्ड विसरलात?",
-    "auth_noAccount": "अजून खाते नाही?",
-    "auth_requiredInformation": "तीन पायऱ्यांमध्ये तुमचे खाते तयार करा.",
     "auth_termsPrefix": "मी ",
     "auth_termsLink": "वापराच्या अटींशी सहमत आहे",
     "auth_privacyPrefix": "मी ",
@@ -75,7 +46,6 @@
     "validation_email": "योग्य ईमेल पत्ता प्रविष्ट करा.",
     "validation_password": "पासवर्ड खूप लहान आहे: किमान 8 UTF-8 बाइट्स आवश्यक आहेत.",
     "validation_passwordTooLong": "पासवर्ड खूप मोठा आहे: जास्तीत जास्त 72 UTF-8 बाइट्स असू शकतात.",
-    "validation_phone": "आंतरराष्ट्रीय स्वरूप वापरा, उदाहरणार्थ +33612345678.",
     "validation_country": "दोन अक्षरी देश कोड वापरा, उदाहरणार्थ FR.",
     "passwordReset_title": "पासवर्ड रीसेट करा",
     "passwordReset_description": "पासवर्ड रीसेट लिंकची विनंती करण्यासाठी तुमच्या खात्याचा ईमेल पत्ता प्रविष्ट करा.",

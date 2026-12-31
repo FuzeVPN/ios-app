@@ -92,26 +92,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get action_refresh => 'Muat semula';
 
   @override
-  String get auth_tab_login => 'Log masuk';
-
-  @override
-  String get auth_tab_register => 'Daftar';
-
-  @override
-  String get auth_stepAccount => 'Akaun';
-
-  @override
-  String get auth_stepIdentity => 'Identiti';
-
-  @override
-  String get auth_stepAddress => 'Alamat dan perjanjian';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'Langkah $current daripada $total';
-  }
-
-  @override
   String get auth_tagline => 'VPN anda, dipermudahkan.';
 
   @override
@@ -135,52 +115,13 @@ class AppLocalizationsMs extends AppLocalizations {
       '8–72 bait UTF-8. Sesetengah aksara menggunakan lebih daripada satu bait.';
 
   @override
-  String get form_firstName => 'Nama pertama';
-
-  @override
-  String get form_lastName => 'Nama keluarga';
-
-  @override
-  String get form_phone => 'Telefon (+33612345678)';
-
-  @override
-  String get form_address => 'Alamat';
-
-  @override
-  String get form_address2 => 'Baris alamat 2 (pilihan)';
-
-  @override
-  String get form_postalCode => 'Poskod';
-
-  @override
-  String get form_city => 'Bandar';
-
-  @override
-  String get form_country => 'Kod negara (contohnya FR)';
-
-  @override
   String get action_login => 'Log masuk';
-
-  @override
-  String get action_createAccount => 'Cipta akaun';
 
   @override
   String get action_createMyAccount => 'Cipta akaun saya';
 
   @override
-  String get action_next => 'Teruskan';
-
-  @override
-  String get action_previous => 'Kembali';
-
-  @override
   String get action_forgotPassword => 'Lupa kata laluan?';
-
-  @override
-  String get auth_noAccount => 'Belum mempunyai akaun?';
-
-  @override
-  String get auth_requiredInformation => 'Cipta akaun anda dalam tiga langkah.';
 
   @override
   String get auth_termsPrefix => 'Saya menerima ';
@@ -211,10 +152,6 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'Kata laluan terlalu panjang: maksimum 72 bait UTF-8.';
-
-  @override
-  String get validation_phone =>
-      'Gunakan format antarabangsa, contohnya +33612345678.';
 
   @override
   String get validation_country =>

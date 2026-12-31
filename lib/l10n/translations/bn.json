@@ -27,22 +27,6 @@
     "nav_account": "অ্যাকাউন্ট",
     "nav_settings": "সেটিংস",
     "action_refresh": "রিফ্রেশ করুন",
-    "auth_tab_login": "সাইন ইন করুন",
-    "auth_tab_register": "সাইন আপ করুন",
-    "auth_stepAccount": "অ্যাকাউন্ট",
-    "auth_stepIdentity": "পরিচয়",
-    "auth_stepAddress": "ঠিকানা ও সম্মতি",
-    "auth_stepProgress": "ধাপ {current} / {total}",
-    "@auth_stepProgress": {
-      "placeholders": {
-        "current": {
-          "type": "Object"
-        },
-        "total": {
-          "type": "Object"
-        }
-      }
-    },
     "auth_tagline": "আপনার VPN, সহজভাবে।",
     "auth_keysLocal": "আপনার ব্যক্তিগত VPN কী এই ডিভাইসেই থাকে।",
     "form_email": "ইমেল ঠিকানা",
@@ -50,22 +34,9 @@
     "form_showPassword": "পাসওয়ার্ড দেখান",
     "form_hidePassword": "পাসওয়ার্ড লুকান",
     "form_passwordMin": "8–72 UTF-8 বাইট। কিছু অক্ষর একাধিক বাইট নেয়।",
-    "form_firstName": "প্রথম নাম",
-    "form_lastName": "শেষ নাম",
-    "form_phone": "ফোন (+33612345678)",
-    "form_address": "ঠিকানা",
-    "form_address2": "ঠিকানার দ্বিতীয় লাইন (ঐচ্ছিক)",
-    "form_postalCode": "পোস্টাল কোড",
-    "form_city": "শহর",
-    "form_country": "দেশের কোড (যেমন FR)",
     "action_login": "সাইন ইন করুন",
-    "action_createAccount": "অ্যাকাউন্ট তৈরি করুন",
     "action_createMyAccount": "আমার অ্যাকাউন্ট তৈরি করুন",
-    "action_next": "চালিয়ে যান",
-    "action_previous": "পিছনে",
     "action_forgotPassword": "পাসওয়ার্ড ভুলে গেছেন?",
-    "auth_noAccount": "এখনও কোনো অ্যাকাউন্ট নেই?",
-    "auth_requiredInformation": "তিনটি ধাপে আপনার অ্যাকাউন্ট তৈরি করুন।",
     "auth_termsPrefix": "আমি সম্মত হচ্ছি: ",
     "auth_termsLink": "ব্যবহারের শর্তাবলি",
     "auth_privacyPrefix": "আমি সম্মত হচ্ছি: ",
@@ -75,7 +46,6 @@
     "validation_email": "একটি বৈধ ইমেল ঠিকানা লিখুন।",
     "validation_password": "পাসওয়ার্ড খুব ছোট: কমপক্ষে 8 UTF-8 বাইট হতে হবে।",
     "validation_passwordTooLong": "পাসওয়ার্ড খুব দীর্ঘ: সর্বোচ্চ 72 UTF-8 বাইট হতে পারে।",
-    "validation_phone": "আন্তর্জাতিক ফরম্যাট ব্যবহার করুন, যেমন +33612345678।",
     "validation_country": "দুই অক্ষরের দেশের কোড ব্যবহার করুন, যেমন FR।",
     "passwordReset_title": "পাসওয়ার্ড রিসেট করুন",
     "passwordReset_description": "পাসওয়ার্ড রিসেটের লিংকের অনুরোধ করতে আপনার অ্যাকাউন্টের ইমেল ঠিকানা লিখুন।",

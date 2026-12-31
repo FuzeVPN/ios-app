@@ -92,26 +92,6 @@ class AppLocalizationsMl extends AppLocalizations {
   String get action_refresh => 'പുതുക്കുക';
 
   @override
-  String get auth_tab_login => 'സൈൻ ഇൻ';
-
-  @override
-  String get auth_tab_register => 'സൈൻ അപ്പ്';
-
-  @override
-  String get auth_stepAccount => 'അക്കൗണ്ട്';
-
-  @override
-  String get auth_stepIdentity => 'ഐഡന്റിറ്റി';
-
-  @override
-  String get auth_stepAddress => 'വിലാസവും കരാറുകളും';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'ഘട്ടം $current / $total';
-  }
-
-  @override
   String get auth_tagline => 'നിങ്ങളുടെ VPN, ലളിതമായി.';
 
   @override
@@ -135,53 +115,13 @@ class AppLocalizationsMl extends AppLocalizations {
       '8 മുതൽ 72 വരെ UTF-8 ബൈറ്റുകൾ. ചില അക്ഷരങ്ങൾ ഒന്നിലധികം ബൈറ്റുകൾ ഉപയോഗിക്കുന്നു.';
 
   @override
-  String get form_firstName => 'ആദ്യ പേര്';
-
-  @override
-  String get form_lastName => 'അവസാന പേര്';
-
-  @override
-  String get form_phone => 'ഫോൺ (+33612345678)';
-
-  @override
-  String get form_address => 'വിലാസം';
-
-  @override
-  String get form_address2 => 'വിലാസത്തിന്റെ രണ്ടാം വരി (ഓപ്‌ഷണൽ)';
-
-  @override
-  String get form_postalCode => 'പോസ്റ്റൽ കോഡ്';
-
-  @override
-  String get form_city => 'നഗരം';
-
-  @override
-  String get form_country => 'രാജ്യ കോഡ് (ഉദാ. FR)';
-
-  @override
   String get action_login => 'സൈൻ ഇൻ ചെയ്യുക';
-
-  @override
-  String get action_createAccount => 'അക്കൗണ്ട് സൃഷ്ടിക്കുക';
 
   @override
   String get action_createMyAccount => 'എന്റെ അക്കൗണ്ട് സൃഷ്ടിക്കുക';
 
   @override
-  String get action_next => 'തുടരുക';
-
-  @override
-  String get action_previous => 'മടങ്ങുക';
-
-  @override
   String get action_forgotPassword => 'പാസ്‌വേഡ് മറന്നോ?';
-
-  @override
-  String get auth_noAccount => 'ഇതുവരെ അക്കൗണ്ട് ഇല്ലേ?';
-
-  @override
-  String get auth_requiredInformation =>
-      'മൂന്ന് ഘട്ടങ്ങളിലായി നിങ്ങളുടെ അക്കൗണ്ട് സൃഷ്ടിക്കുക.';
 
   @override
   String get auth_termsPrefix => 'ഞാൻ അംഗീകരിക്കുന്നു: ';
@@ -212,10 +152,6 @@ class AppLocalizationsMl extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'പാസ്‌വേഡ് വളരെ നീളമുള്ളതാണ്: പരമാവധി 72 UTF-8 ബൈറ്റുകൾ മാത്രം.';
-
-  @override
-  String get validation_phone =>
-      'അന്താരാഷ്ട്ര ഫോർമാറ്റ് ഉപയോഗിക്കുക, ഉദാഹരണത്തിന് +33612345678.';
 
   @override
   String get validation_country =>

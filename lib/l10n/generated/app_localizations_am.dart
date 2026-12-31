@@ -91,26 +91,6 @@ class AppLocalizationsAm extends AppLocalizations {
   String get action_refresh => 'ያድሱ';
 
   @override
-  String get auth_tab_login => 'ይግቡ';
-
-  @override
-  String get auth_tab_register => 'ይመዝገቡ';
-
-  @override
-  String get auth_stepAccount => 'መለያ';
-
-  @override
-  String get auth_stepIdentity => 'ማንነት';
-
-  @override
-  String get auth_stepAddress => 'አድራሻ እና ስምምነቶች';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'ደረጃ $current ከ$total';
-  }
-
-  @override
   String get auth_tagline => 'የእርስዎ VPN፣ ቀላል ተደርጓል።';
 
   @override
@@ -133,52 +113,13 @@ class AppLocalizationsAm extends AppLocalizations {
       'ከ8 እስከ 72 UTF-8 ባይት። አንዳንድ ቁምፊዎች ከአንድ በላይ ባይት ይጠቀማሉ።';
 
   @override
-  String get form_firstName => 'የመጀመሪያ ስም';
-
-  @override
-  String get form_lastName => 'የአያት ስም';
-
-  @override
-  String get form_phone => 'ስልክ ቁጥር (+33612345678)';
-
-  @override
-  String get form_address => 'አድራሻ';
-
-  @override
-  String get form_address2 => 'ተጨማሪ የአድራሻ መስመር (አማራጭ)';
-
-  @override
-  String get form_postalCode => 'የፖስታ ኮድ';
-
-  @override
-  String get form_city => 'ከተማ';
-
-  @override
-  String get form_country => 'የአገር ኮድ (ለምሳሌ FR)';
-
-  @override
   String get action_login => 'ይግቡ';
-
-  @override
-  String get action_createAccount => 'መለያ ይፍጠሩ';
 
   @override
   String get action_createMyAccount => 'መለያዬን ይፍጠሩ';
 
   @override
-  String get action_next => 'ይቀጥሉ';
-
-  @override
-  String get action_previous => 'ይመለሱ';
-
-  @override
   String get action_forgotPassword => 'የይለፍ ቃልዎን ረሱ?';
-
-  @override
-  String get auth_noAccount => 'ገና መለያ የለዎትም?';
-
-  @override
-  String get auth_requiredInformation => 'መለያዎን በሶስት ደረጃዎች ይፍጠሩ።';
 
   @override
   String get auth_termsPrefix => 'እቀበላለሁ፦ ';
@@ -208,9 +149,6 @@ class AppLocalizationsAm extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'የይለፍ ቃሉ በጣም ረጅም ነው፦ ከ72 UTF-8 ባይት መብለጥ የለበትም።';
-
-  @override
-  String get validation_phone => 'ዓለም አቀፍ ቅርጸት ይጠቀሙ፣ ለምሳሌ +33612345678።';
 
   @override
   String get validation_country => 'ባለ ሁለት ፊደል የአገር ኮድ ይጠቀሙ፣ ለምሳሌ FR።';

@@ -27,22 +27,6 @@
     "nav_account": "حساب",
     "nav_settings": "تنظیمات",
     "action_refresh": "تازه کړئ",
-    "auth_tab_login": "ننوځئ",
-    "auth_tab_register": "نوم لیکنه",
-    "auth_stepAccount": "حساب",
-    "auth_stepIdentity": "هویت",
-    "auth_stepAddress": "پته او موافقې",
-    "auth_stepProgress": "ګام {current} له {total} څخه",
-    "@auth_stepProgress": {
-      "placeholders": {
-        "current": {
-          "type": "Object"
-        },
-        "total": {
-          "type": "Object"
-        }
-      }
-    },
     "auth_tagline": "ستاسو VPN، په ساده ډول.",
     "auth_keysLocal": "ستاسو خصوصي VPN کلیډونه په دې وسیله کې پاتې کېږي.",
     "form_email": "د برېښنالیک پته",
@@ -50,22 +34,9 @@
     "form_showPassword": "پټنوم ښکاره کړئ",
     "form_hidePassword": "پټنوم پټ کړئ",
     "form_passwordMin": "8–72 UTF-8 بایټه. ځینې توري له یو بایټ څخه ډېر ځای نیسي.",
-    "form_firstName": "لومړی نوم",
-    "form_lastName": "وروستی نوم",
-    "form_phone": "تلیفون (+33612345678)",
-    "form_address": "پته",
-    "form_address2": "د پتې دویمه کرښه (اختیاري)",
-    "form_postalCode": "پوستي کوډ",
-    "form_city": "ښار",
-    "form_country": "د هېواد کوډ (لکه FR)",
     "action_login": "ننوځئ",
-    "action_createAccount": "حساب جوړ کړئ",
     "action_createMyAccount": "خپل حساب جوړ کړئ",
-    "action_next": "دوام ورکړئ",
-    "action_previous": "شاته",
     "action_forgotPassword": "پټنوم مو هېر شو؟",
-    "auth_noAccount": "تر اوسه حساب نه لرئ؟",
-    "auth_requiredInformation": "خپل حساب په درېو ګامونو کې جوړ کړئ.",
     "auth_termsPrefix": "زه ",
     "auth_termsLink": "د کارونې شرایط منم",
     "auth_privacyPrefix": "زه ",
@@ -75,7 +46,6 @@
     "validation_email": "د برېښنالیک سمه پته ولیکئ.",
     "validation_password": "پټنوم ډېر لنډ دی: لږترلږه 8 UTF-8 بایټه.",
     "validation_passwordTooLong": "پټنوم ډېر اوږد دی: تر ډېره 72 UTF-8 بایټه.",
-    "validation_phone": "نړیواله بڼه وکاروئ، د بېلګې په توګه +33612345678.",
     "validation_country": "د هېواد دوه حرفي کوډ وکاروئ، د بېلګې په توګه FR.",
     "passwordReset_title": "پټنوم بیا تنظیم کړئ",
     "passwordReset_description": "د پټنوم د بیا تنظیمولو لینک غوښتلو لپاره د خپل حساب د برېښنالیک پته ولیکئ.",

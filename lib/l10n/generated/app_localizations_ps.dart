@@ -92,26 +92,6 @@ class AppLocalizationsPs extends AppLocalizations {
   String get action_refresh => 'تازه کړئ';
 
   @override
-  String get auth_tab_login => 'ننوځئ';
-
-  @override
-  String get auth_tab_register => 'نوم لیکنه';
-
-  @override
-  String get auth_stepAccount => 'حساب';
-
-  @override
-  String get auth_stepIdentity => 'هویت';
-
-  @override
-  String get auth_stepAddress => 'پته او موافقې';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'ګام $current له $total څخه';
-  }
-
-  @override
   String get auth_tagline => 'ستاسو VPN، په ساده ډول.';
 
   @override
@@ -135,52 +115,13 @@ class AppLocalizationsPs extends AppLocalizations {
       '8–72 UTF-8 بایټه. ځینې توري له یو بایټ څخه ډېر ځای نیسي.';
 
   @override
-  String get form_firstName => 'لومړی نوم';
-
-  @override
-  String get form_lastName => 'وروستی نوم';
-
-  @override
-  String get form_phone => 'تلیفون (+33612345678)';
-
-  @override
-  String get form_address => 'پته';
-
-  @override
-  String get form_address2 => 'د پتې دویمه کرښه (اختیاري)';
-
-  @override
-  String get form_postalCode => 'پوستي کوډ';
-
-  @override
-  String get form_city => 'ښار';
-
-  @override
-  String get form_country => 'د هېواد کوډ (لکه FR)';
-
-  @override
   String get action_login => 'ننوځئ';
-
-  @override
-  String get action_createAccount => 'حساب جوړ کړئ';
 
   @override
   String get action_createMyAccount => 'خپل حساب جوړ کړئ';
 
   @override
-  String get action_next => 'دوام ورکړئ';
-
-  @override
-  String get action_previous => 'شاته';
-
-  @override
   String get action_forgotPassword => 'پټنوم مو هېر شو؟';
-
-  @override
-  String get auth_noAccount => 'تر اوسه حساب نه لرئ؟';
-
-  @override
-  String get auth_requiredInformation => 'خپل حساب په درېو ګامونو کې جوړ کړئ.';
 
   @override
   String get auth_termsPrefix => 'زه ';
@@ -210,10 +151,6 @@ class AppLocalizationsPs extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'پټنوم ډېر اوږد دی: تر ډېره 72 UTF-8 بایټه.';
-
-  @override
-  String get validation_phone =>
-      'نړیواله بڼه وکاروئ، د بېلګې په توګه +33612345678.';
 
   @override
   String get validation_country =>

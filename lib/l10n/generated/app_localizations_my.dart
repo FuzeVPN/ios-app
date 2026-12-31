@@ -92,26 +92,6 @@ class AppLocalizationsMy extends AppLocalizations {
   String get action_refresh => 'ပြန်လည်ဆန်းသစ်ရန်';
 
   @override
-  String get auth_tab_login => 'အကောင့်ဝင်ရန်';
-
-  @override
-  String get auth_tab_register => 'အကောင့်ဖွင့်ရန်';
-
-  @override
-  String get auth_stepAccount => 'အကောင့်';
-
-  @override
-  String get auth_stepIdentity => 'ကိုယ်ရေးအချက်အလက်';
-
-  @override
-  String get auth_stepAddress => 'လိပ်စာနှင့် သဘောတူညီချက်များ';
-
-  @override
-  String auth_stepProgress(Object current, Object total) {
-    return 'အဆင့် $current / $total';
-  }
-
-  @override
   String get auth_tagline => 'သင့် VPN၊ ရိုးရှင်းစွာ။';
 
   @override
@@ -135,53 +115,13 @@ class AppLocalizationsMy extends AppLocalizations {
       '8 မှ 72 UTF-8 ဘိုက်အထိ။ အက္ခရာအချို့သည် ဘိုက်တစ်ခုထက် ပိုသုံးပါသည်။';
 
   @override
-  String get form_firstName => 'အမည်';
-
-  @override
-  String get form_lastName => 'မျိုးရိုးအမည်';
-
-  @override
-  String get form_phone => 'ဖုန်းနံပါတ် (+33612345678)';
-
-  @override
-  String get form_address => 'လိပ်စာ';
-
-  @override
-  String get form_address2 => 'လိပ်စာ စာကြောင်း 2 (မဖြည့်လည်း ရပါသည်)';
-
-  @override
-  String get form_postalCode => 'စာတိုက်ကုဒ်';
-
-  @override
-  String get form_city => 'မြို့';
-
-  @override
-  String get form_country => 'နိုင်ငံကုဒ် (ဥပမာ FR)';
-
-  @override
   String get action_login => 'အကောင့်ဝင်ရန်';
-
-  @override
-  String get action_createAccount => 'အကောင့် ဖန်တီးရန်';
 
   @override
   String get action_createMyAccount => 'ကျွန်ုပ်၏ အကောင့်ကို ဖန်တီးရန်';
 
   @override
-  String get action_next => 'ဆက်လုပ်ရန်';
-
-  @override
-  String get action_previous => 'နောက်သို့';
-
-  @override
   String get action_forgotPassword => 'စကားဝှက် မေ့နေပါသလား?';
-
-  @override
-  String get auth_noAccount => 'အကောင့် မရှိသေးပါသလား?';
-
-  @override
-  String get auth_requiredInformation =>
-      'အဆင့်သုံးဆင့်ဖြင့် သင့်အကောင့်ကို ဖန်တီးပါ။';
 
   @override
   String get auth_termsPrefix => 'ကျွန်ုပ်သည် ';
@@ -212,9 +152,6 @@ class AppLocalizationsMy extends AppLocalizations {
   @override
   String get validation_passwordTooLong =>
       'စကားဝှက် ရှည်လွန်းပါသည်: အများဆုံး UTF-8 ဘိုက် 72 ခုသာ ခွင့်ပြုပါသည်။';
-
-  @override
-  String get validation_phone => 'နိုင်ငံတကာ ပုံစံ သုံးပါ၊ ဥပမာ +33612345678။';
 
   @override
   String get validation_country =>
