@@ -763,6 +763,8 @@ class VpnAppController extends ChangeNotifier {
   ({String scope, DateTime notAfter, DateTime started})? _automaticRenewal;
   // [_timesHidden] when the app last looked for a certificate due.
   int _renewalChecked = 0;
+  // The startup catalogue still expected, until it is published or fails.
+  Future<void>? _startupCatalogue;
 
   /// The API may have acted on a request whose answer never came: the
   /// transport failed, a success could not be read, or a gateway answered in
@@ -1656,13 +1658,17 @@ class VpnAppController extends ChangeNotifier {
       // the requests below.
       notifyListeners();
       // The public catalogue is requested before the stored account and
-      // published after it: the startup page lasts the longer of the two
-      // requests, not their sum.
+      // published after it. The startup page lasts the longer of the two
+      // requests, but a catalogue that stays silent does not hold it: the
+      // answer is then published on the page shown.
       final publishCatalogue = _startStartupCatalogue(savedLocation);
       try {
         if (!await _restoreStoredSession(operation)) return;
       } finally {
-        await publishCatalogue();
+        final published = _startupCatalogue = publishCatalogue().whenComplete(
+          () => _startupCatalogue = null,
+        );
+        await published.timeout(const Duration(seconds: 2), onTimeout: () {});
       }
       if (_session == null && pending?.isComplete == true && _sessionExpired) {
         _showSessionExpiredNotice();
@@ -1791,7 +1797,6 @@ class VpnAppController extends ChangeNotifier {
                 !identical(_connectionOwner, _catalogueAttemptOwner)) ||
             isLocationMigrationLocked,
       );
-      if (_catalogueLoaded && _isShown(_locationsFailure)) notice = null;
     } on ApiFailure catch (error) {
       if (!isCurrent()) return;
       _delayListRetry(error, devices: false);
@@ -1840,6 +1845,7 @@ class VpnAppController extends ChangeNotifier {
     required bool keepSelection,
   }) {
     _setCatalogue(_filterCapacityRejections(received, capacityGeneration));
+    if (_catalogueLoaded && _isShown(_locationsFailure)) notice = null;
     final bool selectionChanged =
         selectionGeneration != _locationSelectionGeneration;
     final Location? registered = _registeredLocation;
@@ -1938,13 +1944,20 @@ class VpnAppController extends ChangeNotifier {
       if (_disposed) return;
       // Taken after the restoration: a session end or a new guest scope
       // meanwhile does not drop this public catalogue.
+      final SessionOperation operation = _sessionOperation;
       final int generation = ++_locationsRefreshGeneration;
       bool isCurrent() =>
           !_disposed && generation == _locationsRefreshGeneration;
       isLoadingLocations = true;
       try {
         final List<Location> received = await request;
-        if (!isCurrent()) return;
+        // A connection asked meanwhile reads another one: this answer still
+        // serves the same session, but never replaces a newer one.
+        if (!isCurrent() &&
+            (!operation.isCurrent ||
+                generation <= _publishedCatalogueGeneration)) {
+          return;
+        }
         _publishLocations(
           received,
           capacityGeneration: capacityGeneration,
@@ -1964,12 +1977,10 @@ class VpnAppController extends ChangeNotifier {
       } catch (_) {
         // Like a failure: a later restoration, resume or refresh loads it.
       } finally {
-        if (isCurrent()) {
-          isLoadingLocations = false;
-          // A session ended or replaced meanwhile leaves no later notify: a
-          // home admitted while this request was pending repaints here.
-          notifyListeners();
-        }
+        if (isCurrent()) isLoadingLocations = false;
+        // A session ended or replaced meanwhile leaves no later notify: a
+        // home admitted while this request was pending repaints here.
+        if (!_disposed) notifyListeners();
       }
       if (!isSignedIn) return;
       _reloadCatalogueIfMissing();
