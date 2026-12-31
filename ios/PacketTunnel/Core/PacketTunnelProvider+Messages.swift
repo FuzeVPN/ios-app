@@ -46,7 +46,7 @@ extension PacketTunnelProvider {
     /// connect (WT:2933-2936).
     func isConcurrent(_ method: String) -> Bool {
         switch method {
-        case TunnelMethod.sessionStatus, TunnelMethod.sessionSnapshot:
+        case TunnelMethod.sessionStatus:
             return true
         default:
             if method.hasSuffix(".cancelConnect") || method.hasSuffix(".trafficStatistics") { return true }
@@ -307,8 +307,6 @@ extension PacketTunnelProvider {
         switch method {
         case TunnelMethod.sessionStatus:
             return .success(request.id, sessionStatusValue())
-        case TunnelMethod.sessionSnapshot:
-            return .success(request.id, sessionSnapshot())
         default:
             if method.hasSuffix(".cancelConnect") { return cancelConnect(request) }
             guard let controller = controller(for: method) else { return PacketTunnelProvider.unknownMethod(request.id) }

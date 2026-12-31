@@ -58,7 +58,6 @@ enum TunnelPhase: String, Codable {
 enum TunnelMethod {
     // Session-wide, answered on the concurrent status queue.
     static let sessionStatus = "session.status"
-    static let sessionSnapshot = "session.snapshot"   // diagnostics snapshot
     // Standby without a running engine.
     static let sessionStandby = "session.standby"
 

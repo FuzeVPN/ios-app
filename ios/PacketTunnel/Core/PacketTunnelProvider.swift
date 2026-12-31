@@ -49,10 +49,6 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
     private var lastStandbyPlan: RoutePlan?
     private var settingsGeneration: UInt64 = 0
     private var prepared = false
-    private(set) var appliedDns: [String] = []
-    /// Interface addresses of the last settings applied without error.
-    private(set) var appliedIpv4: [String] = []
-    private(set) var appliedIpv6: [String] = []
     private var cachedUtun: Int32 = -1
     /// "wireguard" or "openvpn" while a cancellable request is served.
     var cancellableFamily: String?
@@ -162,11 +158,6 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
         }
     }
 
-    func utunInterfaceName() -> String? {
-        guard let fd = utunFileDescriptor() else { return nil }
-        return PacketTunnelProvider.interfaceName(of: fd)
-    }
-
     func applyNetworkSettings(_ settings: NEPacketTunnelNetworkSettings?, completion: @escaping (Error?) -> Void) {
         applySerialized(settings, completion: completion)
     }
@@ -228,9 +219,6 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
                 completion(cancelled)
                 return
             }
-            self.appliedDns = settings?.dnsSettings?.servers ?? []
-            self.appliedIpv4 = settings?.ipv4Settings?.addresses ?? []
-            self.appliedIpv6 = settings?.ipv6Settings?.addresses ?? []
             self.lastStandbyPlan = standby
             if standby != nil {
                 self.phase = .standby
@@ -444,9 +432,6 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, TunnelHost {
         prepared = false
         cachedUtun = -1
         lastStandbyPlan = nil
-        appliedDns = []
-        appliedIpv4 = []
-        appliedIpv6 = []
         owner = .none
         phase = .standby
         engineRunning = false

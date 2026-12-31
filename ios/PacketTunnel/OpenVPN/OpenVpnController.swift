@@ -227,8 +227,6 @@ final class OpenVpnController: EngineController {
     private var committedGeneration: UInt64?
     /// End of a Core session reported before the controller's commit.
     private var pendingEnd: (code: String, generation: UInt64)?
-    private var connectedAt: UInt64 = 0
-    private var reconnectCount = 0
     private var diagnosticPhase = "unknown"
     private var transportReconnect: DispatchWorkItem?
     private var clientStorage: FZOpenVPNClient?
@@ -373,54 +371,6 @@ final class OpenVpnController: EngineController {
         return path.interfaceIndex
     }
 
-    func diagnosticSnapshot() -> [String: JSONValue] {
-        lock.lock()
-        var result: [String: JSONValue] = [
-            "phase": .string(diagnosticPhase),
-            "reconnect_count": .int(Int64(min(reconnectCount, 1_000_000))),
-        ]
-        let since = connectedAt
-        let committed = committedGeneration != nil
-        lock.unlock()
-        guard let client = existingClient() else {
-            result["protocol"] = .string("unknown")
-            return result
-        }
-        let values = client.diagnostics
-        for key in ["stage", "last_event", "first_error", "last_error", "tun_failure"] {
-            if let text = values[key] as? String, Self.isIdentifier(text) {
-                result[key] = .string(text)
-            }
-        }
-        if let reconnects = values["reconnects"] as? NSNumber {
-            result["core_reconnects"] = .int(min(reconnects.int64Value, 1_000_000))
-        }
-        let running = (values["running"] as? NSNumber)?.boolValue ?? false
-        result["protocol"] = .string(running ? "openvpn" : "unknown")
-        if committed && client.isConnected {
-            let limit: UInt64 = 604_800_000
-            let duration = MonotonicClock.nowMs() &- since
-            if since != 0 && duration <= limit { result["connection_duration_ms"] = .int(Int64(duration)) }
-            var received: Int64 = 0
-            var sent: Int64 = 0
-            if client.trafficStatistics(received: &received, sent: &sent) {
-                result["bytes_received"] = .int(max(0, received))
-                result["bytes_sent"] = .int(max(0, sent))
-            }
-        }
-        return result
-    }
-
-    /// [A-Za-z0-9_.-], at most 80 bytes.
-    private static func isIdentifier(_ text: String) -> Bool {
-        !text.isEmpty && text.utf8.count <= 80 && text.utf8.allSatisfy { byte in
-            switch byte {
-            case 0x61...0x7a, 0x41...0x5a, 0x30...0x39, 0x5f, 0x2e, 0x2d: return true
-            default: return false
-            }
-        }
-    }
-
     // MARK: Status
 
     private var isConnected: Bool {
@@ -502,7 +452,6 @@ final class OpenVpnController: EngineController {
         }
         lock.lock()
         reconnectCache = cached
-        reconnectCount += 1
         lock.unlock()
         return .success(request.id, .bool(true))
     }
@@ -728,14 +677,12 @@ final class OpenVpnController: EngineController {
                 // shared with healthChanged so a newer event always wins.
                 let healthy = client.isConnected
                 host.updatePeerHealth(healthy)
-                if !healthy { reconnectCount = min(reconnectCount + 1, 1_000_000) }
                 // A change of network during the negotiation found no session
                 // to reconnect. The path is read under this lock: a later
                 // change finds the session committed.
                 let path = currentPath
                 moved = path.requiresReconnect(socketPath: transportPath)
                 observedPath = path
-                connectedAt = MonotonicClock.nowMs()
                 diagnosticPhase = healthy ? "connected" : "handshake"
                 startWatchdog(client)
             }
@@ -834,9 +781,6 @@ final class OpenVpnController: EngineController {
         guard committedGeneration != nil, diagnosticPhase != "cleanup" else {
             lock.unlock()
             return
-        }
-        if !healthy && diagnosticPhase != "handshake" {
-            reconnectCount = min(reconnectCount + 1, 1_000_000)
         }
         diagnosticPhase = healthy ? "connected" : "handshake"
         host.updatePeerHealth(healthy)

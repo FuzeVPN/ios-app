@@ -78,7 +78,6 @@
 		ACB4A586859375B31174E810 /* StorageModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07C9CC745A8896658EE24669 /* StorageModule.swift */; };
 		AD055E35989EC4FCDD6CEBED /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 468D352849B1056CEE96962B /* PrivacyInfo.xcprivacy */; };
 		AD1DE592609BD5C0B8B418B5 /* SecurityChallengeBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3324BCA3E1B6AE4258B50D02 /* SecurityChallengeBridge.swift */; };
-		AFB72955318DEB853DAE7ADC /* SessionDiagnostics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 224D92B161712AE9C6BB37FD /* SessionDiagnostics.swift */; };
 		B2E977518FE164C1EC265F67 /* WireStealthEntries.swift in Sources */ = {isa = PBXBuildFile; fileRef = 275763C56E1AB04BE2B979EC /* WireStealthEntries.swift */; };
 		B446309A01FD0E450F050803 /* PendingAuthenticationStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35A47BB3A87BEBE5E4257DD7 /* PendingAuthenticationStorage.swift */; };
 		B56D874D80E80B0282AA2DFF /* PacketTunnel.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 1E9D37E71E041623F3F6A725 /* PacketTunnel.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -167,7 +166,6 @@
 		1EEB3D3B928AD14748A24BDF /* SessionRenewalAPI.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SessionRenewalAPI.swift; sourceTree = "<group>"; };
 		1F8401565A885B45C845F8A4 /* CSRBuilder.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CSRBuilder.swift; sourceTree = "<group>"; };
 		202CAC96B5189EA24AA4D633 /* BillingBridge.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BillingBridge.swift; sourceTree = "<group>"; };
-		224D92B161712AE9C6BB37FD /* SessionDiagnostics.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SessionDiagnostics.swift; sourceTree = "<group>"; };
 		24CF476A500712DA15CD9FB6 /* TunnelState.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TunnelState.swift; sourceTree = "<group>"; };
 		275763C56E1AB04BE2B979EC /* WireStealthEntries.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WireStealthEntries.swift; sourceTree = "<group>"; };
 		277216D2F84332CB9260154C /* FZOpenVPNProfile.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; path = FZOpenVPNProfile.hpp; sourceTree = "<group>"; };
@@ -358,7 +356,6 @@
 				3912DA26652B3A34DAC67FDD /* PathObserver.swift */,
 				65F8C1586EBA3D8D5E550DB7 /* RoutePlanner.swift */,
 				4E2C1904C8A685BA93801381 /* ServerAuthorization.swift */,
-				224D92B161712AE9C6BB37FD /* SessionDiagnostics.swift */,
 				F2ECDDE180C4C8CFB45DF710 /* SplitDomainRoutes.swift */,
 				81A15C650CF0AEC39A66B8DB /* SplitTunnelPolicy.swift */,
 				69CA4D2D2143E68646E6EF41 /* StandbyDrain.swift */,
@@ -799,7 +796,6 @@
 				F0092AADDD5B57A9129EF6E7 /* PathObserver.swift in Sources */,
 				287751AAEB7875B78C4383BD /* RoutePlanner.swift in Sources */,
 				4C923D0BF57C6C39DE0FFE6A /* ServerAuthorization.swift in Sources */,
-				AFB72955318DEB853DAE7ADC /* SessionDiagnostics.swift in Sources */,
 				85E42BC8E461EB72914D7825 /* SplitDomainRoutes.swift in Sources */,
 				ECB41349C1081FD67434CF90 /* SplitTunnelPolicy.swift in Sources */,
 				39BDAF2F946442E7872B83E3 /* StandbyDrain.swift in Sources */,

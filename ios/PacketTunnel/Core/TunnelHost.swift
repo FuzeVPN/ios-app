@@ -147,9 +147,6 @@ protocol TunnelHost: AnyObject {
     /// or nil when none is found. The descriptor stays owned by the system.
     func utunFileDescriptor() -> Int32?
 
-    /// Name of the utun interface ("utunN") once settings are applied.
-    func utunInterfaceName() -> String?
-
     /// Applies tunnel network settings; nil removes them. The completion runs
     /// on an arbitrary queue.
     func applyNetworkSettings(
@@ -240,7 +237,4 @@ protocol EngineController: EngineStopping {
 
     /// The default network path changed (interface switch, wake).
     func defaultPathDidChange()
-
-    /// Diagnostic fragment for `session.snapshot` (no secrets).
-    func diagnosticSnapshot() -> [String: JSONValue]
 }

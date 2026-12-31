@@ -39,7 +39,6 @@ final class OpenVpnController {
     var observedPath: PathObserver.State?
     var transportReconnect: DispatchWorkItem?
     var diagnosticPhase = "connected"
-    var reconnectCount = 0
 
     init(_ initial: PathObserver.State) {
         host.pathObserver.current = initial

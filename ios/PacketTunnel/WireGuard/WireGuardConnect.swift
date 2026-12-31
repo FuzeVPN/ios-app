@@ -147,7 +147,6 @@ extension WireGuardController {
             cached.configuration.protection.ipv4Only = ipv4Only
             lock.lock()
             amneziaWgCache = cached
-            reconnectCount += 1
             lock.unlock()
             return .success(request.id, .bool(true))
         }
@@ -170,9 +169,6 @@ extension WireGuardController {
         }
         let failure = runTunnel(cached.configuration, secret: secret, stealth: nil)
         if failure != .none { return .failure(request.id, failure.error()) }
-        lock.lock()
-        reconnectCount += 1
-        lock.unlock()
         return .success(request.id, .bool(true))
     }
 
@@ -193,9 +189,6 @@ extension WireGuardController {
         stopEngines()
         services.domainRoutes.clear()
         host.updatePeerHealth(nil)
-        lock.lock()
-        diagnosticPhase = "unknown"
-        lock.unlock()
         // The protection prepared for the attempt is kept (G-8: without kill
         // switch or IPv4 only the application then stops the session).
         host.updateSession(owner: services.sessionOwner(), phase: .standby, engineRunning: false)
@@ -230,8 +223,6 @@ extension WireGuardController {
         lock.lock()
         amneziaWgCache = nil
         if stealth != nil { reconnectCache = nil }
-        diagnosticPhase = "tunnel_start"
-        cleanupState = "not_requested"
         lock.unlock()
         services.options.current = protection
         host.updateSession(owner: owner, phase: .standby, engineRunning: false)
@@ -292,9 +283,6 @@ extension WireGuardController {
                                           mtu: RoutePlanner.wireGuardMtu)
         let plan = RoutePlanner.tunnelPlan(protection, addressing: addressing, learned: services.domainRoutes.prefixes)
         host.updateSession(owner: owner, phase: .connecting, engineRunning: false)
-        lock.lock()
-        diagnosticPhase = "addresses_apply"
-        lock.unlock()
         if let code = applySettingsAndWait(RoutePlanner.networkSettings(plan)) {
             return .networkProtectionFailure(osError: code)
         }
@@ -305,9 +293,6 @@ extension WireGuardController {
         let keepalive = stealth.map { Int64($0.transport.persistentKeepalive) } ?? WireGuardController.plainKeepaliveSeconds
         var failure: WireGuardFailure = .none
         var connectedStats = WireGuardPeerStats()
-        lock.lock()
-        diagnosticPhase = "handshake"
-        lock.unlock()
         var connected = false
         for candidate in candidates {
             if MonotonicClock.nowMs() >= attemptsDeadline { break }
@@ -329,10 +314,6 @@ extension WireGuardController {
         let expected = generation
         activePeer.activate(publicKey: configuration.serverPublicKey, stats: connectedStats, nowMs: now)
         peerHealthy = true
-        connectedAt = now
-        lastStatusAt = now
-        diagnosticPhase = "completed"
-        cleanupState = "not_requested"
         tunnelAddressing = addressing
         watchInitialTrafficLocked(resolvers: effectiveDns, nowMs: now)
         if stealth == nil {
@@ -584,8 +565,6 @@ extension WireGuardController {
         services.domainRoutes.clear()
         lock.lock()
         reconnectCache = nil
-        diagnosticPhase = "tunnel_start"
-        cleanupState = "not_requested"
         lock.unlock()
         services.options.current = protection
         host.updateSession(owner: .amneziawg, phase: .standby, engineRunning: false)
@@ -600,9 +579,6 @@ extension WireGuardController {
                                           mtu: RoutePlanner.amneziaWgMtu)
         let plan = RoutePlanner.tunnelPlan(protection, addressing: addressing, learned: [])
         host.updateSession(owner: .amneziawg, phase: .connecting, engineRunning: false)
-        lock.lock()
-        diagnosticPhase = "addresses_apply"
-        lock.unlock()
         if applySettingsAndWait(RoutePlanner.networkSettings(plan)) != nil { return .awgAdapterConfig }
         guard let descriptor = host.utunFileDescriptor() else { return .awgAdapterCreate }
         if cancellation.isRequested { return .connectionCancelled }
@@ -625,7 +601,6 @@ extension WireGuardController {
         tunnelHandle = handle
         activeKind = .amneziawg
         pathFilter.reset(startPath)
-        diagnosticPhase = "handshake"
         lock.unlock()
 
         var initial: WireGuardPeerStats?
@@ -658,9 +633,6 @@ extension WireGuardController {
                 activePeer.activate(publicKey: configuration.serverPublicKey, stats: stats, nowMs: now)
                 peerHealthy = true
                 lastStatus = sample
-                lastStatusAt = now
-                connectedAt = now
-                diagnosticPhase = "completed"
                 tunnelAddressing = addressing
                 watchInitialTrafficLocked(resolvers: configuration.dns, nowMs: now)
                 lock.unlock()

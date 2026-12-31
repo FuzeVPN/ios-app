@@ -78,12 +78,7 @@ final class WireGuardController: EngineController {
     var activePeer = WireGuardActivePeer()
     var peerHealthy: Bool?
     var lastStatus: EngineStatus?
-    var lastStatusAt: UInt64 = 0
-    var connectedAt: UInt64 = 0
-    var reconnectCount = 0
     var generation: UInt64 = 0
-    var diagnosticPhase = "unknown"
-    var cleanupState = "not_requested"
     var reconnectCache: ReconnectCache?
     var amneziaWgCache: AmneziaWgCache?
     var runtimeTimer: DispatchSourceTimer?
@@ -247,42 +242,6 @@ final class WireGuardController: EngineController {
         lock.unlock()
     }
 
-    func diagnosticSnapshot() -> [String: JSONValue] {
-        lock.lock()
-        defer { lock.unlock() }
-        let now = MonotonicClock.nowMs()
-        var result: [String: JSONValue] = [
-            "phase": .string(diagnosticPhase),
-            "cleanup_state": .string(cleanupState),
-            "reconnect_count": .int(Int64(min(reconnectCount, 1_000_000))),
-        ]
-        let running = tunnelHandle >= 0
-        // The version-1 report cannot name AmneziaWG.
-        result["protocol"] = .string(running && activeKind != .amneziawg ? "wireguard" : "unknown")
-        result["amneziawg"] = .bool(activeKind == .amneziawg)
-        var checks: [JSONValue] = []
-        if running, let status = lastStatus {
-            let limit: UInt64 = 604_800_000
-            let freshness = now &- lastStatusAt
-            if freshness <= limit { result["freshness_ms"] = .int(Int64(freshness)) }
-            let duration = now &- connectedAt
-            if connectedAt != 0 && duration <= limit { result["connection_duration_ms"] = .int(Int64(duration)) }
-            let maximumBytes: UInt64 = 9_007_199_254_740_991
-            if status.txBytes <= maximumBytes { result["bytes_sent"] = .int(Int64(status.txBytes)) }
-            if status.rxBytes <= maximumBytes { result["bytes_received"] = .int(Int64(status.rxBytes)) }
-            if status.handshake > 0 {
-                let nowUnix = UInt64(max(0, Date().timeIntervalSince1970))
-                let age = nowUnix >= status.handshake ? (nowUnix - status.handshake) * 1000 : 0
-                if age <= limit {
-                    result["handshake_age_ms"] = .int(Int64(age))
-                    checks.append(.object(["id": .string("handshake"), "result": .string("passed")]))
-                }
-            }
-        }
-        if !checks.isEmpty { result["checks"] = .array(checks) }
-        return result
-    }
-
     // MARK: Engine state
 
     /// Stops the WireGuard-family engines (tunnel first, then relay).
@@ -323,10 +282,6 @@ final class WireGuardController: EngineController {
         silentHandshakes = WireGuardSilentHandshakes()
         endInitialWatchLocked()
         generation &+= 1
-        if result.tunnel >= 0 || result.relay >= 0 {
-            cleanupState = "completed"
-            diagnosticPhase = "cleanup"
-        }
         return result
     }
 
@@ -411,7 +366,6 @@ final class WireGuardController: EngineController {
             }
             let now = MonotonicClock.nowMs()
             lastStatus = sample
-            lastStatusAt = now
             let healthy = activePeer.observe(stats, nowMs: now)
             peerHealthy = healthy
             // An initial freeze may already have started recovery. A local
@@ -522,7 +476,6 @@ final class WireGuardController: EngineController {
         }
         let now = MonotonicClock.nowMs()
         lastStatus = sample
-        lastStatusAt = now
         let healthy = activePeer.observe(stats, nowMs: now)
         peerHealthy = healthy
         return (healthy, sample)
