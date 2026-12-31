@@ -1213,21 +1213,27 @@ void _afterCrashTests() {
       },
     );
 
-    test(
-      'a payload the controller cannot decode is dropped on opening',
-      () async {
+    for (final (name, payload) in [
+      ('payload the controller cannot decode', '{"version":1}'),
+      (
+        'ticket of the other provider',
+        _storedIntent().replaceFirst('stored-', 'act_stored-'),
+      ),
+    ]) {
+      test('a $name is dropped on opening', () async {
         final h = _H();
         addTearDown(h.close);
-        h.store.payload = '{"version":1}';
+        h.store.payload = payload;
         await h.c.begin(GoogleAuthPurpose.authenticate);
         expect(h.store.clears, 1);
         expect(h.store.payload, isNull);
         expect(h.c.state.step, GoogleAuthStep.failure);
         expect(h.c.state.messageKey, 'google.error');
         expect(h.gateway.selections, 0);
+        expect(h.api.inspectedTickets, isEmpty);
         expect(h.api.cancelledTickets, isEmpty);
-      },
-    );
+      });
+    }
 
     test('a failed removal is explained too, then retried by Cancel', () async {
       final slot = _NativeSlot()..clearFailure = 'secure_storage_failed';
