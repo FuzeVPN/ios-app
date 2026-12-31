@@ -57,6 +57,29 @@ void main() {
     },
   );
 
+  test('favorites have their own timing stages', () async {
+    final List<String> lines = <String>[];
+    await ConnectionTiming.run('startup', () async {
+      await bridge.readFavoriteLocations();
+      await bridge.writeFavoriteLocations({'fr-01'});
+    }, sink: lines.add);
+    expect(
+      lines
+          .map(
+            (String line) =>
+                (jsonDecode(line.substring('FuzeVpnTiming '.length))
+                    as Map<String, dynamic>)['stage'],
+          )
+          .toSet(),
+      <String>{
+        'startup',
+        'rpc.storageReadFavoriteLocations',
+        'rpc.storageWriteFavoriteLocations',
+      },
+    );
+    expect(lines.join(), isNot(contains('fr-01')));
+  });
+
   // Split tunneling: package names only cross the channel, sorted; an icon
   // size is bounded; the state names the list a connected tunnel started with.
   test('excluded apps cross the channel as package names only', () async {
@@ -422,38 +445,43 @@ void main() {
     _expectNoFreeStorageKeys(calls);
   });
 
-  test('first WireGuard registration is scoped to the account and key', () async {
-    const location = Location(
-      id: 'node-a',
-      city: 'Paris',
-      displayName: 'Paris A',
-      countryCode: 'FR',
-    );
-    await bridge.rememberWireGuardRegistration(
-      accountId: 'user-a',
-      publicKey: 'enrolment-key',
-      location: location,
-    );
-    final descriptor = {
-      'location_id': 'node-a',
-      'location_name': 'Paris A',
-      'country_code': 'FR',
-      'city': 'Paris',
-    };
-    responses['readWireGuardRegistration'] = descriptor;
-    final result = await bridge.readWireGuardRegistration(accountId: 'user-a');
-    expect(result?.id, 'node-a');
-    expect(result?.displayName, 'Paris A');
-    expect(result?.supportedProtocols, {VpnProtocol.wireGuard});
-    expect(calls.first.method, 'rememberWireGuardRegistration');
-    expect(calls.first.arguments, {
-      'account_id': 'user-a',
-      'public_key': 'enrolment-key',
-      ...descriptor,
-    });
-    expect(calls.last.arguments, {'account_id': 'user-a'});
-    _expectNoFreeStorageKeys(calls);
-  });
+  test(
+    'first WireGuard registration is scoped to the account and key',
+    () async {
+      const location = Location(
+        id: 'node-a',
+        city: 'Paris',
+        displayName: 'Paris A',
+        countryCode: 'FR',
+      );
+      await bridge.rememberWireGuardRegistration(
+        accountId: 'user-a',
+        publicKey: 'enrolment-key',
+        location: location,
+      );
+      final descriptor = {
+        'location_id': 'node-a',
+        'location_name': 'Paris A',
+        'country_code': 'FR',
+        'city': 'Paris',
+      };
+      responses['readWireGuardRegistration'] = descriptor;
+      final result = await bridge.readWireGuardRegistration(
+        accountId: 'user-a',
+      );
+      expect(result?.id, 'node-a');
+      expect(result?.displayName, 'Paris A');
+      expect(result?.supportedProtocols, {VpnProtocol.wireGuard});
+      expect(calls.first.method, 'rememberWireGuardRegistration');
+      expect(calls.first.arguments, {
+        'account_id': 'user-a',
+        'public_key': 'enrolment-key',
+        ...descriptor,
+      });
+      expect(calls.last.arguments, {'account_id': 'user-a'});
+      _expectNoFreeStorageKeys(calls);
+    },
+  );
 
   test('AmneziaWG enrolment and release cross the channel', () async {
     expect(await store.readAmneziaRelease(userId: 'user-a'), isFalse);
@@ -772,10 +800,9 @@ void main() {
     expect(await store.readStoredSessionIsPendingAdmission(), isFalse);
     responses['storageReadSessionBinding'] = null;
     expect(await store.readStoredSessionIsPendingAdmission(), isFalse);
-    expect(
-      calls.map((MethodCall call) => call.method).toSet(),
-      <String>{'storageReadSessionBinding'},
-    );
+    expect(calls.map((MethodCall call) => call.method).toSet(), <String>{
+      'storageReadSessionBinding',
+    });
   });
 
   test('an older bridge falls back to the marker of pending writes', () async {
@@ -1167,7 +1194,6 @@ void main() {
           'rpc.connectCachedWireGuard',
         ]),
       );
-      expect(stages, isNot(contains('rpc.other')));
       final String output = lines.join('\n');
       for (final String secret in <String>[uuid, publicKey, 'user-a']) {
         expect(output, isNot(contains(secret)));

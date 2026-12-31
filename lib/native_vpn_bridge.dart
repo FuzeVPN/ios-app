@@ -1575,8 +1575,10 @@ class NativeVpnBridge
     'value': value,
   });
 
+  // Method names are constants of this file, never data: they reach the timing
+  // log as they are.
   Future<T?> _invoke<T>(String method, [Object? arguments]) =>
-      ConnectionTiming.measure(_timingRpcStage(method), () async {
+      ConnectionTiming.measure('rpc.$method', () async {
         Object? tracedArguments = arguments;
         final traceId = ConnectionTiming.currentId;
         if (traceId != null && (arguments == null || arguments is Map)) {
@@ -1621,103 +1623,6 @@ class NativeVpnBridge
       );
     }
   }
-
-  // This allowlist prevents a future dynamic RPC name becoming a log payload.
-  String _timingRpcStage(String method) => switch (method) {
-    'getState' ||
-    'getSystemVpnProtection' ||
-    'getDiagnosticMetadata' ||
-    'getDiagnosticSnapshot' ||
-    'exportDiagnosticReport' ||
-    'openVpnSettings' ||
-    'disconnectByUser' ||
-    'prepareTunnelRequest' ||
-    'setAppRequest' ||
-    'getVpnDisclosureStatus' ||
-    'requestVpnPermission' ||
-    'getOrCreateWireGuardPublicKey' ||
-    'readWireGuardRegistration' ||
-    'rememberWireGuardRegistration' ||
-    'renewRevokedWireGuardKey' ||
-    'getOrCreateAmneziaPublicKey' ||
-    'connectAmneziaWg' ||
-    'clearAmneziaIdentity' ||
-    'getOrCreateOpenVpnCsr' ||
-    'getOpenVpnCertificateStatus' ||
-    'deferOpenVpnProfileRequests' ||
-    'connectWireGuard' ||
-    'cacheWireGuardProfile' ||
-    'cacheAmneziaProfile' ||
-    'hasCachedProfile' ||
-    'readPreparedTarget' ||
-    'discardPreparedProfile' ||
-    'connectPreparedProfile' ||
-    'connectCachedWireGuard' ||
-    'connectOpenVpn' ||
-    'disconnect' ||
-    'markOpenVpnRelease' ||
-    'clearOpenVpnIdentity' ||
-    'getOpenVpnRevocation' ||
-    'cleanRevokedOpenVpnIdentity' ||
-    'clearAccountIdentity' ||
-    'setNotificationLocale' ||
-    'storageReadSession' ||
-    'storageReadSessionBinding' ||
-    'storageWritePendingSession' ||
-    'storageWriteAccountSession' ||
-    'storageReadGuestCredential' ||
-    'storageWriteGuestCredential' ||
-    'storageReadPendingGuestCredential' ||
-    'storageWritePendingGuestCredential' ||
-    'storageClearGuestCredentials' ||
-    'storageReadGuestAutoResume' ||
-    'storageWriteGuestAutoResume' ||
-    'storageReadGuestOnboardingCompleted' ||
-    'storageWriteGuestOnboardingCompleted' ||
-    'storageReplaceGuestSession' ||
-    'sessionUpgrade' ||
-    'sessionEnsureFresh' ||
-    'sessionLogout' ||
-    'storageClearSession' ||
-    'storageResetCorruptStore' ||
-    'storageReadCurrentDevice' ||
-    'storageWriteCurrentDevice' ||
-    'storageClearCurrentDevice' ||
-    'storageReadAmneziaRelease' ||
-    'storageWriteAmneziaRelease' ||
-    'storageReadLocationMigration' ||
-    'storageWriteLocationMigration' ||
-    'storageClearLocationMigration' ||
-    'storageReadStartupPreferences' ||
-    'storageReadThemeMode' ||
-    'storageWriteThemeMode' ||
-    'storageReadEnrollmentState' ||
-    'storageWriteEnrollmentState' ||
-    'storageReadReviewPrompt' ||
-    'storageWriteReviewPrompt' ||
-    'requestInAppReview' ||
-    'anotherVpnActive' ||
-    'storageReadExcludedApps' ||
-    'storageWriteExcludedApps' ||
-    'listLaunchableApps' ||
-    'getAppIcon' ||
-    'storageReadLocale' ||
-    'storageWriteLocale' ||
-    'storageReadProtocol' ||
-    'storageWriteProtocol' ||
-    'storageReadLocation' ||
-    'storageWriteLocation' ||
-    'storageReadAutomaticDiagnostics' ||
-    'storageWriteAutomaticDiagnostics' ||
-    'storageReadVerificationNeeded' ||
-    'storageWriteVerificationNeeded' ||
-    'stealthEngine' ||
-    'storageImportStealthEntries' ||
-    'stealthStatus' ||
-    'storageClearStealthEntries' ||
-    'networkReachability' => 'rpc.$method',
-    _ => 'rpc.other',
-  };
 
   String _stablePlatformCode(String value) =>
       RegExp(r'^[a-z0-9_]{1,64}$').hasMatch(value)
