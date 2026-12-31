@@ -86,9 +86,6 @@ class AppLocalizationsYo extends AppLocalizations {
   String get nav_account => 'Àkántì';
 
   @override
-  String get nav_devices => 'Àwọn ẹ̀rọ';
-
-  @override
   String get nav_settings => 'Ìṣètò';
 
   @override
@@ -237,9 +234,6 @@ class AppLocalizationsYo extends AppLocalizations {
 
   @override
   String get connection_subtitle => 'Ẹ yan ibi kan, lẹ́yìn náà ẹ tan VPN yín.';
-
-  @override
-  String get connection_prepare => 'Ṣé ẹ ti ṣetán láti sopọ̀?';
 
   @override
   String get connection_advancedOptions => 'Àwọn àṣàyàn ìlọsíwájú';
@@ -492,23 +486,10 @@ class AppLocalizationsYo extends AppLocalizations {
       'Pípa ohun èlò náà kò dá VPN dúró. Láti dá a dúró, ẹ lo Gé àsopọ̀.';
 
   @override
-  String get locations_none => 'Kò sí ibi kankan tí a lè lò lọ́wọ́lọ́wọ́.';
-
-  @override
   String get locations_available => 'Ẹ yan ibi tí ẹ fẹ́ lò tókàn.';
 
   @override
   String get locations_selected => 'Ibi tí a yàn';
-
-  @override
-  String get locations_select => 'Yan ibi yìí';
-
-  @override
-  String get locations_lockedTunnel => 'Ẹ gé àsopọ̀ VPN láti yí ibi padà.';
-
-  @override
-  String get locations_lockedMigration =>
-      'Ẹ dúró títí yíyí ibi padà yóò fi parí.';
 
   @override
   String get devices_title => 'Àwọn ẹ̀rọ yín';
@@ -602,18 +583,6 @@ class AppLocalizationsYo extends AppLocalizations {
   String get language_system => 'Èdè ẹ̀rọ';
 
   @override
-  String get language_fr => 'Français';
-
-  @override
-  String get language_en => 'English';
-
-  @override
-  String get language_es => 'Español';
-
-  @override
-  String get language_de => 'Deutsch';
-
-  @override
   String get dialog_removeDevice => 'Ṣé ẹ fẹ́ yọ ẹ̀rọ yìí kúrò?';
 
   @override
@@ -657,56 +626,15 @@ class AppLocalizationsYo extends AppLocalizations {
   String get notice_close => 'Pa ìfiránṣẹ́ yìí';
 
   @override
-  String get notice_sessionExpired_title => 'Ìgbà ìwọlé ti parí';
-
-  @override
   String get notice_sessionExpired_message =>
       'Ìgbà ìwọlé yín ti parí. Ẹ wọlé lẹ́ẹ̀kan sí i.';
-
-  @override
-  String get notice_connectionFailed_title => 'Àsopọ̀ kùnà';
 
   @override
   String get notice_invalidCredentials_message =>
       'Àdírẹ́sì ímẹ́lì tàbí ọ̀rọ̀ aṣínà kò tọ̀nà.';
 
   @override
-  String get notice_emailVerification_title => 'A nílò ìjẹ́rìísí ímẹ́lì';
-
-  @override
-  String get notice_emailVerification_message =>
-      'Ẹ jẹ́rìí sí àdírẹ́sì ímẹ́lì yín kí ẹ tó ṣàfikún ẹ̀rọ VPN.';
-
-  @override
-  String get notice_rateLimited_title => 'Ìgbìyànjú pọ̀ jù';
-
-  @override
   String get notice_deviceLimit_title => 'Iye ẹ̀rọ ti dé ààlà';
-
-  @override
-  String get notice_deviceLimit_message =>
-      'Ẹ yọ ẹ̀rọ kan tó wà tẹ́lẹ̀ kúrò kí ẹ tó ṣàfikún òmíràn.';
-
-  @override
-  String get notice_identityRenewal_title => 'Ìdánimọ̀ VPN nílò ìsọdọ̀tun';
-
-  @override
-  String get notice_identityRenewal_message =>
-      'A ti yọ ìdánimọ̀ yìí kúrò. Ẹ ṣẹ̀dá ìdánimọ̀ tuntun lórí ẹ̀rọ yìí.';
-
-  @override
-  String get notice_migrationPending_title => 'Yíyí ibi padà ń lọ lọ́wọ́';
-
-  @override
-  String get notice_migrationPending_message =>
-      'Yíyí ibi padà kan ti ń lọ lọ́wọ́ tẹ́lẹ̀.';
-
-  @override
-  String get notice_migrationBlocked_title => 'Yíyí ibi padà ti dí';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      'Yíyí ibi padà nílò ìdásí olùpín. Ẹ tún gbìyànjú lẹ́yìn ìgbà díẹ̀ tàbí kí ẹ kàn sí ẹgbẹ́ atìlẹ́yìn.';
 
   @override
   String get notice_targetUnavailable_title => 'Olùpín kò sí fún ìgbà díẹ̀';
@@ -716,42 +644,11 @@ class AppLocalizationsYo extends AppLocalizations {
       'Olùpín yìí kò sí fún ìgbà díẹ̀.';
 
   @override
-  String get notice_networkUnavailable_title => 'Àsopọ̀ Íńtánẹ́ẹ̀tì kò sí';
-
-  @override
-  String get notice_networkUnavailable_message =>
-      'Ẹ ṣàyẹ̀wò àsopọ̀ yín, lẹ́yìn náà ẹ tún gbìyànjú.';
-
-  @override
   String get notice_permissionDenied_title => 'A kọ̀ ìyọ̀ǹda VPN';
 
   @override
   String get notice_permissionDenied_message =>
       'Ẹ tún bẹ̀rẹ̀ àsopọ̀ náà, kí ẹ sì gbà ìbéèrè ìyọ̀ǹda Android.';
-
-  @override
-  String get notice_wireguardTimeout_title => 'Olùpín kò dáhùn';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'Àsopọ̀ WireGuard gba àkókò jù. Ẹ tún gbìyànjú tàbí ẹ yan ibi mìíràn.';
-
-  @override
-  String get notice_tlsFailed_title => 'A kọ̀ àsopọ̀ ààbò';
-
-  @override
-  String get notice_tlsFailed_message =>
-      'Olùpín kò gba àsopọ̀ OpenVPN. Ẹ tún gbìyànjú. Tí ìṣòro náà bá tún wà, ẹ ṣe àyẹ̀wò.';
-
-  @override
-  String get notice_tunRejected_title => 'Android kọ̀ atọ́kun VPN';
-
-  @override
-  String get notice_tunRejected_message =>
-      'Android kọ̀ ìṣètò nẹ́tíwọ́ọ̀kì tí OpenVPN béèrè.';
-
-  @override
-  String get notice_openvpnStart_title => 'OpenVPN kò lè bẹ̀rẹ̀';
 
   @override
   String get notice_openvpnStart_message =>
@@ -761,9 +658,6 @@ class AppLocalizationsYo extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return 'Kóòdù àyẹ̀wò: $code';
   }
-
-  @override
-  String get notice_generic_title => 'Àsopọ̀ VPN kùnà';
 
   @override
   String get notice_generic_message =>
@@ -1456,10 +1350,6 @@ class AppLocalizationsYo extends AppLocalizations {
   String get protection_dialogTitle => 'Ṣètò ààbò nẹ́tíwọ́ọ̀kì';
 
   @override
-  String get protection_dialogMessage =>
-      'Android ń ṣàkóso VPN nígbà gbogbo àti dídènà àwọn àsopọ̀ láìsí VPN. Ẹ ṣàyẹ̀wò pé a ti yan FuzeVPN, kí ẹ sì tan dídènà nínú ìṣètò Android.';
-
-  @override
   String get protection_dialogOpen => 'Ṣí ìṣètò';
 
   @override
@@ -1653,16 +1543,6 @@ class AppLocalizationsYo extends AppLocalizations {
       'Lọ́wọ́lọ́wọ́, a kò gba P2P láàyè lórí olùpín kankan.';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count ibi',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => 'A kò rí ibi kankan';
 
   @override
@@ -1716,18 +1596,6 @@ class AppLocalizationsYo extends AppLocalizations {
 
   @override
   String get diagnostics_heading => 'Lóye ìṣòro àsopọ̀';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': 'Ó wà',
-      'pending': 'Ń múra sílẹ̀',
-      'revoked': 'A ti yọ kúrò',
-      'expired': 'Ó ti parí',
-      'other': 'Ipò kò sí',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => 'A kò fi àṣàyàn pamọ́';
@@ -1904,9 +1772,6 @@ class AppLocalizationsYo extends AppLocalizations {
   String get locations_automaticSelection => 'Yíyàn aládàáṣe';
 
   @override
-  String get locations_cities => 'Àwọn ìlú';
-
-  @override
   String get locations_servers => 'Àwọn olùpín';
 
   @override
@@ -2010,9 +1875,6 @@ class AppLocalizationsYo extends AppLocalizations {
 
   @override
   String get billing_subscribe => 'Forúkọsílẹ̀';
-
-  @override
-  String get billing_choosePlan => 'Ẹ yan ètò láti tẹ̀síwájú.';
 
   @override
   String get billing_monthly => 'Oṣooṣù';
@@ -2226,10 +2088,6 @@ class AppLocalizationsYo extends AppLocalizations {
       'Rírà yìí ti so mọ́ àkántì FuzeVPN kan. Ẹ wọlé sí àkántì yẹn láti lo ìforúkọsílẹ̀ yín.';
 
   @override
-  String get guest_signOutWarning =>
-      'Ẹ lè rí ìforúkọsílẹ̀ yín padà nípa mímú àwọn ohun tí ẹ rà padà pẹ̀lú àkántì Google Play kan náà.';
-
-  @override
   String get guest_profileUnavailable =>
       'Àkántì yín ti so pọ̀ tẹ́lẹ̀. Ẹ wọlé láti wo àti ṣàkóso àwọn àlàyé yín.';
 
@@ -2282,9 +2140,6 @@ class AppLocalizationsYo extends AppLocalizations {
       'Ẹ yan ìforúkọsílẹ̀ láti mú VPN yín ṣiṣẹ́.';
 
   @override
-  String get welcome_viewPlans => 'Wo àwọn ètò';
-
-  @override
   String get google_continue => 'Tẹ̀síwájú pẹ̀lú Google';
 
   @override
@@ -2334,9 +2189,6 @@ class AppLocalizationsYo extends AppLocalizations {
   String get google_confirmEmail => 'Jẹ́rìí sí kóòdù náà';
 
   @override
-  String get google_restart => 'Yan àkántì Google mìíràn';
-
-  @override
   String get google_resume => 'Ṣàyẹ̀wò ìgbìyànjú yìí';
 
   @override
@@ -2364,9 +2216,6 @@ class AppLocalizationsYo extends AppLocalizations {
       'A kò lè jẹ́rìí sí ìfagilé náà. Ẹ tún gbìyànjú láti fagilé kí ẹ tó kúrò lórí ìbòjú yìí.';
 
   @override
-  String get google_cancelled => 'A ti fagilé ìwọlé pẹ̀lú Google.';
-
-  @override
   String get google_selecting => 'Ẹ yan àkántì Google yín…';
 
   @override
@@ -2375,10 +2224,6 @@ class AppLocalizationsYo extends AppLocalizations {
   @override
   String get google_emailUnavailable =>
       'A kò lè fi ímẹ́lì ìjẹ́rìísí ránṣẹ́. Ẹ tún gbìyànjú lẹ́yìn ìgbà díẹ̀.';
-
-  @override
-  String get google_emailSent =>
-      'A ti fi ímẹ́lì ìjẹ́rìísí ránṣẹ́. Ẹ ṣàyẹ̀wò àpótí ímẹ́lì yín.';
 
   @override
   String get google_rateLimited => 'Ẹ jọ̀wọ́ dúró díẹ̀ kí ẹ tó tún gbìyànjú.';

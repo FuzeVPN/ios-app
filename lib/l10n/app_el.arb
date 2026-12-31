@@ -23,7 +23,6 @@
   "nav_connection": "Σύνδεση",
   "nav_locations": "Τοποθεσίες",
   "nav_account": "Λογαριασμός",
-  "nav_devices": "Συσκευές",
   "nav_settings": "Ρυθμίσεις",
   "action_refresh": "Ανανέωση",
   "auth_tab_login": "Σύνδεση",
@@ -81,7 +80,6 @@
   "passwordReset_send": "Αποστολή συνδέσμου",
   "connection_title": "Η σύνδεσή σας",
   "connection_subtitle": "Επιλέξτε τοποθεσία και, στη συνέχεια, ενεργοποιήστε το VPN.",
-  "connection_prepare": "Είστε έτοιμοι για σύνδεση;",
   "connection_advancedOptions": "Σύνθετες επιλογές",
   "splitTunnel_title": "Εφαρμογές εκτός VPN",
   "splitTunnel_allInVpn": "Όλες οι εφαρμογές χρησιμοποιούν το VPN.",
@@ -155,12 +153,8 @@
   "status_idle": "Αποσυνδεδεμένο",
   "status_idleDetail": "Συνδέστε το VPN για να προστατεύσετε τη σύνδεσή σας.",
   "trust_note": "Το κλείσιμο της εφαρμογής δεν σταματά το VPN. Για να το σταματήσετε, χρησιμοποιήστε την επιλογή Αποσύνδεση.",
-  "locations_none": "Δεν υπάρχουν διαθέσιμες τοποθεσίες αυτή τη στιγμή.",
   "locations_available": "Επιλέξτε την επόμενη τοποθεσία σας.",
   "locations_selected": "Επιλεγμένη τοποθεσία",
-  "locations_select": "Επιλογή αυτής της τοποθεσίας",
-  "locations_lockedTunnel": "Αποσυνδέστε το VPN για να αλλάξετε τοποθεσία.",
-  "locations_lockedMigration": "Περιμένετε να ολοκληρωθεί η αλλαγή τοποθεσίας.",
   "devices_title": "Οι συσκευές σας",
   "devices_used": "{count} / {limit} συσκευές",
   "devices_refresh": "Ανανέωση συσκευών",
@@ -195,10 +189,6 @@
   "theme_light": "Φωτεινό",
   "theme_dark": "Σκοτεινό",
   "language_system": "Γλώσσα συσκευής",
-  "language_fr": "Français",
-  "language_en": "English",
-  "language_es": "Español",
-  "language_de": "Deutsch",
   "dialog_removeDevice": "Να αφαιρεθεί αυτή η συσκευή;",
   "dialog_removeCurrent": "Αυτή η συσκευή θα αποσυνδεθεί από το VPN και θα χάσει την πρόσβαση. Τα δεδομένα σύνδεσης VPN θα αφαιρεθούν αφού το επιβεβαιώσει ο διακομιστής.",
   "dialog_removeOther": "Η πρόσβαση VPN για το «{name}» θα ανακληθεί. Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.",
@@ -212,37 +202,15 @@
   "action_update": "Ενημέρωση",
   "action_signOut": "Αποσύνδεση",
   "notice_close": "Απόρριψη μηνύματος",
-  "notice_sessionExpired_title": "Η συνεδρία έληξε",
   "notice_sessionExpired_message": "Η συνεδρία σας έληξε. Συνδεθείτε ξανά.",
-  "notice_connectionFailed_title": "Η σύνδεση απέτυχε",
   "notice_invalidCredentials_message": "Η διεύθυνση ηλεκτρονικού ταχυδρομείου ή ο κωδικός πρόσβασης είναι λανθασμένος.",
-  "notice_emailVerification_title": "Απαιτείται επιβεβαίωση ηλεκτρονικού ταχυδρομείου",
-  "notice_emailVerification_message": "Επιβεβαιώστε τη διεύθυνση ηλεκτρονικού ταχυδρομείου σας πριν προσθέσετε συσκευή VPN.",
-  "notice_rateLimited_title": "Υπερβολικά πολλές προσπάθειες",
   "notice_deviceLimit_title": "Συμπληρώθηκε το όριο συσκευών",
-  "notice_deviceLimit_message": "Αφαιρέστε μια υπάρχουσα συσκευή πριν προσθέσετε άλλη.",
-  "notice_identityRenewal_title": "Απαιτείται ανανέωση της ταυτότητας VPN",
-  "notice_identityRenewal_message": "Αυτή η ταυτότητα αφαιρέθηκε. Δημιουργήστε μια νέα τοπική ταυτότητα.",
-  "notice_migrationPending_title": "Η αλλαγή τοποθεσίας βρίσκεται σε εξέλιξη",
-  "notice_migrationPending_message": "Μια αλλαγή τοποθεσίας βρίσκεται ήδη σε εξέλιξη.",
-  "notice_migrationBlocked_title": "Η αλλαγή τοποθεσίας αποκλείστηκε",
-  "notice_migrationBlocked_message": "Η αλλαγή τοποθεσίας απαιτεί παρέμβαση στον διακομιστή. Δοκιμάστε ξανά αργότερα ή επικοινωνήστε με την υποστήριξη.",
   "notice_targetUnavailable_title": "Ο διακομιστής δεν είναι προσωρινά διαθέσιμος",
   "notice_targetUnavailable_message": "Αυτός ο διακομιστής δεν είναι προσωρινά διαθέσιμος.",
-  "notice_networkUnavailable_title": "Η σύνδεση στο διαδίκτυο δεν είναι διαθέσιμη",
-  "notice_networkUnavailable_message": "Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.",
   "notice_permissionDenied_title": "Η άδεια VPN απορρίφθηκε",
   "notice_permissionDenied_message": "Ξεκινήστε ξανά τη σύνδεση και αποδεχτείτε το αίτημα άδειας Android.",
-  "notice_wireguardTimeout_title": "Ο διακομιστής δεν ανταποκρίνεται",
-  "notice_wireguardTimeout_message": "Η σύνδεση WireGuard διήρκεσε υπερβολικά. Δοκιμάστε ξανά ή επιλέξτε άλλη τοποθεσία.",
-  "notice_tlsFailed_title": "Η ασφαλής σύνδεση απορρίφθηκε",
-  "notice_tlsFailed_message": "Ο διακομιστής δεν αποδέχτηκε τη σύνδεση OpenVPN. Δοκιμάστε ξανά. Αν το πρόβλημα συνεχιστεί, εκτελέστε διαγνωστικό έλεγχο.",
-  "notice_tunRejected_title": "Το Android απέρριψε τη διεπαφή VPN",
-  "notice_tunRejected_message": "Το Android απέρριψε τη διαμόρφωση δικτύου που ζητήθηκε από το OpenVPN.",
-  "notice_openvpnStart_title": "Το OpenVPN δεν μπόρεσε να ξεκινήσει",
   "notice_openvpnStart_message": "Η μηχανή OpenVPN δεν μπόρεσε να ολοκληρώσει την εκκίνηση. Δοκιμάστε ξανά. Αν το πρόβλημα παραμένει, επικοινωνήστε με την υποστήριξη.",
   "notice_diagnosticCode": "Κωδικός διαγνωστικού ελέγχου: {code}",
-  "notice_generic_title": "Η σύνδεση VPN απέτυχε",
   "notice_generic_message": "Παρουσιάστηκε σφάλμα. Δοκιμάστε ξανά αργότερα.",
   "notice_controller_title": "{code, select, account_created_email_unavailable{Ο λογαριασμός δημιουργήθηκε} password_reset_sent{Το αίτημα επαναφοράς κωδικού πρόσβασης ελήφθη} verification_email_sent{Το μήνυμα επιβεβαίωσης στάλθηκε} location_migration_pending{Η αλλαγή τοποθεσίας βρίσκεται σε εξέλιξη} vpn_sign_in_required{Απαιτείται σύνδεση} protocol_unavailable_at_location{Το πρωτόκολλο δεν είναι διαθέσιμο} vpn_permission_denied{Η άδεια VPN απορρίφθηκε} vpn_permission_other_vpn{Ένα άλλο VPN είναι ενεργό} revoked_identity_device_limit{Συμπληρώθηκε το όριο συσκευών} tunnel_start_unexpected{Δεν ήταν δυνατή η εκκίνηση του VPN} flutter_disconnect_timeout{Η αποσύνδεση δεν επιβεβαιώθηκε} flutter_disconnect_unexpected{Δεν ήταν δυνατή η αποσύνδεση} device_revoked{Η συσκευή αφαιρέθηκε} revoke_unexpected{Δεν ήταν δυνατή η αφαίρεση της συσκευής} identity_renewal_unexpected{Δεν ήταν δυνατή η ανανέωση της ταυτότητας} openvpn_renewal_unexpected{Δεν ήταν δυνατή η ανανέωση του OpenVPN} location_migration_blocked{Η αλλαγή τοποθεσίας αποκλείστηκε} location_migration_slow{Η αλλαγή τοποθεσίας βρίσκεται ακόμη σε εξέλιξη} location_migration_conflict{Η αλλαγή τοποθεσίας χρειάζεται ανανέωση} location_migration_verification_failed{Η αλλαγή τοποθεσίας δεν επιβεβαιώθηκε} location_migration_device_changed{Η συσκευή άλλαξε κατά την αλλαγή τοποθεσίας} tunnel_stop_failed{Η αλλαγή τοποθεσίας δεν είναι διαθέσιμη} device_clock_ahead{Το ρολόι της συσκευής πάει μπροστά} stealth_preference_unavailable{Το Stealth δεν είναι διαθέσιμο} stealth_update_required{Απαιτείται ενημέρωση για το Stealth} other{Η λειτουργία απέτυχε}}",
   "@notice_controller_title": {
@@ -354,7 +322,6 @@
   "protection_unknown": "Έλεγχος προστασίας συστήματος",
   "protection_openSettings": "Άνοιγμα ρυθμίσεων Android",
   "protection_dialogTitle": "Ρύθμιση προστασίας δικτύου",
-  "protection_dialogMessage": "Το Android διαχειρίζεται το VPN σε μόνιμη λειτουργία και τον αποκλεισμό συνδέσεων εκτός VPN. Ελέγξτε ότι έχει επιλεγεί το FuzeVPN και ενεργοποιήστε τον αποκλεισμό στις ρυθμίσεις συστήματος.",
   "protection_dialogOpen": "Άνοιγμα ρυθμίσεων",
   "session_systemProtectionNote": "Αν το Android εξακολουθεί να αποκλείει την κίνηση εκτός VPN, ανοίξτε τις ρυθμίσεις συστήματος για να ελέγξετε ή να αλλάξετε αυτή την προστασία.",
   "diagnostics_title": "Διαγνωστικοί έλεγχοι",
@@ -445,7 +412,6 @@
   "locations_p2pBadge": "Επιτρέπεται P2P",
   "locations_noP2p": "Δεν υπάρχουν ακόμα τοποθεσίες P2P",
   "locations_noP2pHint": "Το P2P δεν επιτρέπεται σε κανέναν διακομιστή αυτή τη στιγμή.",
-  "locations_results": "{count, plural, one{{count} τοποθεσία} other{{count} τοποθεσίες}}",
   "locations_noResults": "Δεν βρέθηκαν τοποθεσίες",
   "locations_noResultsHint": "Δοκιμάστε άλλη πόλη ή χώρα.",
   "locations_noFavorites": "Οι αγαπημένες σας, πάντα κοντά σας",
@@ -462,13 +428,6 @@
   "settings_help": "Χρειάζεστε βοήθεια;",
   "settings_about": "Σχετικά με το FuzeVPN",
   "diagnostics_heading": "Κατανόηση προβλήματος σύνδεσης",
-  "@locations_results": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "@locations_addFavorite": {
     "placeholders": {
       "name": {
@@ -479,14 +438,6 @@
   "@locations_removeFavorite": {
     "placeholders": {
       "name": {
-        "type": "String"
-      }
-    }
-  },
-  "devices_profileStatus": "{status, select, active{Διαθέσιμο} pending{Προετοιμασία} revoked{Αφαιρέθηκε} expired{Έληξε} other{Η κατάσταση δεν είναι διαθέσιμη}}",
-  "@devices_profileStatus": {
-    "placeholders": {
-      "status": {
         "type": "String"
       }
     }
@@ -553,7 +504,6 @@
     }
   },
   "locations_automaticSelection": "Αυτόματη επιλογή",
-  "locations_cities": "Πόλεις",
   "locations_servers": "Διακομιστές",
   "locations_viewCities": "Προβολή πόλεων στο {name}",
   "@locations_viewCities": {
@@ -633,7 +583,6 @@
   "billing_title": "Fuze Premium",
   "billing_subtitle": "Επιλέξτε τη συνδρομή VPN σας.",
   "billing_subscribe": "Εγγραφή",
-  "billing_choosePlan": "Επιλέξτε ένα πρόγραμμα για να συνεχίσετε.",
   "billing_monthly": "Μηνιαίο",
   "billing_yearly": "Ετήσιο",
   "billing_continue": "Συνέχεια με το Google Play",
@@ -700,7 +649,6 @@
   "guest_activationDescription": "Η συνδρομή σου είναι έτοιμη. Χρησιμοποίησε το VPN και δημιούργησε λογαριασμό όποτε θέλεις.",
   "guest_useVpn": "Χρήση του VPN μου",
   "guest_loginRequired": "Αυτή η αγορά είναι ήδη συνδεδεμένη με λογαριασμό FuzeVPN. Συνδέσου σε αυτόν για να αποκτήσεις πρόσβαση στη συνδρομή σου.",
-  "guest_signOutWarning": "Μπορείς να ανακτήσεις τη συνδρομή επαναφέροντας τις αγορές με τον ίδιο λογαριασμό Google Play.",
   "guest_profileUnavailable": "Ο λογαριασμός σου είναι ήδη συνδεδεμένος. Συνδέσου για να δεις και να διαχειριστείς τα στοιχεία σου.",
   "billing_acceptance": "Συνεχίζοντας, αποδέχεσαι τους Όρους χρήσης και την Πολιτική απορρήτου.",
   "guest_verifyEmailReminder": "Επιβεβαίωσε τη διεύθυνση email για να ασφαλίσεις τον λογαριασμό σου. Μπορείς να συνεχίσεις να χρησιμοποιείς το VPN.",
@@ -714,7 +662,6 @@
   "guest_claimError": "Δεν ήταν δυνατή η δημιουργία του λογαριασμού σου. Μπορείς να συνεχίσεις να χρησιμοποιείς το VPN και να δοκιμάσεις ξανά αργότερα.",
   "guest_secureStorageError": "Δεν ήταν δυνατή η ασφαλής αποθήκευση της συνεδρίας σου σε αυτή τη συσκευή. Δοκίμασε ξανά.",
   "guest_premiumRequired": "Επίλεξε μια συνδρομή για να ενεργοποιήσεις το VPN σου.",
-  "welcome_viewPlans": "Δες τα προγράμματα",
   "google_continue": "Συνέχεια με Google",
   "google_or": "ή",
   "google_title": "Ο λογαριασμός σας FuzeVPN",
@@ -730,7 +677,6 @@
   "google_emailInstructions": "Ανοίξτε το email του FuzeVPN και εισαγάγετε τον κωδικό επιβεβαίωσης.",
   "google_emailCode": "Κωδικός επιβεβαίωσης email",
   "google_confirmEmail": "Επιβεβαίωση κωδικού",
-  "google_restart": "Επιλογή άλλου λογαριασμού Google",
   "google_resume": "Έλεγχος αυτής της προσπάθειας",
   "google_unavailable": "Η σύνδεση Google δεν είναι διαθέσιμη. Μπορείτε να χρησιμοποιήσετε email και κωδικό.",
   "google_expired": "Αυτή η προσπάθεια έληξε. Ακυρώστε την και ξεκινήστε ξανά.",
@@ -738,11 +684,9 @@
   "google_error": "Η σύνδεση Google απέτυχε. Δοκιμάστε ξανά· η τρέχουσα πρόσβαση διατηρείται.",
   "google_uncertain": "Το αποτέλεσμα δεν επιβεβαιώθηκε. Ελέγξτε την προσπάθεια ή ακυρώστε την πριν ξεκινήσετε ξανά.",
   "google_cancelFailed": "Η ακύρωση δεν επιβεβαιώθηκε. Δοκιμάστε να ακυρώσετε ξανά πριν φύγετε από αυτή την οθόνη.",
-  "google_cancelled": "Η σύνδεση Google ακυρώθηκε.",
   "google_selecting": "Επιλέξτε τον λογαριασμό σας Google…",
   "google_verifying": "Έλεγχος λογαριασμού…",
   "google_emailUnavailable": "Το email επιβεβαίωσης δεν στάλθηκε. Δοκιμάστε αργότερα.",
-  "google_emailSent": "Στάλθηκε email επιβεβαίωσης. Ελέγξτε τα εισερχόμενα.",
   "google_rateLimited": "Περιμένετε πριν δοκιμάσετε ξανά.",
   "google_busy": "Το Google δεν είναι διαθέσιμο όσο εκτελείται άλλη λειτουργία (σύνδεση VPN, λογαριασμός ή επισκέπτης). Δοκιμάστε ξανά μόλις ολοκληρωθεί· η τρέχουσα πρόσβασή σας διατηρείται.",
   "google_invalidPassword": "Ο κωδικός FuzeVPN είναι λανθασμένος. Ο τρέχων λογαριασμός διατηρείται.",

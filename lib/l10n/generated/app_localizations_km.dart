@@ -85,9 +85,6 @@ class AppLocalizationsKm extends AppLocalizations {
   String get nav_account => 'គណនី';
 
   @override
-  String get nav_devices => 'ឧបករណ៍';
-
-  @override
   String get nav_settings => 'ការកំណត់';
 
   @override
@@ -233,9 +230,6 @@ class AppLocalizationsKm extends AppLocalizations {
 
   @override
   String get connection_subtitle => 'សូមជ្រើសរើសទីតាំងមួយ ហើយបើក VPN របស់អ្នក។';
-
-  @override
-  String get connection_prepare => 'ត្រៀមខ្លួនភ្ជាប់ហើយឬនៅ?';
 
   @override
   String get connection_advancedOptions => 'ជម្រើសកម្រិតខ្ពស់';
@@ -492,22 +486,10 @@ class AppLocalizationsKm extends AppLocalizations {
       'ការបិទកម្មវិធីមិនបញ្ឈប់ VPN ទេ។ ដើម្បីបញ្ឈប់ សូមចុច ផ្តាច់។';
 
   @override
-  String get locations_none => 'បច្ចុប្បន្នមិនមានទីតាំងណាអាចប្រើបានទេ។';
-
-  @override
   String get locations_available => 'ជ្រើសរើសទីតាំងបន្ទាប់របស់អ្នក។';
 
   @override
   String get locations_selected => 'ទីតាំងដែលបានជ្រើសរើស';
-
-  @override
-  String get locations_select => 'ជ្រើសរើសទីតាំងនេះ';
-
-  @override
-  String get locations_lockedTunnel => 'សូមផ្តាច់ VPN ដើម្បីប្តូរទីតាំង។';
-
-  @override
-  String get locations_lockedMigration => 'សូមរង់ចាំឱ្យការប្តូរទីតាំងបញ្ចប់។';
 
   @override
   String get devices_title => 'ឧបករណ៍របស់អ្នក';
@@ -601,18 +583,6 @@ class AppLocalizationsKm extends AppLocalizations {
   String get language_system => 'ភាសាឧបករណ៍';
 
   @override
-  String get language_fr => 'Français';
-
-  @override
-  String get language_en => 'English';
-
-  @override
-  String get language_es => 'Español';
-
-  @override
-  String get language_de => 'Deutsch';
-
-  @override
   String get dialog_removeDevice => 'ដកឧបករណ៍នេះចេញមែនទេ?';
 
   @override
@@ -656,56 +626,15 @@ class AppLocalizationsKm extends AppLocalizations {
   String get notice_close => 'បិទសារ';
 
   @override
-  String get notice_sessionExpired_title => 'វគ្គបានផុតកំណត់';
-
-  @override
   String get notice_sessionExpired_message =>
       'វគ្គរបស់អ្នកបានផុតកំណត់។ សូមចូលគណនីម្តងទៀត។';
-
-  @override
-  String get notice_connectionFailed_title => 'ការតភ្ជាប់បរាជ័យ';
 
   @override
   String get notice_invalidCredentials_message =>
       'អាសយដ្ឋានអ៊ីមែល ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ។';
 
   @override
-  String get notice_emailVerification_title => 'ត្រូវបញ្ជាក់អាសយដ្ឋានអ៊ីមែល';
-
-  @override
-  String get notice_emailVerification_message =>
-      'សូមបញ្ជាក់អាសយដ្ឋានអ៊ីមែលរបស់អ្នក មុនពេលបន្ថែមឧបករណ៍ VPN។';
-
-  @override
-  String get notice_rateLimited_title => 'ការព្យាយាមច្រើនដងពេក';
-
-  @override
   String get notice_deviceLimit_title => 'ឈានដល់ដែនកំណត់ឧបករណ៍ហើយ';
-
-  @override
-  String get notice_deviceLimit_message =>
-      'សូមដកឧបករណ៍ដែលមានស្រាប់ចេញ មុនពេលបន្ថែមឧបករណ៍មួយទៀត។';
-
-  @override
-  String get notice_identityRenewal_title => 'ត្រូវបង្កើតអត្តសញ្ញាណ VPN ថ្មី';
-
-  @override
-  String get notice_identityRenewal_message =>
-      'អត្តសញ្ញាណនេះត្រូវបានដកចេញ។ សូមបង្កើតអត្តសញ្ញាណថ្មីនៅលើឧបករណ៍។';
-
-  @override
-  String get notice_migrationPending_title => 'កំពុងប្តូរទីតាំង';
-
-  @override
-  String get notice_migrationPending_message =>
-      'ការប្តូរទីតាំងកំពុងដំណើរការរួចហើយ។';
-
-  @override
-  String get notice_migrationBlocked_title => 'ការប្តូរទីតាំងត្រូវបានទប់ស្កាត់';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      'ការប្តូរទីតាំងត្រូវការអន្តរាគមន៍ពីផ្នែកម៉ាស៊ីនមេ។ សូមព្យាយាមម្តងទៀតនៅពេលក្រោយ ឬទាក់ទងផ្នែកជំនួយ។';
 
   @override
   String get notice_targetUnavailable_title =>
@@ -716,42 +645,11 @@ class AppLocalizationsKm extends AppLocalizations {
       'ម៉ាស៊ីនមេនេះមិនអាចប្រើបានជាបណ្តោះអាសន្នទេ។';
 
   @override
-  String get notice_networkUnavailable_title => 'គ្មានការតភ្ជាប់អ៊ីនធឺណិត';
-
-  @override
-  String get notice_networkUnavailable_message =>
-      'សូមពិនិត្យការតភ្ជាប់របស់អ្នក ហើយព្យាយាមម្តងទៀត។';
-
-  @override
   String get notice_permissionDenied_title => 'ការអនុញ្ញាត VPN ត្រូវបានបដិសេធ';
 
   @override
   String get notice_permissionDenied_message =>
       'សូមចាប់ផ្តើមការតភ្ជាប់ឡើងវិញ ហើយទទួលយកសំណើអនុញ្ញាត Android។';
-
-  @override
-  String get notice_wireguardTimeout_title => 'ម៉ាស៊ីនមេមិនឆ្លើយតប';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'ការតភ្ជាប់ WireGuard ចំណាយពេលយូរពេក។ សូមព្យាយាមម្តងទៀត ឬជ្រើសរើសទីតាំងផ្សេង។';
-
-  @override
-  String get notice_tlsFailed_title => 'ការតភ្ជាប់សុវត្ថិភាពត្រូវបានបដិសេធ';
-
-  @override
-  String get notice_tlsFailed_message =>
-      'ម៉ាស៊ីនមេមិនបានទទួលយកការតភ្ជាប់ OpenVPN ទេ។ សូមព្យាយាមម្តងទៀត។ បើបញ្ហានៅតែបន្ត សូមធ្វើរោគវិនិច្ឆ័យ។';
-
-  @override
-  String get notice_tunRejected_title => 'Android បានបដិសេធចំណុចប្រទាក់ VPN';
-
-  @override
-  String get notice_tunRejected_message =>
-      'Android បានបដិសេធការកំណត់បណ្តាញដែល OpenVPN បានស្នើសុំ។';
-
-  @override
-  String get notice_openvpnStart_title => 'OpenVPN មិនអាចចាប់ផ្តើមបានទេ';
 
   @override
   String get notice_openvpnStart_message =>
@@ -761,9 +659,6 @@ class AppLocalizationsKm extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return 'លេខកូដរោគវិនិច្ឆ័យ៖ $code';
   }
-
-  @override
-  String get notice_generic_title => 'ការតភ្ជាប់ VPN បរាជ័យ';
 
   @override
   String get notice_generic_message =>
@@ -1465,10 +1360,6 @@ class AppLocalizationsKm extends AppLocalizations {
   String get protection_dialogTitle => 'រៀបចំការការពារបណ្តាញ';
 
   @override
-  String get protection_dialogMessage =>
-      'Android គ្រប់គ្រង VPN បើកជានិច្ច និងការទប់ស្កាត់ការតភ្ជាប់នៅក្រៅ VPN។ សូមពិនិត្យមើលថា FuzeVPN ត្រូវបានជ្រើសរើស ហើយបើកការទប់ស្កាត់ក្នុងការកំណត់ប្រព័ន្ធ។';
-
-  @override
   String get protection_dialogOpen => 'បើកការកំណត់';
 
   @override
@@ -1662,16 +1553,6 @@ class AppLocalizationsKm extends AppLocalizations {
       'បច្ចុប្បន្ន P2P មិនត្រូវបានអនុញ្ញាតនៅលើម៉ាស៊ីនមេណាមួយទេ។';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count ទីតាំង',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => 'រកមិនឃើញទីតាំងទេ';
 
   @override
@@ -1725,18 +1606,6 @@ class AppLocalizationsKm extends AppLocalizations {
 
   @override
   String get diagnostics_heading => 'ស្វែងយល់អំពីបញ្ហាការតភ្ជាប់';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': 'អាចប្រើបាន',
-      'pending': 'កំពុងរៀបចំ',
-      'revoked': 'ត្រូវបានដកចេញ',
-      'expired': 'បានផុតកំណត់',
-      'other': 'មិនមានស្ថានភាព',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => 'ការកំណត់មិនបានរក្សាទុក';
@@ -1916,9 +1785,6 @@ class AppLocalizationsKm extends AppLocalizations {
   String get locations_automaticSelection => 'ការជ្រើសរើសដោយស្វ័យប្រវត្តិ';
 
   @override
-  String get locations_cities => 'ទីក្រុង';
-
-  @override
   String get locations_servers => 'ម៉ាស៊ីនមេ';
 
   @override
@@ -2021,9 +1887,6 @@ class AppLocalizationsKm extends AppLocalizations {
 
   @override
   String get billing_subscribe => 'ជាវ';
-
-  @override
-  String get billing_choosePlan => 'សូមជ្រើសរើសគម្រោង ដើម្បីបន្ត។';
 
   @override
   String get billing_monthly => 'ប្រចាំខែ';
@@ -2238,10 +2101,6 @@ class AppLocalizationsKm extends AppLocalizations {
       'ការទិញនេះត្រូវបានភ្ជាប់ទៅគណនី FuzeVPN រួចហើយ។ សូមចូលគណនីនោះ ដើម្បីចូលប្រើការជាវរបស់អ្នក។';
 
   @override
-  String get guest_signOutWarning =>
-      'អ្នកអាចទទួលបានការជាវរបស់អ្នកមកវិញ ដោយស្តារការទិញជាមួយគណនី Google Play ដូចគ្នា។';
-
-  @override
   String get guest_profileUnavailable =>
       'គណនីរបស់អ្នកត្រូវបានភ្ជាប់រួចហើយ។ សូមចូលគណនី ដើម្បីមើល និងគ្រប់គ្រងព័ត៌មានលម្អិតរបស់អ្នក។';
 
@@ -2294,9 +2153,6 @@ class AppLocalizationsKm extends AppLocalizations {
       'សូមជ្រើសរើសការជាវ ដើម្បីធ្វើឱ្យ VPN របស់អ្នកសកម្ម។';
 
   @override
-  String get welcome_viewPlans => 'មើលគម្រោង';
-
-  @override
   String get google_continue => 'បន្តជាមួយ Google';
 
   @override
@@ -2346,9 +2202,6 @@ class AppLocalizationsKm extends AppLocalizations {
   String get google_confirmEmail => 'បញ្ជាក់លេខកូដ';
 
   @override
-  String get google_restart => 'ជ្រើសរើសគណនី Google ផ្សេង';
-
-  @override
   String get google_resume => 'ពិនិត្យការព្យាយាមនេះ';
 
   @override
@@ -2376,9 +2229,6 @@ class AppLocalizationsKm extends AppLocalizations {
       'មិនអាចបញ្ជាក់ការបោះបង់បានទេ។ សូមព្យាយាមបោះបង់ម្តងទៀត មុនពេលចាកចេញពីអេក្រង់នេះ។';
 
   @override
-  String get google_cancelled => 'បានបោះបង់ការចូលគណនី Google។';
-
-  @override
   String get google_selecting => 'សូមជ្រើសរើសគណនី Google របស់អ្នក…';
 
   @override
@@ -2387,10 +2237,6 @@ class AppLocalizationsKm extends AppLocalizations {
   @override
   String get google_emailUnavailable =>
       'មិនអាចផ្ញើអ៊ីមែលបញ្ជាក់បានទេ។ សូមព្យាយាមម្តងទៀតនៅពេលក្រោយ។';
-
-  @override
-  String get google_emailSent =>
-      'បានផ្ញើអ៊ីមែលបញ្ជាក់ហើយ។ សូមពិនិត្យប្រអប់សំបុត្ររបស់អ្នក។';
 
   @override
   String get google_rateLimited => 'សូមរង់ចាំមុនពេលព្យាយាមម្តងទៀត។';

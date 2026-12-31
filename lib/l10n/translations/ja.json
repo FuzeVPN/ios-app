@@ -25,7 +25,6 @@
     "nav_connection": "接続",
     "nav_locations": "場所",
     "nav_account": "アカウント",
-    "nav_devices": "デバイス",
     "nav_settings": "設定",
     "action_refresh": "更新",
     "auth_tab_login": "サインイン",
@@ -83,7 +82,6 @@
     "passwordReset_send": "リンクを送信",
     "connection_title": "接続",
     "connection_subtitle": "場所を選択してから、VPNをオンにしてください。",
-    "connection_prepare": "接続の準備はできましたか？",
     "connection_advancedOptions": "詳細オプション",
     "splitTunnel_title": "VPN外のアプリ",
     "splitTunnel_allInVpn": "すべてのアプリがVPNを使用しています。",
@@ -157,12 +155,8 @@
     "status_idle": "切断済み",
     "status_idleDetail": "接続を保護するにはVPNに接続してください。",
     "trust_note": "アプリを閉じてもVPNは停止しません。停止するには「切断」を使用してください。",
-    "locations_none": "現在利用できる場所はありません。",
     "locations_available": "次の場所を選択してください。",
     "locations_selected": "選択中の場所",
-    "locations_select": "この場所を選択",
-    "locations_lockedTunnel": "場所を変更するにはVPNを切断してください。",
-    "locations_lockedMigration": "場所の変更が完了するまでお待ちください。",
     "devices_title": "デバイス",
     "devices_used": "{count} / {limit}台のデバイス",
     "devices_refresh": "デバイスを更新",
@@ -197,10 +191,6 @@
     "theme_light": "ライト",
     "theme_dark": "ダーク",
     "language_system": "デバイスの言語",
-    "language_fr": "Français",
-    "language_en": "English",
-    "language_es": "Español",
-    "language_de": "Deutsch",
     "dialog_removeDevice": "このデバイスを削除しますか？",
     "dialog_removeCurrent": "このデバイスはVPNから切断され、アクセスできなくなります。サーバーが確認した後、VPN接続データが削除されます。",
     "dialog_removeOther": "「{name}」のVPNアクセスを取り消します。この操作は元に戻せません。",
@@ -214,37 +204,15 @@
     "action_update": "更新",
     "action_signOut": "サインアウト",
     "notice_close": "メッセージを閉じる",
-    "notice_sessionExpired_title": "セッションの有効期限が切れました",
     "notice_sessionExpired_message": "セッションの有効期限が切れました。もう一度サインインしてください。",
-    "notice_connectionFailed_title": "接続に失敗しました",
     "notice_invalidCredentials_message": "メールアドレスまたはパスワードが正しくありません。",
-    "notice_emailVerification_title": "メールの確認が必要です",
-    "notice_emailVerification_message": "VPNデバイスを追加する前に、メールアドレスを確認してください。",
-    "notice_rateLimited_title": "試行回数が多すぎます",
     "notice_deviceLimit_title": "デバイス上限に達しました",
-    "notice_deviceLimit_message": "別のデバイスを追加する前に、既存のデバイスを削除してください。",
-    "notice_identityRenewal_title": "VPN IDの更新が必要です",
-    "notice_identityRenewal_message": "このIDは削除されました。新しいローカルIDを作成してください。",
-    "notice_migrationPending_title": "場所を変更しています",
-    "notice_migrationPending_message": "場所の変更はすでに進行中です。",
-    "notice_migrationBlocked_title": "場所の変更がブロックされました",
-    "notice_migrationBlocked_message": "場所の変更にはサーバー側の対応が必要です。後でもう一度試すか、サポートに連絡してください。",
     "notice_targetUnavailable_title": "サーバーを一時的に利用できません",
     "notice_targetUnavailable_message": "このサーバーは一時的に利用できません。",
-    "notice_networkUnavailable_title": "インターネット接続を利用できません",
-    "notice_networkUnavailable_message": "接続を確認して、もう一度試してください。",
     "notice_permissionDenied_title": "VPN権限が拒否されました",
     "notice_permissionDenied_message": "接続をもう一度開始し、Androidの権限リクエストを承認してください。",
-    "notice_wireguardTimeout_title": "サーバーが応答していません",
-    "notice_wireguardTimeout_message": "WireGuard接続に時間がかかりすぎました。もう一度試すか、別の場所を選択してください。",
-    "notice_tlsFailed_title": "安全な接続が拒否されました",
-    "notice_tlsFailed_message": "サーバーがOpenVPN接続を受け付けませんでした。もう一度試してください。問題が続く場合は、診断を実行してください。",
-    "notice_tunRejected_title": "AndroidがVPNインターフェースを拒否しました",
-    "notice_tunRejected_message": "AndroidがOpenVPNから要求されたネットワーク設定を拒否しました。",
-    "notice_openvpnStart_title": "OpenVPNを起動できませんでした",
     "notice_openvpnStart_message": "OpenVPNエンジンの起動を完了できませんでした。もう一度試してください。問題が解決しない場合は、サポートに連絡してください。",
     "notice_diagnosticCode": "診断コード：{code}",
-    "notice_generic_title": "VPN接続に失敗しました",
     "notice_generic_message": "エラーが発生しました。後でもう一度試してください。",
     "notice_controller_title": "{code, select, account_created_email_unavailable{アカウントを作成しました} password_reset_sent{パスワードリセットのリクエストを受け付けました} verification_email_sent{確認メールを送信しました} location_migration_pending{場所を変更しています} vpn_sign_in_required{サインインが必要です} protocol_unavailable_at_location{プロトコルを利用できません} vpn_permission_denied{VPN権限が拒否されました} vpn_permission_other_vpn{別のVPNが有効です} revoked_identity_device_limit{デバイス上限に達しました} tunnel_start_unexpected{VPNを起動できませんでした} flutter_disconnect_timeout{切断を確認できません} flutter_disconnect_unexpected{切断できませんでした} device_revoked{デバイスを削除しました} revoke_unexpected{デバイスを削除できませんでした} identity_renewal_unexpected{IDを更新できませんでした} openvpn_renewal_unexpected{OpenVPNを更新できませんでした} location_migration_blocked{場所の変更がブロックされました} location_migration_slow{場所の変更がまだ進行中です} location_migration_conflict{場所の変更には更新が必要です} location_migration_verification_failed{場所の変更を確認できません} location_migration_device_changed{場所の変更中にデバイスが変更されました} tunnel_stop_failed{場所を変更できません} device_clock_ahead{端末の時計が進んでいます} stealth_preference_unavailable{Stealth は利用できません} stealth_update_required{Stealth にはアップデートが必要です} other{操作に失敗しました}}",
     "@notice_controller_title": {
@@ -356,7 +324,6 @@
     "protection_unknown": "システム保護を確認",
     "protection_openSettings": "Androidの設定を開く",
     "protection_dialogTitle": "ネットワーク保護を設定",
-    "protection_dialogMessage": "Androidは常時接続VPNと、VPN外の接続のブロックを管理します。FuzeVPNが選択されていることを確認し、システム設定でブロックを有効にしてください。",
     "protection_dialogOpen": "設定を開く",
     "session_systemProtectionNote": "AndroidがVPN外の通信をブロックし続けている場合は、システム設定を開いてこの保護を確認または変更してください。",
     "diagnostics_title": "診断",
@@ -447,7 +414,6 @@
     "locations_p2pBadge": "P2P 可",
     "locations_noP2p": "P2P 対応の場所はまだありません",
     "locations_noP2pHint": "現在、P2P を許可しているサーバーはありません。",
-    "locations_results": "{count, plural, one{場所{count}件} other{場所{count}件}}",
     "locations_noResults": "場所が見つかりません",
     "locations_noResultsHint": "別の都市または国を試してください。",
     "locations_noFavorites": "お気に入りをすぐに利用できます",
@@ -464,13 +430,6 @@
     "settings_help": "お困りですか？",
     "settings_about": "FuzeVPNについて",
     "diagnostics_heading": "接続の問題を理解する",
-    "@locations_results": {
-      "placeholders": {
-        "count": {
-          "type": "int"
-        }
-      }
-    },
     "@locations_addFavorite": {
       "placeholders": {
         "name": {
@@ -481,14 +440,6 @@
     "@locations_removeFavorite": {
       "placeholders": {
         "name": {
-          "type": "String"
-        }
-      }
-    },
-    "devices_profileStatus": "{status, select, active{利用可能} pending{準備中} revoked{削除済み} expired{期限切れ} other{ステータスを利用できません}}",
-    "@devices_profileStatus": {
-      "placeholders": {
-        "status": {
           "type": "String"
         }
       }
@@ -555,7 +506,6 @@
       }
     },
     "locations_automaticSelection": "自動選択",
-    "locations_cities": "都市",
     "locations_servers": "サーバー",
     "locations_viewCities": "{name}の都市を見る",
     "@locations_viewCities": {
@@ -635,7 +585,6 @@
     "billing_title": "Fuze Premium",
     "billing_subtitle": "VPNのサブスクリプションを選択してください。",
     "billing_subscribe": "登録する",
-    "billing_choosePlan": "続行するにはプランを選択してください。",
     "billing_monthly": "月額",
     "billing_yearly": "年額",
     "billing_continue": "Google Playで続行",
@@ -702,7 +651,6 @@
     "guest_activationDescription": "サブスクリプションの準備ができました。VPNを利用し、アカウントはいつでも作成できます。",
     "guest_useVpn": "VPNを利用する",
     "guest_loginRequired": "この購入はすでにFuzeVPNアカウントに連携されています。そのアカウントにログインしてサブスクリプションを利用してください。",
-    "guest_signOutWarning": "同じGoogle Playアカウントで購入を復元すると、サブスクリプションを復旧できます。",
     "guest_profileUnavailable": "アカウントはすでに連携されています。ログインして情報を表示・管理してください。",
     "billing_acceptance": "続行すると、利用規約とプライバシーポリシーに同意したことになります。",
     "guest_verifyEmailReminder": "アカウントを保護するため、メールアドレスを確認してください。VPNは引き続き利用できます。",
@@ -716,7 +664,6 @@
     "guest_claimError": "アカウントを作成できませんでした。VPNは引き続き利用できます。アカウント作成は後で再試行してください。",
     "guest_secureStorageError": "この端末でセッションを安全に保存できませんでした。再試行してください。",
     "guest_premiumRequired": "VPNを有効にするには、サブスクリプションを選んでください。",
-    "welcome_viewPlans": "プランを見る",
     "google_continue": "Google で続行",
     "google_or": "または",
     "google_title": "FuzeVPN アカウント",
@@ -732,7 +679,6 @@
     "google_emailInstructions": "FuzeVPN からのメールを開き、確認コードを入力してください。",
     "google_emailCode": "メール確認コード",
     "google_confirmEmail": "コードを確認",
-    "google_restart": "別の Google アカウントを選ぶ",
     "google_resume": "この操作を確認",
     "google_unavailable": "Google ログインを利用できません。メールとパスワードを使用できます。",
     "google_expired": "この操作の有効期限が切れました。キャンセルしてやり直してください。",
@@ -740,11 +686,9 @@
     "google_error": "Google ログインに失敗しました。再試行してください。現在のアクセスは保持されます。",
     "google_uncertain": "結果を確認できませんでした。この操作を確認するか、キャンセルしてからやり直してください。",
     "google_cancelFailed": "キャンセルを確認できませんでした。この画面を離れる前にキャンセルを再試行してください。",
-    "google_cancelled": "Google ログインをキャンセルしました。",
     "google_selecting": "Google アカウントを選んでください…",
     "google_verifying": "アカウントを確認中…",
     "google_emailUnavailable": "確認メールを送信できませんでした。後でもう一度お試しください。",
-    "google_emailSent": "確認メールを送信しました。受信トレイを確認してください。",
     "google_rateLimited": "しばらく待ってから再試行してください。",
     "google_busy": "別の操作（VPN接続、アカウント、ゲスト）の実行中はGoogleを利用できません。完了してからもう一度試してください。現在のアクセスはそのまま維持されます。",
     "google_invalidPassword": "FuzeVPN のパスワードが正しくありません。現在のアカウントは保持されます。",

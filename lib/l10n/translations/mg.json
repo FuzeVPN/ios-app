@@ -25,7 +25,6 @@
     "nav_connection": "Fifandraisana",
     "nav_locations": "Toerana",
     "nav_account": "Kaonty",
-    "nav_devices": "Fitaovana",
     "nav_settings": "Fikirana",
     "action_refresh": "Havaozy",
     "auth_tab_login": "Hiditra",
@@ -83,7 +82,6 @@
     "passwordReset_send": "Alefaso ny rohy",
     "connection_title": "Ny fifandraisanareo",
     "connection_subtitle": "Misafidiana toerana, avy eo alefaso ny VPN.",
-    "connection_prepare": "Vonona hifandray ve?",
     "connection_advancedOptions": "Safidy mandroso",
     "splitTunnel_title": "Fampiharana ivelan’ny VPN",
     "splitTunnel_allInVpn": "Mampiasa ny VPN ny fampiharana rehetra.",
@@ -157,12 +155,8 @@
     "status_idle": "Tsy mifandray",
     "status_idleDetail": "Mifandraisa amin’ny VPN mba hiarovana ny fifandraisanareo.",
     "trust_note": "Tsy mampiato ny VPN ny fanakatonana ny fampiharana. Mba hampiatoana azy, tsindrio ny Hiala.",
-    "locations_none": "Tsy misy toerana azo ampiasaina amin’izao fotoana izao.",
     "locations_available": "Misafidiana ny toerana manaraka.",
     "locations_selected": "Toerana voafidy",
-    "locations_select": "Safidio ity toerana ity",
-    "locations_lockedTunnel": "Ampiato ny VPN mba hiova toerana.",
-    "locations_lockedMigration": "Miandrasa ho vita ny fiovana toerana.",
     "devices_title": "Ny fitaovanareo",
     "devices_used": "{count} / {limit} fitaovana",
     "devices_refresh": "Havaozy ny fitaovana",
@@ -197,10 +191,6 @@
     "theme_light": "Mazava",
     "theme_dark": "Maizina",
     "language_system": "Fitenin’ny fitaovana",
-    "language_fr": "Français",
-    "language_en": "English",
-    "language_es": "Español",
-    "language_de": "Deutsch",
     "dialog_removeDevice": "Hesorina ve ity fitaovana ity?",
     "dialog_removeCurrent": "Hiala amin’ny VPN ity fitaovana ity ary tsy hahazo miditra intsony. Ho esorina ny angon-drakitra momba ny fifandraisana VPN aminy rehefa voamarin’ny mpizara.",
     "dialog_removeOther": "Hofoanana ny fidirana VPN ho an’ny “{name}”. Tsy azo averina izany.",
@@ -214,37 +204,15 @@
     "action_update": "Havaozina",
     "action_signOut": "Hivoaka",
     "notice_close": "Akatony ny hafatra",
-    "notice_sessionExpired_title": "Lany fotoana ny fidirana",
     "notice_sessionExpired_message": "Lany fotoana ny fidirana. Midira indray.",
-    "notice_connectionFailed_title": "Tsy nahomby ny fifandraisana",
     "notice_invalidCredentials_message": "Diso ny adiresy e-mail na ny teny miafina.",
-    "notice_emailVerification_title": "Ilaina ny fanamarinana ny adiresy e-mail",
-    "notice_emailVerification_message": "Hamarino ny adiresy e-mail alohan’ny hampidirana fitaovana VPN.",
-    "notice_rateLimited_title": "Fanandramana betsaka loatra",
     "notice_deviceLimit_title": "Efa feno ny isan’ny fitaovana",
-    "notice_deviceLimit_message": "Esory fitaovana iray alohan’ny hampidirana iray hafa.",
-    "notice_identityRenewal_title": "Tsy maintsy havaozina ny fanamarinan-tena VPN",
-    "notice_identityRenewal_message": "Nesorina ity fanamarinan-tena ity. Mamorona fanamarinan-tena vaovao eo an-toerana.",
-    "notice_migrationPending_title": "Mandeha ny fiovana toerana",
-    "notice_migrationPending_message": "Efa misy fiovana toerana mandeha.",
-    "notice_migrationBlocked_title": "Voasakana ny fiovana toerana",
-    "notice_migrationBlocked_message": "Mitaky fitsabahan’ny mpizara ny fiovana toerana. Andramo indray any aoriana na mifandraisa amin’ny fanohanana.",
     "notice_targetUnavailable_title": "Tsy azo ampiasaina vonjimaika ny mpizara",
     "notice_targetUnavailable_message": "Tsy azo ampiasaina vonjimaika ity mpizara ity.",
-    "notice_networkUnavailable_title": "Tsy azo ampiasaina ny fifandraisana Internet",
-    "notice_networkUnavailable_message": "Jereo ny fifandraisana ary andramo indray.",
     "notice_permissionDenied_title": "Nolavina ny alalana VPN",
     "notice_permissionDenied_message": "Atombohy indray ny fifandraisana ary ekeno ny fangatahana alalana Android.",
-    "notice_wireguardTimeout_title": "Tsy mamaly ny mpizara",
-    "notice_wireguardTimeout_message": "Naharitra loatra ny fifandraisana WireGuard. Andramo indray na misafidiana toerana hafa.",
-    "notice_tlsFailed_title": "Nolavina ny fifandraisana azo antoka",
-    "notice_tlsFailed_message": "Tsy nanaiky ny fifandraisana OpenVPN ny mpizara. Andramo indray. Raha mitohy ny olana, atombohy ny diagnostika.",
-    "notice_tunRejected_title": "Nolavin’ny Android ny interface VPN",
-    "notice_tunRejected_message": "Nolavin’ny Android ny fanamboarana tambajotra nangatahin’ny OpenVPN.",
-    "notice_openvpnStart_title": "Tsy afaka nanomboka ny OpenVPN",
     "notice_openvpnStart_message": "Tsy vita ny fanombohana ny motera OpenVPN. Andramo indray. Raha mitohy ny olana, mifandraisa amin’ny fanohanana.",
     "notice_diagnosticCode": "Kaody diagnostika: {code}",
-    "notice_generic_title": "Tsy nahomby ny fifandraisana VPN",
     "notice_generic_message": "Nisy hadisoana. Andramo indray any aoriana.",
     "notice_controller_title": "{code, select, account_created_email_unavailable{Voaforona ny kaonty} password_reset_sent{Voaray ny fangatahana hamerina ny teny miafina} verification_email_sent{Nalefa ny e-mail fanamarinana} location_migration_pending{Mandeha ny fiovana toerana} vpn_sign_in_required{Ilaina ny fidirana} protocol_unavailable_at_location{Tsy azo ampiasaina ny protokole} vpn_permission_denied{Nolavina ny alalana VPN} vpn_permission_other_vpn{Misy VPN hafa mavitrika} revoked_identity_device_limit{Efa feno ny isan’ny fitaovana} tunnel_start_unexpected{Tsy afaka nanomboka ny VPN} flutter_disconnect_timeout{Tsy voamarina ny fialana} flutter_disconnect_unexpected{Tsy afaka niala} device_revoked{Nesorina ny fitaovana} revoke_unexpected{Tsy azo esorina ny fitaovana} identity_renewal_unexpected{Tsy azo havaozina ny fanamarinan-tena} openvpn_renewal_unexpected{Tsy azo havaozina ny OpenVPN} location_migration_blocked{Voasakana ny fiovana toerana} location_migration_slow{Mbola mandeha ny fiovana toerana} location_migration_conflict{Mila havaozina ny fiovana toerana} location_migration_verification_failed{Tsy voamarina ny fiovana toerana} location_migration_device_changed{Niova ny fitaovana nandritra ny fiovana toerana} tunnel_stop_failed{Tsy azo atao ny fiovana toerana} device_clock_ahead{Mialoha ny famantaranandro ny fitaovana} stealth_preference_unavailable{Tsy misy ny Stealth} stealth_update_required{Mila fanavaozana ny Stealth} other{Tsy nahomby ny asa}}",
     "@notice_controller_title": {
@@ -356,7 +324,6 @@
     "protection_unknown": "Jereo ny fiarovana ny rafitra",
     "protection_openSettings": "Sokafy ny fikirana Android",
     "protection_dialogTitle": "Amboary ny fiarovana ny tambajotra",
-    "protection_dialogMessage": "Ny Android no mitantana ny VPN mavitrika mandrakariva sy ny fanakanana ny fifandraisana ivelan’ny VPN. Jereo raha voafidy ny FuzeVPN ary alefaso ny fanakanana ao amin’ny fikirana rafitra.",
     "protection_dialogOpen": "Sokafy ny fikirana",
     "session_systemProtectionNote": "Raha mbola manakana ny trafika ivelan’ny VPN ny Android, sokafy ny fikirana rafitra mba hijerena na hanovana ity fiarovana ity.",
     "diagnostics_title": "Diagnostika",
@@ -447,7 +414,6 @@
     "locations_p2pBadge": "Avela ny P2P",
     "locations_noP2p": "Mbola tsy misy toerana P2P",
     "locations_noP2pHint": "Tsy avela amin’ny mpizara rehetra ny P2P amin’izao fotoana izao.",
-    "locations_results": "{count, plural, one{{count} toerana} other{{count} toerana}}",
     "locations_noResults": "Tsy misy toerana hita",
     "locations_noResultsHint": "Andramo tanàna na firenena hafa.",
     "locations_noFavorites": "Ny ankafizinareo, eo akaikinareo",
@@ -464,13 +430,6 @@
     "settings_help": "Mila fanampiana?",
     "settings_about": "Momba ny FuzeVPN",
     "diagnostics_heading": "Fahatakarana olana amin’ny fifandraisana",
-    "@locations_results": {
-      "placeholders": {
-        "count": {
-          "type": "int"
-        }
-      }
-    },
     "@locations_addFavorite": {
       "placeholders": {
         "name": {
@@ -481,14 +440,6 @@
     "@locations_removeFavorite": {
       "placeholders": {
         "name": {
-          "type": "String"
-        }
-      }
-    },
-    "devices_profileStatus": "{status, select, active{Azo ampiasaina} pending{Omanina} revoked{Nesorina} expired{Lany daty} other{Tsy hita ny toetra}}",
-    "@devices_profileStatus": {
-      "placeholders": {
-        "status": {
           "type": "String"
         }
       }
@@ -555,7 +506,6 @@
       }
     },
     "locations_automaticSelection": "Fisafidianana ho azy",
-    "locations_cities": "Tanàna",
     "locations_servers": "Mpizara",
     "locations_viewCities": "Jereo ny tanàna ao amin’ny {name}",
     "@locations_viewCities": {
@@ -635,7 +585,6 @@
     "billing_title": "Fuze Premium",
     "billing_subtitle": "Safidio ny famandrihana VPN.",
     "billing_subscribe": "Hamandrika",
-    "billing_choosePlan": "Safidio drafitra iray mba hanohizana.",
     "billing_monthly": "Isam-bolana",
     "billing_yearly": "Isan-taona",
     "billing_continue": "Hanohy amin’ny Google Play",
@@ -702,7 +651,6 @@
     "guest_activationDescription": "Vonona ny famandrihana. Ampiasao ny VPN ary mamorona kaonty rehefa tianareo.",
     "guest_useVpn": "Hampiasa ny VPN-ko",
     "guest_loginRequired": "Efa mifandray amin’ny kaonty FuzeVPN iray ity fividianana ity. Midira amin’io kaonty io mba hahazoana miditra amin’ny famandrihana.",
-    "guest_signOutWarning": "Afaka mahazo indray ny famandrihana ianareo amin’ny alalan’ny famerenana ny fividianana amin’ny kaonty Google Play mitovy.",
     "guest_profileUnavailable": "Efa mifandray ny kaonty. Midira mba hijerena sy hitantana ny fampahalalanareo.",
     "billing_acceptance": "Raha manohy ianareo, dia manaiky ny Fepetra fampiasana sy ny Politikan’ny tsiambaratelo.",
     "guest_verifyEmailReminder": "Hamarino ny adiresy e-mail mba hiarovana ny kaonty. Afaka mitohy mampiasa ny VPN ianareo.",
@@ -716,7 +664,6 @@
     "guest_claimError": "Tsy voaforona ny kaonty. Afaka mitohy mampiasa ny VPN ianareo ary manandrana indray any aoriana.",
     "guest_secureStorageError": "Tsy azo arovana ny fidirana ao amin’ity fitaovana ity. Andramo indray.",
     "guest_premiumRequired": "Safidio famandrihana iray mba hampandehanana ny VPN.",
-    "welcome_viewPlans": "Jereo ny drafitra",
     "google_continue": "Hanohy amin’ny Google",
     "google_or": "na",
     "google_title": "Ny kaontinareo FuzeVPN",
@@ -732,7 +679,6 @@
     "google_emailInstructions": "Sokafy ny e-mail avy amin’ny FuzeVPN ary ampidiro ny kaody fanamarinana.",
     "google_emailCode": "Kaody fanamarinana ao amin’ny e-mail",
     "google_confirmEmail": "Hamarino ny kaody",
-    "google_restart": "Misafidiana kaonty Google hafa",
     "google_resume": "Jereo ity fanandramana ity",
     "google_unavailable": "Tsy azo ampiasaina ny fidirana amin’ny Google. Afaka mampiasa e-mail sy teny miafina ianareo.",
     "google_expired": "Efa lany fotoana ity fanandramana ity. Foano izany, avy eo atombohy indray.",
@@ -740,11 +686,9 @@
     "google_error": "Tsy nahomby ny fidirana amin’ny Google. Andramo indray; voatahiry ny fidirana ankehitriny.",
     "google_uncertain": "Tsy voamarina ny vokatra. Jereo ity fanandramana ity na foano alohan’ny hanombohana indray.",
     "google_cancelFailed": "Tsy voamarina ny fanafoana. Foano indray alohan’ny hialana amin’ity efijery ity.",
-    "google_cancelled": "Nofoanana ny fidirana amin’ny Google.",
     "google_selecting": "Safidio ny kaonty Google…",
     "google_verifying": "Manamarina ny kaonty…",
     "google_emailUnavailable": "Tsy voalefa ny e-mail fanamarinana. Andramo indray any aoriana.",
-    "google_emailSent": "Voalefa ny e-mail fanamarinana. Jereo ny boaty fandraisana.",
     "google_rateLimited": "Miandrasa kely alohan’ny hanandrana indray, azafady.",
     "google_busy": "Tsy azo ampiasaina ny Google raha mbola mandeha ny asa hafa (fifandraisana VPN, kaonty na vahiny). Andramo indray rehefa vita izany; voatahiry ny fidirana ankehitriny.",
     "google_invalidPassword": "Diso ny teny miafina FuzeVPN. Voatahiry ny kaonty ankehitriny.",

@@ -86,9 +86,6 @@ class AppLocalizationsLv extends AppLocalizations {
   String get nav_account => 'Konts';
 
   @override
-  String get nav_devices => 'Ierīces';
-
-  @override
   String get nav_settings => 'Iestatījumi';
 
   @override
@@ -238,9 +235,6 @@ class AppLocalizationsLv extends AppLocalizations {
   @override
   String get connection_subtitle =>
       'Izvēlieties atrašanās vietu un pēc tam ieslēdziet VPN.';
-
-  @override
-  String get connection_prepare => 'Gatavi savienoties?';
 
   @override
   String get connection_advancedOptions => 'Papildu opcijas';
@@ -498,24 +492,10 @@ class AppLocalizationsLv extends AppLocalizations {
       'Lietotnes aizvēršana neaptur VPN. Lai to apturētu, izmantojiet pogu Atvienot.';
 
   @override
-  String get locations_none => 'Pašlaik nav pieejamu atrašanās vietu.';
-
-  @override
   String get locations_available => 'Izvēlieties nākamo atrašanās vietu.';
 
   @override
   String get locations_selected => 'Izvēlētā atrašanās vieta';
-
-  @override
-  String get locations_select => 'Izvēlēties šo atrašanās vietu';
-
-  @override
-  String get locations_lockedTunnel =>
-      'Lai mainītu atrašanās vietu, atvienojiet VPN.';
-
-  @override
-  String get locations_lockedMigration =>
-      'Pagaidiet, līdz atrašanās vietas maiņa ir pabeigta.';
 
   @override
   String get devices_title => 'Jūsu ierīces';
@@ -608,18 +588,6 @@ class AppLocalizationsLv extends AppLocalizations {
   String get language_system => 'Ierīces valoda';
 
   @override
-  String get language_fr => 'Français';
-
-  @override
-  String get language_en => 'English';
-
-  @override
-  String get language_es => 'Español';
-
-  @override
-  String get language_de => 'Deutsch';
-
-  @override
   String get dialog_removeDevice => 'Noņemt šo ierīci?';
 
   @override
@@ -663,57 +631,15 @@ class AppLocalizationsLv extends AppLocalizations {
   String get notice_close => 'Aizvērt ziņojumu';
 
   @override
-  String get notice_sessionExpired_title => 'Sesija beigusies';
-
-  @override
   String get notice_sessionExpired_message =>
       'Jūsu sesija ir beigusies. Pierakstieties vēlreiz.';
-
-  @override
-  String get notice_connectionFailed_title => 'Neizdevās izveidot savienojumu';
 
   @override
   String get notice_invalidCredentials_message =>
       'E-pasta adrese vai parole ir nepareiza.';
 
   @override
-  String get notice_emailVerification_title =>
-      'Nepieciešams e-pasta apstiprinājums';
-
-  @override
-  String get notice_emailVerification_message =>
-      'Pirms VPN ierīces pievienošanas apstipriniet e-pasta adresi.';
-
-  @override
-  String get notice_rateLimited_title => 'Pārāk daudz mēģinājumu';
-
-  @override
   String get notice_deviceLimit_title => 'Sasniegts ierīču limits';
-
-  @override
-  String get notice_deviceLimit_message =>
-      'Pirms citas ierīces pievienošanas noņemiet esošu ierīci.';
-
-  @override
-  String get notice_identityRenewal_title => 'Jāatjauno VPN identitāte';
-
-  @override
-  String get notice_identityRenewal_message =>
-      'Šī identitāte tika noņemta. Izveidojiet jaunu vietējo identitāti.';
-
-  @override
-  String get notice_migrationPending_title => 'Notiek atrašanās vietas maiņa';
-
-  @override
-  String get notice_migrationPending_message =>
-      'Atrašanās vietas maiņa jau notiek.';
-
-  @override
-  String get notice_migrationBlocked_title => 'Atrašanās vietas maiņa bloķēta';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      'Atrašanās vietas maiņai nepieciešama darbība servera pusē. Mēģiniet vēlāk vai sazinieties ar atbalsta dienestu.';
 
   @override
   String get notice_targetUnavailable_title =>
@@ -724,43 +650,11 @@ class AppLocalizationsLv extends AppLocalizations {
       'Šis serveris īslaicīgi nav pieejams.';
 
   @override
-  String get notice_networkUnavailable_title =>
-      'Interneta savienojums nav pieejams';
-
-  @override
-  String get notice_networkUnavailable_message =>
-      'Pārbaudiet savienojumu un mēģiniet vēlreiz.';
-
-  @override
   String get notice_permissionDenied_title => 'VPN atļauja noraidīta';
 
   @override
   String get notice_permissionDenied_message =>
       'Sāciet savienojumu vēlreiz un apstipriniet Android atļaujas pieprasījumu.';
-
-  @override
-  String get notice_wireguardTimeout_title => 'Serveris neatbild';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'WireGuard savienojuma izveide aizņēma pārāk ilgu laiku. Mēģiniet vēlreiz vai izvēlieties citu atrašanās vietu.';
-
-  @override
-  String get notice_tlsFailed_title => 'Drošais savienojums noraidīts';
-
-  @override
-  String get notice_tlsFailed_message =>
-      'Serveris nepieņēma OpenVPN savienojumu. Mēģiniet vēlreiz. Ja problēma saglabājas, palaidiet diagnostiku.';
-
-  @override
-  String get notice_tunRejected_title => 'Android noraidīja VPN saskarni';
-
-  @override
-  String get notice_tunRejected_message =>
-      'Android noraidīja OpenVPN pieprasīto tīkla konfigurāciju.';
-
-  @override
-  String get notice_openvpnStart_title => 'Neizdevās palaist OpenVPN';
 
   @override
   String get notice_openvpnStart_message =>
@@ -770,9 +664,6 @@ class AppLocalizationsLv extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return 'Diagnostikas kods: $code';
   }
-
-  @override
-  String get notice_generic_title => 'Neizdevās izveidot VPN savienojumu';
 
   @override
   String get notice_generic_message => 'Radās kļūda. Mēģiniet vēlāk.';
@@ -1482,10 +1373,6 @@ class AppLocalizationsLv extends AppLocalizations {
   String get protection_dialogTitle => 'Iestatiet tīkla aizsardzību';
 
   @override
-  String get protection_dialogMessage =>
-      'Android pārvalda vienmēr ieslēgtu VPN un savienojumu bloķēšanu ārpus VPN. Pārliecinieties, ka ir izvēlēts FuzeVPN, un sistēmas iestatījumos ieslēdziet bloķēšanu.';
-
-  @override
   String get protection_dialogOpen => 'Atvērt iestatījumus';
 
   @override
@@ -1676,18 +1563,6 @@ class AppLocalizationsLv extends AppLocalizations {
   String get locations_noP2pHint => 'Pašlaik P2P nav atļauts nevienā serverī.';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count atrašanās vietas',
-      one: '$count atrašanās vieta',
-      zero: '$count atrašanās vietu',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => 'Atrašanās vietas nav atrastas';
 
   @override
@@ -1741,18 +1616,6 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get diagnostics_heading => 'Izprotiet savienojuma problēmu';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': 'Pieejams',
-      'pending': 'Tiek sagatavots',
-      'revoked': 'Noņemts',
-      'expired': 'Beidzies termiņš',
-      'other': 'Statuss nav pieejams',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => 'Iestatījums nav saglabāts';
@@ -1930,9 +1793,6 @@ class AppLocalizationsLv extends AppLocalizations {
   String get locations_automaticSelection => 'Automātiska izvēle';
 
   @override
-  String get locations_cities => 'Pilsētas';
-
-  @override
   String get locations_servers => 'Serveri';
 
   @override
@@ -2042,9 +1902,6 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get billing_subscribe => 'Abonēt';
-
-  @override
-  String get billing_choosePlan => 'Lai turpinātu, izvēlieties plānu.';
 
   @override
   String get billing_monthly => 'Ik mēnesi';
@@ -2259,10 +2116,6 @@ class AppLocalizationsLv extends AppLocalizations {
       'Šis pirkums jau ir saistīts ar FuzeVPN kontu. Lai piekļūtu abonementam, pierakstieties šajā kontā.';
 
   @override
-  String get guest_signOutWarning =>
-      'Abonementu varēsiet atgūt, atjaunojot pirkumus ar to pašu Google Play kontu.';
-
-  @override
   String get guest_profileUnavailable =>
       'Jūsu konts jau ir saistīts. Pierakstieties, lai skatītu un pārvaldītu savu informāciju.';
 
@@ -2315,9 +2168,6 @@ class AppLocalizationsLv extends AppLocalizations {
       'Izvēlieties abonementu, lai aktivizētu VPN.';
 
   @override
-  String get welcome_viewPlans => 'Skatīt plānus';
-
-  @override
   String get google_continue => 'Turpināt ar Google';
 
   @override
@@ -2367,9 +2217,6 @@ class AppLocalizationsLv extends AppLocalizations {
   String get google_confirmEmail => 'Apstiprināt kodu';
 
   @override
-  String get google_restart => 'Izvēlēties citu Google kontu';
-
-  @override
   String get google_resume => 'Pārbaudīt šo mēģinājumu';
 
   @override
@@ -2397,9 +2244,6 @@ class AppLocalizationsLv extends AppLocalizations {
       'Atcelšanu nevarēja apstiprināt. Mēģiniet atcelt vēlreiz, pirms pametat šo ekrānu.';
 
   @override
-  String get google_cancelled => 'Pierakstīšanās ar Google ir atcelta.';
-
-  @override
   String get google_selecting => 'Izvēlieties savu Google kontu…';
 
   @override
@@ -2408,10 +2252,6 @@ class AppLocalizationsLv extends AppLocalizations {
   @override
   String get google_emailUnavailable =>
       'Apstiprinājuma e-pastu neizdevās nosūtīt. Mēģiniet vēlāk.';
-
-  @override
-  String get google_emailSent =>
-      'Apstiprinājuma e-pasts nosūtīts. Pārbaudiet savu iesūtni.';
 
   @override
   String get google_rateLimited => 'Lūdzu, pagaidiet, pirms mēģināt vēlreiz.';

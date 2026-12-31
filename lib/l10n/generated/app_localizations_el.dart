@@ -87,9 +87,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get nav_account => 'Λογαριασμός';
 
   @override
-  String get nav_devices => 'Συσκευές';
-
-  @override
   String get nav_settings => 'Ρυθμίσεις';
 
   @override
@@ -242,9 +239,6 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get connection_subtitle =>
       'Επιλέξτε τοποθεσία και, στη συνέχεια, ενεργοποιήστε το VPN.';
-
-  @override
-  String get connection_prepare => 'Είστε έτοιμοι για σύνδεση;';
 
   @override
   String get connection_advancedOptions => 'Σύνθετες επιλογές';
@@ -502,25 +496,10 @@ class AppLocalizationsEl extends AppLocalizations {
       'Το κλείσιμο της εφαρμογής δεν σταματά το VPN. Για να το σταματήσετε, χρησιμοποιήστε την επιλογή Αποσύνδεση.';
 
   @override
-  String get locations_none =>
-      'Δεν υπάρχουν διαθέσιμες τοποθεσίες αυτή τη στιγμή.';
-
-  @override
   String get locations_available => 'Επιλέξτε την επόμενη τοποθεσία σας.';
 
   @override
   String get locations_selected => 'Επιλεγμένη τοποθεσία';
-
-  @override
-  String get locations_select => 'Επιλογή αυτής της τοποθεσίας';
-
-  @override
-  String get locations_lockedTunnel =>
-      'Αποσυνδέστε το VPN για να αλλάξετε τοποθεσία.';
-
-  @override
-  String get locations_lockedMigration =>
-      'Περιμένετε να ολοκληρωθεί η αλλαγή τοποθεσίας.';
 
   @override
   String get devices_title => 'Οι συσκευές σας';
@@ -615,18 +594,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get language_system => 'Γλώσσα συσκευής';
 
   @override
-  String get language_fr => 'Français';
-
-  @override
-  String get language_en => 'English';
-
-  @override
-  String get language_es => 'Español';
-
-  @override
-  String get language_de => 'Deutsch';
-
-  @override
   String get dialog_removeDevice => 'Να αφαιρεθεί αυτή η συσκευή;';
 
   @override
@@ -670,60 +637,15 @@ class AppLocalizationsEl extends AppLocalizations {
   String get notice_close => 'Απόρριψη μηνύματος';
 
   @override
-  String get notice_sessionExpired_title => 'Η συνεδρία έληξε';
-
-  @override
   String get notice_sessionExpired_message =>
       'Η συνεδρία σας έληξε. Συνδεθείτε ξανά.';
-
-  @override
-  String get notice_connectionFailed_title => 'Η σύνδεση απέτυχε';
 
   @override
   String get notice_invalidCredentials_message =>
       'Η διεύθυνση ηλεκτρονικού ταχυδρομείου ή ο κωδικός πρόσβασης είναι λανθασμένος.';
 
   @override
-  String get notice_emailVerification_title =>
-      'Απαιτείται επιβεβαίωση ηλεκτρονικού ταχυδρομείου';
-
-  @override
-  String get notice_emailVerification_message =>
-      'Επιβεβαιώστε τη διεύθυνση ηλεκτρονικού ταχυδρομείου σας πριν προσθέσετε συσκευή VPN.';
-
-  @override
-  String get notice_rateLimited_title => 'Υπερβολικά πολλές προσπάθειες';
-
-  @override
   String get notice_deviceLimit_title => 'Συμπληρώθηκε το όριο συσκευών';
-
-  @override
-  String get notice_deviceLimit_message =>
-      'Αφαιρέστε μια υπάρχουσα συσκευή πριν προσθέσετε άλλη.';
-
-  @override
-  String get notice_identityRenewal_title =>
-      'Απαιτείται ανανέωση της ταυτότητας VPN';
-
-  @override
-  String get notice_identityRenewal_message =>
-      'Αυτή η ταυτότητα αφαιρέθηκε. Δημιουργήστε μια νέα τοπική ταυτότητα.';
-
-  @override
-  String get notice_migrationPending_title =>
-      'Η αλλαγή τοποθεσίας βρίσκεται σε εξέλιξη';
-
-  @override
-  String get notice_migrationPending_message =>
-      'Μια αλλαγή τοποθεσίας βρίσκεται ήδη σε εξέλιξη.';
-
-  @override
-  String get notice_migrationBlocked_title =>
-      'Η αλλαγή τοποθεσίας αποκλείστηκε';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      'Η αλλαγή τοποθεσίας απαιτεί παρέμβαση στον διακομιστή. Δοκιμάστε ξανά αργότερα ή επικοινωνήστε με την υποστήριξη.';
 
   @override
   String get notice_targetUnavailable_title =>
@@ -734,44 +656,11 @@ class AppLocalizationsEl extends AppLocalizations {
       'Αυτός ο διακομιστής δεν είναι προσωρινά διαθέσιμος.';
 
   @override
-  String get notice_networkUnavailable_title =>
-      'Η σύνδεση στο διαδίκτυο δεν είναι διαθέσιμη';
-
-  @override
-  String get notice_networkUnavailable_message =>
-      'Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.';
-
-  @override
   String get notice_permissionDenied_title => 'Η άδεια VPN απορρίφθηκε';
 
   @override
   String get notice_permissionDenied_message =>
       'Ξεκινήστε ξανά τη σύνδεση και αποδεχτείτε το αίτημα άδειας Android.';
-
-  @override
-  String get notice_wireguardTimeout_title =>
-      'Ο διακομιστής δεν ανταποκρίνεται';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'Η σύνδεση WireGuard διήρκεσε υπερβολικά. Δοκιμάστε ξανά ή επιλέξτε άλλη τοποθεσία.';
-
-  @override
-  String get notice_tlsFailed_title => 'Η ασφαλής σύνδεση απορρίφθηκε';
-
-  @override
-  String get notice_tlsFailed_message =>
-      'Ο διακομιστής δεν αποδέχτηκε τη σύνδεση OpenVPN. Δοκιμάστε ξανά. Αν το πρόβλημα συνεχιστεί, εκτελέστε διαγνωστικό έλεγχο.';
-
-  @override
-  String get notice_tunRejected_title => 'Το Android απέρριψε τη διεπαφή VPN';
-
-  @override
-  String get notice_tunRejected_message =>
-      'Το Android απέρριψε τη διαμόρφωση δικτύου που ζητήθηκε από το OpenVPN.';
-
-  @override
-  String get notice_openvpnStart_title => 'Το OpenVPN δεν μπόρεσε να ξεκινήσει';
 
   @override
   String get notice_openvpnStart_message =>
@@ -781,9 +670,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return 'Κωδικός διαγνωστικού ελέγχου: $code';
   }
-
-  @override
-  String get notice_generic_title => 'Η σύνδεση VPN απέτυχε';
 
   @override
   String get notice_generic_message =>
@@ -1525,10 +1411,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get protection_dialogTitle => 'Ρύθμιση προστασίας δικτύου';
 
   @override
-  String get protection_dialogMessage =>
-      'Το Android διαχειρίζεται το VPN σε μόνιμη λειτουργία και τον αποκλεισμό συνδέσεων εκτός VPN. Ελέγξτε ότι έχει επιλεγεί το FuzeVPN και ενεργοποιήστε τον αποκλεισμό στις ρυθμίσεις συστήματος.';
-
-  @override
   String get protection_dialogOpen => 'Άνοιγμα ρυθμίσεων';
 
   @override
@@ -1724,17 +1606,6 @@ class AppLocalizationsEl extends AppLocalizations {
       'Το P2P δεν επιτρέπεται σε κανέναν διακομιστή αυτή τη στιγμή.';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count τοποθεσίες',
-      one: '$count τοποθεσία',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => 'Δεν βρέθηκαν τοποθεσίες';
 
   @override
@@ -1788,18 +1659,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get diagnostics_heading => 'Κατανόηση προβλήματος σύνδεσης';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': 'Διαθέσιμο',
-      'pending': 'Προετοιμασία',
-      'revoked': 'Αφαιρέθηκε',
-      'expired': 'Έληξε',
-      'other': 'Η κατάσταση δεν είναι διαθέσιμη',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => 'Η προτίμηση δεν αποθηκεύτηκε';
@@ -1979,9 +1838,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get locations_automaticSelection => 'Αυτόματη επιλογή';
 
   @override
-  String get locations_cities => 'Πόλεις';
-
-  @override
   String get locations_servers => 'Διακομιστές';
 
   @override
@@ -2089,9 +1945,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get billing_subscribe => 'Εγγραφή';
-
-  @override
-  String get billing_choosePlan => 'Επιλέξτε ένα πρόγραμμα για να συνεχίσετε.';
 
   @override
   String get billing_monthly => 'Μηνιαίο';
@@ -2308,10 +2161,6 @@ class AppLocalizationsEl extends AppLocalizations {
       'Αυτή η αγορά είναι ήδη συνδεδεμένη με λογαριασμό FuzeVPN. Συνδέσου σε αυτόν για να αποκτήσεις πρόσβαση στη συνδρομή σου.';
 
   @override
-  String get guest_signOutWarning =>
-      'Μπορείς να ανακτήσεις τη συνδρομή επαναφέροντας τις αγορές με τον ίδιο λογαριασμό Google Play.';
-
-  @override
   String get guest_profileUnavailable =>
       'Ο λογαριασμός σου είναι ήδη συνδεδεμένος. Συνδέσου για να δεις και να διαχειριστείς τα στοιχεία σου.';
 
@@ -2364,9 +2213,6 @@ class AppLocalizationsEl extends AppLocalizations {
       'Επίλεξε μια συνδρομή για να ενεργοποιήσεις το VPN σου.';
 
   @override
-  String get welcome_viewPlans => 'Δες τα προγράμματα';
-
-  @override
   String get google_continue => 'Συνέχεια με Google';
 
   @override
@@ -2416,9 +2262,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get google_confirmEmail => 'Επιβεβαίωση κωδικού';
 
   @override
-  String get google_restart => 'Επιλογή άλλου λογαριασμού Google';
-
-  @override
   String get google_resume => 'Έλεγχος αυτής της προσπάθειας';
 
   @override
@@ -2446,9 +2289,6 @@ class AppLocalizationsEl extends AppLocalizations {
       'Η ακύρωση δεν επιβεβαιώθηκε. Δοκιμάστε να ακυρώσετε ξανά πριν φύγετε από αυτή την οθόνη.';
 
   @override
-  String get google_cancelled => 'Η σύνδεση Google ακυρώθηκε.';
-
-  @override
   String get google_selecting => 'Επιλέξτε τον λογαριασμό σας Google…';
 
   @override
@@ -2457,10 +2297,6 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get google_emailUnavailable =>
       'Το email επιβεβαίωσης δεν στάλθηκε. Δοκιμάστε αργότερα.';
-
-  @override
-  String get google_emailSent =>
-      'Στάλθηκε email επιβεβαίωσης. Ελέγξτε τα εισερχόμενα.';
 
   @override
   String get google_rateLimited => 'Περιμένετε πριν δοκιμάσετε ξανά.';

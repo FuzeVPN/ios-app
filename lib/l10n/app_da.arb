@@ -23,7 +23,6 @@
   "nav_connection": "Forbindelse",
   "nav_locations": "Placeringer",
   "nav_account": "Konto",
-  "nav_devices": "Enheder",
   "nav_settings": "Indstillinger",
   "action_refresh": "Opdater",
   "auth_tab_login": "Log ind",
@@ -81,7 +80,6 @@
   "passwordReset_send": "Send link",
   "connection_title": "Din forbindelse",
   "connection_subtitle": "Vælg en placering, og slå derefter din VPN til.",
-  "connection_prepare": "Klar til at oprette forbindelse?",
   "connection_advancedOptions": "Avancerede indstillinger",
   "splitTunnel_title": "Apps uden for VPN",
   "splitTunnel_allInVpn": "Alle apps bruger VPN.",
@@ -155,12 +153,8 @@
   "status_idle": "Ikke forbundet",
   "status_idleDetail": "Opret forbindelse til VPN for at beskytte din forbindelse.",
   "trust_note": "Når du lukker appen, stopper VPN ikke. Brug Afbryd forbindelsen for at stoppe den.",
-  "locations_none": "Ingen placeringer er tilgængelige lige nu.",
   "locations_available": "Vælg din næste placering.",
   "locations_selected": "Valgt placering",
-  "locations_select": "Vælg denne placering",
-  "locations_lockedTunnel": "Afbryd VPN-forbindelsen for at skifte placering.",
-  "locations_lockedMigration": "Vent, indtil skiftet af placering er færdigt.",
   "devices_title": "Dine enheder",
   "devices_used": "{count} / {limit} enheder",
   "devices_refresh": "Opdater enheder",
@@ -195,10 +189,6 @@
   "theme_light": "Lys",
   "theme_dark": "Mørk",
   "language_system": "Enhedens sprog",
-  "language_fr": "Français",
-  "language_en": "English",
-  "language_es": "Español",
-  "language_de": "Deutsch",
   "dialog_removeDevice": "Fjern denne enhed?",
   "dialog_removeCurrent": "Denne enhed afbrydes fra VPN og mister adgangen. Dens VPN-forbindelsesdata fjernes, når serveren har bekræftet det.",
   "dialog_removeOther": "VPN-adgangen for “{name}” tilbagekaldes. Dette kan ikke fortrydes.",
@@ -212,37 +202,15 @@
   "action_update": "Opdater",
   "action_signOut": "Log ud",
   "notice_close": "Afvis meddelelse",
-  "notice_sessionExpired_title": "Sessionen er udløbet",
   "notice_sessionExpired_message": "Din session er udløbet. Log ind igen.",
-  "notice_connectionFailed_title": "Forbindelsen mislykkedes",
   "notice_invalidCredentials_message": "E-mailadressen eller adgangskoden er forkert.",
-  "notice_emailVerification_title": "E-mailbekræftelse påkrævet",
-  "notice_emailVerification_message": "Bekræft din e-mailadresse, før du tilføjer en VPN-enhed.",
-  "notice_rateLimited_title": "For mange forsøg",
   "notice_deviceLimit_title": "Enhedsgrænsen er nået",
-  "notice_deviceLimit_message": "Fjern en eksisterende enhed, før du tilføjer en anden.",
-  "notice_identityRenewal_title": "VPN-identiteten skal fornyes",
-  "notice_identityRenewal_message": "Denne identitet blev fjernet. Opret en ny lokal identitet.",
-  "notice_migrationPending_title": "Skift af placering er i gang",
-  "notice_migrationPending_message": "Et skift af placering er allerede i gang.",
-  "notice_migrationBlocked_title": "Skift af placering blokeret",
-  "notice_migrationBlocked_message": "Skift af placering kræver indgriben fra serveren. Prøv igen senere, eller kontakt support.",
   "notice_targetUnavailable_title": "Serveren er midlertidigt utilgængelig",
   "notice_targetUnavailable_message": "Denne server er midlertidigt utilgængelig.",
-  "notice_networkUnavailable_title": "Internetforbindelsen er utilgængelig",
-  "notice_networkUnavailable_message": "Kontroller din forbindelse, og prøv igen.",
   "notice_permissionDenied_title": "VPN-tilladelse afvist",
   "notice_permissionDenied_message": "Start forbindelsen igen, og accepter Android-tilladelsesanmodningen.",
-  "notice_wireguardTimeout_title": "Serveren svarer ikke",
-  "notice_wireguardTimeout_message": "WireGuard-forbindelsen tog for lang tid. Prøv igen, eller vælg en anden placering.",
-  "notice_tlsFailed_title": "Sikker forbindelse afvist",
-  "notice_tlsFailed_message": "Serveren accepterede ikke OpenVPN-forbindelsen. Prøv igen. Hvis problemet fortsætter, skal du køre en diagnosticering.",
-  "notice_tunRejected_title": "Android afviste VPN-grænsefladen",
-  "notice_tunRejected_message": "Android afviste den netværkskonfiguration, som OpenVPN anmodede om.",
-  "notice_openvpnStart_title": "OpenVPN kunne ikke starte",
   "notice_openvpnStart_message": "OpenVPN-motoren kunne ikke færdiggøre opstarten. Prøv igen. Hvis problemet fortsætter, skal du kontakte support.",
   "notice_diagnosticCode": "Diagnosticeringskode: {code}",
-  "notice_generic_title": "VPN-forbindelsen mislykkedes",
   "notice_generic_message": "Der opstod en fejl. Prøv igen senere.",
   "notice_controller_title": "{code, select, account_created_email_unavailable{Konto oprettet} password_reset_sent{Anmodning om nulstilling af adgangskode modtaget} verification_email_sent{Bekræftelses-e-mail sendt} location_migration_pending{Skift af placering er i gang} vpn_sign_in_required{Login påkrævet} protocol_unavailable_at_location{Protokol ikke tilgængelig} vpn_permission_denied{VPN-tilladelse afvist} vpn_permission_other_vpn{En anden VPN er aktiv} revoked_identity_device_limit{Enhedsgrænsen er nået} tunnel_start_unexpected{VPN kunne ikke starte} flutter_disconnect_timeout{Afbrydelse ikke bekræftet} flutter_disconnect_unexpected{Kunne ikke afbryde forbindelsen} device_revoked{Enhed fjernet} revoke_unexpected{Enheden kunne ikke fjernes} identity_renewal_unexpected{Identiteten kunne ikke fornyes} openvpn_renewal_unexpected{OpenVPN kunne ikke fornyes} location_migration_blocked{Skift af placering blokeret} location_migration_slow{Skift af placering er stadig i gang} location_migration_conflict{Skift af placering skal opdateres} location_migration_verification_failed{Skift af placering ikke bekræftet} location_migration_device_changed{Enheden blev ændret under skift af placering} tunnel_stop_failed{Skift af placering er ikke tilgængeligt} device_clock_ahead{Enhedens ur går for hurtigt} stealth_preference_unavailable{Stealth er ikke tilgængelig} stealth_update_required{Opdatering påkrævet for Stealth} other{Handlingen mislykkedes}}",
   "@notice_controller_title": {
@@ -354,7 +322,6 @@
   "protection_unknown": "Kontroller systembeskyttelsen",
   "protection_openSettings": "Åbn Android-indstillinger",
   "protection_dialogTitle": "Konfigurer netværksbeskyttelse",
-  "protection_dialogMessage": "Android administrerer VPN altid til og blokering af forbindelser uden for VPN. Kontroller, at FuzeVPN er valgt, og aktivér blokering i systemindstillingerne.",
   "protection_dialogOpen": "Åbn indstillinger",
   "session_systemProtectionNote": "Hvis Android stadig blokerer trafik uden for VPN, skal du åbne systemindstillingerne for at kontrollere eller ændre denne beskyttelse.",
   "diagnostics_title": "Diagnosticering",
@@ -445,7 +412,6 @@
   "locations_p2pBadge": "P2P tilladt",
   "locations_noP2p": "Ingen P2P-placeringer endnu",
   "locations_noP2pHint": "P2P er ikke tilladt på nogen server lige nu.",
-  "locations_results": "{count, plural, one{{count} placering} other{{count} placeringer}}",
   "locations_noResults": "Ingen placeringer fundet",
   "locations_noResultsHint": "Prøv en anden by eller et andet land.",
   "locations_noFavorites": "Dine favoritter lige ved hånden",
@@ -462,13 +428,6 @@
   "settings_help": "Har du brug for hjælp?",
   "settings_about": "Om FuzeVPN",
   "diagnostics_heading": "Forstå et forbindelsesproblem",
-  "@locations_results": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "@locations_addFavorite": {
     "placeholders": {
       "name": {
@@ -479,14 +438,6 @@
   "@locations_removeFavorite": {
     "placeholders": {
       "name": {
-        "type": "String"
-      }
-    }
-  },
-  "devices_profileStatus": "{status, select, active{Tilgængelig} pending{Forbereder} revoked{Fjernet} expired{Udløbet} other{Status ikke tilgængelig}}",
-  "@devices_profileStatus": {
-    "placeholders": {
-      "status": {
         "type": "String"
       }
     }
@@ -553,7 +504,6 @@
     }
   },
   "locations_automaticSelection": "Automatisk valg",
-  "locations_cities": "Byer",
   "locations_servers": "Servere",
   "locations_viewCities": "Se byer i {name}",
   "@locations_viewCities": {
@@ -633,7 +583,6 @@
   "billing_title": "Fuze Premium",
   "billing_subtitle": "Vælg dit VPN-abonnement.",
   "billing_subscribe": "Abonner",
-  "billing_choosePlan": "Vælg et abonnement for at fortsætte.",
   "billing_monthly": "Månedligt",
   "billing_yearly": "Årligt",
   "billing_continue": "Fortsæt med Google Play",
@@ -700,7 +649,6 @@
   "guest_activationDescription": "Dit abonnement er klar. Brug din VPN, og opret en konto, når du har lyst.",
   "guest_useVpn": "Brug min VPN",
   "guest_loginRequired": "Dette køb er allerede tilknyttet en FuzeVPN-konto. Log ind på den konto for at bruge dit abonnement.",
-  "guest_signOutWarning": "Du kan få dit abonnement tilbage ved at gendanne køb med den samme Google Play-konto.",
   "guest_profileUnavailable": "Din konto er allerede tilknyttet. Log ind for at se og administrere dine oplysninger.",
   "billing_acceptance": "Ved at fortsætte accepterer du Brugsvilkårene og Privatlivspolitikken.",
   "guest_verifyEmailReminder": "Bekræft din e-mailadresse for at beskytte din konto. Du kan fortsætte med at bruge din VPN.",
@@ -714,7 +662,6 @@
   "guest_claimError": "Din konto kunne ikke oprettes. Du kan fortsætte med at bruge din VPN og prøve igen senere.",
   "guest_secureStorageError": "Din session kunne ikke gemmes sikkert på denne enhed. Prøv igen.",
   "guest_premiumRequired": "Vælg et abonnement for at aktivere din VPN.",
-  "welcome_viewPlans": "Se abonnementer",
   "google_continue": "Fortsæt med Google",
   "google_or": "eller",
   "google_title": "Din FuzeVPN-konto",
@@ -730,7 +677,6 @@
   "google_emailInstructions": "Åbn mailen fra FuzeVPN og indtast bekræftelseskoden.",
   "google_emailCode": "Bekræftelseskode fra mail",
   "google_confirmEmail": "Bekræft koden",
-  "google_restart": "Vælg en anden Google-konto",
   "google_resume": "Kontrollér dette forsøg",
   "google_unavailable": "Google-login er ikke tilgængeligt. Du kan bruge e-mail og adgangskode.",
   "google_expired": "Dette forsøg er udløbet. Annuller det og begynd igen.",
@@ -738,11 +684,9 @@
   "google_error": "Google-login mislykkedes. Prøv igen; din nuværende adgang bevares.",
   "google_uncertain": "Resultatet kunne ikke bekræftes. Kontrollér forsøget eller annuller før du begynder igen.",
   "google_cancelFailed": "Annulleringen kunne ikke bekræftes. Prøv at annullere igen, før du forlader skærmen.",
-  "google_cancelled": "Google-login annulleret.",
   "google_selecting": "Vælg din Google-konto…",
   "google_verifying": "Kontrollerer din konto…",
   "google_emailUnavailable": "Bekræftelsesmailen kunne ikke sendes. Prøv senere.",
-  "google_emailSent": "Bekræftelsesmail sendt. Kontrollér din indbakke.",
   "google_rateLimited": "Vent før du prøver igen.",
   "google_busy": "Google er ikke tilgængeligt, mens en anden handling er i gang (VPN-forbindelse, konto eller gæst). Prøv igen, når den er færdig; din nuværende adgang bevares.",
   "google_invalidPassword": "FuzeVPN-adgangskoden er forkert. Din nuværende konto bevares.",

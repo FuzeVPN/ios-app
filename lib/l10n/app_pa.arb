@@ -23,7 +23,6 @@
   "nav_connection": "ਕਨੈਕਸ਼ਨ",
   "nav_locations": "ਟਿਕਾਣੇ",
   "nav_account": "ਖਾਤਾ",
-  "nav_devices": "ਡੀਵਾਈਸਾਂ",
   "nav_settings": "ਸੈਟਿੰਗਾਂ",
   "action_refresh": "ਤਾਜ਼ਾ ਕਰੋ",
   "auth_tab_login": "ਸਾਈਨ ਇਨ ਕਰੋ",
@@ -81,7 +80,6 @@
   "passwordReset_send": "ਲਿੰਕ ਭੇਜੋ",
   "connection_title": "ਤੁਹਾਡਾ ਕਨੈਕਸ਼ਨ",
   "connection_subtitle": "ਟਿਕਾਣਾ ਚੁਣੋ, ਫਿਰ ਆਪਣਾ VPN ਚਾਲੂ ਕਰੋ।",
-  "connection_prepare": "ਕਨੈਕਟ ਕਰਨ ਲਈ ਤਿਆਰ ਹੋ?",
   "connection_advancedOptions": "ਉੱਨਤ ਵਿਕਲਪ",
   "splitTunnel_title": "VPN ਤੋਂ ਬਾਹਰ ਦੀਆਂ ਐਪਾਂ",
   "splitTunnel_allInVpn": "ਸਾਰੀਆਂ ਐਪਾਂ VPN ਵਰਤਦੀਆਂ ਹਨ।",
@@ -155,12 +153,8 @@
   "status_idle": "ਡਿਸਕਨੈਕਟ ਹੋਇਆ",
   "status_idleDetail": "ਆਪਣੇ ਕਨੈਕਸ਼ਨ ਦੀ ਸੁਰੱਖਿਆ ਲਈ VPN ਕਨੈਕਟ ਕਰੋ।",
   "trust_note": "ਐਪ ਬੰਦ ਕਰਨ ਨਾਲ VPN ਬੰਦ ਨਹੀਂ ਹੁੰਦਾ। ਇਸ ਨੂੰ ਬੰਦ ਕਰਨ ਲਈ “ਡਿਸਕਨੈਕਟ ਕਰੋ” ਦੀ ਵਰਤੋਂ ਕਰੋ।",
-  "locations_none": "ਇਸ ਵੇਲੇ ਕੋਈ ਟਿਕਾਣਾ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।",
   "locations_available": "ਆਪਣਾ ਅਗਲਾ ਟਿਕਾਣਾ ਚੁਣੋ।",
   "locations_selected": "ਚੁਣਿਆ ਗਿਆ ਟਿਕਾਣਾ",
-  "locations_select": "ਇਹ ਟਿਕਾਣਾ ਚੁਣੋ",
-  "locations_lockedTunnel": "ਟਿਕਾਣਾ ਬਦਲਣ ਲਈ VPN ਡਿਸਕਨੈਕਟ ਕਰੋ।",
-  "locations_lockedMigration": "ਟਿਕਾਣਾ ਬਦਲਣਾ ਮੁਕੰਮਲ ਹੋਣ ਦੀ ਉਡੀਕ ਕਰੋ।",
   "devices_title": "ਤੁਹਾਡੇ ਡੀਵਾਈਸ",
   "devices_used": "{count} / {limit} ਡੀਵਾਈਸ",
   "devices_refresh": "ਡੀਵਾਈਸ ਤਾਜ਼ਾ ਕਰੋ",
@@ -195,10 +189,6 @@
   "theme_light": "ਲਾਈਟ",
   "theme_dark": "ਡਾਰਕ",
   "language_system": "ਡੀਵਾਈਸ ਦੀ ਭਾਸ਼ਾ",
-  "language_fr": "Français",
-  "language_en": "English",
-  "language_es": "Español",
-  "language_de": "Deutsch",
   "dialog_removeDevice": "ਕੀ ਇਹ ਡੀਵਾਈਸ ਹਟਾਉਣਾ ਹੈ?",
   "dialog_removeCurrent": "ਇਹ ਡੀਵਾਈਸ VPN ਤੋਂ ਡਿਸਕਨੈਕਟ ਹੋ ਜਾਵੇਗਾ ਅਤੇ ਇਸ ਦੀ ਪਹੁੰਚ ਖ਼ਤਮ ਹੋ ਜਾਵੇਗੀ। ਸਰਵਰ ਦੀ ਪੁਸ਼ਟੀ ਤੋਂ ਬਾਅਦ ਇਸ ਦਾ VPN ਕਨੈਕਸ਼ਨ ਡੇਟਾ ਹਟਾ ਦਿੱਤਾ ਜਾਵੇਗਾ।",
   "dialog_removeOther": "“{name}” ਦੀ VPN ਪਹੁੰਚ ਰੱਦ ਕਰ ਦਿੱਤੀ ਜਾਵੇਗੀ। ਇਸ ਕਾਰਵਾਈ ਨੂੰ ਵਾਪਸ ਨਹੀਂ ਲਿਆ ਜਾ ਸਕਦਾ।",
@@ -212,37 +202,15 @@
   "action_update": "ਅੱਪਡੇਟ ਕਰੋ",
   "action_signOut": "ਸਾਈਨ ਆਉਟ ਕਰੋ",
   "notice_close": "ਸੁਨੇਹਾ ਬੰਦ ਕਰੋ",
-  "notice_sessionExpired_title": "ਸੈਸ਼ਨ ਦੀ ਮਿਆਦ ਪੁੱਗ ਗਈ",
   "notice_sessionExpired_message": "ਤੁਹਾਡੇ ਸੈਸ਼ਨ ਦੀ ਮਿਆਦ ਪੁੱਗ ਗਈ ਹੈ। ਦੁਬਾਰਾ ਸਾਈਨ ਇਨ ਕਰੋ।",
-  "notice_connectionFailed_title": "ਕਨੈਕਸ਼ਨ ਅਸਫ਼ਲ ਰਿਹਾ",
   "notice_invalidCredentials_message": "ਈਮੇਲ ਪਤਾ ਜਾਂ ਪਾਸਵਰਡ ਗ਼ਲਤ ਹੈ।",
-  "notice_emailVerification_title": "ਈਮੇਲ ਦੀ ਪੁਸ਼ਟੀ ਲੋੜੀਂਦੀ ਹੈ",
-  "notice_emailVerification_message": "VPN ਡੀਵਾਈਸ ਜੋੜਨ ਤੋਂ ਪਹਿਲਾਂ ਆਪਣੇ ਈਮੇਲ ਪਤੇ ਦੀ ਪੁਸ਼ਟੀ ਕਰੋ।",
-  "notice_rateLimited_title": "ਬਹੁਤ ਸਾਰੀਆਂ ਕੋਸ਼ਿਸ਼ਾਂ",
   "notice_deviceLimit_title": "ਡੀਵਾਈਸ ਦੀ ਹੱਦ ਪੂਰੀ ਹੋ ਗਈ",
-  "notice_deviceLimit_message": "ਕੋਈ ਹੋਰ ਡੀਵਾਈਸ ਜੋੜਨ ਤੋਂ ਪਹਿਲਾਂ ਕੋਈ ਮੌਜੂਦਾ ਡੀਵਾਈਸ ਹਟਾਓ।",
-  "notice_identityRenewal_title": "VPN ਪਛਾਣ ਨਵਿਆਉਣੀ ਲਾਜ਼ਮੀ ਹੈ",
-  "notice_identityRenewal_message": "ਇਹ ਪਛਾਣ ਹਟਾ ਦਿੱਤੀ ਗਈ ਸੀ। ਇੱਕ ਨਵੀਂ ਸਥਾਨਕ ਪਛਾਣ ਬਣਾਓ।",
-  "notice_migrationPending_title": "ਟਿਕਾਣਾ ਬਦਲਣ ਦੀ ਪ੍ਰਕਿਰਿਆ ਜਾਰੀ ਹੈ",
-  "notice_migrationPending_message": "ਟਿਕਾਣਾ ਬਦਲਣ ਦੀ ਪ੍ਰਕਿਰਿਆ ਪਹਿਲਾਂ ਹੀ ਜਾਰੀ ਹੈ।",
-  "notice_migrationBlocked_title": "ਟਿਕਾਣਾ ਬਦਲਣਾ ਰੋਕਿਆ ਗਿਆ",
-  "notice_migrationBlocked_message": "ਟਿਕਾਣਾ ਬਦਲਣ ਲਈ ਸਰਵਰ ਵੱਲੋਂ ਦਖ਼ਲ ਦੀ ਲੋੜ ਹੈ। ਬਾਅਦ ਵਿੱਚ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜਾਂ ਸਹਾਇਤਾ ਨਾਲ ਸੰਪਰਕ ਕਰੋ।",
   "notice_targetUnavailable_title": "ਸਰਵਰ ਅਸਥਾਈ ਤੌਰ ’ਤੇ ਉਪਲਬਧ ਨਹੀਂ",
   "notice_targetUnavailable_message": "ਇਹ ਸਰਵਰ ਅਸਥਾਈ ਤੌਰ ’ਤੇ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।",
-  "notice_networkUnavailable_title": "ਇੰਟਰਨੈੱਟ ਕਨੈਕਸ਼ਨ ਉਪਲਬਧ ਨਹੀਂ",
-  "notice_networkUnavailable_message": "ਆਪਣਾ ਕਨੈਕਸ਼ਨ ਜਾਂਚੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
   "notice_permissionDenied_title": "VPN ਇਜਾਜ਼ਤ ਨਹੀਂ ਦਿੱਤੀ ਗਈ",
   "notice_permissionDenied_message": "ਕਨੈਕਸ਼ਨ ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ ਅਤੇ Android ਦੀ ਇਜਾਜ਼ਤ ਬੇਨਤੀ ਸਵੀਕਾਰ ਕਰੋ।",
-  "notice_wireguardTimeout_title": "ਸਰਵਰ ਜਵਾਬ ਨਹੀਂ ਦੇ ਰਿਹਾ",
-  "notice_wireguardTimeout_message": "WireGuard ਕਨੈਕਸ਼ਨ ਨੂੰ ਬਹੁਤ ਸਮਾਂ ਲੱਗ ਗਿਆ। ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜਾਂ ਕੋਈ ਹੋਰ ਟਿਕਾਣਾ ਚੁਣੋ।",
-  "notice_tlsFailed_title": "ਸੁਰੱਖਿਅਤ ਕਨੈਕਸ਼ਨ ਅਸਵੀਕਾਰ ਕੀਤਾ ਗਿਆ",
-  "notice_tlsFailed_message": "ਸਰਵਰ ਨੇ OpenVPN ਕਨੈਕਸ਼ਨ ਸਵੀਕਾਰ ਨਹੀਂ ਕੀਤਾ। ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। ਜੇ ਸਮੱਸਿਆ ਬਣੀ ਰਹੇ, ਤਾਂ ਡਾਇਗਨੌਸਟਿਕ ਚਲਾਓ।",
-  "notice_tunRejected_title": "Android ਨੇ VPN ਇੰਟਰਫ਼ੇਸ ਰੱਦ ਕੀਤਾ",
-  "notice_tunRejected_message": "Android ਨੇ OpenVPN ਵੱਲੋਂ ਮੰਗੀ ਗਈ ਨੈੱਟਵਰਕ ਸੰਰਚਨਾ ਰੱਦ ਕਰ ਦਿੱਤੀ।",
-  "notice_openvpnStart_title": "OpenVPN ਸ਼ੁਰੂ ਨਹੀਂ ਹੋ ਸਕਿਆ",
   "notice_openvpnStart_message": "OpenVPN ਇੰਜਣ ਪੂਰੀ ਤਰ੍ਹਾਂ ਸ਼ੁਰੂ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। ਜੇ ਸਮੱਸਿਆ ਬਣੀ ਰਹੇ, ਤਾਂ ਸਹਾਇਤਾ ਨਾਲ ਸੰਪਰਕ ਕਰੋ।",
   "notice_diagnosticCode": "ਡਾਇਗਨੌਸਟਿਕ ਕੋਡ: {code}",
-  "notice_generic_title": "VPN ਕਨੈਕਸ਼ਨ ਅਸਫ਼ਲ ਰਿਹਾ",
   "notice_generic_message": "ਕੋਈ ਗ਼ਲਤੀ ਹੋ ਗਈ। ਬਾਅਦ ਵਿੱਚ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
   "notice_controller_title": "{code, select, account_created_email_unavailable{ਖਾਤਾ ਬਣਾਇਆ ਗਿਆ} password_reset_sent{ਪਾਸਵਰਡ ਰੀਸੈੱਟ ਬੇਨਤੀ ਮਿਲ ਗਈ} verification_email_sent{ਪੁਸ਼ਟੀ ਈਮੇਲ ਭੇਜੀ ਗਈ} location_migration_pending{ਟਿਕਾਣਾ ਬਦਲਣ ਦੀ ਪ੍ਰਕਿਰਿਆ ਜਾਰੀ ਹੈ} vpn_sign_in_required{ਸਾਈਨ ਇਨ ਲੋੜੀਂਦਾ ਹੈ} protocol_unavailable_at_location{ਪ੍ਰੋਟੋਕੋਲ ਉਪਲਬਧ ਨਹੀਂ} vpn_permission_denied{VPN ਇਜਾਜ਼ਤ ਨਹੀਂ ਦਿੱਤੀ ਗਈ} vpn_permission_other_vpn{ਕੋਈ ਹੋਰ VPN ਚਾਲੂ ਹੈ} revoked_identity_device_limit{ਡੀਵਾਈਸ ਦੀ ਹੱਦ ਪੂਰੀ ਹੋ ਗਈ} tunnel_start_unexpected{VPN ਸ਼ੁਰੂ ਨਹੀਂ ਹੋ ਸਕਿਆ} flutter_disconnect_timeout{ਡਿਸਕਨੈਕਸ਼ਨ ਦੀ ਪੁਸ਼ਟੀ ਨਹੀਂ ਹੋਈ} flutter_disconnect_unexpected{ਡਿਸਕਨੈਕਟ ਨਹੀਂ ਹੋ ਸਕਿਆ} device_revoked{ਡੀਵਾਈਸ ਹਟਾਇਆ ਗਿਆ} revoke_unexpected{ਡੀਵਾਈਸ ਹਟਾਇਆ ਨਹੀਂ ਜਾ ਸਕਿਆ} identity_renewal_unexpected{ਪਛਾਣ ਨਵਿਆਈ ਨਹੀਂ ਜਾ ਸਕੀ} openvpn_renewal_unexpected{OpenVPN ਨਵਿਆਇਆ ਨਹੀਂ ਜਾ ਸਕਿਆ} location_migration_blocked{ਟਿਕਾਣਾ ਬਦਲਣਾ ਰੋਕਿਆ ਗਿਆ} location_migration_slow{ਟਿਕਾਣਾ ਬਦਲਣਾ ਅਜੇ ਵੀ ਜਾਰੀ ਹੈ} location_migration_conflict{ਟਿਕਾਣਾ ਬਦਲਣ ਲਈ ਤਾਜ਼ਾ ਕਰਨਾ ਲੋੜੀਂਦਾ ਹੈ} location_migration_verification_failed{ਟਿਕਾਣਾ ਬਦਲਣ ਦੀ ਪੁਸ਼ਟੀ ਨਹੀਂ ਹੋਈ} location_migration_device_changed{ਟਿਕਾਣਾ ਬਦਲਣ ਦੌਰਾਨ ਡੀਵਾਈਸ ਬਦਲ ਗਿਆ} tunnel_stop_failed{ਟਿਕਾਣਾ ਬਦਲਣਾ ਉਪਲਬਧ ਨਹੀਂ} device_clock_ahead{ਡੀਵਾਈਸ ਦੀ ਘੜੀ ਅੱਗੇ ਹੈ} stealth_preference_unavailable{Stealth ਉਪਲਬਧ ਨਹੀਂ ਹੈ} stealth_update_required{Stealth ਲਈ ਅੱਪਡੇਟ ਲੋੜੀਂਦਾ ਹੈ} other{ਕਾਰਵਾਈ ਅਸਫ਼ਲ ਰਹੀ}}",
   "@notice_controller_title": {
@@ -354,7 +322,6 @@
   "protection_unknown": "ਸਿਸਟਮ ਸੁਰੱਖਿਆ ਦੀ ਜਾਂਚ ਕਰੋ",
   "protection_openSettings": "Android ਸੈਟਿੰਗਾਂ ਖੋਲ੍ਹੋ",
   "protection_dialogTitle": "ਨੈੱਟਵਰਕ ਸੁਰੱਖਿਆ ਸੈੱਟ ਕਰੋ",
-  "protection_dialogMessage": "ਹਮੇਸ਼ਾ-ਚਾਲੂ VPN ਅਤੇ VPN ਤੋਂ ਬਾਹਰਲੇ ਕਨੈਕਸ਼ਨਾਂ ਨੂੰ ਬਲਾਕ ਕਰਨਾ Android ਵੱਲੋਂ ਸੰਭਾਲਿਆ ਜਾਂਦਾ ਹੈ। ਯਕੀਨੀ ਬਣਾਓ ਕਿ FuzeVPN ਚੁਣਿਆ ਗਿਆ ਹੈ ਅਤੇ ਸਿਸਟਮ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਬਲਾਕਿੰਗ ਚਾਲੂ ਕਰੋ।",
   "protection_dialogOpen": "ਸੈਟਿੰਗਾਂ ਖੋਲ੍ਹੋ",
   "session_systemProtectionNote": "ਜੇ Android ਅਜੇ ਵੀ VPN ਤੋਂ ਬਾਹਰ ਦਾ ਟ੍ਰੈਫ਼ਿਕ ਬਲਾਕ ਕਰ ਰਿਹਾ ਹੈ, ਤਾਂ ਇਸ ਸੁਰੱਖਿਆ ਦੀ ਜਾਂਚ ਕਰਨ ਜਾਂ ਬਦਲਣ ਲਈ ਸਿਸਟਮ ਸੈਟਿੰਗਾਂ ਖੋਲ੍ਹੋ।",
   "diagnostics_title": "ਡਾਇਗਨੌਸਟਿਕਸ",
@@ -445,7 +412,6 @@
   "locations_p2pBadge": "P2P ਦੀ ਇਜਾਜ਼ਤ ਹੈ",
   "locations_noP2p": "ਅਜੇ ਕੋਈ P2P ਟਿਕਾਣਾ ਨਹੀਂ",
   "locations_noP2pHint": "ਇਸ ਵੇਲੇ ਕਿਸੇ ਵੀ ਸਰਵਰ ’ਤੇ P2P ਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ ਹੈ।",
-  "locations_results": "{count, plural, one{{count} ਟਿਕਾਣਾ} other{{count} ਟਿਕਾਣੇ}}",
   "locations_noResults": "ਕੋਈ ਟਿਕਾਣਾ ਨਹੀਂ ਮਿਲਿਆ",
   "locations_noResultsHint": "ਕੋਈ ਹੋਰ ਸ਼ਹਿਰ ਜਾਂ ਦੇਸ਼ ਅਜ਼ਮਾਓ।",
   "locations_noFavorites": "ਤੁਹਾਡੇ ਮਨਪਸੰਦ, ਬਿਲਕੁਲ ਨੇੜੇ",
@@ -462,13 +428,6 @@
   "settings_help": "ਮਦਦ ਚਾਹੀਦੀ ਹੈ?",
   "settings_about": "FuzeVPN ਬਾਰੇ",
   "diagnostics_heading": "ਕਨੈਕਸ਼ਨ ਦੀ ਸਮੱਸਿਆ ਨੂੰ ਸਮਝੋ",
-  "@locations_results": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "@locations_addFavorite": {
     "placeholders": {
       "name": {
@@ -479,14 +438,6 @@
   "@locations_removeFavorite": {
     "placeholders": {
       "name": {
-        "type": "String"
-      }
-    }
-  },
-  "devices_profileStatus": "{status, select, active{ਉਪਲਬਧ} pending{ਤਿਆਰ ਹੋ ਰਿਹਾ ਹੈ} revoked{ਹਟਾਇਆ ਗਿਆ} expired{ਮਿਆਦ ਪੁੱਗ ਗਈ} other{ਸਥਿਤੀ ਉਪਲਬਧ ਨਹੀਂ}}",
-  "@devices_profileStatus": {
-    "placeholders": {
-      "status": {
         "type": "String"
       }
     }
@@ -553,7 +504,6 @@
     }
   },
   "locations_automaticSelection": "ਆਟੋਮੈਟਿਕ ਚੋਣ",
-  "locations_cities": "ਸ਼ਹਿਰ",
   "locations_servers": "ਸਰਵਰ",
   "locations_viewCities": "{name} ਦੇ ਸ਼ਹਿਰ ਦੇਖੋ",
   "@locations_viewCities": {
@@ -633,7 +583,6 @@
   "billing_title": "Fuze Premium",
   "billing_subtitle": "ਆਪਣੀ VPN ਸਬਸਕ੍ਰਿਪਸ਼ਨ ਚੁਣੋ।",
   "billing_subscribe": "ਸਬਸਕ੍ਰਾਈਬ ਕਰੋ",
-  "billing_choosePlan": "ਜਾਰੀ ਰੱਖਣ ਲਈ ਇੱਕ ਪਲਾਨ ਚੁਣੋ।",
   "billing_monthly": "ਮਹੀਨਾਵਾਰ",
   "billing_yearly": "ਸਾਲਾਨਾ",
   "billing_continue": "Google Play ਨਾਲ ਜਾਰੀ ਰੱਖੋ",
@@ -700,7 +649,6 @@
   "guest_activationDescription": "ਤੁਹਾਡੀ ਸਬਸਕ੍ਰਿਪਸ਼ਨ ਤਿਆਰ ਹੈ। ਤੁਸੀਂ ਆਪਣਾ VPN ਵਰਤ ਸਕਦੇ ਹੋ ਅਤੇ ਜਦੋਂ ਚਾਹੋ ਖਾਤਾ ਬਣਾ ਸਕਦੇ ਹੋ।",
   "guest_useVpn": "ਮੇਰਾ VPN ਵਰਤੋ",
   "guest_loginRequired": "ਇਹ ਖ਼ਰੀਦ ਪਹਿਲਾਂ ਹੀ ਇੱਕ FuzeVPN ਖਾਤੇ ਨਾਲ ਜੁੜੀ ਹੋਈ ਹੈ। ਆਪਣੀ ਸਬਸਕ੍ਰਿਪਸ਼ਨ ਤੱਕ ਪਹੁੰਚ ਲਈ ਉਸ ਖਾਤੇ ਵਿੱਚ ਸਾਈਨ ਇਨ ਕਰੋ।",
-  "guest_signOutWarning": "ਉਸੇ Google Play ਖਾਤੇ ਨਾਲ ਖ਼ਰੀਦਾਂ ਬਹਾਲ ਕਰਕੇ ਤੁਸੀਂ ਆਪਣੀ ਸਬਸਕ੍ਰਿਪਸ਼ਨ ਮੁੜ ਹਾਸਲ ਕਰ ਸਕਦੇ ਹੋ।",
   "guest_profileUnavailable": "ਤੁਹਾਡਾ ਖਾਤਾ ਪਹਿਲਾਂ ਹੀ ਜੁੜਿਆ ਹੋਇਆ ਹੈ। ਆਪਣੀ ਜਾਣਕਾਰੀ ਦੇਖਣ ਅਤੇ ਪ੍ਰਬੰਧਿਤ ਕਰਨ ਲਈ ਸਾਈਨ ਇਨ ਕਰੋ।",
   "billing_acceptance": "ਜਾਰੀ ਰੱਖ ਕੇ, ਤੁਸੀਂ ਵਰਤੋਂ ਦੀਆਂ ਸ਼ਰਤਾਂ ਅਤੇ ਗੋਪਨੀਯਤਾ ਨੀਤੀ ਨੂੰ ਸਵੀਕਾਰ ਕਰਦੇ ਹੋ।",
   "guest_verifyEmailReminder": "ਆਪਣਾ ਖਾਤਾ ਸੁਰੱਖਿਅਤ ਕਰਨ ਲਈ ਆਪਣੇ ਈਮੇਲ ਪਤੇ ਦੀ ਪੁਸ਼ਟੀ ਕਰੋ। ਤੁਸੀਂ ਆਪਣਾ VPN ਵਰਤਣਾ ਜਾਰੀ ਰੱਖ ਸਕਦੇ ਹੋ।",
@@ -714,7 +662,6 @@
   "guest_claimError": "ਤੁਹਾਡਾ ਖਾਤਾ ਨਹੀਂ ਬਣ ਸਕਿਆ। ਤੁਸੀਂ ਆਪਣਾ VPN ਵਰਤਣਾ ਜਾਰੀ ਰੱਖ ਸਕਦੇ ਹੋ ਅਤੇ ਬਾਅਦ ਵਿੱਚ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰ ਸਕਦੇ ਹੋ।",
   "guest_secureStorageError": "ਇਸ ਡੀਵਾਈਸ ’ਤੇ ਤੁਹਾਡਾ ਸੈਸ਼ਨ ਸੁਰੱਖਿਅਤ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਿਆ। ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
   "guest_premiumRequired": "ਆਪਣਾ VPN ਚਾਲੂ ਕਰਨ ਲਈ ਇੱਕ ਸਬਸਕ੍ਰਿਪਸ਼ਨ ਚੁਣੋ।",
-  "welcome_viewPlans": "ਪਲਾਨ ਦੇਖੋ",
   "google_continue": "Google ਨਾਲ ਜਾਰੀ ਰੱਖੋ",
   "google_or": "ਜਾਂ",
   "google_title": "ਤੁਹਾਡਾ FuzeVPN ਖਾਤਾ",
@@ -730,7 +677,6 @@
   "google_emailInstructions": "FuzeVPN ਦੀ ਈਮੇਲ ਖੋਲ੍ਹੋ ਅਤੇ ਪੁਸ਼ਟੀ ਕੋਡ ਦਰਜ ਕਰੋ।",
   "google_emailCode": "ਈਮੇਲ ਪੁਸ਼ਟੀ ਕੋਡ",
   "google_confirmEmail": "ਕੋਡ ਦੀ ਪੁਸ਼ਟੀ ਕਰੋ",
-  "google_restart": "ਕੋਈ ਹੋਰ Google ਖਾਤਾ ਚੁਣੋ",
   "google_resume": "ਇਹ ਕੋਸ਼ਿਸ਼ ਜਾਂਚੋ",
   "google_unavailable": "Google ਸਾਈਨ ਇਨ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਤੁਸੀਂ ਈਮੇਲ ਅਤੇ ਪਾਸਵਰਡ ਵਰਤ ਸਕਦੇ ਹੋ।",
   "google_expired": "ਇਸ ਕੋਸ਼ਿਸ਼ ਦੀ ਮਿਆਦ ਪੁੱਗ ਗਈ ਹੈ। ਇਸ ਨੂੰ ਰੱਦ ਕਰੋ ਅਤੇ ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ।",
@@ -738,11 +684,9 @@
   "google_error": "Google ਸਾਈਨ ਇਨ ਅਸਫ਼ਲ ਰਿਹਾ। ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ; ਤੁਹਾਡੀ ਮੌਜੂਦਾ ਪਹੁੰਚ ਬਰਕਰਾਰ ਰੱਖੀ ਜਾਂਦੀ ਹੈ।",
   "google_uncertain": "ਨਤੀਜੇ ਦੀ ਪੁਸ਼ਟੀ ਨਹੀਂ ਹੋ ਸਕੀ। ਮੁੜ ਸ਼ੁਰੂ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਇਹ ਕੋਸ਼ਿਸ਼ ਜਾਂਚੋ ਜਾਂ ਇਸ ਨੂੰ ਰੱਦ ਕਰੋ।",
   "google_cancelFailed": "ਰੱਦ ਕਰਨ ਦੀ ਪੁਸ਼ਟੀ ਨਹੀਂ ਹੋ ਸਕੀ। ਇਸ ਸਕ੍ਰੀਨ ਤੋਂ ਬਾਹਰ ਜਾਣ ਤੋਂ ਪਹਿਲਾਂ ਮੁੜ ਰੱਦ ਕਰਨ ਦੀ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
-  "google_cancelled": "Google ਸਾਈਨ ਇਨ ਰੱਦ ਕੀਤਾ ਗਿਆ।",
   "google_selecting": "ਆਪਣਾ Google ਖਾਤਾ ਚੁਣੋ…",
   "google_verifying": "ਤੁਹਾਡੇ ਖਾਤੇ ਦੀ ਜਾਂਚ ਹੋ ਰਹੀ ਹੈ…",
   "google_emailUnavailable": "ਪੁਸ਼ਟੀ ਈਮੇਲ ਭੇਜੀ ਨਹੀਂ ਜਾ ਸਕੀ। ਬਾਅਦ ਵਿੱਚ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
-  "google_emailSent": "ਪੁਸ਼ਟੀ ਈਮੇਲ ਭੇਜ ਦਿੱਤੀ ਗਈ ਹੈ। ਆਪਣਾ ਇਨਬਾਕਸ ਦੇਖੋ।",
   "google_rateLimited": "ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਕਿਰਪਾ ਕਰਕੇ ਉਡੀਕ ਕਰੋ।",
   "google_busy": "ਕੋਈ ਹੋਰ ਕਾਰਵਾਈ ਜਾਰੀ ਹੋਣ ਦੌਰਾਨ (VPN ਕਨੈਕਸ਼ਨ, ਖਾਤਾ ਜਾਂ ਮਹਿਮਾਨ) Google ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਇਹ ਮੁਕੰਮਲ ਹੋਣ ਤੋਂ ਬਾਅਦ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ; ਤੁਹਾਡੀ ਮੌਜੂਦਾ ਪਹੁੰਚ ਬਰਕਰਾਰ ਰੱਖੀ ਜਾਂਦੀ ਹੈ।",
   "google_invalidPassword": "FuzeVPN ਪਾਸਵਰਡ ਗ਼ਲਤ ਹੈ। ਤੁਹਾਡਾ ਮੌਜੂਦਾ ਖਾਤਾ ਬਰਕਰਾਰ ਰੱਖਿਆ ਗਿਆ ਹੈ।",

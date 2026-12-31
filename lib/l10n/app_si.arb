@@ -23,7 +23,6 @@
   "nav_connection": "සම්බන්ධතාව",
   "nav_locations": "ස්ථාන",
   "nav_account": "ගිණුම",
-  "nav_devices": "උපාංග",
   "nav_settings": "සැකසුම්",
   "action_refresh": "නැවුම් කරන්න",
   "auth_tab_login": "ගිණුමට පිවිසෙන්න",
@@ -81,7 +80,6 @@
   "passwordReset_send": "සබැඳිය යවන්න",
   "connection_title": "ඔබේ සම්බන්ධතාව",
   "connection_subtitle": "ස්ථානයක් තෝරන්න, ඉන්පසු ඔබේ VPN ක්‍රියාත්මක කරන්න.",
-  "connection_prepare": "සම්බන්ධ වීමට සූදානම්ද?",
   "connection_advancedOptions": "උසස් විකල්ප",
   "splitTunnel_title": "VPN භාවිත නොකරන යෙදුම්",
   "splitTunnel_allInVpn": "සියලු යෙදුම් VPN භාවිත කරයි.",
@@ -155,12 +153,8 @@
   "status_idle": "විසන්ධි වී ඇත",
   "status_idleDetail": "ඔබේ සම්බන්ධතාව ආරක්ෂා කිරීමට VPN සම්බන්ධ කරන්න.",
   "trust_note": "යෙදුම වසා දැමීම VPN නවත්වන්නේ නැත. එය නවත්වීමට විසන්ධි කරන්න බොත්තම ඔබන්න.",
-  "locations_none": "දැනට ස්ථාන කිසිවක් ලබා ගත නොහැකිය.",
   "locations_available": "ඔබේ ඊළඟ ස්ථානය තෝරන්න.",
   "locations_selected": "තෝරාගත් ස්ථානය",
-  "locations_select": "මෙම ස්ථානය තෝරන්න",
-  "locations_lockedTunnel": "ස්ථානය වෙනස් කිරීමට VPN විසන්ධි කරන්න.",
-  "locations_lockedMigration": "ස්ථානය වෙනස් කිරීම අවසන් වන තෙක් රැඳී සිටින්න.",
   "devices_title": "ඔබේ උපාංග",
   "devices_used": "{count} / {limit} උපාංග",
   "devices_refresh": "උපාංග නැවුම් කරන්න",
@@ -195,10 +189,6 @@
   "theme_light": "ආලෝක",
   "theme_dark": "අඳුරු",
   "language_system": "උපාංගයේ භාෂාව",
-  "language_fr": "Français",
-  "language_en": "English",
-  "language_es": "Español",
-  "language_de": "Deutsch",
   "dialog_removeDevice": "මෙම උපාංගය ඉවත් කරන්නද?",
   "dialog_removeCurrent": "මෙම උපාංගය VPN වෙතින් විසන්ධි වී ප්‍රවේශය අහිමි වනු ඇත. සේවාදායකය තහවුරු කළ පසු එහි VPN සම්බන්ධතා දත්ත ඉවත් කෙරේ.",
   "dialog_removeOther": "“{name}” සඳහා VPN ප්‍රවේශය අහෝසි කෙරේ. මෙය ආපසු හැරවිය නොහැකිය.",
@@ -212,37 +202,15 @@
   "action_update": "යාවත්කාලීන කරන්න",
   "action_signOut": "ගිණුමෙන් ඉවත් වන්න",
   "notice_close": "පණිවිඩය වසන්න",
-  "notice_sessionExpired_title": "සැසිය කල් ඉකුත් විය",
   "notice_sessionExpired_message": "ඔබේ සැසිය කල් ඉකුත් විය. නැවත ගිණුමට පිවිසෙන්න.",
-  "notice_connectionFailed_title": "සම්බන්ධ වීම අසාර්ථකයි",
   "notice_invalidCredentials_message": "ඊමේල් ලිපිනය හෝ මුරපදය වැරදියි.",
-  "notice_emailVerification_title": "ඊමේල් තහවුරු කිරීම අවශ්‍යයි",
-  "notice_emailVerification_message": "VPN උපාංගයක් එකතු කිරීමට පෙර ඔබේ ඊමේල් ලිපිනය තහවුරු කරන්න.",
-  "notice_rateLimited_title": "උත්සාහ ගණන ඉතා වැඩියි",
   "notice_deviceLimit_title": "උපාංග සීමාවට ළඟා විය",
-  "notice_deviceLimit_message": "තවත් එකක් එකතු කිරීමට පෙර දැනට ඇති උපාංගයක් ඉවත් කරන්න.",
-  "notice_identityRenewal_title": "VPN අනන්‍යතාව නවීකරණය කළ යුතුයි",
-  "notice_identityRenewal_message": "මෙම අනන්‍යතාව ඉවත් කර ඇත. උපාංගයේ නව අනන්‍යතාවක් සාදන්න.",
-  "notice_migrationPending_title": "ස්ථානය වෙනස් කිරීම සිදු වෙමින් පවතී",
-  "notice_migrationPending_message": "ස්ථානය වෙනස් කිරීමක් දැනටමත් සිදු වෙමින් පවතී.",
-  "notice_migrationBlocked_title": "ස්ථානය වෙනස් කිරීම අවහිර කර ඇත",
-  "notice_migrationBlocked_message": "ස්ථානය වෙනස් කිරීමට සේවාදායක මැදිහත්වීමක් අවශ්‍යයි. පසුව නැවත උත්සාහ කරන්න හෝ සහාය අංශය අමතන්න.",
   "notice_targetUnavailable_title": "සේවාදායකය තාවකාලිකව ලබා ගත නොහැකිය",
   "notice_targetUnavailable_message": "මෙම සේවාදායකය තාවකාලිකව ලබා ගත නොහැකිය.",
-  "notice_networkUnavailable_title": "අන්තර්ජාල සම්බන්ධතාව ලබා ගත නොහැකිය",
-  "notice_networkUnavailable_message": "ඔබේ සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.",
   "notice_permissionDenied_title": "VPN අවසරය ප්‍රතික්ෂේප විය",
   "notice_permissionDenied_message": "සම්බන්ධතාව නැවත ආරම්භ කර Android අවසර ඉල්ලීම පිළිගන්න.",
-  "notice_wireguardTimeout_title": "සේවාදායකය ප්‍රතිචාර නොදක්වයි",
-  "notice_wireguardTimeout_message": "WireGuard සම්බන්ධතාව බොහෝ වේලාවක් ගත විය. නැවත උත්සාහ කරන්න හෝ වෙනත් ස්ථානයක් තෝරන්න.",
-  "notice_tlsFailed_title": "ආරක්ෂිත සම්බන්ධතාව ප්‍රතික්ෂේප විය",
-  "notice_tlsFailed_message": "සේවාදායකය OpenVPN සම්බන්ධතාව පිළිගත්තේ නැත. නැවත උත්සාහ කරන්න. ගැටලුව දිගටම පැවතියහොත්, රෝග විනිශ්චයක් ක්‍රියාත්මක කරන්න.",
-  "notice_tunRejected_title": "Android විසින් VPN අතුරුමුහුණත ප්‍රතික්ෂේප කළේය",
-  "notice_tunRejected_message": "OpenVPN විසින් ඉල්ලූ ජාල වින්‍යාසය Android විසින් ප්‍රතික්ෂේප කළේය.",
-  "notice_openvpnStart_title": "OpenVPN ආරම්භ කළ නොහැකි විය",
   "notice_openvpnStart_message": "OpenVPN එන්ජිම ආරම්භ කිරීම සම්පූර්ණ කළ නොහැකි විය. නැවත උත්සාහ කරන්න. ගැටලුව දිගටම පැවතියහොත්, සහාය අංශය අමතන්න.",
   "notice_diagnosticCode": "රෝග විනිශ්චය කේතය: {code}",
-  "notice_generic_title": "VPN සම්බන්ධතාව අසාර්ථකයි",
   "notice_generic_message": "දෝෂයක් ඇති විය. පසුව නැවත උත්සාහ කරන්න.",
   "notice_controller_title": "{code, select, account_created_email_unavailable{ගිණුම සාදන ලදී} password_reset_sent{මුරපද යළි සැකසීමේ ඉල්ලීම ලැබුණි} verification_email_sent{තහවුරු කිරීමේ ඊමේල් යවන ලදී} location_migration_pending{ස්ථානය වෙනස් කිරීම සිදු වෙමින් පවතී} vpn_sign_in_required{ගිණුමට පිවිසීම අවශ්‍යයි} protocol_unavailable_at_location{ප්‍රොටොකෝලය ලබා ගත නොහැකිය} vpn_permission_denied{VPN අවසරය ප්‍රතික්ෂේප විය} vpn_permission_other_vpn{වෙනත් VPN එකක් සක්‍රියයි} revoked_identity_device_limit{උපාංග සීමාවට ළඟා විය} tunnel_start_unexpected{VPN ආරම්භ කළ නොහැකි විය} flutter_disconnect_timeout{විසන්ධි වීම තහවුරු වී නැත} flutter_disconnect_unexpected{විසන්ධි කළ නොහැකි විය} device_revoked{උපාංගය ඉවත් කරන ලදී} revoke_unexpected{උපාංගය ඉවත් කළ නොහැකි විය} identity_renewal_unexpected{අනන්‍යතාව නවීකරණය කළ නොහැකි විය} openvpn_renewal_unexpected{OpenVPN නවීකරණය කළ නොහැකි විය} location_migration_blocked{ස්ථානය වෙනස් කිරීම අවහිර කර ඇත} location_migration_slow{ස්ථානය වෙනස් කිරීම තවමත් සිදු වෙමින් පවතී} location_migration_conflict{ස්ථානය වෙනස් කිරීම නැවුම් කළ යුතුයි} location_migration_verification_failed{ස්ථානය වෙනස් කිරීම තහවුරු වී නැත} location_migration_device_changed{ස්ථානය වෙනස් කිරීමේදී උපාංගය වෙනස් විය} tunnel_stop_failed{ස්ථානය වෙනස් කිරීම ලබා ගත නොහැකිය} device_clock_ahead{උපාංගයේ ඔරලෝසුව ඉදිරියෙන් ඇත} stealth_preference_unavailable{Stealth ලබා ගත නොහැක} stealth_update_required{Stealth සඳහා යාවත්කාලීනයක් අවශ්‍යයි} other{මෙහෙයුම අසාර්ථකයි}}",
   "@notice_controller_title": {
@@ -354,7 +322,6 @@
   "protection_unknown": "පද්ධති ආරක්ෂණය පරීක්ෂා කරන්න",
   "protection_openSettings": "Android සැකසුම් විවෘත කරන්න",
   "protection_dialogTitle": "ජාල ආරක්ෂණය සකසන්න",
-  "protection_dialogMessage": "Android මගින් සැමවිටම ක්‍රියාකාරී VPN සහ VPN නොමැතිව සම්බන්ධතා අවහිර කිරීම කළමනාකරණය කරයි. FuzeVPN තෝරාගෙන ඇත්දැයි පරීක්ෂා කර, පද්ධති සැකසුම්වල අවහිර කිරීම සක්‍රිය කරන්න.",
   "protection_dialogOpen": "සැකසුම් විවෘත කරන්න",
   "session_systemProtectionNote": "Android තවමත් VPN නොමැතිව ට්‍රැෆික් අවහිර කරන්නේ නම්, මෙම ආරක්ෂණය පරීක්ෂා කිරීමට හෝ වෙනස් කිරීමට පද්ධති සැකසුම් විවෘත කරන්න.",
   "diagnostics_title": "රෝග විනිශ්චය",
@@ -445,7 +412,6 @@
   "locations_p2pBadge": "P2P අවසර ඇත",
   "locations_noP2p": "තවමත් P2P ස්ථාන නැත",
   "locations_noP2pHint": "දැනට කිසිදු සේවාදායකයක P2P සඳහා අවසර නැත.",
-  "locations_results": "{count, plural, one{{count} ස්ථානය} other{{count} ස්ථාන}}",
   "locations_noResults": "ස්ථාන හමු නොවීය",
   "locations_noResultsHint": "වෙනත් නගරයක් හෝ රටක් උත්සාහ කරන්න.",
   "locations_noFavorites": "ඔබේ ප්‍රියතම ස්ථාන, අත ළඟම",
@@ -462,13 +428,6 @@
   "settings_help": "උපකාරය අවශ්‍යද?",
   "settings_about": "FuzeVPN ගැන",
   "diagnostics_heading": "සම්බන්ධතා ගැටලුවක් තේරුම් ගන්න",
-  "@locations_results": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "@locations_addFavorite": {
     "placeholders": {
       "name": {
@@ -479,14 +438,6 @@
   "@locations_removeFavorite": {
     "placeholders": {
       "name": {
-        "type": "String"
-      }
-    }
-  },
-  "devices_profileStatus": "{status, select, active{ලබා ගත හැකියි} pending{සූදානම් වෙමින්} revoked{ඉවත් කර ඇත} expired{කල් ඉකුත් වී ඇත} other{තත්ත්වය ලබා ගත නොහැක}}",
-  "@devices_profileStatus": {
-    "placeholders": {
-      "status": {
         "type": "String"
       }
     }
@@ -553,7 +504,6 @@
     }
   },
   "locations_automaticSelection": "ස්වයංක්‍රීය තේරීම",
-  "locations_cities": "නගර",
   "locations_servers": "සේවාදායකයන්",
   "locations_viewCities": "{name} හි නගර බලන්න",
   "@locations_viewCities": {
@@ -633,7 +583,6 @@
   "billing_title": "Fuze Premium",
   "billing_subtitle": "ඔබේ VPN දායකත්වය තෝරන්න.",
   "billing_subscribe": "දායක වන්න",
-  "billing_choosePlan": "ඉදිරියට යාමට සැලසුමක් තෝරන්න.",
   "billing_monthly": "මාසික",
   "billing_yearly": "වාර්ෂික",
   "billing_continue": "Google Play සමඟ ඉදිරියට යන්න",
@@ -700,7 +649,6 @@
   "guest_activationDescription": "ඔබේ දායකත්වය සූදානම්. ඔබේ VPN භාවිත කරන්න, ඔබට ඕනෑම වේලාවක ගිණුමක් සාදා ගත හැක.",
   "guest_useVpn": "මගේ VPN භාවිත කරන්න",
   "guest_loginRequired": "මෙම මිලදී ගැනීම දැනටමත් FuzeVPN ගිණුමකට සම්බන්ධ කර ඇත. ඔබේ දායකත්වය වෙත ප්‍රවේශ වීමට එම ගිණුමට පිවිසෙන්න.",
-  "guest_signOutWarning": "එකම Google Play ගිණුම සමඟ මිලදී ගැනීම් ප්‍රතිසාධනය කිරීමෙන් ඔබේ දායකත්වය යළි ලබා ගත හැක.",
   "guest_profileUnavailable": "ඔබේ ගිණුම දැනටමත් සම්බන්ධ කර ඇත. ඔබේ තොරතුරු බැලීමට සහ කළමනාකරණය කිරීමට පිවිසෙන්න.",
   "billing_acceptance": "ඉදිරියට යාමෙන්, ඔබ භාවිත නියමයන් සහ රහස්‍යතා ප්‍රතිපත්තිය පිළිගනී.",
   "guest_verifyEmailReminder": "ඔබේ ගිණුම ආරක්ෂා කිරීමට ඔබේ ඊමේල් ලිපිනය තහවුරු කරන්න. ඔබට ඔබේ VPN භාවිත කිරීම දිගටම කරගෙන යා හැක.",
@@ -714,7 +662,6 @@
   "guest_claimError": "ඔබේ ගිණුම සාදා ගත නොහැකි විය. ඔබට ඔබේ VPN භාවිත කිරීම දිගටම කරගෙන යා හැකි අතර පසුව නැවත උත්සාහ කළ හැක.",
   "guest_secureStorageError": "මෙම උපාංගයේ ඔබේ සැසිය ආරක්ෂිත කළ නොහැකි විය. නැවත උත්සාහ කරන්න.",
   "guest_premiumRequired": "ඔබේ VPN සක්‍රිය කිරීමට දායකත්වයක් තෝරන්න.",
-  "welcome_viewPlans": "සැලසුම් බලන්න",
   "google_continue": "Google සමඟ ඉදිරියට යන්න",
   "google_or": "හෝ",
   "google_title": "ඔබේ FuzeVPN ගිණුම",
@@ -730,7 +677,6 @@
   "google_emailInstructions": "FuzeVPN ඊමේල් පණිවිඩය විවෘත කර තහවුරු කිරීමේ කේතය ඇතුළු කරන්න.",
   "google_emailCode": "ඊමේල් තහවුරු කිරීමේ කේතය",
   "google_confirmEmail": "කේතය තහවුරු කරන්න",
-  "google_restart": "වෙනත් Google ගිණුමක් තෝරන්න",
   "google_resume": "මෙම උත්සාහය පරීක්ෂා කරන්න",
   "google_unavailable": "Google මගින් පිවිසීම ලබා ගත නොහැක. ඔබට ඊමේල් සහ මුරපදය භාවිත කළ හැක.",
   "google_expired": "මෙම උත්සාහය කල් ඉකුත් වී ඇත. එය අවලංගු කර නැවත ආරම්භ කරන්න.",
@@ -738,11 +684,9 @@
   "google_error": "Google මගින් පිවිසීම අසාර්ථක විය. නැවත උත්සාහ කරන්න. ඔබේ වත්මන් ප්‍රවේශය රැඳී ඇත.",
   "google_uncertain": "ප්‍රතිඵලය තහවුරු කළ නොහැකි විය. නැවත ආරම්භ කිරීමට පෙර මෙම උත්සාහය පරීක්ෂා කරන්න හෝ අවලංගු කරන්න.",
   "google_cancelFailed": "අවලංගු කිරීම තහවුරු කළ නොහැකි විය. මෙම තිරයෙන් පිටව යාමට පෙර නැවත අවලංගු කිරීමට උත්සාහ කරන්න.",
-  "google_cancelled": "Google මගින් පිවිසීම අවලංගු කරන ලදී.",
   "google_selecting": "ඔබේ Google ගිණුම තෝරමින්…",
   "google_verifying": "ඔබේ ගිණුම පරීක්ෂා කරමින්…",
   "google_emailUnavailable": "තහවුරු කිරීමේ ඊමේල් යැවිය නොහැකි විය. පසුව නැවත උත්සාහ කරන්න.",
-  "google_emailSent": "තහවුරු කිරීමේ ඊමේල් යවන ලදී. ඔබේ ලැබුණු පණිවිඩ පරීක්ෂා කරන්න.",
   "google_rateLimited": "නැවත උත්සාහ කිරීමට පෙර කරුණාකර රැඳී සිටින්න.",
   "google_busy": "වෙනත් මෙහෙයුමක් (VPN සම්බන්ධතාව, ගිණුම හෝ අමුත්තා) සිදු වෙමින් පවතින අතර Google ලබා ගත නොහැක. එය අවසන් වූ පසු නැවත උත්සාහ කරන්න. ඔබේ වත්මන් ප්‍රවේශය රැඳී ඇත.",
   "google_invalidPassword": "FuzeVPN මුරපදය වැරදියි. ඔබේ වත්මන් ගිණුම රැඳී ඇත.",

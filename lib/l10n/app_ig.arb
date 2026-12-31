@@ -23,7 +23,6 @@
   "nav_connection": "Njikọ",
   "nav_locations": "Ebe",
   "nav_account": "Akaụntụ",
-  "nav_devices": "Ngwaọrụ",
   "nav_settings": "Ntọala",
   "action_refresh": "Melite",
   "auth_tab_login": "Banye n’akaụntụ",
@@ -81,7 +80,6 @@
   "passwordReset_send": "Zipụ njikọ",
   "connection_title": "Njikọ gị",
   "connection_subtitle": "Họrọ ebe, mgbe ahụ gbanye VPN gị.",
-  "connection_prepare": "Ị dị njikere ijikọ?",
   "connection_advancedOptions": "Nhọrọ dị elu",
   "splitTunnel_title": "Ngwa ndị anaghị eji VPN",
   "splitTunnel_allInVpn": "Ngwa niile na-eji VPN.",
@@ -155,12 +153,8 @@
   "status_idle": "Ejikọghị",
   "status_idleDetail": "Jikọọ VPN iji chebe njikọ gị.",
   "trust_note": "Imechi ngwa a anaghị akwụsị VPN. Iji kwụsị ya, jiri “Kwụsị njikọ”.",
-  "locations_none": "Enweghị ebe dị ugbu a.",
   "locations_available": "Họrọ ebe ọzọ ị chọrọ ịga.",
   "locations_selected": "Ebe ahọpụtara",
-  "locations_select": "Họrọ ebe a",
-  "locations_lockedTunnel": "Kwụsị njikọ VPN iji gbanwee ebe.",
-  "locations_lockedMigration": "Chere ka mgbanwe ebe gwụchaa.",
   "devices_title": "Ngwaọrụ gị",
   "devices_used": "Ngwaọrụ {count} n’ime {limit}",
   "devices_refresh": "Melite ngwaọrụ",
@@ -195,10 +189,6 @@
   "theme_light": "Ọcha",
   "theme_dark": "Ọchịchịrị",
   "language_system": "Asụsụ ngwaọrụ",
-  "language_fr": "Français",
-  "language_en": "English",
-  "language_es": "Español",
-  "language_de": "Deutsch",
   "dialog_removeDevice": "Wepụ ngwaọrụ a?",
   "dialog_removeCurrent": "Ngwaọrụ a ga-akwụsị njikọ VPN ma ghara inwe ike inweta ya ọzọ. A ga-ewepụ data njikọ VPN ya mgbe sava kwadoro.",
   "dialog_removeOther": "A ga-akagbu inweta VPN nke “{name}”. Enweghị ike ịlaghachi azụ.",
@@ -212,37 +202,15 @@
   "action_update": "Melite",
   "action_signOut": "Pụọ n’akaụntụ",
   "notice_close": "Mechie ozi",
-  "notice_sessionExpired_title": "Oge ịbanye agwụla",
   "notice_sessionExpired_message": "Oge ịbanye gị agwụla. Banye ọzọ.",
-  "notice_connectionFailed_title": "Njikọ dara",
   "notice_invalidCredentials_message": "Adreesị e-mail ma ọ bụ paswọọdụ ezighị ezi.",
-  "notice_emailVerification_title": "Achọrọ nkwado e-mail",
-  "notice_emailVerification_message": "Kwado adreesị e-mail gị tupu ịgbakwunye ngwaọrụ VPN.",
-  "notice_rateLimited_title": "Mbọ gafere oke",
   "notice_deviceLimit_title": "Oke ngwaọrụ eruola",
-  "notice_deviceLimit_message": "Wepụ ngwaọrụ dị adị tupu ịgbakwunye ọzọ.",
-  "notice_identityRenewal_title": "Achọrọ imegharị njirimara VPN",
-  "notice_identityRenewal_message": "Ewepụla njirimara a. Mepụta njirimara ọhụrụ na ngwaọrụ a.",
-  "notice_migrationPending_title": "Mgbanwe ebe na-aga n’ihu",
-  "notice_migrationPending_message": "Mgbanwe ebe na-aga n’ihu ugbu a.",
-  "notice_migrationBlocked_title": "Egbochiri mgbanwe ebe",
-  "notice_migrationBlocked_message": "Mgbanwe ebe chọrọ ka e tinye aka n’akụkụ sava. Nwaa ọzọ mgbe e mesịrị ma ọ bụ kpọtụrụ ndị nkwado.",
   "notice_targetUnavailable_title": "Sava adịghị dị nwa oge",
   "notice_targetUnavailable_message": "Sava a adịghị dị nwa oge.",
-  "notice_networkUnavailable_title": "Njikọ ịntanetị adịghị dị",
-  "notice_networkUnavailable_message": "Lelee njikọ gị ma nwaa ọzọ.",
   "notice_permissionDenied_title": "Ajụrụ ikike VPN",
   "notice_permissionDenied_message": "Malite njikọ ọzọ ma nabata arịrịọ ikike Android.",
-  "notice_wireguardTimeout_title": "Sava anaghị aza",
-  "notice_wireguardTimeout_message": "Njikọ WireGuard were oge karịrị oke. Nwaa ọzọ ma ọ bụ họrọ ebe ọzọ.",
-  "notice_tlsFailed_title": "Ajụrụ njikọ dị nchekwa",
-  "notice_tlsFailed_message": "Sava anabataghị njikọ OpenVPN. Nwaa ọzọ. Ọ bụrụ na nsogbu ahụ na-aga n’ihu, mee nyocha nsogbu.",
-  "notice_tunRejected_title": "Android jụrụ ọdụ netwọkụ VPN",
-  "notice_tunRejected_message": "Android jụrụ nhazi netwọkụ OpenVPN rịọrọ.",
-  "notice_openvpnStart_title": "OpenVPN enweghị ike ịmalite",
   "notice_openvpnStart_message": "Injin OpenVPN enweghị ike imecha ịmalite. Nwaa ọzọ. Ọ bụrụ na nsogbu ahụ adịgide, kpọtụrụ ndị nkwado.",
   "notice_diagnosticCode": "Koodu nyocha nsogbu: {code}",
-  "notice_generic_title": "Njikọ VPN dara",
   "notice_generic_message": "Njehie mere. Nwaa ọzọ mgbe e mesịrị.",
   "notice_controller_title": "{code, select, account_created_email_unavailable{Emepụtala akaụntụ} password_reset_sent{Natara arịrịọ ịtọgharị paswọọdụ} verification_email_sent{Ezipụrụ e-mail nkwado} location_migration_pending{Mgbanwe ebe na-aga n’ihu} vpn_sign_in_required{Achọrọ ịbanye n’akaụntụ} protocol_unavailable_at_location{Usoro adịghị dị} vpn_permission_denied{Ajụrụ ikike VPN} vpn_permission_other_vpn{VPN ọzọ na-arụ ọrụ} revoked_identity_device_limit{Oke ngwaọrụ eruola} tunnel_start_unexpected{VPN enweghị ike ịmalite} flutter_disconnect_timeout{Akwadoghị ịkwụsị njikọ} flutter_disconnect_unexpected{Enweghị ike ịkwụsị njikọ} device_revoked{Ewepụrụ ngwaọrụ} revoke_unexpected{Enweghị ike iwepụ ngwaọrụ} identity_renewal_unexpected{Enweghị ike imegharị njirimara} openvpn_renewal_unexpected{Enweghị ike imegharị OpenVPN} location_migration_blocked{Egbochiri mgbanwe ebe} location_migration_slow{Mgbanwe ebe ka na-aga n’ihu} location_migration_conflict{Mgbanwe ebe chọrọ ka e melite ya} location_migration_verification_failed{Akwadoghị mgbanwe ebe} location_migration_device_changed{Ngwaọrụ agbanwere n’oge mgbanwe ebe} tunnel_stop_failed{Mgbanwe ebe adịghị dị} device_clock_ahead{Elekere ngwaọrụ dị n’ihu} stealth_preference_unavailable{Stealth adịghị} stealth_update_required{Stealth chọrọ mmelite} other{Ọrụ dara}}",
   "@notice_controller_title": {
@@ -354,7 +322,6 @@
   "protection_unknown": "Lelee nchebe sistemu",
   "protection_openSettings": "Mepee ntọala Android",
   "protection_dialogTitle": "Hazie nchebe netwọkụ",
-  "protection_dialogMessage": "Android na-ejikwa VPN na-arụ ọrụ mgbe niile na igbochi njikọ na-enweghị VPN. Lelee na a họọrọla FuzeVPN, ma gbanye igbochi na ntọala sistemu.",
   "protection_dialogOpen": "Mepee ntọala",
   "session_systemProtectionNote": "Ọ bụrụ na Android ka na-egbochi data na-enweghị VPN, mepee ntọala sistemu iji lelee ma ọ bụ gbanwee nchebe a.",
   "diagnostics_title": "Nyocha nsogbu",
@@ -445,7 +412,6 @@
   "locations_p2pBadge": "Enyere ikike P2P",
   "locations_noP2p": "Enweghị ebe P2P ọ bụla ugbu a",
   "locations_noP2pHint": "Ekweghị P2P na sava ọ bụla ugbu a.",
-  "locations_results": "{count, plural, other{ebe {count}}}",
   "locations_noResults": "Ahụghị ebe ọ bụla",
   "locations_noResultsHint": "Nwaa obodo ma ọ bụ mba ọzọ.",
   "locations_noFavorites": "Ndị kacha amasị gị, dị nso",
@@ -462,13 +428,6 @@
   "settings_help": "Ị chọrọ enyemaka?",
   "settings_about": "Banyere FuzeVPN",
   "diagnostics_heading": "Ghọta nsogbu njikọ",
-  "@locations_results": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "@locations_addFavorite": {
     "placeholders": {
       "name": {
@@ -479,14 +438,6 @@
   "@locations_removeFavorite": {
     "placeholders": {
       "name": {
-        "type": "String"
-      }
-    }
-  },
-  "devices_profileStatus": "{status, select, active{Dị} pending{Na-akwadebe} revoked{Ewepụrụ} expired{Agwụla oge} other{Ọnọdụ adịghị dị}}",
-  "@devices_profileStatus": {
-    "placeholders": {
-      "status": {
         "type": "String"
       }
     }
@@ -553,7 +504,6 @@
     }
   },
   "locations_automaticSelection": "Nhọrọ akpaaka",
-  "locations_cities": "Obodo",
   "locations_servers": "Sava",
   "locations_viewCities": "Lee obodo dị na {name}",
   "@locations_viewCities": {
@@ -633,7 +583,6 @@
   "billing_title": "Fuze Premium",
   "billing_subtitle": "Họrọ ndebanye VPN gị.",
   "billing_subscribe": "Debanye",
-  "billing_choosePlan": "Họrọ atụmatụ iji gaa n’ihu.",
   "billing_monthly": "Kwa ọnwa",
   "billing_yearly": "Kwa afọ",
   "billing_continue": "Gaa n’ihu na Google Play",
@@ -700,7 +649,6 @@
   "guest_activationDescription": "Ndebanye gị dị njikere. Jiri VPN gị ma mepụta akaụntụ mgbe ọ bụla ịchọrọ.",
   "guest_useVpn": "Jiri VPN m",
   "guest_loginRequired": "Nzụta a jikọtalarị na akaụntụ FuzeVPN. Banye n’akaụntụ ahụ iji nweta ndebanye gị.",
-  "guest_signOutWarning": "Ị nwere ike iweghachite ndebanye gị site n’iweghachi ihe ị zụtara na otu akaụntụ Google Play ahụ.",
   "guest_profileUnavailable": "Akaụntụ gị jikọtalarị. Banye n’akaụntụ iji lee ma jikwaa ozi gị.",
   "billing_acceptance": "Site n’ịga n’ihu, ị na-anabata ụkpụrụ ojiji na iwu nzuzo.",
   "guest_verifyEmailReminder": "Kwado adreesị e-mail gị iji chebe akaụntụ gị. Ị nwere ike ịga n’ihu na-eji VPN gị.",
@@ -714,7 +662,6 @@
   "guest_claimError": "Enweghị ike imepụta akaụntụ gị. Ị nwere ike ịga n’ihu na-eji VPN gị ma nwaa ọzọ mgbe e mesịrị.",
   "guest_secureStorageError": "Enweghị ike ichebe oge ịbanye gị na ngwaọrụ a. Nwaa ọzọ.",
   "guest_premiumRequired": "Họrọ ndebanye iji mee ka VPN gị rụọ ọrụ.",
-  "welcome_viewPlans": "Lee atụmatụ",
   "google_continue": "Gaa n’ihu na Google",
   "google_or": "ma ọ bụ",
   "google_title": "Akaụntụ FuzeVPN gị",
@@ -730,7 +677,6 @@
   "google_emailInstructions": "Mepee e-mail FuzeVPN ma tinye koodu nkwado ahụ.",
   "google_emailCode": "Koodu nkwado e-mail",
   "google_confirmEmail": "Kwado koodu ahụ",
-  "google_restart": "Họrọ akaụntụ Google ọzọ",
   "google_resume": "Nyochaa mbọ a",
   "google_unavailable": "Ịbanye na Google adịghị dị. Ị nwere ike iji e-mail na paswọọdụ.",
   "google_expired": "Mbọ a agwụla oge. Kagbuo ya ma malite ọzọ.",
@@ -738,11 +684,9 @@
   "google_error": "Ịbanye na Google emeghị nke ọma. Nwaa ọzọ; inweta gị dị ugbu a ka echekwara.",
   "google_uncertain": "Enweghị ike ịkwado nsonaazụ ahụ. Nyochaa mbọ a ma ọ bụ kagbuo ya tupu ị malite ọzọ.",
   "google_cancelFailed": "Enweghị ike ịkwado nkagbu ahụ. Nwaa ịkagbu ya ọzọ tupu ị hapụ ihuenyo a.",
-  "google_cancelled": "Akagbuola ịbanye na Google.",
   "google_selecting": "Họrọ akaụntụ Google gị…",
   "google_verifying": "Na-enyocha akaụntụ gị…",
   "google_emailUnavailable": "Enweghị ike izipụ e-mail nkwado ahụ. Nwaa ọzọ mgbe e mesịrị.",
-  "google_emailSent": "Ezipụla e-mail nkwado. Lelee igbe ozi gị.",
   "google_rateLimited": "Biko chere tupu ị nwaa ọzọ.",
   "google_busy": "Google adịghị dị mgbe ọrụ ọzọ na-aga n’ihu (njikọ VPN, akaụntụ ma ọ bụ onye ọbịa). Nwaa ọzọ mgbe ọ gwụchara; inweta gị dị ugbu a ka echekwara.",
   "google_invalidPassword": "Paswọọdụ FuzeVPN ezighị ezi. Akaụntụ gị dị ugbu a ka echekwara.",

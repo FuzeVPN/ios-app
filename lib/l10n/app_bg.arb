@@ -23,7 +23,6 @@
   "nav_connection": "Връзка",
   "nav_locations": "Местоположения",
   "nav_account": "Акаунт",
-  "nav_devices": "Устройства",
   "nav_settings": "Настройки",
   "action_refresh": "Обновяване",
   "auth_tab_login": "Вход в акаунт",
@@ -81,7 +80,6 @@
   "passwordReset_send": "Изпратете линк",
   "connection_title": "Вашата връзка",
   "connection_subtitle": "Изберете местоположение и след това включете VPN.",
-  "connection_prepare": "Готови ли сте да се свържете?",
   "connection_advancedOptions": "Разширени опции",
   "splitTunnel_title": "Приложения извън VPN",
   "splitTunnel_allInVpn": "Всички приложения използват VPN.",
@@ -155,12 +153,8 @@
   "status_idle": "Не е свързан",
   "status_idleDetail": "Свържете VPN, за да защитите връзката си.",
   "trust_note": "Затварянето на приложението не спира VPN. За да го спрете, използвайте „Прекъсване на връзката“.",
-  "locations_none": "В момента няма налични местоположения.",
   "locations_available": "Изберете следващото си местоположение.",
   "locations_selected": "Избрано местоположение",
-  "locations_select": "Изберете това местоположение",
-  "locations_lockedTunnel": "Прекъснете VPN връзката, за да смените местоположението.",
-  "locations_lockedMigration": "Изчакайте смяната на местоположението да приключи.",
   "devices_title": "Вашите устройства",
   "devices_used": "{count} / {limit} устройства",
   "devices_refresh": "Обновяване на устройствата",
@@ -195,10 +189,6 @@
   "theme_light": "Светла",
   "theme_dark": "Тъмна",
   "language_system": "Език на устройството",
-  "language_fr": "Français",
-  "language_en": "English",
-  "language_es": "Español",
-  "language_de": "Deutsch",
   "dialog_removeDevice": "Премахване на това устройство?",
   "dialog_removeCurrent": "Това устройство ще прекъсне връзката с VPN и ще загуби достъп. Данните за VPN връзката му ще бъдат премахнати, след като сървърът потвърди.",
   "dialog_removeOther": "VPN достъпът за „{name}“ ще бъде отнет. Това действие не може да бъде отменено.",
@@ -212,37 +202,15 @@
   "action_update": "Актуализиране",
   "action_signOut": "Изход от акаунт",
   "notice_close": "Затваряне на съобщението",
-  "notice_sessionExpired_title": "Сесията е изтекла",
   "notice_sessionExpired_message": "Сесията ви е изтекла. Влезте отново в акаунта си.",
-  "notice_connectionFailed_title": "Неуспешно свързване",
   "notice_invalidCredentials_message": "Имейл адресът или паролата са неправилни.",
-  "notice_emailVerification_title": "Необходимо е потвърждение на имейл",
-  "notice_emailVerification_message": "Потвърдете имейл адреса си, преди да добавите VPN устройство.",
-  "notice_rateLimited_title": "Твърде много опити",
   "notice_deviceLimit_title": "Достигнат е лимитът за устройства",
-  "notice_deviceLimit_message": "Премахнете съществуващо устройство, преди да добавите друго.",
-  "notice_identityRenewal_title": "VPN идентичността трябва да бъде подновена",
-  "notice_identityRenewal_message": "Тази идентичност е премахната. Създайте нова локална идентичност.",
-  "notice_migrationPending_title": "Смяната на местоположението е в ход",
-  "notice_migrationPending_message": "Вече е в ход смяна на местоположението.",
-  "notice_migrationBlocked_title": "Смяната на местоположението е блокирана",
-  "notice_migrationBlocked_message": "Смяната на местоположението изисква намеса от сървъра. Опитайте отново по-късно или се свържете с поддръжката.",
   "notice_targetUnavailable_title": "Сървърът временно е недостъпен",
   "notice_targetUnavailable_message": "Този сървър временно е недостъпен.",
-  "notice_networkUnavailable_title": "Интернет връзката е недостъпна",
-  "notice_networkUnavailable_message": "Проверете връзката си и опитайте отново.",
   "notice_permissionDenied_title": "VPN разрешението е отказано",
   "notice_permissionDenied_message": "Стартирайте отново връзката и приемете заявката за разрешение на Android.",
-  "notice_wireguardTimeout_title": "Сървърът не отговаря",
-  "notice_wireguardTimeout_message": "WireGuard връзката отне твърде дълго. Опитайте отново или изберете друго местоположение.",
-  "notice_tlsFailed_title": "Защитената връзка е отказана",
-  "notice_tlsFailed_message": "Сървърът не прие OpenVPN връзката. Опитайте отново. Ако проблемът продължава, стартирайте диагностика.",
-  "notice_tunRejected_title": "Android отхвърли VPN интерфейса",
-  "notice_tunRejected_message": "Android отхвърли мрежовата конфигурация, поискана от OpenVPN.",
-  "notice_openvpnStart_title": "OpenVPN не можа да се стартира",
   "notice_openvpnStart_message": "Ядрото на OpenVPN не успя да завърши стартирането. Опитайте отново. Ако проблемът продължава, свържете се с поддръжката.",
   "notice_diagnosticCode": "Диагностичен код: {code}",
-  "notice_generic_title": "Неуспешна VPN връзка",
   "notice_generic_message": "Възникна грешка. Опитайте отново по-късно.",
   "notice_controller_title": "{code, select, account_created_email_unavailable{Акаунтът е създаден} password_reset_sent{Заявката за нулиране на паролата е получена} verification_email_sent{Имейлът за потвърждение е изпратен} location_migration_pending{Смяната на местоположението е в ход} vpn_sign_in_required{Необходим е вход} protocol_unavailable_at_location{Протоколът не е наличен} vpn_permission_denied{VPN разрешението е отказано} vpn_permission_other_vpn{Активна е друга VPN връзка} revoked_identity_device_limit{Достигнат е лимитът за устройства} tunnel_start_unexpected{VPN не можа да стартира} flutter_disconnect_timeout{Прекъсването не е потвърдено} flutter_disconnect_unexpected{Връзката не можа да бъде прекъсната} device_revoked{Устройството е премахнато} revoke_unexpected{Устройството не можа да бъде премахнато} identity_renewal_unexpected{Идентичността не можа да бъде подновена} openvpn_renewal_unexpected{OpenVPN не можа да бъде подновен} location_migration_blocked{Смяната на местоположението е блокирана} location_migration_slow{Смяната на местоположението все още е в ход} location_migration_conflict{Смяната на местоположението изисква обновяване} location_migration_verification_failed{Смяната на местоположението не е потвърдена} location_migration_device_changed{Устройството е променено при смяната на местоположението} tunnel_stop_failed{Смяната на местоположението е недостъпна} device_clock_ahead{Часовникът на устройството избързва} stealth_preference_unavailable{Stealth не е наличен} stealth_update_required{За Stealth е нужна актуализация} other{Операцията е неуспешна}}",
   "@notice_controller_title": {
@@ -354,7 +322,6 @@
   "protection_unknown": "Проверете системната защита",
   "protection_openSettings": "Отворете настройките на Android",
   "protection_dialogTitle": "Настройте мрежовата защита",
-  "protection_dialogMessage": "Android управлява функцията „Винаги включен VPN“ и блокирането на връзки извън VPN. Проверете дали е избрано FuzeVPN и включете блокирането в системните настройки.",
   "protection_dialogOpen": "Отворете настройките",
   "session_systemProtectionNote": "Ако Android все още блокира трафика извън VPN, отворете системните настройки, за да проверите или промените тази защита.",
   "diagnostics_title": "Диагностика",
@@ -445,7 +412,6 @@
   "locations_p2pBadge": "P2P е разрешен",
   "locations_noP2p": "Все още няма P2P местоположения",
   "locations_noP2pHint": "В момента P2P не е разрешен на нито един сървър.",
-  "locations_results": "{count, plural, one{{count} местоположение} other{{count} местоположения}}",
   "locations_noResults": "Няма намерени местоположения",
   "locations_noResultsHint": "Опитайте с друг град или държава.",
   "locations_noFavorites": "Любимите ви – винаги под ръка",
@@ -462,13 +428,6 @@
   "settings_help": "Нужна ли ви е помощ?",
   "settings_about": "За FuzeVPN",
   "diagnostics_heading": "Разбиране на проблем с връзката",
-  "@locations_results": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "@locations_addFavorite": {
     "placeholders": {
       "name": {
@@ -479,14 +438,6 @@
   "@locations_removeFavorite": {
     "placeholders": {
       "name": {
-        "type": "String"
-      }
-    }
-  },
-  "devices_profileStatus": "{status, select, active{Наличен} pending{Подготвя се} revoked{Премахнат} expired{Изтекъл} other{Състоянието не е налично}}",
-  "@devices_profileStatus": {
-    "placeholders": {
-      "status": {
         "type": "String"
       }
     }
@@ -553,7 +504,6 @@
     }
   },
   "locations_automaticSelection": "Автоматичен избор",
-  "locations_cities": "Градове",
   "locations_servers": "Сървъри",
   "locations_viewCities": "Преглед на градовете на {name}",
   "@locations_viewCities": {
@@ -633,7 +583,6 @@
   "billing_title": "Fuze Premium",
   "billing_subtitle": "Изберете абонамента си за VPN.",
   "billing_subscribe": "Абониране",
-  "billing_choosePlan": "Изберете план, за да продължите.",
   "billing_monthly": "Месечен",
   "billing_yearly": "Годишен",
   "billing_continue": "Продължете с Google Play",
@@ -700,7 +649,6 @@
   "guest_activationDescription": "Абонаментът ви е готов. Използвайте VPN и създайте акаунт, когато поискате.",
   "guest_useVpn": "Използване на VPN",
   "guest_loginRequired": "Тази покупка вече е свързана с FuzeVPN акаунт. Влезте в този акаунт, за да получите достъп до абонамента си.",
-  "guest_signOutWarning": "Можете да си върнете абонамента, като възстановите покупките със същия акаунт в Google Play.",
   "guest_profileUnavailable": "Акаунтът ви вече е свързан. Влезте, за да преглеждате и управлявате данните си.",
   "billing_acceptance": "Като продължите, приемате Условията за ползване и Политиката за поверителност.",
   "guest_verifyEmailReminder": "Потвърдете имейл адреса си, за да защитите акаунта си. Можете да продължите да използвате VPN.",
@@ -714,7 +662,6 @@
   "guest_claimError": "Акаунтът ви не можа да бъде създаден. Можете да продължите да използвате VPN и да опитате отново по-късно.",
   "guest_secureStorageError": "Сесията ви не можа да бъде защитена на това устройство. Опитайте отново.",
   "guest_premiumRequired": "Изберете абонамент, за да активирате VPN.",
-  "welcome_viewPlans": "Преглед на плановете",
   "google_continue": "Продължете с Google",
   "google_or": "или",
   "google_title": "Вашият FuzeVPN акаунт",
@@ -730,7 +677,6 @@
   "google_emailInstructions": "Отворете имейла от FuzeVPN и въведете кода за потвърждение.",
   "google_emailCode": "Код за потвърждение по имейл",
   "google_confirmEmail": "Потвърдете кода",
-  "google_restart": "Изберете друг акаунт в Google",
   "google_resume": "Проверете този опит",
   "google_unavailable": "Входът с Google не е наличен. Можете да използвате имейл и парола.",
   "google_expired": "Този опит е изтекъл. Отменете го и започнете отново.",
@@ -738,11 +684,9 @@
   "google_error": "Неуспешен вход с Google. Опитайте отново; текущият ви достъп се запазва.",
   "google_uncertain": "Резултатът не можа да бъде потвърден. Проверете този опит или го отменете, преди да започнете отново.",
   "google_cancelFailed": "Отмяната не можа да бъде потвърдена. Опитайте да отмените отново, преди да напуснете този екран.",
-  "google_cancelled": "Входът с Google е отменен.",
   "google_selecting": "Изберете вашия акаунт в Google…",
   "google_verifying": "Проверка на акаунта ви…",
   "google_emailUnavailable": "Имейлът за потвърждение не можа да бъде изпратен. Опитайте отново по-късно.",
-  "google_emailSent": "Имейлът за потвърждение е изпратен. Проверете входящата си поща.",
   "google_rateLimited": "Моля, изчакайте, преди да опитате отново.",
   "google_busy": "Google не е наличен, докато друга операция е в ход (VPN връзка, акаунт или гост). Опитайте отново, след като тя приключи; текущият ви достъп се запазва.",
   "google_invalidPassword": "Паролата за FuzeVPN е неправилна. Текущият ви акаунт се запазва.",

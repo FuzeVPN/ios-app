@@ -86,9 +86,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get nav_account => 'الحساب';
 
   @override
-  String get nav_devices => 'الأجهزة';
-
-  @override
   String get nav_settings => 'الإعدادات';
 
   @override
@@ -234,9 +231,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get connection_subtitle => 'اختر موقعًا، ثم شغّل VPN.';
-
-  @override
-  String get connection_prepare => 'هل أنت مستعد للاتصال؟';
 
   @override
   String get connection_advancedOptions => 'خيارات متقدمة';
@@ -487,22 +481,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا يؤدي إغلاق التطبيق إلى إيقاف VPN. لإيقافه، استخدم «قطع الاتصال».';
 
   @override
-  String get locations_none => 'لا تتوفر أي مواقع حاليًا.';
-
-  @override
   String get locations_available => 'اختر موقعك التالي.';
 
   @override
   String get locations_selected => 'الموقع المحدد';
-
-  @override
-  String get locations_select => 'اختيار هذا الموقع';
-
-  @override
-  String get locations_lockedTunnel => 'اقطع اتصال VPN لتغيير الموقع.';
-
-  @override
-  String get locations_lockedMigration => 'انتظر حتى يكتمل تغيير الموقع.';
 
   @override
   String get devices_title => 'أجهزتك';
@@ -594,18 +576,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get language_system => 'لغة الجهاز';
 
   @override
-  String get language_fr => 'الفرنسية';
-
-  @override
-  String get language_en => 'الإنجليزية';
-
-  @override
-  String get language_es => 'الإسبانية';
-
-  @override
-  String get language_de => 'الألمانية';
-
-  @override
   String get dialog_removeDevice => 'إزالة هذا الجهاز؟';
 
   @override
@@ -649,69 +619,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notice_close => 'تجاهل الرسالة';
 
   @override
-  String get notice_sessionExpired_title => 'انتهت الجلسة';
-
-  @override
   String get notice_sessionExpired_message =>
       'انتهت جلستك. سجّل الدخول مرة أخرى.';
-
-  @override
-  String get notice_connectionFailed_title => 'فشل الاتصال';
 
   @override
   String get notice_invalidCredentials_message =>
       'عنوان البريد الإلكتروني أو كلمة المرور غير صحيح.';
 
   @override
-  String get notice_emailVerification_title => 'تأكيد البريد الإلكتروني مطلوب';
-
-  @override
-  String get notice_emailVerification_message =>
-      'أكّد عنوان بريدك الإلكتروني قبل إضافة جهاز VPN.';
-
-  @override
-  String get notice_rateLimited_title => 'محاولات كثيرة جدًا';
-
-  @override
   String get notice_deviceLimit_title => 'تم بلوغ حد الأجهزة';
-
-  @override
-  String get notice_deviceLimit_message =>
-      'أزل جهازًا موجودًا قبل إضافة جهاز آخر.';
-
-  @override
-  String get notice_identityRenewal_title => 'يجب تجديد هوية VPN';
-
-  @override
-  String get notice_identityRenewal_message =>
-      'أُزيلت هذه الهوية. أنشئ هوية محلية جديدة.';
-
-  @override
-  String get notice_migrationPending_title => 'تغيير الموقع قيد التنفيذ';
-
-  @override
-  String get notice_migrationPending_message =>
-      'هناك تغيير موقع قيد التنفيذ بالفعل.';
-
-  @override
-  String get notice_migrationBlocked_title => 'تغيير الموقع محظور';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      'يتطلب تغيير الموقع تدخلًا من الخادم. حاول مرة أخرى لاحقًا أو تواصل مع الدعم.';
 
   @override
   String get notice_targetUnavailable_title => 'الخادم غير متاح مؤقتًا';
 
   @override
   String get notice_targetUnavailable_message => 'هذا الخادم غير متاح مؤقتًا.';
-
-  @override
-  String get notice_networkUnavailable_title => 'اتصال الإنترنت غير متاح';
-
-  @override
-  String get notice_networkUnavailable_message =>
-      'تحقق من اتصالك وحاول مرة أخرى.';
 
   @override
   String get notice_permissionDenied_title => 'رُفض إذن VPN';
@@ -721,30 +643,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'ابدأ الاتصال مرة أخرى ووافق على طلب إذن Android.';
 
   @override
-  String get notice_wireguardTimeout_title => 'الخادم لا يستجيب';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'استغرق اتصال WireGuard وقتًا طويلًا جدًا. حاول مرة أخرى أو اختر موقعًا آخر.';
-
-  @override
-  String get notice_tlsFailed_title => 'رُفض الاتصال الآمن';
-
-  @override
-  String get notice_tlsFailed_message =>
-      'لم يقبل الخادم اتصال OpenVPN. حاول مرة أخرى. إذا استمرت المشكلة، شغّل تشخيصًا.';
-
-  @override
-  String get notice_tunRejected_title => 'رفض Android واجهة VPN';
-
-  @override
-  String get notice_tunRejected_message =>
-      'رفض Android إعداد الشبكة الذي طلبه OpenVPN.';
-
-  @override
-  String get notice_openvpnStart_title => 'تعذر تشغيل OpenVPN';
-
-  @override
   String get notice_openvpnStart_message =>
       'تعذر على محرك OpenVPN إكمال التشغيل. حاول مرة أخرى. إذا استمرت المشكلة، تواصل مع الدعم.';
 
@@ -752,9 +650,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return 'رمز التشخيص: $code';
   }
-
-  @override
-  String get notice_generic_title => 'فشل اتصال VPN';
 
   @override
   String get notice_generic_message => 'حدث خطأ. حاول مرة أخرى لاحقًا.';
@@ -1436,10 +1331,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get protection_dialogTitle => 'إعداد حماية الشبكة';
 
   @override
-  String get protection_dialogMessage =>
-      'يدير Android VPN الدائم وحظر الاتصالات خارج VPN. تحقق من تحديد FuzeVPN وفعّل الحظر في إعدادات النظام.';
-
-  @override
   String get protection_dialogOpen => 'فتح الإعدادات';
 
   @override
@@ -1634,21 +1525,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا يُسمح بـ P2P على أي خادم في الوقت الحالي.';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count موقع',
-      many: '$count موقعًا',
-      few: '$count مواقع',
-      two: '$count موقعان',
-      one: '$count موقع',
-      zero: '$count موقع',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => 'لم يُعثر على مواقع';
 
   @override
@@ -1701,18 +1577,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diagnostics_heading => 'افهم مشكلة في الاتصال';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': 'متاح',
-      'pending': 'جارٍ التحضير',
-      'revoked': 'أُزيل',
-      'expired': 'منتهي الصلاحية',
-      'other': 'الحالة غير متاحة',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => 'لم تُحفظ التفضيلات';
@@ -1886,9 +1750,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get locations_automaticSelection => 'اختيار تلقائي';
 
   @override
-  String get locations_cities => 'المدن';
-
-  @override
   String get locations_servers => 'الخوادم';
 
   @override
@@ -2003,9 +1864,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get billing_subscribe => 'اشترك';
-
-  @override
-  String get billing_choosePlan => 'اختر خطة للمتابعة.';
 
   @override
   String get billing_monthly => 'شهري';
@@ -2210,10 +2068,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'هذا الشراء مرتبط بالفعل بحساب FuzeVPN. سجّل الدخول إلى ذلك الحساب للوصول إلى اشتراكك.';
 
   @override
-  String get guest_signOutWarning =>
-      'يمكنك استعادة اشتراكك باستعادة المشتريات باستخدام حساب Google Play نفسه.';
-
-  @override
   String get guest_profileUnavailable =>
       'حسابك مرتبط بالفعل. سجّل الدخول لعرض معلوماتك وإدارتها.';
 
@@ -2265,9 +2119,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get guest_premiumRequired => 'اختر اشتراكًا لتفعيل VPN.';
 
   @override
-  String get welcome_viewPlans => 'عرض الخطط';
-
-  @override
   String get google_continue => 'المتابعة باستخدام Google';
 
   @override
@@ -2317,9 +2168,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get google_confirmEmail => 'تأكيد الرمز';
 
   @override
-  String get google_restart => 'اختيار حساب Google آخر';
-
-  @override
   String get google_resume => 'التحقق من هذه المحاولة';
 
   @override
@@ -2347,9 +2195,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذر تأكيد الإلغاء. حاول الإلغاء مجددًا قبل مغادرة هذه الشاشة.';
 
   @override
-  String get google_cancelled => 'تم إلغاء تسجيل الدخول باستخدام Google.';
-
-  @override
   String get google_selecting => 'اختر حسابك في Google…';
 
   @override
@@ -2358,9 +2203,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get google_emailUnavailable =>
       'تعذر إرسال رسالة التأكيد. حاول لاحقًا.';
-
-  @override
-  String get google_emailSent => 'أُرسلت رسالة التأكيد. تحقق من بريدك الوارد.';
 
   @override
   String get google_rateLimited => 'يرجى الانتظار قبل المحاولة مجددًا.';

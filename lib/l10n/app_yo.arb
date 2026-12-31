@@ -23,7 +23,6 @@
   "nav_connection": "Àsopọ̀",
   "nav_locations": "Àwọn ibi",
   "nav_account": "Àkántì",
-  "nav_devices": "Àwọn ẹ̀rọ",
   "nav_settings": "Ìṣètò",
   "action_refresh": "Sọdọ̀tun",
   "auth_tab_login": "Wọlé",
@@ -81,7 +80,6 @@
   "passwordReset_send": "Fi ìjápọ̀ ránṣẹ́",
   "connection_title": "Àsopọ̀ yín",
   "connection_subtitle": "Ẹ yan ibi kan, lẹ́yìn náà ẹ tan VPN yín.",
-  "connection_prepare": "Ṣé ẹ ti ṣetán láti sopọ̀?",
   "connection_advancedOptions": "Àwọn àṣàyàn ìlọsíwájú",
   "splitTunnel_title": "Àwọn ohun èlò ní ìta VPN",
   "splitTunnel_allInVpn": "Gbogbo ohun èlò ń lo VPN.",
@@ -155,12 +153,8 @@
   "status_idle": "Ti gé àsopọ̀",
   "status_idleDetail": "Ẹ sopọ̀ mọ́ VPN láti dáàbò bo àsopọ̀ yín.",
   "trust_note": "Pípa ohun èlò náà kò dá VPN dúró. Láti dá a dúró, ẹ lo Gé àsopọ̀.",
-  "locations_none": "Kò sí ibi kankan tí a lè lò lọ́wọ́lọ́wọ́.",
   "locations_available": "Ẹ yan ibi tí ẹ fẹ́ lò tókàn.",
   "locations_selected": "Ibi tí a yàn",
-  "locations_select": "Yan ibi yìí",
-  "locations_lockedTunnel": "Ẹ gé àsopọ̀ VPN láti yí ibi padà.",
-  "locations_lockedMigration": "Ẹ dúró títí yíyí ibi padà yóò fi parí.",
   "devices_title": "Àwọn ẹ̀rọ yín",
   "devices_used": "{count} / {limit} ẹ̀rọ",
   "devices_refresh": "Sọdọ̀tun àwọn ẹ̀rọ",
@@ -195,10 +189,6 @@
   "theme_light": "Ìmọ́lẹ̀",
   "theme_dark": "Òkùnkùn",
   "language_system": "Èdè ẹ̀rọ",
-  "language_fr": "Français",
-  "language_en": "English",
-  "language_es": "Español",
-  "language_de": "Deutsch",
   "dialog_removeDevice": "Ṣé ẹ fẹ́ yọ ẹ̀rọ yìí kúrò?",
   "dialog_removeCurrent": "Ẹ̀rọ yìí yóò gé àsopọ̀ VPN, yóò sì pàdánù ìwọlé. A ó yọ dátà àsopọ̀ VPN rẹ̀ kúrò lẹ́yìn tí olùpín bá jẹ́rìí sí i.",
   "dialog_removeOther": "A ó fagilé ìwọlé VPN fún “{name}”. Ìgbésẹ̀ yìí kò ṣeé dá padà.",
@@ -212,37 +202,15 @@
   "action_update": "Ṣe àtúnṣe",
   "action_signOut": "Jáde",
   "notice_close": "Pa ìfiránṣẹ́ yìí",
-  "notice_sessionExpired_title": "Ìgbà ìwọlé ti parí",
   "notice_sessionExpired_message": "Ìgbà ìwọlé yín ti parí. Ẹ wọlé lẹ́ẹ̀kan sí i.",
-  "notice_connectionFailed_title": "Àsopọ̀ kùnà",
   "notice_invalidCredentials_message": "Àdírẹ́sì ímẹ́lì tàbí ọ̀rọ̀ aṣínà kò tọ̀nà.",
-  "notice_emailVerification_title": "A nílò ìjẹ́rìísí ímẹ́lì",
-  "notice_emailVerification_message": "Ẹ jẹ́rìí sí àdírẹ́sì ímẹ́lì yín kí ẹ tó ṣàfikún ẹ̀rọ VPN.",
-  "notice_rateLimited_title": "Ìgbìyànjú pọ̀ jù",
   "notice_deviceLimit_title": "Iye ẹ̀rọ ti dé ààlà",
-  "notice_deviceLimit_message": "Ẹ yọ ẹ̀rọ kan tó wà tẹ́lẹ̀ kúrò kí ẹ tó ṣàfikún òmíràn.",
-  "notice_identityRenewal_title": "Ìdánimọ̀ VPN nílò ìsọdọ̀tun",
-  "notice_identityRenewal_message": "A ti yọ ìdánimọ̀ yìí kúrò. Ẹ ṣẹ̀dá ìdánimọ̀ tuntun lórí ẹ̀rọ yìí.",
-  "notice_migrationPending_title": "Yíyí ibi padà ń lọ lọ́wọ́",
-  "notice_migrationPending_message": "Yíyí ibi padà kan ti ń lọ lọ́wọ́ tẹ́lẹ̀.",
-  "notice_migrationBlocked_title": "Yíyí ibi padà ti dí",
-  "notice_migrationBlocked_message": "Yíyí ibi padà nílò ìdásí olùpín. Ẹ tún gbìyànjú lẹ́yìn ìgbà díẹ̀ tàbí kí ẹ kàn sí ẹgbẹ́ atìlẹ́yìn.",
   "notice_targetUnavailable_title": "Olùpín kò sí fún ìgbà díẹ̀",
   "notice_targetUnavailable_message": "Olùpín yìí kò sí fún ìgbà díẹ̀.",
-  "notice_networkUnavailable_title": "Àsopọ̀ Íńtánẹ́ẹ̀tì kò sí",
-  "notice_networkUnavailable_message": "Ẹ ṣàyẹ̀wò àsopọ̀ yín, lẹ́yìn náà ẹ tún gbìyànjú.",
   "notice_permissionDenied_title": "A kọ̀ ìyọ̀ǹda VPN",
   "notice_permissionDenied_message": "Ẹ tún bẹ̀rẹ̀ àsopọ̀ náà, kí ẹ sì gbà ìbéèrè ìyọ̀ǹda Android.",
-  "notice_wireguardTimeout_title": "Olùpín kò dáhùn",
-  "notice_wireguardTimeout_message": "Àsopọ̀ WireGuard gba àkókò jù. Ẹ tún gbìyànjú tàbí ẹ yan ibi mìíràn.",
-  "notice_tlsFailed_title": "A kọ̀ àsopọ̀ ààbò",
-  "notice_tlsFailed_message": "Olùpín kò gba àsopọ̀ OpenVPN. Ẹ tún gbìyànjú. Tí ìṣòro náà bá tún wà, ẹ ṣe àyẹ̀wò.",
-  "notice_tunRejected_title": "Android kọ̀ atọ́kun VPN",
-  "notice_tunRejected_message": "Android kọ̀ ìṣètò nẹ́tíwọ́ọ̀kì tí OpenVPN béèrè.",
-  "notice_openvpnStart_title": "OpenVPN kò lè bẹ̀rẹ̀",
   "notice_openvpnStart_message": "Ẹ́ńjìnnì OpenVPN kò lè parí bíbẹ̀rẹ̀. Ẹ tún gbìyànjú. Tí ìṣòro náà bá tún wà, ẹ kàn sí ẹgbẹ́ atìlẹ́yìn.",
   "notice_diagnosticCode": "Kóòdù àyẹ̀wò: {code}",
-  "notice_generic_title": "Àsopọ̀ VPN kùnà",
   "notice_generic_message": "Àṣìṣe kan ṣẹlẹ̀. Ẹ tún gbìyànjú lẹ́yìn ìgbà díẹ̀.",
   "notice_controller_title": "{code, select, account_created_email_unavailable{A ti ṣẹ̀dá àkántì} password_reset_sent{A ti gba ìbéèrè ìtúnṣe ọ̀rọ̀ aṣínà} verification_email_sent{A ti fi ímẹ́lì ìjẹ́rìísí ránṣẹ́} location_migration_pending{Yíyí ibi padà ń lọ lọ́wọ́} vpn_sign_in_required{A nílò ìwọlé} protocol_unavailable_at_location{Ìlànà kò sí} vpn_permission_denied{A kọ̀ ìyọ̀ǹda VPN} vpn_permission_other_vpn{VPN mìíràn ń ṣiṣẹ́} revoked_identity_device_limit{Iye ẹ̀rọ ti dé ààlà} tunnel_start_unexpected{VPN kò lè bẹ̀rẹ̀} flutter_disconnect_timeout{A kò jẹ́rìí sí gígé àsopọ̀} flutter_disconnect_unexpected{A kò lè gé àsopọ̀} device_revoked{A ti yọ ẹ̀rọ kúrò} revoke_unexpected{A kò lè yọ ẹ̀rọ kúrò} identity_renewal_unexpected{A kò lè ṣe ìsọdọ̀tun ìdánimọ̀} openvpn_renewal_unexpected{A kò lè ṣe ìsọdọ̀tun OpenVPN} location_migration_blocked{Yíyí ibi padà ti dí} location_migration_slow{Yíyí ibi padà ṣì ń lọ lọ́wọ́} location_migration_conflict{Yíyí ibi padà nílò ìsọdọ̀tun} location_migration_verification_failed{A kò jẹ́rìí sí yíyí ibi padà} location_migration_device_changed{Ẹ̀rọ yípadà nígbà yíyí ibi padà} tunnel_stop_failed{Yíyí ibi padà kò sí} device_clock_ahead{Aago ẹ̀rọ ti yára ju} stealth_preference_unavailable{Stealth kò sí} stealth_update_required{Stealth nílò àtúnṣe} other{Iṣẹ́ kùnà}}",
   "@notice_controller_title": {
@@ -354,7 +322,6 @@
   "protection_unknown": "Ẹ ṣàyẹ̀wò ààbò ètò",
   "protection_openSettings": "Ṣí ìṣètò Android",
   "protection_dialogTitle": "Ṣètò ààbò nẹ́tíwọ́ọ̀kì",
-  "protection_dialogMessage": "Android ń ṣàkóso VPN nígbà gbogbo àti dídènà àwọn àsopọ̀ láìsí VPN. Ẹ ṣàyẹ̀wò pé a ti yan FuzeVPN, kí ẹ sì tan dídènà nínú ìṣètò Android.",
   "protection_dialogOpen": "Ṣí ìṣètò",
   "session_systemProtectionNote": "Tí Android bá ṣì ń dènà ìrìnnà láìsí VPN, ẹ ṣí ìṣètò Android láti ṣàyẹ̀wò tàbí yí ààbò yìí padà.",
   "diagnostics_title": "Àyẹ̀wò",
@@ -445,7 +412,6 @@
   "locations_p2pBadge": "A gba P2P láàyè",
   "locations_noP2p": "Kò sí ibi P2P kankan síbẹ̀",
   "locations_noP2pHint": "Lọ́wọ́lọ́wọ́, a kò gba P2P láàyè lórí olùpín kankan.",
-  "locations_results": "{count, plural, other{{count} ibi}}",
   "locations_noResults": "A kò rí ibi kankan",
   "locations_noResultsHint": "Ẹ gbìyànjú ìlú tàbí orílẹ̀-èdè mìíràn.",
   "locations_noFavorites": "Àwọn àyànfẹ́ yín, ní ìkáwọ́ yín",
@@ -462,13 +428,6 @@
   "settings_help": "Ṣé ẹ nílò ìrànlọ́wọ́?",
   "settings_about": "Nípa FuzeVPN",
   "diagnostics_heading": "Lóye ìṣòro àsopọ̀",
-  "@locations_results": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "@locations_addFavorite": {
     "placeholders": {
       "name": {
@@ -479,14 +438,6 @@
   "@locations_removeFavorite": {
     "placeholders": {
       "name": {
-        "type": "String"
-      }
-    }
-  },
-  "devices_profileStatus": "{status, select, active{Ó wà} pending{Ń múra sílẹ̀} revoked{A ti yọ kúrò} expired{Ó ti parí} other{Ipò kò sí}}",
-  "@devices_profileStatus": {
-    "placeholders": {
-      "status": {
         "type": "String"
       }
     }
@@ -553,7 +504,6 @@
     }
   },
   "locations_automaticSelection": "Yíyàn aládàáṣe",
-  "locations_cities": "Àwọn ìlú",
   "locations_servers": "Àwọn olùpín",
   "locations_viewCities": "Wo àwọn ìlú ní {name}",
   "@locations_viewCities": {
@@ -633,7 +583,6 @@
   "billing_title": "Fuze Premium",
   "billing_subtitle": "Ẹ yan ìforúkọsílẹ̀ VPN yín.",
   "billing_subscribe": "Forúkọsílẹ̀",
-  "billing_choosePlan": "Ẹ yan ètò láti tẹ̀síwájú.",
   "billing_monthly": "Oṣooṣù",
   "billing_yearly": "Ọdọọdún",
   "billing_continue": "Tẹ̀síwájú pẹ̀lú Google Play",
@@ -700,7 +649,6 @@
   "guest_activationDescription": "Ìforúkọsílẹ̀ yín ti ṣetán. Ẹ lè lo VPN yín, kí ẹ sì ṣẹ̀dá àkántì nígbàkigbà tí ẹ bá fẹ́.",
   "guest_useVpn": "Lo VPN mi",
   "guest_loginRequired": "Rírà yìí ti so mọ́ àkántì FuzeVPN kan. Ẹ wọlé sí àkántì yẹn láti lo ìforúkọsílẹ̀ yín.",
-  "guest_signOutWarning": "Ẹ lè rí ìforúkọsílẹ̀ yín padà nípa mímú àwọn ohun tí ẹ rà padà pẹ̀lú àkántì Google Play kan náà.",
   "guest_profileUnavailable": "Àkántì yín ti so pọ̀ tẹ́lẹ̀. Ẹ wọlé láti wo àti ṣàkóso àwọn àlàyé yín.",
   "billing_acceptance": "Nípa títẹ̀síwájú, ẹ gba àwọn ìlànà lílo àti ìlànà ìpamọ́.",
   "guest_verifyEmailReminder": "Ẹ jẹ́rìí sí àdírẹ́sì ímẹ́lì yín láti dáàbò bo àkántì yín. Ẹ lè máa lo VPN yín.",
@@ -714,7 +662,6 @@
   "guest_claimError": "A kò lè ṣẹ̀dá àkántì yín. Ẹ lè máa lo VPN yín, kí ẹ sì tún gbìyànjú lẹ́yìn ìgbà díẹ̀.",
   "guest_secureStorageError": "A kò lè dáàbò bo ìgbà ìwọlé yín lórí ẹ̀rọ yìí. Ẹ tún gbìyànjú.",
   "guest_premiumRequired": "Ẹ yan ìforúkọsílẹ̀ láti mú VPN yín ṣiṣẹ́.",
-  "welcome_viewPlans": "Wo àwọn ètò",
   "google_continue": "Tẹ̀síwájú pẹ̀lú Google",
   "google_or": "tàbí",
   "google_title": "Àkántì FuzeVPN yín",
@@ -730,7 +677,6 @@
   "google_emailInstructions": "Ẹ ṣí ímẹ́lì FuzeVPN, kí ẹ sì tẹ̀ kóòdù ìjẹ́rìísí náà wọlé.",
   "google_emailCode": "Kóòdù ìjẹ́rìísí ímẹ́lì",
   "google_confirmEmail": "Jẹ́rìí sí kóòdù náà",
-  "google_restart": "Yan àkántì Google mìíràn",
   "google_resume": "Ṣàyẹ̀wò ìgbìyànjú yìí",
   "google_unavailable": "Ìwọlé pẹ̀lú Google kò sí. Ẹ lè lo ímẹ́lì àti ọ̀rọ̀ aṣínà.",
   "google_expired": "Ìgbìyànjú yìí ti parí. Ẹ fagilé rẹ̀, kí ẹ sì tún bẹ̀rẹ̀.",
@@ -738,11 +684,9 @@
   "google_error": "Ìwọlé pẹ̀lú Google kùnà. Ẹ tún gbìyànjú; àǹfààní yín lọ́wọ́lọ́wọ́ ṣì wà.",
   "google_uncertain": "A kò lè jẹ́rìí sí àbájáde náà. Ẹ ṣàyẹ̀wò ìgbìyànjú yìí tàbí ẹ fagilé rẹ̀ kí ẹ tó tún bẹ̀rẹ̀.",
   "google_cancelFailed": "A kò lè jẹ́rìí sí ìfagilé náà. Ẹ tún gbìyànjú láti fagilé kí ẹ tó kúrò lórí ìbòjú yìí.",
-  "google_cancelled": "A ti fagilé ìwọlé pẹ̀lú Google.",
   "google_selecting": "Ẹ yan àkántì Google yín…",
   "google_verifying": "Ń ṣàyẹ̀wò àkántì yín…",
   "google_emailUnavailable": "A kò lè fi ímẹ́lì ìjẹ́rìísí ránṣẹ́. Ẹ tún gbìyànjú lẹ́yìn ìgbà díẹ̀.",
-  "google_emailSent": "A ti fi ímẹ́lì ìjẹ́rìísí ránṣẹ́. Ẹ ṣàyẹ̀wò àpótí ímẹ́lì yín.",
   "google_rateLimited": "Ẹ jọ̀wọ́ dúró díẹ̀ kí ẹ tó tún gbìyànjú.",
   "google_busy": "Google kò sí nígbà tí iṣẹ́ mìíràn ń lọ lọ́wọ́ (àsopọ̀ VPN, àkántì tàbí àlejò). Ẹ tún gbìyànjú lẹ́yìn tí ó bá parí; àǹfààní yín lọ́wọ́lọ́wọ́ ṣì wà.",
   "google_invalidPassword": "Ọ̀rọ̀ aṣínà FuzeVPN kò tọ́. Àkántì yín lọ́wọ́lọ́wọ́ ṣì wà.",

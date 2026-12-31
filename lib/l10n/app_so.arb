@@ -23,7 +23,6 @@
   "nav_connection": "Xidhiidh",
   "nav_locations": "Goobaha",
   "nav_account": "Akoon",
-  "nav_devices": "Aaladaha",
   "nav_settings": "Dejinta",
   "action_refresh": "Cusboonaysii",
   "auth_tab_login": "Soo gal",
@@ -81,7 +80,6 @@
   "passwordReset_send": "Dir xiriirka",
   "connection_title": "Xidhiidhkaaga",
   "connection_subtitle": "Dooro goob, kadibna shid VPN-kaaga.",
-  "connection_prepare": "Diyaar ma u tahay inaad ku xidhanto?",
   "connection_advancedOptions": "Doorashooyin horumarsan",
   "splitTunnel_title": "Barnaamijyada ka baxsan VPN-ka",
   "splitTunnel_allInVpn": "Dhammaan barnaamijyadu waxay isticmaalaan VPN-ka.",
@@ -155,12 +153,8 @@
   "status_idle": "Ma ku xidhna",
   "status_idleDetail": "Ku xidh VPN-ka si aad xidhiidhkaaga u ilaaliso.",
   "trust_note": "Marka barnaamijka la xidho, VPN-ku ma joogsado. Si aad u joojiso, isticmaal “Jooji”.",
-  "locations_none": "Hadda ma jiraan goobo la heli karo.",
   "locations_available": "Dooro goobtaada xigta.",
   "locations_selected": "Goobta la doortay",
-  "locations_select": "Dooro goobtan",
-  "locations_lockedTunnel": "Jooji VPN-ka si aad goobta u beddesho.",
-  "locations_lockedMigration": "Sug ilaa beddelka goobta dhammaado.",
   "devices_title": "Aaladahaaga",
   "devices_used": "{count} / {limit} aalad",
   "devices_refresh": "Cusboonaysii aaladaha",
@@ -195,10 +189,6 @@
   "theme_light": "Iftiin",
   "theme_dark": "Mugdi",
   "language_system": "Luqadda aaladda",
-  "language_fr": "Français",
-  "language_en": "English",
-  "language_es": "Español",
-  "language_de": "Deutsch",
   "dialog_removeDevice": "Ka saar aaladdan?",
   "dialog_removeCurrent": "Aaladdan way ka go’i doontaa VPN-ka wayna waayi doontaa gelitaanka. Xogta xidhiidhkeeda VPN waa la tirtiri doonaa marka server-ku xaqiijiyo.",
   "dialog_removeOther": "Gelitaanka VPN ee “{name}” waa la ka qaadi doonaa. Tan dib looma noqon karo.",
@@ -212,37 +202,15 @@
   "action_update": "Cusboonaysii",
   "action_signOut": "Ka bax",
   "notice_close": "Xir farriinta",
-  "notice_sessionExpired_title": "Fadhigu wuu dhacay",
   "notice_sessionExpired_message": "Fadhigaagu wuu dhacay. Mar kale soo gal.",
-  "notice_connectionFailed_title": "Xidhiidhku wuu fashilmay",
   "notice_invalidCredentials_message": "Cinwaanka iimaylka ama erayga sirta ma sax aha.",
-  "notice_emailVerification_title": "Xaqiijinta iimaylka ayaa loo baahan yahay",
-  "notice_emailVerification_message": "Xaqiiji cinwaanka iimaylkaaga ka hor intaadan aalad VPN ah ku darin.",
-  "notice_rateLimited_title": "Isku dayo aad u badan",
   "notice_deviceLimit_title": "Xadka aaladaha waa la gaaray",
-  "notice_deviceLimit_message": "Ka saar aalad hadda jirta ka hor intaadan mid kale ku darin.",
-  "notice_identityRenewal_title": "Aqoonsiga VPN waa in la cusboonaysiiyaa",
-  "notice_identityRenewal_message": "Aqoonsigan waa la tirtiray. Samee aqoonsi cusub oo maxalli ah.",
-  "notice_migrationPending_title": "Beddelka goobta ayaa socda",
-  "notice_migrationPending_message": "Beddel goob ayaa hore u socda.",
-  "notice_migrationBlocked_title": "Beddelka goobta waa la xannibay",
-  "notice_migrationBlocked_message": "Beddelka goobta wuxuu u baahan yahay faragelin dhinaca server-ka ah. Mar dambe isku day ama la xiriir taageerada.",
   "notice_targetUnavailable_title": "Server-ka si ku meel gaar ah looma heli karo",
   "notice_targetUnavailable_message": "Server-kan si ku meel gaar ah looma heli karo.",
-  "notice_networkUnavailable_title": "Xidhiidhka internetka lama heli karo",
-  "notice_networkUnavailable_message": "Hubi xidhiidhkaaga, kadibna isku day mar kale.",
   "notice_permissionDenied_title": "Oggolaanshaha VPN waa la diiday",
   "notice_permissionDenied_message": "Mar kale bilow xidhiidhka, kadibna aqbal codsiga oggolaanshaha Android.",
-  "notice_wireguardTimeout_title": "Server-ku ma jawaabayo",
-  "notice_wireguardTimeout_message": "Xidhiidhka WireGuard waqti badan ayuu qaatay. Isku day mar kale ama dooro goob kale.",
-  "notice_tlsFailed_title": "Xidhiidhka ammaanka ah waa la diiday",
-  "notice_tlsFailed_message": "Server-ku ma aqbalin xidhiidhka OpenVPN. Isku day mar kale. Haddii dhibaatadu sii socoto, samee baaritaan.",
-  "notice_tunRejected_title": "Android wuu diiday interface-ka VPN",
-  "notice_tunRejected_message": "Android wuxuu diiday habaynta shabakadda ee OpenVPN uu codsaday.",
-  "notice_openvpnStart_title": "OpenVPN lama bilaabi karin",
   "notice_openvpnStart_message": "Mishiinka OpenVPN ma dhammaystiri karin bilaabidda. Isku day mar kale. Haddii dhibaatadu sii socoto, la xiriir taageerada.",
   "notice_diagnosticCode": "Koodhka baaritaanka: {code}",
-  "notice_generic_title": "Xidhiidhka VPN wuu fashilmay",
   "notice_generic_message": "Khalad ayaa dhacay. Mar dambe isku day.",
   "notice_controller_title": "{code, select, account_created_email_unavailable{Akoonka waa la sameeyay} password_reset_sent{Codsiga dib u dejinta erayga sirta waa la helay} verification_email_sent{Iimaylka xaqiijinta waa la diray} location_migration_pending{Beddelka goobta ayaa socda} vpn_sign_in_required{Soo galitaan ayaa loo baahan yahay} protocol_unavailable_at_location{Protokolka lama heli karo} vpn_permission_denied{Oggolaanshaha VPN waa la diiday} vpn_permission_other_vpn{VPN kale ayaa firfircoon} revoked_identity_device_limit{Xadka aaladaha waa la gaaray} tunnel_start_unexpected{VPN lama bilaabi karin} flutter_disconnect_timeout{Joojinta xidhiidhka lama xaqiijin} flutter_disconnect_unexpected{Xidhiidhka lama joojin karin} device_revoked{Aaladda waa la saaray} revoke_unexpected{Aaladda lama saari karin} identity_renewal_unexpected{Aqoonsiga lama cusboonaysiin karin} openvpn_renewal_unexpected{OpenVPN lama cusboonaysiin karin} location_migration_blocked{Beddelka goobta waa la xannibay} location_migration_slow{Beddelka goobta weli waa socdaa} location_migration_conflict{Beddelka goobta waa in la cusboonaysiiyaa} location_migration_verification_failed{Beddelka goobta lama xaqiijin} location_migration_device_changed{Aaladda way is beddeshay inta beddelka goobta socday} tunnel_stop_failed{Beddelka goobta lama heli karo} device_clock_ahead{Saacadda aaladda way hore u socotaa} stealth_preference_unavailable{Stealth lama heli karo} stealth_update_required{Stealth wuxuu u baahan yahay cusboonaysiin} other{Hawshu way guuldareysatay}}",
   "@notice_controller_title": {
@@ -354,7 +322,6 @@
   "protection_unknown": "Hubi ilaalinta nidaamka",
   "protection_openSettings": "Fur dejinta Android",
   "protection_dialogTitle": "Deji ilaalinta shabakadda",
-  "protection_dialogMessage": "Android ayaa maamula “VPN had iyo jeer” iyo xannibidda xidhiidhada ka baxsan VPN-ka. Hubi in FuzeVPN la doortay, kadibna dejinta nidaamka ka shid xannibaadda.",
   "protection_dialogOpen": "Fur dejinta",
   "session_systemProtectionNote": "Haddii Android weli xannibayo socodka ka baxsan VPN-ka, fur dejinta nidaamka si aad u hubiso ama u beddesho ilaalintan.",
   "diagnostics_title": "Baaritaan",
@@ -445,7 +412,6 @@
   "locations_p2pBadge": "P2P waa la oggol yahay",
   "locations_noP2p": "Weli ma jiraan goobo P2P",
   "locations_noP2pHint": "Hadda P2P lagama oggola server kasta.",
-  "locations_results": "{count, plural, one{{count} goob} other{{count} goob}}",
   "locations_noResults": "Goob lama helin",
   "locations_noResultsHint": "Isku day magaalo ama dal kale.",
   "locations_noFavorites": "Kuwa aad jeceshahay, gacantaada ku dhow",
@@ -462,13 +428,6 @@
   "settings_help": "Ma u baahan tahay caawimaad?",
   "settings_about": "Ku saabsan FuzeVPN",
   "diagnostics_heading": "Garo dhibaatada xidhiidhka",
-  "@locations_results": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "@locations_addFavorite": {
     "placeholders": {
       "name": {
@@ -479,14 +438,6 @@
   "@locations_removeFavorite": {
     "placeholders": {
       "name": {
-        "type": "String"
-      }
-    }
-  },
-  "devices_profileStatus": "{status, select, active{La heli karo} pending{Diyaarinaya} revoked{La saaray} expired{Dhacay} other{Xaaladda lama heli karo}}",
-  "@devices_profileStatus": {
-    "placeholders": {
-      "status": {
         "type": "String"
       }
     }
@@ -553,7 +504,6 @@
     }
   },
   "locations_automaticSelection": "Doorasho toos ah",
-  "locations_cities": "Magaalooyin",
   "locations_servers": "Serverro",
   "locations_viewCities": "Eeg magaalooyinka {name}",
   "@locations_viewCities": {
@@ -633,7 +583,6 @@
   "billing_title": "Fuze Premium",
   "billing_subtitle": "Dooro isdiiwaangelintaada VPN.",
   "billing_subscribe": "Isdiiwaangeli",
-  "billing_choosePlan": "Dooro qorshe si aad u sii waddo.",
   "billing_monthly": "Bille",
   "billing_yearly": "Sannadle",
   "billing_continue": "Ku sii wad Google Play",
@@ -700,7 +649,6 @@
   "guest_activationDescription": "Isdiiwaangelintaada waa diyaar. Isticmaal VPN-kaaga oo samee akoon goor kasta oo aad rabto.",
   "guest_useVpn": "Isticmaal VPN-kayga",
   "guest_loginRequired": "Iibsigan horeba waxaa lagu xiriiriyay akoon FuzeVPN ah. Soo gal akoonkaas si aad u gasho isdiiwaangelintaada.",
-  "guest_signOutWarning": "Isdiiwaangelintaada waad dib u heli kartaa adigoo iibsiyada soo celinaya isla akoonka Google Play.",
   "guest_profileUnavailable": "Akoonkaaga horeba waa la xiriiriyay. Soo gal si aad u aragto oo aad u maamusho macluumaadkaaga.",
   "billing_acceptance": "Marka aad sii wadato, waxaad aqbashaa Shuruudaha Isticmaalka iyo Siyaasadda Asturnaanta.",
   "guest_verifyEmailReminder": "Xaqiiji cinwaanka iimaylkaaga si aad akoonkaaga u ilaaliso. Waad sii isticmaali kartaa VPN-kaaga.",
@@ -714,7 +662,6 @@
   "guest_claimError": "Akoonkaaga lama abuuri karin. Waad sii isticmaali kartaa VPN-kaaga, mar dambena isku day.",
   "guest_secureStorageError": "Fadhigaaga aaladdan lama ammaanin karin. Isku day mar kale.",
   "guest_premiumRequired": "Dooro isdiiwaangelin si aad VPN-kaaga u shido.",
-  "welcome_viewPlans": "Eeg qorshayaasha",
   "google_continue": "Ku sii wad Google",
   "google_or": "ama",
   "google_title": "Akoonkaaga FuzeVPN",
@@ -730,7 +677,6 @@
   "google_emailInstructions": "Fur iimaylka FuzeVPN oo geli koodhka xaqiijinta.",
   "google_emailCode": "Koodhka xaqiijinta iimaylka",
   "google_confirmEmail": "Xaqiiji koodhka",
-  "google_restart": "Dooro akoon Google kale",
   "google_resume": "Hubi isku daygan",
   "google_unavailable": "Soo galitaanka Google lama heli karo. Waxaad isticmaali kartaa iimaylka iyo erayga sirta.",
   "google_expired": "Isku daygan wuu dhacay. Iska daa oo mar kale bilow.",
@@ -738,11 +684,9 @@
   "google_error": "Soo galitaanka Google wuu fashilmay. Isku day mar kale; gelitaankaaga hadda jira waa la ilaaliyay.",
   "google_uncertain": "Natiijada lama xaqiijin karin. Hubi isku daygan ama iska daa ka hor intaadan mar kale bilaabin.",
   "google_cancelFailed": "Joojinta lama xaqiijin karin. Mar kale isku day inaad iska daayso ka hor intaadan shaashaddan ka bixin.",
-  "google_cancelled": "Soo galitaanka Google waa la joojiyay.",
   "google_selecting": "Dooro akoonkaaga Google…",
   "google_verifying": "Akoonkaaga waa la hubinayaa…",
   "google_emailUnavailable": "Iimaylka xaqiijinta lama diri karin. Mar dambe isku day.",
-  "google_emailSent": "Iimaylka xaqiijinta waa la diray. Hubi sanduuqa iimaylkaaga.",
   "google_rateLimited": "Fadlan sug ka hor intaadan mar kale isku dayin.",
   "google_busy": "Google lama heli karo inta hawl kale socoto (xidhiidhka VPN, akoonka ama marti). Isku day marka ay dhammaato; gelitaankaaga hadda jira waa la ilaaliyay.",
   "google_invalidPassword": "Erayga sirta FuzeVPN ma sax aha. Akoonkaaga hadda jira waa la ilaaliyay.",

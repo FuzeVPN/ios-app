@@ -87,9 +87,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get nav_account => 'Обліковий запис';
 
   @override
-  String get nav_devices => 'Пристрої';
-
-  @override
   String get nav_settings => 'Налаштування';
 
   @override
@@ -241,9 +238,6 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get connection_subtitle =>
       'Виберіть розташування, а потім увімкніть VPN.';
-
-  @override
-  String get connection_prepare => 'Готові підключитися?';
 
   @override
   String get connection_advancedOptions => 'Розширені параметри';
@@ -498,24 +492,10 @@ class AppLocalizationsUk extends AppLocalizations {
       'Закриття програми не зупиняє VPN. Щоб зупинити його, натисніть «Відключити».';
 
   @override
-  String get locations_none => 'Наразі немає доступних розташувань.';
-
-  @override
   String get locations_available => 'Виберіть наступне розташування.';
 
   @override
   String get locations_selected => 'Вибране розташування';
-
-  @override
-  String get locations_select => 'Вибрати це розташування';
-
-  @override
-  String get locations_lockedTunnel =>
-      'Відключіть VPN, щоб змінити розташування.';
-
-  @override
-  String get locations_lockedMigration =>
-      'Зачекайте, доки зміна розташування завершиться.';
 
   @override
   String get devices_title => 'Ваші пристрої';
@@ -610,18 +590,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get language_system => 'Мова пристрою';
 
   @override
-  String get language_fr => 'Français';
-
-  @override
-  String get language_en => 'English';
-
-  @override
-  String get language_es => 'Español';
-
-  @override
-  String get language_de => 'Deutsch';
-
-  @override
   String get dialog_removeDevice => 'Видалити цей пристрій?';
 
   @override
@@ -665,58 +633,15 @@ class AppLocalizationsUk extends AppLocalizations {
   String get notice_close => 'Закрити повідомлення';
 
   @override
-  String get notice_sessionExpired_title => 'Термін дії сеансу минув';
-
-  @override
   String get notice_sessionExpired_message =>
       'Термін дії вашого сеансу минув. Увійдіть знову.';
-
-  @override
-  String get notice_connectionFailed_title => 'Не вдалося підключитися';
 
   @override
   String get notice_invalidCredentials_message =>
       'Електронна адреса або пароль неправильні.';
 
   @override
-  String get notice_emailVerification_title =>
-      'Потрібне підтвердження електронної адреси';
-
-  @override
-  String get notice_emailVerification_message =>
-      'Підтвердьте свою електронну адресу, перш ніж додавати VPN-пристрій.';
-
-  @override
-  String get notice_rateLimited_title => 'Забагато спроб';
-
-  @override
   String get notice_deviceLimit_title => 'Досягнуто обмеження пристроїв';
-
-  @override
-  String get notice_deviceLimit_message =>
-      'Видаліть наявний пристрій, перш ніж додавати інший.';
-
-  @override
-  String get notice_identityRenewal_title =>
-      'Потрібно оновити ідентифікацію VPN';
-
-  @override
-  String get notice_identityRenewal_message =>
-      'Цю ідентифікацію видалено. Створіть нову локальну ідентифікацію.';
-
-  @override
-  String get notice_migrationPending_title => 'Триває зміна розташування';
-
-  @override
-  String get notice_migrationPending_message =>
-      'Зміна розташування вже триває.';
-
-  @override
-  String get notice_migrationBlocked_title => 'Зміну розташування заблоковано';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      'Для зміни розташування потрібне втручання сервера. Спробуйте пізніше або зверніться до служби підтримки.';
 
   @override
   String get notice_targetUnavailable_title => 'Сервер тимчасово недоступний';
@@ -726,43 +651,11 @@ class AppLocalizationsUk extends AppLocalizations {
       'Цей сервер тимчасово недоступний.';
 
   @override
-  String get notice_networkUnavailable_title =>
-      'Підключення до інтернету недоступне';
-
-  @override
-  String get notice_networkUnavailable_message =>
-      'Перевірте з’єднання та спробуйте ще раз.';
-
-  @override
   String get notice_permissionDenied_title => 'У дозволі на VPN відмовлено';
 
   @override
   String get notice_permissionDenied_message =>
       'Почніть підключення знову та прийміть запит Android на дозвіл.';
-
-  @override
-  String get notice_wireguardTimeout_title => 'Сервер не відповідає';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'З’єднання WireGuard тривало надто довго. Спробуйте ще раз або виберіть інше розташування.';
-
-  @override
-  String get notice_tlsFailed_title => 'У захищеному з’єднанні відмовлено';
-
-  @override
-  String get notice_tlsFailed_message =>
-      'Сервер не прийняв з’єднання OpenVPN. Спробуйте ще раз. Якщо проблема не зникне, запустіть діагностику.';
-
-  @override
-  String get notice_tunRejected_title => 'Android відхилив VPN-інтерфейс';
-
-  @override
-  String get notice_tunRejected_message =>
-      'Android відхилив мережеву конфігурацію, яку запросив OpenVPN.';
-
-  @override
-  String get notice_openvpnStart_title => 'Не вдалося запустити OpenVPN';
 
   @override
   String get notice_openvpnStart_message =>
@@ -772,9 +665,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return 'Код діагностики: $code';
   }
-
-  @override
-  String get notice_generic_title => 'Не вдалося підключитися до VPN';
 
   @override
   String get notice_generic_message => 'Сталася помилка. Спробуйте пізніше.';
@@ -1484,10 +1374,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get protection_dialogTitle => 'Налаштувати захист мережі';
 
   @override
-  String get protection_dialogMessage =>
-      'Android керує VPN у режимі постійного підключення та блокуванням з’єднань поза VPN. Переконайтеся, що вибрано FuzeVPN, і ввімкніть блокування в системних налаштуваннях.';
-
-  @override
   String get protection_dialogOpen => 'Відкрити налаштування';
 
   @override
@@ -1682,19 +1568,6 @@ class AppLocalizationsUk extends AppLocalizations {
       'Зараз P2P не дозволено на жодному сервері.';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count розташування',
-      many: '$count розташувань',
-      few: '$count розташування',
-      one: '$count розташування',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => 'Розташувань не знайдено';
 
   @override
@@ -1747,18 +1620,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get diagnostics_heading => 'Зрозуміти проблему зі з’єднанням';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': 'Доступний',
-      'pending': 'Підготовка',
-      'revoked': 'Видалено',
-      'expired': 'Термін дії минув',
-      'other': 'Статус недоступний',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => 'Налаштування не збережено';
@@ -1937,9 +1798,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get locations_automaticSelection => 'Автоматичний вибір';
 
   @override
-  String get locations_cities => 'Міста';
-
-  @override
   String get locations_servers => 'Сервери';
 
   @override
@@ -2053,9 +1911,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get billing_subscribe => 'Підписатися';
-
-  @override
-  String get billing_choosePlan => 'Виберіть план, щоб продовжити.';
 
   @override
   String get billing_monthly => 'Щомісячний';
@@ -2272,10 +2127,6 @@ class AppLocalizationsUk extends AppLocalizations {
       'Цю покупку вже прив’язано до облікового запису FuzeVPN. Увійдіть до нього, щоб користуватися підпискою.';
 
   @override
-  String get guest_signOutWarning =>
-      'Ви можете відновити підписку, відновивши покупки через той самий обліковий запис Google Play.';
-
-  @override
   String get guest_profileUnavailable =>
       'Ваш обліковий запис уже прив’язано. Увійдіть, щоб переглядати свої дані й керувати ними.';
 
@@ -2327,9 +2178,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get guest_premiumRequired => 'Виберіть підписку, щоб активувати VPN.';
 
   @override
-  String get welcome_viewPlans => 'Переглянути тарифи';
-
-  @override
   String get google_continue => 'Продовжити з Google';
 
   @override
@@ -2379,9 +2227,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get google_confirmEmail => 'Підтвердити код';
 
   @override
-  String get google_restart => 'Вибрати інший обліковий запис Google';
-
-  @override
   String get google_resume => 'Перевірити цю спробу';
 
   @override
@@ -2409,9 +2254,6 @@ class AppLocalizationsUk extends AppLocalizations {
       'Скасування не підтверджено. Спробуйте скасувати ще раз перед виходом із цього екрана.';
 
   @override
-  String get google_cancelled => 'Вхід через Google скасовано.';
-
-  @override
   String get google_selecting => 'Виберіть обліковий запис Google…';
 
   @override
@@ -2420,10 +2262,6 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get google_emailUnavailable =>
       'Не вдалося надіслати лист підтвердження. Спробуйте пізніше.';
-
-  @override
-  String get google_emailSent =>
-      'Лист підтвердження надіслано. Перевірте вхідні.';
 
   @override
   String get google_rateLimited => 'Зачекайте перед повторною спробою.';

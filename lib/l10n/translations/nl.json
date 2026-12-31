@@ -25,7 +25,6 @@
     "nav_connection": "Verbinding",
     "nav_locations": "Locaties",
     "nav_account": "Account",
-    "nav_devices": "Apparaten",
     "nav_settings": "Instellingen",
     "action_refresh": "Vernieuwen",
     "auth_tab_login": "Aanmelden",
@@ -83,7 +82,6 @@
     "passwordReset_send": "Link verzenden",
     "connection_title": "Je verbinding",
     "connection_subtitle": "Kies een locatie en zet vervolgens je VPN aan.",
-    "connection_prepare": "Klaar om verbinding te maken?",
     "connection_advancedOptions": "Geavanceerde opties",
     "splitTunnel_title": "Apps buiten de VPN",
     "splitTunnel_allInVpn": "Alle apps gebruiken de VPN.",
@@ -157,12 +155,8 @@
     "status_idle": "Verbinding verbroken",
     "status_idleDetail": "Maak verbinding met de VPN om je verbinding te beschermen.",
     "trust_note": "Als je de app sluit, wordt de VPN niet gestopt. Gebruik Verbinding verbreken om de VPN te stoppen.",
-    "locations_none": "Er zijn momenteel geen locaties beschikbaar.",
     "locations_available": "Kies je volgende locatie.",
     "locations_selected": "Geselecteerde locatie",
-    "locations_select": "Deze locatie kiezen",
-    "locations_lockedTunnel": "Verbreek de VPN-verbinding om de locatie te wijzigen.",
-    "locations_lockedMigration": "Wacht tot de locatiewijziging is voltooid.",
     "devices_title": "Je apparaten",
     "devices_used": "{count} / {limit} apparaten",
     "devices_refresh": "Apparaten vernieuwen",
@@ -197,10 +191,6 @@
     "theme_light": "Licht",
     "theme_dark": "Donker",
     "language_system": "Apparaattaal",
-    "language_fr": "Français",
-    "language_en": "English",
-    "language_es": "Español",
-    "language_de": "Deutsch",
     "dialog_removeDevice": "Dit apparaat verwijderen?",
     "dialog_removeCurrent": "De verbinding van dit apparaat met de VPN wordt verbroken en de toegang gaat verloren. De VPN-verbindingsgegevens worden verwijderd nadat de server dit heeft bevestigd.",
     "dialog_removeOther": "De VPN-toegang voor ‘{name}’ wordt ingetrokken. Dit kan niet ongedaan worden gemaakt.",
@@ -214,37 +204,15 @@
     "action_update": "Bijwerken",
     "action_signOut": "Afmelden",
     "notice_close": "Melding sluiten",
-    "notice_sessionExpired_title": "Sessie verlopen",
     "notice_sessionExpired_message": "Je sessie is verlopen. Meld je opnieuw aan.",
-    "notice_connectionFailed_title": "Verbinding mislukt",
     "notice_invalidCredentials_message": "Het e-mailadres of wachtwoord is onjuist.",
-    "notice_emailVerification_title": "E-mailbevestiging vereist",
-    "notice_emailVerification_message": "Bevestig je e-mailadres voordat je een VPN-apparaat toevoegt.",
-    "notice_rateLimited_title": "Te veel pogingen",
     "notice_deviceLimit_title": "Apparaatlimiet bereikt",
-    "notice_deviceLimit_message": "Verwijder een bestaand apparaat voordat je een ander apparaat toevoegt.",
-    "notice_identityRenewal_title": "VPN-identiteit moet worden vernieuwd",
-    "notice_identityRenewal_message": "Deze identiteit is verwijderd. Maak een nieuwe lokale identiteit aan.",
-    "notice_migrationPending_title": "Locatiewijziging wordt uitgevoerd",
-    "notice_migrationPending_message": "Er wordt al een locatiewijziging uitgevoerd.",
-    "notice_migrationBlocked_title": "Locatiewijziging geblokkeerd",
-    "notice_migrationBlocked_message": "Voor de locatiewijziging is ingrijpen op de server nodig. Probeer het later opnieuw of neem contact op met de ondersteuning.",
     "notice_targetUnavailable_title": "Server tijdelijk niet beschikbaar",
     "notice_targetUnavailable_message": "Deze server is tijdelijk niet beschikbaar.",
-    "notice_networkUnavailable_title": "Internetverbinding niet beschikbaar",
-    "notice_networkUnavailable_message": "Controleer je verbinding en probeer het opnieuw.",
     "notice_permissionDenied_title": "VPN-toestemming geweigerd",
     "notice_permissionDenied_message": "Start de verbinding opnieuw en accepteer het Android-toestemmingsverzoek.",
-    "notice_wireguardTimeout_title": "De server reageert niet",
-    "notice_wireguardTimeout_message": "Het maken van de WireGuard-verbinding duurde te lang. Probeer het opnieuw of kies een andere locatie.",
-    "notice_tlsFailed_title": "Beveiligde verbinding geweigerd",
-    "notice_tlsFailed_message": "De server heeft de OpenVPN-verbinding niet geaccepteerd. Probeer het opnieuw. Als het probleem blijft bestaan, voer dan een diagnose uit.",
-    "notice_tunRejected_title": "Android heeft de VPN-interface geweigerd",
-    "notice_tunRejected_message": "Android heeft de door OpenVPN aangevraagde netwerkconfiguratie geweigerd.",
-    "notice_openvpnStart_title": "OpenVPN kon niet starten",
     "notice_openvpnStart_message": "De OpenVPN-engine kon het opstarten niet voltooien. Probeer het opnieuw. Als het probleem blijft bestaan, neem dan contact op met de ondersteuning.",
     "notice_diagnosticCode": "Diagnosecode: {code}",
-    "notice_generic_title": "VPN-verbinding mislukt",
     "notice_generic_message": "Er is een fout opgetreden. Probeer het later opnieuw.",
     "notice_controller_title": "{code, select, account_created_email_unavailable{Account aangemaakt} password_reset_sent{Aanvraag voor opnieuw instellen van wachtwoord ontvangen} verification_email_sent{Verificatie-e-mail verzonden} location_migration_pending{Locatiewijziging wordt uitgevoerd} vpn_sign_in_required{Aanmelden vereist} protocol_unavailable_at_location{Protocol niet beschikbaar} vpn_permission_denied{VPN-toestemming geweigerd} vpn_permission_other_vpn{Er is een andere VPN actief} revoked_identity_device_limit{Apparaatlimiet bereikt} tunnel_start_unexpected{VPN kon niet starten} flutter_disconnect_timeout{Verbreking niet bevestigd} flutter_disconnect_unexpected{Verbinding kon niet worden verbroken} device_revoked{Apparaat verwijderd} revoke_unexpected{Apparaat kon niet worden verwijderd} identity_renewal_unexpected{Identiteit kon niet worden vernieuwd} openvpn_renewal_unexpected{OpenVPN kon niet worden vernieuwd} location_migration_blocked{Locatiewijziging geblokkeerd} location_migration_slow{Locatiewijziging nog steeds bezig} location_migration_conflict{Locatiewijziging moet worden vernieuwd} location_migration_verification_failed{Locatiewijziging niet bevestigd} location_migration_device_changed{Apparaat gewijzigd tijdens locatiewijziging} tunnel_stop_failed{Locatiewijziging niet beschikbaar} device_clock_ahead{Apparaatklok loopt voor} stealth_preference_unavailable{Stealth niet beschikbaar} stealth_update_required{Update nodig voor Stealth} other{Bewerking mislukt}}",
     "@notice_controller_title": {
@@ -356,7 +324,6 @@
     "protection_unknown": "Systeembeveiliging controleren",
     "protection_openSettings": "Android-instellingen openen",
     "protection_dialogTitle": "Netwerkbeveiliging instellen",
-    "protection_dialogMessage": "Android beheert de altijd ingeschakelde VPN en het blokkeren van verbindingen buiten de VPN. Controleer of FuzeVPN is geselecteerd en schakel blokkeren in via de systeeminstellingen.",
     "protection_dialogOpen": "Instellingen openen",
     "session_systemProtectionNote": "Als Android verkeer buiten de VPN nog steeds blokkeert, open dan de systeeminstellingen om deze beveiliging te controleren of te wijzigen.",
     "diagnostics_title": "Diagnose",
@@ -447,7 +414,6 @@
     "locations_p2pBadge": "P2P toegestaan",
     "locations_noP2p": "Nog geen P2P-locaties",
     "locations_noP2pHint": "P2P is momenteel op geen enkele server toegestaan.",
-    "locations_results": "{count, plural, one{{count} locatie} other{{count} locaties}}",
     "locations_noResults": "Geen locaties gevonden",
     "locations_noResultsHint": "Probeer een andere stad of een ander land.",
     "locations_noFavorites": "Je favorieten binnen handbereik",
@@ -464,13 +430,6 @@
     "settings_help": "Hulp nodig?",
     "settings_about": "Over FuzeVPN",
     "diagnostics_heading": "Een verbindingsprobleem begrijpen",
-    "@locations_results": {
-      "placeholders": {
-        "count": {
-          "type": "int"
-        }
-      }
-    },
     "@locations_addFavorite": {
       "placeholders": {
         "name": {
@@ -481,14 +440,6 @@
     "@locations_removeFavorite": {
       "placeholders": {
         "name": {
-          "type": "String"
-        }
-      }
-    },
-    "devices_profileStatus": "{status, select, active{Beschikbaar} pending{Voorbereiden} revoked{Verwijderd} expired{Verlopen} other{Status niet beschikbaar}}",
-    "@devices_profileStatus": {
-      "placeholders": {
-        "status": {
           "type": "String"
         }
       }
@@ -555,7 +506,6 @@
       }
     },
     "locations_automaticSelection": "Automatische selectie",
-    "locations_cities": "Steden",
     "locations_servers": "Servers",
     "locations_viewCities": "Steden in {name} bekijken",
     "@locations_viewCities": {
@@ -635,7 +585,6 @@
     "billing_title": "Fuze Premium",
     "billing_subtitle": "Kies je VPN-abonnement.",
     "billing_subscribe": "Abonneren",
-    "billing_choosePlan": "Kies een abonnement om door te gaan.",
     "billing_monthly": "Maandelijks",
     "billing_yearly": "Jaarlijks",
     "billing_continue": "Doorgaan met Google Play",
@@ -702,7 +651,6 @@
     "guest_activationDescription": "Je abonnement is klaar. Gebruik je VPN en maak een account wanneer je wilt.",
     "guest_useVpn": "Mijn VPN gebruiken",
     "guest_loginRequired": "Deze aankoop is al gekoppeld aan een FuzeVPN-account. Meld je aan bij dat account om je abonnement te gebruiken.",
-    "guest_signOutWarning": "Je kunt je abonnement herstellen door je aankopen met hetzelfde Google Play-account te herstellen.",
     "guest_profileUnavailable": "Je account is al gekoppeld. Meld je aan om je gegevens te bekijken en te beheren.",
     "billing_acceptance": "Door verder te gaan, accepteer je de Gebruiksvoorwaarden en het Privacybeleid.",
     "guest_verifyEmailReminder": "Bevestig je e-mailadres om je account te beveiligen. Je kunt je VPN blijven gebruiken.",
@@ -716,7 +664,6 @@
     "guest_claimError": "Je account kon niet worden aangemaakt. Je kunt je VPN blijven gebruiken en het later opnieuw proberen.",
     "guest_secureStorageError": "Je sessie kon niet veilig worden opgeslagen op dit apparaat. Probeer het opnieuw.",
     "guest_premiumRequired": "Kies een abonnement om je VPN te activeren.",
-    "welcome_viewPlans": "Abonnementen bekijken",
     "google_continue": "Doorgaan met Google",
     "google_or": "of",
     "google_title": "Uw FuzeVPN-account",
@@ -732,7 +679,6 @@
     "google_emailInstructions": "Open de e-mail van FuzeVPN en voer de bevestigingscode in.",
     "google_emailCode": "Bevestigingscode uit e-mail",
     "google_confirmEmail": "Code bevestigen",
-    "google_restart": "Ander Google-account kiezen",
     "google_resume": "Deze poging controleren",
     "google_unavailable": "Aanmelden met Google is niet beschikbaar. U kunt e-mail en wachtwoord gebruiken.",
     "google_expired": "Deze poging is verlopen. Annuleer en begin opnieuw.",
@@ -740,11 +686,9 @@
     "google_error": "Aanmelden met Google is mislukt. Probeer opnieuw; uw huidige toegang blijft behouden.",
     "google_uncertain": "Het resultaat kon niet worden bevestigd. Controleer deze poging of annuleer voordat u opnieuw begint.",
     "google_cancelFailed": "De annulering kon niet worden bevestigd. Probeer opnieuw te annuleren voordat u dit scherm verlaat.",
-    "google_cancelled": "Aanmelden met Google geannuleerd.",
     "google_selecting": "Kies uw Google-account…",
     "google_verifying": "Uw account wordt gecontroleerd…",
     "google_emailUnavailable": "De bevestigingsmail kon niet worden verzonden. Probeer later opnieuw.",
-    "google_emailSent": "Bevestigingsmail verzonden. Controleer uw inbox.",
     "google_rateLimited": "Wacht even voordat u opnieuw probeert.",
     "google_busy": "Google is niet beschikbaar zolang er een andere bewerking bezig is (VPN-verbinding, account of gast). Probeer het opnieuw zodra die klaar is; je huidige toegang blijft behouden.",
     "google_invalidPassword": "Het FuzeVPN-wachtwoord is onjuist. Uw huidige account blijft behouden.",

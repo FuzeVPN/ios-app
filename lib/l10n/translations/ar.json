@@ -25,7 +25,6 @@
     "nav_connection": "الاتصال",
     "nav_locations": "المواقع",
     "nav_account": "الحساب",
-    "nav_devices": "الأجهزة",
     "nav_settings": "الإعدادات",
     "action_refresh": "تحديث",
     "auth_tab_login": "تسجيل الدخول",
@@ -83,7 +82,6 @@
     "passwordReset_send": "إرسال الرابط",
     "connection_title": "اتصالك",
     "connection_subtitle": "اختر موقعًا، ثم شغّل VPN.",
-    "connection_prepare": "هل أنت مستعد للاتصال؟",
     "connection_advancedOptions": "خيارات متقدمة",
     "splitTunnel_title": "تطبيقات خارج VPN",
     "splitTunnel_allInVpn": "تستخدم جميع التطبيقات VPN.",
@@ -157,12 +155,8 @@
     "status_idle": "غير متصل",
     "status_idleDetail": "اتصل بـ VPN لحماية اتصالك.",
     "trust_note": "لا يؤدي إغلاق التطبيق إلى إيقاف VPN. لإيقافه، استخدم «قطع الاتصال».",
-    "locations_none": "لا تتوفر أي مواقع حاليًا.",
     "locations_available": "اختر موقعك التالي.",
     "locations_selected": "الموقع المحدد",
-    "locations_select": "اختيار هذا الموقع",
-    "locations_lockedTunnel": "اقطع اتصال VPN لتغيير الموقع.",
-    "locations_lockedMigration": "انتظر حتى يكتمل تغيير الموقع.",
     "devices_title": "أجهزتك",
     "devices_used": "{count} / {limit} أجهزة",
     "devices_refresh": "تحديث الأجهزة",
@@ -197,10 +191,6 @@
     "theme_light": "فاتح",
     "theme_dark": "داكن",
     "language_system": "لغة الجهاز",
-    "language_fr": "الفرنسية",
-    "language_en": "الإنجليزية",
-    "language_es": "الإسبانية",
-    "language_de": "الألمانية",
     "dialog_removeDevice": "إزالة هذا الجهاز؟",
     "dialog_removeCurrent": "سينقطع هذا الجهاز عن VPN وسيفقد إمكانية الوصول. ستتم إزالة بيانات اتصال VPN الخاصة به بعد تأكيد الخادم.",
     "dialog_removeOther": "سيُلغى وصول VPN لـ «{name}». لا يمكن التراجع عن ذلك.",
@@ -214,37 +204,15 @@
     "action_update": "تحديث",
     "action_signOut": "تسجيل الخروج",
     "notice_close": "تجاهل الرسالة",
-    "notice_sessionExpired_title": "انتهت الجلسة",
     "notice_sessionExpired_message": "انتهت جلستك. سجّل الدخول مرة أخرى.",
-    "notice_connectionFailed_title": "فشل الاتصال",
     "notice_invalidCredentials_message": "عنوان البريد الإلكتروني أو كلمة المرور غير صحيح.",
-    "notice_emailVerification_title": "تأكيد البريد الإلكتروني مطلوب",
-    "notice_emailVerification_message": "أكّد عنوان بريدك الإلكتروني قبل إضافة جهاز VPN.",
-    "notice_rateLimited_title": "محاولات كثيرة جدًا",
     "notice_deviceLimit_title": "تم بلوغ حد الأجهزة",
-    "notice_deviceLimit_message": "أزل جهازًا موجودًا قبل إضافة جهاز آخر.",
-    "notice_identityRenewal_title": "يجب تجديد هوية VPN",
-    "notice_identityRenewal_message": "أُزيلت هذه الهوية. أنشئ هوية محلية جديدة.",
-    "notice_migrationPending_title": "تغيير الموقع قيد التنفيذ",
-    "notice_migrationPending_message": "هناك تغيير موقع قيد التنفيذ بالفعل.",
-    "notice_migrationBlocked_title": "تغيير الموقع محظور",
-    "notice_migrationBlocked_message": "يتطلب تغيير الموقع تدخلًا من الخادم. حاول مرة أخرى لاحقًا أو تواصل مع الدعم.",
     "notice_targetUnavailable_title": "الخادم غير متاح مؤقتًا",
     "notice_targetUnavailable_message": "هذا الخادم غير متاح مؤقتًا.",
-    "notice_networkUnavailable_title": "اتصال الإنترنت غير متاح",
-    "notice_networkUnavailable_message": "تحقق من اتصالك وحاول مرة أخرى.",
     "notice_permissionDenied_title": "رُفض إذن VPN",
     "notice_permissionDenied_message": "ابدأ الاتصال مرة أخرى ووافق على طلب إذن Android.",
-    "notice_wireguardTimeout_title": "الخادم لا يستجيب",
-    "notice_wireguardTimeout_message": "استغرق اتصال WireGuard وقتًا طويلًا جدًا. حاول مرة أخرى أو اختر موقعًا آخر.",
-    "notice_tlsFailed_title": "رُفض الاتصال الآمن",
-    "notice_tlsFailed_message": "لم يقبل الخادم اتصال OpenVPN. حاول مرة أخرى. إذا استمرت المشكلة، شغّل تشخيصًا.",
-    "notice_tunRejected_title": "رفض Android واجهة VPN",
-    "notice_tunRejected_message": "رفض Android إعداد الشبكة الذي طلبه OpenVPN.",
-    "notice_openvpnStart_title": "تعذر تشغيل OpenVPN",
     "notice_openvpnStart_message": "تعذر على محرك OpenVPN إكمال التشغيل. حاول مرة أخرى. إذا استمرت المشكلة، تواصل مع الدعم.",
     "notice_diagnosticCode": "رمز التشخيص: {code}",
-    "notice_generic_title": "فشل اتصال VPN",
     "notice_generic_message": "حدث خطأ. حاول مرة أخرى لاحقًا.",
     "notice_controller_title": "{code, select, account_created_email_unavailable{تم إنشاء الحساب} password_reset_sent{تم استلام طلب إعادة تعيين كلمة المرور} verification_email_sent{تم إرسال رسالة التحقق} location_migration_pending{تغيير الموقع قيد التنفيذ} vpn_sign_in_required{تسجيل الدخول مطلوب} protocol_unavailable_at_location{البروتوكول غير متاح} vpn_permission_denied{رُفض إذن VPN} vpn_permission_other_vpn{يوجد VPN آخر نشط} revoked_identity_device_limit{تم بلوغ حد الأجهزة} tunnel_start_unexpected{تعذر تشغيل VPN} flutter_disconnect_timeout{لم يُؤكَّد قطع الاتصال} flutter_disconnect_unexpected{تعذر قطع الاتصال} device_revoked{أُزيل الجهاز} revoke_unexpected{تعذرت إزالة الجهاز} identity_renewal_unexpected{تعذر تجديد الهوية} openvpn_renewal_unexpected{تعذر تجديد OpenVPN} location_migration_blocked{تغيير الموقع محظور} location_migration_slow{لا يزال تغيير الموقع قيد التنفيذ} location_migration_conflict{يحتاج تغيير الموقع إلى تحديث} location_migration_verification_failed{لم يُؤكَّد تغيير الموقع} location_migration_device_changed{تغيّر الجهاز أثناء تغيير الموقع} tunnel_stop_failed{تغيير الموقع غير متاح} device_clock_ahead{ساعة الجهاز متقدّمة} stealth_preference_unavailable{Stealth غير متاح} stealth_update_required{يلزم تحديث لاستخدام Stealth} other{فشلت العملية}}",
     "@notice_controller_title": {
@@ -356,7 +324,6 @@
     "protection_unknown": "تحقق من حماية النظام",
     "protection_openSettings": "فتح إعدادات Android",
     "protection_dialogTitle": "إعداد حماية الشبكة",
-    "protection_dialogMessage": "يدير Android VPN الدائم وحظر الاتصالات خارج VPN. تحقق من تحديد FuzeVPN وفعّل الحظر في إعدادات النظام.",
     "protection_dialogOpen": "فتح الإعدادات",
     "session_systemProtectionNote": "إذا ظل Android يحظر حركة المرور خارج VPN، فافتح إعدادات النظام للتحقق من هذه الحماية أو تغييرها.",
     "diagnostics_title": "التشخيص",
@@ -447,7 +414,6 @@
     "locations_p2pBadge": "P2P مسموح",
     "locations_noP2p": "لا توجد مواقع P2P حاليًا",
     "locations_noP2pHint": "لا يُسمح بـ P2P على أي خادم في الوقت الحالي.",
-    "locations_results": "{count, plural, zero{{count} موقع} one{{count} موقع} two{{count} موقعان} few{{count} مواقع} many{{count} موقعًا} other{{count} موقع}}",
     "locations_noResults": "لم يُعثر على مواقع",
     "locations_noResultsHint": "جرّب مدينة أو دولة أخرى.",
     "locations_noFavorites": "مفضلاتك في متناول يدك",
@@ -464,13 +430,6 @@
     "settings_help": "هل تحتاج إلى مساعدة؟",
     "settings_about": "حول FuzeVPN",
     "diagnostics_heading": "افهم مشكلة في الاتصال",
-    "@locations_results": {
-      "placeholders": {
-        "count": {
-          "type": "int"
-        }
-      }
-    },
     "@locations_addFavorite": {
       "placeholders": {
         "name": {
@@ -481,14 +440,6 @@
     "@locations_removeFavorite": {
       "placeholders": {
         "name": {
-          "type": "String"
-        }
-      }
-    },
-    "devices_profileStatus": "{status, select, active{متاح} pending{جارٍ التحضير} revoked{أُزيل} expired{منتهي الصلاحية} other{الحالة غير متاحة}}",
-    "@devices_profileStatus": {
-      "placeholders": {
-        "status": {
           "type": "String"
         }
       }
@@ -555,7 +506,6 @@
       }
     },
     "locations_automaticSelection": "اختيار تلقائي",
-    "locations_cities": "المدن",
     "locations_servers": "الخوادم",
     "locations_viewCities": "عرض المدن في {name}",
     "@locations_viewCities": {
@@ -635,7 +585,6 @@
     "billing_title": "Fuze Premium",
     "billing_subtitle": "اختر اشتراك VPN الخاص بك.",
     "billing_subscribe": "اشترك",
-    "billing_choosePlan": "اختر خطة للمتابعة.",
     "billing_monthly": "شهري",
     "billing_yearly": "سنوي",
     "billing_continue": "المتابعة مع Google Play",
@@ -702,7 +651,6 @@
     "guest_activationDescription": "اشتراكك جاهز. استخدم VPN وأنشئ حسابًا متى شئت.",
     "guest_useVpn": "استخدام VPN",
     "guest_loginRequired": "هذا الشراء مرتبط بالفعل بحساب FuzeVPN. سجّل الدخول إلى ذلك الحساب للوصول إلى اشتراكك.",
-    "guest_signOutWarning": "يمكنك استعادة اشتراكك باستعادة المشتريات باستخدام حساب Google Play نفسه.",
     "guest_profileUnavailable": "حسابك مرتبط بالفعل. سجّل الدخول لعرض معلوماتك وإدارتها.",
     "billing_acceptance": "بالمتابعة، فإنك توافق على شروط الاستخدام وسياسة الخصوصية.",
     "guest_verifyEmailReminder": "أكّد عنوان بريدك الإلكتروني لتأمين حسابك. يمكنك الاستمرار في استخدام VPN.",
@@ -716,7 +664,6 @@
     "guest_claimError": "تعذّر إنشاء حسابك. يمكنك الاستمرار في استخدام VPN والمحاولة لاحقًا.",
     "guest_secureStorageError": "تعذّر تأمين جلستك على هذا الجهاز. أعد المحاولة.",
     "guest_premiumRequired": "اختر اشتراكًا لتفعيل VPN.",
-    "welcome_viewPlans": "عرض الخطط",
     "google_continue": "المتابعة باستخدام Google",
     "google_or": "أو",
     "google_title": "حسابك في FuzeVPN",
@@ -732,7 +679,6 @@
     "google_emailInstructions": "افتح رسالة FuzeVPN وأدخل رمز التأكيد.",
     "google_emailCode": "رمز التأكيد عبر البريد",
     "google_confirmEmail": "تأكيد الرمز",
-    "google_restart": "اختيار حساب Google آخر",
     "google_resume": "التحقق من هذه المحاولة",
     "google_unavailable": "تسجيل الدخول باستخدام Google غير متاح. يمكنك استخدام البريد وكلمة المرور.",
     "google_expired": "انتهت صلاحية هذه المحاولة. ألغها ثم ابدأ من جديد.",
@@ -740,11 +686,9 @@
     "google_error": "تعذر تسجيل الدخول باستخدام Google. أعد المحاولة؛ وصولك الحالي محفوظ.",
     "google_uncertain": "تعذر تأكيد النتيجة. تحقق من هذه المحاولة أو ألغها قبل البدء من جديد.",
     "google_cancelFailed": "تعذر تأكيد الإلغاء. حاول الإلغاء مجددًا قبل مغادرة هذه الشاشة.",
-    "google_cancelled": "تم إلغاء تسجيل الدخول باستخدام Google.",
     "google_selecting": "اختر حسابك في Google…",
     "google_verifying": "جارٍ التحقق من حسابك…",
     "google_emailUnavailable": "تعذر إرسال رسالة التأكيد. حاول لاحقًا.",
-    "google_emailSent": "أُرسلت رسالة التأكيد. تحقق من بريدك الوارد.",
     "google_rateLimited": "يرجى الانتظار قبل المحاولة مجددًا.",
     "google_busy": "تسجيل الدخول باستخدام Google غير متاح أثناء تنفيذ عملية أخرى (اتصال VPN أو الحساب أو الضيف). أعد المحاولة بعد انتهائها؛ سيبقى وصولك الحالي كما هو.",
     "google_invalidPassword": "كلمة مرور FuzeVPN غير صحيحة. حسابك الحالي محفوظ.",

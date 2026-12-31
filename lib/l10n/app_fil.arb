@@ -23,7 +23,6 @@
   "nav_connection": "Koneksyon",
   "nav_locations": "Mga lokasyon",
   "nav_account": "Account",
-  "nav_devices": "Mga device",
   "nav_settings": "Mga setting",
   "action_refresh": "I-refresh",
   "auth_tab_login": "Mag-sign in",
@@ -81,7 +80,6 @@
   "passwordReset_send": "Ipadala ang link",
   "connection_title": "Ang iyong koneksyon",
   "connection_subtitle": "Pumili ng lokasyon, pagkatapos ay i-on ang iyong VPN.",
-  "connection_prepare": "Handa ka na bang kumonekta?",
   "connection_advancedOptions": "Mga advanced na opsyon",
   "splitTunnel_title": "Mga app sa labas ng VPN",
   "splitTunnel_allInVpn": "Gumagamit ng VPN ang lahat ng app.",
@@ -155,12 +153,8 @@
   "status_idle": "Nakadiskonekta",
   "status_idleDetail": "Ikonekta ang VPN upang maprotektahan ang iyong koneksyon.",
   "trust_note": "Hindi ihihinto ng pagsasara ng app ang VPN. Para ihinto ito, gamitin ang Idiskonekta.",
-  "locations_none": "Kasalukuyang walang magagamit na lokasyon.",
   "locations_available": "Pumili ng iyong susunod na lokasyon.",
   "locations_selected": "Napiling lokasyon",
-  "locations_select": "Gamitin ang lokasyong ito",
-  "locations_lockedTunnel": "Idiskonekta ang VPN upang magpalit ng lokasyon.",
-  "locations_lockedMigration": "Hintaying matapos ang pagbabago ng lokasyon.",
   "devices_title": "Ang iyong mga device",
   "devices_used": "{count} / {limit} device",
   "devices_refresh": "I-refresh ang mga device",
@@ -195,10 +189,6 @@
   "theme_light": "Maliwanag",
   "theme_dark": "Madilim",
   "language_system": "Wika ng device",
-  "language_fr": "Français",
-  "language_en": "English",
-  "language_es": "Español",
-  "language_de": "Deutsch",
   "dialog_removeDevice": "Alisin ang device na ito?",
   "dialog_removeCurrent": "Mawawala sa VPN ang koneksyon ng device na ito at ang access nito. Aalisin ang datos ng koneksyon ng VPN kapag nakumpirma ng server.",
   "dialog_removeOther": "Bawiin ang access sa VPN para kay “{name}”. Hindi na ito maibabalik.",
@@ -212,37 +202,15 @@
   "action_update": "I-update",
   "action_signOut": "Mag-sign out",
   "notice_close": "I-dismiss ang mensahe",
-  "notice_sessionExpired_title": "Nag-expire ang session",
   "notice_sessionExpired_message": "Nag-expire na ang iyong session. Mag-sign in muli.",
-  "notice_connectionFailed_title": "Hindi nakakonekta",
   "notice_invalidCredentials_message": "Mali ang email address o password.",
-  "notice_emailVerification_title": "Kailangang kumpirmahin ang email",
-  "notice_emailVerification_message": "Kumpirmahin ang iyong email address bago magdagdag ng VPN device.",
-  "notice_rateLimited_title": "Napakaraming pagtatangka",
   "notice_deviceLimit_title": "Naabot ang limitasyon ng device",
-  "notice_deviceLimit_message": "Alisin ang isang kasalukuyang device bago magdagdag ng isa pa.",
-  "notice_identityRenewal_title": "Kailangang i-renew ang pagkakakilanlan ng VPN",
-  "notice_identityRenewal_message": "Inalis ang pagkakakilanlang ito. Gumawa ng bagong lokal na pagkakakilanlan.",
-  "notice_migrationPending_title": "Isinasagawa ang pagbabago ng lokasyon",
-  "notice_migrationPending_message": "May isinasagawa nang pagbabago ng lokasyon.",
-  "notice_migrationBlocked_title": "Na-block ang pagbabago ng lokasyon",
-  "notice_migrationBlocked_message": "Nangangailangan ng interbensyon ng server ang pagbabago ng lokasyon. Subukan muli mamaya o makipag-ugnayan sa suporta.",
   "notice_targetUnavailable_title": "Pansamantalang hindi magagamit ang server",
   "notice_targetUnavailable_message": "Pansamantalang hindi magagamit ang server na ito.",
-  "notice_networkUnavailable_title": "Hindi magagamit ang koneksyon sa internet",
-  "notice_networkUnavailable_message": "Suriin ang iyong koneksyon at subukan muli.",
   "notice_permissionDenied_title": "Tinanggihan ang pahintulot sa VPN",
   "notice_permissionDenied_message": "Simulan muli ang koneksyon at tanggapin ang kahilingan sa pahintulot ng Android.",
-  "notice_wireguardTimeout_title": "Hindi tumutugon ang server",
-  "notice_wireguardTimeout_message": "Masyadong matagal ang koneksyon ng WireGuard. Subukan muli o pumili ng ibang lokasyon.",
-  "notice_tlsFailed_title": "Tinanggihan ang ligtas na koneksyon",
-  "notice_tlsFailed_message": "Hindi tinanggap ng server ang koneksyon ng OpenVPN. Subukan muli. Kung magpatuloy ang problema, magpatakbo ng diagnostic.",
-  "notice_tunRejected_title": "Tinanggihan ng Android ang interface ng VPN",
-  "notice_tunRejected_message": "Tinanggihan ng Android ang configuration ng network na hiningi ng OpenVPN.",
-  "notice_openvpnStart_title": "Hindi masimulan ang OpenVPN",
   "notice_openvpnStart_message": "Hindi natapos ng OpenVPN engine ang pagsisimula. Subukan muli. Kung magpatuloy ang problema, makipag-ugnayan sa suporta.",
   "notice_diagnosticCode": "Code ng diagnostic: {code}",
-  "notice_generic_title": "Nabigo ang koneksyon ng VPN",
   "notice_generic_message": "May naganap na error. Subukan muli mamaya.",
   "notice_controller_title": "{code, select, account_created_email_unavailable{Nagawa ang account} password_reset_sent{Natanggap ang kahilingan para i-reset ang password} verification_email_sent{Naipadala ang email ng kumpirmasyon} location_migration_pending{Isinasagawa ang pagbabago ng lokasyon} vpn_sign_in_required{Kailangang mag-sign in} protocol_unavailable_at_location{Hindi magagamit ang protocol} vpn_permission_denied{Tinanggihan ang pahintulot sa VPN} vpn_permission_other_vpn{May ibang VPN na aktibo} revoked_identity_device_limit{Naabot ang limitasyon ng device} tunnel_start_unexpected{Hindi masimulan ang VPN} flutter_disconnect_timeout{Hindi nakumpirma ang pagdiskonekta} flutter_disconnect_unexpected{Hindi makapagdiskonekta} device_revoked{Inalis ang device} revoke_unexpected{Hindi maalis ang device} identity_renewal_unexpected{Hindi ma-renew ang pagkakakilanlan} openvpn_renewal_unexpected{Hindi ma-renew ang OpenVPN} location_migration_blocked{Na-block ang pagbabago ng lokasyon} location_migration_slow{Isinasagawa pa rin ang pagbabago ng lokasyon} location_migration_conflict{Kailangang i-refresh ang pagbabago ng lokasyon} location_migration_verification_failed{Hindi nakumpirma ang pagbabago ng lokasyon} location_migration_device_changed{Nagbago ang device habang binabago ang lokasyon} tunnel_stop_failed{Hindi magagamit ang pagbabago ng lokasyon} device_clock_ahead{Nauuna ang orasan ng device} stealth_preference_unavailable{Hindi available ang Stealth} stealth_update_required{Kailangan ng update para sa Stealth} other{Nabigo ang operasyon}}",
   "@notice_controller_title": {
@@ -354,7 +322,6 @@
   "protection_unknown": "Suriin ang proteksyon ng system",
   "protection_openSettings": "Buksan ang mga setting ng Android",
   "protection_dialogTitle": "I-set up ang proteksyon ng network",
-  "protection_dialogMessage": "Pinamamahalaan ng Android ang always-on VPN at pag-block ng mga koneksyon sa labas ng VPN. Tiyaking napili ang FuzeVPN at i-enable ang pag-block sa mga setting ng system.",
   "protection_dialogOpen": "Buksan ang mga setting",
   "session_systemProtectionNote": "Kung bina-block pa rin ng Android ang trapiko sa labas ng VPN, buksan ang mga setting ng system upang suriin o baguhin ang proteksyong ito.",
   "diagnostics_title": "Diagnostics",
@@ -445,7 +412,6 @@
   "locations_p2pBadge": "Pinapayagan ang P2P",
   "locations_noP2p": "Wala pang lokasyong may P2P",
   "locations_noP2pHint": "Hindi pinapayagan ang P2P sa alinmang server sa ngayon.",
-  "locations_results": "{count, plural, one{{count} lokasyon} other{{count} lokasyon}}",
   "locations_noResults": "Walang nakitang lokasyon",
   "locations_noResultsHint": "Subukan ang ibang lungsod o bansa.",
   "locations_noFavorites": "Nasa kamay ang iyong mga paborito",
@@ -462,13 +428,6 @@
   "settings_help": "Kailangan mo ng tulong?",
   "settings_about": "Tungkol sa FuzeVPN",
   "diagnostics_heading": "Unawain ang problema sa koneksyon",
-  "@locations_results": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "@locations_addFavorite": {
     "placeholders": {
       "name": {
@@ -479,14 +438,6 @@
   "@locations_removeFavorite": {
     "placeholders": {
       "name": {
-        "type": "String"
-      }
-    }
-  },
-  "devices_profileStatus": "{status, select, active{Magagamit} pending{Inihahanda} revoked{Inalis} expired{Nag-expire} other{Hindi magagamit ang status}}",
-  "@devices_profileStatus": {
-    "placeholders": {
-      "status": {
         "type": "String"
       }
     }
@@ -553,7 +504,6 @@
     }
   },
   "locations_automaticSelection": "Awtomatikong pagpili",
-  "locations_cities": "Mga lungsod",
   "locations_servers": "Mga server",
   "locations_viewCities": "Tingnan ang mga lungsod sa {name}",
   "@locations_viewCities": {
@@ -633,7 +583,6 @@
   "billing_title": "Fuze Premium",
   "billing_subtitle": "Piliin ang iyong VPN subscription.",
   "billing_subscribe": "Mag-subscribe",
-  "billing_choosePlan": "Pumili ng plan para magpatuloy.",
   "billing_monthly": "Buwanan",
   "billing_yearly": "Taunan",
   "billing_continue": "Magpatuloy sa Google Play",
@@ -700,7 +649,6 @@
   "guest_activationDescription": "Handa na ang iyong subscription. Gamitin ang VPN at gumawa ng account kung kailan mo gusto.",
   "guest_useVpn": "Gamitin ang aking VPN",
   "guest_loginRequired": "Naka-link na ang pagbiling ito sa isang FuzeVPN account. Mag-sign in sa account na iyon para ma-access ang iyong subscription.",
-  "guest_signOutWarning": "Maaari mong maibalik ang subscription sa pamamagitan ng pag-restore ng mga pagbili gamit ang parehong Google Play account.",
   "guest_profileUnavailable": "Naka-link na ang iyong account. Mag-sign in para tingnan at pamahalaan ang iyong impormasyon.",
   "billing_acceptance": "Sa pagpapatuloy, tinatanggap mo ang Mga Tuntunin ng Paggamit at Patakaran sa Privacy.",
   "guest_verifyEmailReminder": "Kumpirmahin ang iyong email address para protektahan ang account. Maaari mong patuloy na gamitin ang VPN.",
@@ -714,7 +662,6 @@
   "guest_claimError": "Hindi nagawa ang iyong account. Maaari mong patuloy na gamitin ang VPN at subukan muli sa ibang pagkakataon.",
   "guest_secureStorageError": "Hindi na-save nang ligtas ang iyong session sa device na ito. Subukan muli.",
   "guest_premiumRequired": "Pumili ng subscription para i-activate ang iyong VPN.",
-  "welcome_viewPlans": "Tingnan ang mga plan",
   "google_continue": "Magpatuloy gamit ang Google",
   "google_or": "o",
   "google_title": "Ang iyong FuzeVPN account",
@@ -730,7 +677,6 @@
   "google_emailInstructions": "Buksan ang FuzeVPN email at ilagay ang code sa pagkumpirma.",
   "google_emailCode": "Code sa pagkumpirma sa email",
   "google_confirmEmail": "Kumpirmahin ang code",
-  "google_restart": "Pumili ng ibang Google account",
   "google_resume": "Suriin ang pagsubok na ito",
   "google_unavailable": "Hindi available ang Google sign-in. Maaari mong gamitin ang email at password.",
   "google_expired": "Nag-expire ang pagsubok na ito. Kanselahin at magsimula muli.",
@@ -738,11 +684,9 @@
   "google_error": "Nabigo ang Google sign-in. Subukang muli; nananatili ang kasalukuyang access.",
   "google_uncertain": "Hindi makumpirma ang resulta. Suriin ang pagsubok o kanselahin bago magsimula muli.",
   "google_cancelFailed": "Hindi makumpirma ang pagkansela. Subukang kanselahin muli bago umalis sa screen na ito.",
-  "google_cancelled": "Nakansela ang Google sign-in.",
   "google_selecting": "Piliin ang iyong Google account…",
   "google_verifying": "Sinusuri ang iyong account…",
   "google_emailUnavailable": "Hindi maipadala ang email sa pagkumpirma. Subukan sa ibang pagkakataon.",
-  "google_emailSent": "Naipadala ang email sa pagkumpirma. Tingnan ang iyong inbox.",
   "google_rateLimited": "Maghintay bago subukang muli.",
   "google_busy": "Hindi available ang Google habang may ibang operasyong isinasagawa (koneksyon ng VPN, account, o guest). Subukan muli kapag tapos na ito; mananatili ang kasalukuyan mong access.",
   "google_invalidPassword": "Mali ang FuzeVPN password. Nananatili ang kasalukuyang account.",

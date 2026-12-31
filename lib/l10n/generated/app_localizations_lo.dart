@@ -86,9 +86,6 @@ class AppLocalizationsLo extends AppLocalizations {
   String get nav_account => 'ບັນຊີ';
 
   @override
-  String get nav_devices => 'ອຸປະກອນ';
-
-  @override
   String get nav_settings => 'ການຕັ້ງຄ່າ';
 
   @override
@@ -235,9 +232,6 @@ class AppLocalizationsLo extends AppLocalizations {
 
   @override
   String get connection_subtitle => 'ເລືອກສະຖານທີ່, ແລ້ວເປີດ VPN ຂອງທ່ານ.';
-
-  @override
-  String get connection_prepare => 'ພ້ອມເຊື່ອມຕໍ່ບໍ?';
 
   @override
   String get connection_advancedOptions => 'ຕົວເລືອກຂັ້ນສູງ';
@@ -492,24 +486,10 @@ class AppLocalizationsLo extends AppLocalizations {
       'ການປິດແອັບບໍ່ໄດ້ຢຸດ VPN. ເພື່ອຢຸດ, ກະລຸນາໃຊ້ປຸ່ມຕັດການເຊື່ອມຕໍ່.';
 
   @override
-  String get locations_none => 'ຕອນນີ້ບໍ່ມີສະຖານທີ່ທີ່ພ້ອມໃຊ້ງານ.';
-
-  @override
   String get locations_available => 'ເລືອກສະຖານທີ່ຕໍ່ໄປຂອງທ່ານ.';
 
   @override
   String get locations_selected => 'ສະຖານທີ່ທີ່ເລືອກ';
-
-  @override
-  String get locations_select => 'ເລືອກສະຖານທີ່ນີ້';
-
-  @override
-  String get locations_lockedTunnel =>
-      'ກະລຸນາຕັດການເຊື່ອມຕໍ່ VPN ເພື່ອປ່ຽນສະຖານທີ່.';
-
-  @override
-  String get locations_lockedMigration =>
-      'ກະລຸນາລໍຖ້າໃຫ້ການປ່ຽນສະຖານທີ່ສຳເລັດກ່ອນ.';
 
   @override
   String get devices_title => 'ອຸປະກອນຂອງທ່ານ';
@@ -603,18 +583,6 @@ class AppLocalizationsLo extends AppLocalizations {
   String get language_system => 'ພາສາຂອງອຸປະກອນ';
 
   @override
-  String get language_fr => 'Français';
-
-  @override
-  String get language_en => 'English';
-
-  @override
-  String get language_es => 'Español';
-
-  @override
-  String get language_de => 'Deutsch';
-
-  @override
   String get dialog_removeDevice => 'ລຶບອຸປະກອນນີ້ອອກບໍ?';
 
   @override
@@ -658,56 +626,15 @@ class AppLocalizationsLo extends AppLocalizations {
   String get notice_close => 'ປິດຂໍ້ຄວາມ';
 
   @override
-  String get notice_sessionExpired_title => 'ເຊດຊັນໝົດອາຍຸ';
-
-  @override
   String get notice_sessionExpired_message =>
       'ເຊດຊັນຂອງທ່ານໝົດອາຍຸແລ້ວ. ກະລຸນາເຂົ້າສູ່ລະບົບອີກຄັ້ງ.';
-
-  @override
-  String get notice_connectionFailed_title => 'ການເຊື່ອມຕໍ່ລົ້ມເຫຼວ';
 
   @override
   String get notice_invalidCredentials_message =>
       'ທີ່ຢູ່ອີເມວ ຫຼື ລະຫັດຜ່ານບໍ່ຖືກຕ້ອງ.';
 
   @override
-  String get notice_emailVerification_title => 'ຕ້ອງຢືນຢັນອີເມວ';
-
-  @override
-  String get notice_emailVerification_message =>
-      'ກະລຸນາຢືນຢັນທີ່ຢູ່ອີເມວຂອງທ່ານ ກ່ອນເພີ່ມອຸປະກອນ VPN.';
-
-  @override
-  String get notice_rateLimited_title => 'ພະຍາຍາມຫຼາຍເກີນໄປ';
-
-  @override
   String get notice_deviceLimit_title => 'ຮອດຂີດຈຳກັດອຸປະກອນແລ້ວ';
-
-  @override
-  String get notice_deviceLimit_message =>
-      'ກະລຸນາລຶບອຸປະກອນທີ່ມີຢູ່ອອກກ່ອນເພີ່ມອຸປະກອນອື່ນ.';
-
-  @override
-  String get notice_identityRenewal_title => 'ຕ້ອງຕໍ່ອາຍຸຕົວຕົນ VPN';
-
-  @override
-  String get notice_identityRenewal_message =>
-      'ຕົວຕົນນີ້ຖືກລຶບອອກແລ້ວ. ກະລຸນາສ້າງຕົວຕົນໃນເຄື່ອງໃໝ່.';
-
-  @override
-  String get notice_migrationPending_title => 'ກຳລັງປ່ຽນສະຖານທີ່';
-
-  @override
-  String get notice_migrationPending_message =>
-      'ມີການປ່ຽນສະຖານທີ່ກຳລັງດຳເນີນຢູ່ແລ້ວ.';
-
-  @override
-  String get notice_migrationBlocked_title => 'ການປ່ຽນສະຖານທີ່ຖືກບລັອກ';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      'ການປ່ຽນສະຖານທີ່ຕ້ອງໃຫ້ເຊີບເວີແກ້ໄຂ. ກະລຸນາລອງໃໝ່ໃນພາຍຫຼັງ ຫຼື ຕິດຕໍ່ຝ່າຍສະໜັບສະໜູນ.';
 
   @override
   String get notice_targetUnavailable_title => 'ເຊີບເວີບໍ່ພ້ອມໃຊ້ງານຊົ່ວຄາວ';
@@ -717,42 +644,11 @@ class AppLocalizationsLo extends AppLocalizations {
       'ເຊີບເວີນີ້ບໍ່ພ້ອມໃຊ້ງານຊົ່ວຄາວ.';
 
   @override
-  String get notice_networkUnavailable_title => 'ບໍ່ມີການເຊື່ອມຕໍ່ອິນເຕີເນັດ';
-
-  @override
-  String get notice_networkUnavailable_message =>
-      'ກະລຸນາກວດສອບການເຊື່ອມຕໍ່ຂອງທ່ານ ແລ້ວລອງໃໝ່.';
-
-  @override
   String get notice_permissionDenied_title => 'ການອະນຸຍາດ VPN ຖືກປະຕິເສດ';
 
   @override
   String get notice_permissionDenied_message =>
       'ກະລຸນາເລີ່ມການເຊື່ອມຕໍ່ໃໝ່ ແລະ ຍອມຮັບຄຳຂໍອະນຸຍາດຂອງ Android.';
-
-  @override
-  String get notice_wireguardTimeout_title => 'ເຊີບເວີບໍ່ຕອບສະໜອງ';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'ການເຊື່ອມຕໍ່ WireGuard ໃຊ້ເວລາດົນເກີນໄປ. ກະລຸນາລອງໃໝ່ ຫຼື ເລືອກສະຖານທີ່ອື່ນ.';
-
-  @override
-  String get notice_tlsFailed_title => 'ການເຊື່ອມຕໍ່ທີ່ປອດໄພຖືກປະຕິເສດ';
-
-  @override
-  String get notice_tlsFailed_message =>
-      'ເຊີບເວີບໍ່ໄດ້ຍອມຮັບການເຊື່ອມຕໍ່ OpenVPN. ກະລຸນາລອງໃໝ່. ຖ້າບັນຫາຍັງຄົງຢູ່, ກະລຸນາເລີ່ມການວິນິດໄສ.';
-
-  @override
-  String get notice_tunRejected_title => 'Android ປະຕິເສດອິນເຕີເຟດ VPN';
-
-  @override
-  String get notice_tunRejected_message =>
-      'Android ປະຕິເສດການຕັ້ງຄ່າເຄືອຂ່າຍທີ່ OpenVPN ຮ້ອງຂໍ.';
-
-  @override
-  String get notice_openvpnStart_title => 'ບໍ່ສາມາດເລີ່ມ OpenVPN ໄດ້';
 
   @override
   String get notice_openvpnStart_message =>
@@ -762,9 +658,6 @@ class AppLocalizationsLo extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return 'ລະຫັດວິນິດໄສ: $code';
   }
-
-  @override
-  String get notice_generic_title => 'ການເຊື່ອມຕໍ່ VPN ລົ້ມເຫຼວ';
 
   @override
   String get notice_generic_message => 'ເກີດຂໍ້ຜິດພາດ. ກະລຸນາລອງໃໝ່ໃນພາຍຫຼັງ.';
@@ -1450,10 +1343,6 @@ class AppLocalizationsLo extends AppLocalizations {
   String get protection_dialogTitle => 'ຕັ້ງຄ່າການປົກປ້ອງເຄືອຂ່າຍ';
 
   @override
-  String get protection_dialogMessage =>
-      'Android ຈັດການ VPN ເປີດຕະຫຼອດເວລາ ແລະ ການບລັອກການເຊື່ອມຕໍ່ນອກ VPN. ກະລຸນາກວດສອບວ່າ FuzeVPN ຖືກເລືອກຢູ່ ແລະ ເປີດການບລັອກໃນການຕັ້ງຄ່າລະບົບ.';
-
-  @override
   String get protection_dialogOpen => 'ເປີດການຕັ້ງຄ່າ';
 
   @override
@@ -1646,16 +1535,6 @@ class AppLocalizationsLo extends AppLocalizations {
   String get locations_noP2pHint => 'ຕອນນີ້ບໍ່ມີເຊີບເວີໃດອະນຸຍາດ P2P.';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count ສະຖານທີ່',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => 'ບໍ່ພົບສະຖານທີ່';
 
   @override
@@ -1708,18 +1587,6 @@ class AppLocalizationsLo extends AppLocalizations {
 
   @override
   String get diagnostics_heading => 'ເຂົ້າໃຈບັນຫາການເຊື່ອມຕໍ່';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': 'ພ້ອມໃຊ້ງານ',
-      'pending': 'ກຳລັງກຽມ',
-      'revoked': 'ຖືກລຶບອອກແລ້ວ',
-      'expired': 'ໝົດອາຍຸແລ້ວ',
-      'other': 'ບໍ່ມີຂໍ້ມູນສະຖານະ',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => 'ບໍ່ໄດ້ບັນທຶກການຕັ້ງຄ່າ';
@@ -1897,9 +1764,6 @@ class AppLocalizationsLo extends AppLocalizations {
   String get locations_automaticSelection => 'ເລືອກອັດຕະໂນມັດ';
 
   @override
-  String get locations_cities => 'ເມືອງ';
-
-  @override
   String get locations_servers => 'ເຊີບເວີ';
 
   @override
@@ -2003,9 +1867,6 @@ class AppLocalizationsLo extends AppLocalizations {
 
   @override
   String get billing_subscribe => 'ສະໝັກໃຊ້ງານ';
-
-  @override
-  String get billing_choosePlan => 'ເລືອກແຜນເພື່ອດຳເນີນການຕໍ່.';
 
   @override
   String get billing_monthly => 'ລາຍເດືອນ';
@@ -2218,10 +2079,6 @@ class AppLocalizationsLo extends AppLocalizations {
       'ການຊື້ນີ້ເຊື່ອມໂຍງກັບບັນຊີ FuzeVPN ແລ້ວ. ກະລຸນາເຂົ້າສູ່ລະບົບບັນຊີນັ້ນເພື່ອເຂົ້າເຖິງການສະໝັກໃຊ້ງານຂອງທ່ານ.';
 
   @override
-  String get guest_signOutWarning =>
-      'ທ່ານສາມາດກູ້ຄືນການສະໝັກໃຊ້ງານໄດ້ໂດຍກູ້ຄືນການຊື້ດ້ວຍບັນຊີ Google Play ດຽວກັນ.';
-
-  @override
   String get guest_profileUnavailable =>
       'ບັນຊີຂອງທ່ານເຊື່ອມໂຍງແລ້ວ. ກະລຸນາເຂົ້າສູ່ລະບົບເພື່ອເບິ່ງ ແລະ ຈັດການຂໍ້ມູນຂອງທ່ານ.';
 
@@ -2274,9 +2131,6 @@ class AppLocalizationsLo extends AppLocalizations {
       'ເລືອກການສະໝັກໃຊ້ງານເພື່ອເປີດໃຊ້ VPN ຂອງທ່ານ.';
 
   @override
-  String get welcome_viewPlans => 'ເບິ່ງແຜນ';
-
-  @override
   String get google_continue => 'ສືບຕໍ່ດ້ວຍ Google';
 
   @override
@@ -2326,9 +2180,6 @@ class AppLocalizationsLo extends AppLocalizations {
   String get google_confirmEmail => 'ຢືນຢັນລະຫັດ';
 
   @override
-  String get google_restart => 'ເລືອກບັນຊີ Google ອື່ນ';
-
-  @override
   String get google_resume => 'ກວດສອບການພະຍາຍາມນີ້';
 
   @override
@@ -2356,9 +2207,6 @@ class AppLocalizationsLo extends AppLocalizations {
       'ບໍ່ສາມາດຢືນຢັນການຍົກເລີກໄດ້. ກະລຸນາລອງຍົກເລີກອີກຄັ້ງກ່ອນອອກຈາກໜ້ານີ້.';
 
   @override
-  String get google_cancelled => 'ຍົກເລີກການເຂົ້າສູ່ລະບົບດ້ວຍ Google ແລ້ວ.';
-
-  @override
   String get google_selecting => 'ເລືອກບັນຊີ Google ຂອງທ່ານ…';
 
   @override
@@ -2367,10 +2215,6 @@ class AppLocalizationsLo extends AppLocalizations {
   @override
   String get google_emailUnavailable =>
       'ບໍ່ສາມາດສົ່ງອີເມວຢືນຢັນໄດ້. ກະລຸນາລອງໃໝ່ໃນພາຍຫຼັງ.';
-
-  @override
-  String get google_emailSent =>
-      'ສົ່ງອີເມວຢືນຢັນແລ້ວ. ກະລຸນາກວດສອບກ່ອງຈົດໝາຍຂອງທ່ານ.';
 
   @override
   String get google_rateLimited => 'ກະລຸນາລໍຖ້າກ່ອນລອງໃໝ່.';

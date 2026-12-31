@@ -87,9 +87,6 @@ class AppLocalizationsFil extends AppLocalizations {
   String get nav_account => 'Account';
 
   @override
-  String get nav_devices => 'Mga device';
-
-  @override
   String get nav_settings => 'Mga setting';
 
   @override
@@ -241,9 +238,6 @@ class AppLocalizationsFil extends AppLocalizations {
   @override
   String get connection_subtitle =>
       'Pumili ng lokasyon, pagkatapos ay i-on ang iyong VPN.';
-
-  @override
-  String get connection_prepare => 'Handa ka na bang kumonekta?';
 
   @override
   String get connection_advancedOptions => 'Mga advanced na opsyon';
@@ -500,24 +494,10 @@ class AppLocalizationsFil extends AppLocalizations {
       'Hindi ihihinto ng pagsasara ng app ang VPN. Para ihinto ito, gamitin ang Idiskonekta.';
 
   @override
-  String get locations_none => 'Kasalukuyang walang magagamit na lokasyon.';
-
-  @override
   String get locations_available => 'Pumili ng iyong susunod na lokasyon.';
 
   @override
   String get locations_selected => 'Napiling lokasyon';
-
-  @override
-  String get locations_select => 'Gamitin ang lokasyong ito';
-
-  @override
-  String get locations_lockedTunnel =>
-      'Idiskonekta ang VPN upang magpalit ng lokasyon.';
-
-  @override
-  String get locations_lockedMigration =>
-      'Hintaying matapos ang pagbabago ng lokasyon.';
 
   @override
   String get devices_title => 'Ang iyong mga device';
@@ -611,18 +591,6 @@ class AppLocalizationsFil extends AppLocalizations {
   String get language_system => 'Wika ng device';
 
   @override
-  String get language_fr => 'Français';
-
-  @override
-  String get language_en => 'English';
-
-  @override
-  String get language_es => 'Español';
-
-  @override
-  String get language_de => 'Deutsch';
-
-  @override
   String get dialog_removeDevice => 'Alisin ang device na ito?';
 
   @override
@@ -666,60 +634,15 @@ class AppLocalizationsFil extends AppLocalizations {
   String get notice_close => 'I-dismiss ang mensahe';
 
   @override
-  String get notice_sessionExpired_title => 'Nag-expire ang session';
-
-  @override
   String get notice_sessionExpired_message =>
       'Nag-expire na ang iyong session. Mag-sign in muli.';
-
-  @override
-  String get notice_connectionFailed_title => 'Hindi nakakonekta';
 
   @override
   String get notice_invalidCredentials_message =>
       'Mali ang email address o password.';
 
   @override
-  String get notice_emailVerification_title =>
-      'Kailangang kumpirmahin ang email';
-
-  @override
-  String get notice_emailVerification_message =>
-      'Kumpirmahin ang iyong email address bago magdagdag ng VPN device.';
-
-  @override
-  String get notice_rateLimited_title => 'Napakaraming pagtatangka';
-
-  @override
   String get notice_deviceLimit_title => 'Naabot ang limitasyon ng device';
-
-  @override
-  String get notice_deviceLimit_message =>
-      'Alisin ang isang kasalukuyang device bago magdagdag ng isa pa.';
-
-  @override
-  String get notice_identityRenewal_title =>
-      'Kailangang i-renew ang pagkakakilanlan ng VPN';
-
-  @override
-  String get notice_identityRenewal_message =>
-      'Inalis ang pagkakakilanlang ito. Gumawa ng bagong lokal na pagkakakilanlan.';
-
-  @override
-  String get notice_migrationPending_title =>
-      'Isinasagawa ang pagbabago ng lokasyon';
-
-  @override
-  String get notice_migrationPending_message =>
-      'May isinasagawa nang pagbabago ng lokasyon.';
-
-  @override
-  String get notice_migrationBlocked_title =>
-      'Na-block ang pagbabago ng lokasyon';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      'Nangangailangan ng interbensyon ng server ang pagbabago ng lokasyon. Subukan muli mamaya o makipag-ugnayan sa suporta.';
 
   @override
   String get notice_targetUnavailable_title =>
@@ -730,45 +653,12 @@ class AppLocalizationsFil extends AppLocalizations {
       'Pansamantalang hindi magagamit ang server na ito.';
 
   @override
-  String get notice_networkUnavailable_title =>
-      'Hindi magagamit ang koneksyon sa internet';
-
-  @override
-  String get notice_networkUnavailable_message =>
-      'Suriin ang iyong koneksyon at subukan muli.';
-
-  @override
   String get notice_permissionDenied_title =>
       'Tinanggihan ang pahintulot sa VPN';
 
   @override
   String get notice_permissionDenied_message =>
       'Simulan muli ang koneksyon at tanggapin ang kahilingan sa pahintulot ng Android.';
-
-  @override
-  String get notice_wireguardTimeout_title => 'Hindi tumutugon ang server';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'Masyadong matagal ang koneksyon ng WireGuard. Subukan muli o pumili ng ibang lokasyon.';
-
-  @override
-  String get notice_tlsFailed_title => 'Tinanggihan ang ligtas na koneksyon';
-
-  @override
-  String get notice_tlsFailed_message =>
-      'Hindi tinanggap ng server ang koneksyon ng OpenVPN. Subukan muli. Kung magpatuloy ang problema, magpatakbo ng diagnostic.';
-
-  @override
-  String get notice_tunRejected_title =>
-      'Tinanggihan ng Android ang interface ng VPN';
-
-  @override
-  String get notice_tunRejected_message =>
-      'Tinanggihan ng Android ang configuration ng network na hiningi ng OpenVPN.';
-
-  @override
-  String get notice_openvpnStart_title => 'Hindi masimulan ang OpenVPN';
 
   @override
   String get notice_openvpnStart_message =>
@@ -778,9 +668,6 @@ class AppLocalizationsFil extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return 'Code ng diagnostic: $code';
   }
-
-  @override
-  String get notice_generic_title => 'Nabigo ang koneksyon ng VPN';
 
   @override
   String get notice_generic_message =>
@@ -1526,10 +1413,6 @@ class AppLocalizationsFil extends AppLocalizations {
   String get protection_dialogTitle => 'I-set up ang proteksyon ng network';
 
   @override
-  String get protection_dialogMessage =>
-      'Pinamamahalaan ng Android ang always-on VPN at pag-block ng mga koneksyon sa labas ng VPN. Tiyaking napili ang FuzeVPN at i-enable ang pag-block sa mga setting ng system.';
-
-  @override
   String get protection_dialogOpen => 'Buksan ang mga setting';
 
   @override
@@ -1723,17 +1606,6 @@ class AppLocalizationsFil extends AppLocalizations {
       'Hindi pinapayagan ang P2P sa alinmang server sa ngayon.';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count lokasyon',
-      one: '$count lokasyon',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => 'Walang nakitang lokasyon';
 
   @override
@@ -1787,18 +1659,6 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get diagnostics_heading => 'Unawain ang problema sa koneksyon';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': 'Magagamit',
-      'pending': 'Inihahanda',
-      'revoked': 'Inalis',
-      'expired': 'Nag-expire',
-      'other': 'Hindi magagamit ang status',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => 'Hindi na-save ang kagustuhan';
@@ -1979,9 +1839,6 @@ class AppLocalizationsFil extends AppLocalizations {
   String get locations_automaticSelection => 'Awtomatikong pagpili';
 
   @override
-  String get locations_cities => 'Mga lungsod';
-
-  @override
   String get locations_servers => 'Mga server';
 
   @override
@@ -2089,9 +1946,6 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get billing_subscribe => 'Mag-subscribe';
-
-  @override
-  String get billing_choosePlan => 'Pumili ng plan para magpatuloy.';
 
   @override
   String get billing_monthly => 'Buwanan';
@@ -2310,10 +2164,6 @@ class AppLocalizationsFil extends AppLocalizations {
       'Naka-link na ang pagbiling ito sa isang FuzeVPN account. Mag-sign in sa account na iyon para ma-access ang iyong subscription.';
 
   @override
-  String get guest_signOutWarning =>
-      'Maaari mong maibalik ang subscription sa pamamagitan ng pag-restore ng mga pagbili gamit ang parehong Google Play account.';
-
-  @override
   String get guest_profileUnavailable =>
       'Naka-link na ang iyong account. Mag-sign in para tingnan at pamahalaan ang iyong impormasyon.';
 
@@ -2366,9 +2216,6 @@ class AppLocalizationsFil extends AppLocalizations {
       'Pumili ng subscription para i-activate ang iyong VPN.';
 
   @override
-  String get welcome_viewPlans => 'Tingnan ang mga plan';
-
-  @override
   String get google_continue => 'Magpatuloy gamit ang Google';
 
   @override
@@ -2418,9 +2265,6 @@ class AppLocalizationsFil extends AppLocalizations {
   String get google_confirmEmail => 'Kumpirmahin ang code';
 
   @override
-  String get google_restart => 'Pumili ng ibang Google account';
-
-  @override
   String get google_resume => 'Suriin ang pagsubok na ito';
 
   @override
@@ -2448,9 +2292,6 @@ class AppLocalizationsFil extends AppLocalizations {
       'Hindi makumpirma ang pagkansela. Subukang kanselahin muli bago umalis sa screen na ito.';
 
   @override
-  String get google_cancelled => 'Nakansela ang Google sign-in.';
-
-  @override
   String get google_selecting => 'Piliin ang iyong Google account…';
 
   @override
@@ -2459,10 +2300,6 @@ class AppLocalizationsFil extends AppLocalizations {
   @override
   String get google_emailUnavailable =>
       'Hindi maipadala ang email sa pagkumpirma. Subukan sa ibang pagkakataon.';
-
-  @override
-  String get google_emailSent =>
-      'Naipadala ang email sa pagkumpirma. Tingnan ang iyong inbox.';
 
   @override
   String get google_rateLimited => 'Maghintay bago subukang muli.';

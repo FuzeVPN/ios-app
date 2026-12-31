@@ -151,7 +151,6 @@ void main() {
         'billing.cancellation',
         'billing.trialConfirmation',
         'guest.accountDescription',
-        'guest.signOutWarning',
         'guest.restoreError',
         'guest.emailExists',
       ]) {

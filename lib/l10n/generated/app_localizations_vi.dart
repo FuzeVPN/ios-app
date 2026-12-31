@@ -86,9 +86,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get nav_account => 'Tài khoản';
 
   @override
-  String get nav_devices => 'Thiết bị';
-
-  @override
   String get nav_settings => 'Cài đặt';
 
   @override
@@ -237,9 +234,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get connection_subtitle => 'Chọn một vị trí, sau đó bật VPN.';
-
-  @override
-  String get connection_prepare => 'Sẵn sàng kết nối?';
 
   @override
   String get connection_advancedOptions => 'Tùy chọn nâng cao';
@@ -491,23 +485,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'Đóng ứng dụng không dừng VPN. Để dừng VPN, hãy chọn Ngắt kết nối.';
 
   @override
-  String get locations_none => 'Hiện không có vị trí nào khả dụng.';
-
-  @override
   String get locations_available => 'Chọn vị trí tiếp theo của bạn.';
 
   @override
   String get locations_selected => 'Vị trí đã chọn';
-
-  @override
-  String get locations_select => 'Chọn vị trí này';
-
-  @override
-  String get locations_lockedTunnel => 'Ngắt kết nối VPN để thay đổi vị trí.';
-
-  @override
-  String get locations_lockedMigration =>
-      'Chờ quá trình thay đổi vị trí hoàn tất.';
 
   @override
   String get devices_title => 'Các thiết bị của bạn';
@@ -601,18 +582,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get language_system => 'Ngôn ngữ thiết bị';
 
   @override
-  String get language_fr => 'Tiếng Pháp';
-
-  @override
-  String get language_en => 'Tiếng Anh';
-
-  @override
-  String get language_es => 'Tiếng Tây Ban Nha';
-
-  @override
-  String get language_de => 'Tiếng Đức';
-
-  @override
   String get dialog_removeDevice => 'Xóa thiết bị này?';
 
   @override
@@ -656,56 +625,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get notice_close => 'Bỏ qua thông báo';
 
   @override
-  String get notice_sessionExpired_title => 'Phiên đã hết hạn';
-
-  @override
   String get notice_sessionExpired_message =>
       'Phiên của bạn đã hết hạn. Hãy đăng nhập lại.';
-
-  @override
-  String get notice_connectionFailed_title => 'Kết nối thất bại';
 
   @override
   String get notice_invalidCredentials_message =>
       'Địa chỉ email hoặc mật khẩu không chính xác.';
 
   @override
-  String get notice_emailVerification_title => 'Cần xác nhận email';
-
-  @override
-  String get notice_emailVerification_message =>
-      'Hãy xác nhận địa chỉ email trước khi thêm thiết bị VPN.';
-
-  @override
-  String get notice_rateLimited_title => 'Quá nhiều lần thử';
-
-  @override
   String get notice_deviceLimit_title => 'Đã đạt giới hạn thiết bị';
-
-  @override
-  String get notice_deviceLimit_message =>
-      'Hãy xóa một thiết bị hiện có trước khi thêm thiết bị khác.';
-
-  @override
-  String get notice_identityRenewal_title => 'Cần gia hạn danh tính VPN';
-
-  @override
-  String get notice_identityRenewal_message =>
-      'Danh tính này đã bị xóa. Hãy tạo một danh tính cục bộ mới.';
-
-  @override
-  String get notice_migrationPending_title => 'Đang thay đổi vị trí';
-
-  @override
-  String get notice_migrationPending_message =>
-      'Một quá trình thay đổi vị trí đang diễn ra.';
-
-  @override
-  String get notice_migrationBlocked_title => 'Thay đổi vị trí bị chặn';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      'Việc thay đổi vị trí cần máy chủ can thiệp. Hãy thử lại sau hoặc liên hệ bộ phận hỗ trợ.';
 
   @override
   String get notice_targetUnavailable_title =>
@@ -716,43 +644,11 @@ class AppLocalizationsVi extends AppLocalizations {
       'Máy chủ này tạm thời không khả dụng.';
 
   @override
-  String get notice_networkUnavailable_title =>
-      'Kết nối Internet không khả dụng';
-
-  @override
-  String get notice_networkUnavailable_message =>
-      'Hãy kiểm tra kết nối của bạn rồi thử lại.';
-
-  @override
   String get notice_permissionDenied_title => 'Quyền VPN bị từ chối';
 
   @override
   String get notice_permissionDenied_message =>
       'Hãy bắt đầu lại kết nối và chấp nhận yêu cầu cấp quyền của Android.';
-
-  @override
-  String get notice_wireguardTimeout_title => 'Máy chủ không phản hồi';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'Kết nối WireGuard mất quá nhiều thời gian. Hãy thử lại hoặc chọn vị trí khác.';
-
-  @override
-  String get notice_tlsFailed_title => 'Kết nối bảo mật bị từ chối';
-
-  @override
-  String get notice_tlsFailed_message =>
-      'Máy chủ không chấp nhận kết nối OpenVPN. Hãy thử lại. Nếu vấn đề vẫn tiếp diễn, hãy chạy chẩn đoán.';
-
-  @override
-  String get notice_tunRejected_title => 'Android từ chối giao diện VPN';
-
-  @override
-  String get notice_tunRejected_message =>
-      'Android từ chối cấu hình mạng mà OpenVPN yêu cầu.';
-
-  @override
-  String get notice_openvpnStart_title => 'Không thể khởi động OpenVPN';
 
   @override
   String get notice_openvpnStart_message =>
@@ -762,9 +658,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return 'Mã chẩn đoán: $code';
   }
-
-  @override
-  String get notice_generic_title => 'Kết nối VPN thất bại';
 
   @override
   String get notice_generic_message => 'Đã xảy ra lỗi. Hãy thử lại sau.';
@@ -1462,10 +1355,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get protection_dialogTitle => 'Thiết lập bảo vệ mạng';
 
   @override
-  String get protection_dialogMessage =>
-      'Android quản lý VPN luôn bật và việc chặn các kết nối bên ngoài VPN. Hãy kiểm tra FuzeVPN đã được chọn và bật tính năng chặn trong cài đặt hệ thống.';
-
-  @override
   String get protection_dialogOpen => 'Mở cài đặt';
 
   @override
@@ -1658,17 +1547,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get locations_noP2pHint => 'Hiện chưa có máy chủ nào cho phép P2P.';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count vị trí',
-      one: '$count vị trí',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => 'Không tìm thấy vị trí nào';
 
   @override
@@ -1722,18 +1600,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get diagnostics_heading => 'Tìm hiểu sự cố kết nối';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': 'Khả dụng',
-      'pending': 'Đang chuẩn bị',
-      'revoked': 'Đã xóa',
-      'expired': 'Đã hết hạn',
-      'other': 'Không có trạng thái',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => 'Chưa lưu tùy chọn';
@@ -1911,9 +1777,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get locations_automaticSelection => 'Tự động chọn';
 
   @override
-  String get locations_cities => 'Thành phố';
-
-  @override
   String get locations_servers => 'Máy chủ';
 
   @override
@@ -2020,9 +1883,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get billing_subscribe => 'Đăng ký';
-
-  @override
-  String get billing_choosePlan => 'Chọn một gói để tiếp tục.';
 
   @override
   String get billing_monthly => 'Hằng tháng';
@@ -2237,10 +2097,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Giao dịch mua này đã liên kết với một tài khoản FuzeVPN. Đăng nhập vào tài khoản đó để truy cập gói đăng ký.';
 
   @override
-  String get guest_signOutWarning =>
-      'Bạn có thể khôi phục gói đăng ký bằng cách khôi phục giao dịch mua bằng cùng tài khoản Google Play.';
-
-  @override
   String get guest_profileUnavailable =>
       'Tài khoản của bạn đã được liên kết. Đăng nhập để xem và quản lý thông tin.';
 
@@ -2292,9 +2148,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get guest_premiumRequired => 'Chọn một gói đăng ký để kích hoạt VPN.';
 
   @override
-  String get welcome_viewPlans => 'Xem các gói';
-
-  @override
   String get google_continue => 'Tiếp tục với Google';
 
   @override
@@ -2344,9 +2197,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get google_confirmEmail => 'Xác nhận mã';
 
   @override
-  String get google_restart => 'Chọn tài khoản Google khác';
-
-  @override
   String get google_resume => 'Kiểm tra lần thử này';
 
   @override
@@ -2373,9 +2223,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Chưa thể xác nhận việc hủy. Thử hủy lại trước khi rời màn hình này.';
 
   @override
-  String get google_cancelled => 'Đã hủy đăng nhập Google.';
-
-  @override
   String get google_selecting => 'Chọn tài khoản Google…';
 
   @override
@@ -2384,9 +2231,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get google_emailUnavailable =>
       'Không thể gửi email xác nhận. Thử lại sau.';
-
-  @override
-  String get google_emailSent => 'Đã gửi email xác nhận. Kiểm tra hộp thư đến.';
 
   @override
   String get google_rateLimited => 'Vui lòng đợi trước khi thử lại.';

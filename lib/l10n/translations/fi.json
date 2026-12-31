@@ -25,7 +25,6 @@
     "nav_connection": "Yhteys",
     "nav_locations": "Sijainnit",
     "nav_account": "Tili",
-    "nav_devices": "Laitteet",
     "nav_settings": "Asetukset",
     "action_refresh": "Päivitä",
     "auth_tab_login": "Kirjaudu sisään",
@@ -83,7 +82,6 @@
     "passwordReset_send": "Lähetä linkki",
     "connection_title": "Yhteytesi",
     "connection_subtitle": "Valitse sijainti ja ota sitten VPN käyttöön.",
-    "connection_prepare": "Valmis yhdistämään?",
     "connection_advancedOptions": "Lisäasetukset",
     "splitTunnel_title": "VPN:n ulkopuoliset sovellukset",
     "splitTunnel_allInVpn": "Kaikki sovellukset käyttävät VPN:ää.",
@@ -157,12 +155,8 @@
     "status_idle": "Yhteys katkaistu",
     "status_idleDetail": "Yhdistä VPN suojataksesi yhteytesi.",
     "trust_note": "Sovelluksen sulkeminen ei katkaise VPN-yhteyttä. Voit katkaista yhteyden painikkeesta ”Katkaise yhteys”.",
-    "locations_none": "Sijainteja ei ole tällä hetkellä saatavilla.",
     "locations_available": "Valitse seuraava sijainti.",
     "locations_selected": "Valittu sijainti",
-    "locations_select": "Valitse tämä sijainti",
-    "locations_lockedTunnel": "Katkaise VPN-yhteys vaihtaaksesi sijaintia.",
-    "locations_lockedMigration": "Odota, kunnes sijainnin vaihto on valmis.",
     "devices_title": "Laitteesi",
     "devices_used": "{count} / {limit} laitetta",
     "devices_refresh": "Päivitä laitteet",
@@ -197,10 +191,6 @@
     "theme_light": "Vaalea",
     "theme_dark": "Tumma",
     "language_system": "Laitteen kieli",
-    "language_fr": "Français",
-    "language_en": "English",
-    "language_es": "Español",
-    "language_de": "Deutsch",
     "dialog_removeDevice": "Poistetaanko tämä laite?",
     "dialog_removeCurrent": "Tämän laitteen VPN-yhteys katkaistaan, ja laite menettää käyttöoikeutensa. VPN-yhteyden tiedot poistetaan, kun palvelin on vahvistanut poiston.",
     "dialog_removeOther": "Laitteen ”{name}” VPN-käyttöoikeus peruutetaan. Tätä ei voi kumota.",
@@ -214,37 +204,15 @@
     "action_update": "Päivitä",
     "action_signOut": "Kirjaudu ulos",
     "notice_close": "Sulje viesti",
-    "notice_sessionExpired_title": "Istunto vanhentui",
     "notice_sessionExpired_message": "Istuntosi on vanhentunut. Kirjaudu sisään uudelleen.",
-    "notice_connectionFailed_title": "Yhdistäminen epäonnistui",
     "notice_invalidCredentials_message": "Sähköpostiosoite tai salasana on virheellinen.",
-    "notice_emailVerification_title": "Sähköpostiosoitteen vahvistus vaaditaan",
-    "notice_emailVerification_message": "Vahvista sähköpostiosoitteesi ennen VPN-laitteen lisäämistä.",
-    "notice_rateLimited_title": "Liian monta yritystä",
     "notice_deviceLimit_title": "Laitteiden enimmäismäärä saavutettu",
-    "notice_deviceLimit_message": "Poista jokin nykyinen laite ennen uuden lisäämistä.",
-    "notice_identityRenewal_title": "VPN-identiteetti on uusittava",
-    "notice_identityRenewal_message": "Tämä identiteetti poistettiin. Luo uusi paikallinen identiteetti.",
-    "notice_migrationPending_title": "Sijainnin vaihto on käynnissä",
-    "notice_migrationPending_message": "Sijainnin vaihto on jo käynnissä.",
-    "notice_migrationBlocked_title": "Sijainnin vaihto estetty",
-    "notice_migrationBlocked_message": "Sijainnin vaihto vaatii palvelinpuolen toimenpiteitä. Yritä myöhemmin uudelleen tai ota yhteyttä tukeen.",
     "notice_targetUnavailable_title": "Palvelin ei ole tilapäisesti käytettävissä",
     "notice_targetUnavailable_message": "Tämä palvelin ei ole tilapäisesti käytettävissä.",
-    "notice_networkUnavailable_title": "Internetyhteys ei ole käytettävissä",
-    "notice_networkUnavailable_message": "Tarkista yhteytesi ja yritä uudelleen.",
     "notice_permissionDenied_title": "VPN-lupa evätty",
     "notice_permissionDenied_message": "Aloita yhteys uudelleen ja hyväksy Androidin lupapyyntö.",
-    "notice_wireguardTimeout_title": "Palvelin ei vastaa",
-    "notice_wireguardTimeout_message": "WireGuard-yhteyden muodostaminen kesti liian kauan. Yritä uudelleen tai valitse toinen sijainti.",
-    "notice_tlsFailed_title": "Suojattu yhteys hylättiin",
-    "notice_tlsFailed_message": "Palvelin ei hyväksynyt OpenVPN-yhteyttä. Yritä uudelleen. Jos ongelma jatkuu, suorita diagnostiikka.",
-    "notice_tunRejected_title": "Android hylkäsi VPN-verkkoliitännän",
-    "notice_tunRejected_message": "Android hylkäsi OpenVPN:n pyytämät verkkoasetukset.",
-    "notice_openvpnStart_title": "OpenVPN ei voinut käynnistyä",
     "notice_openvpnStart_message": "OpenVPN-moottorin käynnistystä ei saatu päätökseen. Yritä uudelleen. Jos ongelma jatkuu, ota yhteyttä tukeen.",
     "notice_diagnosticCode": "Diagnostiikkakoodi: {code}",
-    "notice_generic_title": "VPN-yhteys epäonnistui",
     "notice_generic_message": "Tapahtui virhe. Yritä myöhemmin uudelleen.",
     "notice_controller_title": "{code, select, account_created_email_unavailable{Tili luotiin} password_reset_sent{Salasanan nollauspyyntö vastaanotettu} verification_email_sent{Vahvistussähköposti lähetetty} location_migration_pending{Sijainnin vaihto on käynnissä} vpn_sign_in_required{Kirjautuminen vaaditaan} protocol_unavailable_at_location{Protokolla ei ole käytettävissä} vpn_permission_denied{VPN-lupa evätty} vpn_permission_other_vpn{Toinen VPN on käytössä} revoked_identity_device_limit{Laitteiden enimmäismäärä saavutettu} tunnel_start_unexpected{VPN ei voinut käynnistyä} flutter_disconnect_timeout{Yhteyden katkaisua ei ole vahvistettu} flutter_disconnect_unexpected{Yhteyden katkaiseminen epäonnistui} device_revoked{Laite poistettu} revoke_unexpected{Laitteen poistaminen epäonnistui} identity_renewal_unexpected{Identiteetin uusiminen epäonnistui} openvpn_renewal_unexpected{OpenVPN-profiilin uusiminen epäonnistui} location_migration_blocked{Sijainnin vaihto estetty} location_migration_slow{Sijainnin vaihto on yhä käynnissä} location_migration_conflict{Sijainnin vaihto vaatii päivityksen} location_migration_verification_failed{Sijainnin vaihtoa ei ole vahvistettu} location_migration_device_changed{Laite muuttui sijainnin vaihdon aikana} tunnel_stop_failed{Sijainnin vaihto ei ole käytettävissä} device_clock_ahead{Laitteen kello on edellä} stealth_preference_unavailable{Stealth ei ole käytettävissä} stealth_update_required{Stealth vaatii päivityksen} other{Toimintoa ei voitu suorittaa}}",
     "@notice_controller_title": {
@@ -356,7 +324,6 @@
     "protection_unknown": "Tarkista järjestelmäsuojaus",
     "protection_openSettings": "Avaa Android-asetukset",
     "protection_dialogTitle": "Määritä verkkosuojaus",
-    "protection_dialogMessage": "Android hallitsee aina päällä olevaa VPN:ää ja VPN:n ulkopuolisten yhteyksien estoa. Tarkista, että FuzeVPN on valittuna, ja ota esto käyttöön järjestelmäasetuksissa.",
     "protection_dialogOpen": "Avaa asetukset",
     "session_systemProtectionNote": "Jos Android estää yhä liikenteen VPN:n ulkopuolella, avaa järjestelmäasetukset tarkistaaksesi tai muuttaaksesi tätä suojausta.",
     "diagnostics_title": "Diagnostiikka",
@@ -447,7 +414,6 @@
     "locations_p2pBadge": "P2P sallittu",
     "locations_noP2p": "P2P-sijainteja ei vielä ole",
     "locations_noP2pHint": "P2P ei ole tällä hetkellä sallittu millään palvelimella.",
-    "locations_results": "{count, plural, one{{count} sijainti} other{{count} sijaintia}}",
     "locations_noResults": "Sijainteja ei löytynyt",
     "locations_noResultsHint": "Kokeile toista kaupunkia tai maata.",
     "locations_noFavorites": "Suosikkisi käden ulottuvilla",
@@ -464,13 +430,6 @@
     "settings_help": "Tarvitsetko apua?",
     "settings_about": "Tietoja FuzeVPN:stä",
     "diagnostics_heading": "Yhteysongelman selvittäminen",
-    "@locations_results": {
-      "placeholders": {
-        "count": {
-          "type": "int"
-        }
-      }
-    },
     "@locations_addFavorite": {
       "placeholders": {
         "name": {
@@ -481,14 +440,6 @@
     "@locations_removeFavorite": {
       "placeholders": {
         "name": {
-          "type": "String"
-        }
-      }
-    },
-    "devices_profileStatus": "{status, select, active{Käytettävissä} pending{Valmistellaan} revoked{Poistettu} expired{Vanhentunut} other{Tila ei ole saatavilla}}",
-    "@devices_profileStatus": {
-      "placeholders": {
-        "status": {
           "type": "String"
         }
       }
@@ -555,7 +506,6 @@
       }
     },
     "locations_automaticSelection": "Automaattinen valinta",
-    "locations_cities": "Kaupungit",
     "locations_servers": "Palvelimet",
     "locations_viewCities": "Näytä kaupungit: {name}",
     "@locations_viewCities": {
@@ -635,7 +585,6 @@
     "billing_title": "Fuze Premium",
     "billing_subtitle": "Valitse VPN-tilauksesi.",
     "billing_subscribe": "Tilaa",
-    "billing_choosePlan": "Valitse tilausvaihtoehto jatkaaksesi.",
     "billing_monthly": "Kuukausittain",
     "billing_yearly": "Vuosittain",
     "billing_continue": "Jatka Google Playn kautta",
@@ -702,7 +651,6 @@
     "guest_activationDescription": "Tilauksesi on valmis. Voit käyttää VPN-yhteyttä ja luoda tilin milloin haluat.",
     "guest_useVpn": "Käytä VPN-yhteyttä",
     "guest_loginRequired": "Tämä osto on jo yhdistetty FuzeVPN-tiliin. Kirjaudu sisään siihen tiliin, jotta pääset tilauksesi käyttöön.",
-    "guest_signOutWarning": "Voit saada tilauksesi takaisin palauttamalla ostokset samalla Google Play -tilillä.",
     "guest_profileUnavailable": "Tilisi on jo yhdistetty. Kirjaudu sisään, jos haluat nähdä ja hallita tietojasi.",
     "billing_acceptance": "Jatkamalla hyväksyt käyttöehdot ja tietosuojakäytännön.",
     "guest_verifyEmailReminder": "Vahvista sähköpostiosoitteesi tilisi suojaamiseksi. Voit jatkaa VPN-yhteyden käyttöä.",
@@ -716,7 +664,6 @@
     "guest_claimError": "Tiliä ei voitu luoda. Voit jatkaa VPN-yhteyden käyttöä ja yrittää myöhemmin uudelleen.",
     "guest_secureStorageError": "Istuntoa ei voitu suojata tällä laitteella. Yritä uudelleen.",
     "guest_premiumRequired": "Valitse tilaus, jotta voit aktivoida VPN-yhteyden.",
-    "welcome_viewPlans": "Näytä tilausvaihtoehdot",
     "google_continue": "Jatka Googlella",
     "google_or": "tai",
     "google_title": "FuzeVPN-tilisi",
@@ -732,7 +679,6 @@
     "google_emailInstructions": "Avaa FuzeVPN-sähköposti ja anna vahvistuskoodi.",
     "google_emailCode": "Sähköpostin vahvistuskoodi",
     "google_confirmEmail": "Vahvista koodi",
-    "google_restart": "Valitse toinen Google-tili",
     "google_resume": "Tarkista tämä yritys",
     "google_unavailable": "Google-kirjautuminen ei ole käytettävissä. Voit käyttää sähköpostiosoitetta ja salasanaa.",
     "google_expired": "Tämä yritys on vanhentunut. Peruuta se ja aloita uudelleen.",
@@ -740,11 +686,9 @@
     "google_error": "Google-kirjautuminen epäonnistui. Yritä uudelleen. Nykyinen käyttöoikeutesi säilyy.",
     "google_uncertain": "Tulosta ei voitu vahvistaa. Tarkista tämä yritys tai peruuta se ennen uuden aloittamista.",
     "google_cancelFailed": "Peruutusta ei voitu vahvistaa. Yritä peruuttaa uudelleen ennen kuin poistut tältä näytöltä.",
-    "google_cancelled": "Google-kirjautuminen peruutettiin.",
     "google_selecting": "Valitse Google-tilisi…",
     "google_verifying": "Tarkistetaan tiliäsi…",
     "google_emailUnavailable": "Vahvistussähköpostia ei voitu lähettää. Yritä myöhemmin uudelleen.",
-    "google_emailSent": "Vahvistussähköposti lähetettiin. Tarkista saapuneet viestit.",
     "google_rateLimited": "Odota hetki ennen uutta yritystä.",
     "google_busy": "Google ei ole käytettävissä, kun toinen toiminto on käynnissä (VPN-yhteys, tili tai vierastila). Yritä uudelleen, kun toiminto on päättynyt. Nykyinen käyttöoikeutesi säilyy.",
     "google_invalidPassword": "FuzeVPN-salasana on virheellinen. Nykyinen tilisi säilyy.",

@@ -23,7 +23,6 @@
   "nav_connection": "اتصال",
   "nav_locations": "مکان‌ها",
   "nav_account": "حساب",
-  "nav_devices": "دستگاه‌ها",
   "nav_settings": "تنظیمات",
   "action_refresh": "تازه‌سازی",
   "auth_tab_login": "ورود",
@@ -81,7 +80,6 @@
   "passwordReset_send": "ارسال پیوند",
   "connection_title": "اتصال شما",
   "connection_subtitle": "یک مکان انتخاب کنید، سپس وی‌پی‌ان خود را روشن کنید.",
-  "connection_prepare": "برای اتصال آماده‌اید؟",
   "connection_advancedOptions": "گزینه‌های پیشرفته",
   "splitTunnel_title": "برنامه‌های خارج از وی‌پی‌ان",
   "splitTunnel_allInVpn": "همه برنامه‌ها از وی‌پی‌ان استفاده می‌کنند.",
@@ -155,12 +153,8 @@
   "status_idle": "قطع‌شده",
   "status_idleDetail": "برای محافظت از اتصال خود، وی‌پی‌ان را متصل کنید.",
   "trust_note": "بستن برنامه وی‌پی‌ان را متوقف نمی‌کند. برای توقف آن، از «قطع اتصال» استفاده کنید.",
-  "locations_none": "در حال حاضر هیچ مکانی در دسترس نیست.",
   "locations_available": "مکان بعدی خود را انتخاب کنید.",
   "locations_selected": "مکان انتخاب‌شده",
-  "locations_select": "انتخاب این مکان",
-  "locations_lockedTunnel": "برای تغییر مکان، اتصال وی‌پی‌ان را قطع کنید.",
-  "locations_lockedMigration": "صبر کنید تا تغییر مکان تمام شود.",
   "devices_title": "دستگاه‌های شما",
   "devices_used": "{count} / {limit} دستگاه",
   "devices_refresh": "تازه‌سازی دستگاه‌ها",
@@ -195,10 +189,6 @@
   "theme_light": "روشن",
   "theme_dark": "تیره",
   "language_system": "زبان دستگاه",
-  "language_fr": "فرانسوی",
-  "language_en": "انگلیسی",
-  "language_es": "اسپانیایی",
-  "language_de": "آلمانی",
   "dialog_removeDevice": "این دستگاه حذف شود؟",
   "dialog_removeCurrent": "اتصال این دستگاه به وی‌پی‌ان قطع و دسترسی آن لغو می‌شود. داده‌های اتصال وی‌پی‌ان پس از تأیید سرور حذف خواهند شد.",
   "dialog_removeOther": "دسترسی وی‌پی‌ان برای «{name}» لغو می‌شود. این کار قابل بازگشت نیست.",
@@ -212,37 +202,15 @@
   "action_update": "به‌روزرسانی",
   "action_signOut": "خروج",
   "notice_close": "بستن پیام",
-  "notice_sessionExpired_title": "نشست منقضی شد",
   "notice_sessionExpired_message": "نشست شما منقضی شده است. دوباره وارد شوید.",
-  "notice_connectionFailed_title": "اتصال ناموفق بود",
   "notice_invalidCredentials_message": "نشانی ایمیل یا گذرواژه نادرست است.",
-  "notice_emailVerification_title": "تأیید ایمیل لازم است",
-  "notice_emailVerification_message": "پیش از افزودن دستگاه وی‌پی‌ان، نشانی ایمیل خود را تأیید کنید.",
-  "notice_rateLimited_title": "تلاش‌های بیش از حد",
   "notice_deviceLimit_title": "محدودیت دستگاه‌ها به پایان رسید",
-  "notice_deviceLimit_message": "پیش از افزودن دستگاه دیگر، یک دستگاه موجود را حذف کنید.",
-  "notice_identityRenewal_title": "هویت وی‌پی‌ان باید نوسازی شود",
-  "notice_identityRenewal_message": "این هویت حذف شده است. یک هویت محلی جدید ایجاد کنید.",
-  "notice_migrationPending_title": "تغییر مکان در حال انجام است",
-  "notice_migrationPending_message": "تغییر مکان از قبل در حال انجام است.",
-  "notice_migrationBlocked_title": "تغییر مکان مسدود شد",
-  "notice_migrationBlocked_message": "تغییر مکان به مداخله سرور نیاز دارد. بعداً دوباره تلاش کنید یا با پشتیبانی تماس بگیرید.",
   "notice_targetUnavailable_title": "سرور موقتاً در دسترس نیست",
   "notice_targetUnavailable_message": "این سرور موقتاً در دسترس نیست.",
-  "notice_networkUnavailable_title": "اتصال اینترنت در دسترس نیست",
-  "notice_networkUnavailable_message": "اتصال خود را بررسی و دوباره تلاش کنید.",
   "notice_permissionDenied_title": "اجازه وی‌پی‌ان رد شد",
   "notice_permissionDenied_message": "اتصال را دوباره آغاز و درخواست اجازه Android را بپذیرید.",
-  "notice_wireguardTimeout_title": "سرور پاسخ نمی‌دهد",
-  "notice_wireguardTimeout_message": "اتصال WireGuard بیش از حد طول کشید. دوباره تلاش کنید یا مکان دیگری انتخاب کنید.",
-  "notice_tlsFailed_title": "اتصال امن رد شد",
-  "notice_tlsFailed_message": "سرور اتصال OpenVPN را نپذیرفت. دوباره تلاش کنید. اگر مشکل ادامه داشت، یک تشخیص اجرا کنید.",
-  "notice_tunRejected_title": "Android رابط وی‌پی‌ان را رد کرد",
-  "notice_tunRejected_message": "Android پیکربندی شبکه درخواستی OpenVPN را رد کرد.",
-  "notice_openvpnStart_title": "OpenVPN نتوانست شروع شود",
   "notice_openvpnStart_message": "موتور OpenVPN نتوانست فرایند شروع را کامل کند. دوباره تلاش کنید. اگر مشکل ادامه داشت، با پشتیبانی تماس بگیرید.",
   "notice_diagnosticCode": "کد تشخیص: {code}",
-  "notice_generic_title": "اتصال وی‌پی‌ان ناموفق بود",
   "notice_generic_message": "خطایی رخ داد. بعداً دوباره تلاش کنید.",
   "notice_controller_title": "{code, select, account_created_email_unavailable{حساب ایجاد شد} password_reset_sent{درخواست بازنشانی گذرواژه دریافت شد} verification_email_sent{ایمیل تأیید ارسال شد} location_migration_pending{تغییر مکان در حال انجام است} vpn_sign_in_required{ورود لازم است} protocol_unavailable_at_location{پروتکل در دسترس نیست} vpn_permission_denied{اجازه وی‌پی‌ان رد شد} vpn_permission_other_vpn{وی‌پی‌ان دیگری فعال است} revoked_identity_device_limit{محدودیت دستگاه‌ها به پایان رسید} tunnel_start_unexpected{وی‌پی‌ان شروع نشد} flutter_disconnect_timeout{قطع اتصال تأیید نشد} flutter_disconnect_unexpected{قطع اتصال ممکن نشد} device_revoked{دستگاه حذف شد} revoke_unexpected{دستگاه حذف نشد} identity_renewal_unexpected{نوسازی هویت ممکن نشد} openvpn_renewal_unexpected{OpenVPN نوسازی نشد} location_migration_blocked{تغییر مکان مسدود شد} location_migration_slow{تغییر مکان همچنان در حال انجام است} location_migration_conflict{تغییر مکان به تازه‌سازی نیاز دارد} location_migration_verification_failed{تغییر مکان تأیید نشد} location_migration_device_changed{دستگاه هنگام تغییر مکان عوض شد} tunnel_stop_failed{تغییر مکان در دسترس نیست} device_clock_ahead{ساعت دستگاه جلو است} stealth_preference_unavailable{Stealth در دسترس نیست} stealth_update_required{Stealth به به‌روزرسانی نیاز دارد} other{عملیات ناموفق بود}}",
   "@notice_controller_title": {
@@ -354,7 +322,6 @@
   "protection_unknown": "محافظت سیستمی را بررسی کنید",
   "protection_openSettings": "باز کردن تنظیمات Android",
   "protection_dialogTitle": "راه‌اندازی محافظت از شبکه",
-  "protection_dialogMessage": "Android وی‌پی‌ان همیشه‌روشن و مسدودسازی اتصال‌های خارج از وی‌پی‌ان را مدیریت می‌کند. بررسی کنید FuzeVPN انتخاب شده باشد و مسدودسازی را در تنظیمات سیستم فعال کنید.",
   "protection_dialogOpen": "باز کردن تنظیمات",
   "session_systemProtectionNote": "اگر Android همچنان ترافیک خارج از وی‌پی‌ان را مسدود می‌کند، برای بررسی یا تغییر این محافظت، تنظیمات سیستم را باز کنید.",
   "diagnostics_title": "تشخیص‌ها",
@@ -445,7 +412,6 @@
   "locations_p2pBadge": "P2P مجاز است",
   "locations_noP2p": "هنوز مکان P2P وجود ندارد",
   "locations_noP2pHint": "در حال حاضر P2P روی هیچ سروری مجاز نیست.",
-  "locations_results": "{count, plural, one{{count} مکان} other{{count} مکان}}",
   "locations_noResults": "مکانی پیدا نشد",
   "locations_noResultsHint": "شهر یا کشور دیگری را امتحان کنید.",
   "locations_noFavorites": "موردعلاقه‌های شما، همیشه در دسترس",
@@ -462,13 +428,6 @@
   "settings_help": "کمک لازم دارید؟",
   "settings_about": "درباره FuzeVPN",
   "diagnostics_heading": "درک مشکل اتصال",
-  "@locations_results": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "@locations_addFavorite": {
     "placeholders": {
       "name": {
@@ -479,14 +438,6 @@
   "@locations_removeFavorite": {
     "placeholders": {
       "name": {
-        "type": "String"
-      }
-    }
-  },
-  "devices_profileStatus": "{status, select, active{در دسترس} pending{در حال آماده‌سازی} revoked{حذف‌شده} expired{منقضی‌شده} other{وضعیت در دسترس نیست}}",
-  "@devices_profileStatus": {
-    "placeholders": {
-      "status": {
         "type": "String"
       }
     }
@@ -553,7 +504,6 @@
     }
   },
   "locations_automaticSelection": "انتخاب خودکار",
-  "locations_cities": "شهرها",
   "locations_servers": "سرورها",
   "locations_viewCities": "دیدن شهرهای {name}",
   "@locations_viewCities": {
@@ -633,7 +583,6 @@
   "billing_title": "Fuze Premium",
   "billing_subtitle": "اشتراک VPN خود را انتخاب کنید.",
   "billing_subscribe": "اشتراک بگیرید",
-  "billing_choosePlan": "برای ادامه یک طرح انتخاب کنید.",
   "billing_monthly": "ماهانه",
   "billing_yearly": "سالانه",
   "billing_continue": "ادامه با Google Play",
@@ -700,7 +649,6 @@
   "guest_activationDescription": "اشتراک شما آماده است. از VPN استفاده کنید و هر زمان خواستید حساب بسازید.",
   "guest_useVpn": "استفاده از VPN",
   "guest_loginRequired": "این خرید قبلاً به یک حساب FuzeVPN پیوند داده شده است. برای دسترسی به اشتراک، وارد همان حساب شوید.",
-  "guest_signOutWarning": "می‌توانید با بازیابی خریدها از طریق همان حساب Google Play، اشتراک خود را بازیابی کنید.",
   "guest_profileUnavailable": "حساب شما قبلاً پیوند داده شده است. برای مشاهده و مدیریت اطلاعات خود وارد شوید.",
   "billing_acceptance": "با ادامه دادن، شرایط استفاده و سیاست حفظ حریم خصوصی را می‌پذیرید.",
   "guest_verifyEmailReminder": "برای ایمن کردن حساب، نشانی ایمیل خود را تأیید کنید. می‌توانید همچنان از VPN استفاده کنید.",
@@ -714,7 +662,6 @@
   "guest_claimError": "حساب شما ساخته نشد. می‌توانید همچنان از VPN استفاده کنید و بعداً دوباره تلاش کنید.",
   "guest_secureStorageError": "نشست شما روی این دستگاه به‌صورت امن ذخیره نشد. دوباره تلاش کنید.",
   "guest_premiumRequired": "برای فعال کردن VPN، یک اشتراک انتخاب کنید.",
-  "welcome_viewPlans": "مشاهده طرح‌ها",
   "google_continue": "ادامه با Google",
   "google_or": "یا",
   "google_title": "حساب FuzeVPN شما",
@@ -730,7 +677,6 @@
   "google_emailInstructions": "ایمیل FuzeVPN را باز کنید و کد تأیید را وارد کنید.",
   "google_emailCode": "کد تأیید ایمیل",
   "google_confirmEmail": "تأیید کد",
-  "google_restart": "انتخاب حساب Google دیگر",
   "google_resume": "بررسی این تلاش",
   "google_unavailable": "ورود با Google در دسترس نیست. می‌توانید از ایمیل و گذرواژه استفاده کنید.",
   "google_expired": "این تلاش منقضی شده است. آن را لغو کنید و دوباره شروع کنید.",
@@ -738,11 +684,9 @@
   "google_error": "ورود با Google ناموفق بود. دوباره تلاش کنید؛ دسترسی فعلی شما حفظ می‌شود.",
   "google_uncertain": "نتیجه تأیید نشد. این تلاش را بررسی کنید یا پیش از شروع دوباره آن را لغو کنید.",
   "google_cancelFailed": "لغو تأیید نشد. پیش از خروج از این صفحه دوباره برای لغو تلاش کنید.",
-  "google_cancelled": "ورود با Google لغو شد.",
   "google_selecting": "حساب Google خود را انتخاب کنید…",
   "google_verifying": "در حال بررسی حساب…",
   "google_emailUnavailable": "ایمیل تأیید ارسال نشد. بعداً دوباره تلاش کنید.",
-  "google_emailSent": "ایمیل تأیید ارسال شد. صندوق ورودی خود را بررسی کنید.",
   "google_rateLimited": "پیش از تلاش دوباره کمی صبر کنید.",
   "google_busy": "تا وقتی عملیات دیگری در جریان است (اتصال وی‌پی‌ان، حساب یا مهمان)، ورود با Google در دسترس نیست. پس از پایان آن دوباره تلاش کنید؛ دسترسی فعلی شما حفظ می‌شود.",
   "google_invalidPassword": "گذرواژه FuzeVPN نادرست است. حساب فعلی شما حفظ می‌شود.",

@@ -23,7 +23,6 @@
   "nav_connection": "חיבור",
   "nav_locations": "מיקומים",
   "nav_account": "חשבון",
-  "nav_devices": "מכשירים",
   "nav_settings": "הגדרות",
   "action_refresh": "רענן",
   "auth_tab_login": "כניסה",
@@ -81,7 +80,6 @@
   "passwordReset_send": "שלח קישור",
   "connection_title": "החיבור שלך",
   "connection_subtitle": "בחר מיקום, ואז הפעל את ה-VPN.",
-  "connection_prepare": "מוכן להתחבר?",
   "connection_advancedOptions": "אפשרויות מתקדמות",
   "splitTunnel_title": "אפליקציות מחוץ ל-VPN",
   "splitTunnel_allInVpn": "כל האפליקציות משתמשות ב-VPN.",
@@ -155,12 +153,8 @@
   "status_idle": "מנותק",
   "status_idleDetail": "התחבר ל-VPN כדי להגן על החיבור שלך.",
   "trust_note": "סגירת האפליקציה לא עוצרת את ה-VPN. כדי לעצור אותו, הקש על “נתק”.",
-  "locations_none": "אין כרגע מיקומים זמינים.",
   "locations_available": "בחר את המיקום הבא שלך.",
   "locations_selected": "מיקום שנבחר",
-  "locations_select": "בחר מיקום זה",
-  "locations_lockedTunnel": "נתק את ה-VPN כדי לשנות מיקום.",
-  "locations_lockedMigration": "המתן לסיום שינוי המיקום.",
   "devices_title": "המכשירים שלך",
   "devices_used": "{count} מתוך {limit} מכשירים",
   "devices_refresh": "רענן מכשירים",
@@ -195,10 +189,6 @@
   "theme_light": "בהיר",
   "theme_dark": "כהה",
   "language_system": "שפת המכשיר",
-  "language_fr": "Français",
-  "language_en": "English",
-  "language_es": "Español",
-  "language_de": "Deutsch",
   "dialog_removeDevice": "להסיר את המכשיר הזה?",
   "dialog_removeCurrent": "המכשיר הזה ינותק מה-VPN ויאבד את הגישה. נתוני חיבור ה-VPN שלו יימחקו לאחר שהשרת יאשר.",
   "dialog_removeOther": "הגישה ל-VPN של “{name}” תבוטל. לא ניתן לבטל פעולה זו.",
@@ -212,37 +202,15 @@
   "action_update": "עדכון",
   "action_signOut": "התנתק מהחשבון",
   "notice_close": "סגור הודעה",
-  "notice_sessionExpired_title": "פג תוקף ההפעלה",
   "notice_sessionExpired_message": "פג תוקף ההפעלה שלך. היכנס שוב.",
-  "notice_connectionFailed_title": "החיבור נכשל",
   "notice_invalidCredentials_message": "כתובת האימייל או הסיסמה שגויים.",
-  "notice_emailVerification_title": "נדרש אישור אימייל",
-  "notice_emailVerification_message": "אשר את כתובת האימייל שלך לפני הוספת מכשיר VPN.",
-  "notice_rateLimited_title": "יותר מדי ניסיונות",
   "notice_deviceLimit_title": "הגעת למגבלת המכשירים",
-  "notice_deviceLimit_message": "הסר מכשיר קיים לפני הוספת מכשיר נוסף.",
-  "notice_identityRenewal_title": "יש לחדש את זהות ה-VPN",
-  "notice_identityRenewal_message": "הזהות הזו הוסרה. צור זהות מקומית חדשה.",
-  "notice_migrationPending_title": "שינוי מיקום מתבצע",
-  "notice_migrationPending_message": "שינוי מיקום כבר מתבצע.",
-  "notice_migrationBlocked_title": "שינוי המיקום נחסם",
-  "notice_migrationBlocked_message": "שינוי המיקום דורש התערבות של השרת. נסה שוב מאוחר יותר או פנה לתמיכה.",
   "notice_targetUnavailable_title": "השרת אינו זמין זמנית",
   "notice_targetUnavailable_message": "השרת הזה אינו זמין זמנית.",
-  "notice_networkUnavailable_title": "חיבור האינטרנט אינו זמין",
-  "notice_networkUnavailable_message": "בדוק את החיבור ונסה שוב.",
   "notice_permissionDenied_title": "הרשאת ה-VPN נדחתה",
   "notice_permissionDenied_message": "התחל שוב את החיבור ואשר את בקשת ההרשאה של Android.",
-  "notice_wireguardTimeout_title": "השרת לא מגיב",
-  "notice_wireguardTimeout_message": "חיבור WireGuard ארך זמן רב מדי. נסה שוב או בחר מיקום אחר.",
-  "notice_tlsFailed_title": "החיבור המאובטח נדחה",
-  "notice_tlsFailed_message": "השרת לא קיבל את חיבור OpenVPN. נסה שוב. אם הבעיה נמשכת, הפעל אבחון.",
-  "notice_tunRejected_title": "Android דחה את ממשק ה-VPN",
-  "notice_tunRejected_message": "Android דחה את הגדרות הרשת שביקש OpenVPN.",
-  "notice_openvpnStart_title": "לא ניתן היה להפעיל את OpenVPN",
   "notice_openvpnStart_message": "מנוע OpenVPN לא הצליח לסיים את ההפעלה. נסה שוב. אם הבעיה נמשכת, פנה לתמיכה.",
   "notice_diagnosticCode": "קוד אבחון: {code}",
-  "notice_generic_title": "חיבור ה-VPN נכשל",
   "notice_generic_message": "אירעה שגיאה. נסה שוב מאוחר יותר.",
   "notice_controller_title": "{code, select, account_created_email_unavailable{החשבון נוצר} password_reset_sent{בקשת איפוס הסיסמה התקבלה} verification_email_sent{אימייל האימות נשלח} location_migration_pending{שינוי מיקום מתבצע} vpn_sign_in_required{נדרשת כניסה} protocol_unavailable_at_location{הפרוטוקול אינו זמין} vpn_permission_denied{הרשאת ה-VPN נדחתה} vpn_permission_other_vpn{VPN אחר פעיל} revoked_identity_device_limit{הגעת למגבלת המכשירים} tunnel_start_unexpected{לא ניתן להפעיל את ה-VPN} flutter_disconnect_timeout{הניתוק לא אושר} flutter_disconnect_unexpected{לא ניתן לנתק} device_revoked{המכשיר הוסר} revoke_unexpected{לא ניתן להסיר את המכשיר} identity_renewal_unexpected{לא ניתן לחדש את הזהות} openvpn_renewal_unexpected{לא ניתן לחדש את OpenVPN} location_migration_blocked{שינוי המיקום נחסם} location_migration_slow{שינוי המיקום עדיין מתבצע} location_migration_conflict{שינוי המיקום דורש רענון} location_migration_verification_failed{שינוי המיקום לא אושר} location_migration_device_changed{המכשיר השתנה במהלך שינוי המיקום} tunnel_stop_failed{שינוי המיקום אינו זמין} device_clock_ahead{השעון במכשיר מקדים} stealth_preference_unavailable{Stealth לא זמין} stealth_update_required{נדרש עדכון עבור Stealth} other{הפעולה נכשלה}}",
   "@notice_controller_title": {
@@ -354,7 +322,6 @@
   "protection_unknown": "בדוק את הגנת המערכת",
   "protection_openSettings": "פתח הגדרות Android",
   "protection_dialogTitle": "הגדר את הגנת הרשת",
-  "protection_dialogMessage": "Android מנהל את ההגדרה “VPN תמיד פעיל” ואת חסימת החיבורים ללא VPN. ודא ש-FuzeVPN נבחר והפעל את החסימה בהגדרות המערכת.",
   "protection_dialogOpen": "פתח הגדרות",
   "session_systemProtectionNote": "אם Android עדיין חוסם תעבורה מחוץ ל-VPN, פתח את הגדרות המערכת כדי לבדוק או לשנות את ההגנה הזו.",
   "diagnostics_title": "אבחון",
@@ -445,7 +412,6 @@
   "locations_p2pBadge": "P2P מותר",
   "locations_noP2p": "עדיין אין מיקומי P2P",
   "locations_noP2pHint": "כרגע P2P אינו מותר באף שרת.",
-  "locations_results": "{count, plural, one{{count} מיקום} two{{count} מיקומים} other{{count} מיקומים}}",
   "locations_noResults": "לא נמצאו מיקומים",
   "locations_noResultsHint": "נסה עיר או מדינה אחרת.",
   "locations_noFavorites": "המועדפים שלך, בהישג יד",
@@ -462,13 +428,6 @@
   "settings_help": "צריך עזרה?",
   "settings_about": "אודות FuzeVPN",
   "diagnostics_heading": "הבנת בעיית חיבור",
-  "@locations_results": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "@locations_addFavorite": {
     "placeholders": {
       "name": {
@@ -479,14 +438,6 @@
   "@locations_removeFavorite": {
     "placeholders": {
       "name": {
-        "type": "String"
-      }
-    }
-  },
-  "devices_profileStatus": "{status, select, active{זמין} pending{בהכנה} revoked{הוסר} expired{פג תוקף} other{הסטטוס אינו זמין}}",
-  "@devices_profileStatus": {
-    "placeholders": {
-      "status": {
         "type": "String"
       }
     }
@@ -553,7 +504,6 @@
     }
   },
   "locations_automaticSelection": "בחירה אוטומטית",
-  "locations_cities": "ערים",
   "locations_servers": "שרתים",
   "locations_viewCities": "הצג את הערים של {name}",
   "@locations_viewCities": {
@@ -633,7 +583,6 @@
   "billing_title": "Fuze Premium",
   "billing_subtitle": "בחר את מנוי ה-VPN שלך.",
   "billing_subscribe": "הצטרף למנוי",
-  "billing_choosePlan": "בחר תוכנית כדי להמשיך.",
   "billing_monthly": "חודשי",
   "billing_yearly": "שנתי",
   "billing_continue": "המשך עם Google Play",
@@ -700,7 +649,6 @@
   "guest_activationDescription": "המנוי שלך מוכן. אפשר להשתמש ב-VPN וליצור חשבון בכל עת.",
   "guest_useVpn": "השתמש ב-VPN שלי",
   "guest_loginRequired": "הרכישה הזו כבר מקושרת לחשבון FuzeVPN. היכנס לחשבון הזה כדי לגשת למנוי שלך.",
-  "guest_signOutWarning": "אפשר לשחזר את המנוי שלך על ידי שחזור הרכישות עם אותו חשבון Google Play.",
   "guest_profileUnavailable": "החשבון שלך כבר מקושר. היכנס כדי להציג ולנהל את הפרטים שלך.",
   "billing_acceptance": "המשך התהליך מהווה הסכמה לתנאי השימוש ולמדיניות הפרטיות.",
   "guest_verifyEmailReminder": "אשר את כתובת האימייל שלך כדי לאבטח את החשבון. אפשר להמשיך להשתמש ב-VPN.",
@@ -714,7 +662,6 @@
   "guest_claimError": "לא ניתן ליצור את החשבון. אפשר להמשיך להשתמש ב-VPN ולנסות שוב מאוחר יותר.",
   "guest_secureStorageError": "לא ניתן לאבטח את ההפעלה במכשיר הזה. נסה שוב.",
   "guest_premiumRequired": "בחר מנוי כדי להפעיל את ה-VPN שלך.",
-  "welcome_viewPlans": "הצג תוכניות",
   "google_continue": "המשך עם Google",
   "google_or": "או",
   "google_title": "החשבון שלך ב-FuzeVPN",
@@ -730,7 +677,6 @@
   "google_emailInstructions": "פתח את האימייל מ-FuzeVPN והזן את קוד האישור.",
   "google_emailCode": "קוד אישור באימייל",
   "google_confirmEmail": "אשר את הקוד",
-  "google_restart": "בחר חשבון Google אחר",
   "google_resume": "בדוק את הניסיון הזה",
   "google_unavailable": "כניסה עם Google אינה זמינה. אפשר להשתמש באימייל ובסיסמה.",
   "google_expired": "פג תוקף הניסיון. בטל אותו והתחל מחדש.",
@@ -738,11 +684,9 @@
   "google_error": "הכניסה עם Google נכשלה. נסה שוב; הגישה הנוכחית שלך נשמרת.",
   "google_uncertain": "לא ניתן לאשר את התוצאה. בדוק את הניסיון הזה או בטל אותו לפני שתתחיל מחדש.",
   "google_cancelFailed": "לא ניתן לאשר את הביטול. נסה לבטל שוב לפני שתצא ממסך זה.",
-  "google_cancelled": "הכניסה עם Google בוטלה.",
   "google_selecting": "בחר את חשבון Google שלך…",
   "google_verifying": "בודק את החשבון שלך…",
   "google_emailUnavailable": "לא ניתן לשלוח את אימייל האישור. נסה שוב מאוחר יותר.",
-  "google_emailSent": "אימייל האישור נשלח. בדוק את תיבת הדואר הנכנס שלך.",
   "google_rateLimited": "המתן לפני שתנסה שוב.",
   "google_busy": "Google אינו זמין בזמן שפעולה אחרת מתבצעת (חיבור VPN, חשבון או אורח). נסה שוב אחרי שהיא תסתיים; הגישה הנוכחית שלך נשמרת.",
   "google_invalidPassword": "סיסמת FuzeVPN שגויה. החשבון הנוכחי שלך נשמר.",

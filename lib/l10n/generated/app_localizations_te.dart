@@ -86,9 +86,6 @@ class AppLocalizationsTe extends AppLocalizations {
   String get nav_account => 'ఖాతా';
 
   @override
-  String get nav_devices => 'పరికరాలు';
-
-  @override
   String get nav_settings => 'సెట్టింగ్‌లు';
 
   @override
@@ -237,9 +234,6 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get connection_subtitle =>
       'స్థానాన్ని ఎంచుకోండి, ఆపై మీ VPNను ఆన్ చేయండి.';
-
-  @override
-  String get connection_prepare => 'కనెక్ట్ చేయడానికి సిద్ధంగా ఉన్నారా?';
 
   @override
   String get connection_advancedOptions => 'అధునాతన ఎంపికలు';
@@ -494,24 +488,10 @@ class AppLocalizationsTe extends AppLocalizations {
       'యాప్‌ను మూసివేయడం VPNను ఆపదు. దాన్ని ఆపడానికి ‘డిస్‌కనెక్ట్ చేయండి’ నొక్కండి.';
 
   @override
-  String get locations_none => 'ప్రస్తుతం స్థానాలు ఏవీ అందుబాటులో లేవు.';
-
-  @override
   String get locations_available => 'మీ తదుపరి స్థానాన్ని ఎంచుకోండి.';
 
   @override
   String get locations_selected => 'ఎంచుకున్న స్థానం';
-
-  @override
-  String get locations_select => 'ఈ స్థానాన్ని ఎంచుకోండి';
-
-  @override
-  String get locations_lockedTunnel =>
-      'స్థానాన్ని మార్చడానికి VPNను డిస్‌కనెక్ట్ చేయండి.';
-
-  @override
-  String get locations_lockedMigration =>
-      'స్థాన మార్పు పూర్తయ్యే వరకు వేచి ఉండండి.';
 
   @override
   String get devices_title => 'మీ పరికరాలు';
@@ -604,18 +584,6 @@ class AppLocalizationsTe extends AppLocalizations {
   String get language_system => 'పరికరం భాష';
 
   @override
-  String get language_fr => 'Français';
-
-  @override
-  String get language_en => 'English';
-
-  @override
-  String get language_es => 'Español';
-
-  @override
-  String get language_de => 'Deutsch';
-
-  @override
   String get dialog_removeDevice => 'ఈ పరికరాన్ని తీసివేయాలా?';
 
   @override
@@ -659,56 +627,15 @@ class AppLocalizationsTe extends AppLocalizations {
   String get notice_close => 'సందేశాన్ని మూసివేయండి';
 
   @override
-  String get notice_sessionExpired_title => 'సెషన్ గడువు ముగిసింది';
-
-  @override
   String get notice_sessionExpired_message =>
       'మీ సెషన్ గడువు ముగిసింది. మళ్లీ సైన్ ఇన్ చేయండి.';
-
-  @override
-  String get notice_connectionFailed_title => 'కనెక్షన్ విఫలమైంది';
 
   @override
   String get notice_invalidCredentials_message =>
       'ఇమెయిల్ చిరునామా లేదా పాస్‌వర్డ్ తప్పు.';
 
   @override
-  String get notice_emailVerification_title => 'ఇమెయిల్ నిర్ధారణ అవసరం';
-
-  @override
-  String get notice_emailVerification_message =>
-      'VPN పరికరాన్ని జోడించే ముందు మీ ఇమెయిల్ చిరునామాను నిర్ధారించండి.';
-
-  @override
-  String get notice_rateLimited_title => 'చాలాసార్లు ప్రయత్నించారు';
-
-  @override
   String get notice_deviceLimit_title => 'పరికరాల పరిమితి చేరుకుంది';
-
-  @override
-  String get notice_deviceLimit_message =>
-      'మరొకదాన్ని జోడించే ముందు ఇప్పటికే ఉన్న పరికరాన్ని తీసివేయండి.';
-
-  @override
-  String get notice_identityRenewal_title => 'VPN గుర్తింపును పునరుద్ధరించాలి';
-
-  @override
-  String get notice_identityRenewal_message =>
-      'ఈ గుర్తింపు తీసివేయబడింది. కొత్త స్థానిక గుర్తింపును సృష్టించండి.';
-
-  @override
-  String get notice_migrationPending_title => 'స్థాన మార్పు జరుగుతోంది';
-
-  @override
-  String get notice_migrationPending_message =>
-      'స్థాన మార్పు ఇప్పటికే జరుగుతోంది.';
-
-  @override
-  String get notice_migrationBlocked_title => 'స్థాన మార్పు నిరోధించబడింది';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      'స్థాన మార్పుకు సర్వర్ జోక్యం అవసరం. తర్వాత మళ్లీ ప్రయత్నించండి లేదా సపోర్ట్ బృందాన్ని సంప్రదించండి.';
 
   @override
   String get notice_targetUnavailable_title =>
@@ -719,44 +646,11 @@ class AppLocalizationsTe extends AppLocalizations {
       'ఈ సర్వర్ తాత్కాలికంగా అందుబాటులో లేదు.';
 
   @override
-  String get notice_networkUnavailable_title =>
-      'ఇంటర్నెట్ కనెక్షన్ అందుబాటులో లేదు';
-
-  @override
-  String get notice_networkUnavailable_message =>
-      'మీ కనెక్షన్‌ను తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.';
-
-  @override
   String get notice_permissionDenied_title => 'VPN అనుమతి తిరస్కరించబడింది';
 
   @override
   String get notice_permissionDenied_message =>
       'కనెక్షన్‌ను మళ్లీ ప్రారంభించి, Android అనుమతి అభ్యర్థనను అంగీకరించండి.';
-
-  @override
-  String get notice_wireguardTimeout_title => 'సర్వర్ స్పందించడం లేదు';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'WireGuard కనెక్షన్‌కు చాలా సమయం పట్టింది. మళ్లీ ప్రయత్నించండి లేదా మరో స్థానాన్ని ఎంచుకోండి.';
-
-  @override
-  String get notice_tlsFailed_title => 'సురక్షిత కనెక్షన్ తిరస్కరించబడింది';
-
-  @override
-  String get notice_tlsFailed_message =>
-      'సర్వర్ OpenVPN కనెక్షన్‌ను అంగీకరించలేదు. మళ్లీ ప్రయత్నించండి. సమస్య కొనసాగితే, డయాగ్నస్టిక్స్‌ను ప్రారంభించండి.';
-
-  @override
-  String get notice_tunRejected_title =>
-      'VPN ఇంటర్‌ఫేస్‌ను Android తిరస్కరించింది';
-
-  @override
-  String get notice_tunRejected_message =>
-      'OpenVPN అభ్యర్థించిన నెట్‌వర్క్ కాన్ఫిగరేషన్‌ను Android తిరస్కరించింది.';
-
-  @override
-  String get notice_openvpnStart_title => 'OpenVPN ప్రారంభం కాలేదు';
 
   @override
   String get notice_openvpnStart_message =>
@@ -766,9 +660,6 @@ class AppLocalizationsTe extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return 'డయాగ్నస్టిక్ కోడ్: $code';
   }
-
-  @override
-  String get notice_generic_title => 'VPN కనెక్షన్ విఫలమైంది';
 
   @override
   String get notice_generic_message =>
@@ -1482,10 +1373,6 @@ class AppLocalizationsTe extends AppLocalizations {
   String get protection_dialogTitle => 'నెట్‌వర్క్ రక్షణను సెటప్ చేయండి';
 
   @override
-  String get protection_dialogMessage =>
-      'ఎల్లప్పుడూ ఆన్‌లో ఉండే VPN, VPN వెలుపల కనెక్షన్‌ల బ్లాకింగ్‌ను Android నిర్వహిస్తుంది. FuzeVPN ఎంచుకోబడిందో లేదో తనిఖీ చేసి, సిస్టమ్ సెట్టింగ్‌లలో బ్లాకింగ్‌ను ఆన్ చేయండి.';
-
-  @override
   String get protection_dialogOpen => 'సెట్టింగ్‌లను తెరవండి';
 
   @override
@@ -1680,17 +1567,6 @@ class AppLocalizationsTe extends AppLocalizations {
       'ప్రస్తుతం ఏ సర్వర్‌లోనూ P2P అనుమతించబడలేదు.';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count స్థానాలు',
-      one: '$count స్థానం',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => 'స్థానాలు ఏవీ కనుగొనబడలేదు';
 
   @override
@@ -1744,18 +1620,6 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get diagnostics_heading => 'కనెక్షన్ సమస్యను అర్థం చేసుకోండి';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': 'అందుబాటులో ఉంది',
-      'pending': 'సిద్ధమవుతోంది',
-      'revoked': 'తీసివేయబడింది',
-      'expired': 'గడువు ముగిసింది',
-      'other': 'స్థితి అందుబాటులో లేదు',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => 'ప్రాధాన్యత సేవ్ కాలేదు';
@@ -1934,9 +1798,6 @@ class AppLocalizationsTe extends AppLocalizations {
   String get locations_automaticSelection => 'స్వయంచాలక ఎంపిక';
 
   @override
-  String get locations_cities => 'నగరాలు';
-
-  @override
   String get locations_servers => 'సర్వర్‌లు';
 
   @override
@@ -2044,9 +1905,6 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get billing_subscribe => 'సబ్‌స్క్రైబ్ చేయండి';
-
-  @override
-  String get billing_choosePlan => 'కొనసాగించడానికి ఒక ప్లాన్‌ను ఎంచుకోండి.';
 
   @override
   String get billing_monthly => 'నెలవారీ';
@@ -2263,10 +2121,6 @@ class AppLocalizationsTe extends AppLocalizations {
       'ఈ కొనుగోలు ఇప్పటికే ఒక FuzeVPN ఖాతాకు లింక్ చేయబడింది. మీ సబ్‌స్క్రిప్షన్‌ను యాక్సెస్ చేయడానికి ఆ ఖాతాలో సైన్ ఇన్ చేయండి.';
 
   @override
-  String get guest_signOutWarning =>
-      'అదే Google Play ఖాతాతో కొనుగోళ్లను పునరుద్ధరించడం ద్వారా మీ సబ్‌స్క్రిప్షన్‌ను తిరిగి పొందవచ్చు.';
-
-  @override
   String get guest_profileUnavailable =>
       'మీ ఖాతా ఇప్పటికే లింక్ చేయబడింది. మీ వివరాలను చూడటానికి మరియు నిర్వహించడానికి సైన్ ఇన్ చేయండి.';
 
@@ -2319,9 +2173,6 @@ class AppLocalizationsTe extends AppLocalizations {
       'మీ VPNను యాక్టివేట్ చేయడానికి ఒక సబ్‌స్క్రిప్షన్‌ను ఎంచుకోండి.';
 
   @override
-  String get welcome_viewPlans => 'ప్లాన్‌లను చూడండి';
-
-  @override
   String get google_continue => 'Googleతో కొనసాగించండి';
 
   @override
@@ -2371,9 +2222,6 @@ class AppLocalizationsTe extends AppLocalizations {
   String get google_confirmEmail => 'కోడ్‌ను నిర్ధారించండి';
 
   @override
-  String get google_restart => 'మరో Google ఖాతాను ఎంచుకోండి';
-
-  @override
   String get google_resume => 'ఈ ప్రయత్నాన్ని తనిఖీ చేయండి';
 
   @override
@@ -2401,9 +2249,6 @@ class AppLocalizationsTe extends AppLocalizations {
       'రద్దు చేయడం నిర్ధారణ కాలేదు. ఈ స్క్రీన్‌ను వదిలే ముందు మళ్లీ రద్దు చేయడానికి ప్రయత్నించండి.';
 
   @override
-  String get google_cancelled => 'Google సైన్ ఇన్ రద్దు చేయబడింది.';
-
-  @override
   String get google_selecting => 'మీ Google ఖాతాను ఎంచుకోండి…';
 
   @override
@@ -2412,10 +2257,6 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get google_emailUnavailable =>
       'నిర్ధారణ ఇమెయిల్ పంపడం సాధ్యం కాలేదు. తర్వాత మళ్లీ ప్రయత్నించండి.';
-
-  @override
-  String get google_emailSent =>
-      'నిర్ధారణ ఇమెయిల్ పంపబడింది. మీ ఇన్‌బాక్స్‌ను తనిఖీ చేయండి.';
 
   @override
   String get google_rateLimited =>

@@ -23,7 +23,6 @@
   "nav_connection": "Lidhja",
   "nav_locations": "Vendndodhjet",
   "nav_account": "Llogaria",
-  "nav_devices": "Pajisjet",
   "nav_settings": "Cilësimet",
   "action_refresh": "Përditëso",
   "auth_tab_login": "Hyr",
@@ -81,7 +80,6 @@
   "passwordReset_send": "Dërgo lidhjen",
   "connection_title": "Lidhja juaj",
   "connection_subtitle": "Zgjidhni një vendndodhje, pastaj aktivizoni VPN-në.",
-  "connection_prepare": "Gati për t’u lidhur?",
   "connection_advancedOptions": "Opsionet e avancuara",
   "splitTunnel_title": "Aplikacionet jashtë VPN-së",
   "splitTunnel_allInVpn": "Të gjitha aplikacionet përdorin VPN-në.",
@@ -155,12 +153,8 @@
   "status_idle": "I shkëputur",
   "status_idleDetail": "Lidhni VPN-në për të mbrojtur lidhjen tuaj.",
   "trust_note": "Mbyllja e aplikacionit nuk e ndal VPN-në. Për ta ndaluar, përdorni «Shkëputu».",
-  "locations_none": "Aktualisht nuk ka vendndodhje të disponueshme.",
   "locations_available": "Zgjidhni vendndodhjen tuaj të radhës.",
   "locations_selected": "Vendndodhja e zgjedhur",
-  "locations_select": "Zgjidh këtë vendndodhje",
-  "locations_lockedTunnel": "Shkëputni VPN-në për të ndryshuar vendndodhjen.",
-  "locations_lockedMigration": "Prisni që ndryshimi i vendndodhjes të përfundojë.",
   "devices_title": "Pajisjet tuaja",
   "devices_used": "{count} / {limit} pajisje",
   "devices_refresh": "Përditëso pajisjet",
@@ -195,10 +189,6 @@
   "theme_light": "E çelët",
   "theme_dark": "E errët",
   "language_system": "Gjuha e pajisjes",
-  "language_fr": "Français",
-  "language_en": "English",
-  "language_es": "Español",
-  "language_de": "Deutsch",
   "dialog_removeDevice": "Të hiqet kjo pajisje?",
   "dialog_removeCurrent": "Kjo pajisje do të shkëputet nga VPN-ja dhe do të humbasë qasjen. Të dhënat e lidhjes VPN të saj do të hiqen pasi serveri ta konfirmojë.",
   "dialog_removeOther": "Qasja VPN për «{name}» do të revokohet. Kjo nuk mund të zhbëhet.",
@@ -212,37 +202,15 @@
   "action_update": "Përditëso",
   "action_signOut": "Dil",
   "notice_close": "Mbyll mesazhin",
-  "notice_sessionExpired_title": "Sesioni ka skaduar",
   "notice_sessionExpired_message": "Sesioni juaj ka skaduar. Hyni sërish.",
-  "notice_connectionFailed_title": "Lidhja dështoi",
   "notice_invalidCredentials_message": "Adresa e emailit ose fjalëkalimi është i pasaktë.",
-  "notice_emailVerification_title": "Kërkohet konfirmimi i emailit",
-  "notice_emailVerification_message": "Konfirmoni adresën tuaj të emailit përpara se të shtoni një pajisje VPN.",
-  "notice_rateLimited_title": "Shumë përpjekje",
   "notice_deviceLimit_title": "U arrit kufiri i pajisjeve",
-  "notice_deviceLimit_message": "Hiqni një pajisje ekzistuese përpara se të shtoni një tjetër.",
-  "notice_identityRenewal_title": "Identiteti VPN duhet të rinovohet",
-  "notice_identityRenewal_message": "Ky identitet u hoq. Krijoni një identitet të ri lokal.",
-  "notice_migrationPending_title": "Ndryshimi i vendndodhjes është në vazhdim",
-  "notice_migrationPending_message": "Një ndryshim i vendndodhjes është tashmë në vazhdim.",
-  "notice_migrationBlocked_title": "Ndryshimi i vendndodhjes u bllokua",
-  "notice_migrationBlocked_message": "Ndryshimi i vendndodhjes kërkon ndërhyrje në anën e serverit. Provoni përsëri më vonë ose kontaktoni mbështetjen.",
   "notice_targetUnavailable_title": "Serveri nuk disponohet përkohësisht",
   "notice_targetUnavailable_message": "Ky server nuk disponohet përkohësisht.",
-  "notice_networkUnavailable_title": "Lidhja me internetin nuk disponohet",
-  "notice_networkUnavailable_message": "Kontrolloni lidhjen tuaj dhe provoni përsëri.",
   "notice_permissionDenied_title": "Leja VPN u refuzua",
   "notice_permissionDenied_message": "Nisni lidhjen sërish dhe pranoni kërkesën e lejes së Android.",
-  "notice_wireguardTimeout_title": "Serveri nuk po përgjigjet",
-  "notice_wireguardTimeout_message": "Lidhja WireGuard zgjati shumë kohë. Provoni përsëri ose zgjidhni një vendndodhje tjetër.",
-  "notice_tlsFailed_title": "Lidhja e sigurt u refuzua",
-  "notice_tlsFailed_message": "Serveri nuk e pranoi lidhjen OpenVPN. Provoni përsëri. Nëse problemi vazhdon, kryeni një diagnostikim.",
-  "notice_tunRejected_title": "Android e refuzoi ndërfaqen VPN",
-  "notice_tunRejected_message": "Android e refuzoi konfigurimin e rrjetit të kërkuar nga OpenVPN.",
-  "notice_openvpnStart_title": "OpenVPN nuk mund të nisej",
   "notice_openvpnStart_message": "Motori OpenVPN nuk arriti të niset plotësisht. Provoni përsëri. Nëse problemi vazhdon, kontaktoni mbështetjen.",
   "notice_diagnosticCode": "Kodi i diagnostikimit: {code}",
-  "notice_generic_title": "Lidhja VPN dështoi",
   "notice_generic_message": "Ndodhi një gabim. Provoni përsëri më vonë.",
   "notice_controller_title": "{code, select, account_created_email_unavailable{Llogaria u krijua} password_reset_sent{Kërkesa për rivendosjen e fjalëkalimit u pranua} verification_email_sent{Emaili i verifikimit u dërgua} location_migration_pending{Ndryshimi i vendndodhjes është në vazhdim} vpn_sign_in_required{Kërkohet hyrja} protocol_unavailable_at_location{Protokolli nuk disponohet} vpn_permission_denied{Leja VPN u refuzua} vpn_permission_other_vpn{Një VPN tjetër është aktive} revoked_identity_device_limit{U arrit kufiri i pajisjeve} tunnel_start_unexpected{VPN-ja nuk mund të nisej} flutter_disconnect_timeout{Shkëputja nuk u konfirmua} flutter_disconnect_unexpected{Shkëputja nuk u krye} device_revoked{Pajisja u hoq} revoke_unexpected{Pajisja nuk mund të hiqej} identity_renewal_unexpected{Identiteti nuk mund të rinovohej} openvpn_renewal_unexpected{OpenVPN nuk mund të rinovohej} location_migration_blocked{Ndryshimi i vendndodhjes u bllokua} location_migration_slow{Ndryshimi i vendndodhjes është ende në vazhdim} location_migration_conflict{Ndryshimi i vendndodhjes duhet të përditësohet} location_migration_verification_failed{Ndryshimi i vendndodhjes nuk u konfirmua} location_migration_device_changed{Pajisja ndryshoi gjatë ndryshimit të vendndodhjes} tunnel_stop_failed{Ndryshimi i vendndodhjes nuk disponohet} device_clock_ahead{Ora e pajisjes është përpara} stealth_preference_unavailable{Stealth nuk disponohet} stealth_update_required{Stealth kërkon përditësim} other{Veprimi dështoi}}",
   "@notice_controller_title": {
@@ -354,7 +322,6 @@
   "protection_unknown": "Kontrolloni mbrojtjen e sistemit",
   "protection_openSettings": "Hap cilësimet e Android",
   "protection_dialogTitle": "Konfiguroni mbrojtjen e rrjetit",
-  "protection_dialogMessage": "Android menaxhon VPN-në gjithmonë aktive dhe bllokimin e lidhjeve jashtë VPN-së. Kontrolloni që FuzeVPN të jetë zgjedhur dhe aktivizoni bllokimin te cilësimet e sistemit.",
   "protection_dialogOpen": "Hap cilësimet",
   "session_systemProtectionNote": "Nëse Android vazhdon të bllokojë trafikun jashtë VPN-së, hapni cilësimet e sistemit për ta kontrolluar ose ndryshuar këtë mbrojtje.",
   "diagnostics_title": "Diagnostikimi",
@@ -445,7 +412,6 @@
   "locations_p2pBadge": "P2P i lejuar",
   "locations_noP2p": "Ende nuk ka vendndodhje P2P",
   "locations_noP2pHint": "Aktualisht P2P nuk lejohet në asnjë server.",
-  "locations_results": "{count, plural, one{{count} vendndodhje} other{{count} vendndodhje}}",
   "locations_noResults": "Nuk u gjet asnjë vendndodhje",
   "locations_noResultsHint": "Provoni një qytet ose vend tjetër.",
   "locations_noFavorites": "Të preferuarat tuaja, gjithmonë pranë",
@@ -462,13 +428,6 @@
   "settings_help": "Keni nevojë për ndihmë?",
   "settings_about": "Rreth FuzeVPN",
   "diagnostics_heading": "Kuptoni një problem lidhjeje",
-  "@locations_results": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "@locations_addFavorite": {
     "placeholders": {
       "name": {
@@ -479,14 +438,6 @@
   "@locations_removeFavorite": {
     "placeholders": {
       "name": {
-        "type": "String"
-      }
-    }
-  },
-  "devices_profileStatus": "{status, select, active{Në dispozicion} pending{Duke u përgatitur} revoked{Hequr} expired{Skaduar} other{Gjendja nuk disponohet}}",
-  "@devices_profileStatus": {
-    "placeholders": {
-      "status": {
         "type": "String"
       }
     }
@@ -553,7 +504,6 @@
     }
   },
   "locations_automaticSelection": "Zgjedhje automatike",
-  "locations_cities": "Qytetet",
   "locations_servers": "Serverët",
   "locations_viewCities": "Shiko qytetet në {name}",
   "@locations_viewCities": {
@@ -633,7 +583,6 @@
   "billing_title": "Fuze Premium",
   "billing_subtitle": "Zgjidhni abonimin tuaj VPN.",
   "billing_subscribe": "Abonohu",
-  "billing_choosePlan": "Zgjidhni një plan për të vazhduar.",
   "billing_monthly": "Mujore",
   "billing_yearly": "Vjetore",
   "billing_continue": "Vazhdo me Google Play",
@@ -700,7 +649,6 @@
   "guest_activationDescription": "Abonimi juaj është gati. Përdorni VPN-në tuaj dhe krijoni llogarinë kur të doni.",
   "guest_useVpn": "Përdor VPN-në time",
   "guest_loginRequired": "Kjo blerje është tashmë e lidhur me një llogari FuzeVPN. Hyni në atë llogari për të përdorur abonimin tuaj.",
-  "guest_signOutWarning": "Mund ta rikuperoni abonimin tuaj duke rikthyer blerjet me të njëjtën llogari Google Play.",
   "guest_profileUnavailable": "Llogaria juaj është tashmë e lidhur. Hyni për të parë dhe menaxhuar të dhënat tuaja.",
   "billing_acceptance": "Duke vazhduar, pranoni Kushtet e përdorimit dhe Politikën e privatësisë.",
   "guest_verifyEmailReminder": "Konfirmoni adresën e emailit për ta mbrojtur llogarinë tuaj. Mund të vazhdoni ta përdorni VPN-në.",
@@ -714,7 +662,6 @@
   "guest_claimError": "Llogaria juaj nuk mund të krijohej. Mund të vazhdoni të përdorni VPN-në tuaj dhe të provoni përsëri më vonë.",
   "guest_secureStorageError": "Sesioni juaj nuk mund të mbrohej në këtë pajisje. Provoni përsëri.",
   "guest_premiumRequired": "Zgjidhni një abonim për të aktivizuar VPN-në tuaj.",
-  "welcome_viewPlans": "Shiko planet",
   "google_continue": "Vazhdo me Google",
   "google_or": "ose",
   "google_title": "Llogaria juaj FuzeVPN",
@@ -730,7 +677,6 @@
   "google_emailInstructions": "Hapni emailin nga FuzeVPN dhe shkruani kodin e konfirmimit.",
   "google_emailCode": "Kodi i konfirmimit me email",
   "google_confirmEmail": "Konfirmo kodin",
-  "google_restart": "Zgjidh një llogari tjetër Google",
   "google_resume": "Kontrollo këtë përpjekje",
   "google_unavailable": "Hyrja me Google nuk disponohet. Mund të përdorni emailin dhe fjalëkalimin.",
   "google_expired": "Kjo përpjekje ka skaduar. Anuloni atë dhe filloni përsëri.",
@@ -738,11 +684,9 @@
   "google_error": "Hyrja me Google dështoi. Provoni përsëri; qasja juaj aktuale ruhet.",
   "google_uncertain": "Rezultati nuk mund të konfirmohej. Kontrolloni këtë përpjekje ose anuloni përpara se të filloni përsëri.",
   "google_cancelFailed": "Anulimi nuk mund të konfirmohej. Provoni të anuloni përsëri përpara se të largoheni nga ky ekran.",
-  "google_cancelled": "Hyrja me Google u anulua.",
   "google_selecting": "Zgjidhni llogarinë tuaj Google…",
   "google_verifying": "Duke kontrolluar llogarinë tuaj…",
   "google_emailUnavailable": "Emaili i konfirmimit nuk mund të dërgohej. Provoni përsëri më vonë.",
-  "google_emailSent": "Emaili i konfirmimit u dërgua. Kontrolloni kutinë tuaj hyrëse.",
   "google_rateLimited": "Ju lutemi prisni përpara se të provoni përsëri.",
   "google_busy": "Google nuk disponohet ndërkohë që është në vazhdim një veprim tjetër (lidhje VPN, llogari ose mysafir). Provoni përsëri kur të përfundojë; qasja juaj aktuale ruhet.",
   "google_invalidPassword": "Fjalëkalimi FuzeVPN është i pasaktë. Llogaria juaj aktuale ruhet.",

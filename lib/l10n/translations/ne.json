@@ -25,7 +25,6 @@
     "nav_connection": "जडान",
     "nav_locations": "स्थानहरू",
     "nav_account": "खाता",
-    "nav_devices": "डिभाइसहरू",
     "nav_settings": "सेटिङ",
     "action_refresh": "ताजा गर्नुहोस्",
     "auth_tab_login": "साइन इन गर्नुहोस्",
@@ -83,7 +82,6 @@
     "passwordReset_send": "लिङ्क पठाउनुहोस्",
     "connection_title": "तपाईंको जडान",
     "connection_subtitle": "स्थान छान्नुहोस्, त्यसपछि आफ्नो VPN सक्रिय गर्नुहोस्।",
-    "connection_prepare": "जडान गर्न तयार हुनुहुन्छ?",
     "connection_advancedOptions": "उन्नत विकल्पहरू",
     "splitTunnel_title": "VPN बाहिरका एपहरू",
     "splitTunnel_allInVpn": "सबै एपहरूले VPN प्रयोग गर्छन्।",
@@ -157,12 +155,8 @@
     "status_idle": "जडान विच्छेद भएको",
     "status_idleDetail": "आफ्नो जडान सुरक्षित गर्न VPN जडान गर्नुहोस्।",
     "trust_note": "एप बन्द गर्दा VPN रोकिँदैन। यसलाई रोक्न “जडान विच्छेद गर्नुहोस्” थिच्नुहोस्।",
-    "locations_none": "हाल कुनै स्थान उपलब्ध छैन।",
     "locations_available": "आफ्नो अर्को स्थान छान्नुहोस्।",
     "locations_selected": "चयन गरिएको स्थान",
-    "locations_select": "यो स्थान छान्नुहोस्",
-    "locations_lockedTunnel": "स्थान बदल्न VPN जडान विच्छेद गर्नुहोस्।",
-    "locations_lockedMigration": "स्थान परिवर्तन पूरा नहुन्जेल पर्खनुहोस्।",
     "devices_title": "तपाईंका डिभाइसहरू",
     "devices_used": "{count} / {limit} डिभाइस",
     "devices_refresh": "डिभाइसहरू ताजा गर्नुहोस्",
@@ -197,10 +191,6 @@
     "theme_light": "उज्यालो",
     "theme_dark": "अँध्यारो",
     "language_system": "डिभाइसको भाषा",
-    "language_fr": "Français",
-    "language_en": "English",
-    "language_es": "Español",
-    "language_de": "Deutsch",
     "dialog_removeDevice": "यो डिभाइस हटाउने हो?",
     "dialog_removeCurrent": "यो डिभाइस VPN बाट विच्छेद हुनेछ र यसले पहुँच गुमाउनेछ। सर्भरले पुष्टि गरेपछि यसको VPN जडान डेटा हटाइनेछ।",
     "dialog_removeOther": "“{name}” को VPN पहुँच रद्द गरिनेछ। यो कार्य पूर्ववत गर्न सकिँदैन।",
@@ -214,37 +204,15 @@
     "action_update": "अद्यावधिक गर्नुहोस्",
     "action_signOut": "साइन आउट गर्नुहोस्",
     "notice_close": "सन्देश बन्द गर्नुहोस्",
-    "notice_sessionExpired_title": "सत्रको म्याद सकियो",
     "notice_sessionExpired_message": "तपाईंको सत्रको म्याद सकिएको छ। फेरि साइन इन गर्नुहोस्।",
-    "notice_connectionFailed_title": "जडान असफल भयो",
     "notice_invalidCredentials_message": "इमेल ठेगाना वा पासवर्ड गलत छ।",
-    "notice_emailVerification_title": "इमेल पुष्टिकरण आवश्यक छ",
-    "notice_emailVerification_message": "VPN डिभाइस थप्नुअघि आफ्नो इमेल ठेगाना पुष्टि गर्नुहोस्।",
-    "notice_rateLimited_title": "धेरै पटक प्रयास गरियो",
     "notice_deviceLimit_title": "डिभाइसको सीमा पुग्यो",
-    "notice_deviceLimit_message": "अर्को डिभाइस थप्नुअघि कुनै विद्यमान डिभाइस हटाउनुहोस्।",
-    "notice_identityRenewal_title": "VPN पहिचान नवीकरण गर्नुपर्छ",
-    "notice_identityRenewal_message": "यो पहिचान हटाइएको छ। नयाँ स्थानीय पहिचान बनाउनुहोस्।",
-    "notice_migrationPending_title": "स्थान परिवर्तन हुँदै छ",
-    "notice_migrationPending_message": "स्थान परिवर्तन पहिले नै भइरहेको छ।",
-    "notice_migrationBlocked_title": "स्थान परिवर्तन अवरुद्ध",
-    "notice_migrationBlocked_message": "स्थान परिवर्तनका लागि सर्भरको हस्तक्षेप आवश्यक छ। पछि फेरि प्रयास गर्नुहोस् वा सहायता टोलीसँग सम्पर्क गर्नुहोस्।",
     "notice_targetUnavailable_title": "सर्भर अस्थायी रूपमा उपलब्ध छैन",
     "notice_targetUnavailable_message": "यो सर्भर अस्थायी रूपमा उपलब्ध छैन।",
-    "notice_networkUnavailable_title": "इन्टरनेट जडान उपलब्ध छैन",
-    "notice_networkUnavailable_message": "आफ्नो जडान जाँच गर्नुहोस् र फेरि प्रयास गर्नुहोस्।",
     "notice_permissionDenied_title": "VPN अनुमति अस्वीकृत",
     "notice_permissionDenied_message": "जडान फेरि सुरु गर्नुहोस् र Android को अनुमति अनुरोध स्वीकार गर्नुहोस्।",
-    "notice_wireguardTimeout_title": "सर्भरले प्रतिक्रिया दिइरहेको छैन",
-    "notice_wireguardTimeout_message": "WireGuard जडानमा धेरै समय लाग्यो। फेरि प्रयास गर्नुहोस् वा अर्को स्थान छान्नुहोस्।",
-    "notice_tlsFailed_title": "सुरक्षित जडान अस्वीकृत",
-    "notice_tlsFailed_message": "सर्भरले OpenVPN जडान स्वीकार गरेन। फेरि प्रयास गर्नुहोस्। समस्या जारी रहेमा निदान चलाउनुहोस्।",
-    "notice_tunRejected_title": "Android ले VPN इन्टरफेस अस्वीकार गर्यो",
-    "notice_tunRejected_message": "OpenVPN ले अनुरोध गरेको नेटवर्क कन्फिगरेसन Android ले अस्वीकार गर्यो।",
-    "notice_openvpnStart_title": "OpenVPN सुरु हुन सकेन",
     "notice_openvpnStart_message": "OpenVPN इन्जिनले सुरु गर्ने प्रक्रिया पूरा गर्न सकेन। फेरि प्रयास गर्नुहोस्। समस्या कायम रहेमा सहायता टोलीसँग सम्पर्क गर्नुहोस्।",
     "notice_diagnosticCode": "निदान कोड: {code}",
-    "notice_generic_title": "VPN जडान असफल भयो",
     "notice_generic_message": "त्रुटि भयो। पछि फेरि प्रयास गर्नुहोस्।",
     "notice_controller_title": "{code, select, account_created_email_unavailable{खाता बनाइयो} password_reset_sent{पासवर्ड रिसेट अनुरोध प्राप्त भयो} verification_email_sent{पुष्टिकरण इमेल पठाइयो} location_migration_pending{स्थान परिवर्तन हुँदै छ} vpn_sign_in_required{साइन इन आवश्यक छ} protocol_unavailable_at_location{प्रोटोकल उपलब्ध छैन} vpn_permission_denied{VPN अनुमति अस्वीकृत} vpn_permission_other_vpn{अर्को VPN सक्रिय छ} revoked_identity_device_limit{डिभाइसको सीमा पुग्यो} tunnel_start_unexpected{VPN सुरु हुन सकेन} flutter_disconnect_timeout{जडान विच्छेद पुष्टि भएन} flutter_disconnect_unexpected{जडान विच्छेद गर्न सकिएन} device_revoked{डिभाइस हटाइयो} revoke_unexpected{डिभाइस हटाउन सकिएन} identity_renewal_unexpected{पहिचान नवीकरण गर्न सकिएन} openvpn_renewal_unexpected{OpenVPN नवीकरण गर्न सकिएन} location_migration_blocked{स्थान परिवर्तन अवरुद्ध} location_migration_slow{स्थान परिवर्तन अझै हुँदै छ} location_migration_conflict{स्थान परिवर्तन ताजा गर्नुपर्छ} location_migration_verification_failed{स्थान परिवर्तनको पुष्टि भएन} location_migration_device_changed{स्थान परिवर्तनका क्रममा डिभाइस बदलियो} tunnel_stop_failed{स्थान परिवर्तन उपलब्ध छैन} device_clock_ahead{डिभाइसको घडी अगाडि छ} stealth_preference_unavailable{Stealth उपलब्ध छैन} stealth_update_required{Stealth का लागि अपडेट आवश्यक छ} other{सञ्चालन असफल भयो}}",
     "@notice_controller_title": {
@@ -356,7 +324,6 @@
     "protection_unknown": "सिस्टम सुरक्षा जाँच गर्नुहोस्",
     "protection_openSettings": "Android सेटिङ खोल्नुहोस्",
     "protection_dialogTitle": "नेटवर्क सुरक्षा सेटअप गर्नुहोस्",
-    "protection_dialogMessage": "Android ले सधैं सक्रिय VPN र VPN बाहिरका जडानहरू रोक्ने कुरा व्यवस्थापन गर्छ। FuzeVPN चयन गरिएको छ कि छैन जाँच गर्नुहोस् र सिस्टम सेटिङमा अवरुद्ध गर्ने सुविधा सक्रिय गर्नुहोस्।",
     "protection_dialogOpen": "सेटिङ खोल्नुहोस्",
     "session_systemProtectionNote": "यदि Android ले अझै VPN बाहिरको ट्राफिक रोकिरहेको छ भने, यो सुरक्षा जाँच वा परिवर्तन गर्न सिस्टम सेटिङ खोल्नुहोस्।",
     "diagnostics_title": "निदान",
@@ -447,7 +414,6 @@
     "locations_p2pBadge": "P2P अनुमति छ",
     "locations_noP2p": "अहिलेसम्म कुनै P2P स्थान छैन",
     "locations_noP2pHint": "अहिले कुनै पनि सर्भरमा P2P अनुमति छैन।",
-    "locations_results": "{count, plural, one{{count} स्थान} other{{count} स्थान}}",
     "locations_noResults": "कुनै स्थान भेटिएन",
     "locations_noResultsHint": "अर्को शहर वा देश प्रयास गर्नुहोस्।",
     "locations_noFavorites": "तपाईंका मनपर्ने स्थानहरू, सजिलै पहुँचमा",
@@ -464,13 +430,6 @@
     "settings_help": "सहायता चाहिन्छ?",
     "settings_about": "FuzeVPN को बारेमा",
     "diagnostics_heading": "जडानको समस्या बुझ्नुहोस्",
-    "@locations_results": {
-      "placeholders": {
-        "count": {
-          "type": "int"
-        }
-      }
-    },
     "@locations_addFavorite": {
       "placeholders": {
         "name": {
@@ -481,14 +440,6 @@
     "@locations_removeFavorite": {
       "placeholders": {
         "name": {
-          "type": "String"
-        }
-      }
-    },
-    "devices_profileStatus": "{status, select, active{उपलब्ध} pending{तयारी हुँदै} revoked{हटाइएको} expired{म्याद सकिएको} other{स्थिति उपलब्ध छैन}}",
-    "@devices_profileStatus": {
-      "placeholders": {
-        "status": {
           "type": "String"
         }
       }
@@ -555,7 +506,6 @@
       }
     },
     "locations_automaticSelection": "स्वचालित चयन",
-    "locations_cities": "शहरहरू",
     "locations_servers": "सर्भरहरू",
     "locations_viewCities": "{name} का शहरहरू हेर्नुहोस्",
     "@locations_viewCities": {
@@ -635,7 +585,6 @@
     "billing_title": "Fuze Premium",
     "billing_subtitle": "आफ्नो VPN सदस्यता छान्नुहोस्।",
     "billing_subscribe": "सदस्यता लिनुहोस्",
-    "billing_choosePlan": "जारी राख्न योजना छान्नुहोस्।",
     "billing_monthly": "मासिक",
     "billing_yearly": "वार्षिक",
     "billing_continue": "Google Play सँग जारी राख्नुहोस्",
@@ -702,7 +651,6 @@
     "guest_activationDescription": "तपाईंको सदस्यता तयार छ। तपाईं आफ्नो VPN प्रयोग गर्न सक्नुहुन्छ र जब चाहनुहुन्छ खाता बनाउन सक्नुहुन्छ।",
     "guest_useVpn": "मेरो VPN प्रयोग गर्नुहोस्",
     "guest_loginRequired": "यो खरिद पहिल्यै FuzeVPN खातासँग जोडिएको छ। आफ्नो सदस्यता प्रयोग गर्न त्यो खातामा साइन इन गर्नुहोस्।",
-    "guest_signOutWarning": "उही Google Play खाताबाट खरिदहरू पुनर्स्थापित गरेर तपाईं आफ्नो सदस्यता फेरि प्राप्त गर्न सक्नुहुन्छ।",
     "guest_profileUnavailable": "तपाईंको खाता पहिल्यै जोडिएको छ। आफ्नो विवरण हेर्न र व्यवस्थापन गर्न साइन इन गर्नुहोस्।",
     "billing_acceptance": "जारी राख्दा तपाईं प्रयोगका सर्तहरू र गोपनीयता नीति स्वीकार गर्नुहुन्छ।",
     "guest_verifyEmailReminder": "खाता सुरक्षित राख्न आफ्नो इमेल ठेगाना पुष्टि गर्नुहोस्। तपाईं आफ्नो VPN प्रयोग जारी राख्न सक्नुहुन्छ।",
@@ -716,7 +664,6 @@
     "guest_claimError": "तपाईंको खाता बनाउन सकिएन। तपाईं आफ्नो VPN प्रयोग जारी राख्न सक्नुहुन्छ र पछि फेरि प्रयास गर्न सक्नुहुन्छ।",
     "guest_secureStorageError": "यो डिभाइसमा तपाईंको सत्र सुरक्षित गर्न सकिएन। फेरि प्रयास गर्नुहोस्।",
     "guest_premiumRequired": "आफ्नो VPN सक्रिय गर्न सदस्यता छान्नुहोस्।",
-    "welcome_viewPlans": "योजनाहरू हेर्नुहोस्",
     "google_continue": "Google सँग जारी राख्नुहोस्",
     "google_or": "वा",
     "google_title": "तपाईंको FuzeVPN खाता",
@@ -732,7 +679,6 @@
     "google_emailInstructions": "FuzeVPN को इमेल खोल्नुहोस् र पुष्टिकरण कोड प्रविष्ट गर्नुहोस्।",
     "google_emailCode": "इमेल पुष्टिकरण कोड",
     "google_confirmEmail": "कोड पुष्टि गर्नुहोस्",
-    "google_restart": "अर्को Google खाता छान्नुहोस्",
     "google_resume": "यो प्रयास जाँच गर्नुहोस्",
     "google_unavailable": "Google साइन इन उपलब्ध छैन। तपाईं इमेल र पासवर्ड प्रयोग गर्न सक्नुहुन्छ।",
     "google_expired": "यो प्रयासको म्याद सकियो। यसलाई रद्द गरेर फेरि सुरु गर्नुहोस्।",
@@ -740,11 +686,9 @@
     "google_error": "Google साइन इन असफल भयो। फेरि प्रयास गर्नुहोस्। तपाईंको हालको पहुँच कायम छ।",
     "google_uncertain": "नतिजा पुष्टि गर्न सकिएन। फेरि सुरु गर्नुअघि यो प्रयास जाँच गर्नुहोस् वा रद्द गर्नुहोस्।",
     "google_cancelFailed": "रद्द गरिएको पुष्टि हुन सकेन। यो स्क्रिन छोड्नुअघि फेरि रद्द गर्ने प्रयास गर्नुहोस्।",
-    "google_cancelled": "Google साइन इन रद्द गरियो।",
     "google_selecting": "आफ्नो Google खाता छान्नुहोस्…",
     "google_verifying": "तपाईंको खाता जाँच गर्दै…",
     "google_emailUnavailable": "पुष्टिकरण इमेल पठाउन सकिएन। पछि फेरि प्रयास गर्नुहोस्।",
-    "google_emailSent": "पुष्टिकरण इमेल पठाइयो। आफ्नो इनबक्स जाँच गर्नुहोस्।",
     "google_rateLimited": "फेरि प्रयास गर्नुअघि कृपया पर्खनुहोस्।",
     "google_busy": "अर्को कार्य चलिरहेको बेला (VPN जडान, खाता वा अतिथि) Google उपलब्ध हुँदैन। कार्य सकिएपछि फेरि प्रयास गर्नुहोस्। तपाईंको हालको पहुँच कायम रहन्छ।",
     "google_invalidPassword": "FuzeVPN पासवर्ड गलत छ। तपाईंको हालको खाता कायम राखिएको छ।",

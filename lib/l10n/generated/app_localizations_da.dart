@@ -87,9 +87,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get nav_account => 'Konto';
 
   @override
-  String get nav_devices => 'Enheder';
-
-  @override
   String get nav_settings => 'Indstillinger';
 
   @override
@@ -239,9 +236,6 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get connection_subtitle =>
       'Vælg en placering, og slå derefter din VPN til.';
-
-  @override
-  String get connection_prepare => 'Klar til at oprette forbindelse?';
 
   @override
   String get connection_advancedOptions => 'Avancerede indstillinger';
@@ -496,24 +490,10 @@ class AppLocalizationsDa extends AppLocalizations {
       'Når du lukker appen, stopper VPN ikke. Brug Afbryd forbindelsen for at stoppe den.';
 
   @override
-  String get locations_none => 'Ingen placeringer er tilgængelige lige nu.';
-
-  @override
   String get locations_available => 'Vælg din næste placering.';
 
   @override
   String get locations_selected => 'Valgt placering';
-
-  @override
-  String get locations_select => 'Vælg denne placering';
-
-  @override
-  String get locations_lockedTunnel =>
-      'Afbryd VPN-forbindelsen for at skifte placering.';
-
-  @override
-  String get locations_lockedMigration =>
-      'Vent, indtil skiftet af placering er færdigt.';
 
   @override
   String get devices_title => 'Dine enheder';
@@ -607,18 +587,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get language_system => 'Enhedens sprog';
 
   @override
-  String get language_fr => 'Français';
-
-  @override
-  String get language_en => 'English';
-
-  @override
-  String get language_es => 'Español';
-
-  @override
-  String get language_de => 'Deutsch';
-
-  @override
   String get dialog_removeDevice => 'Fjern denne enhed?';
 
   @override
@@ -662,56 +630,15 @@ class AppLocalizationsDa extends AppLocalizations {
   String get notice_close => 'Afvis meddelelse';
 
   @override
-  String get notice_sessionExpired_title => 'Sessionen er udløbet';
-
-  @override
   String get notice_sessionExpired_message =>
       'Din session er udløbet. Log ind igen.';
-
-  @override
-  String get notice_connectionFailed_title => 'Forbindelsen mislykkedes';
 
   @override
   String get notice_invalidCredentials_message =>
       'E-mailadressen eller adgangskoden er forkert.';
 
   @override
-  String get notice_emailVerification_title => 'E-mailbekræftelse påkrævet';
-
-  @override
-  String get notice_emailVerification_message =>
-      'Bekræft din e-mailadresse, før du tilføjer en VPN-enhed.';
-
-  @override
-  String get notice_rateLimited_title => 'For mange forsøg';
-
-  @override
   String get notice_deviceLimit_title => 'Enhedsgrænsen er nået';
-
-  @override
-  String get notice_deviceLimit_message =>
-      'Fjern en eksisterende enhed, før du tilføjer en anden.';
-
-  @override
-  String get notice_identityRenewal_title => 'VPN-identiteten skal fornyes';
-
-  @override
-  String get notice_identityRenewal_message =>
-      'Denne identitet blev fjernet. Opret en ny lokal identitet.';
-
-  @override
-  String get notice_migrationPending_title => 'Skift af placering er i gang';
-
-  @override
-  String get notice_migrationPending_message =>
-      'Et skift af placering er allerede i gang.';
-
-  @override
-  String get notice_migrationBlocked_title => 'Skift af placering blokeret';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      'Skift af placering kræver indgriben fra serveren. Prøv igen senere, eller kontakt support.';
 
   @override
   String get notice_targetUnavailable_title =>
@@ -722,43 +649,11 @@ class AppLocalizationsDa extends AppLocalizations {
       'Denne server er midlertidigt utilgængelig.';
 
   @override
-  String get notice_networkUnavailable_title =>
-      'Internetforbindelsen er utilgængelig';
-
-  @override
-  String get notice_networkUnavailable_message =>
-      'Kontroller din forbindelse, og prøv igen.';
-
-  @override
   String get notice_permissionDenied_title => 'VPN-tilladelse afvist';
 
   @override
   String get notice_permissionDenied_message =>
       'Start forbindelsen igen, og accepter Android-tilladelsesanmodningen.';
-
-  @override
-  String get notice_wireguardTimeout_title => 'Serveren svarer ikke';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'WireGuard-forbindelsen tog for lang tid. Prøv igen, eller vælg en anden placering.';
-
-  @override
-  String get notice_tlsFailed_title => 'Sikker forbindelse afvist';
-
-  @override
-  String get notice_tlsFailed_message =>
-      'Serveren accepterede ikke OpenVPN-forbindelsen. Prøv igen. Hvis problemet fortsætter, skal du køre en diagnosticering.';
-
-  @override
-  String get notice_tunRejected_title => 'Android afviste VPN-grænsefladen';
-
-  @override
-  String get notice_tunRejected_message =>
-      'Android afviste den netværkskonfiguration, som OpenVPN anmodede om.';
-
-  @override
-  String get notice_openvpnStart_title => 'OpenVPN kunne ikke starte';
 
   @override
   String get notice_openvpnStart_message =>
@@ -768,9 +663,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return 'Diagnosticeringskode: $code';
   }
-
-  @override
-  String get notice_generic_title => 'VPN-forbindelsen mislykkedes';
 
   @override
   String get notice_generic_message => 'Der opstod en fejl. Prøv igen senere.';
@@ -1478,10 +1370,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get protection_dialogTitle => 'Konfigurer netværksbeskyttelse';
 
   @override
-  String get protection_dialogMessage =>
-      'Android administrerer VPN altid til og blokering af forbindelser uden for VPN. Kontroller, at FuzeVPN er valgt, og aktivér blokering i systemindstillingerne.';
-
-  @override
   String get protection_dialogOpen => 'Åbn indstillinger';
 
   @override
@@ -1676,17 +1564,6 @@ class AppLocalizationsDa extends AppLocalizations {
       'P2P er ikke tilladt på nogen server lige nu.';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count placeringer',
-      one: '$count placering',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => 'Ingen placeringer fundet';
 
   @override
@@ -1739,18 +1616,6 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get diagnostics_heading => 'Forstå et forbindelsesproblem';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': 'Tilgængelig',
-      'pending': 'Forbereder',
-      'revoked': 'Fjernet',
-      'expired': 'Udløbet',
-      'other': 'Status ikke tilgængelig',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => 'Præference ikke gemt';
@@ -1928,9 +1793,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get locations_automaticSelection => 'Automatisk valg';
 
   @override
-  String get locations_cities => 'Byer';
-
-  @override
   String get locations_servers => 'Servere';
 
   @override
@@ -2038,9 +1900,6 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get billing_subscribe => 'Abonner';
-
-  @override
-  String get billing_choosePlan => 'Vælg et abonnement for at fortsætte.';
 
   @override
   String get billing_monthly => 'Månedligt';
@@ -2256,10 +2115,6 @@ class AppLocalizationsDa extends AppLocalizations {
       'Dette køb er allerede tilknyttet en FuzeVPN-konto. Log ind på den konto for at bruge dit abonnement.';
 
   @override
-  String get guest_signOutWarning =>
-      'Du kan få dit abonnement tilbage ved at gendanne køb med den samme Google Play-konto.';
-
-  @override
   String get guest_profileUnavailable =>
       'Din konto er allerede tilknyttet. Log ind for at se og administrere dine oplysninger.';
 
@@ -2312,9 +2167,6 @@ class AppLocalizationsDa extends AppLocalizations {
       'Vælg et abonnement for at aktivere din VPN.';
 
   @override
-  String get welcome_viewPlans => 'Se abonnementer';
-
-  @override
   String get google_continue => 'Fortsæt med Google';
 
   @override
@@ -2364,9 +2216,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get google_confirmEmail => 'Bekræft koden';
 
   @override
-  String get google_restart => 'Vælg en anden Google-konto';
-
-  @override
   String get google_resume => 'Kontrollér dette forsøg';
 
   @override
@@ -2394,9 +2243,6 @@ class AppLocalizationsDa extends AppLocalizations {
       'Annulleringen kunne ikke bekræftes. Prøv at annullere igen, før du forlader skærmen.';
 
   @override
-  String get google_cancelled => 'Google-login annulleret.';
-
-  @override
   String get google_selecting => 'Vælg din Google-konto…';
 
   @override
@@ -2405,10 +2251,6 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get google_emailUnavailable =>
       'Bekræftelsesmailen kunne ikke sendes. Prøv senere.';
-
-  @override
-  String get google_emailSent =>
-      'Bekræftelsesmail sendt. Kontrollér din indbakke.';
 
   @override
   String get google_rateLimited => 'Vent før du prøver igen.';

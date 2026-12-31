@@ -86,9 +86,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get nav_account => 'Akun';
 
   @override
-  String get nav_devices => 'Perangkat';
-
-  @override
   String get nav_settings => 'Pengaturan';
 
   @override
@@ -238,9 +235,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get connection_subtitle => 'Pilih lokasi, lalu aktifkan VPN Anda.';
-
-  @override
-  String get connection_prepare => 'Siap terhubung?';
 
   @override
   String get connection_advancedOptions => 'Opsi lanjutan';
@@ -494,23 +488,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Menutup aplikasi tidak menghentikan VPN. Untuk menghentikannya, gunakan Putuskan.';
 
   @override
-  String get locations_none => 'Saat ini tidak ada lokasi yang tersedia.';
-
-  @override
   String get locations_available => 'Pilih lokasi berikutnya.';
 
   @override
   String get locations_selected => 'Lokasi yang dipilih';
-
-  @override
-  String get locations_select => 'Pilih lokasi ini';
-
-  @override
-  String get locations_lockedTunnel => 'Putuskan VPN untuk mengubah lokasi.';
-
-  @override
-  String get locations_lockedMigration =>
-      'Tunggu hingga perubahan lokasi selesai.';
 
   @override
   String get devices_title => 'Perangkat Anda';
@@ -605,18 +586,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get language_system => 'Bahasa perangkat';
 
   @override
-  String get language_fr => 'Français';
-
-  @override
-  String get language_en => 'English';
-
-  @override
-  String get language_es => 'Español';
-
-  @override
-  String get language_de => 'Deutsch';
-
-  @override
   String get dialog_removeDevice => 'Hapus perangkat ini?';
 
   @override
@@ -660,57 +629,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get notice_close => 'Tutup pesan';
 
   @override
-  String get notice_sessionExpired_title => 'Sesi kedaluwarsa';
-
-  @override
   String get notice_sessionExpired_message =>
       'Sesi Anda telah kedaluwarsa. Masuk kembali.';
-
-  @override
-  String get notice_connectionFailed_title => 'Koneksi gagal';
 
   @override
   String get notice_invalidCredentials_message =>
       'Alamat email atau kata sandi salah.';
 
   @override
-  String get notice_emailVerification_title => 'Konfirmasi email diperlukan';
-
-  @override
-  String get notice_emailVerification_message =>
-      'Konfirmasikan alamat email Anda sebelum menambahkan perangkat VPN.';
-
-  @override
-  String get notice_rateLimited_title => 'Terlalu banyak percobaan';
-
-  @override
   String get notice_deviceLimit_title => 'Batas perangkat tercapai';
-
-  @override
-  String get notice_deviceLimit_message =>
-      'Hapus perangkat yang sudah ada sebelum menambahkan perangkat lain.';
-
-  @override
-  String get notice_identityRenewal_title => 'Identitas VPN harus diperbarui';
-
-  @override
-  String get notice_identityRenewal_message =>
-      'Identitas ini telah dihapus. Buat identitas lokal baru.';
-
-  @override
-  String get notice_migrationPending_title =>
-      'Perubahan lokasi sedang berlangsung';
-
-  @override
-  String get notice_migrationPending_message =>
-      'Perubahan lokasi sudah sedang berlangsung.';
-
-  @override
-  String get notice_migrationBlocked_title => 'Perubahan lokasi terhalang';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      'Perubahan lokasi memerlukan tindakan dari server. Coba lagi nanti atau hubungi dukungan.';
 
   @override
   String get notice_targetUnavailable_title =>
@@ -721,43 +648,11 @@ class AppLocalizationsId extends AppLocalizations {
       'Server ini untuk sementara tidak tersedia.';
 
   @override
-  String get notice_networkUnavailable_title =>
-      'Koneksi internet tidak tersedia';
-
-  @override
-  String get notice_networkUnavailable_message =>
-      'Periksa koneksi Anda dan coba lagi.';
-
-  @override
   String get notice_permissionDenied_title => 'Izin VPN ditolak';
 
   @override
   String get notice_permissionDenied_message =>
       'Mulai kembali koneksi dan terima permintaan izin Android.';
-
-  @override
-  String get notice_wireguardTimeout_title => 'Server tidak merespons';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'Koneksi WireGuard memerlukan waktu terlalu lama. Coba lagi atau pilih lokasi lain.';
-
-  @override
-  String get notice_tlsFailed_title => 'Koneksi aman ditolak';
-
-  @override
-  String get notice_tlsFailed_message =>
-      'Server tidak menerima koneksi OpenVPN. Coba lagi. Jika masalah berlanjut, jalankan diagnostik.';
-
-  @override
-  String get notice_tunRejected_title => 'Android menolak antarmuka VPN';
-
-  @override
-  String get notice_tunRejected_message =>
-      'Android menolak konfigurasi jaringan yang diminta oleh OpenVPN.';
-
-  @override
-  String get notice_openvpnStart_title => 'OpenVPN tidak dapat dimulai';
 
   @override
   String get notice_openvpnStart_message =>
@@ -767,9 +662,6 @@ class AppLocalizationsId extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return 'Kode diagnostik: $code';
   }
-
-  @override
-  String get notice_generic_title => 'Koneksi VPN gagal';
 
   @override
   String get notice_generic_message => 'Terjadi kesalahan. Coba lagi nanti.';
@@ -1472,10 +1364,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get protection_dialogTitle => 'Siapkan perlindungan jaringan';
 
   @override
-  String get protection_dialogMessage =>
-      'Android mengelola VPN selalu aktif dan pemblokiran koneksi di luar VPN. Pastikan FuzeVPN dipilih dan aktifkan pemblokiran di pengaturan sistem.';
-
-  @override
   String get protection_dialogOpen => 'Buka pengaturan';
 
   @override
@@ -1670,17 +1558,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Saat ini P2P belum diizinkan di server mana pun.';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count lokasi',
-      one: '$count lokasi',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => 'Tidak ada lokasi yang ditemukan';
 
   @override
@@ -1733,18 +1610,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get diagnostics_heading => 'Pahami masalah koneksi';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': 'Tersedia',
-      'pending': 'Menyiapkan',
-      'revoked': 'Dihapus',
-      'expired': 'Kedaluwarsa',
-      'other': 'Status tidak tersedia',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => 'Preferensi tidak disimpan';
@@ -1922,9 +1787,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get locations_automaticSelection => 'Pilihan otomatis';
 
   @override
-  String get locations_cities => 'Kota';
-
-  @override
   String get locations_servers => 'Server';
 
   @override
@@ -2032,9 +1894,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get billing_subscribe => 'Berlangganan';
-
-  @override
-  String get billing_choosePlan => 'Pilih paket untuk melanjutkan.';
 
   @override
   String get billing_monthly => 'Bulanan';
@@ -2250,10 +2109,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Pembelian ini sudah ditautkan ke akun FuzeVPN. Masuk ke akun tersebut untuk mengakses langganan Anda.';
 
   @override
-  String get guest_signOutWarning =>
-      'Anda dapat memulihkan langganan dengan memulihkan pembelian menggunakan akun Google Play yang sama.';
-
-  @override
   String get guest_profileUnavailable =>
       'Akun Anda sudah ditautkan. Masuk untuk melihat dan mengelola informasi Anda.';
 
@@ -2306,9 +2161,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Pilih langganan untuk mengaktifkan VPN Anda.';
 
   @override
-  String get welcome_viewPlans => 'Lihat paket';
-
-  @override
   String get google_continue => 'Lanjutkan dengan Google';
 
   @override
@@ -2358,9 +2210,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get google_confirmEmail => 'Konfirmasi kode';
 
   @override
-  String get google_restart => 'Pilih akun Google lain';
-
-  @override
   String get google_resume => 'Periksa percobaan ini';
 
   @override
@@ -2388,9 +2237,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Pembatalan belum dapat dikonfirmasi. Coba batalkan lagi sebelum meninggalkan layar ini.';
 
   @override
-  String get google_cancelled => 'Login Google dibatalkan.';
-
-  @override
   String get google_selecting => 'Pilih akun Google Anda…';
 
   @override
@@ -2399,10 +2245,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get google_emailUnavailable =>
       'Email konfirmasi tidak dapat dikirim. Coba lagi nanti.';
-
-  @override
-  String get google_emailSent =>
-      'Email konfirmasi terkirim. Periksa kotak masuk Anda.';
 
   @override
   String get google_rateLimited => 'Harap tunggu sebelum mencoba lagi.';

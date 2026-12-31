@@ -86,9 +86,6 @@ class AppLocalizationsPs extends AppLocalizations {
   String get nav_account => 'حساب';
 
   @override
-  String get nav_devices => 'وسایل';
-
-  @override
   String get nav_settings => 'تنظیمات';
 
   @override
@@ -237,9 +234,6 @@ class AppLocalizationsPs extends AppLocalizations {
 
   @override
   String get connection_subtitle => 'یو ځای وټاکئ، بیا خپل VPN فعال کړئ.';
-
-  @override
-  String get connection_prepare => 'د وصلېدو لپاره چمتو یاست؟';
 
   @override
   String get connection_advancedOptions => 'پرمختللي اختیارونه';
@@ -490,23 +484,10 @@ class AppLocalizationsPs extends AppLocalizations {
       'د اپلیکیشن تړل VPN نه بندوي. د بندولو لپاره «قطع کړئ» وکاروئ.';
 
   @override
-  String get locations_none => 'اوس مهال هېڅ ځای شتون نلري.';
-
-  @override
   String get locations_available => 'خپل بل ځای وټاکئ.';
 
   @override
   String get locations_selected => 'ټاکل شوی ځای';
-
-  @override
-  String get locations_select => 'دا ځای وټاکئ';
-
-  @override
-  String get locations_lockedTunnel => 'د ځای بدلولو لپاره VPN قطع کړئ.';
-
-  @override
-  String get locations_lockedMigration =>
-      'د ځای بدلون تر بشپړېدو پورې انتظار وکړئ.';
 
   @override
   String get devices_title => 'ستاسو وسایل';
@@ -600,18 +581,6 @@ class AppLocalizationsPs extends AppLocalizations {
   String get language_system => 'د وسیلې ژبه';
 
   @override
-  String get language_fr => 'Français';
-
-  @override
-  String get language_en => 'English';
-
-  @override
-  String get language_es => 'Español';
-
-  @override
-  String get language_de => 'Deutsch';
-
-  @override
   String get dialog_removeDevice => 'دا وسیله لرې کړئ؟';
 
   @override
@@ -655,55 +624,15 @@ class AppLocalizationsPs extends AppLocalizations {
   String get notice_close => 'پیغام وتړئ';
 
   @override
-  String get notice_sessionExpired_title => 'ناسته ختمه شوه';
-
-  @override
   String get notice_sessionExpired_message =>
       'ستاسو ناسته ختمه شوه. بیا ننوځئ.';
-
-  @override
-  String get notice_connectionFailed_title => 'اتصال ناکام شو';
 
   @override
   String get notice_invalidCredentials_message =>
       'د برېښنالیک پته یا پټنوم سم نه دی.';
 
   @override
-  String get notice_emailVerification_title => 'د برېښنالیک تایید اړین دی';
-
-  @override
-  String get notice_emailVerification_message =>
-      'د VPN د وسیلې له اضافه کولو مخکې د خپل برېښنالیک پته تایید کړئ.';
-
-  @override
-  String get notice_rateLimited_title => 'ډېرې هڅې';
-
-  @override
   String get notice_deviceLimit_title => 'د وسیلو حد پوره شو';
-
-  @override
-  String get notice_deviceLimit_message =>
-      'د بلې وسیلې له اضافه کولو مخکې یوه شته وسیله لرې کړئ.';
-
-  @override
-  String get notice_identityRenewal_title => 'د VPN هویت باید نوی شي';
-
-  @override
-  String get notice_identityRenewal_message =>
-      'دا هویت لرې شوی دی. نوی محلي هویت جوړ کړئ.';
-
-  @override
-  String get notice_migrationPending_title => 'د ځای بدلون روان دی';
-
-  @override
-  String get notice_migrationPending_message => 'د ځای بدلون لا دمخه روان دی.';
-
-  @override
-  String get notice_migrationBlocked_title => 'د ځای بدلون مسدود شو';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      'د ځای بدلون ته د سرور مداخله اړینه ده. وروسته بیا هڅه وکړئ یا له ملاتړ سره اړیکه ونیسئ.';
 
   @override
   String get notice_targetUnavailable_title => 'سرور د لنډ وخت لپاره شتون نلري';
@@ -713,42 +642,11 @@ class AppLocalizationsPs extends AppLocalizations {
       'دا سرور د لنډ وخت لپاره شتون نلري.';
 
   @override
-  String get notice_networkUnavailable_title => 'د انټرنېټ اتصال شتون نلري';
-
-  @override
-  String get notice_networkUnavailable_message =>
-      'خپل اتصال وګورئ او بیا هڅه وکړئ.';
-
-  @override
   String get notice_permissionDenied_title => 'د VPN اجازه رد شوه';
 
   @override
   String get notice_permissionDenied_message =>
       'اتصال بیا پیل کړئ او د Android اجازې غوښتنه ومنئ.';
-
-  @override
-  String get notice_wireguardTimeout_title => 'سرور ځواب نه ورکوي';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'د WireGuard اتصال ډېر وخت ونیوه. بیا هڅه وکړئ یا بل ځای وټاکئ.';
-
-  @override
-  String get notice_tlsFailed_title => 'خوندي اتصال رد شو';
-
-  @override
-  String get notice_tlsFailed_message =>
-      'سرور د OpenVPN اتصال رد کړ. بیا هڅه وکړئ. که ستونزه دوام وکړي، تشخیص پیل کړئ.';
-
-  @override
-  String get notice_tunRejected_title => 'Android د VPN انټرفېس رد کړ';
-
-  @override
-  String get notice_tunRejected_message =>
-      'Android د OpenVPN لخوا غوښتل شوي د شبکې تنظیمات رد کړل.';
-
-  @override
-  String get notice_openvpnStart_title => 'OpenVPN پیل نشو';
 
   @override
   String get notice_openvpnStart_message =>
@@ -758,9 +656,6 @@ class AppLocalizationsPs extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return 'د تشخیص کوډ: $code';
   }
-
-  @override
-  String get notice_generic_title => 'د VPN اتصال ناکام شو';
 
   @override
   String get notice_generic_message =>
@@ -1440,10 +1335,6 @@ class AppLocalizationsPs extends AppLocalizations {
   String get protection_dialogTitle => 'د شبکې ساتنه تنظیم کړئ';
 
   @override
-  String get protection_dialogMessage =>
-      'Android د همېشه فعال VPN او له VPN بهر د اتصالاتو د مسدودولو اداره کوي. وګورئ چې FuzeVPN ټاکل شوی وي او د سیسټم په تنظیماتو کې مسدودول فعال کړئ.';
-
-  @override
   String get protection_dialogOpen => 'تنظیمات خلاص کړئ';
 
   @override
@@ -1636,17 +1527,6 @@ class AppLocalizationsPs extends AppLocalizations {
       'اوس مهال په هېڅ سرور کې P2P ته اجازه نشته.';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count ځایونه',
-      one: '$count ځای',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => 'هېڅ ځای ونه موندل شو';
 
   @override
@@ -1699,18 +1579,6 @@ class AppLocalizationsPs extends AppLocalizations {
 
   @override
   String get diagnostics_heading => 'د اتصال ستونزه درک کړئ';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': 'شتون لري',
-      'pending': 'چمتو کېږي',
-      'revoked': 'لرې شو',
-      'expired': 'ختم شوی',
-      'other': 'حالت شتون نلري',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => 'غوره توب ونه ساتل شو';
@@ -1887,9 +1755,6 @@ class AppLocalizationsPs extends AppLocalizations {
   String get locations_automaticSelection => 'اتوماتیک ټاکنه';
 
   @override
-  String get locations_cities => 'ښارونه';
-
-  @override
   String get locations_servers => 'سرورونه';
 
   @override
@@ -1995,9 +1860,6 @@ class AppLocalizationsPs extends AppLocalizations {
 
   @override
   String get billing_subscribe => 'ګډون وکړئ';
-
-  @override
-  String get billing_choosePlan => 'د دوام لپاره یو پلان وټاکئ.';
 
   @override
   String get billing_monthly => 'میاشتنی';
@@ -2206,10 +2068,6 @@ class AppLocalizationsPs extends AppLocalizations {
       'دا پیرود لا دمخه د FuzeVPN له یو حساب سره تړل شوی دی. خپل ګډون ته د لاسرسي لپاره همدې حساب ته ننوځئ.';
 
   @override
-  String get guest_signOutWarning =>
-      'تاسو کولای شئ له همدې Google Play حساب سره د پیرودنو په بېرته راوړلو سره خپل ګډون بېرته ترلاسه کړئ.';
-
-  @override
   String get guest_profileUnavailable =>
       'ستاسو حساب لا دمخه تړل شوی دی. د خپلو معلوماتو د کتلو او اداره کولو لپاره ننوځئ.';
 
@@ -2262,9 +2120,6 @@ class AppLocalizationsPs extends AppLocalizations {
       'د خپل VPN د فعالولو لپاره یو ګډون وټاکئ.';
 
   @override
-  String get welcome_viewPlans => 'پلانونه وګورئ';
-
-  @override
   String get google_continue => 'د Google سره دوام ورکړئ';
 
   @override
@@ -2314,9 +2169,6 @@ class AppLocalizationsPs extends AppLocalizations {
   String get google_confirmEmail => 'کوډ تایید کړئ';
 
   @override
-  String get google_restart => 'بل Google حساب وټاکئ';
-
-  @override
   String get google_resume => 'دا هڅه وګورئ';
 
   @override
@@ -2344,9 +2196,6 @@ class AppLocalizationsPs extends AppLocalizations {
       'لغوه کول تایید نشو. له دې سکرین څخه د وتلو مخکې بیا د لغوه کولو هڅه وکړئ.';
 
   @override
-  String get google_cancelled => 'د Google له لارې ننوتل لغوه شو.';
-
-  @override
   String get google_selecting => 'خپل Google حساب وټاکئ…';
 
   @override
@@ -2355,10 +2204,6 @@ class AppLocalizationsPs extends AppLocalizations {
   @override
   String get google_emailUnavailable =>
       'د تایید برېښنالیک ونه لېږل شو. وروسته بیا هڅه وکړئ.';
-
-  @override
-  String get google_emailSent =>
-      'د تایید برېښنالیک ولېږل شو. خپل ان باکس وګورئ.';
 
   @override
   String get google_rateLimited =>

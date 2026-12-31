@@ -86,9 +86,6 @@ class AppLocalizationsMl extends AppLocalizations {
   String get nav_account => 'അക്കൗണ്ട്';
 
   @override
-  String get nav_devices => 'ഉപകരണങ്ങൾ';
-
-  @override
   String get nav_settings => 'ക്രമീകരണങ്ങൾ';
 
   @override
@@ -240,9 +237,6 @@ class AppLocalizationsMl extends AppLocalizations {
   @override
   String get connection_subtitle =>
       'ഒരു ലൊക്കേഷൻ തിരഞ്ഞെടുക്കുക, തുടർന്ന് നിങ്ങളുടെ VPN ഓണാക്കുക.';
-
-  @override
-  String get connection_prepare => 'ബന്ധിപ്പിക്കാൻ തയ്യാറാണോ?';
 
   @override
   String get connection_advancedOptions => 'വിപുലമായ ഓപ്‌ഷനുകൾ';
@@ -497,23 +491,10 @@ class AppLocalizationsMl extends AppLocalizations {
       'ആപ്പ് അടയ്ക്കുന്നത് VPN നിർത്തില്ല. VPN നിർത്താൻ “വിച്ഛേദിക്കുക” ഉപയോഗിക്കുക.';
 
   @override
-  String get locations_none => 'നിലവിൽ ലൊക്കേഷനുകളൊന്നും ലഭ്യമല്ല.';
-
-  @override
   String get locations_available => 'നിങ്ങളുടെ അടുത്ത ലൊക്കേഷൻ തിരഞ്ഞെടുക്കുക.';
 
   @override
   String get locations_selected => 'തിരഞ്ഞെടുത്ത ലൊക്കേഷൻ';
-
-  @override
-  String get locations_select => 'ഈ ലൊക്കേഷൻ തിരഞ്ഞെടുക്കുക';
-
-  @override
-  String get locations_lockedTunnel => 'ലൊക്കേഷൻ മാറ്റാൻ VPN വിച്ഛേദിക്കുക.';
-
-  @override
-  String get locations_lockedMigration =>
-      'ലൊക്കേഷൻ മാറ്റം പൂർത്തിയാകുന്നതുവരെ കാത്തിരിക്കുക.';
 
   @override
   String get devices_title => 'നിങ്ങളുടെ ഉപകരണങ്ങൾ';
@@ -608,18 +589,6 @@ class AppLocalizationsMl extends AppLocalizations {
   String get language_system => 'ഉപകരണത്തിന്റെ ഭാഷ';
 
   @override
-  String get language_fr => 'Français';
-
-  @override
-  String get language_en => 'English';
-
-  @override
-  String get language_es => 'Español';
-
-  @override
-  String get language_de => 'Deutsch';
-
-  @override
   String get dialog_removeDevice => 'ഈ ഉപകരണം നീക്കം ചെയ്യണോ?';
 
   @override
@@ -663,56 +632,15 @@ class AppLocalizationsMl extends AppLocalizations {
   String get notice_close => 'സന്ദേശം അടയ്ക്കുക';
 
   @override
-  String get notice_sessionExpired_title => 'സെഷൻ കാലഹരണപ്പെട്ടു';
-
-  @override
   String get notice_sessionExpired_message =>
       'നിങ്ങളുടെ സെഷൻ കാലഹരണപ്പെട്ടു. വീണ്ടും സൈൻ ഇൻ ചെയ്യുക.';
-
-  @override
-  String get notice_connectionFailed_title => 'കണക്ഷൻ പരാജയപ്പെട്ടു';
 
   @override
   String get notice_invalidCredentials_message =>
       'ഇമെയിൽ വിലാസമോ പാസ്‌വേഡോ തെറ്റാണ്.';
 
   @override
-  String get notice_emailVerification_title => 'ഇമെയിൽ സ്ഥിരീകരണം ആവശ്യമാണ്';
-
-  @override
-  String get notice_emailVerification_message =>
-      'VPN ഉപകരണം ചേർക്കുന്നതിന് മുമ്പ് നിങ്ങളുടെ ഇമെയിൽ വിലാസം സ്ഥിരീകരിക്കുക.';
-
-  @override
-  String get notice_rateLimited_title => 'വളരെയധികം ശ്രമങ്ങൾ നടത്തി';
-
-  @override
   String get notice_deviceLimit_title => 'ഉപകരണ പരിധിയിലെത്തി';
-
-  @override
-  String get notice_deviceLimit_message =>
-      'മറ്റൊന്ന് ചേർക്കുന്നതിന് മുമ്പ് നിലവിലുള്ള ഒരു ഉപകരണം നീക്കം ചെയ്യുക.';
-
-  @override
-  String get notice_identityRenewal_title => 'VPN ഐഡന്റിറ്റി പുതുക്കേണ്ടതുണ്ട്';
-
-  @override
-  String get notice_identityRenewal_message =>
-      'ഈ ഐഡന്റിറ്റി നീക്കം ചെയ്തു. ഉപകരണത്തിൽ ഒരു പുതിയ ഐഡന്റിറ്റി സൃഷ്ടിക്കുക.';
-
-  @override
-  String get notice_migrationPending_title => 'ലൊക്കേഷൻ മാറ്റം പുരോഗമിക്കുന്നു';
-
-  @override
-  String get notice_migrationPending_message =>
-      'ഒരു ലൊക്കേഷൻ മാറ്റം ഇതിനകം പുരോഗമിക്കുന്നുണ്ട്.';
-
-  @override
-  String get notice_migrationBlocked_title => 'ലൊക്കേഷൻ മാറ്റം തടഞ്ഞു';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      'ലൊക്കേഷൻ മാറ്റത്തിന് സെർവർ ഇടപെടൽ ആവശ്യമാണ്. പിന്നീട് വീണ്ടും ശ്രമിക്കുക അല്ലെങ്കിൽ പിന്തുണയുമായി ബന്ധപ്പെടുക.';
 
   @override
   String get notice_targetUnavailable_title => 'സെർവർ താൽക്കാലികമായി ലഭ്യമല്ല';
@@ -722,42 +650,11 @@ class AppLocalizationsMl extends AppLocalizations {
       'ഈ സെർവർ താൽക്കാലികമായി ലഭ്യമല്ല.';
 
   @override
-  String get notice_networkUnavailable_title => 'ഇന്റർനെറ്റ് കണക്ഷൻ ലഭ്യമല്ല';
-
-  @override
-  String get notice_networkUnavailable_message =>
-      'നിങ്ങളുടെ കണക്ഷൻ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.';
-
-  @override
   String get notice_permissionDenied_title => 'VPN അനുമതി നിരസിച്ചു';
 
   @override
   String get notice_permissionDenied_message =>
       'കണക്ഷൻ വീണ്ടും ആരംഭിച്ച് Android അനുമതി അഭ്യർത്ഥന സ്വീകരിക്കുക.';
-
-  @override
-  String get notice_wireguardTimeout_title => 'സെർവർ പ്രതികരിക്കുന്നില്ല';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'WireGuard കണക്ഷന് വളരെ സമയമെടുത്തു. വീണ്ടും ശ്രമിക്കുക അല്ലെങ്കിൽ മറ്റൊരു ലൊക്കേഷൻ തിരഞ്ഞെടുക്കുക.';
-
-  @override
-  String get notice_tlsFailed_title => 'സുരക്ഷിത കണക്ഷൻ നിരസിച്ചു';
-
-  @override
-  String get notice_tlsFailed_message =>
-      'സെർവർ OpenVPN കണക്ഷൻ സ്വീകരിച്ചില്ല. വീണ്ടും ശ്രമിക്കുക. പ്രശ്നം തുടരുകയാണെങ്കിൽ ഡയഗ്നോസ്റ്റിക്‌സ് പ്രവർത്തിപ്പിക്കുക.';
-
-  @override
-  String get notice_tunRejected_title => 'VPN ഇന്റർഫേസ് Android നിരസിച്ചു';
-
-  @override
-  String get notice_tunRejected_message =>
-      'OpenVPN ആവശ്യപ്പെട്ട നെറ്റ്‌വർക്ക് കോൺഫിഗറേഷൻ Android നിരസിച്ചു.';
-
-  @override
-  String get notice_openvpnStart_title => 'OpenVPN-ന് ആരംഭിക്കാനായില്ല';
 
   @override
   String get notice_openvpnStart_message =>
@@ -767,9 +664,6 @@ class AppLocalizationsMl extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return 'ഡയഗ്നോസ്റ്റിക് കോഡ്: $code';
   }
-
-  @override
-  String get notice_generic_title => 'VPN കണക്ഷൻ പരാജയപ്പെട്ടു';
 
   @override
   String get notice_generic_message =>
@@ -1482,10 +1376,6 @@ class AppLocalizationsMl extends AppLocalizations {
   String get protection_dialogTitle => 'നെറ്റ്‌വർക്ക് സംരക്ഷണം സജ്ജീകരിക്കുക';
 
   @override
-  String get protection_dialogMessage =>
-      'എല്ലായ്‌പ്പോഴും ഓണായിരിക്കുന്ന VPN, VPN ഇല്ലാതെയുള്ള കണക്ഷനുകൾ തടയൽ എന്നിവ Android ആണ് നിയന്ത്രിക്കുന്നത്. FuzeVPN തിരഞ്ഞെടുത്തിട്ടുണ്ടോ എന്ന് പരിശോധിച്ച്, സിസ്റ്റം ക്രമീകരണങ്ങളിൽ തടയൽ ഓണാക്കുക.';
-
-  @override
   String get protection_dialogOpen => 'ക്രമീകരണങ്ങൾ തുറക്കുക';
 
   @override
@@ -1681,17 +1571,6 @@ class AppLocalizationsMl extends AppLocalizations {
       'നിലവിൽ ഒരു സെർവറിലും P2P അനുവദിച്ചിട്ടില്ല.';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count ലൊക്കേഷനുകൾ',
-      one: '$count ലൊക്കേഷൻ',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => 'ലൊക്കേഷനുകളൊന്നും കണ്ടെത്തിയില്ല';
 
   @override
@@ -1746,18 +1625,6 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get diagnostics_heading => 'ഒരു കണക്ഷൻ പ്രശ്നം മനസ്സിലാക്കുക';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': 'ലഭ്യമാണ്',
-      'pending': 'തയ്യാറാക്കുന്നു',
-      'revoked': 'നീക്കം ചെയ്തു',
-      'expired': 'കാലഹരണപ്പെട്ടു',
-      'other': 'നില ലഭ്യമല്ല',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => 'മുൻഗണന സംരക്ഷിച്ചില്ല';
@@ -1938,9 +1805,6 @@ class AppLocalizationsMl extends AppLocalizations {
   String get locations_automaticSelection => 'സ്വയമേവ തിരഞ്ഞെടുക്കൽ';
 
   @override
-  String get locations_cities => 'നഗരങ്ങൾ';
-
-  @override
   String get locations_servers => 'സെർവറുകൾ';
 
   @override
@@ -2048,9 +1912,6 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get billing_subscribe => 'സബ്‌സ്‌ക്രൈബ് ചെയ്യുക';
-
-  @override
-  String get billing_choosePlan => 'തുടരാൻ ഒരു പ്ലാൻ തിരഞ്ഞെടുക്കുക.';
 
   @override
   String get billing_monthly => 'പ്രതിമാസം';
@@ -2266,10 +2127,6 @@ class AppLocalizationsMl extends AppLocalizations {
       'ഈ വാങ്ങൽ ഇതിനകം ഒരു FuzeVPN അക്കൗണ്ടുമായി ബന്ധിപ്പിച്ചിട്ടുണ്ട്. നിങ്ങളുടെ സബ്‌സ്‌ക്രിപ്‌ഷൻ ആക്‌സസ് ചെയ്യാൻ ആ അക്കൗണ്ടിൽ സൈൻ ഇൻ ചെയ്യുക.';
 
   @override
-  String get guest_signOutWarning =>
-      'അതേ Google Play അക്കൗണ്ട് ഉപയോഗിച്ച് വാങ്ങലുകൾ പുനഃസ്ഥാപിച്ച് നിങ്ങളുടെ സബ്‌സ്‌ക്രിപ്‌ഷൻ വീണ്ടെടുക്കാം.';
-
-  @override
   String get guest_profileUnavailable =>
       'നിങ്ങളുടെ അക്കൗണ്ട് ഇതിനകം ബന്ധിപ്പിച്ചിട്ടുണ്ട്. നിങ്ങളുടെ വിവരങ്ങൾ കാണാനും മാനേജ് ചെയ്യാനും സൈൻ ഇൻ ചെയ്യുക.';
 
@@ -2322,9 +2179,6 @@ class AppLocalizationsMl extends AppLocalizations {
       'നിങ്ങളുടെ VPN സജീവമാക്കാൻ ഒരു സബ്‌സ്‌ക്രിപ്‌ഷൻ തിരഞ്ഞെടുക്കുക.';
 
   @override
-  String get welcome_viewPlans => 'പ്ലാനുകൾ കാണുക';
-
-  @override
   String get google_continue => 'Google ഉപയോഗിച്ച് തുടരുക';
 
   @override
@@ -2374,9 +2228,6 @@ class AppLocalizationsMl extends AppLocalizations {
   String get google_confirmEmail => 'കോഡ് സ്ഥിരീകരിക്കുക';
 
   @override
-  String get google_restart => 'മറ്റൊരു Google അക്കൗണ്ട് തിരഞ്ഞെടുക്കുക';
-
-  @override
   String get google_resume => 'ഈ ശ്രമം പരിശോധിക്കുക';
 
   @override
@@ -2404,9 +2255,6 @@ class AppLocalizationsMl extends AppLocalizations {
       'റദ്ദാക്കൽ സ്ഥിരീകരിക്കാനായില്ല. ഈ സ്ക്രീൻ വിടുന്നതിന് മുമ്പ് വീണ്ടും റദ്ദാക്കാൻ ശ്രമിക്കുക.';
 
   @override
-  String get google_cancelled => 'Google സൈൻ ഇൻ റദ്ദാക്കി.';
-
-  @override
   String get google_selecting => 'നിങ്ങളുടെ Google അക്കൗണ്ട് തിരഞ്ഞെടുക്കുക…';
 
   @override
@@ -2415,10 +2263,6 @@ class AppLocalizationsMl extends AppLocalizations {
   @override
   String get google_emailUnavailable =>
       'സ്ഥിരീകരണ ഇമെയിൽ അയയ്ക്കാനായില്ല. പിന്നീട് വീണ്ടും ശ്രമിക്കുക.';
-
-  @override
-  String get google_emailSent =>
-      'സ്ഥിരീകരണ ഇമെയിൽ അയച്ചു. നിങ്ങളുടെ ഇൻബോക്‌സ് പരിശോധിക്കുക.';
 
   @override
   String get google_rateLimited =>

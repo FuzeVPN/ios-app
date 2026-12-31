@@ -25,7 +25,6 @@
     "nav_connection": "Connessione",
     "nav_locations": "Posizioni",
     "nav_account": "Account",
-    "nav_devices": "Dispositivi",
     "nav_settings": "Impostazioni",
     "action_refresh": "Aggiorna",
     "auth_tab_login": "Accedi",
@@ -83,7 +82,6 @@
     "passwordReset_send": "Invia il link",
     "connection_title": "La tua connessione",
     "connection_subtitle": "Scegli una posizione, poi attiva la VPN.",
-    "connection_prepare": "Pronto per connetterti?",
     "connection_advancedOptions": "Opzioni avanzate",
     "splitTunnel_title": "App fuori dalla VPN",
     "splitTunnel_allInVpn": "Tutte le app usano la VPN.",
@@ -157,12 +155,8 @@
     "status_idle": "Disconnesso",
     "status_idleDetail": "Connetti la VPN per proteggere la tua connessione.",
     "trust_note": "Chiudere l'app non arresta la VPN. Per arrestarla, usa Disconnetti.",
-    "locations_none": "Al momento non è disponibile alcuna posizione.",
     "locations_available": "Scegli la tua prossima posizione.",
     "locations_selected": "Posizione selezionata",
-    "locations_select": "Scegli questa posizione",
-    "locations_lockedTunnel": "Disconnetti la VPN per cambiare posizione.",
-    "locations_lockedMigration": "Attendi il completamento del cambio di posizione.",
     "devices_title": "I tuoi dispositivi",
     "devices_used": "{count} / {limit} dispositivi",
     "devices_refresh": "Aggiorna dispositivi",
@@ -197,10 +191,6 @@
     "theme_light": "Chiaro",
     "theme_dark": "Scuro",
     "language_system": "Lingua del dispositivo",
-    "language_fr": "Français",
-    "language_en": "English",
-    "language_es": "Español",
-    "language_de": "Deutsch",
     "dialog_removeDevice": "Rimuovere questo dispositivo?",
     "dialog_removeCurrent": "Questo dispositivo verrà disconnesso dalla VPN e perderà l’accesso. I dati della sua connessione VPN verranno rimossi dopo la conferma del server.",
     "dialog_removeOther": "L'accesso VPN per “{name}” verrà revocato. Questa operazione non può essere annullata.",
@@ -214,37 +204,15 @@
     "action_update": "Aggiorna",
     "action_signOut": "Esci",
     "notice_close": "Ignora il messaggio",
-    "notice_sessionExpired_title": "Sessione scaduta",
     "notice_sessionExpired_message": "La tua sessione è scaduta. Effettua nuovamente l'accesso.",
-    "notice_connectionFailed_title": "Connessione non riuscita",
     "notice_invalidCredentials_message": "L'indirizzo email o la password non sono corretti.",
-    "notice_emailVerification_title": "Conferma dell'email richiesta",
-    "notice_emailVerification_message": "Conferma il tuo indirizzo email prima di aggiungere un dispositivo VPN.",
-    "notice_rateLimited_title": "Troppi tentativi",
     "notice_deviceLimit_title": "Limite di dispositivi raggiunto",
-    "notice_deviceLimit_message": "Rimuovi un dispositivo esistente prima di aggiungerne un altro.",
-    "notice_identityRenewal_title": "L'identità VPN deve essere rinnovata",
-    "notice_identityRenewal_message": "Questa identità è stata rimossa. Crea una nuova identità locale.",
-    "notice_migrationPending_title": "Cambio di posizione in corso",
-    "notice_migrationPending_message": "È già in corso un cambio di posizione.",
-    "notice_migrationBlocked_title": "Cambio di posizione bloccato",
-    "notice_migrationBlocked_message": "Il cambio di posizione richiede un intervento sul server. Riprova più tardi o contatta l'assistenza.",
     "notice_targetUnavailable_title": "Server temporaneamente non disponibile",
     "notice_targetUnavailable_message": "Questo server è temporaneamente non disponibile.",
-    "notice_networkUnavailable_title": "Connessione Internet non disponibile",
-    "notice_networkUnavailable_message": "Controlla la connessione e riprova.",
     "notice_permissionDenied_title": "Autorizzazione VPN negata",
     "notice_permissionDenied_message": "Avvia nuovamente la connessione e accetta la richiesta di autorizzazione di Android.",
-    "notice_wireguardTimeout_title": "Il server non risponde",
-    "notice_wireguardTimeout_message": "La connessione WireGuard ha impiegato troppo tempo. Riprova o scegli un'altra posizione.",
-    "notice_tlsFailed_title": "Connessione sicura rifiutata",
-    "notice_tlsFailed_message": "Il server non ha accettato la connessione OpenVPN. Riprova. Se il problema persiste, esegui una diagnostica.",
-    "notice_tunRejected_title": "Android ha rifiutato l'interfaccia VPN",
-    "notice_tunRejected_message": "Android ha rifiutato la configurazione di rete richiesta da OpenVPN.",
-    "notice_openvpnStart_title": "OpenVPN non è riuscito ad avviarsi",
     "notice_openvpnStart_message": "Il motore OpenVPN non ha completato l'avvio. Riprova. Se il problema persiste, contatta l'assistenza.",
     "notice_diagnosticCode": "Codice diagnostico: {code}",
-    "notice_generic_title": "Connessione VPN non riuscita",
     "notice_generic_message": "Si è verificato un errore. Riprova più tardi.",
     "notice_controller_title": "{code, select, account_created_email_unavailable{Account creato} password_reset_sent{Richiesta di reimpostazione della password ricevuta} verification_email_sent{Email di verifica inviata} location_migration_pending{Cambio di posizione in corso} vpn_sign_in_required{Accesso richiesto} protocol_unavailable_at_location{Protocollo non disponibile} vpn_permission_denied{Autorizzazione VPN negata} vpn_permission_other_vpn{È attiva un’altra VPN} revoked_identity_device_limit{Limite di dispositivi raggiunto} tunnel_start_unexpected{Impossibile avviare la VPN} flutter_disconnect_timeout{Disconnessione non confermata} flutter_disconnect_unexpected{Impossibile disconnettersi} device_revoked{Dispositivo rimosso} revoke_unexpected{Impossibile rimuovere il dispositivo} identity_renewal_unexpected{Impossibile rinnovare l'identità} openvpn_renewal_unexpected{Impossibile rinnovare OpenVPN} location_migration_blocked{Cambio di posizione bloccato} location_migration_slow{Cambio di posizione ancora in corso} location_migration_conflict{È necessario aggiornare il cambio di posizione} location_migration_verification_failed{Cambio di posizione non confermato} location_migration_device_changed{Dispositivo cambiato durante il cambio di posizione} tunnel_stop_failed{Cambio di posizione non disponibile} device_clock_ahead{Orologio del dispositivo avanti} stealth_preference_unavailable{Stealth non disponibile} stealth_update_required{Aggiornamento necessario per Stealth} other{Operazione non riuscita}}",
     "@notice_controller_title": {
@@ -356,7 +324,6 @@
     "protection_unknown": "Controlla la protezione del sistema",
     "protection_openSettings": "Apri le impostazioni di Android",
     "protection_dialogTitle": "Configura la protezione della rete",
-    "protection_dialogMessage": "Android gestisce la VPN sempre attiva e il blocco delle connessioni al di fuori della VPN. Verifica che FuzeVPN sia selezionata e attiva il blocco nelle impostazioni del sistema.",
     "protection_dialogOpen": "Apri impostazioni",
     "session_systemProtectionNote": "Se Android continua a bloccare il traffico al di fuori della VPN, apri le impostazioni del sistema per controllare o modificare questa protezione.",
     "diagnostics_title": "Diagnostica",
@@ -447,7 +414,6 @@
     "locations_p2pBadge": "P2P consentito",
     "locations_noP2p": "Ancora nessuna posizione P2P",
     "locations_noP2pHint": "Il P2P non è consentito su nessun server al momento.",
-    "locations_results": "{count, plural, one{{count} posizione} other{{count} posizioni}}",
     "locations_noResults": "Nessuna posizione trovata",
     "locations_noResultsHint": "Prova un'altra città o un altro Paese.",
     "locations_noFavorites": "Le tue preferite, sempre a portata di mano",
@@ -464,13 +430,6 @@
     "settings_help": "Hai bisogno di aiuto?",
     "settings_about": "Informazioni su FuzeVPN",
     "diagnostics_heading": "Capire un problema di connessione",
-    "@locations_results": {
-      "placeholders": {
-        "count": {
-          "type": "int"
-        }
-      }
-    },
     "@locations_addFavorite": {
       "placeholders": {
         "name": {
@@ -481,14 +440,6 @@
     "@locations_removeFavorite": {
       "placeholders": {
         "name": {
-          "type": "String"
-        }
-      }
-    },
-    "devices_profileStatus": "{status, select, active{Disponibile} pending{Preparazione} revoked{Rimosso} expired{Scaduto} other{Stato non disponibile}}",
-    "@devices_profileStatus": {
-      "placeholders": {
-        "status": {
           "type": "String"
         }
       }
@@ -555,7 +506,6 @@
       }
     },
     "locations_automaticSelection": "Selezione automatica",
-    "locations_cities": "Città",
     "locations_servers": "Server",
     "locations_viewCities": "Visualizza le città in {name}",
     "@locations_viewCities": {
@@ -635,7 +585,6 @@
     "billing_title": "Fuze Premium",
     "billing_subtitle": "Scegli il tuo abbonamento VPN.",
     "billing_subscribe": "Abbonati",
-    "billing_choosePlan": "Scegli un piano per continuare.",
     "billing_monthly": "Mensile",
     "billing_yearly": "Annuale",
     "billing_continue": "Continua con Google Play",
@@ -702,7 +651,6 @@
     "guest_activationDescription": "Il tuo abbonamento è pronto. Usa la VPN e crea un account quando vuoi.",
     "guest_useVpn": "Usa la mia VPN",
     "guest_loginRequired": "Questo acquisto è già collegato a un account FuzeVPN. Accedi a quell’account per utilizzare il tuo abbonamento.",
-    "guest_signOutWarning": "Puoi recuperare il tuo abbonamento ripristinando gli acquisti con lo stesso account Google Play.",
     "guest_profileUnavailable": "Il tuo account è già collegato. Accedi per visualizzare e gestire i tuoi dati.",
     "billing_acceptance": "Continuando, accetti le Condizioni d’uso e l’Informativa sulla privacy.",
     "guest_verifyEmailReminder": "Conferma il tuo indirizzo email per proteggere l’account. Puoi continuare a usare la VPN.",
@@ -716,7 +664,6 @@
     "guest_claimError": "Impossibile creare il tuo account. Puoi continuare a usare la VPN e riprovare più tardi.",
     "guest_secureStorageError": "Impossibile proteggere la tua sessione su questo dispositivo. Riprova.",
     "guest_premiumRequired": "Scegli un abbonamento per attivare la tua VPN.",
-    "welcome_viewPlans": "Vedi i piani",
     "google_continue": "Continua con Google",
     "google_or": "oppure",
     "google_title": "Il tuo account FuzeVPN",
@@ -732,7 +679,6 @@
     "google_emailInstructions": "Apri l’email di FuzeVPN e inserisci il codice di conferma.",
     "google_emailCode": "Codice di conferma email",
     "google_confirmEmail": "Conferma il codice",
-    "google_restart": "Scegli un altro account Google",
     "google_resume": "Verifica questo tentativo",
     "google_unavailable": "L’accesso Google non è disponibile. Puoi usare email e password.",
     "google_expired": "Questo tentativo è scaduto. Annullalo e ricomincia.",
@@ -740,11 +686,9 @@
     "google_error": "L’accesso Google non è riuscito. Riprova; l’accesso attuale viene mantenuto.",
     "google_uncertain": "Il risultato non è stato confermato. Verifica questo tentativo o annullalo prima di ricominciare.",
     "google_cancelFailed": "L’annullamento non è stato confermato. Riprova ad annullare prima di lasciare questa schermata.",
-    "google_cancelled": "Accesso Google annullato.",
     "google_selecting": "Scegli il tuo account Google…",
     "google_verifying": "Verifica dell’account…",
     "google_emailUnavailable": "Impossibile inviare l’email di conferma. Riprova più tardi.",
-    "google_emailSent": "Email di conferma inviata. Controlla la posta in arrivo.",
     "google_rateLimited": "Attendi prima di riprovare.",
     "google_busy": "Google non è disponibile mentre è in corso un’altra operazione (connessione VPN, account o ospite). Riprova al termine; il tuo accesso attuale viene mantenuto.",
     "google_invalidPassword": "La password FuzeVPN non è corretta. L’account attuale viene mantenuto.",

@@ -87,9 +87,6 @@ class AppLocalizationsFi extends AppLocalizations {
   String get nav_account => 'Tili';
 
   @override
-  String get nav_devices => 'Laitteet';
-
-  @override
   String get nav_settings => 'Asetukset';
 
   @override
@@ -239,9 +236,6 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get connection_subtitle =>
       'Valitse sijainti ja ota sitten VPN käyttöön.';
-
-  @override
-  String get connection_prepare => 'Valmis yhdistämään?';
 
   @override
   String get connection_advancedOptions => 'Lisäasetukset';
@@ -495,24 +489,10 @@ class AppLocalizationsFi extends AppLocalizations {
       'Sovelluksen sulkeminen ei katkaise VPN-yhteyttä. Voit katkaista yhteyden painikkeesta ”Katkaise yhteys”.';
 
   @override
-  String get locations_none => 'Sijainteja ei ole tällä hetkellä saatavilla.';
-
-  @override
   String get locations_available => 'Valitse seuraava sijainti.';
 
   @override
   String get locations_selected => 'Valittu sijainti';
-
-  @override
-  String get locations_select => 'Valitse tämä sijainti';
-
-  @override
-  String get locations_lockedTunnel =>
-      'Katkaise VPN-yhteys vaihtaaksesi sijaintia.';
-
-  @override
-  String get locations_lockedMigration =>
-      'Odota, kunnes sijainnin vaihto on valmis.';
 
   @override
   String get devices_title => 'Laitteesi';
@@ -605,18 +585,6 @@ class AppLocalizationsFi extends AppLocalizations {
   String get language_system => 'Laitteen kieli';
 
   @override
-  String get language_fr => 'Français';
-
-  @override
-  String get language_en => 'English';
-
-  @override
-  String get language_es => 'Español';
-
-  @override
-  String get language_de => 'Deutsch';
-
-  @override
   String get dialog_removeDevice => 'Poistetaanko tämä laite?';
 
   @override
@@ -660,57 +628,15 @@ class AppLocalizationsFi extends AppLocalizations {
   String get notice_close => 'Sulje viesti';
 
   @override
-  String get notice_sessionExpired_title => 'Istunto vanhentui';
-
-  @override
   String get notice_sessionExpired_message =>
       'Istuntosi on vanhentunut. Kirjaudu sisään uudelleen.';
-
-  @override
-  String get notice_connectionFailed_title => 'Yhdistäminen epäonnistui';
 
   @override
   String get notice_invalidCredentials_message =>
       'Sähköpostiosoite tai salasana on virheellinen.';
 
   @override
-  String get notice_emailVerification_title =>
-      'Sähköpostiosoitteen vahvistus vaaditaan';
-
-  @override
-  String get notice_emailVerification_message =>
-      'Vahvista sähköpostiosoitteesi ennen VPN-laitteen lisäämistä.';
-
-  @override
-  String get notice_rateLimited_title => 'Liian monta yritystä';
-
-  @override
   String get notice_deviceLimit_title => 'Laitteiden enimmäismäärä saavutettu';
-
-  @override
-  String get notice_deviceLimit_message =>
-      'Poista jokin nykyinen laite ennen uuden lisäämistä.';
-
-  @override
-  String get notice_identityRenewal_title => 'VPN-identiteetti on uusittava';
-
-  @override
-  String get notice_identityRenewal_message =>
-      'Tämä identiteetti poistettiin. Luo uusi paikallinen identiteetti.';
-
-  @override
-  String get notice_migrationPending_title => 'Sijainnin vaihto on käynnissä';
-
-  @override
-  String get notice_migrationPending_message =>
-      'Sijainnin vaihto on jo käynnissä.';
-
-  @override
-  String get notice_migrationBlocked_title => 'Sijainnin vaihto estetty';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      'Sijainnin vaihto vaatii palvelinpuolen toimenpiteitä. Yritä myöhemmin uudelleen tai ota yhteyttä tukeen.';
 
   @override
   String get notice_targetUnavailable_title =>
@@ -721,43 +647,11 @@ class AppLocalizationsFi extends AppLocalizations {
       'Tämä palvelin ei ole tilapäisesti käytettävissä.';
 
   @override
-  String get notice_networkUnavailable_title =>
-      'Internetyhteys ei ole käytettävissä';
-
-  @override
-  String get notice_networkUnavailable_message =>
-      'Tarkista yhteytesi ja yritä uudelleen.';
-
-  @override
   String get notice_permissionDenied_title => 'VPN-lupa evätty';
 
   @override
   String get notice_permissionDenied_message =>
       'Aloita yhteys uudelleen ja hyväksy Androidin lupapyyntö.';
-
-  @override
-  String get notice_wireguardTimeout_title => 'Palvelin ei vastaa';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'WireGuard-yhteyden muodostaminen kesti liian kauan. Yritä uudelleen tai valitse toinen sijainti.';
-
-  @override
-  String get notice_tlsFailed_title => 'Suojattu yhteys hylättiin';
-
-  @override
-  String get notice_tlsFailed_message =>
-      'Palvelin ei hyväksynyt OpenVPN-yhteyttä. Yritä uudelleen. Jos ongelma jatkuu, suorita diagnostiikka.';
-
-  @override
-  String get notice_tunRejected_title => 'Android hylkäsi VPN-verkkoliitännän';
-
-  @override
-  String get notice_tunRejected_message =>
-      'Android hylkäsi OpenVPN:n pyytämät verkkoasetukset.';
-
-  @override
-  String get notice_openvpnStart_title => 'OpenVPN ei voinut käynnistyä';
 
   @override
   String get notice_openvpnStart_message =>
@@ -767,9 +661,6 @@ class AppLocalizationsFi extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return 'Diagnostiikkakoodi: $code';
   }
-
-  @override
-  String get notice_generic_title => 'VPN-yhteys epäonnistui';
 
   @override
   String get notice_generic_message =>
@@ -1481,10 +1372,6 @@ class AppLocalizationsFi extends AppLocalizations {
   String get protection_dialogTitle => 'Määritä verkkosuojaus';
 
   @override
-  String get protection_dialogMessage =>
-      'Android hallitsee aina päällä olevaa VPN:ää ja VPN:n ulkopuolisten yhteyksien estoa. Tarkista, että FuzeVPN on valittuna, ja ota esto käyttöön järjestelmäasetuksissa.';
-
-  @override
   String get protection_dialogOpen => 'Avaa asetukset';
 
   @override
@@ -1679,17 +1566,6 @@ class AppLocalizationsFi extends AppLocalizations {
       'P2P ei ole tällä hetkellä sallittu millään palvelimella.';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count sijaintia',
-      one: '$count sijainti',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => 'Sijainteja ei löytynyt';
 
   @override
@@ -1742,18 +1618,6 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get diagnostics_heading => 'Yhteysongelman selvittäminen';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': 'Käytettävissä',
-      'pending': 'Valmistellaan',
-      'revoked': 'Poistettu',
-      'expired': 'Vanhentunut',
-      'other': 'Tila ei ole saatavilla',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => 'Asetusta ei tallennettu';
@@ -1933,9 +1797,6 @@ class AppLocalizationsFi extends AppLocalizations {
   String get locations_automaticSelection => 'Automaattinen valinta';
 
   @override
-  String get locations_cities => 'Kaupungit';
-
-  @override
   String get locations_servers => 'Palvelimet';
 
   @override
@@ -2042,9 +1903,6 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get billing_subscribe => 'Tilaa';
-
-  @override
-  String get billing_choosePlan => 'Valitse tilausvaihtoehto jatkaaksesi.';
 
   @override
   String get billing_monthly => 'Kuukausittain';
@@ -2258,10 +2116,6 @@ class AppLocalizationsFi extends AppLocalizations {
       'Tämä osto on jo yhdistetty FuzeVPN-tiliin. Kirjaudu sisään siihen tiliin, jotta pääset tilauksesi käyttöön.';
 
   @override
-  String get guest_signOutWarning =>
-      'Voit saada tilauksesi takaisin palauttamalla ostokset samalla Google Play -tilillä.';
-
-  @override
   String get guest_profileUnavailable =>
       'Tilisi on jo yhdistetty. Kirjaudu sisään, jos haluat nähdä ja hallita tietojasi.';
 
@@ -2314,9 +2168,6 @@ class AppLocalizationsFi extends AppLocalizations {
       'Valitse tilaus, jotta voit aktivoida VPN-yhteyden.';
 
   @override
-  String get welcome_viewPlans => 'Näytä tilausvaihtoehdot';
-
-  @override
   String get google_continue => 'Jatka Googlella';
 
   @override
@@ -2366,9 +2217,6 @@ class AppLocalizationsFi extends AppLocalizations {
   String get google_confirmEmail => 'Vahvista koodi';
 
   @override
-  String get google_restart => 'Valitse toinen Google-tili';
-
-  @override
   String get google_resume => 'Tarkista tämä yritys';
 
   @override
@@ -2396,9 +2244,6 @@ class AppLocalizationsFi extends AppLocalizations {
       'Peruutusta ei voitu vahvistaa. Yritä peruuttaa uudelleen ennen kuin poistut tältä näytöltä.';
 
   @override
-  String get google_cancelled => 'Google-kirjautuminen peruutettiin.';
-
-  @override
   String get google_selecting => 'Valitse Google-tilisi…';
 
   @override
@@ -2407,10 +2252,6 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get google_emailUnavailable =>
       'Vahvistussähköpostia ei voitu lähettää. Yritä myöhemmin uudelleen.';
-
-  @override
-  String get google_emailSent =>
-      'Vahvistussähköposti lähetettiin. Tarkista saapuneet viestit.';
 
   @override
   String get google_rateLimited => 'Odota hetki ennen uutta yritystä.';

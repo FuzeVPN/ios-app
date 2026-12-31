@@ -25,7 +25,6 @@
     "nav_connection": "Muunganisho",
     "nav_locations": "Maeneo",
     "nav_account": "Akaunti",
-    "nav_devices": "Vifaa",
     "nav_settings": "Mipangilio",
     "action_refresh": "Onyesha upya",
     "auth_tab_login": "Ingia",
@@ -83,7 +82,6 @@
     "passwordReset_send": "Tuma kiungo",
     "connection_title": "Muunganisho wako",
     "connection_subtitle": "Chagua eneo, kisha washa VPN yako.",
-    "connection_prepare": "Uko tayari kuunganisha?",
     "connection_advancedOptions": "Chaguo za kina",
     "splitTunnel_title": "Programu zilizo nje ya VPN",
     "splitTunnel_allInVpn": "Programu zote zinatumia VPN.",
@@ -157,12 +155,8 @@
     "status_idle": "Imetenganishwa",
     "status_idleDetail": "Unganisha VPN ili kulinda muunganisho wako.",
     "trust_note": "Kufunga programu hakusimamishi VPN. Ili kuisimamisha, tumia Tenganisha.",
-    "locations_none": "Hakuna maeneo yanayopatikana kwa sasa.",
     "locations_available": "Chagua eneo lako linalofuata.",
     "locations_selected": "Eneo lililochaguliwa",
-    "locations_select": "Chagua eneo hili",
-    "locations_lockedTunnel": "Tenganisha VPN ili kubadilisha eneo.",
-    "locations_lockedMigration": "Subiri mabadiliko ya eneo yakamilike.",
     "devices_title": "Vifaa vyako",
     "devices_used": "Vifaa {count} kati ya {limit}",
     "devices_refresh": "Onyesha upya vifaa",
@@ -197,10 +191,6 @@
     "theme_light": "Mwanga",
     "theme_dark": "Giza",
     "language_system": "Lugha ya kifaa",
-    "language_fr": "Français",
-    "language_en": "English",
-    "language_es": "Español",
-    "language_de": "Deutsch",
     "dialog_removeDevice": "Ondoa kifaa hiki?",
     "dialog_removeCurrent": "Kifaa hiki kitatenganishwa na VPN na kitapoteza ufikiaji. Taarifa za muunganisho wake wa VPN zitafutwa baada ya seva kuthibitisha.",
     "dialog_removeOther": "Ufikiaji wa VPN wa “{name}” utaondolewa. Hatua hii haiwezi kutenduliwa.",
@@ -214,37 +204,15 @@
     "action_update": "Sasisha",
     "action_signOut": "Ondoka",
     "notice_close": "Funga ujumbe",
-    "notice_sessionExpired_title": "Kipindi kimeisha muda",
     "notice_sessionExpired_message": "Kipindi chako kimeisha muda. Ingia tena.",
-    "notice_connectionFailed_title": "Imeshindwa kuunganisha",
     "notice_invalidCredentials_message": "Anwani ya barua pepe au nenosiri si sahihi.",
-    "notice_emailVerification_title": "Uthibitisho wa barua pepe unahitajika",
-    "notice_emailVerification_message": "Thibitisha anwani yako ya barua pepe kabla ya kuongeza kifaa cha VPN.",
-    "notice_rateLimited_title": "Majaribio mengi mno",
     "notice_deviceLimit_title": "Umefikia kikomo cha vifaa",
-    "notice_deviceLimit_message": "Ondoa kifaa kilichopo kabla ya kuongeza kingine.",
-    "notice_identityRenewal_title": "Utambulisho wa VPN unahitaji kufanywa upya",
-    "notice_identityRenewal_message": "Utambulisho huu uliondolewa. Unda utambulisho mpya wa ndani.",
-    "notice_migrationPending_title": "Mabadiliko ya eneo yanaendelea",
-    "notice_migrationPending_message": "Mabadiliko ya eneo tayari yanaendelea.",
-    "notice_migrationBlocked_title": "Mabadiliko ya eneo yamezuiwa",
-    "notice_migrationBlocked_message": "Mabadiliko ya eneo yanahitaji kushughulikiwa kwenye seva. Jaribu tena baadaye au wasiliana na usaidizi.",
     "notice_targetUnavailable_title": "Seva haipatikani kwa muda",
     "notice_targetUnavailable_message": "Seva hii haipatikani kwa muda.",
-    "notice_networkUnavailable_title": "Muunganisho wa intaneti haupatikani",
-    "notice_networkUnavailable_message": "Angalia muunganisho wako kisha ujaribu tena.",
     "notice_permissionDenied_title": "Ruhusa ya VPN imekataliwa",
     "notice_permissionDenied_message": "Anza muunganisho tena kisha ukubali ombi la ruhusa la Android.",
-    "notice_wireguardTimeout_title": "Seva haijibu",
-    "notice_wireguardTimeout_message": "Muunganisho wa WireGuard umechukua muda mrefu mno. Jaribu tena au chagua eneo lingine.",
-    "notice_tlsFailed_title": "Muunganisho salama umekataliwa",
-    "notice_tlsFailed_message": "Seva haikukubali muunganisho wa OpenVPN. Jaribu tena. Tatizo likiendelea, endesha uchunguzi.",
-    "notice_tunRejected_title": "Android imekataa kiolesura cha VPN",
-    "notice_tunRejected_message": "Android imekataa usanidi wa mtandao ulioombwa na OpenVPN.",
-    "notice_openvpnStart_title": "OpenVPN haikuweza kuanza",
     "notice_openvpnStart_message": "Injini ya OpenVPN haikuweza kuanza kikamilifu. Jaribu tena. Tatizo likiendelea, wasiliana na usaidizi.",
     "notice_diagnosticCode": "Msimbo wa uchunguzi: {code}",
-    "notice_generic_title": "Imeshindwa kuunganisha VPN",
     "notice_generic_message": "Hitilafu imetokea. Jaribu tena baadaye.",
     "notice_controller_title": "{code, select, account_created_email_unavailable{Akaunti imeundwa} password_reset_sent{Ombi la kuweka upya nenosiri limepokelewa} verification_email_sent{Barua pepe ya uthibitisho imetumwa} location_migration_pending{Mabadiliko ya eneo yanaendelea} vpn_sign_in_required{Kuingia kunahitajika} protocol_unavailable_at_location{Itifaki haipatikani} vpn_permission_denied{Ruhusa ya VPN imekataliwa} vpn_permission_other_vpn{VPN nyingine inatumika} revoked_identity_device_limit{Umefikia kikomo cha vifaa} tunnel_start_unexpected{VPN haikuweza kuanza} flutter_disconnect_timeout{Kutenganishwa hakujathibitishwa} flutter_disconnect_unexpected{Imeshindwa kutenganisha} device_revoked{Kifaa kimeondolewa} revoke_unexpected{Imeshindwa kuondoa kifaa} identity_renewal_unexpected{Imeshindwa kufanya upya utambulisho} openvpn_renewal_unexpected{Imeshindwa kufanya upya OpenVPN} location_migration_blocked{Mabadiliko ya eneo yamezuiwa} location_migration_slow{Mabadiliko ya eneo bado yanaendelea} location_migration_conflict{Mabadiliko ya eneo yanahitaji kuonyeshwa upya} location_migration_verification_failed{Mabadiliko ya eneo hayajathibitishwa} location_migration_device_changed{Kifaa kimebadilika wakati wa mabadiliko ya eneo} tunnel_stop_failed{Mabadiliko ya eneo hayapatikani} device_clock_ahead{Saa ya kifaa iko mbele} stealth_preference_unavailable{Stealth haipatikani} stealth_update_required{Stealth inahitaji sasisho} other{Operesheni imeshindwa}}",
     "@notice_controller_title": {
@@ -356,7 +324,6 @@
     "protection_unknown": "Angalia ulinzi wa mfumo",
     "protection_openSettings": "Fungua mipangilio ya Android",
     "protection_dialogTitle": "Sanidi ulinzi wa mtandao",
-    "protection_dialogMessage": "Android hudhibiti VPN ya kila wakati na kuzuia miunganisho bila VPN. Hakikisha FuzeVPN imechaguliwa kisha uwashe kuzuia kwenye mipangilio ya mfumo.",
     "protection_dialogOpen": "Fungua mipangilio",
     "session_systemProtectionNote": "Ikiwa Android bado inazuia trafiki nje ya VPN, fungua mipangilio ya mfumo ili kuangalia au kubadilisha ulinzi huu.",
     "diagnostics_title": "Uchunguzi",
@@ -447,7 +414,6 @@
     "locations_p2pBadge": "P2P inaruhusiwa",
     "locations_noP2p": "Bado hakuna maeneo ya P2P",
     "locations_noP2pHint": "Kwa sasa P2P hairuhusiwi kwenye seva yoyote.",
-    "locations_results": "{count, plural, one{Eneo {count}} other{Maeneo {count}}}",
     "locations_noResults": "Hakuna eneo lililopatikana",
     "locations_noResultsHint": "Jaribu mji au nchi nyingine.",
     "locations_noFavorites": "Vipendwa vyako, mkononi mwako",
@@ -464,13 +430,6 @@
     "settings_help": "Unahitaji msaada?",
     "settings_about": "Kuhusu FuzeVPN",
     "diagnostics_heading": "Elewa tatizo la muunganisho",
-    "@locations_results": {
-      "placeholders": {
-        "count": {
-          "type": "int"
-        }
-      }
-    },
     "@locations_addFavorite": {
       "placeholders": {
         "name": {
@@ -481,14 +440,6 @@
     "@locations_removeFavorite": {
       "placeholders": {
         "name": {
-          "type": "String"
-        }
-      }
-    },
-    "devices_profileStatus": "{status, select, active{Inapatikana} pending{Inajiandaa} revoked{Imeondolewa} expired{Imeisha muda} other{Hali haipatikani}}",
-    "@devices_profileStatus": {
-      "placeholders": {
-        "status": {
           "type": "String"
         }
       }
@@ -555,7 +506,6 @@
       }
     },
     "locations_automaticSelection": "Uchaguzi wa kiotomatiki",
-    "locations_cities": "Miji",
     "locations_servers": "Seva",
     "locations_viewCities": "Tazama miji ya {name}",
     "@locations_viewCities": {
@@ -635,7 +585,6 @@
     "billing_title": "Fuze Premium",
     "billing_subtitle": "Chagua usajili wako wa VPN.",
     "billing_subscribe": "Jisajili",
-    "billing_choosePlan": "Chagua mpango ili kuendelea.",
     "billing_monthly": "Kila mwezi",
     "billing_yearly": "Kila mwaka",
     "billing_continue": "Endelea na Google Play",
@@ -702,7 +651,6 @@
     "guest_activationDescription": "Usajili wako uko tayari. Tumia VPN yako na uunde akaunti wakati wowote unapopenda.",
     "guest_useVpn": "Tumia VPN yangu",
     "guest_loginRequired": "Ununuzi huu tayari umeunganishwa na akaunti ya FuzeVPN. Ingia kwenye akaunti hiyo ili kupata usajili wako.",
-    "guest_signOutWarning": "Unaweza kupata tena usajili wako kwa kurejesha manunuzi ukitumia akaunti ile ile ya Google Play.",
     "guest_profileUnavailable": "Akaunti yako tayari imeunganishwa. Ingia ili kuona na kudhibiti maelezo yako.",
     "billing_acceptance": "Kwa kuendelea, unakubali Masharti ya matumizi na Sera ya faragha.",
     "guest_verifyEmailReminder": "Thibitisha anwani yako ya barua pepe ili kulinda akaunti yako. Unaweza kuendelea kutumia VPN yako.",
@@ -716,7 +664,6 @@
     "guest_claimError": "Akaunti yako haikuweza kuundwa. Unaweza kuendelea kutumia VPN yako na kujaribu tena baadaye.",
     "guest_secureStorageError": "Kipindi chako hakikuweza kulindwa kwenye kifaa hiki. Jaribu tena.",
     "guest_premiumRequired": "Chagua usajili ili kuwasha VPN yako.",
-    "welcome_viewPlans": "Tazama mipango",
     "google_continue": "Endelea na Google",
     "google_or": "au",
     "google_title": "Akaunti yako ya FuzeVPN",
@@ -732,7 +679,6 @@
     "google_emailInstructions": "Fungua barua pepe ya FuzeVPN kisha uweke msimbo wa uthibitisho.",
     "google_emailCode": "Msimbo wa uthibitisho wa barua pepe",
     "google_confirmEmail": "Thibitisha msimbo",
-    "google_restart": "Chagua akaunti nyingine ya Google",
     "google_resume": "Kagua jaribio hili",
     "google_unavailable": "Kuingia kwa Google hakupatikani. Unaweza kutumia barua pepe na nenosiri.",
     "google_expired": "Jaribio hili limeisha muda. Ghairi kisha uanze upya.",
@@ -740,11 +686,9 @@
     "google_error": "Kuingia kwa Google kumeshindwa. Jaribu tena; ufikiaji wako wa sasa umehifadhiwa.",
     "google_uncertain": "Matokeo hayakuweza kuthibitishwa. Kagua jaribio hili au ghairi kabla ya kuanza upya.",
     "google_cancelFailed": "Kughairi hakukuweza kuthibitishwa. Jaribu kughairi tena kabla ya kuondoka kwenye skrini hii.",
-    "google_cancelled": "Kuingia kwa Google kumeghairiwa.",
     "google_selecting": "Chagua akaunti yako ya Google…",
     "google_verifying": "Inakagua akaunti yako…",
     "google_emailUnavailable": "Barua pepe ya uthibitisho haikuweza kutumwa. Jaribu tena baadaye.",
-    "google_emailSent": "Barua pepe ya uthibitisho imetumwa. Angalia kikasha chako.",
     "google_rateLimited": "Tafadhali subiri kabla ya kujaribu tena.",
     "google_busy": "Google haipatikani wakati operesheni nyingine inaendelea (muunganisho wa VPN, akaunti au mgeni). Jaribu tena ikishakamilika; ufikiaji wako wa sasa umehifadhiwa.",
     "google_invalidPassword": "Nenosiri la FuzeVPN si sahihi. Akaunti yako ya sasa imehifadhiwa.",

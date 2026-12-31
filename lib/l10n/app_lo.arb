@@ -23,7 +23,6 @@
   "nav_connection": "ການເຊື່ອມຕໍ່",
   "nav_locations": "ສະຖານທີ່",
   "nav_account": "ບັນຊີ",
-  "nav_devices": "ອຸປະກອນ",
   "nav_settings": "ການຕັ້ງຄ່າ",
   "action_refresh": "ໂຫຼດໃໝ່",
   "auth_tab_login": "ເຂົ້າສູ່ລະບົບ",
@@ -81,7 +80,6 @@
   "passwordReset_send": "ສົ່ງລິ້ງ",
   "connection_title": "ການເຊື່ອມຕໍ່ຂອງທ່ານ",
   "connection_subtitle": "ເລືອກສະຖານທີ່, ແລ້ວເປີດ VPN ຂອງທ່ານ.",
-  "connection_prepare": "ພ້ອມເຊື່ອມຕໍ່ບໍ?",
   "connection_advancedOptions": "ຕົວເລືອກຂັ້ນສູງ",
   "splitTunnel_title": "ແອັບທີ່ຢູ່ນອກ VPN",
   "splitTunnel_allInVpn": "ແອັບທັງໝົດໃຊ້ VPN.",
@@ -155,12 +153,8 @@
   "status_idle": "ຕັດການເຊື່ອມຕໍ່ແລ້ວ",
   "status_idleDetail": "ເຊື່ອມຕໍ່ VPN ເພື່ອປົກປ້ອງການເຊື່ອມຕໍ່ຂອງທ່ານ.",
   "trust_note": "ການປິດແອັບບໍ່ໄດ້ຢຸດ VPN. ເພື່ອຢຸດ, ກະລຸນາໃຊ້ປຸ່ມຕັດການເຊື່ອມຕໍ່.",
-  "locations_none": "ຕອນນີ້ບໍ່ມີສະຖານທີ່ທີ່ພ້ອມໃຊ້ງານ.",
   "locations_available": "ເລືອກສະຖານທີ່ຕໍ່ໄປຂອງທ່ານ.",
   "locations_selected": "ສະຖານທີ່ທີ່ເລືອກ",
-  "locations_select": "ເລືອກສະຖານທີ່ນີ້",
-  "locations_lockedTunnel": "ກະລຸນາຕັດການເຊື່ອມຕໍ່ VPN ເພື່ອປ່ຽນສະຖານທີ່.",
-  "locations_lockedMigration": "ກະລຸນາລໍຖ້າໃຫ້ການປ່ຽນສະຖານທີ່ສຳເລັດກ່ອນ.",
   "devices_title": "ອຸປະກອນຂອງທ່ານ",
   "devices_used": "{count} / {limit} ອຸປະກອນ",
   "devices_refresh": "ໂຫຼດອຸປະກອນໃໝ່",
@@ -195,10 +189,6 @@
   "theme_light": "ສະຫວ່າງ",
   "theme_dark": "ມືດ",
   "language_system": "ພາສາຂອງອຸປະກອນ",
-  "language_fr": "Français",
-  "language_en": "English",
-  "language_es": "Español",
-  "language_de": "Deutsch",
   "dialog_removeDevice": "ລຶບອຸປະກອນນີ້ອອກບໍ?",
   "dialog_removeCurrent": "ອຸປະກອນນີ້ຈະຖືກຕັດການເຊື່ອມຕໍ່ຈາກ VPN ແລະ ສູນເສຍການເຂົ້າເຖິງ. ຂໍ້ມູນການເຊື່ອມຕໍ່ VPN ຂອງມັນຈະຖືກລຶບອອກຫຼັງຈາກເຊີບເວີຢືນຢັນ.",
   "dialog_removeOther": "ການເຂົ້າເຖິງ VPN ຂອງ “{name}” ຈະຖືກເພີກຖອນ. ການກະທຳນີ້ບໍ່ສາມາດຍົກເລີກໄດ້.",
@@ -212,37 +202,15 @@
   "action_update": "ອັບເດດ",
   "action_signOut": "ອອກຈາກລະບົບ",
   "notice_close": "ປິດຂໍ້ຄວາມ",
-  "notice_sessionExpired_title": "ເຊດຊັນໝົດອາຍຸ",
   "notice_sessionExpired_message": "ເຊດຊັນຂອງທ່ານໝົດອາຍຸແລ້ວ. ກະລຸນາເຂົ້າສູ່ລະບົບອີກຄັ້ງ.",
-  "notice_connectionFailed_title": "ການເຊື່ອມຕໍ່ລົ້ມເຫຼວ",
   "notice_invalidCredentials_message": "ທີ່ຢູ່ອີເມວ ຫຼື ລະຫັດຜ່ານບໍ່ຖືກຕ້ອງ.",
-  "notice_emailVerification_title": "ຕ້ອງຢືນຢັນອີເມວ",
-  "notice_emailVerification_message": "ກະລຸນາຢືນຢັນທີ່ຢູ່ອີເມວຂອງທ່ານ ກ່ອນເພີ່ມອຸປະກອນ VPN.",
-  "notice_rateLimited_title": "ພະຍາຍາມຫຼາຍເກີນໄປ",
   "notice_deviceLimit_title": "ຮອດຂີດຈຳກັດອຸປະກອນແລ້ວ",
-  "notice_deviceLimit_message": "ກະລຸນາລຶບອຸປະກອນທີ່ມີຢູ່ອອກກ່ອນເພີ່ມອຸປະກອນອື່ນ.",
-  "notice_identityRenewal_title": "ຕ້ອງຕໍ່ອາຍຸຕົວຕົນ VPN",
-  "notice_identityRenewal_message": "ຕົວຕົນນີ້ຖືກລຶບອອກແລ້ວ. ກະລຸນາສ້າງຕົວຕົນໃນເຄື່ອງໃໝ່.",
-  "notice_migrationPending_title": "ກຳລັງປ່ຽນສະຖານທີ່",
-  "notice_migrationPending_message": "ມີການປ່ຽນສະຖານທີ່ກຳລັງດຳເນີນຢູ່ແລ້ວ.",
-  "notice_migrationBlocked_title": "ການປ່ຽນສະຖານທີ່ຖືກບລັອກ",
-  "notice_migrationBlocked_message": "ການປ່ຽນສະຖານທີ່ຕ້ອງໃຫ້ເຊີບເວີແກ້ໄຂ. ກະລຸນາລອງໃໝ່ໃນພາຍຫຼັງ ຫຼື ຕິດຕໍ່ຝ່າຍສະໜັບສະໜູນ.",
   "notice_targetUnavailable_title": "ເຊີບເວີບໍ່ພ້ອມໃຊ້ງານຊົ່ວຄາວ",
   "notice_targetUnavailable_message": "ເຊີບເວີນີ້ບໍ່ພ້ອມໃຊ້ງານຊົ່ວຄາວ.",
-  "notice_networkUnavailable_title": "ບໍ່ມີການເຊື່ອມຕໍ່ອິນເຕີເນັດ",
-  "notice_networkUnavailable_message": "ກະລຸນາກວດສອບການເຊື່ອມຕໍ່ຂອງທ່ານ ແລ້ວລອງໃໝ່.",
   "notice_permissionDenied_title": "ການອະນຸຍາດ VPN ຖືກປະຕິເສດ",
   "notice_permissionDenied_message": "ກະລຸນາເລີ່ມການເຊື່ອມຕໍ່ໃໝ່ ແລະ ຍອມຮັບຄຳຂໍອະນຸຍາດຂອງ Android.",
-  "notice_wireguardTimeout_title": "ເຊີບເວີບໍ່ຕອບສະໜອງ",
-  "notice_wireguardTimeout_message": "ການເຊື່ອມຕໍ່ WireGuard ໃຊ້ເວລາດົນເກີນໄປ. ກະລຸນາລອງໃໝ່ ຫຼື ເລືອກສະຖານທີ່ອື່ນ.",
-  "notice_tlsFailed_title": "ການເຊື່ອມຕໍ່ທີ່ປອດໄພຖືກປະຕິເສດ",
-  "notice_tlsFailed_message": "ເຊີບເວີບໍ່ໄດ້ຍອມຮັບການເຊື່ອມຕໍ່ OpenVPN. ກະລຸນາລອງໃໝ່. ຖ້າບັນຫາຍັງຄົງຢູ່, ກະລຸນາເລີ່ມການວິນິດໄສ.",
-  "notice_tunRejected_title": "Android ປະຕິເສດອິນເຕີເຟດ VPN",
-  "notice_tunRejected_message": "Android ປະຕິເສດການຕັ້ງຄ່າເຄືອຂ່າຍທີ່ OpenVPN ຮ້ອງຂໍ.",
-  "notice_openvpnStart_title": "ບໍ່ສາມາດເລີ່ມ OpenVPN ໄດ້",
   "notice_openvpnStart_message": "ເຄື່ອງຈັກ OpenVPN ເລີ່ມເຮັດວຽກບໍ່ສຳເລັດ. ກະລຸນາລອງໃໝ່. ຖ້າບັນຫາຍັງຄົງຢູ່, ກະລຸນາຕິດຕໍ່ຝ່າຍສະໜັບສະໜູນ.",
   "notice_diagnosticCode": "ລະຫັດວິນິດໄສ: {code}",
-  "notice_generic_title": "ການເຊື່ອມຕໍ່ VPN ລົ້ມເຫຼວ",
   "notice_generic_message": "ເກີດຂໍ້ຜິດພາດ. ກະລຸນາລອງໃໝ່ໃນພາຍຫຼັງ.",
   "notice_controller_title": "{code, select, account_created_email_unavailable{ສ້າງບັນຊີແລ້ວ} password_reset_sent{ໄດ້ຮັບຄຳຂໍຕັ້ງລະຫັດຜ່ານໃໝ່ແລ້ວ} verification_email_sent{ສົ່ງອີເມວຢືນຢັນແລ້ວ} location_migration_pending{ກຳລັງປ່ຽນສະຖານທີ່} vpn_sign_in_required{ຕ້ອງເຂົ້າສູ່ລະບົບ} protocol_unavailable_at_location{ໂປຣໂຕຄໍບໍ່ພ້ອມໃຊ້ງານ} vpn_permission_denied{ການອະນຸຍາດ VPN ຖືກປະຕິເສດ} vpn_permission_other_vpn{ມີ VPN ອື່ນກຳລັງເຮັດວຽກຢູ່} revoked_identity_device_limit{ຮອດຂີດຈຳກັດອຸປະກອນແລ້ວ} tunnel_start_unexpected{ບໍ່ສາມາດເລີ່ມ VPN ໄດ້} flutter_disconnect_timeout{ຍັງບໍ່ໄດ້ຢືນຢັນການຕັດການເຊື່ອມຕໍ່} flutter_disconnect_unexpected{ບໍ່ສາມາດຕັດການເຊື່ອມຕໍ່ໄດ້} device_revoked{ລຶບອຸປະກອນແລ້ວ} revoke_unexpected{ບໍ່ສາມາດລຶບອຸປະກອນໄດ້} identity_renewal_unexpected{ບໍ່ສາມາດຕໍ່ອາຍຸຕົວຕົນໄດ້} openvpn_renewal_unexpected{ບໍ່ສາມາດຕໍ່ອາຍຸ OpenVPN ໄດ້} location_migration_blocked{ການປ່ຽນສະຖານທີ່ຖືກບລັອກ} location_migration_slow{ການປ່ຽນສະຖານທີ່ຍັງດຳເນີນຢູ່} location_migration_conflict{ການປ່ຽນສະຖານທີ່ຕ້ອງໂຫຼດໃໝ່} location_migration_verification_failed{ຍັງບໍ່ໄດ້ຢືນຢັນການປ່ຽນສະຖານທີ່} location_migration_device_changed{ອຸປະກອນປ່ຽນແປງໃນລະຫວ່າງການປ່ຽນສະຖານທີ່} tunnel_stop_failed{ການປ່ຽນສະຖານທີ່ບໍ່ພ້ອມໃຊ້ງານ} device_clock_ahead{ໂມງຂອງອຸປະກອນໄວເກີນໄປ} stealth_preference_unavailable{Stealth ບໍ່ພ້ອມໃຊ້ງານ} stealth_update_required{ຕ້ອງອັບເດດເພື່ອໃຊ້ Stealth} other{ການດຳເນີນການລົ້ມເຫຼວ}}",
   "@notice_controller_title": {
@@ -354,7 +322,6 @@
   "protection_unknown": "ກວດສອບການປົກປ້ອງລະບົບ",
   "protection_openSettings": "ເປີດການຕັ້ງຄ່າ Android",
   "protection_dialogTitle": "ຕັ້ງຄ່າການປົກປ້ອງເຄືອຂ່າຍ",
-  "protection_dialogMessage": "Android ຈັດການ VPN ເປີດຕະຫຼອດເວລາ ແລະ ການບລັອກການເຊື່ອມຕໍ່ນອກ VPN. ກະລຸນາກວດສອບວ່າ FuzeVPN ຖືກເລືອກຢູ່ ແລະ ເປີດການບລັອກໃນການຕັ້ງຄ່າລະບົບ.",
   "protection_dialogOpen": "ເປີດການຕັ້ງຄ່າ",
   "session_systemProtectionNote": "ຫາກ Android ຍັງບລັອກທຣາຟິກນອກ VPN ຢູ່, ກະລຸນາເປີດການຕັ້ງຄ່າລະບົບເພື່ອກວດສອບ ຫຼື ປ່ຽນການປົກປ້ອງນີ້.",
   "diagnostics_title": "ການວິນິດໄສ",
@@ -445,7 +412,6 @@
   "locations_p2pBadge": "ອະນຸຍາດ P2P",
   "locations_noP2p": "ຍັງບໍ່ມີສະຖານທີ່ P2P",
   "locations_noP2pHint": "ຕອນນີ້ບໍ່ມີເຊີບເວີໃດອະນຸຍາດ P2P.",
-  "locations_results": "{count, plural, other{{count} ສະຖານທີ່}}",
   "locations_noResults": "ບໍ່ພົບສະຖານທີ່",
   "locations_noResultsHint": "ລອງຄົ້ນຫາເມືອງ ຫຼື ປະເທດອື່ນ.",
   "locations_noFavorites": "ລາຍການທີ່ມັກຂອງທ່ານ ຢູ່ໃກ້ມືສະເໝີ",
@@ -462,13 +428,6 @@
   "settings_help": "ຕ້ອງການຄວາມຊ່ວຍເຫຼືອບໍ?",
   "settings_about": "ກ່ຽວກັບ FuzeVPN",
   "diagnostics_heading": "ເຂົ້າໃຈບັນຫາການເຊື່ອມຕໍ່",
-  "@locations_results": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "@locations_addFavorite": {
     "placeholders": {
       "name": {
@@ -479,14 +438,6 @@
   "@locations_removeFavorite": {
     "placeholders": {
       "name": {
-        "type": "String"
-      }
-    }
-  },
-  "devices_profileStatus": "{status, select, active{ພ້ອມໃຊ້ງານ} pending{ກຳລັງກຽມ} revoked{ຖືກລຶບອອກແລ້ວ} expired{ໝົດອາຍຸແລ້ວ} other{ບໍ່ມີຂໍ້ມູນສະຖານະ}}",
-  "@devices_profileStatus": {
-    "placeholders": {
-      "status": {
         "type": "String"
       }
     }
@@ -553,7 +504,6 @@
     }
   },
   "locations_automaticSelection": "ເລືອກອັດຕະໂນມັດ",
-  "locations_cities": "ເມືອງ",
   "locations_servers": "ເຊີບເວີ",
   "locations_viewCities": "ເບິ່ງເມືອງໃນ {name}",
   "@locations_viewCities": {
@@ -633,7 +583,6 @@
   "billing_title": "Fuze Premium",
   "billing_subtitle": "ເລືອກການສະໝັກໃຊ້ງານ VPN ຂອງທ່ານ.",
   "billing_subscribe": "ສະໝັກໃຊ້ງານ",
-  "billing_choosePlan": "ເລືອກແຜນເພື່ອດຳເນີນການຕໍ່.",
   "billing_monthly": "ລາຍເດືອນ",
   "billing_yearly": "ລາຍປີ",
   "billing_continue": "ສືບຕໍ່ດ້ວຍ Google Play",
@@ -700,7 +649,6 @@
   "guest_activationDescription": "ການສະໝັກໃຊ້ງານຂອງທ່ານພ້ອມແລ້ວ. ທ່ານສາມາດໃຊ້ VPN ແລະ ສ້າງບັນຊີເມື່ອໃດກໍໄດ້ທີ່ທ່ານຕ້ອງການ.",
   "guest_useVpn": "ໃຊ້ VPN ຂອງຂ້ອຍ",
   "guest_loginRequired": "ການຊື້ນີ້ເຊື່ອມໂຍງກັບບັນຊີ FuzeVPN ແລ້ວ. ກະລຸນາເຂົ້າສູ່ລະບົບບັນຊີນັ້ນເພື່ອເຂົ້າເຖິງການສະໝັກໃຊ້ງານຂອງທ່ານ.",
-  "guest_signOutWarning": "ທ່ານສາມາດກູ້ຄືນການສະໝັກໃຊ້ງານໄດ້ໂດຍກູ້ຄືນການຊື້ດ້ວຍບັນຊີ Google Play ດຽວກັນ.",
   "guest_profileUnavailable": "ບັນຊີຂອງທ່ານເຊື່ອມໂຍງແລ້ວ. ກະລຸນາເຂົ້າສູ່ລະບົບເພື່ອເບິ່ງ ແລະ ຈັດການຂໍ້ມູນຂອງທ່ານ.",
   "billing_acceptance": "ເມື່ອສືບຕໍ່, ທ່ານຍອມຮັບເງື່ອນໄຂການໃຊ້ງານ ແລະ ນະໂຍບາຍຄວາມເປັນສ່ວນຕົວ.",
   "guest_verifyEmailReminder": "ກະລຸນາຢືນຢັນທີ່ຢູ່ອີເມວຂອງທ່ານເພື່ອຮັກສາຄວາມປອດໄພບັນຊີ. ທ່ານສາມາດສືບຕໍ່ໃຊ້ VPN ໄດ້.",
@@ -714,7 +662,6 @@
   "guest_claimError": "ບໍ່ສາມາດສ້າງບັນຊີຂອງທ່ານໄດ້. ທ່ານສາມາດສືບຕໍ່ໃຊ້ VPN ແລະ ລອງໃໝ່ໃນພາຍຫຼັງ.",
   "guest_secureStorageError": "ບໍ່ສາມາດຮັກສາຄວາມປອດໄພເຊດຊັນຂອງທ່ານໃນອຸປະກອນນີ້ໄດ້. ກະລຸນາລອງໃໝ່.",
   "guest_premiumRequired": "ເລືອກການສະໝັກໃຊ້ງານເພື່ອເປີດໃຊ້ VPN ຂອງທ່ານ.",
-  "welcome_viewPlans": "ເບິ່ງແຜນ",
   "google_continue": "ສືບຕໍ່ດ້ວຍ Google",
   "google_or": "ຫຼື",
   "google_title": "ບັນຊີ FuzeVPN ຂອງທ່ານ",
@@ -730,7 +677,6 @@
   "google_emailInstructions": "ເປີດອີເມວຈາກ FuzeVPN ແລ້ວປ້ອນລະຫັດຢືນຢັນ.",
   "google_emailCode": "ລະຫັດຢືນຢັນທາງອີເມວ",
   "google_confirmEmail": "ຢືນຢັນລະຫັດ",
-  "google_restart": "ເລືອກບັນຊີ Google ອື່ນ",
   "google_resume": "ກວດສອບການພະຍາຍາມນີ້",
   "google_unavailable": "ການເຂົ້າສູ່ລະບົບດ້ວຍ Google ບໍ່ພ້ອມໃຊ້ງານ. ທ່ານສາມາດໃຊ້ອີເມວ ແລະ ລະຫັດຜ່ານໄດ້.",
   "google_expired": "ການພະຍາຍາມນີ້ໝົດອາຍຸແລ້ວ. ກະລຸນາຍົກເລີກ ແລ້ວເລີ່ມໃໝ່.",
@@ -738,11 +684,9 @@
   "google_error": "ການເຂົ້າສູ່ລະບົບດ້ວຍ Google ລົ້ມເຫຼວ. ກະລຸນາລອງໃໝ່. ການເຂົ້າເຖິງປັດຈຸບັນຂອງທ່ານຍັງຄົງຢູ່.",
   "google_uncertain": "ບໍ່ສາມາດຢືນຢັນຜົນໄດ້. ກະລຸນາກວດສອບການພະຍາຍາມນີ້ ຫຼື ຍົກເລີກກ່ອນເລີ່ມໃໝ່.",
   "google_cancelFailed": "ບໍ່ສາມາດຢືນຢັນການຍົກເລີກໄດ້. ກະລຸນາລອງຍົກເລີກອີກຄັ້ງກ່ອນອອກຈາກໜ້ານີ້.",
-  "google_cancelled": "ຍົກເລີກການເຂົ້າສູ່ລະບົບດ້ວຍ Google ແລ້ວ.",
   "google_selecting": "ເລືອກບັນຊີ Google ຂອງທ່ານ…",
   "google_verifying": "ກຳລັງກວດສອບບັນຊີຂອງທ່ານ…",
   "google_emailUnavailable": "ບໍ່ສາມາດສົ່ງອີເມວຢືນຢັນໄດ້. ກະລຸນາລອງໃໝ່ໃນພາຍຫຼັງ.",
-  "google_emailSent": "ສົ່ງອີເມວຢືນຢັນແລ້ວ. ກະລຸນາກວດສອບກ່ອງຈົດໝາຍຂອງທ່ານ.",
   "google_rateLimited": "ກະລຸນາລໍຖ້າກ່ອນລອງໃໝ່.",
   "google_busy": "Google ບໍ່ພ້ອມໃຊ້ງານໃນຂະນະທີ່ມີການດຳເນີນການອື່ນຢູ່ (ການເຊື່ອມຕໍ່ VPN, ບັນຊີ ຫຼື ແຂກ). ກະລຸນາລອງໃໝ່ເມື່ອການດຳເນີນການນັ້ນສຳເລັດແລ້ວ. ການເຂົ້າເຖິງປັດຈຸບັນຂອງທ່ານຍັງຄົງຢູ່.",
   "google_invalidPassword": "ລະຫັດຜ່ານ FuzeVPN ບໍ່ຖືກຕ້ອງ. ບັນຊີປັດຈຸບັນຂອງທ່ານຍັງຄົງຢູ່.",

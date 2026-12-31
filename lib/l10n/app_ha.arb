@@ -23,7 +23,6 @@
   "nav_connection": "Haɗi",
   "nav_locations": "Wurare",
   "nav_account": "Asusu",
-  "nav_devices": "Na’urori",
   "nav_settings": "Saituna",
   "action_refresh": "Sabunta",
   "auth_tab_login": "Shiga asusu",
@@ -81,7 +80,6 @@
   "passwordReset_send": "Aika hanyar haɗi",
   "connection_title": "Haɗinku",
   "connection_subtitle": "Ku zaɓi wuri, sannan ku kunna VPN ɗinku.",
-  "connection_prepare": "Kuna shirye ku haɗa?",
   "connection_advancedOptions": "Zaɓuɓɓukan ci gaba",
   "splitTunnel_title": "Manhajoji a wajen VPN",
   "splitTunnel_allInVpn": "Duk manhajoji suna amfani da VPN.",
@@ -155,12 +153,8 @@
   "status_idle": "An katse haɗi",
   "status_idleDetail": "Ku haɗa VPN don kare haɗinku.",
   "trust_note": "Rufe manhajar ba ya katse VPN. Don katse shi, ku yi amfani da Katse haɗi.",
-  "locations_none": "Babu wurare da ake samu a yanzu.",
   "locations_available": "Ku zaɓi wuri na gaba.",
   "locations_selected": "Wurin da aka zaɓa",
-  "locations_select": "Zaɓi wannan wuri",
-  "locations_lockedTunnel": "Ku katse VPN don canza wuri.",
-  "locations_lockedMigration": "Ku jira canjin wuri ya kammala.",
   "devices_title": "Na’urorinku",
   "devices_used": "Na’urori {count} / {limit}",
   "devices_refresh": "Sabunta na’urori",
@@ -195,10 +189,6 @@
   "theme_light": "Haske",
   "theme_dark": "Duhu",
   "language_system": "Harshen na’ura",
-  "language_fr": "Français",
-  "language_en": "English",
-  "language_es": "Español",
-  "language_de": "Deutsch",
   "dialog_removeDevice": "Cire wannan na’ura?",
   "dialog_removeCurrent": "Wannan na’ura za ta katse haɗi da VPN kuma ta rasa damar shiga. Za a share bayanan haɗin VPN ɗinta bayan sabar ta tabbatar.",
   "dialog_removeOther": "Za a soke damar shiga VPN ga “{name}”. Ba za a iya warware wannan ba.",
@@ -212,37 +202,15 @@
   "action_update": "Sabunta",
   "action_signOut": "Fita daga asusu",
   "notice_close": "Rufe saƙon",
-  "notice_sessionExpired_title": "Zaman shiga ya ƙare",
   "notice_sessionExpired_message": "Zaman shiganku ya ƙare. Ku sake shiga asusu.",
-  "notice_connectionFailed_title": "Haɗi ya gaza",
   "notice_invalidCredentials_message": "Adireshin imel ko kalmar sirri ba daidai ba ne.",
-  "notice_emailVerification_title": "Ana buƙatar tabbatar da imel",
-  "notice_emailVerification_message": "Ku tabbatar da adireshin imel ɗinku kafin ku ƙara na’urar VPN.",
-  "notice_rateLimited_title": "An yi yunƙurori da yawa",
   "notice_deviceLimit_title": "An kai iyakar na’urori",
-  "notice_deviceLimit_message": "Ku cire wata na’ura da ke akwai kafin ku ƙara wata.",
-  "notice_identityRenewal_title": "Dole ne a sabunta shaidar VPN",
-  "notice_identityRenewal_message": "An cire wannan shaida. Ku ƙirƙiri sabuwar shaida ta gida.",
-  "notice_migrationPending_title": "Canjin wuri yana gudana",
-  "notice_migrationPending_message": "Canjin wuri yana gudana a yanzu.",
-  "notice_migrationBlocked_title": "An toshe canjin wuri",
-  "notice_migrationBlocked_message": "Canjin wuri yana buƙatar shiga tsakani daga sabar. Ku sake gwadawa daga baya ko ku tuntuɓi tallafi.",
   "notice_targetUnavailable_title": "Sabar ba ta samuwa na ɗan lokaci",
   "notice_targetUnavailable_message": "Wannan sabar ba ta samuwa na ɗan lokaci.",
-  "notice_networkUnavailable_title": "Haɗin intanet ba ya samuwa",
-  "notice_networkUnavailable_message": "Ku duba haɗinku, sannan ku sake gwadawa.",
   "notice_permissionDenied_title": "An ƙi izinin VPN",
   "notice_permissionDenied_message": "Ku sake fara haɗi, kuma ku karɓi buƙatar izinin Android.",
-  "notice_wireguardTimeout_title": "Sabar ba ta amsawa",
-  "notice_wireguardTimeout_message": "Haɗin WireGuard ya ɗauki lokaci mai tsawo. Ku sake gwadawa ko ku zaɓi wani wuri.",
-  "notice_tlsFailed_title": "An ƙi haɗin tsaro",
-  "notice_tlsFailed_message": "Sabar ba ta karɓi haɗin OpenVPN ba. Ku sake gwadawa. Idan matsalar ta ci gaba, ku fara bincike.",
-  "notice_tunRejected_title": "Android ta ƙi mahaɗar VPN",
-  "notice_tunRejected_message": "Android ta ƙi saitin hanyar sadarwa da OpenVPN ya nema.",
-  "notice_openvpnStart_title": "OpenVPN bai iya farawa ba",
   "notice_openvpnStart_message": "Injin OpenVPN bai iya kammala farawa ba. Ku sake gwadawa. Idan matsalar ta ci gaba, ku tuntuɓi tallafi.",
   "notice_diagnosticCode": "Lambar rahoton bincike: {code}",
-  "notice_generic_title": "Haɗin VPN ya gaza",
   "notice_generic_message": "An samu matsala. Ku sake gwadawa daga baya.",
   "notice_controller_title": "{code, select, account_created_email_unavailable{An ƙirƙiri asusu} password_reset_sent{An karɓi buƙatar sake saita kalmar sirri} verification_email_sent{An aika imel na tabbatarwa} location_migration_pending{Canjin wuri yana gudana} vpn_sign_in_required{Ana buƙatar shiga asusu} protocol_unavailable_at_location{Ƙa’ida ba ta samuwa} vpn_permission_denied{An ƙi izinin VPN} vpn_permission_other_vpn{Wani VPN yana aiki} revoked_identity_device_limit{An kai iyakar na’urori} tunnel_start_unexpected{VPN bai iya farawa ba} flutter_disconnect_timeout{Ba a tabbatar da katse haɗi ba} flutter_disconnect_unexpected{Ba a iya katse haɗi ba} device_revoked{An cire na’ura} revoke_unexpected{Ba a iya cire na’ura ba} identity_renewal_unexpected{Ba a iya sabunta shaida ba} openvpn_renewal_unexpected{Ba a iya sabunta OpenVPN ba} location_migration_blocked{An toshe canjin wuri} location_migration_slow{Canjin wuri yana ci gaba har yanzu} location_migration_conflict{Canjin wuri yana buƙatar sabuntawa} location_migration_verification_failed{Ba a tabbatar da canjin wuri ba} location_migration_device_changed{Na’ura ta canza yayin canjin wuri} tunnel_stop_failed{Canjin wuri ba ya samuwa} device_clock_ahead{Agogon na’ura ya yi gaba} stealth_preference_unavailable{Stealth ba ya samuwa} stealth_update_required{Stealth na buƙatar sabuntawa} other{Aiki bai yi nasara ba}}",
   "@notice_controller_title": {
@@ -354,7 +322,6 @@
   "protection_unknown": "Ku duba kariyar tsarin",
   "protection_openSettings": "Buɗe saitunan Android",
   "protection_dialogTitle": "Saita kariyar hanyar sadarwa",
-  "protection_dialogMessage": "Android tana sarrafa VPN mai aiki koyaushe da toshe haɗin da ke wajen VPN. Ku tabbata an zaɓi FuzeVPN, sannan ku kunna toshewa a saitunan tsarin.",
   "protection_dialogOpen": "Buɗe saituna",
   "session_systemProtectionNote": "Idan Android har yanzu tana toshe zirga-zirga a wajen VPN, ku buɗe saitunan tsarin don dubawa ko canza wannan kariyar.",
   "diagnostics_title": "Rahoton bincike",
@@ -445,7 +412,6 @@
   "locations_p2pBadge": "An yarda da P2P",
   "locations_noP2p": "Babu wuraren P2P tukuna",
   "locations_noP2pHint": "Ba a yarda da P2P a kowace sabar a yanzu ba.",
-  "locations_results": "{count, plural, one{wuri {count}} other{wurare {count}}}",
   "locations_noResults": "Ba a sami wuri ba",
   "locations_noResultsHint": "Ku gwada wani birni ko ƙasa.",
   "locations_noFavorites": "Waɗanda kuka fi so, a kusa da ku",
@@ -462,13 +428,6 @@
   "settings_help": "Kuna buƙatar taimako?",
   "settings_about": "Game da FuzeVPN",
   "diagnostics_heading": "Fahimtar matsalar haɗi",
-  "@locations_results": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "@locations_addFavorite": {
     "placeholders": {
       "name": {
@@ -479,14 +438,6 @@
   "@locations_removeFavorite": {
     "placeholders": {
       "name": {
-        "type": "String"
-      }
-    }
-  },
-  "devices_profileStatus": "{status, select, active{Akwai} pending{Ana shiryawa} revoked{An cire} expired{Ya ƙare} other{Matsayi ba ya samuwa}}",
-  "@devices_profileStatus": {
-    "placeholders": {
-      "status": {
         "type": "String"
       }
     }
@@ -553,7 +504,6 @@
     }
   },
   "locations_automaticSelection": "Zaɓi na atomatik",
-  "locations_cities": "Birane",
   "locations_servers": "Sabobi",
   "locations_viewCities": "Duba birane a {name}",
   "@locations_viewCities": {
@@ -633,7 +583,6 @@
   "billing_title": "Fuze Premium",
   "billing_subtitle": "Ku zaɓi biyan kuɗin VPN ɗinku.",
   "billing_subscribe": "Yi rajista",
-  "billing_choosePlan": "Ku zaɓi tsari don ci gaba.",
   "billing_monthly": "Kowane wata",
   "billing_yearly": "Kowace shekara",
   "billing_continue": "Ci gaba da Google Play",
@@ -700,7 +649,6 @@
   "guest_activationDescription": "Biyan kuɗinku a shirye yake. Ku yi amfani da VPN ɗinku kuma ku ƙirƙiri asusu duk lokacin da kuke so.",
   "guest_useVpn": "Yi amfani da VPN ɗina",
   "guest_loginRequired": "An riga an danganta wannan sayayya da asusun FuzeVPN. Ku shiga wannan asusun don samun damar biyan kuɗinku.",
-  "guest_signOutWarning": "Kuna iya sake samun biyan kuɗinku ta hanyar dawo da sayayya da asusun Google Play iri ɗaya.",
   "guest_profileUnavailable": "An riga an danganta asusunku. Ku shiga don duba da sarrafa bayananku.",
   "billing_acceptance": "Ta hanyar ci gaba, kun amince da sharuɗɗan amfani da kuma manufar keɓantawa.",
   "guest_verifyEmailReminder": "Ku tabbatar da adireshin imel ɗinku don kare asusunku. Kuna iya ci gaba da amfani da VPN ɗinku.",
@@ -714,7 +662,6 @@
   "guest_claimError": "Ba a iya ƙirƙirar asusunku ba. Kuna iya ci gaba da amfani da VPN ɗinku kuma ku sake gwadawa daga baya.",
   "guest_secureStorageError": "Ba a iya kare zaman shiganku a wannan na’ura ba. Ku sake gwadawa.",
   "guest_premiumRequired": "Ku zaɓi biyan kuɗi don kunna VPN ɗinku.",
-  "welcome_viewPlans": "Duba tsare-tsare",
   "google_continue": "Ci gaba da Google",
   "google_or": "ko",
   "google_title": "Asusun FuzeVPN ɗinku",
@@ -730,7 +677,6 @@
   "google_emailInstructions": "Ku buɗe imel ɗin FuzeVPN, sannan ku shigar da lambar tabbatarwa.",
   "google_emailCode": "Lambar tabbatarwa ta imel",
   "google_confirmEmail": "Tabbatar da lambar",
-  "google_restart": "Zaɓi wani asusun Google",
   "google_resume": "Duba wannan yunƙurin",
   "google_unavailable": "Shiga da Google ba ya samuwa. Kuna iya amfani da imel da kalmar sirri.",
   "google_expired": "Wannan yunƙurin ya ƙare. Ku soke shi, sannan ku sake farawa.",
@@ -738,11 +684,9 @@
   "google_error": "Shiga da Google ya gaza. Ku sake gwadawa; an kiyaye damar shiganku ta yanzu.",
   "google_uncertain": "Ba a iya tabbatar da sakamakon ba. Ku duba wannan yunƙurin ko ku soke shi kafin ku sake farawa.",
   "google_cancelFailed": "Ba a iya tabbatar da soke shi ba. Ku sake gwada soke shi kafin ku bar wannan allon.",
-  "google_cancelled": "An soke shiga da Google.",
   "google_selecting": "Ku zaɓi asusun Google ɗinku…",
   "google_verifying": "Ana duba asusunku…",
   "google_emailUnavailable": "Ba a iya aika imel ɗin tabbatarwa ba. Ku sake gwadawa daga baya.",
-  "google_emailSent": "An aika imel ɗin tabbatarwa. Ku duba akwatin saƙonku.",
   "google_rateLimited": "Don Allah ku jira kafin ku sake gwadawa.",
   "google_busy": "Shiga da Google ba ya samuwa yayin da wani aiki ke gudana (haɗin VPN, asusu ko baƙo). Ku sake gwadawa idan ya ƙare; an kiyaye damar shiganku ta yanzu.",
   "google_invalidPassword": "Kalmar sirrin FuzeVPN ba daidai ba ce. An kiyaye asusunku na yanzu.",

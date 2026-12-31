@@ -86,9 +86,6 @@ class AppLocalizationsAz extends AppLocalizations {
   String get nav_account => 'Hesab';
 
   @override
-  String get nav_devices => 'Cihazlar';
-
-  @override
   String get nav_settings => 'Ayarlar';
 
   @override
@@ -237,9 +234,6 @@ class AppLocalizationsAz extends AppLocalizations {
 
   @override
   String get connection_subtitle => 'Məkan seçin, sonra VPN-i işə salın.';
-
-  @override
-  String get connection_prepare => 'Qoşulmağa hazırsınız?';
 
   @override
   String get connection_advancedOptions => 'Qabaqcıl seçimlər';
@@ -491,24 +485,10 @@ class AppLocalizationsAz extends AppLocalizations {
       'Tətbiqi bağlamaq VPN-i dayandırmır. Onu dayandırmaq üçün Bağlantını kəsin düyməsindən istifadə edin.';
 
   @override
-  String get locations_none => 'Hazırda əlçatan məkan yoxdur.';
-
-  @override
   String get locations_available => 'Növbəti məkanınızı seçin.';
 
   @override
   String get locations_selected => 'Seçilmiş məkan';
-
-  @override
-  String get locations_select => 'Bu məkanı seçin';
-
-  @override
-  String get locations_lockedTunnel =>
-      'Məkanı dəyişmək üçün VPN bağlantısını kəsin.';
-
-  @override
-  String get locations_lockedMigration =>
-      'Məkan dəyişikliyi başa çatana qədər gözləyin.';
 
   @override
   String get devices_title => 'Cihazlarınız';
@@ -602,18 +582,6 @@ class AppLocalizationsAz extends AppLocalizations {
   String get language_system => 'Cihazın dili';
 
   @override
-  String get language_fr => 'Français';
-
-  @override
-  String get language_en => 'English';
-
-  @override
-  String get language_es => 'Español';
-
-  @override
-  String get language_de => 'Deutsch';
-
-  @override
   String get dialog_removeDevice => 'Bu cihazı çıxarmaq istəyirsiniz?';
 
   @override
@@ -657,56 +625,15 @@ class AppLocalizationsAz extends AppLocalizations {
   String get notice_close => 'Mesajı bağlayın';
 
   @override
-  String get notice_sessionExpired_title => 'Sessiyanın müddəti bitib';
-
-  @override
   String get notice_sessionExpired_message =>
       'Sessiyanızın müddəti bitib. Yenidən daxil olun.';
-
-  @override
-  String get notice_connectionFailed_title => 'Bağlantı qurulmadı';
 
   @override
   String get notice_invalidCredentials_message =>
       'E-poçt ünvanı və ya parol yanlışdır.';
 
   @override
-  String get notice_emailVerification_title => 'E-poçt təsdiqi tələb olunur';
-
-  @override
-  String get notice_emailVerification_message =>
-      'VPN cihazı əlavə etməzdən əvvəl e-poçt ünvanınızı təsdiqləyin.';
-
-  @override
-  String get notice_rateLimited_title => 'Çox sayda cəhd';
-
-  @override
   String get notice_deviceLimit_title => 'Cihaz limitinə çatılıb';
-
-  @override
-  String get notice_deviceLimit_message =>
-      'Başqa cihaz əlavə etməzdən əvvəl mövcud cihazlardan birini çıxarın.';
-
-  @override
-  String get notice_identityRenewal_title => 'VPN kimliyi yenilənməlidir';
-
-  @override
-  String get notice_identityRenewal_message =>
-      'Bu kimlik ləğv edilib. Yeni yerli kimlik yaradın.';
-
-  @override
-  String get notice_migrationPending_title => 'Məkan dəyişikliyi davam edir';
-
-  @override
-  String get notice_migrationPending_message =>
-      'Məkan dəyişikliyi artıq davam edir.';
-
-  @override
-  String get notice_migrationBlocked_title => 'Məkan dəyişikliyi bloklanıb';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      'Məkan dəyişikliyi server tərəfində müdaxilə tələb edir. Daha sonra yenidən cəhd edin və ya dəstək xidməti ilə əlaqə saxlayın.';
 
   @override
   String get notice_targetUnavailable_title => 'Server müvəqqəti əlçatan deyil';
@@ -716,42 +643,11 @@ class AppLocalizationsAz extends AppLocalizations {
       'Bu server müvəqqəti əlçatan deyil.';
 
   @override
-  String get notice_networkUnavailable_title => 'İnternet bağlantısı yoxdur';
-
-  @override
-  String get notice_networkUnavailable_message =>
-      'Bağlantınızı yoxlayın və yenidən cəhd edin.';
-
-  @override
   String get notice_permissionDenied_title => 'VPN icazəsi rədd edildi';
 
   @override
   String get notice_permissionDenied_message =>
       'Qoşulmanı yenidən başladın və Android icazə sorğusunu qəbul edin.';
-
-  @override
-  String get notice_wireguardTimeout_title => 'Server cavab vermir';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'WireGuard bağlantısı çox uzun çəkdi. Yenidən cəhd edin və ya başqa məkan seçin.';
-
-  @override
-  String get notice_tlsFailed_title => 'Təhlükəsiz bağlantı rədd edildi';
-
-  @override
-  String get notice_tlsFailed_message =>
-      'Server OpenVPN bağlantısını qəbul etmədi. Yenidən cəhd edin. Problem davam edərsə, diaqnostika aparın.';
-
-  @override
-  String get notice_tunRejected_title => 'Android VPN interfeysini rədd etdi';
-
-  @override
-  String get notice_tunRejected_message =>
-      'Android OpenVPN-in tələb etdiyi şəbəkə konfiqurasiyasını rədd etdi.';
-
-  @override
-  String get notice_openvpnStart_title => 'OpenVPN başlaya bilmədi';
 
   @override
   String get notice_openvpnStart_message =>
@@ -761,9 +657,6 @@ class AppLocalizationsAz extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return 'Diaqnostika kodu: $code';
   }
-
-  @override
-  String get notice_generic_title => 'VPN bağlantısı qurulmadı';
 
   @override
   String get notice_generic_message =>
@@ -1484,10 +1377,6 @@ class AppLocalizationsAz extends AppLocalizations {
   String get protection_dialogTitle => 'Şəbəkə qorunmasını qurun';
 
   @override
-  String get protection_dialogMessage =>
-      'Android həmişə aktiv VPN-i və VPN xaricindəki bağlantıların bloklanmasını idarə edir. FuzeVPN-in seçildiyini yoxlayın və sistem ayarlarında bloklamanı aktivləşdirin.';
-
-  @override
   String get protection_dialogOpen => 'Ayarları açın';
 
   @override
@@ -1682,17 +1571,6 @@ class AppLocalizationsAz extends AppLocalizations {
       'Hazırda heç bir serverdə P2P-yə icazə verilmir.';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count məkan',
-      one: '$count məkan',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => 'Məkan tapılmadı';
 
   @override
@@ -1746,18 +1624,6 @@ class AppLocalizationsAz extends AppLocalizations {
 
   @override
   String get diagnostics_heading => 'Bağlantı problemini anlayın';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': 'Əlçatandır',
-      'pending': 'Hazırlanır',
-      'revoked': 'Çıxarılıb',
-      'expired': 'Müddəti bitib',
-      'other': 'Vəziyyət əlçatan deyil',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => 'Seçim saxlanmadı';
@@ -1937,9 +1803,6 @@ class AppLocalizationsAz extends AppLocalizations {
   String get locations_automaticSelection => 'Avtomatik seçim';
 
   @override
-  String get locations_cities => 'Şəhərlər';
-
-  @override
   String get locations_servers => 'Serverlər';
 
   @override
@@ -2046,9 +1909,6 @@ class AppLocalizationsAz extends AppLocalizations {
 
   @override
   String get billing_subscribe => 'Abunə olun';
-
-  @override
-  String get billing_choosePlan => 'Davam etmək üçün tarif seçin.';
 
   @override
   String get billing_monthly => 'Aylıq';
@@ -2265,10 +2125,6 @@ class AppLocalizationsAz extends AppLocalizations {
       'Bu alış artıq FuzeVPN hesabı ilə əlaqələndirilib. Abunəliyinizdən istifadə etmək üçün həmin hesaba daxil olun.';
 
   @override
-  String get guest_signOutWarning =>
-      'Eyni Google Play hesabı ilə alışlarınızı bərpa edərək abunəliyinizi geri qaytara bilərsiniz.';
-
-  @override
   String get guest_profileUnavailable =>
       'Hesabınız artıq əlaqələndirilib. Məlumatlarınıza baxmaq və onları idarə etmək üçün daxil olun.';
 
@@ -2321,9 +2177,6 @@ class AppLocalizationsAz extends AppLocalizations {
       'VPN-inizi aktivləşdirmək üçün abunəlik seçin.';
 
   @override
-  String get welcome_viewPlans => 'Tariflərə baxın';
-
-  @override
   String get google_continue => 'Google ilə davam edin';
 
   @override
@@ -2373,9 +2226,6 @@ class AppLocalizationsAz extends AppLocalizations {
   String get google_confirmEmail => 'Kodu təsdiqləyin';
 
   @override
-  String get google_restart => 'Başqa Google hesabı seçin';
-
-  @override
   String get google_resume => 'Bu cəhdi yoxlayın';
 
   @override
@@ -2403,9 +2253,6 @@ class AppLocalizationsAz extends AppLocalizations {
       'Ləğv etmə təsdiqlənə bilmədi. Bu ekrandan çıxmazdan əvvəl ləğv etməyə yenidən cəhd edin.';
 
   @override
-  String get google_cancelled => 'Google ilə giriş ləğv edildi.';
-
-  @override
   String get google_selecting => 'Google hesabınızı seçin…';
 
   @override
@@ -2414,10 +2261,6 @@ class AppLocalizationsAz extends AppLocalizations {
   @override
   String get google_emailUnavailable =>
       'Təsdiq e-poçtu göndərilə bilmədi. Daha sonra yenidən cəhd edin.';
-
-  @override
-  String get google_emailSent =>
-      'Təsdiq e-poçtu göndərildi. Gələnlər qutusunu yoxlayın.';
 
   @override
   String get google_rateLimited =>

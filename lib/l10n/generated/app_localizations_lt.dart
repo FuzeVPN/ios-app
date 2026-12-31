@@ -86,9 +86,6 @@ class AppLocalizationsLt extends AppLocalizations {
   String get nav_account => 'Paskyra';
 
   @override
-  String get nav_devices => 'Įrenginiai';
-
-  @override
   String get nav_settings => 'Nustatymai';
 
   @override
@@ -239,9 +236,6 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get connection_subtitle => 'Pasirinkite vietą, tada įjunkite VPN.';
-
-  @override
-  String get connection_prepare => 'Pasiruošę prisijungti?';
 
   @override
   String get connection_advancedOptions => 'Išplėstinės parinktys';
@@ -495,23 +489,10 @@ class AppLocalizationsLt extends AppLocalizations {
       'Uždarius programą, VPN nesustoja. Norėdami jį sustabdyti, naudokite mygtuką „Atjungti“.';
 
   @override
-  String get locations_none => 'Šiuo metu nėra pasiekiamų vietų.';
-
-  @override
   String get locations_available => 'Pasirinkite kitą vietą.';
 
   @override
   String get locations_selected => 'Pasirinkta vieta';
-
-  @override
-  String get locations_select => 'Pasirinkti šią vietą';
-
-  @override
-  String get locations_lockedTunnel => 'Norėdami keisti vietą, atjunkite VPN.';
-
-  @override
-  String get locations_lockedMigration =>
-      'Palaukite, kol baigsis vietos keitimas.';
 
   @override
   String get devices_title => 'Jūsų įrenginiai';
@@ -606,18 +587,6 @@ class AppLocalizationsLt extends AppLocalizations {
   String get language_system => 'Įrenginio kalba';
 
   @override
-  String get language_fr => 'Français';
-
-  @override
-  String get language_en => 'English';
-
-  @override
-  String get language_es => 'Español';
-
-  @override
-  String get language_de => 'Deutsch';
-
-  @override
   String get dialog_removeDevice => 'Pašalinti šį įrenginį?';
 
   @override
@@ -661,56 +630,15 @@ class AppLocalizationsLt extends AppLocalizations {
   String get notice_close => 'Uždaryti pranešimą';
 
   @override
-  String get notice_sessionExpired_title => 'Sesija baigėsi';
-
-  @override
   String get notice_sessionExpired_message =>
       'Jūsų sesija baigėsi. Prisijunkite dar kartą.';
-
-  @override
-  String get notice_connectionFailed_title => 'Nepavyko prisijungti';
 
   @override
   String get notice_invalidCredentials_message =>
       'Neteisingas el. pašto adresas arba slaptažodis.';
 
   @override
-  String get notice_emailVerification_title =>
-      'Reikia patvirtinti el. pašto adresą';
-
-  @override
-  String get notice_emailVerification_message =>
-      'Prieš pridėdami VPN įrenginį, patvirtinkite el. pašto adresą.';
-
-  @override
-  String get notice_rateLimited_title => 'Per daug bandymų';
-
-  @override
   String get notice_deviceLimit_title => 'Pasiekta įrenginių riba';
-
-  @override
-  String get notice_deviceLimit_message =>
-      'Prieš pridėdami kitą įrenginį, pašalinkite esamą.';
-
-  @override
-  String get notice_identityRenewal_title => 'Reikia atnaujinti VPN tapatybę';
-
-  @override
-  String get notice_identityRenewal_message =>
-      'Ši tapatybė pašalinta. Sukurkite naują vietinę tapatybę.';
-
-  @override
-  String get notice_migrationPending_title => 'Vyksta vietos keitimas';
-
-  @override
-  String get notice_migrationPending_message => 'Vietos keitimas jau vyksta.';
-
-  @override
-  String get notice_migrationBlocked_title => 'Vietos keitimas užblokuotas';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      'Vietos keitimui reikia veiksmų serverio pusėje. Bandykite vėliau arba susisiekite su palaikymo tarnyba.';
 
   @override
   String get notice_targetUnavailable_title =>
@@ -721,42 +649,11 @@ class AppLocalizationsLt extends AppLocalizations {
       'Šis serveris laikinai nepasiekiamas.';
 
   @override
-  String get notice_networkUnavailable_title => 'Nėra interneto ryšio';
-
-  @override
-  String get notice_networkUnavailable_message =>
-      'Patikrinkite ryšį ir bandykite dar kartą.';
-
-  @override
   String get notice_permissionDenied_title => 'VPN leidimas atmestas';
 
   @override
   String get notice_permissionDenied_message =>
       'Pradėkite prisijungimą iš naujo ir patvirtinkite Android leidimo užklausą.';
-
-  @override
-  String get notice_wireguardTimeout_title => 'Serveris neatsako';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'WireGuard ryšys užtruko per ilgai. Bandykite dar kartą arba pasirinkite kitą vietą.';
-
-  @override
-  String get notice_tlsFailed_title => 'Saugus ryšys atmestas';
-
-  @override
-  String get notice_tlsFailed_message =>
-      'Serveris nepriėmė OpenVPN ryšio. Bandykite dar kartą. Jei problema išlieka, paleiskite diagnostiką.';
-
-  @override
-  String get notice_tunRejected_title => 'Android atmetė VPN sąsają';
-
-  @override
-  String get notice_tunRejected_message =>
-      'Android atmetė tinklo konfigūraciją, kurios prašė OpenVPN.';
-
-  @override
-  String get notice_openvpnStart_title => 'OpenVPN nepavyko paleisti';
 
   @override
   String get notice_openvpnStart_message =>
@@ -766,9 +663,6 @@ class AppLocalizationsLt extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return 'Diagnostikos kodas: $code';
   }
-
-  @override
-  String get notice_generic_title => 'Nepavyko užmegzti VPN ryšio';
 
   @override
   String get notice_generic_message => 'Įvyko klaida. Bandykite vėliau.';
@@ -1468,10 +1362,6 @@ class AppLocalizationsLt extends AppLocalizations {
   String get protection_dialogTitle => 'Nustatykite tinklo apsaugą';
 
   @override
-  String get protection_dialogMessage =>
-      'Android valdo funkciją „Visada įjungtas VPN“ ir ryšių blokavimą be VPN. Patikrinkite, ar pasirinktas FuzeVPN, ir sistemos nustatymuose įjunkite blokavimą.';
-
-  @override
   String get protection_dialogOpen => 'Atidaryti nustatymus';
 
   @override
@@ -1666,18 +1556,6 @@ class AppLocalizationsLt extends AppLocalizations {
       'Šiuo metu P2P neleidžiamas jokiame serveryje.';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count vietų',
-      few: '$count vietos',
-      one: '$count vieta',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => 'Vietų nerasta';
 
   @override
@@ -1731,18 +1609,6 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get diagnostics_heading => 'Išsiaiškinkite ryšio problemą';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': 'Pasiekiamas',
-      'pending': 'Ruošiamas',
-      'revoked': 'Pašalintas',
-      'expired': 'Nebegalioja',
-      'other': 'Būsena nepasiekiama',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => 'Nuostata neišsaugota';
@@ -1920,9 +1786,6 @@ class AppLocalizationsLt extends AppLocalizations {
   String get locations_automaticSelection => 'Automatinis pasirinkimas';
 
   @override
-  String get locations_cities => 'Miestai';
-
-  @override
   String get locations_servers => 'Serveriai';
 
   @override
@@ -2032,9 +1895,6 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get billing_subscribe => 'Prenumeruoti';
-
-  @override
-  String get billing_choosePlan => 'Norėdami tęsti, pasirinkite planą.';
 
   @override
   String get billing_monthly => 'Mėnesinis';
@@ -2250,10 +2110,6 @@ class AppLocalizationsLt extends AppLocalizations {
       'Šis pirkinys jau susietas su FuzeVPN paskyra. Prisijunkite prie tos paskyros, kad pasiektumėte prenumeratą.';
 
   @override
-  String get guest_signOutWarning =>
-      'Prenumeratą galite atgauti atkurdami pirkinius su ta pačia Google Play paskyra.';
-
-  @override
   String get guest_profileUnavailable =>
       'Jūsų paskyra jau susieta. Prisijunkite, kad galėtumėte peržiūrėti ir tvarkyti savo duomenis.';
 
@@ -2306,9 +2162,6 @@ class AppLocalizationsLt extends AppLocalizations {
       'Pasirinkite prenumeratą, kad aktyvuotumėte VPN.';
 
   @override
-  String get welcome_viewPlans => 'Peržiūrėti planus';
-
-  @override
   String get google_continue => 'Tęsti naudojant Google';
 
   @override
@@ -2358,9 +2211,6 @@ class AppLocalizationsLt extends AppLocalizations {
   String get google_confirmEmail => 'Patvirtinti kodą';
 
   @override
-  String get google_restart => 'Pasirinkti kitą Google paskyrą';
-
-  @override
   String get google_resume => 'Patikrinti šį bandymą';
 
   @override
@@ -2388,9 +2238,6 @@ class AppLocalizationsLt extends AppLocalizations {
       'Atšaukimo nepavyko patvirtinti. Prieš išeidami iš šio ekrano, bandykite atšaukti dar kartą.';
 
   @override
-  String get google_cancelled => 'Prisijungimas per Google atšauktas.';
-
-  @override
   String get google_selecting => 'Pasirinkite savo Google paskyrą…';
 
   @override
@@ -2399,10 +2246,6 @@ class AppLocalizationsLt extends AppLocalizations {
   @override
   String get google_emailUnavailable =>
       'Patvirtinimo laiško nepavyko išsiųsti. Bandykite vėliau.';
-
-  @override
-  String get google_emailSent =>
-      'Patvirtinimo laiškas išsiųstas. Patikrinkite gautuosius.';
 
   @override
   String get google_rateLimited => 'Prieš bandydami dar kartą, palaukite.';

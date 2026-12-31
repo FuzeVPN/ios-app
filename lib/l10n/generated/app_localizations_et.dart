@@ -86,9 +86,6 @@ class AppLocalizationsEt extends AppLocalizations {
   String get nav_account => 'Konto';
 
   @override
-  String get nav_devices => 'Seadmed';
-
-  @override
   String get nav_settings => 'Seaded';
 
   @override
@@ -238,9 +235,6 @@ class AppLocalizationsEt extends AppLocalizations {
   @override
   String get connection_subtitle =>
       'Vali asukoht ja lülita seejärel VPN sisse.';
-
-  @override
-  String get connection_prepare => 'Kas oled valmis ühenduma?';
 
   @override
   String get connection_advancedOptions => 'Täpsemad valikud';
@@ -495,23 +489,10 @@ class AppLocalizationsEt extends AppLocalizations {
       'Rakenduse sulgemine ei peata VPN-i. Peatamiseks kasuta nuppu „Katkesta ühendus“.';
 
   @override
-  String get locations_none => 'Praegu pole ühtegi asukohta saadaval.';
-
-  @override
   String get locations_available => 'Vali järgmine asukoht.';
 
   @override
   String get locations_selected => 'Valitud asukoht';
-
-  @override
-  String get locations_select => 'Vali see asukoht';
-
-  @override
-  String get locations_lockedTunnel =>
-      'Asukoha muutmiseks katkesta VPN-i ühendus.';
-
-  @override
-  String get locations_lockedMigration => 'Oota, kuni asukoha muutmine lõpeb.';
 
   @override
   String get devices_title => 'Sinu seadmed';
@@ -604,18 +585,6 @@ class AppLocalizationsEt extends AppLocalizations {
   String get language_system => 'Seadme keel';
 
   @override
-  String get language_fr => 'Français';
-
-  @override
-  String get language_en => 'English';
-
-  @override
-  String get language_es => 'Español';
-
-  @override
-  String get language_de => 'Deutsch';
-
-  @override
   String get dialog_removeDevice => 'Kas eemaldada see seade?';
 
   @override
@@ -659,57 +628,15 @@ class AppLocalizationsEt extends AppLocalizations {
   String get notice_close => 'Sulge teade';
 
   @override
-  String get notice_sessionExpired_title => 'Seanss on aegunud';
-
-  @override
   String get notice_sessionExpired_message =>
       'Sinu seanss on aegunud. Logi uuesti sisse.';
-
-  @override
-  String get notice_connectionFailed_title => 'Ühenduse loomine ebaõnnestus';
 
   @override
   String get notice_invalidCredentials_message =>
       'E-posti aadress või parool on vale.';
 
   @override
-  String get notice_emailVerification_title =>
-      'E-posti aadress tuleb kinnitada';
-
-  @override
-  String get notice_emailVerification_message =>
-      'Kinnita oma e-posti aadress enne VPN-seadme lisamist.';
-
-  @override
-  String get notice_rateLimited_title => 'Liiga palju katseid';
-
-  @override
   String get notice_deviceLimit_title => 'Seadmete limiit on täis';
-
-  @override
-  String get notice_deviceLimit_message =>
-      'Eemalda enne uue seadme lisamist üks olemasolev seade.';
-
-  @override
-  String get notice_identityRenewal_title => 'VPN-i identiteet tuleb uuendada';
-
-  @override
-  String get notice_identityRenewal_message =>
-      'See identiteet eemaldati. Loo uus kohalik identiteet.';
-
-  @override
-  String get notice_migrationPending_title => 'Asukoha muutmine on pooleli';
-
-  @override
-  String get notice_migrationPending_message =>
-      'Asukoha muutmine on juba pooleli.';
-
-  @override
-  String get notice_migrationBlocked_title => 'Asukoha muutmine on blokeeritud';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      'Asukoha muutmine nõuab serveripoolset sekkumist. Proovi hiljem uuesti või võta ühendust klienditoega.';
 
   @override
   String get notice_targetUnavailable_title =>
@@ -720,43 +647,11 @@ class AppLocalizationsEt extends AppLocalizations {
       'See server on ajutiselt kättesaamatu.';
 
   @override
-  String get notice_networkUnavailable_title =>
-      'Internetiühendus pole saadaval';
-
-  @override
-  String get notice_networkUnavailable_message =>
-      'Kontrolli oma ühendust ja proovi uuesti.';
-
-  @override
   String get notice_permissionDenied_title => 'VPN-i luba pole antud';
 
   @override
   String get notice_permissionDenied_message =>
       'Alusta ühendamist uuesti ja nõustu Androidi loataotlusega.';
-
-  @override
-  String get notice_wireguardTimeout_title => 'Server ei vasta';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'WireGuard-ühendus võttis liiga kaua aega. Proovi uuesti või vali teine asukoht.';
-
-  @override
-  String get notice_tlsFailed_title => 'Turvaline ühendus lükati tagasi';
-
-  @override
-  String get notice_tlsFailed_message =>
-      'Server ei võtnud OpenVPN-ühendust vastu. Proovi uuesti. Kui probleem jätkub, käivita diagnostika.';
-
-  @override
-  String get notice_tunRejected_title => 'Android lükkas VPN-liidese tagasi';
-
-  @override
-  String get notice_tunRejected_message =>
-      'Android lükkas OpenVPN-i taotletud võrgukonfiguratsiooni tagasi.';
-
-  @override
-  String get notice_openvpnStart_title => 'OpenVPN-i ei õnnestunud käivitada';
 
   @override
   String get notice_openvpnStart_message =>
@@ -766,9 +661,6 @@ class AppLocalizationsEt extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return 'Diagnostikakood: $code';
   }
-
-  @override
-  String get notice_generic_title => 'VPN-ühenduse loomine ebaõnnestus';
 
   @override
   String get notice_generic_message => 'Tekkis viga. Proovi hiljem uuesti.';
@@ -1477,10 +1369,6 @@ class AppLocalizationsEt extends AppLocalizations {
   String get protection_dialogTitle => 'Võrgukaitse seadistamine';
 
   @override
-  String get protection_dialogMessage =>
-      'Android haldab alati sees VPN-i ja ühenduste blokeerimist ilma VPN-ita. Kontrolli, et valitud oleks FuzeVPN, ja luba blokeerimine süsteemiseadetes.';
-
-  @override
   String get protection_dialogOpen => 'Ava seaded';
 
   @override
@@ -1673,17 +1561,6 @@ class AppLocalizationsEt extends AppLocalizations {
   String get locations_noP2pHint => 'P2P pole praegu üheski serveris lubatud.';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count asukohta',
-      one: '$count asukoht',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => 'Asukohti ei leitud';
 
   @override
@@ -1736,18 +1613,6 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get diagnostics_heading => 'Ühendusprobleemi mõistmine';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': 'Saadaval',
-      'pending': 'Ettevalmistamine',
-      'revoked': 'Eemaldatud',
-      'expired': 'Aegunud',
-      'other': 'Olek pole saadaval',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => 'Eelistust ei salvestatud';
@@ -1925,9 +1790,6 @@ class AppLocalizationsEt extends AppLocalizations {
   String get locations_automaticSelection => 'Automaatne valik';
 
   @override
-  String get locations_cities => 'Linnad';
-
-  @override
   String get locations_servers => 'Serverid';
 
   @override
@@ -2035,9 +1897,6 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get billing_subscribe => 'Telli';
-
-  @override
-  String get billing_choosePlan => 'Jätkamiseks vali pakett.';
 
   @override
   String get billing_monthly => 'Igakuine';
@@ -2253,10 +2112,6 @@ class AppLocalizationsEt extends AppLocalizations {
       'See ost on juba seotud FuzeVPN-i kontoga. Tellimuse kasutamiseks logi sellele kontole sisse.';
 
   @override
-  String get guest_signOutWarning =>
-      'Tellimuse saad taastada, kui taastad ostud sama Google Play kontoga.';
-
-  @override
   String get guest_profileUnavailable =>
       'Sinu konto on juba seotud. Logi sisse, et oma andmeid vaadata ja hallata.';
 
@@ -2308,9 +2163,6 @@ class AppLocalizationsEt extends AppLocalizations {
   String get guest_premiumRequired => 'Vali VPN-i aktiveerimiseks tellimus.';
 
   @override
-  String get welcome_viewPlans => 'Vaata pakette';
-
-  @override
   String get google_continue => 'Jätka Google’iga';
 
   @override
@@ -2360,9 +2212,6 @@ class AppLocalizationsEt extends AppLocalizations {
   String get google_confirmEmail => 'Kinnita kood';
 
   @override
-  String get google_restart => 'Vali teine Google’i konto';
-
-  @override
   String get google_resume => 'Kontrolli seda katset';
 
   @override
@@ -2390,9 +2239,6 @@ class AppLocalizationsEt extends AppLocalizations {
       'Tühistamist ei õnnestunud kinnitada. Enne sellelt ekraanilt lahkumist proovi tühistada uuesti.';
 
   @override
-  String get google_cancelled => 'Google’iga sisselogimine tühistati.';
-
-  @override
   String get google_selecting => 'Vali oma Google’i konto…';
 
   @override
@@ -2401,10 +2247,6 @@ class AppLocalizationsEt extends AppLocalizations {
   @override
   String get google_emailUnavailable =>
       'Kinnituskirja ei õnnestunud saata. Proovi hiljem uuesti.';
-
-  @override
-  String get google_emailSent =>
-      'Kinnituskiri on saadetud. Kontrolli oma postkasti.';
 
   @override
   String get google_rateLimited => 'Palun oota enne uuesti proovimist.';

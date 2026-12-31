@@ -25,7 +25,6 @@
     "nav_connection": "Ryšys",
     "nav_locations": "Vietos",
     "nav_account": "Paskyra",
-    "nav_devices": "Įrenginiai",
     "nav_settings": "Nustatymai",
     "action_refresh": "Atnaujinti",
     "auth_tab_login": "Prisijungimas",
@@ -83,7 +82,6 @@
     "passwordReset_send": "Siųsti nuorodą",
     "connection_title": "Jūsų ryšys",
     "connection_subtitle": "Pasirinkite vietą, tada įjunkite VPN.",
-    "connection_prepare": "Pasiruošę prisijungti?",
     "connection_advancedOptions": "Išplėstinės parinktys",
     "splitTunnel_title": "Programos už VPN ribų",
     "splitTunnel_allInVpn": "Visos programos naudoja VPN.",
@@ -157,12 +155,8 @@
     "status_idle": "Atjungta",
     "status_idleDetail": "Prisijunkite prie VPN, kad apsaugotumėte savo ryšį.",
     "trust_note": "Uždarius programą, VPN nesustoja. Norėdami jį sustabdyti, naudokite mygtuką „Atjungti“.",
-    "locations_none": "Šiuo metu nėra pasiekiamų vietų.",
     "locations_available": "Pasirinkite kitą vietą.",
     "locations_selected": "Pasirinkta vieta",
-    "locations_select": "Pasirinkti šią vietą",
-    "locations_lockedTunnel": "Norėdami keisti vietą, atjunkite VPN.",
-    "locations_lockedMigration": "Palaukite, kol baigsis vietos keitimas.",
     "devices_title": "Jūsų įrenginiai",
     "devices_used": "{count} / {limit} įrenginių",
     "devices_refresh": "Atnaujinti įrenginius",
@@ -197,10 +191,6 @@
     "theme_light": "Šviesi",
     "theme_dark": "Tamsi",
     "language_system": "Įrenginio kalba",
-    "language_fr": "Français",
-    "language_en": "English",
-    "language_es": "Español",
-    "language_de": "Deutsch",
     "dialog_removeDevice": "Pašalinti šį įrenginį?",
     "dialog_removeCurrent": "Šis įrenginys bus atjungtas nuo VPN ir neteks prieigos. Jo VPN ryšio duomenys bus pašalinti po serverio patvirtinimo.",
     "dialog_removeOther": "VPN prieiga įrenginiui „{name}“ bus panaikinta. Šio veiksmo nebus galima atšaukti.",
@@ -214,37 +204,15 @@
     "action_update": "Atnaujinti",
     "action_signOut": "Atsijungti nuo paskyros",
     "notice_close": "Uždaryti pranešimą",
-    "notice_sessionExpired_title": "Sesija baigėsi",
     "notice_sessionExpired_message": "Jūsų sesija baigėsi. Prisijunkite dar kartą.",
-    "notice_connectionFailed_title": "Nepavyko prisijungti",
     "notice_invalidCredentials_message": "Neteisingas el. pašto adresas arba slaptažodis.",
-    "notice_emailVerification_title": "Reikia patvirtinti el. pašto adresą",
-    "notice_emailVerification_message": "Prieš pridėdami VPN įrenginį, patvirtinkite el. pašto adresą.",
-    "notice_rateLimited_title": "Per daug bandymų",
     "notice_deviceLimit_title": "Pasiekta įrenginių riba",
-    "notice_deviceLimit_message": "Prieš pridėdami kitą įrenginį, pašalinkite esamą.",
-    "notice_identityRenewal_title": "Reikia atnaujinti VPN tapatybę",
-    "notice_identityRenewal_message": "Ši tapatybė pašalinta. Sukurkite naują vietinę tapatybę.",
-    "notice_migrationPending_title": "Vyksta vietos keitimas",
-    "notice_migrationPending_message": "Vietos keitimas jau vyksta.",
-    "notice_migrationBlocked_title": "Vietos keitimas užblokuotas",
-    "notice_migrationBlocked_message": "Vietos keitimui reikia veiksmų serverio pusėje. Bandykite vėliau arba susisiekite su palaikymo tarnyba.",
     "notice_targetUnavailable_title": "Serveris laikinai nepasiekiamas",
     "notice_targetUnavailable_message": "Šis serveris laikinai nepasiekiamas.",
-    "notice_networkUnavailable_title": "Nėra interneto ryšio",
-    "notice_networkUnavailable_message": "Patikrinkite ryšį ir bandykite dar kartą.",
     "notice_permissionDenied_title": "VPN leidimas atmestas",
     "notice_permissionDenied_message": "Pradėkite prisijungimą iš naujo ir patvirtinkite Android leidimo užklausą.",
-    "notice_wireguardTimeout_title": "Serveris neatsako",
-    "notice_wireguardTimeout_message": "WireGuard ryšys užtruko per ilgai. Bandykite dar kartą arba pasirinkite kitą vietą.",
-    "notice_tlsFailed_title": "Saugus ryšys atmestas",
-    "notice_tlsFailed_message": "Serveris nepriėmė OpenVPN ryšio. Bandykite dar kartą. Jei problema išlieka, paleiskite diagnostiką.",
-    "notice_tunRejected_title": "Android atmetė VPN sąsają",
-    "notice_tunRejected_message": "Android atmetė tinklo konfigūraciją, kurios prašė OpenVPN.",
-    "notice_openvpnStart_title": "OpenVPN nepavyko paleisti",
     "notice_openvpnStart_message": "OpenVPN variklio nepavyko visiškai paleisti. Bandykite dar kartą. Jei problema išlieka, susisiekite su palaikymo tarnyba.",
     "notice_diagnosticCode": "Diagnostikos kodas: {code}",
-    "notice_generic_title": "Nepavyko užmegzti VPN ryšio",
     "notice_generic_message": "Įvyko klaida. Bandykite vėliau.",
     "notice_controller_title": "{code, select, account_created_email_unavailable{Paskyra sukurta} password_reset_sent{Gauta slaptažodžio atkūrimo užklausa} verification_email_sent{Patvirtinimo laiškas išsiųstas} location_migration_pending{Vyksta vietos keitimas} vpn_sign_in_required{Reikia prisijungti prie paskyros} protocol_unavailable_at_location{Protokolas nepasiekiamas} vpn_permission_denied{VPN leidimas atmestas} vpn_permission_other_vpn{Aktyvus kitas VPN} revoked_identity_device_limit{Pasiekta įrenginių riba} tunnel_start_unexpected{VPN nepavyko paleisti} flutter_disconnect_timeout{Atjungimas nepatvirtintas} flutter_disconnect_unexpected{Nepavyko atjungti} device_revoked{Įrenginys pašalintas} revoke_unexpected{Nepavyko pašalinti įrenginio} identity_renewal_unexpected{Nepavyko atnaujinti tapatybės} openvpn_renewal_unexpected{Nepavyko atnaujinti OpenVPN} location_migration_blocked{Vietos keitimas užblokuotas} location_migration_slow{Vietos keitimas vis dar vyksta} location_migration_conflict{Vietos keitimą reikia atnaujinti} location_migration_verification_failed{Vietos keitimas nepatvirtintas} location_migration_device_changed{Keičiant vietą įrenginys pasikeitė} tunnel_stop_failed{Vietos keitimas nepasiekiamas} device_clock_ahead{Įrenginio laikrodis skuba} stealth_preference_unavailable{Stealth nepasiekiamas} stealth_update_required{Stealth reikia naujinio} other{Nepavyko atlikti veiksmo}}",
     "@notice_controller_title": {
@@ -356,7 +324,6 @@
     "protection_unknown": "Patikrinkite sistemos apsaugą",
     "protection_openSettings": "Atidaryti Android nustatymus",
     "protection_dialogTitle": "Nustatykite tinklo apsaugą",
-    "protection_dialogMessage": "Android valdo funkciją „Visada įjungtas VPN“ ir ryšių blokavimą be VPN. Patikrinkite, ar pasirinktas FuzeVPN, ir sistemos nustatymuose įjunkite blokavimą.",
     "protection_dialogOpen": "Atidaryti nustatymus",
     "session_systemProtectionNote": "Jei Android vis dar blokuoja srautą be VPN, atidarykite sistemos nustatymus, kad patikrintumėte arba pakeistumėte šią apsaugą.",
     "diagnostics_title": "Diagnostika",
@@ -447,7 +414,6 @@
     "locations_p2pBadge": "P2P leidžiama",
     "locations_noP2p": "P2P vietų dar nėra",
     "locations_noP2pHint": "Šiuo metu P2P neleidžiamas jokiame serveryje.",
-    "locations_results": "{count, plural, one{{count} vieta} few{{count} vietos} other{{count} vietų}}",
     "locations_noResults": "Vietų nerasta",
     "locations_noResultsHint": "Pabandykite kitą miestą arba šalį.",
     "locations_noFavorites": "Mėgstamiausios vietos visada po ranka",
@@ -464,13 +430,6 @@
     "settings_help": "Reikia pagalbos?",
     "settings_about": "Apie FuzeVPN",
     "diagnostics_heading": "Išsiaiškinkite ryšio problemą",
-    "@locations_results": {
-      "placeholders": {
-        "count": {
-          "type": "int"
-        }
-      }
-    },
     "@locations_addFavorite": {
       "placeholders": {
         "name": {
@@ -481,14 +440,6 @@
     "@locations_removeFavorite": {
       "placeholders": {
         "name": {
-          "type": "String"
-        }
-      }
-    },
-    "devices_profileStatus": "{status, select, active{Pasiekiamas} pending{Ruošiamas} revoked{Pašalintas} expired{Nebegalioja} other{Būsena nepasiekiama}}",
-    "@devices_profileStatus": {
-      "placeholders": {
-        "status": {
           "type": "String"
         }
       }
@@ -555,7 +506,6 @@
       }
     },
     "locations_automaticSelection": "Automatinis pasirinkimas",
-    "locations_cities": "Miestai",
     "locations_servers": "Serveriai",
     "locations_viewCities": "Peržiūrėti miestus: {name}",
     "@locations_viewCities": {
@@ -635,7 +585,6 @@
     "billing_title": "Fuze Premium",
     "billing_subtitle": "Pasirinkite VPN prenumeratą.",
     "billing_subscribe": "Prenumeruoti",
-    "billing_choosePlan": "Norėdami tęsti, pasirinkite planą.",
     "billing_monthly": "Mėnesinis",
     "billing_yearly": "Metinis",
     "billing_continue": "Tęsti naudojant Google Play",
@@ -702,7 +651,6 @@
     "guest_activationDescription": "Jūsų prenumerata paruošta. Naudokite VPN ir sukurkite paskyrą, kada tik norite.",
     "guest_useVpn": "Naudoti VPN",
     "guest_loginRequired": "Šis pirkinys jau susietas su FuzeVPN paskyra. Prisijunkite prie tos paskyros, kad pasiektumėte prenumeratą.",
-    "guest_signOutWarning": "Prenumeratą galite atgauti atkurdami pirkinius su ta pačia Google Play paskyra.",
     "guest_profileUnavailable": "Jūsų paskyra jau susieta. Prisijunkite, kad galėtumėte peržiūrėti ir tvarkyti savo duomenis.",
     "billing_acceptance": "Tęsdami sutinkate su naudojimo sąlygomis ir privatumo politika.",
     "guest_verifyEmailReminder": "Patvirtinkite el. pašto adresą, kad apsaugotumėte paskyrą. VPN galite toliau naudoti.",
@@ -716,7 +664,6 @@
     "guest_claimError": "Nepavyko sukurti paskyros. VPN galite toliau naudoti ir bandyti vėliau.",
     "guest_secureStorageError": "Šiame įrenginyje nepavyko apsaugoti sesijos. Bandykite dar kartą.",
     "guest_premiumRequired": "Pasirinkite prenumeratą, kad aktyvuotumėte VPN.",
-    "welcome_viewPlans": "Peržiūrėti planus",
     "google_continue": "Tęsti naudojant Google",
     "google_or": "arba",
     "google_title": "Jūsų FuzeVPN paskyra",
@@ -732,7 +679,6 @@
     "google_emailInstructions": "Atidarykite FuzeVPN el. laišką ir įveskite patvirtinimo kodą.",
     "google_emailCode": "El. laiško patvirtinimo kodas",
     "google_confirmEmail": "Patvirtinti kodą",
-    "google_restart": "Pasirinkti kitą Google paskyrą",
     "google_resume": "Patikrinti šį bandymą",
     "google_unavailable": "Prisijungimas per Google nepasiekiamas. Galite naudoti el. paštą ir slaptažodį.",
     "google_expired": "Šio bandymo galiojimas baigėsi. Atšaukite jį ir pradėkite iš naujo.",
@@ -740,11 +686,9 @@
     "google_error": "Prisijungti per Google nepavyko. Bandykite dar kartą; dabartinė prieiga išlieka.",
     "google_uncertain": "Rezultato nepavyko patvirtinti. Patikrinkite šį bandymą arba jį atšaukite prieš pradėdami iš naujo.",
     "google_cancelFailed": "Atšaukimo nepavyko patvirtinti. Prieš išeidami iš šio ekrano, bandykite atšaukti dar kartą.",
-    "google_cancelled": "Prisijungimas per Google atšauktas.",
     "google_selecting": "Pasirinkite savo Google paskyrą…",
     "google_verifying": "Tikrinama jūsų paskyra…",
     "google_emailUnavailable": "Patvirtinimo laiško nepavyko išsiųsti. Bandykite vėliau.",
-    "google_emailSent": "Patvirtinimo laiškas išsiųstas. Patikrinkite gautuosius.",
     "google_rateLimited": "Prieš bandydami dar kartą, palaukite.",
     "google_busy": "Google nepasiekiama, kol vykdomas kitas veiksmas (VPN ryšys, paskyra arba svečio paskyra). Bandykite dar kartą, kai jis bus baigtas; dabartinė prieiga išlieka.",
     "google_invalidPassword": "FuzeVPN slaptažodis neteisingas. Jūsų dabartinė paskyra išlieka.",

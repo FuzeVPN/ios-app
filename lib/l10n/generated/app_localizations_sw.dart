@@ -86,9 +86,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get nav_account => 'Akaunti';
 
   @override
-  String get nav_devices => 'Vifaa';
-
-  @override
   String get nav_settings => 'Mipangilio';
 
   @override
@@ -238,9 +235,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get connection_subtitle => 'Chagua eneo, kisha washa VPN yako.';
-
-  @override
-  String get connection_prepare => 'Uko tayari kuunganisha?';
 
   @override
   String get connection_advancedOptions => 'Chaguo za kina';
@@ -495,23 +489,10 @@ class AppLocalizationsSw extends AppLocalizations {
       'Kufunga programu hakusimamishi VPN. Ili kuisimamisha, tumia Tenganisha.';
 
   @override
-  String get locations_none => 'Hakuna maeneo yanayopatikana kwa sasa.';
-
-  @override
   String get locations_available => 'Chagua eneo lako linalofuata.';
 
   @override
   String get locations_selected => 'Eneo lililochaguliwa';
-
-  @override
-  String get locations_select => 'Chagua eneo hili';
-
-  @override
-  String get locations_lockedTunnel => 'Tenganisha VPN ili kubadilisha eneo.';
-
-  @override
-  String get locations_lockedMigration =>
-      'Subiri mabadiliko ya eneo yakamilike.';
 
   @override
   String get devices_title => 'Vifaa vyako';
@@ -606,18 +587,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get language_system => 'Lugha ya kifaa';
 
   @override
-  String get language_fr => 'Français';
-
-  @override
-  String get language_en => 'English';
-
-  @override
-  String get language_es => 'Español';
-
-  @override
-  String get language_de => 'Deutsch';
-
-  @override
   String get dialog_removeDevice => 'Ondoa kifaa hiki?';
 
   @override
@@ -661,58 +630,15 @@ class AppLocalizationsSw extends AppLocalizations {
   String get notice_close => 'Funga ujumbe';
 
   @override
-  String get notice_sessionExpired_title => 'Kipindi kimeisha muda';
-
-  @override
   String get notice_sessionExpired_message =>
       'Kipindi chako kimeisha muda. Ingia tena.';
-
-  @override
-  String get notice_connectionFailed_title => 'Imeshindwa kuunganisha';
 
   @override
   String get notice_invalidCredentials_message =>
       'Anwani ya barua pepe au nenosiri si sahihi.';
 
   @override
-  String get notice_emailVerification_title =>
-      'Uthibitisho wa barua pepe unahitajika';
-
-  @override
-  String get notice_emailVerification_message =>
-      'Thibitisha anwani yako ya barua pepe kabla ya kuongeza kifaa cha VPN.';
-
-  @override
-  String get notice_rateLimited_title => 'Majaribio mengi mno';
-
-  @override
   String get notice_deviceLimit_title => 'Umefikia kikomo cha vifaa';
-
-  @override
-  String get notice_deviceLimit_message =>
-      'Ondoa kifaa kilichopo kabla ya kuongeza kingine.';
-
-  @override
-  String get notice_identityRenewal_title =>
-      'Utambulisho wa VPN unahitaji kufanywa upya';
-
-  @override
-  String get notice_identityRenewal_message =>
-      'Utambulisho huu uliondolewa. Unda utambulisho mpya wa ndani.';
-
-  @override
-  String get notice_migrationPending_title => 'Mabadiliko ya eneo yanaendelea';
-
-  @override
-  String get notice_migrationPending_message =>
-      'Mabadiliko ya eneo tayari yanaendelea.';
-
-  @override
-  String get notice_migrationBlocked_title => 'Mabadiliko ya eneo yamezuiwa';
-
-  @override
-  String get notice_migrationBlocked_message =>
-      'Mabadiliko ya eneo yanahitaji kushughulikiwa kwenye seva. Jaribu tena baadaye au wasiliana na usaidizi.';
 
   @override
   String get notice_targetUnavailable_title => 'Seva haipatikani kwa muda';
@@ -722,43 +648,11 @@ class AppLocalizationsSw extends AppLocalizations {
       'Seva hii haipatikani kwa muda.';
 
   @override
-  String get notice_networkUnavailable_title =>
-      'Muunganisho wa intaneti haupatikani';
-
-  @override
-  String get notice_networkUnavailable_message =>
-      'Angalia muunganisho wako kisha ujaribu tena.';
-
-  @override
   String get notice_permissionDenied_title => 'Ruhusa ya VPN imekataliwa';
 
   @override
   String get notice_permissionDenied_message =>
       'Anza muunganisho tena kisha ukubali ombi la ruhusa la Android.';
-
-  @override
-  String get notice_wireguardTimeout_title => 'Seva haijibu';
-
-  @override
-  String get notice_wireguardTimeout_message =>
-      'Muunganisho wa WireGuard umechukua muda mrefu mno. Jaribu tena au chagua eneo lingine.';
-
-  @override
-  String get notice_tlsFailed_title => 'Muunganisho salama umekataliwa';
-
-  @override
-  String get notice_tlsFailed_message =>
-      'Seva haikukubali muunganisho wa OpenVPN. Jaribu tena. Tatizo likiendelea, endesha uchunguzi.';
-
-  @override
-  String get notice_tunRejected_title => 'Android imekataa kiolesura cha VPN';
-
-  @override
-  String get notice_tunRejected_message =>
-      'Android imekataa usanidi wa mtandao ulioombwa na OpenVPN.';
-
-  @override
-  String get notice_openvpnStart_title => 'OpenVPN haikuweza kuanza';
 
   @override
   String get notice_openvpnStart_message =>
@@ -768,9 +662,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String notice_diagnosticCode(Object code) {
     return 'Msimbo wa uchunguzi: $code';
   }
-
-  @override
-  String get notice_generic_title => 'Imeshindwa kuunganisha VPN';
 
   @override
   String get notice_generic_message =>
@@ -1489,10 +1380,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get protection_dialogTitle => 'Sanidi ulinzi wa mtandao';
 
   @override
-  String get protection_dialogMessage =>
-      'Android hudhibiti VPN ya kila wakati na kuzuia miunganisho bila VPN. Hakikisha FuzeVPN imechaguliwa kisha uwashe kuzuia kwenye mipangilio ya mfumo.';
-
-  @override
   String get protection_dialogOpen => 'Fungua mipangilio';
 
   @override
@@ -1687,17 +1574,6 @@ class AppLocalizationsSw extends AppLocalizations {
       'Kwa sasa P2P hairuhusiwi kwenye seva yoyote.';
 
   @override
-  String locations_results(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Maeneo $count',
-      one: 'Eneo $count',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get locations_noResults => 'Hakuna eneo lililopatikana';
 
   @override
@@ -1750,18 +1626,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get diagnostics_heading => 'Elewa tatizo la muunganisho';
-
-  @override
-  String devices_profileStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {
-      'active': 'Inapatikana',
-      'pending': 'Inajiandaa',
-      'revoked': 'Imeondolewa',
-      'expired': 'Imeisha muda',
-      'other': 'Hali haipatikani',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get notice_preferenceSave_title => 'Mapendeleo hayajahifadhiwa';
@@ -1940,9 +1804,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get locations_automaticSelection => 'Uchaguzi wa kiotomatiki';
 
   @override
-  String get locations_cities => 'Miji';
-
-  @override
   String get locations_servers => 'Seva';
 
   @override
@@ -2049,9 +1910,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get billing_subscribe => 'Jisajili';
-
-  @override
-  String get billing_choosePlan => 'Chagua mpango ili kuendelea.';
 
   @override
   String get billing_monthly => 'Kila mwezi';
@@ -2264,10 +2122,6 @@ class AppLocalizationsSw extends AppLocalizations {
       'Ununuzi huu tayari umeunganishwa na akaunti ya FuzeVPN. Ingia kwenye akaunti hiyo ili kupata usajili wako.';
 
   @override
-  String get guest_signOutWarning =>
-      'Unaweza kupata tena usajili wako kwa kurejesha manunuzi ukitumia akaunti ile ile ya Google Play.';
-
-  @override
   String get guest_profileUnavailable =>
       'Akaunti yako tayari imeunganishwa. Ingia ili kuona na kudhibiti maelezo yako.';
 
@@ -2319,9 +2173,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get guest_premiumRequired => 'Chagua usajili ili kuwasha VPN yako.';
 
   @override
-  String get welcome_viewPlans => 'Tazama mipango';
-
-  @override
   String get google_continue => 'Endelea na Google';
 
   @override
@@ -2371,9 +2222,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get google_confirmEmail => 'Thibitisha msimbo';
 
   @override
-  String get google_restart => 'Chagua akaunti nyingine ya Google';
-
-  @override
   String get google_resume => 'Kagua jaribio hili';
 
   @override
@@ -2401,9 +2249,6 @@ class AppLocalizationsSw extends AppLocalizations {
       'Kughairi hakukuweza kuthibitishwa. Jaribu kughairi tena kabla ya kuondoka kwenye skrini hii.';
 
   @override
-  String get google_cancelled => 'Kuingia kwa Google kumeghairiwa.';
-
-  @override
   String get google_selecting => 'Chagua akaunti yako ya Google…';
 
   @override
@@ -2412,10 +2257,6 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get google_emailUnavailable =>
       'Barua pepe ya uthibitisho haikuweza kutumwa. Jaribu tena baadaye.';
-
-  @override
-  String get google_emailSent =>
-      'Barua pepe ya uthibitisho imetumwa. Angalia kikasha chako.';
 
   @override
   String get google_rateLimited => 'Tafadhali subiri kabla ya kujaribu tena.';
