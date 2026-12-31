@@ -1837,6 +1837,26 @@ void openVpnRenewalOrderTests() {
       ]);
     });
 
+    for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
+      test(
+        'leaving the screen drops them on iOS only (${platform.name})',
+        () async {
+          final (controller, _, _, events) = await connectedHarness(
+            VpnProtocol.wireGuard,
+          );
+          debugDefaultTargetPlatformOverride = platform;
+          addTearDown(() => debugDefaultTargetPlatformOverride = null);
+          controller.onAppPaused(hidden: false);
+          expect(events, isNot(contains('api.drop')));
+          controller.onAppPaused();
+          expect(
+            events.where((e) => e == 'api.drop'),
+            hasLength(platform == TargetPlatform.iOS ? 1 : 0),
+          );
+        },
+      );
+    }
+
     test('a stop native code announces drops them once', () async {
       final (_, tunnel, _, events) = await connectedHarness(
         VpnProtocol.wireGuard,

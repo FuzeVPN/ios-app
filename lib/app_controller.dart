@@ -3093,6 +3093,9 @@ class VpnAppController extends ChangeNotifier {
     _appInBackground = hidden;
     if (hidden) _timesHidden++;
     if (hidden && _unsavedReviewPrompt != null) _updateReviewPrompt();
+    // A suspended app closes no idle connection: one kept until its return
+    // may be dead, and the first request would wait for its whole timeout.
+    if (hidden && PlatformFeatures.isIos) _dropTunnelConnections();
     if (!_disposed) _syncTunnelMetricsTimer();
     _billing.onAppPaused();
   }
