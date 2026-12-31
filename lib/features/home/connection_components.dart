@@ -46,8 +46,7 @@ class TunnelHero extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          CustomPaint(
-            painter: const _ConnectionGridPainter(),
+          FuzeNetworkGrid(
             child: Padding(
               padding: compact
                   ? const EdgeInsets.fromLTRB(16, 14, 16, 18)
@@ -156,28 +155,6 @@ class TunnelHero extends StatelessWidget {
       ),
     );
   }
-}
-
-/// A restrained echo of the official website's network diagram. Its grid is
-/// decorative: only the connection state controls the status and its colour.
-class _ConnectionGridPainter extends CustomPainter {
-  const _ConnectionGridPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final Paint grid = Paint()
-      ..color = FuzeVpnTheme.paper.withValues(alpha: 0.035)
-      ..strokeWidth = 1;
-    for (double x = 0; x <= size.width; x += 32) {
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), grid);
-    }
-    for (double y = 0; y <= size.height; y += 32) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), grid);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_ConnectionGridPainter oldDelegate) => false;
 }
 
 class _ConnectionSignal extends StatelessWidget {
