@@ -6,6 +6,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fuzevpn_ios/core/api_client.dart';
+import 'package:fuzevpn_ios/core/diagnostics.dart';
 
 import 'fixtures/api_transport/synthetic_tls_fixture.dart';
 
@@ -28,6 +29,8 @@ class _Server {
           final String text = latin1.decode(received);
           if (!text.contains('\r\n\r\n')) return;
           received.clear();
+          // The end of a chunked body is not a request of its own.
+          if (!text.contains(' HTTP/1.1\r\n')) return;
           requests.add('$id ${text.split(' ')[1]}');
           final Completer<void>? held = holding;
           if (held != null) await held.future;
@@ -170,6 +173,35 @@ void main() {
       api.dropIdleConnections();
       expect(await get('/after'), 200);
       expect(server.requests, ['1 /before', '2 /after']);
+    });
+  });
+
+  test('a diagnostic report sharing the API transport leaves the connections '
+      'of a stopped tunnel with it', () async {
+    await scenario(false, (server, transport, get) async {
+      final api = ApiClient(
+        baseUri: Uri.parse('${server.origin}/'),
+        transport: transport,
+      );
+      final diagnostics = DiagnosticService(
+        transport: transport,
+        baseUri: api.baseUri,
+        scheduleRetries: false,
+      );
+      addTearDown(diagnostics.dispose);
+      diagnostics
+        ..setMetadata(const {'app_version': '1.2.3'})
+        ..setSession(accountId: 'account', token: 'token');
+      Future<void> report() => diagnostics.sendManual(
+        diagnostics.prepareFull(snapshot: const {}, state: 'disconnected'),
+      );
+      expect(await get('/v1/locations'), 200);
+      server.tunnelStopped();
+      api.dropIdleConnections();
+      await report();
+      // The server answered: only its body is not a receipt.
+      expect(diagnostics.lastFailure?.code, 'invalid_diagnostic_response');
+      expect(server.requests, ['1 /v1/locations', '2 /v1/diagnostics']);
     });
   });
 
