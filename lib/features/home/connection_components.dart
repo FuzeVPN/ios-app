@@ -4,11 +4,11 @@ class TunnelHero extends StatelessWidget {
   const TunnelHero({
     super.key,
     required this.controller,
-    this.onBrowseLocations,
+    required this.onBrowseLocations,
   });
 
   final VpnAppController controller;
-  final VoidCallback? onBrowseLocations;
+  final VoidCallback onBrowseLocations;
 
   @override
   Widget build(BuildContext context) {
@@ -145,12 +145,10 @@ class TunnelHero extends StatelessWidget {
               ),
             ),
           ),
-          if (onBrowseLocations != null)
-            ConnectionLocationSelector(
-              controller: controller,
-              onPressed: onBrowseLocations!,
-              embedded: true,
-            ),
+          ConnectionLocationSelector(
+            controller: controller,
+            onPressed: onBrowseLocations,
+          ),
         ],
       ),
     );
@@ -258,12 +256,10 @@ class ConnectionLocationSelector extends StatelessWidget {
     super.key,
     required this.controller,
     required this.onPressed,
-    this.embedded = false,
   });
 
   final VpnAppController controller;
   final VoidCallback onPressed;
-  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
@@ -440,10 +436,7 @@ class ConnectionLocationSelector extends StatelessWidget {
         ),
       ),
     );
-    if (embedded) {
-      return Material(color: scheme.surface, child: content);
-    }
-    return Card(clipBehavior: Clip.antiAlias, child: content);
+    return Material(color: scheme.surface, child: content);
   }
 }
 
