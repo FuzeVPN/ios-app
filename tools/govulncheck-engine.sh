@@ -40,14 +40,10 @@ export GOCACHE="$FUZE_TOOLCHAIN/go-build-cache"
 export GOSUMDB=sum.golang.org GONOPROXY=none GONOSUMDB=none GOPROXY=https://proxy.golang.org
 
 # tools/build-engine.sh --initialize installs the pinned Go and verifies the
-# engine's modules when no matching Go is available yet.
+# engine's modules when that Go is not installed yet.
 go="$FUZE_TOOLCHAIN/go$go_version/bin/go"
 if [[ ! -x "$go" ]]; then
-  if command -v go >/dev/null && [[ "$(go version)" == "$expected" ]]; then
-    go="$(command -v go)"
-  else
-    bash "$FUZE_ROOT/tools/build-engine.sh" --initialize
-  fi
+  bash "$FUZE_ROOT/tools/build-engine.sh" --initialize
 fi
 reported="$("$go" version)"
 [[ "$reported" == "$expected" ]] || fuze_die "expected $expected, found $reported"
