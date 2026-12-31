@@ -553,8 +553,9 @@ il y est encore, la clé reste et la marque est retirée.
 À l’arrêt du tunnel, Android détruit les sockets du réseau du VPN, et une
 connexion ouverte dans l’instant qui suit part encore par lui : le `DELETE`
 du profil peut mourir avant d’atteindre l’API. Ce retrait est idempotent :
-sur un échec de transport (hors délai dépassé), le client le renvoie après
-0,4 s puis 1,2 s. Un `404` à un renvoi signifie que le premier envoi avait
+sur un échec de transport (hors délai dépassé), une réponse illisible ou un
+`502`, `503` ou `504` d’une passerelle, sans code de l’API, le client le
+renvoie après 0,4 s puis 1,2 s. Un `404` à un renvoi signifie que le premier envoi avait
 abouti et que sa réponse s’est perdue ; le déplacement continue. La lecture
 du catalogue qui ouvre toute connexion est renvoyée de la même façon dans
 les cinq secondes qui suivent un arrêt de tunnel demandé par l’application :

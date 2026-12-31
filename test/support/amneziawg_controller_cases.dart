@@ -43,9 +43,9 @@ mixin _AmneziaApiSupport on _FakeApi implements AmneziaApiRepository {
   final revokedAmnezia = <(String, String)>[];
   ApiException? enrolmentFailure;
   ApiException? revokeFailure;
-  // Thrown one per call before anything else, as a request the network
-  // dropped on its way.
-  final revokeNetworkFailures = <ApiNetworkException>[];
+  // Thrown one per call before anything else, as a request the network or a
+  // gateway dropped on its way.
+  final revokeNetworkFailures = <ApiFailure>[];
   // The next release reaches the API, whose answer is lost.
   bool revokeAnswerLost = false;
   AmneziaProfile? enrolmentResult;
@@ -961,6 +961,47 @@ void amneziaControllerTests() {
       expect(h.controller.hasAmneziaProfile, isFalse);
       expect(h.tunnel.clearedAmnezia, [('user-a', 'device-current')]);
       expect(h.tunnel.wireGuardConnections, hasLength(1));
+    });
+
+    test('a release answered by a gateway in place of the API is sent '
+        'again', () async {
+      final h = await _amneziaHarness(
+        profiles: {awg, wg, VpnProtocol.openVpn},
+        preference: ProtocolPreference.wireGuard,
+        delay: (_) async {},
+      );
+      h.api.revokeNetworkFailures.add(
+        const ApiException(statusCode: 502, errorCode: 'api_error'),
+      );
+      await h.controller.changeLocationAndConnect(_frankfurt02);
+      expect(h.api.revokedAmnezia, [binding, binding]);
+      expect(h.controller.notice, isNull);
+      expect(h.tunnel.clearedAmnezia, [('user-a', 'device-current')]);
+      expect(h.controller.selectedLocation?.id, _frankfurt02.id);
+      expect(h.tunnel.wireGuardConnections, hasLength(1));
+    });
+
+    test('a cancellation between two sends of a release ends the move at '
+        'once', () async {
+      final pause = Completer<void>();
+      final h = await _amneziaHarness(
+        profiles: {awg, wg},
+        preference: ProtocolPreference.wireGuard,
+        delay: (_) => pause.future,
+      );
+      h.api.revokeNetworkFailures.add(const ApiNetworkException());
+      final moving = h.controller.changeLocationAndConnect(_frankfurt02);
+      await pumpEventQueue();
+      expect(h.api.revokedAmnezia, [binding]);
+      await h.controller.cancelConnectionAttempt();
+      await pumpEventQueue();
+      expect(h.controller.isConnecting, isFalse);
+      expect(h.controller.isChangingLocation, isFalse);
+      pause.complete();
+      await moving;
+      expect(h.api.revokedAmnezia, [binding]);
+      expect(h.tunnel.clearedAmnezia, isEmpty);
+      expect(h.tunnel.wireGuardConnections, isEmpty);
     });
 
     test('a release the network keeps dropping is given up after three '
