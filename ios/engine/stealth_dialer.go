@@ -69,7 +69,6 @@ func refusedDial() {
 // slots, its interface pinning and the connections it opened.
 type stealthTarget struct {
 	remote  netip.AddrPort
-	boundIf uint32
 	control func(network, address string, c syscall.RawConn) error
 	openTCP func(context.Context, string, string) (net.Conn, error)
 	slots   chan struct{}
@@ -89,7 +88,7 @@ func newStealthTarget(remote netip.AddrPort, max int, boundIf uint32) (*stealthT
 }
 
 func newTarget(remote netip.AddrPort, max int, boundIf uint32) *stealthTarget {
-	target := &stealthTarget{remote: remote, boundIf: boundIf, slots: make(chan struct{}, max),
+	target := &stealthTarget{remote: remote, slots: make(chan struct{}, max),
 		opening: make(map[uint64]context.CancelFunc), conns: make(map[uint64]func() error)}
 	if boundIf != 0 {
 		target.control = bindToInterface(boundIf)
