@@ -370,19 +370,6 @@ class _AccountRestorationPage extends StatelessWidget {
 
   final VpnAppController controller;
 
-  String _offlineProtocol(BuildContext context) =>
-      switch (controller.protocolPreference) {
-        ProtocolPreference.automatic => context.copy(
-          'connection.protocolAutomatic',
-        ),
-        ProtocolPreference.wireGuard => 'WireGuard',
-        ProtocolPreference.amneziaWg => 'AmneziaWG',
-        ProtocolPreference.stealth => context.copy(
-          'connection.protocolStealth',
-        ),
-        ProtocolPreference.openVpn => 'OpenVPN',
-      };
-
   @override
   Widget build(BuildContext context) {
     return _ApplicationStateFrame(
@@ -404,7 +391,7 @@ class _AccountRestorationPage extends StatelessWidget {
         const SizedBox(height: 20),
         if (controller.offlinePreparedTarget case final target?) ...[
           Text(
-            '${target.locationName} · ${_offlineProtocol(context)}',
+            '${target.locationName} · ${protocolPreferenceLabel(context, controller.protocolPreference)}',
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 8),

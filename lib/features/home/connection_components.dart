@@ -973,7 +973,7 @@ class ProtocolOptions extends StatelessWidget {
                 location,
                 preference: preference,
               );
-    final String label = _protocolPreferenceLabel(context, preference);
+    final String label = protocolPreferenceLabel(context, preference);
     return ProtocolOptionTile(
       key: ValueKey<String>('protocol-option-${preference.storageValue}'),
       label: available

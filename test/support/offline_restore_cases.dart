@@ -754,7 +754,7 @@ void offlineRestoreTests() {
       await tester.pumpAndSettle();
       final connect = find.byKey(const ValueKey('restoration-connect-vpn'));
       expect(connect, findsOneWidget);
-      expect(find.textContaining('Frankfurt 1'), findsOneWidget);
+      expect(find.text('Frankfurt 1 · Automatic'), findsOneWidget);
       await tester.ensureVisible(connect);
       await tester.tap(connect);
       await tester.pumpAndSettle();

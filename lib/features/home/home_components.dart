@@ -153,7 +153,7 @@ String _protocolLabel(VpnProtocol protocol) => switch (protocol) {
   VpnProtocol.amneziaWg => 'AmneziaWG',
 };
 
-String _protocolPreferenceLabel(
+String protocolPreferenceLabel(
   BuildContext context,
   ProtocolPreference preference,
 ) => switch (preference) {
@@ -185,7 +185,7 @@ String _effectiveProtocolLabel(
   VpnAppController controller,
 ) {
   if (!controller.isTunnelActive) {
-    final label = _protocolPreferenceLabel(
+    final label = protocolPreferenceLabel(
       context,
       controller.protocolPreference,
     );
@@ -202,7 +202,7 @@ String _effectiveProtocolLabel(
   }
   return protocol == VpnProtocol.wireGuard &&
           controller.tunnelState.transport == VpnTransport.stealth
-      ? _protocolPreferenceLabel(context, ProtocolPreference.stealth)
+      ? protocolPreferenceLabel(context, ProtocolPreference.stealth)
       : _protocolLabel(protocol);
 }
 
