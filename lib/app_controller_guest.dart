@@ -558,8 +558,7 @@ extension GuestAccountsController on VpnAppController {
     } on SessionOperationCancelled {
       return false;
     } catch (error) {
-      final Future<String?>? network = _guestNetworkMessage(error);
-      final String? networkMessage = network == null ? null : await network;
+      final networkMessage = await _guestNetworkMessage(error);
       if (!_guestCurrent(owner, owner.operation)) return false;
       if (restoring && error is PlayBillingException) {
         // A missing network explains even a cancelled prompt. Dismissing a
@@ -1401,8 +1400,7 @@ extension GuestAccountsController on VpnAppController {
       // When the phone's network is the cause, it is said rather than a
       // failed creation.
       final Object cause = failure ?? error;
-      final Future<String?>? network = _guestNetworkMessage(cause);
-      final String? networkMessage = network == null ? null : await network;
+      final networkMessage = await _guestNetworkMessage(cause);
       if (_guestCurrent(owner, operation)) {
         _guestFailure(
           cause,
@@ -1763,8 +1761,7 @@ extension GuestAccountsController on VpnAppController {
       await reconcileSubmittedWrite();
       rethrow;
     } catch (error) {
-      final Future<String?>? network = _guestNetworkMessage(error);
-      final String? networkMessage = network == null ? null : await network;
+      final networkMessage = await _guestNetworkMessage(error);
       if (!authorizationCurrent()) {
         await reconcileSubmittedWrite();
         return _GuestRecovery.refused;
@@ -2068,11 +2065,10 @@ extension GuestAccountsController on VpnAppController {
     } on SessionOperationCancelled {
       return _GuestRecovery.refused;
     } catch (error) {
-      final Future<String?>? network = _guestNetworkMessage(
+      final networkMessage = await _guestNetworkMessage(
         error,
         renewal: attempt,
       );
-      final String? networkMessage = network == null ? null : await network;
       if (!_liveGuestLineage(oldOperation.lineage)) {
         return _GuestRecovery.refused;
       }

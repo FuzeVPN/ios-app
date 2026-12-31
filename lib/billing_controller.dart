@@ -996,12 +996,14 @@ class BillingController extends ChangeNotifier {
 
   /// What the phone's network shows after [error], when the request may
   /// have failed on it: the operation then says that rather than its own
-  /// message. Null (no future) without an error or a probe.
-  Future<String?>? _networkFailure(Object? error) {
+  /// message. Null without an error, a probe or an answer from it.
+  Future<String?> _networkFailure(Object? error) async {
     if (error == null) return null;
-    return _networkMessage
-        ?.call(error)
-        ?.then<String?>((String? key) => key, onError: (Object _) => null);
+    try {
+      return await _networkMessage?.call(error);
+    } catch (_) {
+      return null;
+    }
   }
 
   /// The message of a failed entitlement or context read when the phone's
@@ -1119,8 +1121,7 @@ class BillingController extends ChangeNotifier {
             onFailure: (Object error) => failure = error,
           ) &&
           !_accessJustConfirmed) {
-        final Future<String?>? network = _networkFailure(failure);
-        final String? networkMessage = network == null ? null : await network;
+        final networkMessage = await _networkFailure(failure);
         if (_current(revision)) {
           messageRevision = _publishOutcome(
             messageRevision,
@@ -1200,10 +1201,9 @@ class BillingController extends ChangeNotifier {
           onFailure: (Object error) => failure = error,
         ) ||
         _accessJustConfirmed;
-    final Future<String?>? network = answered || silent
+    final networkMessage = answered || silent
         ? null
-        : _networkFailure(failure);
-    final String? networkMessage = network == null ? null : await network;
+        : await _networkFailure(failure);
     if (!_current(revision)) return;
     _endOperation(_BillingOperation.checkingAccess);
     if (!answered && !silent) {
@@ -1264,8 +1264,7 @@ class BillingController extends ChangeNotifier {
             onFailure: (Object error) => failure = error,
           ) ||
           !_current(revision)) {
-        final Future<String?>? network = _networkFailure(failure);
-        final String? networkMessage = network == null ? null : await network;
+        final networkMessage = await _networkFailure(failure);
         if (_current(revision)) {
           _publishOutcome(
             messageRevision,
@@ -1363,8 +1362,7 @@ class BillingController extends ChangeNotifier {
         await restorePurchases();
       }
     } catch (error) {
-      final Future<String?>? network = _networkFailure(error);
-      final String? networkMessage = network == null ? null : await network;
+      final networkMessage = await _networkFailure(error);
       if (_current(revision)) {
         _publishOutcome(
           messageRevision,
@@ -2004,8 +2002,7 @@ class BillingController extends ChangeNotifier {
         revision,
         onFailure: (Object error) => failure = error,
       )) {
-        final Future<String?>? network = _networkFailure(failure);
-        final String? networkMessage = network == null ? null : await network;
+        final networkMessage = await _networkFailure(failure);
         if (_current(revision)) {
           if (failure
               case ApiFailure(statusCode: 401) ||
@@ -2160,8 +2157,7 @@ class BillingController extends ChangeNotifier {
         }
         return;
       }
-      final Future<String?>? network = _networkFailure(error);
-      final String? networkMessage = network == null ? null : await network;
+      final networkMessage = await _networkFailure(error);
       if (_current(revision)) {
         publishFailure(networkMessage ?? 'billing.restoreError');
       }
