@@ -6,12 +6,6 @@ import 'country_data.dart';
 import 'models.dart';
 import 'unicode_nfd.dart';
 
-final localizedCountryNames = Map<String, Map<String, String>>.unmodifiable({
-  for (final tag in const ['fr', 'en', 'de', 'es'])
-    tag: translatedCountryNames[tag]!,
-  ...translatedCountryNames,
-});
-
 /// Canonical catalogue code shared by grouping, labels and local search.
 String normalizeLocationCountryCode(String value) {
   final code = value.trim().toUpperCase();
@@ -22,8 +16,8 @@ String countryName(String countryCode, String languageCode) {
   final code = countryCode.trim().toUpperCase();
   final normalized = normalizeLocationCountryCode(code);
   final names =
-      localizedCountryNames[languageCode] ??
-      localizedCountryNames[AppLanguages.parse(languageCode)?.toLanguageTag()];
+      translatedCountryNames[languageCode] ??
+      translatedCountryNames[AppLanguages.parse(languageCode)?.toLanguageTag()];
   return names?[normalized] ??
       translatedCountryNames['en']?[normalized] ??
       code;
@@ -91,8 +85,8 @@ String _countrySearchText(String countryCode) =>
       countryCode,
       () => normalizeLocationSearch(
         [
-          for (final language in localizedCountryNames.keys)
-            countryName(countryCode, language),
+          for (final names in translatedCountryNames.values)
+            names[countryCode] ?? countryCode,
           if (countryCode == 'GB') 'UK Britain',
           if (countryCode == 'US') 'USA United States America',
         ].join(' '),

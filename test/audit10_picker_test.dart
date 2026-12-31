@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fuzevpn_ios/core/location_grouping.dart';
 import 'package:fuzevpn_ios/core/location_presentation.dart';
 import 'package:fuzevpn_ios/core/models.dart';
+import 'package:fuzevpn_ios/l10n/translated_countries.dart';
 
 import 'support/audit10_l10n_nfd.dart' show decompositions;
 
@@ -11,7 +12,7 @@ void main() {
     final failures = <String, int>{};
     final samples = <String, String>{};
     final missingCodes = <String>{};
-    for (final pack in localizedCountryNames.entries) {
+    for (final pack in translatedCountryNames.entries) {
       for (final entry in pack.value.entries) {
         final name = entry.value;
         final nfd = name.split('').map((ch) => decompositions[ch] ?? ch).join();

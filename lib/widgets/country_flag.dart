@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/country_data.dart';
+import '../core/location_presentation.dart' show normalizeLocationCountryCode;
 
 /// Bundled artwork: reliable on Android, including offline and custom fonts.
 /// The adjacent localized country/language name provides the accessible label.
@@ -18,8 +19,7 @@ class CountryFlag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final code = countryCode.trim().toUpperCase();
-    final normalized = code == 'UK' ? 'GB' : code;
+    final normalized = normalizeLocationCountryCode(countryCode);
     final fallback = Icon(
       Icons.public,
       size: height,
