@@ -549,34 +549,25 @@ class DiagnosticService extends ChangeNotifier {
       'truncated': full && (_droppedEvents > 0 || checks.length > 64),
       'dropped_events': full ? _droppedEvents : 0,
     };
-    final limit = full ? 512 * 1024 : 8192;
-    while (true) {
-      final json = jsonEncode(payload);
-      final byteLength = utf8.encode(json).length;
-      if (byteLength <= limit) {
-        return DiagnosticReport._(
-          reportId: id,
-          json: json,
-          byteLength: byteLength,
-          createdAt: created,
-          eventCount: events.length,
-          reportType: full ? 'full' : 'simple',
-          automatic: automatic,
-          owner: _owner,
-          account: _account,
-          generation: _generation,
-          collectedAt: now,
-        );
-      }
-      if (events.isEmpty) throw const DiagnosticFailure('report_too_large');
-      events.removeAt(0);
-      payload['dropped_events'] = min(
-        1000000,
-        (payload['dropped_events']! as int) + 1,
-      );
-      payload['truncated'] = true;
-      if (events.isEmpty) payload.remove('events');
+    final json = jsonEncode(payload);
+    final byteLength = utf8.encode(json).length;
+    // The caps on events and checks keep every report far below its limit.
+    if (byteLength > (full ? 512 * 1024 : 8192)) {
+      throw const DiagnosticFailure('report_too_large');
     }
+    return DiagnosticReport._(
+      reportId: id,
+      json: json,
+      byteLength: byteLength,
+      createdAt: created,
+      eventCount: events.length,
+      reportType: full ? 'full' : 'simple',
+      automatic: automatic,
+      owner: _owner,
+      account: _account,
+      generation: _generation,
+      collectedAt: now,
+    );
   }
 
   Future<void> sendManual(DiagnosticReport report) async {
