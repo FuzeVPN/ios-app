@@ -70,7 +70,7 @@ final class WireGuardRecovery {
     /// Only external requests can replace or discard a proven configuration.
     func finished(_ request: TunnelRequest, reply: TunnelReply, provider: PacketTunnelProvider) {
         let method = request.method
-        if method.hasSuffix(".disconnect") || method == TunnelMethod.sessionStandby {
+        if method.hasSuffix(".disconnect") {
             reset(provider)
             return
         }

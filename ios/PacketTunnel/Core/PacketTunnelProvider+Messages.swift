@@ -131,7 +131,6 @@ extension PacketTunnelProvider {
     func route(_ original: TunnelRequest) -> TunnelReply {
         var request = original
         let method = request.method
-        if method == TunnelMethod.sessionStandby { return standby(request) }
         if method == TunnelMethod.wireguard("updateStealthEntries") {
             return recovery.update(request, provider: self)
         }
@@ -253,44 +252,6 @@ extension PacketTunnelProvider {
             options.current = protection
         }
         return nil
-    }
-
-    /// session.standby: enters standby without a connection. Arguments are
-    /// the protection options (plus an optional owner). With no arguments
-    /// the current options are kept. Running engines are stopped.
-    private func standby(_ request: TunnelRequest) -> TunnelReply {
-        let newOwner: TunnelOwner
-        let protection: SessionProtection
-        if let map = ArgumentMap(request.args) {
-            guard let decoded = SessionProtection.decode(map) else {
-                return .failure(request.id, WireGuardFailure.invalidConfiguration.error())
-            }
-            protection = decoded
-            if map.has("owner") {
-                guard let text = map.string("owner"), let parsed = TunnelOwner(rawValue: text) else {
-                    return .failure(request.id, WireGuardFailure.invalidConfiguration.error())
-                }
-                newOwner = parsed
-            } else {
-                newOwner = currentOwner
-            }
-        } else if request.args == nil || request.args?.isNull == true {
-            newOwner = currentOwner
-            protection = options.current
-        } else {
-            return .failure(request.id, WireGuardFailure.invalidConfiguration.error())
-        }
-        for controller in controllers where controller.isEngineRunning {
-            guard stopController(controller) else {
-                return .failure(request.id, TunnelError("tunnel_active"))
-            }
-        }
-        options.current = protection
-        if newOwner != currentOwner {
-            setOwner(newOwner)
-        }
-        if let error = enterStandbyAndWait() { return .failure(request.id, error) }
-        return .success(request.id)
     }
 
     // MARK: Concurrent requests
