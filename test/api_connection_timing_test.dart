@@ -59,14 +59,11 @@ void main() {
 
       expect(configuration.deviceId, 'returned-device-secret');
       expect(transport.request!.headers['authorization'], 'Bearer $token');
-      expect(
-        jsonDecode(transport.request!.body!),
-        <String, dynamic>{
-          'name': 'Private device name',
-          'public_key': publicKey,
-          'location_id': location,
-        },
-      );
+      expect(jsonDecode(transport.request!.body!), <String, dynamic>{
+        'name': 'Private device name',
+        'public_key': publicKey,
+        'location_id': location,
+      });
       final List<Map<String, dynamic>> records = lines.map(_record).toList();
       expect(
         records.where((record) => record['stage'] == 'api.device.register'),
@@ -91,6 +88,111 @@ void main() {
       }
     },
   );
+
+  group('nom fixe de chaque route mesurée', () {
+    const String token = 'token-secret';
+    const String device = 'device-secret';
+    const String csr = 'csr-secret';
+    final routes = <String, (Future<Object?> Function(ApiClient), String?)>{
+      'locations': ((client) => client.locations(), 'api.locations'),
+      'me': ((client) => client.me(token), 'api.me'),
+      'stealthAvailability': (
+        (client) => client.stealthAvailability(token),
+        'api.stealth.read',
+      ),
+      'listDevices': (
+        (client) => client.listDevices(token),
+        'api.devices.list',
+      ),
+      'registerDevice': (
+        (client) => client.registerDevice(
+          token: token,
+          name: 'iPhone',
+          publicKey: 'public-key-secret',
+          locationId: 'location-secret',
+        ),
+        'api.device.register',
+      ),
+      'startLocationMigration': (
+        (client) => client.startLocationMigration(
+          token: token,
+          deviceId: device,
+          locationId: 'location-secret',
+        ),
+        'api.migration.start',
+      ),
+      'getLocationMigration': (
+        (client) => client.getLocationMigration(
+          token: token,
+          deviceId: device,
+          migrationId: 'migration-secret',
+        ),
+        'api.migration.poll',
+      ),
+      'stealthEntries': (
+        (client) => client.stealthEntries(
+          token: token,
+          deviceId: device,
+          transports: const <String>['quic'],
+          engineVersion: StealthEngineVersion.tryParse('1.0.0')!,
+        ),
+        'api.stealth.entries',
+      ),
+      'createOpenVpnProfile': (
+        (client) => client.createOpenVpnProfile(
+          token: token,
+          deviceId: device,
+          csrPem: csr,
+        ),
+        'api.openvpn.create',
+      ),
+      'renewOpenVpnProfile': (
+        (client) => client.renewOpenVpnProfile(
+          token: token,
+          deviceId: device,
+          csrPem: csr,
+        ),
+        'api.openvpn.renew',
+      ),
+      'revokeOpenVpnProfile': (
+        (client) => client.revokeOpenVpnProfile(token: token, deviceId: device),
+        null,
+      ),
+      'getAmneziaProfile': (
+        (client) => client.getAmneziaProfile(token: token, deviceId: device),
+        null,
+      ),
+      'dnsFilter': ((client) => client.dnsFilter(token), null),
+    };
+
+    for (final MapEntry(key: name, value: (request, stage)) in routes.entries) {
+      test(name, () async {
+        final ApiClient client = ApiClient(
+          transport: _RecordingTransport(
+            ApiHttpResponse(
+              statusCode: 503,
+              headers: const <String, String>{},
+              body: '',
+            ),
+          ),
+        );
+        final List<String> lines = <String>[];
+        await expectLater(
+          ConnectionTiming.run(
+            'connection',
+            () => request(client),
+            sink: lines.add,
+          ),
+          throwsA(isA<ApiException>()),
+        );
+        expect(
+          lines.map(_record).map((record) => record['stage']).toSet(),
+          <String>{'connection', ?stage},
+        );
+        expect(lines.join('\n'), isNot(contains('secret')));
+      });
+    }
+  });
 
   group('restauration du compte', () {
     const String token = 'token-secret';

@@ -1644,62 +1644,20 @@ class ApiClient
 
 /// Returns only fixed, non-sensitive names. Dynamic paths, identifiers and
 /// query parameters are deliberately never passed to connection timing.
-String? _connectionApiTimingStage(String method, String relativePath) {
-  final List<String> parts = relativePath.split('/');
-  if (method == 'GET' && _sameParts(parts, const <String>['v1', 'locations'])) {
-    return 'api.locations';
-  }
-  if (method == 'GET' && _sameParts(parts, const <String>['v1', 'me'])) {
-    return 'api.me';
-  }
-  if (method == 'GET' &&
-      _sameParts(parts, const <String>['v1', 'me', 'stealth'])) {
-    return 'api.stealth.read';
-  }
-  if (method == 'GET' && _sameParts(parts, const <String>['v1', 'devices'])) {
-    return 'api.devices.list';
-  }
-  if (method == 'POST' && _sameParts(parts, const <String>['v1', 'devices'])) {
-    return 'api.device.register';
-  }
-  if (parts.length >= 4 &&
-      parts[0] == 'v1' &&
-      parts[1] == 'devices' &&
-      parts[2].isNotEmpty &&
-      parts[3] == 'location-migrations') {
-    if (method == 'POST' && parts.length == 4) return 'api.migration.start';
-    if (method == 'GET' && parts.length == 5 && parts[4].isNotEmpty) {
-      return 'api.migration.poll';
-    }
-  }
-  if (method == 'POST' &&
-      parts.length == 4 &&
-      parts[0] == 'v1' &&
-      parts[1] == 'devices' &&
-      parts[2].isNotEmpty &&
-      parts[3] == 'stealth') {
-    return 'api.stealth.entries';
-  }
-  if (parts.length >= 5 &&
-      parts[0] == 'v1' &&
-      parts[1] == 'devices' &&
-      parts[2].isNotEmpty &&
-      parts[3] == 'profiles' &&
-      parts[4] == 'openvpn' &&
-      method == 'POST') {
-    if (parts.length == 5) return 'api.openvpn.create';
-    if (parts.length == 6 && parts[5] == 'renew') return 'api.openvpn.renew';
-  }
-  return null;
-}
-
-bool _sameParts(List<String> actual, List<String> expected) {
-  if (actual.length != expected.length) return false;
-  for (var index = 0; index < expected.length; index++) {
-    if (actual[index] != expected[index]) return false;
-  }
-  return true;
-}
+String? _connectionApiTimingStage(String method, String relativePath) =>
+    switch ('$method ${_apiPathTemplate(relativePath)}') {
+      'GET v1/locations' => 'api.locations',
+      'GET v1/me' => 'api.me',
+      'GET v1/me/stealth' => 'api.stealth.read',
+      'GET v1/devices' => 'api.devices.list',
+      'POST v1/devices' => 'api.device.register',
+      'POST v1/devices/:id/location-migrations' => 'api.migration.start',
+      'GET v1/devices/:id/location-migrations/:id' => 'api.migration.poll',
+      'POST v1/devices/:id/stealth' => 'api.stealth.entries',
+      'POST v1/devices/:id/profiles/openvpn' => 'api.openvpn.create',
+      'POST v1/devices/:id/profiles/openvpn/renew' => 'api.openvpn.renew',
+      _ => null,
+    };
 
 /// Only a socket, IO or timeout failure is a network failure. Anything else,
 /// a Dart Error in particular, is a client defect and must not look like one.
