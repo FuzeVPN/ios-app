@@ -767,8 +767,9 @@ des packs, lancer `python3 -B tools/generate_translations.py` puis
 `flutter gen-l10n`. Le premier génère les catalogues ARB, les noms de pays
 et les correspondances simples de `lib/l10n/app_copy.g.dart`. Les cas
 particuliers de `app_copy.dart` restent manuels. `test/l10n/copy_keys_test.dart`
-échoue si un texte n'a pas de lecteur ou si une clé n'existe pas. Les ressources XML Android
-sont produites uniquement avec `--android`. Faire relire séparément les textes.
+échoue si un texte n'a pas de lecteur ou si une clé n'existe pas. La section
+`android` des packs est contrôlée, mais ne produit aucun fichier dans ce dépôt.
+Faire relire séparément les textes.
 
 | Contrôle | Portée |
 |---|---|

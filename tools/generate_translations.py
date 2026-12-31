@@ -3,15 +3,11 @@ from pathlib import Path
 import argparse
 import json
 import re
-import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKS = ROOT / 'lib/l10n/translations'
 LANGUAGES = ('en es pt de fr ar tr ja id ru it ko pl nl hi vi uk th zh-Hans zh-Hant fa ur fil ms ro cs sv da nb el '
              'bn sw my km uz ne si ta te mr gu ha am hu bg fi sk hr sr he pa kn ml or ps lt lv et sl sq kk az hy ka lo mg so yo ig rw').split()
-# Android resource folders keep Java's legacy codes for Indonesian and Hebrew.
-# Preferences, Flutter and translation packs use the canonical BCP-47 codes.
-LEGACY_QUALIFIERS = {'id': 'in', 'he': 'iw'}
 # These catalogues include localized descriptions for translator metadata.
 LOCALIZED_METADATA = {'en', 'es', 'de', 'fr'}
 # Each select case of the message needs its own title case (A16-ui-l10n-03).
@@ -162,7 +158,6 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--require-all', action='store_true', help=f'Compatibility option; all {len(LANGUAGES)} packs are always required.')
     parser.add_argument('--check', action='store_true', help='Validate all packs and check generated files without writing.')
-    parser.add_argument('--android', action='store_true', help='Also generate or check native Android XML resources.')
     args = parser.parse_args()
     try:
         generate(args, parser)
@@ -190,21 +185,6 @@ def generate(args, parser):
             fallback = dict(arb)
             fallback['@@locale'] = 'zh'
             outputs[ROOT / 'lib/l10n/app_zh.arb'] = json.dumps(fallback, ensure_ascii=False, indent=2) + '\n'
-        if not args.android:
-            continue
-        qualifier = 'b+' + language.replace('-', '+') if '-' in language else LEGACY_QUALIFIERS.get(language, language)
-        resource_dir = 'values' if language == 'fr' else f'values-{qualifier}'
-        output = ROOT / f'android/app/src/main/res/{resource_dir}/strings.xml'
-        resources = ET.Element('resources')
-        for key, value in pack['android'].items():
-            node = ET.SubElement(resources, 'string', name=key)
-            node.text = value.replace('\\', '\\\\').replace("'", "\\'").replace('"', '\\"')
-        ET.indent(resources, space='    ')
-        text = ET.tostring(resources, encoding='unicode') + '\n'
-        if language == 'fr':
-            # The default resources are French: lint checks their spelling as such.
-            text = text.replace('<resources>', '<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="fr">', 1)
-        outputs[output] = text
     outputs[ROOT / 'lib/l10n/translated_countries.dart'] = (
         '// Generated from lib/l10n/translations/*.json. Do not edit directly.\n'
         '// Run tools/generate_translations.py after editing the packs.\n'
@@ -215,9 +195,8 @@ def generate(args, parser):
     stale = [path for path, content in outputs.items()
              if not path.exists() or path.read_text(encoding='utf-8') != content]
     if args.check and stale:
-        command = 'tools/generate_translations.py' + (' --android' if args.android else '')
         names = '\n'.join(str(path.relative_to(ROOT)) for path in stale)
-        parser.exit(1, f'Generated files differ; run {command}:\n{names}\n')
+        parser.exit(1, f'Generated files differ; run tools/generate_translations.py:\n{names}\n')
     for path in stale:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(outputs[path], encoding='utf-8')

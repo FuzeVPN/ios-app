@@ -59,7 +59,6 @@ for behavior that requires a signed build.
   The Python script generates ARB files, country names and the simple key
   mappings in `lib/l10n/app_copy.g.dart`. Keep custom logic in `app_copy.dart`.
   Run `python3 tools/generate_translations.py --check` to verify these outputs.
-  Use `--android` only in a checkout that also needs Android XML resources.
   Review changes to generated text and reference images.
 - Preserve upstream notices. Explain and test changes to dependency pins,
   lockfiles, engine modules and workflow action revisions.
