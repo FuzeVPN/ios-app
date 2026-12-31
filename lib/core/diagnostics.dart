@@ -375,8 +375,6 @@ class DiagnosticService extends ChangeNotifier {
     String? code,
     int? httpStatus,
     int? durationMs,
-    int? spanId,
-    int? parentSpanId,
   }) {
     if (_disposed) return;
     final now = _tick();
@@ -391,8 +389,6 @@ class DiagnosticService extends ChangeNotifier {
           code: code,
           httpStatus: httpStatus,
           durationMs: durationMs,
-          spanId: spanId,
-          parentSpanId: parentSpanId,
         ),
       ),
     );
@@ -498,16 +494,10 @@ class DiagnosticService extends ChangeNotifier {
     final now = _tick();
     _pruneEvents(now);
     final events = <Map<String, Object?>>[];
-    final spans = <int, int>{};
     final windowStart = max(0, now - eventWindowMs);
     if (full) {
       for (final entry in _events) {
-        final value = entry.event.toJson(entry.at - windowStart);
-        for (final key in const ['span_id', 'parent_span_id']) {
-          final id = value[key];
-          if (id is int) value[key] = spans.putIfAbsent(id, () => spans.length);
-        }
-        events.add(value);
+        events.add(entry.event.toJson(entry.at - windowStart));
       }
     }
     final sanitizedSnapshot = DiagnosticSnapshot.fromJson(snapshot).toJson();

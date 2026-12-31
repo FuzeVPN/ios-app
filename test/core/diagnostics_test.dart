@@ -112,7 +112,6 @@ void main() {
         stage: 'raw-stack',
         event: 'raw-message',
         code: 'secret-token',
-        spanId: 50000,
       );
       final report = service.prepareFull(
         state: 'raw-state',
