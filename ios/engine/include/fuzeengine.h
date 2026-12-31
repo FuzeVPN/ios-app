@@ -15,10 +15,11 @@
 // - Profiles are JSON byte buffers (not NUL-terminated), at most 65536
 //   bytes. The engine copies them and clears its copy; the caller keeps
 //   ownership of its buffer and should zero it after the call.
-// - Every function is thread-safe. The *_start and *_stop functions and
-//   fuze_stop_all block for a bounded time (a tunnel start below one
-//   second, a relay start up to three port attempts, a relay stop up to two
-//   seconds): call them off the main thread. The others do not block.
+// - Every function is thread-safe. The *_start and *_stop functions,
+//   fuze_stop_all and fuze_tunnel_solicit block for a bounded time (a tunnel
+//   start below one second, a relay start up to three port attempts, a relay
+//   stop up to two seconds, a solicitation just over one second): call them
+//   off the main thread. The others do not block.
 // - The engine never formats addresses, keys, profile text or system error
 //   strings into its log codes.
 
@@ -70,7 +71,7 @@ typedef struct {
 // Codes: wg_tun_io, wg_config, wg_start, wg_bind, wg_send, wg_handshake,
 // wg_engine_error (each at most once per device); awg_invalid_config,
 // wg_invalid_config, tun_open_failed, probe_passed (once per tunnel);
-// probe_http_failed, probe_dns_failed (debug, at most once per second);
+// probe_dns_failed (debug, at most once per second);
 // xray_error, xray_warning, xray_dial_refused (at most once per second);
 // xray_bind_failed, xray_stop_timeout, xray_version_mismatch.
 typedef void (*fuze_log_fn)(void *context, int32_t level, const char *code);

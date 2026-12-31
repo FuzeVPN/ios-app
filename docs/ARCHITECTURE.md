@@ -424,7 +424,7 @@ refusées. Toute autre réponse laisse l'adresse précédente.
   du Furtif. Une poignée de main partie sur les sockets fermées est perdue : si
   les clés datent de plus de 120 s, le moteur en lance une autre sur les
   nouvelles, au moins 200 ms après la première, car le serveur ignore deux
-  demandes à moins de 20 ms d'écart. La sonde HTTPS et DNS du moteur AmneziaWG
+  demandes à moins de 20 ms d'écart. La sonde DNS du moteur AmneziaWG
   est bornée à 25 s après le démarrage. Le pair et l'autorisation d'envoi
   du moteur passent alors à la nouvelle adresse. Un endpoint IPv6 natif de
   WireGuard n'est jamais résolu de nouveau. `profile.go` accepte aussi pour

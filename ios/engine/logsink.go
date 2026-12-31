@@ -27,7 +27,6 @@ const (
 	logWGInvalidConfig  = "wg_invalid_config"
 	logTunOpenFailed    = "tun_open_failed"
 	logProbePassed      = "probe_passed"
-	logProbeHTTPFailed  = "probe_http_failed"
 	logProbeDNSFailed   = "probe_dns_failed"
 
 	// Stealth relay.

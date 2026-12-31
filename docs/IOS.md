@@ -122,8 +122,9 @@ déconnexions en attente sont séparés par serveur de recette, mais le profil
 VPN système et l’App Group restent communs.
 
 Ce réglage concerne les appels applicatifs de Dart et les sessions natives.
-Les sondes de connectivité du tunnel conservent leur destination publique
-(`api.fuzevpn.com/healthz`). Pour vérifier la cible des opérations du compte,
+Les contrôles de connectivité de WireGuard et d’AmneziaWG ne le suivent pas :
+ils posent une question DNS sur `fuzevpn.com` ou `api.fuzevpn.com` aux
+résolveurs du tunnel. Pour vérifier la cible des opérations du compte,
 commencer sans VPN.
 
 1. Dans `ios/Configs/Signing.local.xcconfig`, ajouter

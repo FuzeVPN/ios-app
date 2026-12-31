@@ -122,6 +122,53 @@ func TestProbeDNSRejectsUnboundOrWrongFamily(t *testing.T) {
 	}
 }
 
+// The deciding question leaves first, so that the check costs one round trip,
+// and only a valid answer to it passes.
+func TestProbeTunnelNeedsOnlyTheDNSAnswer(t *testing.T) {
+	server, index := probeResolver(t)
+	if err := server.SetDeadline(time.Now().Add(10 * time.Second)); err != nil {
+		t.Fatal(err)
+	}
+	resolver := server.LocalAddr().(*net.UDPAddr).AddrPort()
+	previous := probePort
+	probePort = resolver.Port()
+	t.Cleanup(func() { probePort = previous })
+	hosts := []netip.Addr{resolver.Addr()}
+	done := make(chan bool, 1)
+	go func() { done <- probeTunnel(t.Context(), index, hosts, hosts) }()
+
+	for _, answer := range []dnsmessage.RCode{dnsmessage.RCodeServerFailure, dnsmessage.RCodeNameError} {
+		var packet [1024]byte
+		n, client, err := server.ReadFromUDPAddrPort(packet[:])
+		if err != nil {
+			t.Fatal(err)
+		}
+		var message dnsmessage.Message
+		if message.Unpack(packet[:n]) != nil || len(message.Questions) != 1 || message.Questions[0] != probeQuestion {
+			t.Fatalf("expected the fuzevpn.com. IN A question, got %v", message.Questions)
+		}
+		if len(done) != 0 {
+			t.Fatal("the check ended without a valid answer")
+		}
+		message.Response, message.RCode = true, answer
+		wire, err := message.Pack()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := server.WriteToUDPAddrPort(wire, client); err != nil {
+			t.Fatal(err)
+		}
+	}
+	select {
+	case passed := <-done:
+		if !passed {
+			t.Fatal("a valid answer did not pass the check")
+		}
+	case <-time.After(time.Second):
+		t.Fatal("the check waited for more than the answer")
+	}
+}
+
 func TestSolicitationQueryIsTheFixedQuestion(t *testing.T) {
 	var message dnsmessage.Message
 	if message.Unpack(solicitationQuery) != nil || message.ID != 0x4655 || message.Response ||
