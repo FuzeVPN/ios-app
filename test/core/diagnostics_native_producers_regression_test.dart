@@ -386,9 +386,19 @@ void main() {
     expect(failure, contains('code: failure.code, message: failure.code'));
     expect(failure, isNot(contains('localizedDescription')));
     expect(failure, isNot(contains('String(describing:')));
+    // The text of a Core event is only searched: each code is a literal.
     final native = _failureHeader();
-    expect(native, contains('if (value == known) return known;'));
-    expect(native, contains('return "other";'));
+    final classifier = native.substring(
+      native.indexOf('ClassifyOpenVpnCoreEvent('),
+      native.indexOf('enum class TunApplyFailure'),
+    );
+    expect(
+      RegExp(r'\breturn ([^;]+);')
+          .allMatches(classifier)
+          .map((match) => match[1]!)
+          .where((value) => !RegExp(r'^"openvpn_[a-z_]+"$').hasMatch(value)),
+      ['text.find(part) != std::string_view::npos'],
+    );
     for (final code in [
       'invalid_token',
       'invalid_profile',

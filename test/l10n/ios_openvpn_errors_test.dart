@@ -49,7 +49,7 @@ const _errors = <String, String>{
   'openvpn_network_configuration_failed': 'tun_configuration_rejected',
   'openvpn_no_server_response': 'openvpn_connection_timeout',
   'openvpn_core_stalled': 'openvpn_core_status_error',
-  // Stop of Core (FZOpenVPNCore.cpp), named in the diagnostic vocabulary.
+  // Stop of Core (FZOpenVPNCore.cpp).
   'openvpn_stop_timeout': 'openvpn_stop_timeout',
   // Profile checks (FZOpenVPNProfile.hpp, OpenVpnController.swift).
   'openvpn_tls_verification_required': 'openvpn_tls_verification_required',
@@ -66,8 +66,6 @@ const _notEnds = <String>{
   // openvpn_connection_failed (IsProgressCode) or a classified failure.
   'openvpn_transport_started',
   'openvpn_adapter_opened',
-  // Diagnostic vocabulary only (SafeOpenVpnFailure): nothing records it.
-  'openvpn_cleanup_failed',
   // Stage of a failed start (FZOpenVPNClient.mm), whose code is
   // openvpn_connection_failed.
   'openvpn_native_exception',

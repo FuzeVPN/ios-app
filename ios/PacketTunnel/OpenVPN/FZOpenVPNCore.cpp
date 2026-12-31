@@ -58,17 +58,6 @@ bool IsProgressCode(std::string_view code) {
            code == "openvpn_adapter_opened";
 }
 
-const char *TunApplyFailureName(TunApplyFailure failure) {
-    switch (failure) {
-    case TunApplyFailure::none: return "none";
-    case TunApplyFailure::addresses: return "addresses";
-    case TunApplyFailure::routes: return "routes";
-    case TunApplyFailure::dns: return "dns";
-    case TunApplyFailure::settings_apply: return "settings_apply";
-    }
-    return "none";
-}
-
 bool ValidHostText(const std::string &address, bool ipv6) {
     if (address.empty() || address.size() > 45 || address.find('\0') != std::string::npos) return false;
     unsigned char bytes[16];
@@ -99,10 +88,6 @@ struct Engine::Impl {
     mutable std::mutex failure_mutex;
     std::string failure_code = "openvpn_connection_failed";
 
-    // Diagnostics of the current or last attempt.
-    mutable std::mutex diagnostics_mutex;
-    std::shared_ptr<OpenVpnDiagnosticState> diagnostics = std::make_shared<OpenVpnDiagnosticState>();
-
     // Lifecycle of the running attempt. `lifecycle_mutex` orders the commit
     // against the end of the worker, so an engine that dies while the attempt
     // commits is either failed by Connect or reported by WorkerEnded.
@@ -122,21 +107,13 @@ struct Engine::Impl {
     std::uint64_t established_generation = 0;
 
     void SetFailure(const char *code) {
-        {
-            std::lock_guard<std::mutex> lock(failure_mutex);
-            failure_code = code;
-        }
-        if (auto state = Diagnostics()) state->Failure(code);
+        std::lock_guard<std::mutex> lock(failure_mutex);
+        failure_code = code;
     }
 
     std::string Failure() const {
         std::lock_guard<std::mutex> lock(failure_mutex);
         return failure_code;
-    }
-
-    std::shared_ptr<OpenVpnDiagnosticState> Diagnostics() const {
-        std::lock_guard<std::mutex> lock(diagnostics_mutex);
-        return diagnostics;
     }
 
     Outcome Connect(const ActivationInput &activation, std::string *private_key_pem,
@@ -158,13 +135,11 @@ struct Engine::Impl {
 // openvpn_core_module.cpp, without DCO, WFP and NRPT).
 class CoreClient final : public openvpn::ClientAPI::OpenVPNClient {
   public:
-    CoreClient(Engine::Impl &impl, openvpn::Stop *stop_token, std::uint64_t attempt, std::string endpoint,
-           std::shared_ptr<OpenVpnDiagnosticState> diagnostics)
+    CoreClient(Engine::Impl &impl, openvpn::Stop *stop_token, std::uint64_t attempt, std::string endpoint)
         : impl_(impl),
           stop_token_(stop_token),
           attempt_(attempt),
-          endpoint_(std::move(endpoint)),
-          diagnostics_(std::move(diagnostics)) {}
+          endpoint_(std::move(endpoint)) {}
 
     ~CoreClient() override { SecureErase(&endpoint_); }
 
@@ -220,7 +195,6 @@ class CoreClient final : public openvpn::ClientAPI::OpenVPNClient {
 
     void event(const openvpn::ClientAPI::Event &event) override {
         if (Stalled()) return;
-        diagnostics_->Event(event.name);
         bool protection_ready = true;
         if (event.name == "CONNECTED") {
             // The connection counts only once this attempt's tunnel settings
@@ -248,7 +222,6 @@ class CoreClient final : public openvpn::ClientAPI::OpenVPNClient {
     void acc_event(const openvpn::ClientAPI::AppCustomControlMessageEvent &) override {}
 
     void log(const openvpn::ClientAPI::LogInfo &log) override {
-        diagnostics_->Log(log.text);
         // Keep only a fixed progress category. The raw line is never retained
         // because it may contain endpoint or profile details.
         if (log.text.find("Contacting ") != std::string::npos ||
@@ -449,7 +422,6 @@ class CoreClient final : public openvpn::ClientAPI::OpenVPNClient {
     openvpn::Stop *const stop_token_;
     const std::uint64_t attempt_;
     std::string endpoint_;
-    std::shared_ptr<OpenVpnDiagnosticState> diagnostics_;
     std::mutex transport_mutex_;
     openvpn::ScopedFD transport_;
     std::atomic<std::uint64_t> ticks_{0};
@@ -502,10 +474,6 @@ Outcome Engine::Impl::Connect(const ActivationInput &activation, std::string *pr
 
     // StartAttempt.
     if (cancel_requested && cancel_requested()) return fail("connection_cancelled");
-    {
-        std::lock_guard<std::mutex> lock(diagnostics_mutex);
-        diagnostics = std::make_shared<OpenVpnDiagnosticState>();
-    }
     SetFailure("openvpn_connection_failed");
     tun_failure.store(static_cast<int>(TunApplyFailure::none));
     const std::uint64_t attempt = generation.fetch_add(1) + 1;
@@ -530,7 +498,7 @@ Outcome Engine::Impl::Connect(const ActivationInput &activation, std::string *pr
     }
 
     auto token = std::make_unique<openvpn::Stop>();
-    auto candidate = std::make_unique<CoreClient>(*this, token.get(), attempt, activation.endpoint, Diagnostics());
+    auto candidate = std::make_unique<CoreClient>(*this, token.get(), attempt, activation.endpoint);
     openvpn::ClientAPI::Config config;
     config.content = std::move(prepared.text);
     profile::Erase(&prepared.text);
@@ -768,7 +736,6 @@ int Engine::Impl::Establish(const TunPlan &plan, std::uint64_t attempt) {
     established = true;
     established_generation = attempt;
     SetFailure("openvpn_adapter_opened");
-    if (auto state = Diagnostics()) state->AdapterOpened();
     return descriptor;
 }
 
@@ -915,15 +882,5 @@ void Engine::ReapplySettings() {
 }
 
 std::uint64_t Engine::Generation() const { return impl_->generation.load(); }
-
-EngineDiagnostics Engine::Diagnostics() const {
-    EngineDiagnostics result;
-    if (auto state = impl_->Diagnostics()) result.attempt = state->Snapshot();
-    result.connected = Connected();
-    result.running = Running();
-    result.generation = impl_->generation.load();
-    result.tun_failure = TunApplyFailureName(static_cast<TunApplyFailure>(impl_->tun_failure.load()));
-    return result;
-}
 
 }  // namespace fuzevpn::ovpn

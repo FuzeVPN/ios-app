@@ -61,7 +61,7 @@ constexpr int kReadsPerEvent = 64;
 constexpr size_t kMaximumKeyBytes = 64 * 1024;
 
 // NSString of a C string from the engine; `fallback` for NULL or invalid
-// UTF-8 (never nil, which a dictionary literal would refuse).
+// UTF-8.
 NSString *Name(const char *text, NSString *fallback) {
     if (text == nullptr) return fallback;
     NSString *result = [NSString stringWithUTF8String:text];
@@ -745,24 +745,6 @@ class BridgePlatform final : public fuzevpn::ovpn::Platform {
     try {
         _engine->ReapplySettings();
     } catch (...) {
-    }
-}
-
-- (NSDictionary<NSString *, id> *)diagnostics {
-    try {
-        const fuzevpn::ovpn::EngineDiagnostics value = _engine->Diagnostics();
-        return @{
-            @"stage" : Name(fuzevpn::ovpn::OpenVpnDiagnosticStageName(value.attempt.stage), @"unknown"),
-            @"last_event" : Name(value.attempt.last_event, @"none"),
-            @"first_error" : Name(value.attempt.first_error, @"none"),
-            @"last_error" : Name(value.attempt.last_error, @"none"),
-            @"tun_failure" : Name(value.tun_failure, @"none"),
-            @"reconnects" : @(value.attempt.reconnects),
-            @"connected" : @(value.connected ? YES : NO),
-            @"running" : @(value.running ? YES : NO),
-        };
-    } catch (...) {
-        return @{};
     }
 }
 

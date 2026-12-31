@@ -2,17 +2,16 @@
 #ifndef FUZEVPN_IOS_OPENVPN_FAILURE_HPP
 #define FUZEVPN_IOS_OPENVPN_FAILURE_HPP
 
-// Failure classification, connection state and diagnostics of an OpenVPN
-// attempt. Ports of the Windows runner headers openvpn_attempt_failure.h,
-// openvpn_connection_state.h, openvpn_worker_completion.h and
-// openvpn_diagnostic_state.h. The Windows command/postcondition evidence is
-// replaced by the iOS TunApplyFailure recorded in tun_builder_establish.
+// Failure classification and connection state of an OpenVPN attempt. Ports of
+// the Windows runner headers openvpn_attempt_failure.h,
+// openvpn_connection_state.h and openvpn_worker_completion.h. The Windows
+// command/postcondition evidence is replaced by the iOS TunApplyFailure
+// recorded in tun_builder_establish.
 // Portable C++: no platform or Core headers.
 
 #include <atomic>
 #include <condition_variable>
 #include <cstdint>
-#include <initializer_list>
 #include <mutex>
 #include <string>
 #include <string_view>
@@ -152,104 +151,6 @@ class OpenVpnWorkerCompletion {
   private:
     std::atomic<bool> finished_{false};
     std::atomic<bool> failed_{false};
-};
-
-// openvpn_client_certificate_rejected is a code for Dart only. The closed
-// support vocabulary calls that server verdict certificate_invalid.
-inline std::string_view OpenVpnDiagnosticCode(std::string_view code) {
-    return code == "openvpn_client_certificate_rejected" ? std::string_view("certificate_invalid") : code;
-}
-
-inline const char *SafeOpenVpnFailure(std::string_view value) {
-    value = OpenVpnDiagnosticCode(value);
-    for (const char *known : {
-             "none",
-             "openvpn_connection_failed", "openvpn_transport_started", "openvpn_adapter_opened",
-             "openvpn_adapter_failed", "openvpn_transport_failed", "openvpn_profile_crypto_failed",
-             "openvpn_local_identity_mismatch", "openvpn_local_identity_failed",
-             "openvpn_certificate_validation_failed", "openvpn_certificate_expired",
-             "certificate_invalid", "openvpn_tls_handshake_failed", "openvpn_client_config_failed",
-             "openvpn_dns_configuration_failed", "openvpn_network_configuration_failed",
-             "openvpn_auth_failed", "openvpn_connection_timeout", "openvpn_core_stalled",
-             "openvpn_inactive_timeout", "openvpn_session_expired", "network_protection_failed",
-             "openvpn_stop_timeout", "openvpn_cleanup_failed"}) {
-        if (value == known) return known;
-    }
-    return "other";
-}
-
-// Fixed-vocabulary attempt diagnostics. Every retained string points to a
-// literal: raw Core events, messages, endpoints and keys are never stored.
-struct OpenVpnDiagnosticSnapshot {
-    std::uint32_t reconnects = 0;
-    unsigned stage = 0;
-    const char *last_event = "none";
-    const char *first_error = "none";
-    const char *last_error = "none";
-};
-
-inline const char *OpenVpnDiagnosticStageName(unsigned stage) {
-    constexpr const char *stages[] = {"starting", "adapter_open", "peer_ready", "packet_received",
-                                      "tls_active", "assign_ip", "add_routes", "connected"};
-    return stages[stage < 8 ? stage : 0];
-}
-
-class OpenVpnDiagnosticState {
-  public:
-    void Event(std::string_view value) {
-        const char *name = nullptr;
-        for (const char *known : {"RESOLVE", "WAIT", "WAIT_PROXY", "CONNECTING", "GET_CONFIG",
-                                  "ASSIGN_IP", "ADD_ROUTES", "CONNECTED", "RECONNECTING", "AUTH_PENDING",
-                                  "DISCONNECTED", "PAUSE", "RESUME", "TRANSPORT_ERROR", "TUN_ERROR",
-                                  "AUTH_FAILED", "CERT_VERIFY_FAIL", "TLS_ALERT_HANDSHAKE_FAILURE",
-                                  "TUN_SETUP_FAILED", "TUN_IFACE_CREATE", "CONNECTION_TIMEOUT",
-                                  "CLIENT_SETUP"}) {
-            if (value == known) {
-                name = known;
-                break;
-            }
-        }
-        if (!name) return;
-        std::lock_guard<std::mutex> lock(mutex_);
-        state_.last_event = name;
-        if (value == "CONNECTING") Stage(3);
-        else if (value == "GET_CONFIG" || value == "AUTH_PENDING") Stage(4);
-        else if (value == "ASSIGN_IP") Stage(5);
-        else if (value == "ADD_ROUTES") Stage(6);
-        else if (value == "CONNECTED") Stage(7);
-        else if (value == "RECONNECTING" && state_.reconnects < 1000000) ++state_.reconnects;
-    }
-    void Log(std::string_view value) {
-        unsigned stage = 0;
-        if (value.rfind("Connecting to ", 0) == 0) stage = 2;
-        else if (value == "Session is ACTIVE" || value == "Session is ACTIVE\n") stage = 4;
-        if (!stage) return;
-        std::lock_guard<std::mutex> lock(mutex_);
-        Stage(stage);
-    }
-    void AdapterOpened() {
-        std::lock_guard<std::mutex> lock(mutex_);
-        Stage(1);
-    }
-    void Failure(std::string_view value) {
-        const char *safe = SafeOpenVpnFailure(value);
-        if (std::string_view(safe) == "other" || value == "openvpn_transport_started" ||
-            value == "openvpn_adapter_opened") return;
-        std::lock_guard<std::mutex> lock(mutex_);
-        if (std::string_view(state_.first_error) == "none") state_.first_error = safe;
-        state_.last_error = safe;
-    }
-    OpenVpnDiagnosticSnapshot Snapshot() const {
-        std::lock_guard<std::mutex> lock(mutex_);
-        return state_;
-    }
-
-  private:
-    void Stage(unsigned value) {
-        if (value > state_.stage) state_.stage = value;
-    }
-    mutable std::mutex mutex_;
-    OpenVpnDiagnosticSnapshot state_;
 };
 
 }  // namespace fuzevpn::ovpn
